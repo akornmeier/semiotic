@@ -182,8 +182,8 @@ describe("sparse-array prop hardening", () => {
   describe("XY family", () => {
     it("LineChart survives [null, valid, undefined, valid] data", async () => {
       const { container } = render(
-        // @ts-expect-error sparse fixture intentionally has null/undefined entries
         <LineChart
+          // @ts-expect-error sparse fixture intentionally has null/undefined entries
           data={sparseXY}
           xAccessor="x"
           yAccessor="y"
@@ -196,8 +196,8 @@ describe("sparse-array prop hardening", () => {
 
     it("Scatterplot survives sparse data", async () => {
       const { container } = render(
-        // @ts-expect-error sparse fixture intentionally has null/undefined entries
         <Scatterplot
+          // @ts-expect-error sparse fixture intentionally has null/undefined entries
           data={sparseScatter}
           xAccessor="x"
           yAccessor="y"
@@ -210,8 +210,8 @@ describe("sparse-array prop hardening", () => {
 
     it("StackedAreaChart survives sparse data", async () => {
       const { container } = render(
-        // @ts-expect-error sparse fixture intentionally has null/undefined entries
         <StackedAreaChart
+          // @ts-expect-error sparse fixture intentionally has null/undefined entries
           data={sparseStacked}
           xAccessor="x"
           yAccessor="y"
@@ -223,8 +223,8 @@ describe("sparse-array prop hardening", () => {
 
     it("Heatmap survives sparse data", async () => {
       const { container } = render(
-        // @ts-expect-error sparse fixture intentionally has null/undefined entries
         <Heatmap
+          // @ts-expect-error sparse fixture intentionally has null/undefined entries
           data={sparseHeatmap}
           xAccessor="x"
           yAccessor="y"
@@ -262,8 +262,8 @@ describe("sparse-array prop hardening", () => {
 
     it("StackedBarChart survives sparse data", async () => {
       const { container } = render(
-        // @ts-expect-error sparse fixture
         <StackedBarChart
+          // @ts-expect-error sparse fixture
           data={sparseStackedBar}
           categoryAccessor="c"
           valueAccessor="v"
@@ -275,8 +275,8 @@ describe("sparse-array prop hardening", () => {
 
     it("GroupedBarChart survives sparse data", async () => {
       const { container } = render(
-        // @ts-expect-error sparse fixture
         <GroupedBarChart
+          // @ts-expect-error sparse fixture
           data={sparseStackedBar}
           categoryAccessor="c"
           valueAccessor="v"
