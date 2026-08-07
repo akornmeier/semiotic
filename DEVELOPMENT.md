@@ -4,7 +4,7 @@
 
 ### Understanding the Build Process
 
-The library is built with **tsup/esbuild** (`npm run dist` / `npm run dist:prod`) into `dist/`.
+The library is built with **tsdown/Rolldown** (`npm run dist` / `npm run dist:prod`) into `dist/`.
 
 The **docs site** (Vite) aliases `semiotic/*` to source via `vite.shared.mjs` for many packages, but production docs builds and some workflows still consume built `dist/` artifacts. When in doubt:
 

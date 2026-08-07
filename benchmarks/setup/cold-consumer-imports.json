@@ -44,17 +44,17 @@
       "importPath": "semiotic",
       "symbol": "LineChart",
       "platform": "browser",
-      "rawBytes": 498130,
-      "gzipBytes": 159649,
-      "packedPackageInputFiles": 52
+      "rawBytes": 495566,
+      "gzipBytes": 157941,
+      "packedPackageInputFiles": 50
     },
     {
       "exportKey": "./xy",
       "importPath": "semiotic/xy",
       "symbol": "LineChart",
       "platform": "browser",
-      "rawBytes": 498083,
-      "gzipBytes": 159821,
+      "rawBytes": 495490,
+      "gzipBytes": 157895,
       "packedPackageInputFiles": 32
     },
     {
@@ -62,8 +62,8 @@
       "importPath": "semiotic/ordinal",
       "symbol": "BarChart",
       "platform": "browser",
-      "rawBytes": 415614,
-      "gzipBytes": 127866,
+      "rawBytes": 412931,
+      "gzipBytes": 126751,
       "packedPackageInputFiles": 25
     },
     {
@@ -71,8 +71,8 @@
       "importPath": "semiotic/network",
       "symbol": "SankeyDiagram",
       "platform": "browser",
-      "rawBytes": 463114,
-      "gzipBytes": 151673,
+      "rawBytes": 460673,
+      "gzipBytes": 149453,
       "packedPackageInputFiles": 26
     },
     {
@@ -80,8 +80,8 @@
       "importPath": "semiotic/realtime",
       "symbol": "RealtimeLineChart",
       "platform": "browser",
-      "rawBytes": 399497,
-      "gzipBytes": 129130,
+      "rawBytes": 398115,
+      "gzipBytes": 128063,
       "packedPackageInputFiles": 28
     },
     {
@@ -89,17 +89,17 @@
       "importPath": "semiotic/realtime/core",
       "symbol": "RingBuffer",
       "platform": "browser",
-      "rawBytes": 562029,
-      "gzipBytes": 178376,
-      "packedPackageInputFiles": 14
+      "rawBytes": 560891,
+      "gzipBytes": 177313,
+      "packedPackageInputFiles": 13
     },
     {
       "exportKey": "./realtime/react",
       "importPath": "semiotic/realtime/react",
       "symbol": "useStreamStatus",
       "platform": "browser",
-      "rawBytes": 1133,
-      "gzipBytes": 605,
+      "rawBytes": 1136,
+      "gzipBytes": 602,
       "packedPackageInputFiles": 3
     },
     {
@@ -107,17 +107,17 @@
       "importPath": "semiotic/physics",
       "symbol": "GaltonBoardChart",
       "platform": "browser",
-      "rawBytes": 417279,
-      "gzipBytes": 138933,
-      "packedPackageInputFiles": 17
+      "rawBytes": 437318,
+      "gzipBytes": 144796,
+      "packedPackageInputFiles": 15
     },
     {
       "exportKey": "./physics/matter",
       "importPath": "semiotic/physics/matter",
       "symbol": "MATTER_PHYSICS_CAPABILITIES",
       "platform": "browser",
-      "rawBytes": 269,
-      "gzipBytes": 211,
+      "rawBytes": 271,
+      "gzipBytes": 215,
       "packedPackageInputFiles": 2
     },
     {
@@ -125,8 +125,8 @@
       "importPath": "semiotic/physics/rapier",
       "symbol": "RAPIER_PHYSICS_CAPABILITIES",
       "platform": "browser",
-      "rawBytes": 295,
-      "gzipBytes": 226,
+      "rawBytes": 297,
+      "gzipBytes": 230,
       "packedPackageInputFiles": 2
     },
     {
@@ -134,8 +134,8 @@
       "importPath": "semiotic/server",
       "symbol": "renderChart",
       "platform": "node",
-      "rawBytes": 928782,
-      "gzipBytes": 295192,
+      "rawBytes": 925409,
+      "gzipBytes": 290701,
       "packedPackageInputFiles": 4
     },
     {
@@ -143,17 +143,17 @@
       "importPath": "semiotic/server/edge",
       "symbol": "generateFrameSVGs",
       "platform": "node",
-      "rawBytes": 533824,
-      "gzipBytes": 171278,
-      "packedPackageInputFiles": 16
+      "rawBytes": 532476,
+      "gzipBytes": 170843,
+      "packedPackageInputFiles": 15
     },
     {
       "exportKey": "./server/node",
       "importPath": "semiotic/server/node",
       "symbol": "renderToImage",
       "platform": "node",
-      "rawBytes": 929745,
-      "gzipBytes": 295616,
+      "rawBytes": 926376,
+      "gzipBytes": 291136,
       "packedPackageInputFiles": 4
     },
     {
@@ -161,8 +161,8 @@
       "importPath": "semiotic/ai",
       "symbol": "suggestCharts",
       "platform": "browser",
-      "rawBytes": 722486,
-      "gzipBytes": 200708,
+      "rawBytes": 711238,
+      "gzipBytes": 196347,
       "packedPackageInputFiles": 52
     },
     {
@@ -170,8 +170,8 @@
       "importPath": "semiotic/ai/core",
       "symbol": "suggestCharts",
       "platform": "browser",
-      "rawBytes": 212417,
-      "gzipBytes": 37500,
+      "rawBytes": 213658,
+      "gzipBytes": 37831,
       "packedPackageInputFiles": 2
     },
     {
@@ -179,8 +179,8 @@
       "importPath": "semiotic/data",
       "symbol": "bin",
       "platform": "browser",
-      "rawBytes": 587,
-      "gzipBytes": 395,
+      "rawBytes": 600,
+      "gzipBytes": 402,
       "packedPackageInputFiles": 3
     },
     {
@@ -188,8 +188,8 @@
       "importPath": "semiotic/geo",
       "symbol": "ChoroplethMap",
       "platform": "browser",
-      "rawBytes": 333339,
-      "gzipBytes": 112261,
+      "rawBytes": 331615,
+      "gzipBytes": 111290,
       "packedPackageInputFiles": 20
     },
     {
@@ -197,8 +197,8 @@
       "importPath": "semiotic/rough",
       "symbol": "createRoughRenderMode",
       "platform": "browser",
-      "rawBytes": 9152,
-      "gzipBytes": 3594,
+      "rawBytes": 9256,
+      "gzipBytes": 3588,
       "packedPackageInputFiles": 2
     },
     {
@@ -206,17 +206,17 @@
       "importPath": "semiotic/themes",
       "symbol": "resolveThemePreset",
       "platform": "browser",
-      "rawBytes": 12486,
-      "gzipBytes": 3498,
-      "packedPackageInputFiles": 3
+      "rawBytes": 12503,
+      "gzipBytes": 3513,
+      "packedPackageInputFiles": 2
     },
     {
       "exportKey": "./themes/core",
       "importPath": "semiotic/themes/core",
       "symbol": "resolveThemePreset",
       "platform": "browser",
-      "rawBytes": 12486,
-      "gzipBytes": 3498,
+      "rawBytes": 12503,
+      "gzipBytes": 3513,
       "packedPackageInputFiles": 2
     },
     {
@@ -224,8 +224,8 @@
       "importPath": "semiotic/themes/react",
       "symbol": "ThemeProvider",
       "platform": "browser",
-      "rawBytes": 16356,
-      "gzipBytes": 4563,
+      "rawBytes": 16455,
+      "gzipBytes": 4650,
       "packedPackageInputFiles": 3
     },
     {
@@ -233,18 +233,18 @@
       "importPath": "semiotic/utils",
       "symbol": "validateProps",
       "platform": "browser",
-      "rawBytes": 115004,
-      "gzipBytes": 8918,
-      "packedPackageInputFiles": 16
+      "rawBytes": 115103,
+      "gzipBytes": 9025,
+      "packedPackageInputFiles": 15
     },
     {
       "exportKey": "./utils/core",
       "importPath": "semiotic/utils/core",
       "symbol": "smartTickFormat",
       "platform": "browser",
-      "rawBytes": 2074,
-      "gzipBytes": 872,
-      "packedPackageInputFiles": 15
+      "rawBytes": 2114,
+      "gzipBytes": 900,
+      "packedPackageInputFiles": 14
     },
     {
       "exportKey": "./utils/react",
@@ -252,7 +252,7 @@
       "symbol": "useReducedMotion",
       "platform": "browser",
       "rawBytes": 603,
-      "gzipBytes": 309,
+      "gzipBytes": 307,
       "packedPackageInputFiles": 4
     },
     {
@@ -260,8 +260,8 @@
       "importPath": "semiotic/recipes",
       "symbol": "waffleLayout",
       "platform": "browser",
-      "rawBytes": 5802,
-      "gzipBytes": 2603,
+      "rawBytes": 5296,
+      "gzipBytes": 2583,
       "packedPackageInputFiles": 10
     },
     {
@@ -269,8 +269,8 @@
       "importPath": "semiotic/recipes/core",
       "symbol": "waffleLayout",
       "platform": "browser",
-      "rawBytes": 5710,
-      "gzipBytes": 2584,
+      "rawBytes": 5204,
+      "gzipBytes": 2566,
       "packedPackageInputFiles": 10
     },
     {
@@ -278,8 +278,8 @@
       "importPath": "semiotic/recipes/react",
       "symbol": "Glyph",
       "platform": "browser",
-      "rawBytes": 1592,
-      "gzipBytes": 854,
+      "rawBytes": 1600,
+      "gzipBytes": 862,
       "packedPackageInputFiles": 3
     },
     {
@@ -287,8 +287,8 @@
       "importPath": "semiotic/value",
       "symbol": "BigNumber",
       "platform": "browser",
-      "rawBytes": 17082,
-      "gzipBytes": 6084,
+      "rawBytes": 17058,
+      "gzipBytes": 6109,
       "packedPackageInputFiles": 4
     },
     {
@@ -296,8 +296,8 @@
       "importPath": "semiotic/controls",
       "symbol": "DirectManipulationControl",
       "platform": "browser",
-      "rawBytes": 2983,
-      "gzipBytes": 1337,
+      "rawBytes": 2926,
+      "gzipBytes": 1332,
       "packedPackageInputFiles": 4
     }
   ]

@@ -71,7 +71,7 @@ export function canUseForceWorker(): boolean {
 
 export function createForceLayoutWorker(): Worker {
   // Keep the literal ESM URL expression for Vite/Webpack worker-asset
-  // discovery. tsup's CJS output has no import.meta.url, so resolve from the
+  // discovery. tsdown's CJS output has no import.meta.url, so resolve from the
   // emitted CJS filename there instead.
   const workerUrl =
     typeof import.meta.url === "string" && import.meta.url

@@ -56,7 +56,7 @@ benchmarks/       # vitest bench suites
 
 ## Toolchain
 
-- **tsup / esbuild** via `scripts/build.mjs` for library bundles (ESM + CJS).
+- **tsdown / Rolldown** via `scripts/build.mjs` for library bundles (ESM + CJS).
 - **Vite 8** for the docs website and integration-example server.
 - **TypeScript 6** for type checking and declarations (`tsconfig.declarations.json`).
 - **Vitest** for unit, integration, and benchmark tests.

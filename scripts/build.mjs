@@ -1,6 +1,6 @@
 import { execSync } from "child_process"
 import { existsSync, readFileSync, rmSync, writeFileSync } from "fs"
-import { build as tsupBuild } from "tsup"
+import { build as tsdownBuild } from "tsdown"
 
 const args = process.argv.slice(2)
 const isProduction = args.includes("--production")
@@ -20,37 +20,57 @@ const explicitExternals = [
   "react/jsx-dev-runtime",
 ]
 
-function useClientDirectivePlugin({ clientOnly = false } = {}) {
+/**
+ * Prepend the `"use client"` directive to client-only bundles.
+ *
+ * Ported from a tsup plugin whose `buildEnd({ writtenFiles })` hook does not
+ * exist in tsdown. tsdown's `build:done` is the equivalent point — after the
+ * chunks are on disk — so this keeps operating on written files rather than
+ * on in-memory chunks. Writing post-minification is deliberate: it guarantees
+ * the minifier cannot relocate or strip the directive.
+ */
+function useClientDirectiveHooks({ clientOnly = false, outDir = "dist" } = {}) {
   return {
-    name: "use-client-directive",
-    buildEnd({ writtenFiles }) {
+    "build:done"({ chunks }) {
       if (!clientOnly) return
-      for (const file of writtenFiles) {
-        if (!file.name.endsWith(".js")) continue
-        const code = readFileSync(file.name, "utf8")
+      for (const chunk of chunks) {
+        if (!chunk.fileName?.endsWith(".js")) continue
+        const filePath = `${outDir}/${chunk.fileName}`
+        if (!existsSync(filePath)) continue
+        const code = readFileSync(filePath, "utf8")
         if (/^["']use client["'];/.test(code)) continue
-        writeFileSync(file.name, `"use client";\n${code}`)
+        writeFileSync(filePath, `"use client";\n${code}`)
       }
     },
   }
 }
 
-const terserOptions = {
+/**
+ * oxc-minify settings, translated from the previous terser configuration.
+ *
+ * tsdown is Rolldown-based and has no terser integration, so `minify: "terser"`
+ * plus `terserOptions` becomes an oxc `MinifyOptions` object. Two terser knobs
+ * have no oxc equivalent and are recorded here rather than silently dropped:
+ *
+ * - `pure_funcs: ["console.log", "console.debug"]` (paired with tsup's
+ *   `pure` option). oxc's `dropConsole` is all-or-nothing — it cannot strip
+ *   only `log`/`debug` while keeping `error`/`warn`. Left off, because turning
+ *   it on would also strip `console.error`/`console.warn`, which the library
+ *   uses for real diagnostics. Verified inert: the minified bundles contain
+ *   zero `console.log`/`console.debug` under either bundler and the same
+ *   `console.error` count, so nothing was actually being stripped here.
+ * - `passes: 2`, `unsafe`, `unsafe_comps`, `pure_getters`. oxc does not expose
+ *   multi-pass or unsafe compression toggles.
+ *
+ * `mangle.properties: false` and `format.comments: false` carry over as oxc's
+ * defaults (property mangling off, comments dropped).
+ */
+const minifyOptions = {
   compress: {
-    pure_getters: true,
-    unsafe: true,
-    unsafe_comps: true,
-    drop_console: false,
-    pure_funcs: ["console.log", "console.debug"],
-    drop_debugger: true,
-    passes: 2,
+    dropConsole: false,
+    dropDebugger: true,
   },
-  mangle: {
-    properties: false,
-  },
-  format: {
-    comments: false,
-  },
+  mangle: true,
 }
 
 function baseBuildOptions({ minify, serverOnly, clientOnly }) {
@@ -64,12 +84,10 @@ function baseBuildOptions({ minify, serverOnly, clientOnly }) {
     bundle: true,
     clean: false,
     sourcemap: !minify,
-    minify: minify ? "terser" : false,
-    terserOptions,
+    minify: minify ? minifyOptions : false,
     external: explicitExternals,
-    pure: ["console.log", "console.debug"],
-    plugins: [useClientDirectivePlugin({ clientOnly })],
-    silent: true,
+    hooks: useClientDirectiveHooks({ clientOnly }),
+    logLevel: "silent",
   }
 }
 
@@ -87,15 +105,28 @@ async function createCjsBundle(options = {}) {
     clientOnly = false,
   } = options
 
-  await tsupBuild({
+  await tsdownBuild({
     ...baseBuildOptions({ minify, serverOnly, clientOnly }),
     entry: { [name]: input },
     name: `${name}:cjs`,
     format: "cjs",
-    splitting: false,
-    outExtension: () => ({ js: ".min.js" }),
-    esbuildOptions(esbuildOptions) {
-      esbuildOptions.conditions = ["module", "import", "default"]
+    outExtensions: () => ({ js: ".min.js" }),
+    // tsup took resolve conditions via `esbuildOptions`; Rolldown takes them on
+    // `inputOptions.resolve.conditionNames`.
+    inputOptions(inputOptions) {
+      inputOptions.resolve = {
+        ...inputOptions.resolve,
+        conditionNames: ["module", "import", "default"],
+      }
+      return inputOptions
+    },
+    outputOptions(outputOptions) {
+      // tsup's `splitting: false`. Rolldown still splits a single entry's
+      // dynamic imports into sibling chunks, which would break the one-fat-
+      // file-per-entry contract above and ship hashed chunk files that
+      // `dist/*.min.js` would sweep into the package.
+      outputOptions.inlineDynamicImports = true
+      return outputOptions
     },
   })
 }
@@ -124,28 +155,39 @@ async function createSharedEsmGroup({
   const names = Object.keys(entries)
   if (names.length === 0) return
 
-  await tsupBuild({
+  await tsdownBuild({
     ...baseBuildOptions({ minify, serverOnly, clientOnly }),
     entry: entries,
     name: `${groupName}:esm`,
     format: "esm",
-    splitting: true,
-    metafile: analyze,
-    outExtension: () => ({ js: ".module.min.js" }),
-    esbuildOptions(esbuildOptions) {
+    outExtensions: () => ({ js: ".module.min.js" }),
+    // tsup wrote an esbuild metafile under dist/ when `metafile: analyze` was
+    // set. tsdown emits no metafile at all, so `--analyze` now prints Rolldown's
+    // bundle-size report instead (and lifts the otherwise-silent log level so it
+    // is actually visible).
+    ...(analyze ? { report: true, logLevel: "info" } : {}),
+    // Rolldown emits shared chunks for multi-entry ESM by default, so tsup's
+    // `splitting: true` has no counterpart to carry across.
+    inputOptions(inputOptions) {
+      inputOptions.resolve = {
+        ...inputOptions.resolve,
+        conditionNames: ["module", "import", "default"],
+      }
+      return inputOptions
+    },
+    outputOptions(outputOptions) {
       // Stable prefix so package `files` can ship `dist/chunk-*.module.min.js`
-      // and consumer bundlers can content-hash cache them.
-      esbuildOptions.chunkNames = "chunk-[name]-[hash]"
-      esbuildOptions.conditions = ["module", "import", "default"]
+      // and consumer bundlers can content-hash cache them. Unlike esbuild's
+      // `chunkNames`, Rolldown's `chunkFileNames` includes the extension, so
+      // the `.module.min.js` suffix has to be spelled out here too.
+      outputOptions.chunkFileNames = "chunk-[name]-[hash].module.min.js"
+      return outputOptions
     },
   })
 
   console.log(
     `\u2705 ESM group "${groupName}" (${names.length} entries, shared chunks)${minify ? " (minified)" : ""}`
   )
-  if (analyze) {
-    console.log("\ud83d\udcca Bundle metafile saved under dist/ (tsup default)")
-  }
 }
 
 async function createCjsBundlesWithConcurrency(bundles, concurrency) {
@@ -411,61 +453,58 @@ function applyGeneratedMetadata(bundle) {
 }
 
 async function createForceLayoutWorkerBundle({ minify = false } = {}) {
-  await tsupBuild({
+  await tsdownBuild({
     entry: { forceLayoutWorker: "src/components/stream/layouts/forceLayoutWorker.js" },
     outDir: "dist",
     target: "es2020",
     platform: "browser",
     format: "esm",
-    splitting: false,
     bundle: true,
     clean: false,
     dts: false,
     sourcemap: false,
-    minify: minify ? "terser" : false,
-    outExtension: () => ({ js: ".js" }),
+    minify: minify ? minifyOptions : false,
+    outExtensions: () => ({ js: ".js" }),
     external: explicitExternals,
-    silent: true,
+    logLevel: "silent",
   })
   console.log(`✅ force-layout worker created${minify ? " (minified)" : ""}`)
 }
 
 async function createPhysicsWorkerBundle({ minify = false } = {}) {
-  await tsupBuild({
+  await tsdownBuild({
     entry: { physicsWorker: "src/components/stream/physics/physicsWorker.js" },
     outDir: "dist",
     target: "es2020",
     platform: "browser",
     format: "esm",
-    splitting: false,
     bundle: true,
     clean: false,
     dts: false,
     sourcemap: false,
-    minify: minify ? "terser" : false,
-    outExtension: () => ({ js: ".js" }),
+    minify: minify ? minifyOptions : false,
+    outExtensions: () => ({ js: ".js" }),
     external: explicitExternals,
-    silent: true,
+    logLevel: "silent",
   })
   console.log(`✅ physics worker created${minify ? " (minified)" : ""}`)
 }
 
 async function createProcessSankeyLayoutWorkerBundle({ minify = false } = {}) {
-  await tsupBuild({
+  await tsdownBuild({
     entry: { processSankeyLayoutWorker: "src/components/charts/network/processSankey/processSankeyLayoutWorker.js" },
     outDir: "dist",
     target: "es2020",
     platform: "browser",
     format: "esm",
-    splitting: false,
     bundle: true,
     clean: false,
     dts: false,
     sourcemap: false,
-    minify: minify ? "terser" : false,
-    outExtension: () => ({ js: ".js" }),
+    minify: minify ? minifyOptions : false,
+    outExtensions: () => ({ js: ".js" }),
     external: explicitExternals,
-    silent: true,
+    logLevel: "silent",
   })
   console.log(`✅ process-sankey layout worker created${minify ? " (minified)" : ""}`)
 }

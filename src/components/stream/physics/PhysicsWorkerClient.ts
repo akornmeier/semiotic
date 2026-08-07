@@ -27,7 +27,7 @@ export function canUsePhysicsWorker(): boolean {
 
 export function createPhysicsWorker(): Worker {
   // Retain the literal ESM URL so consumer bundlers include this asset; use
-  // the real CJS filename when tsup has erased import.meta.url.
+  // the real CJS filename when tsdown has erased import.meta.url.
   const workerUrl =
     typeof import.meta.url === "string" && import.meta.url
       ? new URL("./physicsWorker.js", import.meta.url)
