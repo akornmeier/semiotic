@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest"
-import { renderChart } from "../src/components/semiotic-server"
+import { renderChart } from "../semiotic-server"
 
-describe("probe", () => {
+describe("font-size serialization", () => {
   it("serializes concrete font-size attributes for ordinal axis text", () => {
     const svg = renderChart("BarChart", {
       data: [{ c: "Kafka", v: 80 }, { c: "Flink", v: 60 }],

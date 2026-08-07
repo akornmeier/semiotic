@@ -17,6 +17,9 @@ dist
 test-results
 bundle-analysis.html
 test-imports.mjs
+# Stale generator output. `generate:ssr-gallery` writes to docs/public/;
+# the documented `> ssr-gallery.html` form drops one at the repo root.
+/ssr-gallery.html
 lbe.md
 docs/public/api/
 .claude/
