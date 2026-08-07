@@ -137,7 +137,7 @@ Prefer **subpath imports** in application code (`semiotic/xy`, `semiotic/ordinal
 
 - TypeScript is preferred for new source files.
 - Avoid `any` in new code unless there is a clear boundary reason.
-- Prettier and ESLint define formatting and lint rules.
+- Prettier and oxlint define formatting and lint rules.
 - Existing style uses no semicolons and double quotes.
 
 ### Source file size limits
@@ -149,7 +149,7 @@ CI enforces hard line counts on `src/**/*.{ts,tsx,js,jsx}` (physical lines, same
 | Production source | 500 | **800** |
 | Tests (`*.test.*` / `*.spec.*` / `__tests__`) | 800 | **1500** |
 
-ESLint’s `max-lines` defaults to 300 and docs recommend 100–500; visualization / stream-frame code is denser, so Semiotic uses a higher ceiling plus a **ratchet allowlist** for the remaining mega-files we are splitting.
+The common `max-lines` convention defaults to 300 and guidance recommends 100–500; visualization / stream-frame code is denser, so Semiotic uses a higher ceiling plus a **ratchet allowlist** for the remaining mega-files we are splitting.
 
 - Prefer extracting a helper module over growing a large file.
 - Grandfathered files live in `scripts/file-size-policy.json` with a `maxLines` ceiling — they **must not grow** past that ceiling.
