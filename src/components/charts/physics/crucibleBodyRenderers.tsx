@@ -28,7 +28,9 @@ export function displayNumber(value: number): string {
     .replace(/(\.\d)0$/, "$1")
 }
 
-export function componentDescription(component: CrucibleComponentState): string {
+export function componentDescription(
+  component: CrucibleComponentState
+): string {
   const destination = component.productIds.length
     ? ` Contributes to ${component.productIds.join(", ")}.`
     : component.outletId
@@ -85,8 +87,10 @@ export function drawCrucibleBody(
   const fillFallback = wrapped.kind === "product" ? "#b8792d" : "#356b63"
   const resolvePaint =
     paintContext?.resolvePaint ??
-    ((paint: Style["fill"] | Style["stroke"] | null | undefined, fallback: string) =>
-      resolveCanvasPaint(ctx, paint, fallback))
+    ((
+      paint: Style["fill"] | Style["stroke"] | null | undefined,
+      fallback: string
+    ) => resolveCanvasPaint(ctx, paint, fallback))
   const fill = resolvePaint(style.fill, fillFallback)
   const stroke = resolvePaint(style.stroke, "#26323a")
 
@@ -168,7 +172,9 @@ export function drawCrucibleBodySVG(
   const strokeWidth =
     typeof style.strokeWidth === "number" ? style.strokeWidth : 1.25
   const opacity = typeof style.opacity === "number" ? style.opacity : 0.96
-  const key = idPrefix ? `${idPrefix}-crucible-body-${index}` : `crucible-body-${index}`
+  const key = idPrefix
+    ? `${idPrefix}-crucible-body-${index}`
+    : `crucible-body-${index}`
 
   if (wrapped.kind === "product") {
     const points = Array.from({ length: 6 }, (_, i) => {

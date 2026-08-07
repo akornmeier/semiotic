@@ -7,9 +7,15 @@ import type { Datum } from "../../charts/shared/datumTypes"
 /** Minimal identity scales for testing — no pixel transform */
 function makeCtx(overrides: Partial<XYSceneContext> = {}): XYSceneContext {
   const identity = (v: number) => v
-  const identityScale = Object.assign(identity, { domain: () => [0, 100], range: () => [0, 400] })
+  const identityScale = Object.assign(identity, {
+    domain: () => [0, 100],
+    range: () => [0, 400]
+  })
   return {
-    scales: { x: identityScale, y: identityScale } as unknown as XYSceneContext["scales"],
+    scales: {
+      x: identityScale,
+      y: identityScale
+    } as unknown as XYSceneContext["scales"],
     config: {},
     getX: (d) => d.x,
     getY: (d) => d.y,
@@ -31,7 +37,7 @@ function makeCtx(overrides: Partial<XYSceneContext> = {}): XYSceneContext {
       }
       return Array.from(map, ([key, data]) => ({ key, data }))
     },
-    ...overrides,
+    ...overrides
   }
 }
 
@@ -45,7 +51,7 @@ describe("buildCandlestickScene", () => {
   it("emits CandlestickSceneNode for each valid datum", () => {
     const data = [
       { x: 0, open: 10, high: 15, low: 5, close: 12 },
-      { x: 10, open: 12, high: 18, low: 9, close: 8 },
+      { x: 10, open: 12, high: 18, low: 9, close: 8 }
     ]
     const ctx = makeCtx()
     const nodes = buildCandlestickScene(ctx, data, defaultLayout)
@@ -57,9 +63,9 @@ describe("buildCandlestickScene", () => {
 
   it("sets isUp=true when close >= open, isUp=false when close < open", () => {
     const data = [
-      { x: 0, open: 10, high: 20, low: 5, close: 15 },   // up: 15 >= 10
-      { x: 10, open: 15, high: 20, low: 5, close: 10 },   // down: 10 < 15
-      { x: 20, open: 12, high: 20, low: 5, close: 12 },   // equal: 12 >= 12 → up
+      { x: 0, open: 10, high: 20, low: 5, close: 15 }, // up: 15 >= 10
+      { x: 10, open: 15, high: 20, low: 5, close: 10 }, // down: 10 < 15
+      { x: 20, open: 12, high: 20, low: 5, close: 12 } // equal: 12 >= 12 → up
     ]
     const ctx = makeCtx()
     const nodes = buildCandlestickScene(ctx, data, defaultLayout)
@@ -83,7 +89,11 @@ describe("buildCandlestickScene", () => {
 
   it("falls back to range mode when open/close are missing", () => {
     const data = [{ x: 0, high: 15, low: 5 }]
-    const noOC = makeCtx({ getOpen: undefined, getClose: undefined, config: { candlestickRangeMode: true } })
+    const noOC = makeCtx({
+      getOpen: undefined,
+      getClose: undefined,
+      config: { candlestickRangeMode: true }
+    })
     const nodes = buildCandlestickScene(noOC, data, defaultLayout)
     // Should produce range-mode nodes, not empty
     expect(nodes.length).toBe(1)
@@ -92,12 +102,12 @@ describe("buildCandlestickScene", () => {
 
   it("skips data with null/NaN OHLC values", () => {
     const data = [
-      { x: 0, open: 10, high: 15, low: 5, close: 12 },      // valid
-      { x: 10, open: null, high: 15, low: 5, close: 12 },    // null open
-      { x: 20, open: 10, high: NaN, low: 5, close: 12 },     // NaN high
-      { x: 30, open: 10, high: 15, low: null, close: 12 },   // null low
-      { x: 40, open: 10, high: 15, low: 5, close: NaN },     // NaN close
-      { x: 50, open: 8, high: 20, low: 3, close: 18 },       // valid
+      { x: 0, open: 10, high: 15, low: 5, close: 12 }, // valid
+      { x: 10, open: null, high: 15, low: 5, close: 12 }, // null open
+      { x: 20, open: 10, high: NaN, low: 5, close: 12 }, // NaN high
+      { x: 30, open: 10, high: 15, low: null, close: 12 }, // null low
+      { x: 40, open: 10, high: 15, low: 5, close: NaN }, // NaN close
+      { x: 50, open: 8, high: 20, low: 3, close: 18 } // valid
     ]
     const ctx = makeCtx()
     const nodes = buildCandlestickScene(ctx, data, defaultLayout)
@@ -111,7 +121,7 @@ describe("buildCandlestickScene", () => {
     const data = [
       { x: 0, open: 10, high: 15, low: 5, close: 12 },
       { x: NaN, open: 10, high: 15, low: 5, close: 12 },
-      { x: null, open: 10, high: 15, low: 5, close: 12 },
+      { x: null, open: 10, high: 15, low: 5, close: 12 }
     ]
     const ctx = makeCtx()
     const nodes = buildCandlestickScene(ctx, data, defaultLayout)
@@ -126,7 +136,7 @@ describe("buildCandlestickScene", () => {
     const data = [
       { x: 0, open: 10, high: 15, low: 5, close: 12 },
       { x: 10, open: 12, high: 18, low: 9, close: 14 },
-      { x: 30, open: 14, high: 20, low: 10, close: 16 },
+      { x: 30, open: 14, high: 20, low: 10, close: 16 }
     ]
     const ctx = makeCtx()
     const nodes = buildCandlestickScene(ctx, data, defaultLayout)
@@ -141,7 +151,7 @@ describe("buildCandlestickScene", () => {
     // Very tight spacing: x=0, x=1 → gap=1, 1*0.6=0.6, clamped to 2
     const tightData = [
       { x: 0, open: 10, high: 15, low: 5, close: 12 },
-      { x: 1, open: 12, high: 18, low: 9, close: 14 },
+      { x: 1, open: 12, high: 18, low: 9, close: 14 }
     ]
     const ctx = makeCtx()
     const tightNodes = buildCandlestickScene(ctx, tightData, defaultLayout)
@@ -150,7 +160,7 @@ describe("buildCandlestickScene", () => {
     // Very wide spacing: x=0, x=1000 → gap=1000, 1000*0.6=600, clamped to 20
     const wideData = [
       { x: 0, open: 10, high: 15, low: 5, close: 12 },
-      { x: 1000, open: 12, high: 18, low: 9, close: 14 },
+      { x: 1000, open: 12, high: 18, low: 9, close: 14 }
     ]
     const wideNodes = buildCandlestickScene(ctx, wideData, defaultLayout)
     expect(asCandlestick(wideNodes[0]).bodyWidth).toBe(20)
@@ -168,10 +178,10 @@ describe("buildCandlestickScene", () => {
   it("uses explicit bodyWidth from candlestickStyle config", () => {
     const data = [
       { x: 0, open: 10, high: 15, low: 5, close: 12 },
-      { x: 10, open: 12, high: 18, low: 9, close: 14 },
+      { x: 10, open: 12, high: 18, low: 9, close: 14 }
     ]
     const ctx = makeCtx({
-      config: { candlestickStyle: { bodyWidth: 15 } },
+      config: { candlestickStyle: { bodyWidth: 15 } }
     })
     const nodes = buildCandlestickScene(ctx, data, defaultLayout)
 
@@ -182,13 +192,13 @@ describe("buildCandlestickScene", () => {
 
   it("applies up/down colors from candlestickStyle config", () => {
     const data = [
-      { x: 0, open: 10, high: 20, low: 5, close: 15 },   // up
-      { x: 10, open: 15, high: 20, low: 5, close: 10 },   // down
+      { x: 0, open: 10, high: 20, low: 5, close: 15 }, // up
+      { x: 10, open: 15, high: 20, low: 5, close: 10 } // down
     ]
     const ctx = makeCtx({
       config: {
-        candlestickStyle: { upColor: "#00ff00", downColor: "#ff0000" },
-      },
+        candlestickStyle: { upColor: "#00ff00", downColor: "#ff0000" }
+      }
     })
     const nodes = buildCandlestickScene(ctx, data, defaultLayout)
 
@@ -217,9 +227,9 @@ describe("buildCandlestickScene", () => {
     const nodes = buildCandlestickScene(ctx, data, defaultLayout)
 
     const node = asCandlestick(nodes[0])
-    expect(node.x).toBe(50)       // scaled x position (center of candle)
-    expect(node.highY).toBe(30)    // identity scale: highY = high value
-    expect(node.lowY).toBe(10)     // identity scale: lowY = low value
+    expect(node.x).toBe(50) // scaled x position (center of candle)
+    expect(node.highY).toBe(30) // identity scale: highY = high value
+    expect(node.lowY).toBe(10) // identity scale: lowY = low value
   })
 
   it("computes correct body coordinates: openY to closeY range", () => {
@@ -252,7 +262,7 @@ describe("buildCandlestickScene", () => {
   it("returns empty when all data has invalid OHLC", () => {
     const data = [
       { x: 0, open: NaN, high: 15, low: 5, close: 12 },
-      { x: 10, open: 10, high: null, low: 5, close: 12 },
+      { x: 10, open: 10, high: null, low: 5, close: 12 }
     ]
     const ctx = makeCtx()
     const nodes = buildCandlestickScene(ctx, data, defaultLayout)
@@ -273,8 +283,8 @@ describe("buildCandlestickScene", () => {
     const data = [{ x: 0, open: 10, high: 15, low: 5, close: 12 }]
     const ctx = makeCtx({
       config: {
-        candlestickStyle: { wickColor: "#aabbcc", wickWidth: 3 },
-      },
+        candlestickStyle: { wickColor: "#aabbcc", wickWidth: 3 }
+      }
     })
     const nodes = buildCandlestickScene(ctx, data, defaultLayout)
 
@@ -288,7 +298,7 @@ describe("Range / dumbbell mode", () => {
   const rangeData = [
     { x: 10, high: 80, low: 20 },
     { x: 30, high: 90, low: 40 },
-    { x: 50, high: 70, low: 30 },
+    { x: 50, high: 70, low: 30 }
   ]
 
   it("renders when only high/low accessors are provided (no open/close)", () => {
@@ -297,7 +307,7 @@ describe("Range / dumbbell mode", () => {
       getClose: undefined,
       getHigh: (d) => d.high,
       getLow: (d) => d.low,
-      config: { candlestickRangeMode: true },
+      config: { candlestickRangeMode: true }
     })
     const nodes = buildCandlestickScene(ctx, rangeData, defaultLayout)
     expect(nodes.length).toBe(3)
@@ -314,17 +324,25 @@ describe("Range / dumbbell mode", () => {
       getClose: undefined,
       getHigh: (d) => d.high,
       getLow: (d) => d.low,
-      config: { candlestickRangeMode: true },
+      config: { candlestickRangeMode: true }
     })
-    const ohlcData = rangeData.map(d => ({ ...d, open: d.low, close: d.high }))
+    const ohlcData = rangeData.map((d) => ({
+      ...d,
+      open: d.low,
+      close: d.high
+    }))
     const ohlcCtx = makeCtx({
       getHigh: (d) => d.high,
       getLow: (d) => d.low,
       getOpen: (d) => d.open,
-      getClose: (d) => d.close,
+      getClose: (d) => d.close
     })
-    const rangeNode = asCandlestick(buildCandlestickScene(rangeCtx, rangeData, defaultLayout)[0])
-    const ohlcNode = asCandlestick(buildCandlestickScene(ohlcCtx, ohlcData, defaultLayout)[0])
+    const rangeNode = asCandlestick(
+      buildCandlestickScene(rangeCtx, rangeData, defaultLayout)[0]
+    )
+    const ohlcNode = asCandlestick(
+      buildCandlestickScene(ohlcCtx, ohlcData, defaultLayout)[0]
+    )
     // minGap = 20 (x at 10, 30, 50), 20 * 0.6 = 12, capped at 20 → 12.
     expect(rangeNode.bodyWidth).toBe(12)
     expect(rangeNode.bodyWidth).toBe(ohlcNode.bodyWidth)
@@ -336,7 +354,10 @@ describe("Range / dumbbell mode", () => {
       getClose: undefined,
       getHigh: (d) => d.high,
       getLow: (d) => d.low,
-      config: { candlestickRangeMode: true, candlestickStyle: { rangeColor: "#6366f1" } },
+      config: {
+        candlestickRangeMode: true,
+        candlestickStyle: { rangeColor: "#6366f1" }
+      }
     })
     const nodes = buildCandlestickScene(ctx, rangeData, defaultLayout)
     const node = asCandlestick(nodes[0])
@@ -351,7 +372,7 @@ describe("Range / dumbbell mode", () => {
       getClose: undefined,
       getHigh: (d) => d.high,
       getLow: (d) => d.low,
-      config: { candlestickRangeMode: true },
+      config: { candlestickRangeMode: true }
     })
     const nodes = buildCandlestickScene(ctx, rangeData, defaultLayout)
     const node = asCandlestick(nodes[0])
@@ -366,7 +387,7 @@ describe("Range / dumbbell mode", () => {
       getClose: undefined,
       getHigh: (d) => d.high,
       getLow: (d) => d.low,
-      config: { candlestickRangeMode: true },
+      config: { candlestickRangeMode: true }
     })
     const nodes = buildCandlestickScene(ctx, rangeData, defaultLayout)
     const node = asCandlestick(nodes[0])

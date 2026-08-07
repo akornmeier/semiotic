@@ -1,4 +1,10 @@
-import type { TrapezoidSceneNode, RectSceneNode, OrdinalLayout, OrdinalScales, OrdinalSceneNode } from "../ordinalTypes"
+import type {
+  TrapezoidSceneNode,
+  RectSceneNode,
+  OrdinalLayout,
+  OrdinalScales,
+  OrdinalSceneNode
+} from "../ordinalTypes"
 import { resolveCSSColor } from "./resolveCSSColor"
 import { coerceCanvasFill } from "./canvasRenderHelpers"
 
@@ -12,7 +18,9 @@ export const trapezoidCanvasRenderer = (
   _scales: OrdinalScales,
   _layout: OrdinalLayout
 ): void => {
-  const trapNodes = nodes.filter((n): n is TrapezoidSceneNode => n.type === "trapezoid")
+  const trapNodes = nodes.filter(
+    (n): n is TrapezoidSceneNode => n.type === "trapezoid"
+  )
 
   for (const node of trapNodes) {
     const pts = node.points
@@ -34,7 +42,8 @@ export const trapezoidCanvasRenderer = (
     // "none"`, silently keeps the default black, and still strokes — drawing a
     // black outline where SVG (stroke="none") paints nothing.
     if (node.style?.stroke && node.style.stroke !== "none") {
-      ctx.strokeStyle = resolveCSSColor(ctx, node.style.stroke) || node.style.stroke
+      ctx.strokeStyle =
+        resolveCSSColor(ctx, node.style.stroke) || node.style.stroke
       ctx.lineWidth = node.style.strokeWidth || 1
       ctx.stroke()
     }
@@ -69,7 +78,14 @@ export const funnelLabelRenderer = (
   )
 
   // Check if any rect has label metadata (showLabels was on)
-  if (rects.length === 0 || !rects.some(r => r.datum?.__funnelStepLabel != null || r.datum?.__funnelValueLabelX != null)) {
+  if (
+    rects.length === 0 ||
+    !rects.some(
+      (r) =>
+        r.datum?.__funnelStepLabel != null ||
+        r.datum?.__funnelValueLabelX != null
+    )
+  ) {
     return
   }
 

@@ -11,9 +11,16 @@ let lastOrdinalFrameProps = {} as CapturedOrdinalFrameProps
 vi.mock("../../stream/StreamOrdinalFrame", () => {
   return {
     __esModule: true,
-    default: React.forwardRef<Partial<StreamOrdinalFrameHandle>, CapturedOrdinalFrameProps>((props, _ref) => {
+    default: React.forwardRef<
+      Partial<StreamOrdinalFrameHandle>,
+      CapturedOrdinalFrameProps
+    >((props, _ref) => {
       lastOrdinalFrameProps = props
-      return <div className="stream-ordinal-frame"><svg /></div>
+      return (
+        <div className="stream-ordinal-frame">
+          <svg />
+        </div>
+      )
     })
   }
 })
@@ -27,7 +34,7 @@ describe("SwimlaneChart", () => {
     { category: "Lane A", task: "Design", value: 3 },
     { category: "Lane A", task: "Dev", value: 5 },
     { category: "Lane B", task: "Design", value: 2 },
-    { category: "Lane B", task: "QA", value: 4 },
+    { category: "Lane B", task: "QA", value: 4 }
   ]
 
   it("renders without crashing with required props", () => {
@@ -81,7 +88,7 @@ describe("SwimlaneChart", () => {
   it("supports custom accessors", () => {
     const customData = [
       { lane: "A", type: "X", size: 10 },
-      { lane: "B", type: "Y", size: 20 },
+      { lane: "B", type: "Y", size: 20 }
     ]
     render(
       <TooltipProvider>
@@ -110,7 +117,11 @@ describe("SwimlaneChart", () => {
   it("supports vertical orientation", () => {
     render(
       <TooltipProvider>
-        <SwimlaneChart data={sampleData} subcategoryAccessor="task" orientation="vertical" />
+        <SwimlaneChart
+          data={sampleData}
+          subcategoryAccessor="task"
+          orientation="vertical"
+        />
       </TooltipProvider>
     )
     expect(lastOrdinalFrameProps.projection).toBe("vertical")
@@ -119,7 +130,12 @@ describe("SwimlaneChart", () => {
   it("applies custom width and height", () => {
     render(
       <TooltipProvider>
-        <SwimlaneChart data={sampleData} subcategoryAccessor="task" width={800} height={500} />
+        <SwimlaneChart
+          data={sampleData}
+          subcategoryAccessor="task"
+          width={800}
+          height={500}
+        />
       </TooltipProvider>
     )
     expect(lastOrdinalFrameProps.size).toEqual([800, 500])
@@ -130,7 +146,12 @@ describe("SwimlaneChart", () => {
       const onBrush = vi.fn()
       render(
         <TooltipProvider>
-          <SwimlaneChart data={sampleData} subcategoryAccessor="task" brush onBrush={onBrush} />
+          <SwimlaneChart
+            data={sampleData}
+            subcategoryAccessor="task"
+            brush
+            onBrush={onBrush}
+          />
         </TooltipProvider>
       )
       expect(lastOrdinalFrameProps.brush).toEqual({ dimension: "r" })
@@ -150,7 +171,11 @@ describe("SwimlaneChart", () => {
     it("passes brush when linkedBrush is set even without explicit brush prop", () => {
       render(
         <TooltipProvider>
-          <SwimlaneChart data={sampleData} subcategoryAccessor="task" linkedBrush="myBrush" />
+          <SwimlaneChart
+            data={sampleData}
+            subcategoryAccessor="task"
+            linkedBrush="myBrush"
+          />
         </TooltipProvider>
       )
       expect(lastOrdinalFrameProps.brush).toEqual({ dimension: "r" })
@@ -160,7 +185,12 @@ describe("SwimlaneChart", () => {
       const onBrush = vi.fn()
       render(
         <TooltipProvider>
-          <SwimlaneChart data={sampleData} subcategoryAccessor="task" brush onBrush={onBrush} />
+          <SwimlaneChart
+            data={sampleData}
+            subcategoryAccessor="task"
+            brush
+            onBrush={onBrush}
+          />
         </TooltipProvider>
       )
       // Simulate the brush callback
@@ -173,7 +203,12 @@ describe("SwimlaneChart", () => {
       const onBrush = vi.fn()
       render(
         <TooltipProvider>
-          <SwimlaneChart data={sampleData} subcategoryAccessor="task" brush onBrush={onBrush} />
+          <SwimlaneChart
+            data={sampleData}
+            subcategoryAccessor="task"
+            brush
+            onBrush={onBrush}
+          />
         </TooltipProvider>
       )
       lastOrdinalFrameProps.onBrush(null)
@@ -203,7 +238,9 @@ describe("SwimlaneChart", () => {
           <SwimlaneChart ref={ref} subcategoryAccessor="task" />
         </TooltipProvider>
       )
-      expect(() => ref.current!.push({ category: "A", task: "Dev", value: 5 })).not.toThrow()
+      expect(() =>
+        ref.current!.push({ category: "A", task: "Dev", value: 5 })
+      ).not.toThrow()
     })
 
     it("getData returns empty array when frame ref is not connected", () => {
@@ -221,7 +258,11 @@ describe("SwimlaneChart", () => {
     it("shows legend when colorBy is set", () => {
       render(
         <TooltipProvider>
-          <SwimlaneChart data={sampleData} subcategoryAccessor="task" colorBy="task" />
+          <SwimlaneChart
+            data={sampleData}
+            subcategoryAccessor="task"
+            colorBy="task"
+          />
         </TooltipProvider>
       )
       expect(lastOrdinalFrameProps.legend).toBeDefined()
@@ -232,7 +273,11 @@ describe("SwimlaneChart", () => {
     it("passes noop tooltip when tooltip is false", () => {
       render(
         <TooltipProvider>
-          <SwimlaneChart data={sampleData} subcategoryAccessor="task" tooltip={false} />
+          <SwimlaneChart
+            data={sampleData}
+            subcategoryAccessor="task"
+            tooltip={false}
+          />
         </TooltipProvider>
       )
       expect(typeof lastOrdinalFrameProps.tooltipContent).toBe("function")
@@ -244,7 +289,11 @@ describe("SwimlaneChart", () => {
     it("forwards roundedTop to the ordinal frame", () => {
       render(
         <TooltipProvider>
-          <SwimlaneChart data={sampleData} subcategoryAccessor="task" roundedTop={6} />
+          <SwimlaneChart
+            data={sampleData}
+            subcategoryAccessor="task"
+            roundedTop={6}
+          />
         </TooltipProvider>
       )
       expect(lastOrdinalFrameProps.roundedTop).toBe(6)
@@ -263,7 +312,11 @@ describe("SwimlaneChart", () => {
   it("passes showCategoryTicks={false} to frame and suppresses oLabel", () => {
     render(
       <TooltipProvider>
-        <SwimlaneChart data={sampleData} subcategoryAccessor="task" showCategoryTicks={false} />
+        <SwimlaneChart
+          data={sampleData}
+          subcategoryAccessor="task"
+          showCategoryTicks={false}
+        />
       </TooltipProvider>
     )
     expect(lastOrdinalFrameProps.showCategoryTicks).toBe(false)
@@ -283,7 +336,11 @@ describe("SwimlaneChart", () => {
     it("sparkline mode shrinks dimensions and turns axes off", () => {
       render(
         <TooltipProvider>
-          <SwimlaneChart data={sampleData} subcategoryAccessor="task" mode="sparkline" />
+          <SwimlaneChart
+            data={sampleData}
+            subcategoryAccessor="task"
+            mode="sparkline"
+          />
         </TooltipProvider>
       )
       expect(lastOrdinalFrameProps.size).toEqual([120, 24])
@@ -293,7 +350,11 @@ describe("SwimlaneChart", () => {
     it("context mode shrinks dimensions and turns axes off", () => {
       render(
         <TooltipProvider>
-          <SwimlaneChart data={sampleData} subcategoryAccessor="task" mode="context" />
+          <SwimlaneChart
+            data={sampleData}
+            subcategoryAccessor="task"
+            mode="context"
+          />
         </TooltipProvider>
       )
       expect(lastOrdinalFrameProps.size).toEqual([400, 250])
@@ -324,7 +385,11 @@ describe("SwimlaneChart", () => {
       // the 1px target rather than the 40px default.
       render(
         <TooltipProvider>
-          <SwimlaneChart data={sampleData} subcategoryAccessor="task" mode="sparkline" />
+          <SwimlaneChart
+            data={sampleData}
+            subcategoryAccessor="task"
+            mode="sparkline"
+          />
         </TooltipProvider>
       )
       expect(lastOrdinalFrameProps.barPadding).toBe(1)
@@ -334,11 +399,17 @@ describe("SwimlaneChart", () => {
       // 10 categories at 24px height with 1px padding would shrink each lane
       // below 2px. The formula `(avail - 2n) / (n - 1)` yields ~0.44px.
       const crowdedData = Array.from({ length: 10 }, (_, i) => ({
-        category: `Lane ${i}`, task: "t", value: 1,
+        category: `Lane ${i}`,
+        task: "t",
+        value: 1
       }))
       render(
         <TooltipProvider>
-          <SwimlaneChart data={crowdedData} subcategoryAccessor="task" mode="sparkline" />
+          <SwimlaneChart
+            data={crowdedData}
+            subcategoryAccessor="task"
+            mode="sparkline"
+          />
         </TooltipProvider>
       )
       expect(lastOrdinalFrameProps.barPadding).toBeLessThan(1)
@@ -348,7 +419,12 @@ describe("SwimlaneChart", () => {
     it("user-supplied barPadding wins over mode default", () => {
       render(
         <TooltipProvider>
-          <SwimlaneChart data={sampleData} subcategoryAccessor="task" mode="sparkline" barPadding={10} />
+          <SwimlaneChart
+            data={sampleData}
+            subcategoryAccessor="task"
+            mode="sparkline"
+            barPadding={10}
+          />
         </TooltipProvider>
       )
       expect(lastOrdinalFrameProps.barPadding).toBe(10)
@@ -373,9 +449,10 @@ describe("SwimlaneChart", () => {
         </TooltipProvider>
       )
       expect(lastOrdinalFrameProps.data).toEqual(sampleData)
-      const hookErr = errSpy.mock.calls.some((c) =>
-        String(c[0]).includes("Rendered more hooks") ||
-        String(c[0]).includes("change in the order of Hooks")
+      const hookErr = errSpy.mock.calls.some(
+        (c) =>
+          String(c[0]).includes("Rendered more hooks") ||
+          String(c[0]).includes("change in the order of Hooks")
       )
       expect(hookErr).toBe(false)
     } finally {

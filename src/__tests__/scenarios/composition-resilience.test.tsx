@@ -11,14 +11,18 @@ import { ChartGrid, type ChartEmphasis } from "../../components/ChartGrid"
 import {
   SafeRender,
   renderEmptyState,
-  renderLoadingState,
+  renderLoadingState
 } from "../../components/charts/shared/withChartWrapper"
 import type { ReactElement } from "react"
 
 // ── Helpers ─────────────────────────────────────────────────────────────
 
 /** A component that always throws during render */
-function ThrowingChart({ message = "Boom!" }: { message?: string }): ReactElement {
+function ThrowingChart({
+  message = "Boom!"
+}: {
+  message?: string
+}): ReactElement {
   throw new Error(message)
 }
 
@@ -121,7 +125,9 @@ describe("ChartGrid Composition", () => {
       </ChartGrid>
     )
 
-    const grid = container.querySelector(".semiotic-chart-grid.my-grid") as HTMLElement
+    const grid = container.querySelector(
+      ".semiotic-chart-grid.my-grid"
+    ) as HTMLElement
     expect(grid).toBeTruthy()
     expect(grid.style.padding).toBe("10px")
   })

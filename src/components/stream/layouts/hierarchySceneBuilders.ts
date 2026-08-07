@@ -24,7 +24,12 @@ import type {
   RealtimeEdge
 } from "../networkTypes"
 import type { Style } from "../types"
-import { DEPTH_PALETTE, contrastTextColor, resolveLabelFn, resolveDefaultNodeSize } from "./hierarchyUtils"
+import {
+  DEPTH_PALETTE,
+  contrastTextColor,
+  resolveLabelFn,
+  resolveDefaultNodeSize
+} from "./hierarchyUtils"
 import { wrapWithDataHint } from "../devDataAccessWarning"
 
 /**
@@ -33,7 +38,8 @@ import { wrapWithDataHint } from "../devDataAccessWarning"
  */
 function resolveDepthPalette(config: NetworkPipelineConfig): readonly string[] {
   if (Array.isArray(config.colorScheme)) return config.colorScheme
-  if (config.themeCategorical && config.themeCategorical.length > 0) return config.themeCategorical
+  if (config.themeCategorical && config.themeCategorical.length > 0)
+    return config.themeCategorical
   return DEPTH_PALETTE
 }
 
@@ -42,9 +48,11 @@ function resolveDepthPalette(config: NetworkPipelineConfig): readonly string[] {
  * theme primary > first color of theme categorical > hardcoded fallback.
  */
 function resolveDefaultFill(config: NetworkPipelineConfig): string {
-  if (Array.isArray(config.colorScheme) && config.colorScheme.length > 0) return config.colorScheme[0]
+  if (Array.isArray(config.colorScheme) && config.colorScheme.length > 0)
+    return config.colorScheme[0]
   if (config.themeSemantic?.primary) return config.themeSemantic.primary
-  if (config.themeCategorical && config.themeCategorical.length > 0) return config.themeCategorical[0]
+  if (config.themeCategorical && config.themeCategorical.length > 0)
+    return config.themeCategorical[0]
   return "#4d430c"
 }
 
@@ -136,7 +144,11 @@ export function buildTreeScene(
     const style: Style = {
       fill: "none",
       // Edge stroke: user > theme border (chart chrome) > theme secondary > #999.
-      stroke: userStyle.stroke || config.themeSemantic?.border || config.themeSemantic?.secondary || "#999",
+      stroke:
+        userStyle.stroke ||
+        config.themeSemantic?.border ||
+        config.themeSemantic?.secondary ||
+        "#999",
       strokeWidth: userStyle.strokeWidth ?? 1.5,
       opacity: userStyle.opacity ?? edgeOpacity
     }
@@ -297,9 +309,10 @@ export function buildRectScene(
       }
       // contrastTextColor works on hex/rgb strings; fall back to the theme
       // text color on CanvasPattern fills where no luminance can be computed.
-      const textColor = typeof fill === "string"
-        ? contrastTextColor(fill)
-        : (config.themeSemantic?.text ?? "#000")
+      const textColor =
+        typeof fill === "string"
+          ? contrastTextColor(fill)
+          : (config.themeSemantic?.text ?? "#000")
 
       if (isLeaf) {
         labels.push({
@@ -402,9 +415,10 @@ export function buildCircleScene(
       if (isLeaf) {
         // contrastTextColor works on hex/rgb strings; fall back to the theme
         // text color on CanvasPattern fills where no luminance can be computed.
-        const textColor = typeof fill === "string"
-          ? contrastTextColor(fill)
-          : (config.themeSemantic?.text ?? "#000")
+        const textColor =
+          typeof fill === "string"
+            ? contrastTextColor(fill)
+            : (config.themeSemantic?.text ?? "#000")
         labels.push({
           x: node.x,
           y: node.y,

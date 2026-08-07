@@ -18,7 +18,8 @@ export const HeatmapCapability: ChartCapability = {
 
   fits: (profile) => {
     if (profile.rowCount < 4) return "needs at least 4 cells"
-    if (!profile.primary.y) return "needs a numeric value to encode in cell color"
+    if (!profile.primary.y)
+      return "needs a numeric value to encode in cell color"
     // Heatmap needs two discrete axes. Acceptable shapes:
     //   • 2+ distinct categorical fields (category × category)
     //   • 1 categorical + 1 time field (category × time)
@@ -34,19 +35,21 @@ export const HeatmapCapability: ChartCapability = {
   },
 
   intentScores: {
-    "correlation": 3,
-    "distribution": 2,
+    correlation: 3,
+    distribution: 2,
     // compare-categories only works when we have a *matrix*, not a 1D categorical comparison
     "compare-categories": (p) => {
       const catCount = p.candidates.category.length
       return catCount >= 2 ? 4 : 1
     },
-    "composition-over-time": (p) => (p.hasTimeAxis && p.candidates.category.length >= 1 ? 4 : 1),
+    "composition-over-time": (p) =>
+      p.hasTimeAxis && p.candidates.category.length >= 1 ? 4 : 1
   },
 
   caveats: (p) => {
     const out: string[] = []
-    if ((p.uniqueXCount ?? 0) > 30) out.push("many x values — cells will be narrow")
+    if ((p.uniqueXCount ?? 0) > 30)
+      out.push("many x values — cells will be narrow")
     return out
   },
 
@@ -55,7 +58,7 @@ export const HeatmapCapability: ChartCapability = {
       key: "default",
       label: "Sequential color",
       props: {},
-      tags: ["sequential"],
+      tags: ["sequential"]
     },
     {
       key: "show-values",
@@ -64,8 +67,8 @@ export const HeatmapCapability: ChartCapability = {
       tags: ["labeled"],
       intentDeltas: { "compare-categories": +1 },
       rubricDeltas: { precision: +1 },
-      caveats: ["cell labels crowd dense matrices"],
-    },
+      caveats: ["cell labels crowd dense matrices"]
+    }
   ],
 
   buildProps: (profile, variant) => {
@@ -83,7 +86,7 @@ export const HeatmapCapability: ChartCapability = {
       xAccessor: xField,
       yAccessor: yField,
       valueAccessor: valueField,
-      ...(variant?.props ?? {}),
+      ...(variant?.props ?? {})
     }
   },
 
@@ -93,6 +96,6 @@ export const HeatmapCapability: ChartCapability = {
   // wide band where individual cell color is legible AND there are enough
   // cells to read a pattern (Munzner ch. 10: sequential colormap density).
   scaleFit: scaleHints({
-    rows: { sweetSpot: [100, 10000], caveatBelow: 25, caveatAbove: 50000 },
-  }),
+    rows: { sweetSpot: [100, 10000], caveatBelow: 25, caveatAbove: 50000 }
+  })
 }

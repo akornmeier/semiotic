@@ -6,7 +6,7 @@ import type {
   NetworkRectNode,
   NetworkCircleNode,
   NetworkSceneEdge,
-  NetworkCurvedEdge,
+  NetworkCurvedEdge
 } from "../stream/networkTypes"
 import type { Datum } from "../charts/shared/datumTypes"
 import { readField } from "./recipeUtils"
@@ -105,7 +105,11 @@ export interface LineageDagConfig {
     node: Datum
   }) => ReactNode
   /** Small type label shown above the name in `full` LOD. @default the semantic. */
-  typeLabel?: (info: { semantic: string; partition: string; node: Datum }) => string
+  typeLabel?: (info: {
+    semantic: string
+    partition: string
+    node: Datum
+  }) => string
 }
 
 const DEFAULT_PARTITION_COLORS: Record<string, string> = {
@@ -113,14 +117,14 @@ const DEFAULT_PARTITION_COLORS: Record<string, string> = {
   "topic-sink": "#b4451f",
   "topic-bridge": "#4b5a82",
   processor: "#34344a",
-  unknown: "#5a5a6a",
+  unknown: "#5a5a6a"
 }
 
 const DEFAULT_EDGE_COLORS: Record<string, string> = {
   internal: "var(--semiotic-border, #6b6b7d)",
   "cross-subtopology": "var(--semiotic-info, #6a8caf)",
   "topic-bridge": "var(--semiotic-secondary, #8b78c4)",
-  back: "var(--semiotic-danger, #e0556b)",
+  back: "var(--semiotic-danger, #e0556b)"
 }
 
 function normalizeStores(raw: unknown): LineageStoreSlot[] {
@@ -128,7 +132,10 @@ function normalizeStores(raw: unknown): LineageStoreSlot[] {
   return raw.map((s, i) =>
     typeof s === "string"
       ? { storeName: s, slotIndex: i }
-      : { storeName: String((s as LineageStoreSlot).storeName ?? ""), slotIndex: (s as LineageStoreSlot).slotIndex ?? i }
+      : {
+          storeName: String((s as LineageStoreSlot).storeName ?? ""),
+          slotIndex: (s as LineageStoreSlot).slotIndex ?? i
+        }
   )
 }
 
@@ -167,7 +174,9 @@ function normalizeStores(raw: unknown): LineageStoreSlot[] {
  * />
  * ```
  */
-export const lineageDagLayout: NetworkCustomLayout<LineageDagConfig> = (ctx) => {
+export const lineageDagLayout: NetworkCustomLayout<LineageDagConfig> = (
+  ctx
+) => {
   const cfg = ctx.config || {}
   const plot = ctx.dimensions.plot
 
@@ -209,8 +218,14 @@ export const lineageDagLayout: NetworkCustomLayout<LineageDagConfig> = (ctx) => 
   // ── Glyph size + level of detail ────────────────────────────────────────
   const availW = plot.width / Math.max(1, layerCount)
   const availH = plot.height / Math.max(1, maxLayerSize)
-  let w = Math.min(cfg.nodeWidth ?? 172, Math.max(8, availW - (cfg.minGapX ?? 26)))
-  let h = Math.min(cfg.nodeHeight ?? 54, Math.max(8, availH - (cfg.minGapY ?? 18)))
+  let w = Math.min(
+    cfg.nodeWidth ?? 172,
+    Math.max(8, availW - (cfg.minGapX ?? 26))
+  )
+  let h = Math.min(
+    cfg.nodeHeight ?? 54,
+    Math.max(8, availH - (cfg.minGapY ?? 18))
+  )
   const lod: LineageLod =
     cfg.lod && cfg.lod !== "auto"
       ? cfg.lod
@@ -232,8 +247,11 @@ export const lineageDagLayout: NetworkCustomLayout<LineageDagConfig> = (ctx) => 
   const usableH = Math.max(1, plot.height - h)
   const rowSpan = Math.max(1, maxLayerSize - 1)
   const xPx = (layer: number) =>
-    plot.x + w / 2 + (layerCount! > 1 ? layer / (layerCount! - 1) : 0.5) * usableW
-  const yPx = (row: number) => plot.y + h / 2 + ((row + rowSpan / 2) / rowSpan) * usableH
+    plot.x +
+    w / 2 +
+    (layerCount! > 1 ? layer / (layerCount! - 1) : 0.5) * usableW
+  const yPx = (row: number) =>
+    plot.y + h / 2 + ((row + rowSpan / 2) / rowSpan) * usableH
 
   // ── Reach / selection state ─────────────────────────────────────────────
   const reachSet = cfg.reachableIds ? new Set(cfg.reachableIds) : null
@@ -276,7 +294,8 @@ export const lineageDagLayout: NetworkCustomLayout<LineageDagConfig> = (ctx) => 
     // *highlights* a node across views rather than fighting the reach preview.
     const inReach = reachSet ? reachSet.has(id) : null
     const selMatch = sel?.isActive ? sel.predicate(rawDatum) : null
-    const dimmed = inReach !== null ? !inReach : selMatch !== null ? !selMatch : false
+    const dimmed =
+      inReach !== null ? !inReach : selMatch !== null ? !selMatch : false
     dimById.set(id, dimmed)
     // The selection ring is host-owned (`selectedId`) only — `ctx.selection`
     // is a dim/focus cue (it may carry a many-node reach set, which must not
@@ -297,11 +316,11 @@ export const lineageDagLayout: NetworkCustomLayout<LineageDagConfig> = (ctx) => 
           fill,
           opacity,
           stroke: selected ? accent : "transparent",
-          strokeWidth: selected ? 2 : 0,
+          strokeWidth: selected ? 2 : 0
         },
         datum: node,
         id,
-        label,
+        label
       }
       sceneNodes.push(dot)
     } else {
@@ -315,14 +334,25 @@ export const lineageDagLayout: NetworkCustomLayout<LineageDagConfig> = (ctx) => 
           fill,
           opacity,
           stroke: selected ? accent : border,
-          strokeWidth: selected ? 3 : 1,
+          strokeWidth: selected ? 3 : 1
         },
         datum: node,
         id,
-        label,
+        label
       }
       sceneNodes.push(rect)
-      glyphs.push({ id, cx, cy, partition, semantic, label, stores, opacity, selected, node: rawDatum })
+      glyphs.push({
+        id,
+        cx,
+        cy,
+        partition,
+        semantic,
+        label,
+        stores,
+        opacity,
+        selected,
+        node: rawDatum
+      })
     }
   }
 
@@ -338,8 +368,12 @@ export const lineageDagLayout: NetworkCustomLayout<LineageDagConfig> = (ctx) => 
     const isBack = Boolean(readField(edge, backAcc, false))
     const edgeType = String(readField(edge, edgeTypeAcc, "internal"))
     const dimmed = dimById.get(sId) || dimById.get(tId)
-    const opacity = dimmed ? Math.min(edgeOpacity, dimOpacity * 1.4) : edgeOpacity
-    const stroke = isBack ? edgeColors.back : edgeColors[edgeType] ?? edgeColors.internal
+    const opacity = dimmed
+      ? Math.min(edgeOpacity, dimOpacity * 1.4)
+      : edgeOpacity
+    const stroke = isBack
+      ? edgeColors.back
+      : (edgeColors[edgeType] ?? edgeColors.internal)
 
     let pathD: string
     if (isBack) {
@@ -369,9 +403,11 @@ export const lineageDagLayout: NetworkCustomLayout<LineageDagConfig> = (ctx) => 
         strokeWidth: isBack ? backEdgeWidth : edgeWidth,
         fill: "none",
         opacity,
-        ...(isBack ? { strokeDasharray: "5 4", strokeLinecap: "round" as const } : {}),
+        ...(isBack
+          ? { strokeDasharray: "5 4", strokeLinecap: "round" as const }
+          : {})
       },
-      datum: edge,
+      datum: edge
     }
     sceneEdges.push(curved)
   }
@@ -389,7 +425,7 @@ export const lineageDagLayout: NetworkCustomLayout<LineageDagConfig> = (ctx) => 
             chipColor,
             showChips,
             renderIcon: cfg.renderIcon,
-            typeLabel: cfg.typeLabel,
+            typeLabel: cfg.typeLabel
           })
         )}
       </g>
@@ -430,7 +466,8 @@ function renderGlyph(
   // In icon LOD the glyph IS the node — let the icon fill the rect (a small
   // category-color-filled square). Otherwise reserve room for the label.
   const iconSize = lod === "icon" ? Math.min(w, h) : Math.min(h - 14, 26)
-  const iconColor = c.partColors[g.partition] ?? c.partColors.unknown ?? "#5a5a6a"
+  const iconColor =
+    c.partColors[g.partition] ?? c.partColors.unknown ?? "#5a5a6a"
   const padX = 8
   const textX = lod === "icon" ? 0 : padX + iconSize + 8
   const textColor = "var(--semiotic-text, #f4f4f8)"
@@ -438,7 +475,13 @@ function renderGlyph(
 
   const icon =
     c.renderIcon != null
-      ? c.renderIcon({ semantic: g.semantic, partition: g.partition, size: iconSize, color: iconColor, node: g.node })
+      ? c.renderIcon({
+          semantic: g.semantic,
+          partition: g.partition,
+          size: iconSize,
+          color: iconColor,
+          node: g.node
+        })
       : defaultIcon(g.semantic, g.partition, iconSize)
 
   const showType = lod === "full"
@@ -453,7 +496,9 @@ function renderGlyph(
       style={{ pointerEvents: "none" }}
     >
       {/* icon slot, vertically centered */}
-      <g transform={`translate(${lod === "icon" ? (w - iconSize) / 2 : padX}, ${(h - iconSize) / 2})`}>
+      <g
+        transform={`translate(${lod === "icon" ? (w - iconSize) / 2 : padX}, ${(h - iconSize) / 2})`}
+      >
         {icon}
       </g>
 
@@ -482,7 +527,7 @@ function renderGlyph(
               lineHeight: "18px",
               whiteSpace: "nowrap",
               overflow: "hidden",
-              textOverflow: "ellipsis",
+              textOverflow: "ellipsis"
             }}
           >
             {g.label}
@@ -500,11 +545,15 @@ function renderGlyph(
           fill={mutedColor}
           style={{ textTransform: "uppercase", letterSpacing: "0.04em" }}
         >
-          {(c.typeLabel
-            ? c.typeLabel({ semantic: g.semantic, partition: g.partition, node: g.node })
+          {c.typeLabel
+            ? c.typeLabel({
+                semantic: g.semantic,
+                partition: g.partition,
+                node: g.node
+              })
             : g.partition.startsWith("topic")
               ? "topic"
-              : g.semantic)}
+              : g.semantic}
         </text>
       )}
 
@@ -536,10 +585,14 @@ function renderGlyph(
  * square in the partition color with a 1–2 letter semantic code. The demo
  * overrides this with a proper KStreams icon set.
  */
-function defaultIcon(semantic: string, partition: string, size: number): ReactNode {
+function defaultIcon(
+  semantic: string,
+  partition: string,
+  size: number
+): ReactNode {
   const code = partition.startsWith("topic")
     ? "T"
-    : (
+    : ((
         {
           source: "SR",
           sink: "SK",
@@ -552,12 +605,18 @@ function defaultIcon(semantic: string, partition: string, size: number): ReactNo
           merge: "MG",
           suppress: "SP",
           select: "SE",
-          tostream: "TS",
+          tostream: "TS"
         } as Record<string, string>
-      )[semantic] ?? "PR"
+      )[semantic] ?? "PR")
   return (
     <g>
-      <rect width={size} height={size} rx={4} fill="rgba(255,255,255,0.08)" stroke="rgba(255,255,255,0.18)" />
+      <rect
+        width={size}
+        height={size}
+        rx={4}
+        fill="rgba(255,255,255,0.08)"
+        stroke="rgba(255,255,255,0.18)"
+      />
       <text
         x={size / 2}
         y={size / 2 + 0.5}

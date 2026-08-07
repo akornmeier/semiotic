@@ -2,7 +2,10 @@ import * as React from "react"
 import { vi, describe, it, expect, beforeEach, afterEach } from "vitest"
 import { act, fireEvent, render, waitFor } from "@testing-library/react"
 import StreamGeoFrame from "./StreamGeoFrame"
-import { createMockCanvasContext, setupCanvasMock } from "../../test-utils/canvasMock"
+import {
+  createMockCanvasContext,
+  setupCanvasMock
+} from "../../test-utils/canvasMock"
 import type { StreamGeoFrameHandle } from "./geoTypes"
 
 // ResizeObserver is polyfilled globally in src/setupTests.ts.
@@ -35,7 +38,10 @@ describe("StreamGeoFrame", () => {
       const lineStyle = { stroke: "__LINE_STYLE__", strokeWidth: 2 }
 
       const StoreModule = await import("./GeoPipelineStore")
-      const updateSpy = vi.spyOn(StoreModule.GeoPipelineStore.prototype, "updateConfig")
+      const updateSpy = vi.spyOn(
+        StoreModule.GeoPipelineStore.prototype,
+        "updateConfig"
+      )
 
       try {
         render(
@@ -48,8 +54,12 @@ describe("StreamGeoFrame", () => {
           />
         )
 
-        const lastConfig = updateSpy.mock.calls[updateSpy.mock.calls.length - 1]?.[0]
-        expect(lastConfig, "updateConfig should be invoked with the initial merged config").toBeDefined()
+        const lastConfig =
+          updateSpy.mock.calls[updateSpy.mock.calls.length - 1]?.[0]
+        expect(
+          lastConfig,
+          "updateConfig should be invoked with the initial merged config"
+        ).toBeDefined()
 
         expect(lastConfig.areaStyle).toBe(areaStyle)
         expect(lastConfig.pointStyle).toBe(pointStyle)
@@ -69,7 +79,8 @@ describe("StreamGeoFrame", () => {
       )
 
       expect(
-        (container.querySelector(".stream-geo-frame") as HTMLElement).style.overflow
+        (container.querySelector(".stream-geo-frame") as HTMLElement).style
+          .overflow
       ).toBe("visible")
     })
 
@@ -87,7 +98,9 @@ describe("StreamGeoFrame", () => {
       expect(getByRole("button", { name: "Zoom in" })).toBeTruthy()
       expect(getByRole("button", { name: "Zoom out" })).toBeTruthy()
       expect(getByText("Example tiles")).toBeTruthy()
-      expect(container.querySelectorAll("canvas").length).toBeGreaterThanOrEqual(3)
+      expect(
+        container.querySelectorAll("canvas").length
+      ).toBeGreaterThanOrEqual(3)
     })
   })
 })
@@ -106,7 +119,9 @@ describe("StreamGeoFrame — legend category emission", () => {
     getContextSpy = vi
       .spyOn(HTMLCanvasElement.prototype, "getContext")
       .mockReturnValue(ctx as unknown as CanvasRenderingContext2D)
-    const path2DGlobal = globalThis as typeof globalThis & { Path2D?: typeof Path2D }
+    const path2DGlobal = globalThis as typeof globalThis & {
+      Path2D?: typeof Path2D
+    }
     if (!path2DGlobal.Path2D) {
       path2DGlobal.Path2D = class {
         constructor(_path?: string | Path2D) {}
@@ -136,7 +151,7 @@ describe("StreamGeoFrame — legend category emission", () => {
     act(() => {
       ref.current!.pushMany([
         { id: "a", lon: 0, lat: 0, cat: "A" },
-        { id: "b", lon: 10, lat: 10, cat: "B" },
+        { id: "b", lon: 10, lat: 10, cat: "B" }
       ])
     })
     await waitFor(() => {
@@ -163,7 +178,7 @@ describe("StreamGeoFrame — legend category emission", () => {
     const onObservation = vi.fn()
     const initialPoints = [
       { id: "a", lon: -120, lat: 35 },
-      { id: "b", lon: -70, lat: 42 },
+      { id: "b", lon: -70, lat: 42 }
     ]
     const { container } = render(
       <StreamGeoFrame
@@ -182,12 +197,14 @@ describe("StreamGeoFrame — legend category emission", () => {
 
     await act(async () => {
       ref.current!.removePoint("b")
-      await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()))
+      await new Promise<void>((resolve) =>
+        requestAnimationFrame(() => resolve())
+      )
     })
     onObservation.mockClear()
     fireEvent.keyDown(frame, { key: " " })
     expect(onObservation).not.toHaveBeenCalledWith(
-      expect.objectContaining({ type: "activate" }),
+      expect.objectContaining({ type: "activate" })
     )
   })
 
@@ -206,14 +223,22 @@ describe("StreamGeoFrame — legend category emission", () => {
           pointIdAccessor="id"
         />
       )
-      await act(async () => { ref.current!.push({ id: "a", lon: -100, lat: 40 }) })
-      await act(async () => { ref.current!.push({ id: "b", lon: -80, lat: 35 }) })
+      await act(async () => {
+        ref.current!.push({ id: "a", lon: -100, lat: 40 })
+      })
+      await act(async () => {
+        ref.current!.push({ id: "b", lon: -80, lat: 35 })
+      })
       expect(ref.current!.getData().length).toBe(2)
 
-      await act(async () => { ref.current!.clear() })
+      await act(async () => {
+        ref.current!.clear()
+      })
       expect(ref.current!.getData().length).toBe(0)
 
-      await act(async () => { ref.current!.push({ id: "c", lon: -120, lat: 45 }) })
+      await act(async () => {
+        ref.current!.push({ id: "c", lon: -120, lat: 45 })
+      })
       expect(ref.current!.getData().length).toBe(1)
     })
   })

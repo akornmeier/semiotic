@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest"
 import { OrdinalPipelineStore } from "./OrdinalPipelineStore"
 import {
   classifyOrdinalConfigPatch,
-  ORDINAL_CONFIG_PATCH_DEPENDENCIES,
+  ORDINAL_CONFIG_PATCH_DEPENDENCIES
 } from "./ordinalPipelineUpdateResults"
 import type { OrdinalPipelineConfig } from "./ordinalTypes"
 
@@ -77,8 +77,13 @@ describe("OrdinalPipelineStore update-result reference path", () => {
       bounded: true
     })
 
-    const accessor = store.updateConfigWithResult({ valueAccessor: "nextValue" })
-    expect(accessor.changeSet).toEqual({ kind: "config", keys: ["valueAccessor"] })
+    const accessor = store.updateConfigWithResult({
+      valueAccessor: "nextValue"
+    })
+    expect(accessor.changeSet).toEqual({
+      kind: "config",
+      keys: ["valueAccessor"]
+    })
     expect(accessor.changed).toEqual(expect.any(Set))
     expect(accessor.changed.has("domain")).toBe(true)
     expect(accessor.changed.has("scene-geometry")).toBe(true)
@@ -116,18 +121,28 @@ describe("OrdinalPipelineStore update-result reference path", () => {
   it("declares retained-data, order, style, and future-only config patch effects", () => {
     const store = new OrdinalPipelineStore(makeConfig())
 
-    const accessor = store.updateConfigWithResult({ valueAccessor: "nextValue" })
-    expect(classifyOrdinalConfigPatch(accessor.changeSet.keys ?? []).retainedData).toBe("rebuild")
-    expect(ORDINAL_CONFIG_PATCH_DEPENDENCIES.valueAccessor.retainedData).toBe("rebuild")
+    const accessor = store.updateConfigWithResult({
+      valueAccessor: "nextValue"
+    })
+    expect(
+      classifyOrdinalConfigPatch(accessor.changeSet.keys ?? []).retainedData
+    ).toBe("rebuild")
+    expect(ORDINAL_CONFIG_PATCH_DEPENDENCIES.valueAccessor.retainedData).toBe(
+      "rebuild"
+    )
     expect(accessor.changed.has("domain")).toBe(true)
     expect(accessor.changed.has("layout")).toBe(true)
 
     const order = store.updateConfigWithResult({ oSort: "desc" })
-    expect(classifyOrdinalConfigPatch(order.changeSet.keys ?? []).retainedData).toBe("preserve")
+    expect(
+      classifyOrdinalConfigPatch(order.changeSet.keys ?? []).retainedData
+    ).toBe("preserve")
     expect(order.changed.has("layout")).toBe(true)
     expect(order.changed.has("domain")).toBe(false)
 
-    const style = store.updateConfigWithResult({ pieceStyle: () => ({ fill: "steelblue" }) })
+    const style = store.updateConfigWithResult({
+      pieceStyle: () => ({ fill: "steelblue" })
+    })
     expect(style.changed.has("scene-style")).toBe(true)
     expect(style.changed.has("layout")).toBe(false)
 

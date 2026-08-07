@@ -102,7 +102,14 @@ export function applyDistanceCartogram(
   const cartogramLayout =
     layoutMode === "strip"
       ? applyStripLayout(pointNodes, centerNode, costAcc, maxCost, layout)
-      : applyRadialLayout(pointNodes, centerNode, costAcc, maxCost, strength, layout)
+      : applyRadialLayout(
+          pointNodes,
+          centerNode,
+          costAcc,
+          maxCost,
+          strength,
+          layout
+        )
 
   // Reposition lines connecting repositioned points
   const lineNodes = scene.filter(
@@ -130,11 +137,11 @@ export function applyDistanceCartogram(
             const targetStart = ln.path[ln.path.length - 1]
             const sourceDelta: [number, number] = [
               srcPos[0] - sourceStart[0],
-              srcPos[1] - sourceStart[1],
+              srcPos[1] - sourceStart[1]
             ]
             const targetDelta: [number, number] = [
               tgtPos[0] - targetStart[0],
-              tgtPos[1] - targetStart[1],
+              tgtPos[1] - targetStart[1]
             ]
 
             const cumulative = [0]
@@ -143,18 +150,24 @@ export function applyDistanceCartogram(
                 cumulative[i - 1] +
                   Math.hypot(
                     ln.path[i][0] - ln.path[i - 1][0],
-                    ln.path[i][1] - ln.path[i - 1][1],
-                  ),
+                    ln.path[i][1] - ln.path[i - 1][1]
+                  )
               )
             }
             const totalLength = cumulative[cumulative.length - 1]
 
             ln.path = ln.path.map((point, index) => {
               const fraction =
-                totalLength > 0 ? cumulative[index] / totalLength : index / (ln.path.length - 1)
+                totalLength > 0
+                  ? cumulative[index] / totalLength
+                  : index / (ln.path.length - 1)
               return [
-                point[0] + sourceDelta[0] * (1 - fraction) + targetDelta[0] * fraction,
-                point[1] + sourceDelta[1] * (1 - fraction) + targetDelta[1] * fraction,
+                point[0] +
+                  sourceDelta[0] * (1 - fraction) +
+                  targetDelta[0] * fraction,
+                point[1] +
+                  sourceDelta[1] * (1 - fraction) +
+                  targetDelta[1] * fraction
               ]
             })
           } else {
@@ -183,7 +196,9 @@ function applyRadialLayout(
   const viewCx = layout.width / 2
   const viewCy = layout.height / 2
   const availableRadius = Math.min(layout.width, layout.height) / 2
-  const costScale = scaleLinear().domain([0, maxCost]).range([0, availableRadius])
+  const costScale = scaleLinear()
+    .domain([0, maxCost])
+    .range([0, availableRadius])
 
   for (const node of pointNodes) {
     if (node === centerNode) continue
@@ -191,15 +206,20 @@ function applyRadialLayout(
 
     const geographicX = node.x
     const geographicY = node.y
-    const angle = Math.atan2(geographicY - geographicCy, geographicX - geographicCx)
+    const angle = Math.atan2(
+      geographicY - geographicCy,
+      geographicX - geographicCx
+    )
     const geoDist = Math.hypot(
       geographicX - geographicCx,
-      geographicY - geographicCy,
+      geographicY - geographicCy
     )
     const cost = Number(costAcc(node.datum))
     const costDist =
       isFinite(cost) && cost >= 0
-        ? (maxCost > 0 ? costScale(cost) : 0)
+        ? maxCost > 0
+          ? costScale(cost)
+          : 0
         : geoDist
     const costX = viewCx + Math.cos(angle) * costDist
     const costY = viewCy + Math.sin(angle) * costDist
@@ -219,7 +239,7 @@ function applyRadialLayout(
     cy: centerNode.y,
     maxCost,
     availableRadius,
-    layout: "radial",
+    layout: "radial"
   }
 }
 
@@ -254,11 +274,8 @@ function applyStripLayout(
       continue
     }
     const cost = Number(costAcc(node.datum))
-    const x = pad + (
-      isFinite(cost) && cost >= 0 && maxCost > 0
-        ? costScale(cost)
-        : 0
-    )
+    const x =
+      pad + (isFinite(cost) && cost >= 0 && maxCost > 0 ? costScale(cost) : 0)
     node.x = x
     node.y = midY
     placed.push({ node, x })
@@ -296,6 +313,6 @@ function applyStripLayout(
     cy: midY,
     maxCost,
     availableRadius: stripLen,
-    layout: "strip",
+    layout: "strip"
   }
 }

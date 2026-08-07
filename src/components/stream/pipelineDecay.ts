@@ -26,7 +26,11 @@ import { opacityFromAge } from "../charts/shared/motionEncoding"
  * at the oldest). The buffer-based half-life / step defaults are passed
  * explicitly so the streaming ramp is unchanged from its standalone form.
  */
-export function computeDecayOpacity(decay: DecayConfig, bufferIndex: number, bufferSize: number): number {
+export function computeDecayOpacity(
+  decay: DecayConfig,
+  bufferIndex: number,
+  bufferSize: number
+): number {
   if (bufferSize <= 1) return 1
 
   const extent = bufferSize - 1

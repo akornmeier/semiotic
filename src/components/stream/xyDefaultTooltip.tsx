@@ -11,7 +11,8 @@ import { defaultTooltipStyle } from "../Tooltip/Tooltip"
 
 function formatTooltipValue(v: unknown): string {
   if (v == null) return ""
-  if (typeof v === "number") return Number.isInteger(v) ? String(v) : v.toFixed(2)
+  if (typeof v === "number")
+    return Number.isInteger(v) ? String(v) : v.toFixed(2)
   if (v instanceof Date) return v.toLocaleString()
   return String(v)
 }
@@ -46,7 +47,9 @@ function DefaultTooltip({ hover }: { hover: HoverData }) {
           {smart.entries.map((e) => (
             <div key={e.key} style={{ opacity: 0.7, fontSize: 11 }}>
               {e.key}:{" "}
-              <span style={{ fontWeight: 600 }}>{formatTooltipValue(e.value)}</span>
+              <span style={{ fontWeight: 600 }}>
+                {formatTooltipValue(e.value)}
+              </span>
             </div>
           ))}
         </div>

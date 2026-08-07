@@ -5,7 +5,7 @@ import {
   createSegmentLineStyle,
   stampForecastOpacity,
   SEGMENT_FIELD,
-  FORECAST_OPACITY_FIELD,
+  FORECAST_OPACITY_FIELD
 } from "./statisticalOverlays"
 import type { ForecastConfig, AnomalyConfig } from "./statisticalOverlays"
 import type { Datum } from "./datumTypes"
@@ -33,7 +33,7 @@ describe("buildAnomalyAnnotations", () => {
       bandOpacity: 0.5,
       anomalyColor: "#00ff00",
       anomalyRadius: 10,
-      label: "My Band",
+      label: "My Band"
     }
     const result = buildAnomalyAnnotations(config)
     expect(result[0].threshold).toBe(3)
@@ -52,7 +52,7 @@ describe("buildForecast — auto mode", () => {
   const makeTimeSeries = (n: number) =>
     Array.from({ length: n }, (_, i) => ({
       time: i,
-      value: 10 + 2 * i,
+      value: 10 + 2 * i
     }))
 
   it("returns original data unchanged when trainEnd is not provided", () => {
@@ -66,7 +66,7 @@ describe("buildForecast — auto mode", () => {
     const data = makeTimeSeries(20)
     const result = buildForecast(data, "time", "value", {
       trainEnd: 10,
-      steps: 5,
+      steps: 5
     })
 
     const segments = result.processedData.map((d) => d[SEGMENT_FIELD])
@@ -81,7 +81,7 @@ describe("buildForecast — auto mode", () => {
     const data = makeTimeSeries(20)
     const result = buildForecast(data, "time", "value", {
       trainEnd: 10,
-      steps: 5,
+      steps: 5
     })
 
     const forecastPoints = result.processedData.filter(
@@ -100,7 +100,7 @@ describe("buildForecast — auto mode", () => {
     const data = makeTimeSeries(20)
     const result = buildForecast(data, "time", "value", {
       trainEnd: 10,
-      steps: 5,
+      steps: 5
     })
 
     const types = result.annotations.map((a) => a.type)
@@ -112,7 +112,7 @@ describe("buildForecast — auto mode", () => {
     const data = makeTimeSeries(20)
     const result = buildForecast(data, "time", "value", {
       trainEnd: 10,
-      steps: 3,
+      steps: 3
     })
 
     const threshold = result.annotations.find((a) => a.type === "x-threshold")
@@ -142,13 +142,11 @@ describe("buildForecast — auto mode", () => {
     const result = buildForecast(data, "time", "value", {
       trainEnd: 10,
       steps: 5,
-      confidence: 0.95,
+      confidence: 0.95
     })
 
     const forecastPoints = result.processedData.filter(
-      (d) =>
-        d[SEGMENT_FIELD] === "forecast" &&
-        d.__forecastUpper !== undefined
+      (d) => d[SEGMENT_FIELD] === "forecast" && d.__forecastUpper !== undefined
     )
     expect(forecastPoints.length).toBeGreaterThan(0)
 
@@ -162,7 +160,7 @@ describe("buildForecast — auto mode", () => {
   it("handles empty data array", () => {
     const result = buildForecast([], "time", "value", {
       trainEnd: 5,
-      steps: 3,
+      steps: 3
     })
     // Should not crash; annotations still include x-threshold
     expect(result.processedData).toHaveLength(0)
@@ -173,11 +171,11 @@ describe("buildForecast — auto mode", () => {
   it("handles data too short for regression (fewer than 3 training points)", () => {
     const data = [
       { time: 1, value: 10 },
-      { time: 2, value: 20 },
+      { time: 2, value: 20 }
     ]
     const result = buildForecast(data, "time", "value", {
       trainEnd: 5,
-      steps: 3,
+      steps: 3
     })
 
     // No envelope because regression requires >= 3 points
@@ -192,18 +190,16 @@ describe("buildForecast — auto mode", () => {
   it("handles all values identical (zero variance)", () => {
     const data = Array.from({ length: 10 }, (_, i) => ({
       time: i,
-      value: 42,
+      value: 42
     }))
     const result = buildForecast(data, "time", "value", {
       trainEnd: 5,
-      steps: 3,
+      steps: 3
     })
 
     // Should not throw; forecast values should all be close to 42
     const forecastPoints = result.processedData.filter(
-      (d) =>
-        d[SEGMENT_FIELD] === "forecast" &&
-        d.__forecastUpper !== undefined
+      (d) => d[SEGMENT_FIELD] === "forecast" && d.__forecastUpper !== undefined
     )
     for (const fp of forecastPoints) {
       expect(fp.value).toBeCloseTo(42, 1)
@@ -214,7 +210,7 @@ describe("buildForecast — auto mode", () => {
     const data = makeTimeSeries(20)
     const result = buildForecast(data, "time", "value", {
       trainEnd: 10,
-      steps: 5,
+      steps: 5
     })
 
     // Find the transition from training to observed
@@ -237,11 +233,46 @@ describe("buildForecast — auto mode", () => {
 
 describe("buildForecast — pre-computed mode", () => {
   const makePrecomputedData = () => [
-    { time: 0, value: 10, isTraining: true, isForecast: false, upper: 12, lower: 8 },
-    { time: 1, value: 15, isTraining: true, isForecast: false, upper: 17, lower: 13 },
-    { time: 2, value: 20, isTraining: false, isForecast: false, upper: 22, lower: 18 },
-    { time: 3, value: 25, isTraining: false, isForecast: true, upper: 30, lower: 20 },
-    { time: 4, value: 30, isTraining: false, isForecast: true, upper: 38, lower: 22 },
+    {
+      time: 0,
+      value: 10,
+      isTraining: true,
+      isForecast: false,
+      upper: 12,
+      lower: 8
+    },
+    {
+      time: 1,
+      value: 15,
+      isTraining: true,
+      isForecast: false,
+      upper: 17,
+      lower: 13
+    },
+    {
+      time: 2,
+      value: 20,
+      isTraining: false,
+      isForecast: false,
+      upper: 22,
+      lower: 18
+    },
+    {
+      time: 3,
+      value: 25,
+      isTraining: false,
+      isForecast: true,
+      upper: 30,
+      lower: 20
+    },
+    {
+      time: 4,
+      value: 30,
+      isTraining: false,
+      isForecast: true,
+      upper: 38,
+      lower: 22
+    }
   ]
 
   it("tags data with correct segments using string accessors", () => {
@@ -250,7 +281,7 @@ describe("buildForecast — pre-computed mode", () => {
       isTraining: "isTraining",
       isForecast: "isForecast",
       upperBounds: "upper",
-      lowerBounds: "lower",
+      lowerBounds: "lower"
     }
 
     const result = buildForecast(data, "time", "value", config)
@@ -277,7 +308,7 @@ describe("buildForecast — pre-computed mode", () => {
       isTraining: "isTraining",
       isForecast: "isForecast",
       upperBounds: "upper",
-      lowerBounds: "lower",
+      lowerBounds: "lower"
     }
 
     const result = buildForecast(data, "time", "value", config)
@@ -293,7 +324,7 @@ describe("buildForecast — pre-computed mode", () => {
       isTraining: (d: Datum) => d.isTraining,
       isForecast: (d: Datum) => d.isForecast,
       upperBounds: (d: Datum) => d.upper,
-      lowerBounds: (d: Datum) => d.lower,
+      lowerBounds: (d: Datum) => d.lower
     }
 
     const result = buildForecast(data, "time", "value", config)
@@ -314,10 +345,10 @@ describe("buildForecast — pre-computed mode", () => {
     const data = [
       { time: 0, value: 10, isAnomaly: false },
       { time: 1, value: 100, isAnomaly: true },
-      { time: 2, value: 12, isAnomaly: false },
+      { time: 2, value: 12, isAnomaly: false }
     ]
     const config: ForecastConfig = {
-      isAnomaly: "isAnomaly",
+      isAnomaly: "isAnomaly"
     }
 
     const result = buildForecast(data, "time", "value", config)
@@ -334,7 +365,7 @@ describe("buildForecast — pre-computed mode", () => {
     const data = makePrecomputedData()
     const config: ForecastConfig = {
       isTraining: "isTraining",
-      isForecast: "isForecast",
+      isForecast: "isForecast"
     }
 
     const result = buildForecast(data, "time", "value", config)
@@ -346,7 +377,7 @@ describe("buildForecast — pre-computed mode", () => {
     const data = makePrecomputedData()
     const config: ForecastConfig = {
       isTraining: "isTraining",
-      isForecast: "isForecast",
+      isForecast: "isForecast"
     }
     const anomalyConfig: AnomalyConfig = { threshold: 3 }
 
@@ -372,13 +403,13 @@ describe("buildForecast — multi-metric _groupBy boundary duplication", () => {
       { time: 2, value: 14, metric: "A", isTraining: false, isForecast: false },
       { time: 2, value: 24, metric: "B", isTraining: false, isForecast: false },
       { time: 3, value: 16, metric: "A", isTraining: false, isForecast: false },
-      { time: 3, value: 26, metric: "B", isTraining: false, isForecast: false },
+      { time: 3, value: 26, metric: "B", isTraining: false, isForecast: false }
     ]
 
     const config: ForecastConfig = {
       isTraining: "isTraining",
       isForecast: "isForecast",
-      _groupBy: "metric",
+      _groupBy: "metric"
     }
 
     const result = buildForecast(data, "time", "value", config)
@@ -427,12 +458,12 @@ describe("buildForecast — multi-metric _groupBy boundary duplication", () => {
       { time: 0, value: 10, isTraining: true, isForecast: false },
       { time: 1, value: 12, isTraining: true, isForecast: false },
       { time: 2, value: 14, isTraining: false, isForecast: false },
-      { time: 3, value: 16, isTraining: false, isForecast: false },
+      { time: 3, value: 16, isTraining: false, isForecast: false }
     ]
 
     const config: ForecastConfig = {
       isTraining: "isTraining",
-      isForecast: "isForecast",
+      isForecast: "isForecast"
     }
 
     const result = buildForecast(data, "time", "value", config)
@@ -460,13 +491,13 @@ describe("buildForecast — multi-metric _groupBy boundary duplication", () => {
       { time: 1, value: 12, metric: "A", isTraining: true, isForecast: false },
       { time: 2, value: 14, metric: "A", isTraining: false, isForecast: false },
       { time: 3, value: 16, metric: "A", isTraining: false, isForecast: true },
-      { time: 4, value: 18, metric: "A", isTraining: false, isForecast: true },
+      { time: 4, value: 18, metric: "A", isTraining: false, isForecast: true }
     ]
 
     const config: ForecastConfig = {
       isTraining: "isTraining",
       isForecast: "isForecast",
-      _groupBy: "metric",
+      _groupBy: "metric"
     }
 
     const result = buildForecast(data, "time", "value", config)
@@ -518,7 +549,7 @@ describe("createSegmentLineStyle", () => {
     const config: ForecastConfig = {
       trainDasharray: "12,6",
       forecastDasharray: "2,2",
-      color: "#ff0000",
+      color: "#ff0000"
     }
     const styleFn = createSegmentLineStyle(baseStyle, config)
 
@@ -535,7 +566,7 @@ describe("createSegmentLineStyle", () => {
       stroke: "#333",
       strokeWidth: 2,
       opacity: 0.8,
-      strokeLinecap: "round",
+      strokeLinecap: "round"
     })
     const styleFn = createSegmentLineStyle(richBase, {})
 
@@ -547,7 +578,10 @@ describe("createSegmentLineStyle", () => {
 
   it("uses a stamped per-point opacity over the flat forecastOpacity", () => {
     const styleFn = createSegmentLineStyle(baseStyle, { forecastOpacity: 0.9 })
-    const result = styleFn({ [SEGMENT_FIELD]: "forecast", [FORECAST_OPACITY_FIELD]: 0.3 })
+    const result = styleFn({
+      [SEGMENT_FIELD]: "forecast",
+      [FORECAST_OPACITY_FIELD]: 0.3
+    })
     expect(result.strokeOpacity).toBe(0.3)
   })
 
@@ -572,9 +606,14 @@ describe("stampForecastOpacity", () => {
     const points: Datum[] = [
       { upper: 1, lower: 0 }, // narrowest → max opacity
       { upper: 5, lower: 0 },
-      { upper: 11, lower: 1 }, // widest → min opacity
+      { upper: 11, lower: 1 } // widest → min opacity
     ]
-    stampForecastOpacity(points, { uncertaintyOpacity: true }, getUpper, getLower)
+    stampForecastOpacity(
+      points,
+      { uncertaintyOpacity: true },
+      getUpper,
+      getLower
+    )
     const ops = points.map((p) => p[FORECAST_OPACITY_FIELD] as number)
     expect(ops[0]).toBeCloseTo(1, 9) // default max
     expect(ops[2]).toBeCloseTo(0.15, 9) // default min
@@ -585,16 +624,26 @@ describe("stampForecastOpacity", () => {
   it("honors a custom opacity range", () => {
     const points: Datum[] = [
       { upper: 1, lower: 0 },
-      { upper: 11, lower: 1 },
+      { upper: 11, lower: 1 }
     ]
-    stampForecastOpacity(points, { uncertaintyOpacity: { min: 0.4, max: 0.8 } }, getUpper, getLower)
+    stampForecastOpacity(
+      points,
+      { uncertaintyOpacity: { min: 0.4, max: 0.8 } },
+      getUpper,
+      getLower
+    )
     expect(points[0][FORECAST_OPACITY_FIELD]).toBeCloseTo(0.8, 9)
     expect(points[1][FORECAST_OPACITY_FIELD]).toBeCloseTo(0.4, 9)
   })
 
   it("maps confidence to opacity (higher confidence → more opaque)", () => {
     const points: Datum[] = [{ conf: 1 }, { conf: 0 }, { conf: 0.5 }]
-    stampForecastOpacity(points, { confidenceAccessor: "conf" }, getUpper, getLower)
+    stampForecastOpacity(
+      points,
+      { confidenceAccessor: "conf" },
+      getUpper,
+      getLower
+    )
     expect(points[0][FORECAST_OPACITY_FIELD]).toBe(1)
     expect(points[1][FORECAST_OPACITY_FIELD]).toBe(0.15)
     expect(points[2][FORECAST_OPACITY_FIELD]).toBeCloseTo(0.575, 5)
@@ -602,7 +651,12 @@ describe("stampForecastOpacity", () => {
 
   it("clamps out-of-range confidence values", () => {
     const points: Datum[] = [{ conf: 5 }, { conf: -2 }]
-    stampForecastOpacity(points, { confidenceAccessor: "conf" }, getUpper, getLower)
+    stampForecastOpacity(
+      points,
+      { confidenceAccessor: "conf" },
+      getUpper,
+      getLower
+    )
     expect(points[0][FORECAST_OPACITY_FIELD]).toBe(1)
     expect(points[1][FORECAST_OPACITY_FIELD]).toBe(0.15)
   })
@@ -615,11 +669,12 @@ describe("buildForecast — uncertainty opacity (auto mode)", () => {
     const config: ForecastConfig = {
       trainEnd: 9,
       steps: 5,
-      uncertaintyOpacity: true,
+      uncertaintyOpacity: true
     }
     const { processedData } = buildForecast(data, "x", "y", config)
     const forecastPts = processedData.filter(
-      (d) => d[SEGMENT_FIELD] === "forecast" && d[FORECAST_OPACITY_FIELD] != null
+      (d) =>
+        d[SEGMENT_FIELD] === "forecast" && d[FORECAST_OPACITY_FIELD] != null
     )
     expect(forecastPts.length).toBeGreaterThan(0)
     const ops = forecastPts.map((d) => d[FORECAST_OPACITY_FIELD] as number)

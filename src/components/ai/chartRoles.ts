@@ -12,14 +12,31 @@ import type { Datum } from "../charts/shared/datumTypes"
  */
 
 export const XY_FAMILY = new Set([
-  "LineChart", "AreaChart", "StackedAreaChart", "DifferenceChart", "Scatterplot",
-  "BubbleChart", "ConnectedScatterplot", "QuadrantChart", "MultiAxisLineChart", "MinimapChart",
+  "LineChart",
+  "AreaChart",
+  "StackedAreaChart",
+  "DifferenceChart",
+  "Scatterplot",
+  "BubbleChart",
+  "ConnectedScatterplot",
+  "QuadrantChart",
+  "MultiAxisLineChart",
+  "MinimapChart"
 ])
 export const BAR_FAMILY = new Set([
-  "BarChart", "StackedBarChart", "GroupedBarChart", "DotPlot",
+  "BarChart",
+  "StackedBarChart",
+  "GroupedBarChart",
+  "DotPlot"
 ])
 export const PART_TO_WHOLE = new Set(["PieChart", "DonutChart", "FunnelChart"])
-export const DISTRIBUTION = new Set(["Histogram", "BoxPlot", "ViolinPlot", "RidgelinePlot", "SwarmPlot"])
+export const DISTRIBUTION = new Set([
+  "Histogram",
+  "BoxPlot",
+  "ViolinPlot",
+  "RidgelinePlot",
+  "SwarmPlot"
+])
 
 export interface ChartRoles {
   measure?: string
@@ -30,16 +47,27 @@ export interface ChartRoles {
 
 /** The measure (quantitative) and dimension (categorical/ordered) accessors, by family. */
 export function roles(component: string, props: Datum): ChartRoles {
-  if (BAR_FAMILY.has(component) || PART_TO_WHOLE.has(component) || component === "SwimlaneChart" || component === "GaugeChart") {
+  if (
+    BAR_FAMILY.has(component) ||
+    PART_TO_WHOLE.has(component) ||
+    component === "SwimlaneChart" ||
+    component === "GaugeChart"
+  ) {
     return {
-      measure: props.valueAccessor as string | undefined, measureFallback: "value",
-      dimension: (props.categoryAccessor ?? props.stepAccessor) as string | undefined, dimensionFallback: "category",
+      measure: props.valueAccessor as string | undefined,
+      measureFallback: "value",
+      dimension: (props.categoryAccessor ?? props.stepAccessor) as
+        | string
+        | undefined,
+      dimensionFallback: "category"
     }
   }
   // XY + distribution default
   return {
-    measure: (props.yAccessor ?? props.valueAccessor) as string | undefined, measureFallback: "y",
-    dimension: props.xAccessor as string | undefined, dimensionFallback: "x",
+    measure: (props.yAccessor ?? props.valueAccessor) as string | undefined,
+    measureFallback: "y",
+    dimension: props.xAccessor as string | undefined,
+    dimensionFallback: "x"
   }
 }
 

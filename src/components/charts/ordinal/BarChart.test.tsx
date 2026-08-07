@@ -10,7 +10,7 @@ import {
   BAR_INITIAL,
   BAR_EXTENDED,
   BAR_COLORED,
-  NAMED_COUNT_DATA,
+  NAMED_COUNT_DATA
 } from "../../../test-utils/ordinalFixtures"
 import type { Datum } from "../shared/datumTypes"
 import type { RealtimeFrameHandle } from "../../realtime/types"
@@ -26,7 +26,10 @@ let lastOrdinalFrameProps = {} as CapturedOrdinalFrameProps
 vi.mock("../../stream/StreamOrdinalFrame", () => {
   return {
     __esModule: true,
-    default: React.forwardRef<Partial<StreamOrdinalFrameHandle>, CapturedOrdinalFrameProps>((props, ref) => {
+    default: React.forwardRef<
+      Partial<StreamOrdinalFrameHandle>,
+      CapturedOrdinalFrameProps
+    >((props, ref) => {
       lastOrdinalFrameProps = props
       const dataRef = React.useRef<Datum[]>([])
       const emitCategories = () => {
@@ -58,7 +61,8 @@ vi.mock("../../stream/StreamOrdinalFrame", () => {
           const accessor = props.dataIdAccessor
           const removed: Datum[] = []
           dataRef.current = dataRef.current.filter((d) => {
-            const dataId = typeof accessor === "function" ? accessor(d) : d[accessor]
+            const dataId =
+              typeof accessor === "function" ? accessor(d) : d[accessor]
             if (!ids.has(dataId)) return true
             removed.push(d)
             return false
@@ -71,7 +75,8 @@ vi.mock("../../stream/StreamOrdinalFrame", () => {
           const accessor = props.dataIdAccessor
           const previous: Datum[] = []
           dataRef.current = dataRef.current.map((d) => {
-            const dataId = typeof accessor === "function" ? accessor(d) : d[accessor]
+            const dataId =
+              typeof accessor === "function" ? accessor(d) : d[accessor]
             if (!ids.has(dataId)) return d
             previous.push(d)
             return updater(d)
@@ -84,9 +89,13 @@ vi.mock("../../stream/StreamOrdinalFrame", () => {
           emitCategories()
         }),
         getData: vi.fn(() => []),
-        getScales: vi.fn(() => null),
+        getScales: vi.fn(() => null)
       }))
-      return <div className="stream-ordinal-frame"><svg /></div>
+      return (
+        <div className="stream-ordinal-frame">
+          <svg />
+        </div>
+      )
     })
   }
 })
@@ -206,7 +215,8 @@ describe("BarChart", () => {
     expect(frameProps().oSort).toBe("asc")
     // HOC pre-sorts the data array under "asc"; values should be increasing.
     const values = frameProps().data.map((d: Datum) => d.value as number)
-    for (let i = 1; i < values.length; i++) expect(values[i]).toBeGreaterThanOrEqual(values[i - 1])
+    for (let i = 1; i < values.length; i++)
+      expect(values[i]).toBeGreaterThanOrEqual(values[i - 1])
   })
 
   it("sorts data in descending order", () => {
@@ -217,7 +227,8 @@ describe("BarChart", () => {
     )
     expect(frameProps().oSort).toBe("desc")
     const values = frameProps().data.map((d: Datum) => d.value as number)
-    for (let i = 1; i < values.length; i++) expect(values[i]).toBeLessThanOrEqual(values[i - 1])
+    for (let i = 1; i < values.length; i++)
+      expect(values[i]).toBeLessThanOrEqual(values[i - 1])
   })
 
   it("sorts with custom function", () => {
@@ -333,9 +344,10 @@ describe("BarChart", () => {
       // error fired, the chart's error boundary would swallow the render and
       // the frame would never receive the data.
       expect(frameProps().data).toEqual(initialData)
-      const hookErr = errSpy.mock.calls.some((c) =>
-        String(c[0]).includes("Rendered more hooks") ||
-        String(c[0]).includes("change in the order of Hooks")
+      const hookErr = errSpy.mock.calls.some(
+        (c) =>
+          String(c[0]).includes("Rendered more hooks") ||
+          String(c[0]).includes("change in the order of Hooks")
       )
       expect(hookErr).toBe(false)
     } finally {
@@ -389,11 +401,7 @@ describe("BarChart", () => {
     it("respects showLegend=false even when colorBy is specified", () => {
       const { container } = render(
         <TooltipProvider>
-          <BarChart
-            data={coloredData}
-            colorBy="type"
-            showLegend={false}
-          />
+          <BarChart data={coloredData} colorBy="type" showLegend={false} />
         </TooltipProvider>
       )
 
@@ -405,10 +413,7 @@ describe("BarChart", () => {
     it("adjusts right margin when legend is present", () => {
       render(
         <TooltipProvider>
-          <BarChart
-            data={coloredData}
-            colorBy="type"
-          />
+          <BarChart data={coloredData} colorBy="type" />
         </TooltipProvider>
       )
 
@@ -448,7 +453,9 @@ describe("BarChart", () => {
         ref.current!.push({ category: "B", value: 20 })
       })
 
-      const labels = frameProps().legend.legendGroups[0].items.map((item) => item.label)
+      const labels = frameProps().legend.legendGroups[0].items.map(
+        (item) => item.label
+      )
       expect(labels).toEqual(["A", "B"])
       expect(frameProps().margin.right).toBeGreaterThanOrEqual(110)
     })
@@ -464,20 +471,26 @@ describe("BarChart", () => {
       await act(async () => {
         ref.current!.pushMany([
           { id: "a", category: "A", value: 10 },
-          { id: "b", category: "B", value: 20 },
+          { id: "b", category: "B", value: 20 }
         ])
       })
-      expect(frameProps().legend.legendGroups[0].items.map((item) => item.label)).toEqual(["A", "B"])
+      expect(
+        frameProps().legend.legendGroups[0].items.map((item) => item.label)
+      ).toEqual(["A", "B"])
 
       await act(async () => {
         ref.current!.remove("b")
       })
-      expect(frameProps().legend.legendGroups[0].items.map((item) => item.label)).toEqual(["A"])
+      expect(
+        frameProps().legend.legendGroups[0].items.map((item) => item.label)
+      ).toEqual(["A"])
 
       await act(async () => {
         ref.current!.update("a", (d) => ({ ...d, category: "C" }))
       })
-      expect(frameProps().legend.legendGroups[0].items.map((item) => item.label)).toEqual(["C"])
+      expect(
+        frameProps().legend.legendGroups[0].items.map((item) => item.label)
+      ).toEqual(["C"])
 
       await act(async () => {
         ref.current!.clear()
@@ -537,7 +550,11 @@ describe("BarChart", () => {
     it("default tooltip uses custom accessors", () => {
       render(
         <TooltipProvider>
-          <BarChart data={customData} categoryAccessor="name" valueAccessor="count" />
+          <BarChart
+            data={customData}
+            categoryAccessor="name"
+            valueAccessor="count"
+          />
         </TooltipProvider>
       )
 
@@ -570,7 +587,11 @@ describe("BarChart", () => {
       const ref = React.createRef<React.ElementRef<typeof BarChart>>()
       render(
         <TooltipProvider>
-          <BarChart ref={ref} categoryAccessor="category" valueAccessor="value" />
+          <BarChart
+            ref={ref}
+            categoryAccessor="category"
+            valueAccessor="value"
+          />
         </TooltipProvider>
       )
       expect(ref.current).toBeTruthy()
@@ -585,7 +606,11 @@ describe("BarChart", () => {
       const ref = React.createRef<React.ElementRef<typeof BarChart>>()
       render(
         <TooltipProvider>
-          <BarChart ref={ref} categoryAccessor="category" valueAccessor="value" />
+          <BarChart
+            ref={ref}
+            categoryAccessor="category"
+            valueAccessor="value"
+          />
         </TooltipProvider>
       )
       expect(() => {
@@ -601,7 +626,11 @@ describe("BarChart", () => {
       const ref = React.createRef<React.ElementRef<typeof BarChart>>()
       render(
         <TooltipProvider>
-          <BarChart ref={ref} categoryAccessor="category" valueAccessor="value" />
+          <BarChart
+            ref={ref}
+            categoryAccessor="category"
+            valueAccessor="value"
+          />
         </TooltipProvider>
       )
       expect(ref.current!.getData()).toEqual([])
@@ -617,7 +646,9 @@ describe("BarChart", () => {
         </TooltipProvider>
       )
       expect(typeof frameProps().tooltipContent).toBe("function")
-      expect(frameProps().tooltipContent({ category: "A", value: 10 })).toBeNull()
+      expect(
+        frameProps().tooltipContent({ category: "A", value: 10 })
+      ).toBeNull()
     })
   })
 
@@ -671,7 +702,12 @@ describe("BarChart", () => {
           <BarChart
             data={sampleData}
             stroke="#topLevel"
-            frameProps={{ pieceStyle: () => ({ stroke: "#fromFrameProps", strokeDasharray: "4,2" }) }}
+            frameProps={{
+              pieceStyle: () => ({
+                stroke: "#fromFrameProps",
+                strokeDasharray: "4,2"
+              })
+            }}
           />
         </TooltipProvider>
       )
@@ -708,35 +744,54 @@ describe("BarChart", () => {
     it("forwards the standard opacity stops", () => {
       render(
         <TooltipProvider>
-          <BarChart data={sampleData} gradientFill={{ stops: [
-            { offset: 0, opacity: 0.8 },
-            { offset: 1, opacity: 0.05 },
-          ] }} />
+          <BarChart
+            data={sampleData}
+            gradientFill={{
+              stops: [
+                { offset: 0, opacity: 0.8 },
+                { offset: 1, opacity: 0.05 }
+              ]
+            }}
+          />
         </TooltipProvider>
       )
-      expect(frameProps().gradientFill).toEqual({ stops: [
-        { offset: 0, opacity: 0.8 },
-        { offset: 1, opacity: 0.05 },
-      ] })
+      expect(frameProps().gradientFill).toEqual({
+        stops: [
+          { offset: 0, opacity: 0.8 },
+          { offset: 1, opacity: 0.05 }
+        ]
+      })
     })
 
     it("passes explicit opacity stops through unchanged", () => {
       render(
         <TooltipProvider>
-          <BarChart data={sampleData} gradientFill={{ stops: [
-            { offset: 0, opacity: 0.9 },
-            { offset: 1, opacity: 0.2 },
-          ] }} />
+          <BarChart
+            data={sampleData}
+            gradientFill={{
+              stops: [
+                { offset: 0, opacity: 0.9 },
+                { offset: 1, opacity: 0.2 }
+              ]
+            }}
+          />
         </TooltipProvider>
       )
-      expect(frameProps().gradientFill).toEqual({ stops: [
-        { offset: 0, opacity: 0.9 },
-        { offset: 1, opacity: 0.2 },
-      ] })
+      expect(frameProps().gradientFill).toEqual({
+        stops: [
+          { offset: 0, opacity: 0.9 },
+          { offset: 1, opacity: 0.2 }
+        ]
+      })
     })
 
     it("passes colored stops through unchanged", () => {
-      const stops = { stops: [{ offset: 0, color: "#f00" }, { offset: 1, color: "#00f" }] }
+      const stops = {
+        stops: [
+          { offset: 0, color: "#f00" },
+          { offset: 1, color: "#00f" }
+        ]
+      }
       render(
         <TooltipProvider>
           <BarChart data={sampleData} gradientFill={stops} />
@@ -778,7 +833,10 @@ describe("BarChart", () => {
           <BarChart data={sampleData} regression="loess" />
         </TooltipProvider>
       )
-      expect(frameProps().annotations[0]).toEqual({ type: "trend", method: "loess" })
+      expect(frameProps().annotations[0]).toEqual({
+        type: "trend",
+        method: "loess"
+      })
     })
 
     it("forwards a full RegressionConfig object", () => {
@@ -786,7 +844,12 @@ describe("BarChart", () => {
         <TooltipProvider>
           <BarChart
             data={sampleData}
-            regression={{ method: "polynomial", order: 2, color: "#ef4444", label: "Quad" }}
+            regression={{
+              method: "polynomial",
+              order: 2,
+              color: "#ef4444",
+              label: "Quad"
+            }}
           />
         </TooltipProvider>
       )
@@ -795,7 +858,7 @@ describe("BarChart", () => {
         method: "polynomial",
         order: 2,
         color: "#ef4444",
-        label: "Quad",
+        label: "Quad"
       })
     })
 

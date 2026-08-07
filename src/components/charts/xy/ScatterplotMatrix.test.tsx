@@ -9,16 +9,13 @@ describe("ScatterplotMatrix", () => {
     { a: 4, b: 5, c: 6, cat: "Y" },
     { a: 7, b: 8, c: 9, cat: "X" },
     { a: 2, b: 3, c: 4, cat: "Y" },
-    { a: 5, b: 6, c: 7, cat: "X" },
+    { a: 5, b: 6, c: 7, cat: "X" }
   ]
 
   it("renders without crashing", () => {
     const { container } = render(
       <TooltipProvider>
-        <ScatterplotMatrix
-          data={sampleData}
-          fields={["a", "b", "c"]}
-        />
+        <ScatterplotMatrix data={sampleData} fields={["a", "b", "c"]} />
       </TooltipProvider>
     )
 
@@ -30,10 +27,7 @@ describe("ScatterplotMatrix", () => {
     const fields = ["a", "b", "c"]
     const { container } = render(
       <TooltipProvider>
-        <ScatterplotMatrix
-          data={sampleData}
-          fields={fields}
-        />
+        <ScatterplotMatrix data={sampleData} fields={fields} />
       </TooltipProvider>
     )
 
@@ -124,10 +118,7 @@ describe("ScatterplotMatrix", () => {
   it("handles empty data gracefully", () => {
     const { container } = render(
       <TooltipProvider>
-        <ScatterplotMatrix
-          data={[]}
-          fields={["a", "b"]}
-        />
+        <ScatterplotMatrix data={[]} fields={["a", "b"]} />
       </TooltipProvider>
     )
 
@@ -187,10 +178,7 @@ describe("ScatterplotMatrix", () => {
   it("renders with single field", () => {
     const { container } = render(
       <TooltipProvider>
-        <ScatterplotMatrix
-          data={sampleData}
-          fields={["a"]}
-        />
+        <ScatterplotMatrix data={sampleData} fields={["a"]} />
       </TooltipProvider>
     )
 

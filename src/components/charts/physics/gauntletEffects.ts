@@ -16,15 +16,22 @@ import type {
   GauntletPropertyWorkPlanOptions
 } from "./gauntletTypes"
 
-export function expandIds(input: readonly string[] | Record<string, number> | undefined): string[] {
+export function expandIds(
+  input: readonly string[] | Record<string, number> | undefined
+): string[] {
   if (!input) return []
   if (Array.isArray(input)) return [...input]
   return Object.entries(input).flatMap(([id, count]) =>
-    Array.from({ length: Math.max(0, Math.round(Number(count) || 0)) }, () => id)
+    Array.from(
+      { length: Math.max(0, Math.round(Number(count) || 0)) },
+      () => id
+    )
   )
 }
 
-export function isReadonlyStringArray(value: GauntletPopSpec | undefined): value is readonly string[] {
+export function isReadonlyStringArray(
+  value: GauntletPopSpec | undefined
+): value is readonly string[] {
   return Array.isArray(value)
 }
 
@@ -106,7 +113,9 @@ export function replaceGauntletNegative<TDatum extends Datum>(
 ): GauntletEffect {
   if (!options.from || !options.to || options.from === options.to) return {}
   const requested = Math.max(0, Math.floor(Number(options.count ?? 1) || 0))
-  const available = project.negativeIds.filter((id) => id === options.from).length
+  const available = project.negativeIds.filter(
+    (id) => id === options.from
+  ).length
   const count = Math.min(requested, available)
   if (!count) return {}
   return {
@@ -157,16 +166,24 @@ export function applyGauntletEffect<TDatum extends Datum>(
   if (popIds.length) {
     next = {
       ...next,
-      activePositiveIds: next.activePositiveIds.filter((id) => !popIds.includes(id)),
-      poppedPositiveIds: Array.from(new Set([...next.poppedPositiveIds, ...popIds]))
+      activePositiveIds: next.activePositiveIds.filter(
+        (id) => !popIds.includes(id)
+      ),
+      poppedPositiveIds: Array.from(
+        new Set([...next.poppedPositiveIds, ...popIds])
+      )
     }
   }
   const popNegativeEntries = resolvePopNegativeEntries(next, effect)
   if (popNegativeEntries.length) {
-    const removeIndices = new Set(popNegativeEntries.map((entry) => entry.index))
+    const removeIndices = new Set(
+      popNegativeEntries.map((entry) => entry.index)
+    )
     next = {
       ...next,
-      negativeIds: next.negativeIds.filter((_, index) => !removeIndices.has(index)),
+      negativeIds: next.negativeIds.filter(
+        (_, index) => !removeIndices.has(index)
+      ),
       poppedNegativeIds: [
         ...next.poppedNegativeIds,
         ...popNegativeEntries.map((entry) => entry.propertyId)
@@ -177,8 +194,12 @@ export function applyGauntletEffect<TDatum extends Datum>(
   if (addedPositive.length) {
     next = {
       ...next,
-      activePositiveIds: Array.from(new Set([...next.activePositiveIds, ...addedPositive])),
-      missingPositiveIds: next.missingPositiveIds.filter((id) => !addedPositive.includes(id))
+      activePositiveIds: Array.from(
+        new Set([...next.activePositiveIds, ...addedPositive])
+      ),
+      missingPositiveIds: next.missingPositiveIds.filter(
+        (id) => !addedPositive.includes(id)
+      )
     }
   }
   const addedNegative = expandIds(effect.addNegative)
@@ -206,7 +227,10 @@ export function applyGauntletEffect<TDatum extends Datum>(
   return next
 }
 
-export function eventLogItem(event: GauntletEvent, effects: readonly GauntletEffect[]): GauntletEventLogItem {
+export function eventLogItem(
+  event: GauntletEvent,
+  effects: readonly GauntletEffect[]
+): GauntletEventLogItem {
   return {
     id: event.id,
     label: event.label ?? event.id,

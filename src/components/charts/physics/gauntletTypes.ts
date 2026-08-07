@@ -51,7 +51,9 @@ export interface GauntletPropertyDefinition {
   pull?: { x?: number; y?: number }
   popColor?: string
   spring?: false | Partial<PhysicsSpawnSpringSpec>
-  target?: (context: GauntletPropertyForceContext) => { x: number; y: number } | null | undefined
+  target?: (
+    context: GauntletPropertyForceContext
+  ) => { x: number; y: number } | null | undefined
 }
 
 export interface GauntletGate {
@@ -67,9 +69,7 @@ export interface GauntletGate {
   capacity?: {
     unitsPerSecond: number
     /** Reads work units from the source datum or live project state. */
-    unitAccessor?:
-      | string
-      | ((project: GauntletProjectState) => number)
+    unitAccessor?: string | ((project: GauntletProjectState) => number)
     maxQueue?: number
     queueLayout?: "lane" | "none"
     queueSlotSpacing?: number
@@ -163,7 +163,9 @@ export interface GauntletProjectState<TDatum extends Datum = Datum> {
 export interface GauntletLayout {
   crashY: number
   floorY: number
-  gates: Array<Required<Pick<GauntletGate, "id" | "x" | "width">> & GauntletGate>
+  gates: Array<
+    Required<Pick<GauntletGate, "id" | "x" | "width">> & GauntletGate
+  >
   graveyardX: number
   graveyardY: number
   height: number
@@ -180,7 +182,6 @@ export interface GauntletEventContext<TDatum extends Datum = Datum> {
   positiveProperties: Map<string, GauntletPropertyDefinition>
   project: GauntletProjectState<TDatum>
 }
-
 
 /** Placement override for a project in layout space. */
 export type GauntletProjectPlacementFn<TDatum extends Datum = Datum> = (

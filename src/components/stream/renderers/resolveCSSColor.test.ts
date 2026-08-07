@@ -40,7 +40,9 @@ describe("resolveCSSColor", () => {
 
   it("uses fallback when var is not defined", () => {
     const ctx = makeCtx()
-    expect(resolveCSSColor(ctx, "var(--undefined-var, #00ff00)")).toBe("#00ff00")
+    expect(resolveCSSColor(ctx, "var(--undefined-var, #00ff00)")).toBe(
+      "#00ff00"
+    )
   })
 
   it("caches resolved values across repeat calls within the same version", () => {
@@ -98,10 +100,7 @@ describe("resolveCSSColor", () => {
     wrapper.appendChild(canvas)
     document.body.append(wrapper, unrelated)
     const listener = vi.fn()
-    const unsubscribe = subscribeToCSSColorInvalidation(
-      () => canvas,
-      listener
-    )
+    const unsubscribe = subscribeToCSSColorInvalidation(() => canvas, listener)
 
     try {
       const beforeUnrelatedMutation = getCSSColorCacheVersion()
@@ -170,7 +169,9 @@ describe("resolveCSSColor", () => {
   })
 
   it("falls back to fallback color when ctx.canvas is missing", () => {
-    const ctx = { canvas: null as unknown as HTMLCanvasElement } as CanvasRenderingContext2D
+    const ctx = {
+      canvas: null as unknown as HTMLCanvasElement
+    } as CanvasRenderingContext2D
     expect(resolveCSSColor(ctx, "var(--missing, #defabc)")).toBe("#defabc")
   })
 
@@ -179,16 +180,28 @@ describe("resolveCSSColor", () => {
     // regex truncated the fallback at the first ")", handing the canvas an
     // unparseable string that painted black instead.
     const ctx = makeCtx()
-    expect(resolveCSSColor(ctx, "var(--semiotic-cell-border, var(--semiotic-border, #fff))")).toBe("#fff")
+    expect(
+      resolveCSSColor(
+        ctx,
+        "var(--semiotic-cell-border, var(--semiotic-border, #fff))"
+      )
+    ).toBe("#fff")
   })
 
   it("uses the inner var when the outer is unset but the inner is defined", () => {
     const ctx = makeCtx("--semiotic-border", "#cccccc")
-    expect(resolveCSSColor(ctx, "var(--semiotic-cell-border, var(--semiotic-border, #fff))")).toBe("#cccccc")
+    expect(
+      resolveCSSColor(
+        ctx,
+        "var(--semiotic-cell-border, var(--semiotic-border, #fff))"
+      )
+    ).toBe("#cccccc")
   })
 
   it("resolves a nested var() fallback with ctx.canvas missing", () => {
-    const ctx = { canvas: null as unknown as HTMLCanvasElement } as CanvasRenderingContext2D
+    const ctx = {
+      canvas: null as unknown as HTMLCanvasElement
+    } as CanvasRenderingContext2D
     expect(resolveCSSColor(ctx, "var(--a, var(--b, #fff))")).toBe("#fff")
   })
 })

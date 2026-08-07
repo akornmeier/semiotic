@@ -1,13 +1,8 @@
 import { describe, expect, it } from "vitest"
-import {
-  geoAlbersUsa,
-  geoContains,
-  geoEquirectangular,
-  geoPath,
-} from "d3-geo"
+import { geoAlbersUsa, geoContains, geoEquirectangular, geoPath } from "d3-geo"
 import {
   geographicDotGridLayout,
-  sampleGeographicDotGrid,
+  sampleGeographicDotGrid
 } from "./geographicDotGrid"
 
 const rectangle: GeoJSON.Feature = {
@@ -16,19 +11,24 @@ const rectangle: GeoJSON.Feature = {
   properties: { name: "Sample Land", group: "west" },
   geometry: {
     type: "Polygon",
-    coordinates: [[
-      [-30, -18],
-      [-30, 18],
-      [30, 18],
-      [30, -18],
-      [-30, -18],
-    ]],
-  },
+    coordinates: [
+      [
+        [-30, -18],
+        [-30, 18],
+        [30, 18],
+        [30, -18],
+        [-30, -18]
+      ]
+    ]
+  }
 }
 
 function context(config = {}) {
   const projection = geoEquirectangular().fitExtent(
-    [[12, 12], [388, 208]],
+    [
+      [12, 12],
+      [388, 208]
+    ],
     rectangle
   )
   const path = geoPath(projection)
@@ -42,21 +42,21 @@ function context(config = {}) {
       projectedPoint: (lon: number, lat: number) =>
         projection([lon, lat]) as [number, number],
       invertedPoint: (x: number, y: number) =>
-        projection.invert?.([x, y]) as [number, number],
+        projection.invert?.([x, y]) as [number, number]
     },
     dimensions: {
       width: 400,
       height: 220,
       margin: { top: 0, right: 0, bottom: 0, left: 0 },
-      plot: { x: 0, y: 0, width: 400, height: 220 },
+      plot: { x: 0, y: 0, width: 400, height: 220 }
     },
     theme: {
       semantic: {},
-      categorical: ["#37d5d3", "#ee7b55"],
+      categorical: ["#37d5d3", "#ee7b55"]
     },
-    resolveColor: (key: string) => key === "west" ? "#37d5d3" : "#ee7b55",
+    resolveColor: (key: string) => (key === "west" ? "#37d5d3" : "#ee7b55"),
     config,
-    selection: null,
+    selection: null
   }
 }
 
@@ -71,12 +71,15 @@ describe("sampleGeographicDotGrid", () => {
     )
 
     expect(sampled.dots.length).toBeGreaterThan(100)
-    expect(sampled.dots.every((dot) =>
-      geoContains(rectangle, [dot.longitude, dot.latitude])
-    )).toBe(true)
-    expect(new Set(sampled.dots.map((dot) =>
-      `${dot.gridRow}:${dot.gridColumn}`
-    )).size).toBe(sampled.dots.length)
+    expect(
+      sampled.dots.every((dot) =>
+        geoContains(rectangle, [dot.longitude, dot.latitude])
+      )
+    ).toBe(true)
+    expect(
+      new Set(sampled.dots.map((dot) => `${dot.gridRow}:${dot.gridColumn}`))
+        .size
+    ).toBe(sampled.dots.length)
     expect(sampled.dots[0].featureId).toBe("sample-land")
     expect(sampled.dots[0].name).toBe("Sample Land")
   })
@@ -93,14 +96,17 @@ describe("sampleGeographicDotGrid", () => {
       ctx.areas,
       ctx.scales,
       ctx.dimensions,
-      { cellSize: 12, dotFilter: (dot) => (dot.gridRow + dot.gridColumn) % 2 === 0 }
+      {
+        cellSize: 12,
+        dotFilter: (dot) => (dot.gridRow + dot.gridColumn) % 2 === 0
+      }
     )
 
     expect(excluded.dots).toHaveLength(0)
     expect(checkerboard.dots.length).toBeGreaterThan(0)
-    expect(checkerboard.dots.every((dot) =>
-      (dot.gridRow + dot.gridColumn) % 2 === 0
-    )).toBe(true)
+    expect(
+      checkerboard.dots.every((dot) => (dot.gridRow + dot.gridColumn) % 2 === 0)
+    ).toBe(true)
   })
 
   it("coarsens unsafe density requests with the maxSamples guard", () => {
@@ -119,10 +125,12 @@ describe("sampleGeographicDotGrid", () => {
 
 describe("geographicDotGridLayout", () => {
   it("emits native point nodes with stable lattice identities", () => {
-    const result = geographicDotGridLayout(context({
-      columns: 20,
-      categoryAccessor: "group",
-    }))
+    const result = geographicDotGridLayout(
+      context({
+        columns: 20,
+        categoryAccessor: "group"
+      })
+    )
 
     expect(result.nodes?.length).toBeGreaterThan(50)
     expect(result.nodes?.every((node) => node.type === "point")).toBe(true)
@@ -133,11 +141,13 @@ describe("geographicDotGridLayout", () => {
 
   it("supports square and hexagon samples plus optional outlines", () => {
     for (const shape of ["square", "hexagon"] as const) {
-      const result = geographicDotGridLayout(context({
-        columns: 18,
-        shape,
-        showOutline: true,
-      }))
+      const result = geographicDotGridLayout(
+        context({
+          columns: 18,
+          shape,
+          showOutline: true
+        })
+      )
       expect(result.nodes?.every((node) => node.type === "geoarea")).toBe(true)
       expect(result.overlays).toBeTruthy()
     }
@@ -152,13 +162,13 @@ describe("geographicDotGridLayout", () => {
     const ctx = context({
       columns: 22,
       featureFilter,
-      shape: "circle",
+      shape: "circle"
     })
     const circles = geographicDotGridLayout(ctx)
     const callsAfterSampling = filterCalls
     const squares = geographicDotGridLayout({
       ...ctx,
-      config: { ...ctx.config, shape: "square" },
+      config: { ...ctx.config, shape: "square" }
     })
 
     expect(callsAfterSampling).toBeGreaterThan(0)
@@ -171,8 +181,8 @@ describe("geographicDotGridLayout", () => {
       dimensions: {
         ...ctx.dimensions,
         width: ctx.dimensions.width + 20,
-        plot: { ...ctx.dimensions.plot, width: ctx.dimensions.plot.width + 20 },
-      },
+        plot: { ...ctx.dimensions.plot, width: ctx.dimensions.plot.width + 20 }
+      }
     })
     expect(filterCalls).toBeGreaterThan(callsAfterSampling)
   })
@@ -183,24 +193,34 @@ describe("geographicDotGridLayout", () => {
       properties: {},
       geometry: {
         type: "Polygon",
-        coordinates: [[
-          [-124, 25], [-124, 49], [-67, 49], [-67, 25], [-124, 25],
-        ]],
-      },
+        coordinates: [
+          [
+            [-124, 25],
+            [-124, 49],
+            [-67, 49],
+            [-67, 25],
+            [-124, 25]
+          ]
+        ]
+      }
     }
     const ctx = { ...context({ columns: 18 }), areas: [usa] }
     const projection = geoAlbersUsa().fitSize([400, 220], usa)
-    expect((projection as unknown as { center?: unknown }).center).not.toBeTypeOf("function")
-    expect(() => geographicDotGridLayout({
-      ...ctx,
-      scales: {
-        ...ctx.scales,
-        projection,
-        geoPath: geoPath(projection),
-        projectedPoint: (longitude, latitude) =>
-          projection([longitude, latitude]) as [number, number] | null,
-        invertedPoint: (x, y) => projection.invert?.([x, y]) ?? null,
-      },
-    })).not.toThrow()
+    expect(
+      (projection as unknown as { center?: unknown }).center
+    ).not.toBeTypeOf("function")
+    expect(() =>
+      geographicDotGridLayout({
+        ...ctx,
+        scales: {
+          ...ctx.scales,
+          projection,
+          geoPath: geoPath(projection),
+          projectedPoint: (longitude, latitude) =>
+            projection([longitude, latitude]) as [number, number] | null,
+          invertedPoint: (x, y) => projection.invert?.([x, y]) ?? null
+        }
+      })
+    ).not.toThrow()
   })
 })

@@ -6,7 +6,7 @@ import {
   proposeVariant,
   registerVariantDiscovery,
   type ProposeVariantFn,
-  type VariantProposal,
+  type VariantProposal
 } from "./variantDiscovery"
 import type { ChartCapability, ChartDataProfile } from "./chartCapabilityTypes"
 import type { IntentId } from "./intents"
@@ -26,7 +26,7 @@ const stubCapability: ChartCapability = {
   rubric: { familiarity: 5, accuracy: 4, precision: 4 },
   fits: () => null,
   intentScores: {},
-  buildProps: () => ({}),
+  buildProps: () => ({})
 }
 
 const stubProfile: ChartDataProfile = {
@@ -40,7 +40,7 @@ const stubProfile: ChartDataProfile = {
     size: [],
     category: [],
     series: [],
-    time: [],
+    time: []
   },
   primary: {},
   hasRepeatedX: false,
@@ -49,12 +49,14 @@ const stubProfile: ChartDataProfile = {
   xProvenance: "none",
   hasHierarchy: false,
   hasNetwork: false,
-  hasGeo: false,
+  hasGeo: false
 }
 
 describe("variantDiscovery — proposeVariant", () => {
   it("returns an empty array when no discovery functions are registered", () => {
-    const result = proposeVariant("LineChart", stubCapability, { profile: stubProfile })
+    const result = proposeVariant("LineChart", stubCapability, {
+      profile: stubProfile
+    })
     expect(result).toEqual([])
   })
 
@@ -68,18 +70,18 @@ describe("variantDiscovery — proposeVariant", () => {
           props: { curve: "monotoneX" },
           intentDeltas: { trend: 1 },
           rubricDeltas: { precision: -1 },
-          tags: ["smooth"],
-        },
+          tags: ["smooth"]
+        }
       ],
       buildProps: (_profile, variant) => ({
         data: _profile.data,
-        ...(variant?.props ?? {}),
-      }),
+        ...(variant?.props ?? {})
+      })
     }
 
     const result = proposeVariant("LineChart", capability, {
       profile: stubProfile,
-      intent: "trend",
+      intent: "trend"
     })
 
     expect(result).toHaveLength(1)
@@ -89,22 +91,24 @@ describe("variantDiscovery — proposeVariant", () => {
       label: "Smooth trend",
       source: "manual",
       variantKey: "smooth",
-      tags: ["smooth"],
+      tags: ["smooth"]
     })
-    expect(result[0].buildProps?.(stubProfile)).toMatchObject({ curve: "monotoneX" })
+    expect(result[0].buildProps?.(stubProfile)).toMatchObject({
+      curve: "monotoneX"
+    })
   })
 
   it("adds same-intent cross-family alternatives when the profile supports them", () => {
     const data = Array.from({ length: 24 }, (_, i) => ({
       group: ["A", "B", "C"][i % 3],
-      value: 10 + (i % 3) * 4 + Math.sin(i),
+      value: 10 + (i % 3) * 4 + Math.sin(i)
     }))
     const profile = profileData(data)
     const capability = getCapability("BoxPlot")!
 
     const result = proposeVariant("BoxPlot", capability, {
       profile,
-      intent: "distribution",
+      intent: "distribution"
     })
 
     const alternatives = result.filter((p) => p.tags?.includes("cross-family"))
@@ -115,27 +119,37 @@ describe("variantDiscovery — proposeVariant", () => {
 
   it("dispatches through every registered discovery function", () => {
     registerVariantDiscovery(() => [
-      { id: "A:variant-a", baseComponent: "A", source: "heuristic" },
+      { id: "A:variant-a", baseComponent: "A", source: "heuristic" }
     ])
     registerVariantDiscovery(() => [
-      { id: "B:variant-b", baseComponent: "B", source: "model" },
+      { id: "B:variant-b", baseComponent: "B", source: "model" }
     ])
 
-    const result = proposeVariant("LineChart", stubCapability, { profile: stubProfile })
+    const result = proposeVariant("LineChart", stubCapability, {
+      profile: stubProfile
+    })
 
     expect(result.map((p) => p.id)).toEqual(["A:variant-a", "B:variant-b"])
   })
 
   it("forwards (component, capability, context) to each proposer", () => {
-    const calls: Array<{ component: string; intent?: IntentId | ReadonlyArray<IntentId> }> = []
+    const calls: Array<{
+      component: string
+      intent?: IntentId | ReadonlyArray<IntentId>
+    }> = []
     registerVariantDiscovery((component, _capability, context) => {
       calls.push({ component, intent: context.intent })
       return []
     })
 
-    proposeVariant("LineChart", stubCapability, { profile: stubProfile, intent: ["trend", "change-detection"] })
+    proposeVariant("LineChart", stubCapability, {
+      profile: stubProfile,
+      intent: ["trend", "change-detection"]
+    })
 
-    expect(calls).toEqual([{ component: "LineChart", intent: ["trend", "change-detection"] }])
+    expect(calls).toEqual([
+      { component: "LineChart", intent: ["trend", "change-detection"] }
+    ])
   })
 
   it("deduplicates proposals by id — first proposer wins", () => {
@@ -144,23 +158,31 @@ describe("variantDiscovery — proposeVariant", () => {
         id: "RidgelinePlot:bimodal",
         baseComponent: "RidgelinePlot",
         source: "heuristic",
-        rationale: "from proposer 1",
-      },
+        rationale: "from proposer 1"
+      }
     ])
     registerVariantDiscovery(() => [
       {
         id: "RidgelinePlot:bimodal",
         baseComponent: "RidgelinePlot",
         source: "model",
-        rationale: "from proposer 2",
+        rationale: "from proposer 2"
       },
-      { id: "RidgelinePlot:peak", baseComponent: "RidgelinePlot", source: "model" },
+      {
+        id: "RidgelinePlot:peak",
+        baseComponent: "RidgelinePlot",
+        source: "model"
+      }
     ])
 
-    const result = proposeVariant("LineChart", stubCapability, { profile: stubProfile })
+    const result = proposeVariant("LineChart", stubCapability, {
+      profile: stubProfile
+    })
 
     expect(result).toHaveLength(2)
-    expect(result.find((p) => p.id === "RidgelinePlot:bimodal")?.rationale).toBe("from proposer 1")
+    expect(
+      result.find((p) => p.id === "RidgelinePlot:bimodal")?.rationale
+    ).toBe("from proposer 1")
     expect(result.map((p) => p.id)).toContain("RidgelinePlot:peak")
   })
 
@@ -170,10 +192,12 @@ describe("variantDiscovery — proposeVariant", () => {
       throw new Error("proposer failure")
     })
     registerVariantDiscovery(() => [
-      { id: "ok:variant", baseComponent: "ok", source: "manual" },
+      { id: "ok:variant", baseComponent: "ok", source: "manual" }
     ])
 
-    const result = proposeVariant("LineChart", stubCapability, { profile: stubProfile })
+    const result = proposeVariant("LineChart", stubCapability, {
+      profile: stubProfile
+    })
 
     expect(result.map((p) => p.id)).toEqual(["ok:variant"])
     expect(consoleWarn).toHaveBeenCalled()
@@ -184,12 +208,14 @@ describe("variantDiscovery — proposeVariant", () => {
     // `ProposeVariantFn` is typed to return ReadonlyArray<VariantProposal>,
     // but external/runtime proposers can violate that. Cast through unknown
     // to exercise the `?? []` defensive branch.
-    registerVariantDiscovery(((() => undefined) as unknown) as ProposeVariantFn)
+    registerVariantDiscovery((() => undefined) as unknown as ProposeVariantFn)
     registerVariantDiscovery(() => [
-      { id: "ok:variant", baseComponent: "ok", source: "manual" },
+      { id: "ok:variant", baseComponent: "ok", source: "manual" }
     ])
 
-    const result = proposeVariant("LineChart", stubCapability, { profile: stubProfile })
+    const result = proposeVariant("LineChart", stubCapability, {
+      profile: stubProfile
+    })
 
     expect(result.map((p) => p.id)).toEqual(["ok:variant"])
   })
@@ -202,12 +228,12 @@ describe("variantDiscovery — evaluateVariantProposal", () => {
       { month: 2, revenue: 15 },
       { month: 3, revenue: 12 },
       { month: 4, revenue: 20 },
-      { month: 5, revenue: 24 },
+      { month: 5, revenue: 24 }
     ])
     const capability = getCapability("LineChart")!
     const proposal = proposeVariant("LineChart", capability, {
       profile,
-      intent: "trend",
+      intent: "trend"
     }).find((p) => p.id === "LineChart:smooth")!
 
     const score = evaluateVariantProposal(
@@ -218,11 +244,11 @@ describe("variantDiscovery — evaluateVariantProposal", () => {
           LineChart: {
             direction: "increase",
             weight: 1,
-            reason: "standardize trend-reading workflows",
-          },
-        },
+            reason: "standardize trend-reading workflows"
+          }
+        }
       },
-      { intent: "trend", baselineComponent: "LineChart" },
+      { intent: "trend", baselineComponent: "LineChart" }
     )
 
     expect(score.proposalId).toBe("LineChart:smooth")
@@ -230,14 +256,16 @@ describe("variantDiscovery — evaluateVariantProposal", () => {
     expect(score.novelty).toBeGreaterThan(0)
     expect(score.risk).toBeGreaterThan(0)
     expect(score.reasons.join(" ")).toContain("Intent fit")
-    expect(score.reasons.join(" ")).toContain("standardize trend-reading workflows")
+    expect(score.reasons.join(" ")).toContain(
+      "standardize trend-reading workflows"
+    )
   })
 
   it("rejects proposals for unknown capabilities", () => {
     const proposal: VariantProposal = {
       id: "UnknownChart:model-variant",
       baseComponent: "UnknownChart",
-      source: "model",
+      source: "model"
     }
 
     const score = evaluateVariantProposal(proposal, stubProfile)
@@ -254,23 +282,38 @@ describe("variantDiscovery — evaluateVariantProposal", () => {
   // configurations the declared non-visual channel can't receive, so
   // proposeChartVariants doesn't rank an effectively-unreceivable variant.
   it("down-ranks a many-slice pie variant for a screen-reader audience", () => {
-    const eightCategories = Array.from({ length: 8 }, (_, i) => ({ vendor: `V${i}`, share: 20 - i }))
+    const eightCategories = Array.from({ length: 8 }, (_, i) => ({
+      vendor: `V${i}`,
+      share: 20 - i
+    }))
     const profile = profileData(eightCategories)
     const proposal: VariantProposal = {
       id: "PieChart:base",
       baseComponent: "PieChart",
-      source: "heuristic",
+      source: "heuristic"
     }
 
-    const visual = evaluateVariantProposal(proposal, profile, { receptionModality: "visual" }, {
-      intent: "part-to-whole",
-    })
-    const screenReader = evaluateVariantProposal(proposal, profile, { receptionModality: "screen-reader" }, {
-      intent: "part-to-whole",
-    })
+    const visual = evaluateVariantProposal(
+      proposal,
+      profile,
+      { receptionModality: "visual" },
+      {
+        intent: "part-to-whole"
+      }
+    )
+    const screenReader = evaluateVariantProposal(
+      proposal,
+      profile,
+      { receptionModality: "screen-reader" },
+      {
+        intent: "part-to-whole"
+      }
+    )
 
     expect(screenReader.fit).toBeLessThan(visual.fit)
-    expect(screenReader.reasons.some((r) => r.includes("screen reader"))).toBe(true)
+    expect(screenReader.reasons.some((r) => r.includes("screen reader"))).toBe(
+      true
+    )
     expect(visual.reasons.some((r) => r.includes("screen reader"))).toBe(false)
   })
 })
@@ -280,7 +323,10 @@ describe("variantDiscovery — horizontal ranked heuristic gating", () => {
   // charts that actually expose orientation AND sort. Bars/DotPlot qualify;
   // Pie/Donut/Gauge (no orientation) and Likert/Swimlane (no sort) must not
   // receive a proposal that would leak unsupported keys.
-  const sixCategories = Array.from({ length: 6 }, (_, i) => ({ product: `P${i}`, units: 30 - i * 3 }))
+  const sixCategories = Array.from({ length: 6 }, (_, i) => ({
+    product: `P${i}`,
+    units: 30 - i * 3
+  }))
 
   it("proposes a horizontal ranked view for DotPlot (supports orientation + sort)", () => {
     // BarChart already ships a horizontal variant, so the heuristic correctly
@@ -289,22 +335,29 @@ describe("variantDiscovery — horizontal ranked heuristic gating", () => {
     const profile = profileData(sixCategories)
     const proposals = proposeVariant("DotPlot", getCapability("DotPlot")!, {
       profile,
-      intent: "rank",
+      intent: "rank"
     })
-    const horizontal = proposals.find((p) => p.id === "DotPlot:heuristic-horizontal")
+    const horizontal = proposals.find(
+      (p) => p.id === "DotPlot:heuristic-horizontal"
+    )
     expect(horizontal).toBeDefined()
     expect(horizontal!.tags).toContain("horizontal")
-    expect(horizontal!.buildProps?.(profile)).toMatchObject({ orientation: "horizontal", sort: "desc" })
+    expect(horizontal!.buildProps?.(profile)).toMatchObject({
+      orientation: "horizontal",
+      sort: "desc"
+    })
   })
 
   it("does NOT propose a horizontal view for PieChart (no orientation prop)", () => {
     const profile = profileData(sixCategories)
     const proposals = proposeVariant("PieChart", getCapability("PieChart")!, {
       profile,
-      intent: "rank",
+      intent: "rank"
     })
     expect(proposals.some((p) => p.tags?.includes("horizontal"))).toBe(false)
-    expect(proposals.some((p) => p.id === "PieChart:heuristic-horizontal")).toBe(false)
+    expect(
+      proposals.some((p) => p.id === "PieChart:heuristic-horizontal")
+    ).toBe(false)
   })
 })
 
@@ -348,9 +401,13 @@ describe("variantDiscovery — proposal shape", () => {
     const proposals: VariantProposal[] = [
       { id: "a", baseComponent: "BarChart", source: "manual" },
       { id: "b", baseComponent: "BarChart", source: "heuristic" },
-      { id: "c", baseComponent: "BarChart", source: "model" },
+      { id: "c", baseComponent: "BarChart", source: "model" }
     ]
-    expect(proposals.map((p) => p.source)).toEqual(["manual", "heuristic", "model"])
+    expect(proposals.map((p) => p.source)).toEqual([
+      "manual",
+      "heuristic",
+      "model"
+    ])
   })
 
   it("carries optional deltas and a buildProps closure", () => {
@@ -360,9 +417,10 @@ describe("variantDiscovery — proposal shape", () => {
       intentDeltas: { distribution: 1, "outlier-detection": -1 },
       rubricDeltas: { familiarity: -1 },
       buildProps: () => ({ bins: 40 }),
-      rationale: "Distributions are bimodal — Ridgeline reveals the second mode.",
+      rationale:
+        "Distributions are bimodal — Ridgeline reveals the second mode.",
       source: "model",
-      tags: ["distribution", "exploratory"],
+      tags: ["distribution", "exploratory"]
     }
 
     expect(proposal.intentDeltas?.distribution).toBe(1)

@@ -1,12 +1,20 @@
 import { describe, it, expect, vi } from "vitest"
 import { GeoPipelineStore } from "./GeoPipelineStore"
-import type { GeoAreaSceneNode, GeoLineSceneNode, GeoPipelineConfig, GeoSceneNode } from "./geoTypes"
+import type {
+  GeoAreaSceneNode,
+  GeoLineSceneNode,
+  GeoPipelineConfig,
+  GeoSceneNode
+} from "./geoTypes"
 import type { PointSceneNode } from "./types"
 import { refreshIdlePulse } from "./pulseFrameRefresh"
 
-const isGeoArea = (node: GeoSceneNode): node is GeoAreaSceneNode => node.type === "geoarea"
-const isGeoLine = (node: GeoSceneNode): node is GeoLineSceneNode => node.type === "line"
-const isPoint = (node: GeoSceneNode): node is PointSceneNode => node.type === "point"
+const isGeoArea = (node: GeoSceneNode): node is GeoAreaSceneNode =>
+  node.type === "geoarea"
+const isGeoLine = (node: GeoSceneNode): node is GeoLineSceneNode =>
+  node.type === "line"
+const isPoint = (node: GeoSceneNode): node is PointSceneNode =>
+  node.type === "point"
 
 // Simple test features
 const usStates: GeoJSON.Feature[] = [
@@ -15,7 +23,15 @@ const usStates: GeoJSON.Feature[] = [
     properties: { name: "California", population: 39500000 },
     geometry: {
       type: "Polygon",
-      coordinates: [[[-124, 42], [-114, 42], [-114, 32], [-124, 32], [-124, 42]]]
+      coordinates: [
+        [
+          [-124, 42],
+          [-114, 42],
+          [-114, 32],
+          [-124, 32],
+          [-124, 42]
+        ]
+      ]
     }
   },
   {
@@ -23,7 +39,15 @@ const usStates: GeoJSON.Feature[] = [
     properties: { name: "Texas", population: 29100000 },
     geometry: {
       type: "Polygon",
-      coordinates: [[[-106, 36], [-93, 36], [-93, 26], [-106, 26], [-106, 36]]]
+      coordinates: [
+        [
+          [-106, 36],
+          [-93, 36],
+          [-93, 26],
+          [-106, 26],
+          [-106, 36]
+        ]
+      ]
     }
   }
 ]
@@ -45,7 +69,9 @@ const routes = [
   }
 ]
 
-function makeConfig(overrides: Partial<GeoPipelineConfig> = {}): GeoPipelineConfig {
+function makeConfig(
+  overrides: Partial<GeoPipelineConfig> = {}
+): GeoPipelineConfig {
   return {
     projection: "mercator",
     xAccessor: "lon",
@@ -97,9 +123,11 @@ describe("GeoPipelineStore", () => {
   })
 
   it("refreshes and clears retained streaming pulse state at final expiry", () => {
-    const store = new GeoPipelineStore(makeConfig({
-      pulse: { duration: 1000, color: "#ef476f", glowRadius: 7 }
-    }))
+    const store = new GeoPipelineStore(
+      makeConfig({
+        pulse: { duration: 1000, color: "#ef476f", glowRadius: 7 }
+      })
+    )
     const start = performance.now()
     store.initStreaming(10)
     store.pushPoint(cities[0])
@@ -132,9 +160,11 @@ describe("GeoPipelineStore", () => {
   })
 
   it("builds line scene nodes from route data", () => {
-    const store = new GeoPipelineStore(makeConfig({
-      lineDataAccessor: "coordinates"
-    }))
+    const store = new GeoPipelineStore(
+      makeConfig({
+        lineDataAccessor: "coordinates"
+      })
+    )
     store.setPoints(cities)
     store.setLines(routes)
     store.computeScene({ width: 600, height: 400 })
@@ -165,7 +195,12 @@ describe("GeoPipelineStore", () => {
   })
 
   it("supports projection shorthand strings", () => {
-    const projections = ["mercator", "equalEarth", "naturalEarth", "equirectangular"] as const
+    const projections = [
+      "mercator",
+      "equalEarth",
+      "naturalEarth",
+      "equirectangular"
+    ] as const
     for (const p of projections) {
       const store = new GeoPipelineStore(makeConfig({ projection: p }))
       store.setPoints(cities)
@@ -175,9 +210,11 @@ describe("GeoPipelineStore", () => {
   })
 
   it("supports projection config object", () => {
-    const store = new GeoPipelineStore(makeConfig({
-      projection: { type: "mercator", center: [-100, 40] }
-    }))
+    const store = new GeoPipelineStore(
+      makeConfig({
+        projection: { type: "mercator", center: [-100, 40] }
+      })
+    )
     store.setPoints(cities)
     store.computeScene({ width: 600, height: 400 })
     expect(store.scales).not.toBeNull()
@@ -192,7 +229,8 @@ describe("GeoPipelineStore", () => {
     expect(store.scene.length).toBe(3)
     const grat = store.scene[0]
     expect(isGeoArea(grat)).toBe(true)
-    if (!isGeoArea(grat)) throw new Error("Expected graticule geoarea scene node")
+    if (!isGeoArea(grat))
+      throw new Error("Expected graticule geoarea scene node")
     expect(grat.type).toBe("geoarea")
     expect(grat.interactive).toBe(false)
     expect(grat.style.fill).toBe("none")
@@ -223,25 +261,32 @@ describe("GeoPipelineStore", () => {
     it("receives geo data, projection scales, config, and dimensions", () => {
       let observed: import("./geoCustomLayout").GeoLayoutContext | null = null
       const overlay = { kind: "overlay" } as unknown as React.ReactNode
-      const store = new GeoPipelineStore(makeConfig({
-        customLayout: (ctx) => {
-          observed = ctx
-          return {
-            nodes: [{
-              type: "geoarea",
-              pathData: "M0,10L10,0L20,10L10,20Z",
-              centroid: [10, 10],
-              bounds: [[0, 0], [20, 20]],
-              screenArea: 200,
-              style: { fill: ctx.resolveColor("tile") },
-              datum: ctx.points[0],
-            }],
-            overlays: overlay,
-          }
-        },
-        layoutConfig: { columns: 5 },
-        layoutMargin: { top: 1, right: 2, bottom: 3, left: 4 },
-      }))
+      const store = new GeoPipelineStore(
+        makeConfig({
+          customLayout: (ctx) => {
+            observed = ctx
+            return {
+              nodes: [
+                {
+                  type: "geoarea",
+                  pathData: "M0,10L10,0L20,10L10,20Z",
+                  centroid: [10, 10],
+                  bounds: [
+                    [0, 0],
+                    [20, 20]
+                  ],
+                  screenArea: 200,
+                  style: { fill: ctx.resolveColor("tile") },
+                  datum: ctx.points[0]
+                }
+              ],
+              overlays: overlay
+            }
+          },
+          layoutConfig: { columns: 5 },
+          layoutMargin: { top: 1, right: 2, bottom: 3, left: 4 }
+        })
+      )
       store.setPoints(cities)
       store.setAreas(usStates)
       store.setLines(routes)
@@ -254,31 +299,45 @@ describe("GeoPipelineStore", () => {
       expect(observed!.areas).toEqual(usStates)
       expect(observed!.lines).toEqual(routes)
       expect(observed!.config).toEqual({ columns: 5 })
-      expect(observed!.dimensions.plot).toEqual({ x: 0, y: 0, width: 320, height: 180 })
-      expect(observed!.dimensions.margin).toEqual({ top: 1, right: 2, bottom: 3, left: 4 })
+      expect(observed!.dimensions.plot).toEqual({
+        x: 0,
+        y: 0,
+        width: 320,
+        height: 180
+      })
+      expect(observed!.dimensions.margin).toEqual({
+        top: 1,
+        right: 2,
+        bottom: 3,
+        left: 4
+      })
       expect(observed!.scales.projectedPoint).toBeTypeOf("function")
     })
 
     it("restyles emitted nodes without rebuilding the layout", () => {
       let invocations = 0
-      const store = new GeoPipelineStore(makeConfig({
-        customLayout: () => {
-          invocations++
-          return {
-            nodes: [{
-              type: "point",
-              x: 20,
-              y: 20,
-              r: 5,
-              style: { fill: "#123456", opacity: 1 },
-              datum: cities[0],
-            }],
-            restyle: (_node, selection) => ({
-              opacity: selection?.isActive ? 0.2 : 1,
-            }),
+      const store = new GeoPipelineStore(
+        makeConfig({
+          customLayout: () => {
+            invocations++
+            return {
+              nodes: [
+                {
+                  type: "point",
+                  x: 20,
+                  y: 20,
+                  r: 5,
+                  style: { fill: "#123456", opacity: 1 },
+                  datum: cities[0]
+                }
+              ],
+              restyle: (_node, selection) => ({
+                opacity: selection?.isActive ? 0.2 : 1
+              })
+            }
           }
-        },
-      }))
+        })
+      )
       store.setPoints(cities)
       store.computeScene({ width: 100, height: 100 })
 
@@ -291,29 +350,39 @@ describe("GeoPipelineStore", () => {
     })
 
     it("preserves the last good scene, result, overlays, and restyle state when a re-layout throws", () => {
-      const overlay = { kind: "last-good-overlay" } as unknown as React.ReactNode
+      const overlay = {
+        kind: "last-good-overlay"
+      } as unknown as React.ReactNode
       const result: import("./geoCustomLayout").GeoLayoutResult = {
-        nodes: [{
-          type: "point",
-          x: 20,
-          y: 30,
-          r: 6,
-          style: { fill: "#123456", opacity: 1 },
-          datum: cities[0],
-        }],
+        nodes: [
+          {
+            type: "point",
+            x: 20,
+            y: 30,
+            r: 6,
+            style: { fill: "#123456", opacity: 1 },
+            datum: cities[0]
+          }
+        ],
         overlays: overlay,
-        restyle: (_node, selection) => ({ opacity: selection?.isActive ? 0.25 : 1 }),
+        restyle: (_node, selection) => ({
+          opacity: selection?.isActive ? 0.25 : 1
+        })
       }
       let shouldThrow = false
       const onLayoutError = vi.fn()
-      const consoleError = vi.spyOn(console, "error").mockImplementation(() => undefined)
-      const store = new GeoPipelineStore(makeConfig({
-        customLayout: () => {
-          if (shouldThrow) throw new Error("geography exploded")
-          return result
-        },
-        onLayoutError,
-      }))
+      const consoleError = vi
+        .spyOn(console, "error")
+        .mockImplementation(() => undefined)
+      const store = new GeoPipelineStore(
+        makeConfig({
+          customLayout: () => {
+            if (shouldThrow) throw new Error("geography exploded")
+            return result
+          },
+          onLayoutError
+        })
+      )
 
       try {
         store.setPoints(cities)
@@ -344,9 +413,11 @@ describe("GeoPipelineStore", () => {
           preservedLastGoodScene: true,
           // The failed invocation is recorded against the current store
           // revision; the compute attempt increments it after the diagnostic.
-          affectedRevision: 1,
+          affectedRevision: 1
         })
-        expect(onLayoutError).toHaveBeenCalledWith(store.lastCustomLayoutFailure)
+        expect(onLayoutError).toHaveBeenCalledWith(
+          store.lastCustomLayoutFailure
+        )
         expect(consoleError).toHaveBeenCalledWith(
           "[semiotic] geo customLayout threw:",
           expect.any(Error)
@@ -363,11 +434,17 @@ describe("GeoPipelineStore", () => {
 
     it("reports an empty-scene recovery when the first custom layout attempt throws", () => {
       const onLayoutError = vi.fn()
-      const consoleError = vi.spyOn(console, "error").mockImplementation(() => undefined)
-      const store = new GeoPipelineStore(makeConfig({
-        customLayout: () => { throw new Error("first attempt failed") },
-        onLayoutError,
-      }))
+      const consoleError = vi
+        .spyOn(console, "error")
+        .mockImplementation(() => undefined)
+      const store = new GeoPipelineStore(
+        makeConfig({
+          customLayout: () => {
+            throw new Error("first attempt failed")
+          },
+          onLayoutError
+        })
+      )
 
       try {
         store.computeScene({ width: 100, height: 80 })
@@ -379,9 +456,11 @@ describe("GeoPipelineStore", () => {
         expect(store.lastCustomLayoutFailure).toMatchObject({
           recovery: "empty-scene",
           preservedLastGoodScene: false,
-          affectedRevision: 0,
+          affectedRevision: 0
         })
-        expect(onLayoutError).toHaveBeenCalledWith(store.lastCustomLayoutFailure)
+        expect(onLayoutError).toHaveBeenCalledWith(
+          store.lastCustomLayoutFailure
+        )
 
         store.updateConfig({ customLayout: undefined })
         expect(store.lastCustomLayoutFailure).toBeNull()
@@ -402,15 +481,17 @@ describe("GeoPipelineStore", () => {
         { id: "london", lon: -0.1, lat: 51.5, travelDays: 30 }
       ]
 
-      const store = new GeoPipelineStore(makeConfig({
-        pointIdAccessor: "id",
-        projectionTransform: {
-          center: "rome",
-          centerAccessor: "id",
-          costAccessor: "travelDays",
-          strength: 1
-        }
-      }))
+      const store = new GeoPipelineStore(
+        makeConfig({
+          pointIdAccessor: "id",
+          projectionTransform: {
+            center: "rome",
+            centerAccessor: "id",
+            costAccessor: "travelDays",
+            strength: 1
+          }
+        })
+      )
       store.setPoints(costCities)
       store.computeScene({ width: 600, height: 400 })
 
@@ -426,10 +507,15 @@ describe("GeoPipelineStore", () => {
       const london = points.find((p) => p.datum?.id === "london")
       expect(athens).toBeTruthy()
       expect(london).toBeTruthy()
-      if (!rome || !athens || !london) throw new Error("Expected cartogram point nodes")
+      if (!rome || !athens || !london)
+        throw new Error("Expected cartogram point nodes")
 
-      const distAthens = Math.sqrt((athens.x - rome.x) ** 2 + (athens.y - rome.y) ** 2)
-      const distLondon = Math.sqrt((london.x - rome.x) ** 2 + (london.y - rome.y) ** 2)
+      const distAthens = Math.sqrt(
+        (athens.x - rome.x) ** 2 + (athens.y - rome.y) ** 2
+      )
+      const distLondon = Math.sqrt(
+        (london.x - rome.x) ** 2 + (london.y - rome.y) ** 2
+      )
 
       expect(distAthens).toBeLessThan(distLondon)
     })
@@ -441,21 +527,25 @@ describe("GeoPipelineStore", () => {
       ]
 
       // Geographic positions
-      const geoStore = new GeoPipelineStore(makeConfig({ pointIdAccessor: "id" }))
+      const geoStore = new GeoPipelineStore(
+        makeConfig({ pointIdAccessor: "id" })
+      )
       geoStore.setPoints(costCities)
       geoStore.computeScene({ width: 600, height: 400 })
       const geoPoints = geoStore.scene.filter(isPoint)
 
       // Cartogram with strength=0
-      const cartoStore = new GeoPipelineStore(makeConfig({
-        pointIdAccessor: "id",
-        projectionTransform: {
-          center: "a",
-          centerAccessor: "id",
-          costAccessor: "cost",
-          strength: 0
-        }
-      }))
+      const cartoStore = new GeoPipelineStore(
+        makeConfig({
+          pointIdAccessor: "id",
+          projectionTransform: {
+            center: "a",
+            centerAccessor: "id",
+            costAccessor: "cost",
+            strength: 0
+          }
+        })
+      )
       cartoStore.setPoints(costCities)
       cartoStore.computeScene({ width: 600, height: 400 })
       const cartoPoints = cartoStore.scene.filter(isPoint)
@@ -476,14 +566,16 @@ describe("GeoPipelineStore", () => {
       store.pushPoint({ lon: -74.0, lat: 40.7 })
       store.computeScene({ width: 600, height: 400 })
 
-      const points = store.scene.filter(n => n.type === "point")
+      const points = store.scene.filter((n) => n.type === "point")
       expect(points.length).toBe(2)
     })
 
     it("applies decay to streaming points", () => {
-      const store = new GeoPipelineStore(makeConfig({
-        decay: { type: "linear", minOpacity: 0.1 }
-      }))
+      const store = new GeoPipelineStore(
+        makeConfig({
+          decay: { type: "linear", minOpacity: 0.1 }
+        })
+      )
       store.initStreaming(10)
       for (let i = 0; i < 5; i++) {
         store.pushPoint({ lon: -120 + i, lat: 37 })
@@ -502,9 +594,14 @@ describe("GeoPipelineStore", () => {
 
   describe("projectionExtent", () => {
     it("constrains projection to specified bounds", () => {
-      const store = new GeoPipelineStore(makeConfig({
-        projectionExtent: [[-125, 25], [-65, 50]]  // CONUS bounds
-      }))
+      const store = new GeoPipelineStore(
+        makeConfig({
+          projectionExtent: [
+            [-125, 25],
+            [-65, 50]
+          ] // CONUS bounds
+        })
+      )
       store.setPoints(cities)
       store.computeScene({ width: 600, height: 400 })
 
@@ -519,9 +616,11 @@ describe("GeoPipelineStore", () => {
       const store = new GeoPipelineStore(makeConfig({ fitPadding: null }))
       expect(store.config.fitPadding).toBe(0)
 
-      const undefinedPadding = new GeoPipelineStore(makeConfig({
-        fitPadding: undefined
-      }))
+      const undefinedPadding = new GeoPipelineStore(
+        makeConfig({
+          fitPadding: undefined
+        })
+      )
       expect(undefinedPadding.config.fitPadding).toBe(0)
 
       store.updateConfig({ fitPadding: 0.2 })
@@ -534,15 +633,19 @@ describe("GeoPipelineStore", () => {
     it.each([-0.01, 0.5, 1, Number.NaN, Infinity, -Infinity])(
       "rejects invalid value %p at construction",
       (fitPadding) => {
-        expect(() => new GeoPipelineStore(makeConfig({ fitPadding }))).toThrow(RangeError)
+        expect(() => new GeoPipelineStore(makeConfig({ fitPadding }))).toThrow(
+          RangeError
+        )
       }
     )
 
     it("rejects invalid updates atomically", () => {
-      const store = new GeoPipelineStore(makeConfig({
-        fitPadding: 0.1,
-        windowSize: 3
-      }))
+      const store = new GeoPipelineStore(
+        makeConfig({
+          fitPadding: 0.1,
+          windowSize: 3
+        })
+      )
       store.initStreaming()
       store.pushPoint(cities[0])
       store.pushPoint(cities[1])
@@ -553,7 +656,9 @@ describe("GeoPipelineStore", () => {
       const resultBefore = store.getUpdateSnapshot()
       const pointsBefore = store.getPoints()
 
-      expect(() => store.updateConfig({ fitPadding: 0.5, windowSize: 1 })).toThrow(RangeError)
+      expect(() =>
+        store.updateConfig({ fitPadding: 0.5, windowSize: 1 })
+      ).toThrow(RangeError)
 
       expect(store.config).toBe(configBefore)
       expect(store.config.fitPadding).toBe(0.1)
@@ -573,10 +678,12 @@ describe("GeoPipelineStore", () => {
       expect(Number.isFinite(normalPoint![0])).toBe(true)
       expect(Number.isFinite(normalPoint![1])).toBe(true)
 
-      const orthographic = new GeoPipelineStore(makeConfig({
-        projection: "orthographic",
-        fitPadding: 0.499_999
-      }))
+      const orthographic = new GeoPipelineStore(
+        makeConfig({
+          projection: "orthographic",
+          fitPadding: 0.499_999
+        })
+      )
       orthographic.setPoints([{ lon: 0, lat: 0 }])
       orthographic.computeScene({ width: 600, height: 400 })
       const globePoint = orthographic.scales!.projectedPoint(0, 0)
@@ -596,10 +703,12 @@ describe("GeoPipelineStore", () => {
         [-65, 50]
       ]
       const unpadded = new GeoPipelineStore(makeConfig({ projectionExtent }))
-      const padded = new GeoPipelineStore(makeConfig({
-        projectionExtent,
-        fitPadding: 0.25
-      }))
+      const padded = new GeoPipelineStore(
+        makeConfig({
+          projectionExtent,
+          fitPadding: 0.25
+        })
+      )
 
       for (const store of [unpadded, padded]) {
         store.setPoints(cities)
@@ -624,9 +733,23 @@ describe("GeoPipelineStore", () => {
   describe("line ingest snapshot semantics", () => {
     it("setLines defensive-copies the input so push doesn't leak", () => {
       const store = new GeoPipelineStore(makeConfig({ lineIdAccessor: "id" }))
-      const userArray = [{ id: "a", coordinates: [[0, 0], [1, 1]] }]
+      const userArray = [
+        {
+          id: "a",
+          coordinates: [
+            [0, 0],
+            [1, 1]
+          ]
+        }
+      ]
       store.setLines(userArray)
-      store.pushLine({ id: "b", coordinates: [[2, 2], [3, 3]] })
+      store.pushLine({
+        id: "b",
+        coordinates: [
+          [2, 2],
+          [3, 3]
+        ]
+      })
       // User's original array must remain length-1.
       expect(userArray).toHaveLength(1)
       // Store's internal data has both.
@@ -635,10 +758,22 @@ describe("GeoPipelineStore", () => {
 
     it("getLines returns a snapshot — push doesn't mutate prior reads", () => {
       const store = new GeoPipelineStore(makeConfig({ lineIdAccessor: "id" }))
-      store.pushLine({ id: "a", coordinates: [[0, 0], [1, 1]] })
+      store.pushLine({
+        id: "a",
+        coordinates: [
+          [0, 0],
+          [1, 1]
+        ]
+      })
       const snapshot = store.getLines()
       expect(snapshot).toHaveLength(1)
-      store.pushLine({ id: "b", coordinates: [[2, 2], [3, 3]] })
+      store.pushLine({
+        id: "b",
+        coordinates: [
+          [2, 2],
+          [3, 3]
+        ]
+      })
       // Prior snapshot stays length-1; the new push is visible only
       // on a fresh getLines() call.
       expect(snapshot).toHaveLength(1)
@@ -649,8 +784,20 @@ describe("GeoPipelineStore", () => {
       const store = new GeoPipelineStore(makeConfig({ lineIdAccessor: "id" }))
       const v0 = store.version
       store.pushManyLines([
-        { id: "a", coordinates: [[0, 0], [1, 1]] },
-        { id: "b", coordinates: [[2, 2], [3, 3]] },
+        {
+          id: "a",
+          coordinates: [
+            [0, 0],
+            [1, 1]
+          ]
+        },
+        {
+          id: "b",
+          coordinates: [
+            [2, 2],
+            [3, 3]
+          ]
+        }
       ])
       expect(store.getLines()).toHaveLength(2)
       expect(store.version).toBeGreaterThan(v0)
@@ -659,9 +806,27 @@ describe("GeoPipelineStore", () => {
     it("removeLine filters by id and bumps version", () => {
       const store = new GeoPipelineStore(makeConfig({ lineIdAccessor: "id" }))
       store.pushManyLines([
-        { id: "a", coordinates: [[0, 0], [1, 1]] },
-        { id: "b", coordinates: [[2, 2], [3, 3]] },
-        { id: "c", coordinates: [[4, 4], [5, 5]] },
+        {
+          id: "a",
+          coordinates: [
+            [0, 0],
+            [1, 1]
+          ]
+        },
+        {
+          id: "b",
+          coordinates: [
+            [2, 2],
+            [3, 3]
+          ]
+        },
+        {
+          id: "c",
+          coordinates: [
+            [4, 4],
+            [5, 5]
+          ]
+        }
       ])
       const removed = store.removeLine("b")
       expect(removed).toHaveLength(1)
@@ -671,18 +836,26 @@ describe("GeoPipelineStore", () => {
 
     it("removeLine throws when lineIdAccessor isn't configured", () => {
       const store = new GeoPipelineStore(makeConfig())
-      store.pushLine({ id: "a", coordinates: [[0, 0], [1, 1]] })
+      store.pushLine({
+        id: "a",
+        coordinates: [
+          [0, 0],
+          [1, 1]
+        ]
+      })
       expect(() => store.removeLine("a")).toThrow(/lineIdAccessor/)
     })
   })
 
   describe("transition enter-fade", () => {
     it("fades in points that enter on a data change, leaving existing points opaque", () => {
-      const store = new GeoPipelineStore(makeConfig({
-        pointIdAccessor: "id",
-        transition: { duration: 300 },
-        introAnimation: false
-      }))
+      const store = new GeoPipelineStore(
+        makeConfig({
+          pointIdAccessor: "id",
+          transition: { duration: 300 },
+          introAnimation: false
+        })
+      )
       // First render settles two points at full opacity — no intro animation,
       // and no previous scene to transition from.
       store.setPoints([

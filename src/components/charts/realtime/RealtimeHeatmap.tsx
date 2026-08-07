@@ -16,10 +16,18 @@ import type { RealtimeFrameHandle } from "../../realtime/types"
 import type { ReactNode } from "react"
 import { useChartSelection, useChartMode } from "../shared/hooks"
 import type { LegendInteractionMode, LegendPosition } from "../shared/hooks"
-import type { ChartMode, ChartAccessor, SelectionConfig, MobileInteractionProp } from "../shared/types"
+import type {
+  ChartMode,
+  ChartAccessor,
+  SelectionConfig,
+  MobileInteractionProp
+} from "../shared/types"
 import type { OnObservationCallback } from "../../store/ObservationStore"
 import { buildHeatmapTooltip } from "./defaultRealtimeTooltip"
-import { renderLoadingState, renderEmptyState } from "../shared/withChartWrapper"
+import {
+  renderLoadingState,
+  renderEmptyState
+} from "../shared/withChartWrapper"
 import { resolveRealtimeWindowSize } from "./resolveWindowSize"
 import type { Datum } from "../shared/datumTypes"
 import type { AutoPlaceAnnotations } from "../../recipes/annotationLayout"
@@ -78,7 +86,21 @@ export interface RealtimeHeatmapProps<TDatum extends Datum = Datum> {
   /** Aggregation mode: "count", "sum", or "mean" (default: "count") */
   aggregation?: "count" | "sum" | "mean"
   /** Sequential color scheme for aggregated cell values. */
-  colorScheme?: "blues" | "reds" | "greens" | "viridis" | "oranges" | "purples" | "greys" | "plasma" | "inferno" | "magma" | "cividis" | "turbo" | "custom" | (string & {})
+  colorScheme?:
+    | "blues"
+    | "reds"
+    | "greens"
+    | "viridis"
+    | "oranges"
+    | "purples"
+    | "greys"
+    | "plasma"
+    | "inferno"
+    | "magma"
+    | "cividis"
+    | "turbo"
+    | "custom"
+    | (string & {})
   /** Custom value-to-color function used when colorScheme is "custom". */
   customColorScale?: (value: number) => string
   /** Show canvas-drawn axes */
@@ -96,7 +118,11 @@ export interface RealtimeHeatmapProps<TDatum extends Datum = Datum> {
   /** Opt into automatic placement for note-like annotations without manual offsets. */
   autoPlaceAnnotations?: AutoPlaceAnnotations
   /** SVG annotation render function */
-  svgAnnotationRules?: (annotation: Datum, index: number, context: AnnotationContext) => ReactNode
+  svgAnnotationRules?: (
+    annotation: Datum,
+    index: number,
+    context: AnnotationContext
+  ) => ReactNode
   /** Custom formatter for time axis ticks */
   tickFormatTime?: (value: number) => string
   /** Custom formatter for value axis ticks */
@@ -170,92 +196,107 @@ export interface RealtimeHeatmapProps<TDatum extends Datum = Datum> {
  * />
  * ```
  */
-export const RealtimeHeatmap = forwardRef(
-  function RealtimeHeatmap<TDatum extends Datum = Datum>(props: RealtimeHeatmapProps<TDatum>, ref: React.Ref<RealtimeFrameHandle>) {
-    const resolved = useChartMode(props.mode, {
-      width: props.size?.[0] ?? props.width,
-      height: props.size?.[1] ?? props.height,
-      enableHover: props.enableHover != null ? !!props.enableHover : undefined,
-          mobileInteraction: props.mobileInteraction,
-      mobileSemantics: props.mobileSemantics,
-      responsiveRules: props.responsiveRules,
-})
+export const RealtimeHeatmap = forwardRef(function RealtimeHeatmap<
+  TDatum extends Datum = Datum
+>(props: RealtimeHeatmapProps<TDatum>, ref: React.Ref<RealtimeFrameHandle>) {
+  const resolved = useChartMode(props.mode, {
+    width: props.size?.[0] ?? props.width,
+    height: props.size?.[1] ?? props.height,
+    enableHover: props.enableHover != null ? !!props.enableHover : undefined,
+    mobileInteraction: props.mobileInteraction,
+    mobileSemantics: props.mobileSemantics,
+    responsiveRules: props.responsiveRules
+  })
 
-    const {
-      size,
-      margin: userMargin,
-      className,
-      arrowOfTime = "right",
-      windowMode = "sliding",
-      windowSize: windowSizeProp,
-      data,
-      timeAccessor,
-      valueAccessor,
-      categoryAccessor,
-      timeExtent,
-      valueExtent,
-      extentPadding,
-      heatmapXBins = 20,
-      heatmapYBins = 20,
-      aggregation = "count",
-      colorScheme,
-      customColorScale,
-      background,
-      tooltipContent,
-      tooltip,
-      onHover,
-      annotations,
-      autoPlaceAnnotations,
-      svgAnnotationRules,
-      tickFormatTime,
-      tickFormatValue,
-      decay,
-      pulse,
-      staleness,
-      linkedHover,
-      selection,
-      onObservation,
-      chartId,
-      loading,
-      loadingContent,
-      emptyContent,
-      emphasis,
-      legendPosition: legendPositionProp,
-    } = props
+  const {
+    size,
+    margin: userMargin,
+    className,
+    arrowOfTime = "right",
+    windowMode = "sliding",
+    windowSize: windowSizeProp,
+    data,
+    timeAccessor,
+    valueAccessor,
+    categoryAccessor,
+    timeExtent,
+    valueExtent,
+    extentPadding,
+    heatmapXBins = 20,
+    heatmapYBins = 20,
+    aggregation = "count",
+    colorScheme,
+    customColorScale,
+    background,
+    tooltipContent,
+    tooltip,
+    onHover,
+    annotations,
+    autoPlaceAnnotations,
+    svgAnnotationRules,
+    tickFormatTime,
+    tickFormatValue,
+    decay,
+    pulse,
+    staleness,
+    linkedHover,
+    selection,
+    onObservation,
+    chartId,
+    loading,
+    loadingContent,
+    emptyContent,
+    emphasis,
+    legendPosition: legendPositionProp
+  } = props
 
-    const showAxes = resolved.showAxes
-    const enableHover = resolved.enableHover
-    const margin = userMargin ?? resolved.marginDefaults
-    const resolvedSize: [number, number] = size ?? [resolved.width, resolved.height]
-    // Heatcell datums are aggregated bins, not the user's raw rows — the
-    // generic `x:/y:` tooltip would read undefined off `timeAccessor`/
-    // `valueAccessor` since the cell datum is `{xi, yi, value, count, sum,
-    // xCenter, yCenter, agg}`. The heatmap-specific helper reads the
-    // enriched bin-center coords + aggregation type so users see real
-    // data-space values and the cell's count/sum/mean.
-    const resolvedTooltip = tooltipContent ?? resolveTooltipContent({
+  const showAxes = resolved.showAxes
+  const enableHover = resolved.enableHover
+  const margin = userMargin ?? resolved.marginDefaults
+  const resolvedSize: [number, number] = size ?? [
+    resolved.width,
+    resolved.height
+  ]
+  // Heatcell datums are aggregated bins, not the user's raw rows — the
+  // generic `x:/y:` tooltip would read undefined off `timeAccessor`/
+  // `valueAccessor` since the cell datum is `{xi, yi, value, count, sum,
+  // xCenter, yCenter, agg}`. The heatmap-specific helper reads the
+  // enriched bin-center coords + aggregation type so users see real
+  // data-space values and the cell's count/sum/mean.
+  const resolvedTooltip =
+    tooltipContent ??
+    resolveTooltipContent({
       tooltip,
-      defaultTooltipContent: buildHeatmapTooltip({ timeAccessor, valueAccessor }),
+      defaultTooltipContent: buildHeatmapTooltip({
+        timeAccessor,
+        valueAccessor
+      })
     }).tooltipContent
 
-    const frameRef = useRef<StreamXYFrameHandle>(null)
+  const frameRef = useRef<StreamXYFrameHandle>(null)
 
-    // ── Linked hover via shared hook ──
-    const { customHoverBehavior: linkedHoverBehavior } = useChartSelection({
-      selection, linkedHover, unwrapData: true,
-      onObservation, chartType: "RealtimeHeatmap", chartId
-    })
+  // ── Linked hover via shared hook ──
+  const { customHoverBehavior: linkedHoverBehavior } = useChartSelection({
+    selection,
+    linkedHover,
+    unwrapData: true,
+    onObservation,
+    chartType: "RealtimeHeatmap",
+    chartId
+  })
 
-    const combinedHoverBehavior = useCallback(
-      (d: HoverData | null) => {
-        if (onHover) onHover(d)
-        linkedHoverBehavior(d)
-      },
-      [onHover, linkedHoverBehavior]
-    )
+  const combinedHoverBehavior = useCallback(
+    (d: HoverData | null) => {
+      if (onHover) onHover(d)
+      linkedHoverBehavior(d)
+    },
+    [onHover, linkedHoverBehavior]
+  )
 
-    // `[]` deps so the handle stays stable — see useFrameImperativeHandle.
-    useImperativeHandle(ref, () => ({
+  // `[]` deps so the handle stays stable — see useFrameImperativeHandle.
+  useImperativeHandle(
+    ref,
+    () => ({
       push: (point) => frameRef.current?.push(point),
       pushMany: (points) => frameRef.current?.pushMany(points),
       remove: (id) => frameRef.current?.remove(id) ?? [],
@@ -263,73 +304,88 @@ export const RealtimeHeatmap = forwardRef(
       clear: () => frameRef.current?.clear(),
       getData: () => frameRef.current?.getData() ?? [],
       getScales: () => frameRef.current?.getScales() ?? null
-    }), [])
+    }),
+    []
+  )
 
-    // ── Loading / empty states (computed early, returned after all hooks) ───
-    const loadingEl = renderLoadingState(loading, resolvedSize[0], resolvedSize[1], loadingContent)
-    const emptyEl = !loadingEl ? renderEmptyState(data, resolvedSize[0], resolvedSize[1], emptyContent) : null
+  // ── Loading / empty states (computed early, returned after all hooks) ───
+  const loadingEl = renderLoadingState(
+    loading,
+    resolvedSize[0],
+    resolvedSize[1],
+    loadingContent
+  )
+  const emptyEl = !loadingEl
+    ? renderEmptyState(data, resolvedSize[0], resolvedSize[1], emptyContent)
+    : null
 
-    const resolvedClassName = emphasis
-      ? `${className || ""} semiotic-emphasis-${emphasis}`.trim()
-      : className
+  const resolvedClassName = emphasis
+    ? `${className || ""} semiotic-emphasis-${emphasis}`.trim()
+    : className
 
-    const windowSize = resolveRealtimeWindowSize(windowSizeProp, data)
+  const windowSize = resolveRealtimeWindowSize(windowSizeProp, data)
 
-    // ── Loading / empty guards (deferred to after all hooks) ───────────────
-    if (loadingEl) return loadingEl
-    if (emptyEl) return emptyEl
+  // ── Loading / empty guards (deferred to after all hooks) ───────────────
+  if (loadingEl) return loadingEl
+  if (emptyEl) return emptyEl
 
-    return (
-      <StreamXYFrame
-        ref={frameRef}
-        chartType="heatmap"
-        runtimeMode="streaming"
-        size={resolvedSize}
-        maxDevicePixelRatio={props.maxDevicePixelRatio}
-        margin={margin}
-        className={resolvedClassName}
-        arrowOfTime={arrowOfTime}
-        windowMode={windowMode}
-        windowSize={windowSize}
-        data={data}
-        timeAccessor={timeAccessor}
-        valueAccessor={valueAccessor}
-        categoryAccessor={categoryAccessor}
-        xExtent={timeExtent}
-        yExtent={valueExtent}
-        extentPadding={extentPadding}
-        heatmapXBins={heatmapXBins}
-        heatmapYBins={heatmapYBins}
-        heatmapAggregation={aggregation}
-        colorScheme={colorScheme !== "custom" ? colorScheme : undefined}
-        heatmapColorScale={colorScheme === "custom" && typeof customColorScale === "function" ? customColorScale : undefined}
-        showAxes={showAxes}
-        background={background}
-        hoverAnnotation={enableHover}
-        tooltipContent={resolvedTooltip}
-        {...buildCustomBehaviorProps({
-          linkedHover,
-          selection,
-          onObservation,
-          forceHoverBehavior: true,
-          mobileInteraction: resolved.mobileInteraction,
-          customHoverBehavior: combinedHoverBehavior as (d: Datum | null) => void,
-        })}
-        annotations={annotations}
-        autoPlaceAnnotations={autoPlaceAnnotations}
-        svgAnnotationRules={svgAnnotationRules}
-        tickFormatTime={tickFormatTime}
-        tickFormatValue={tickFormatValue}
-        decay={decay}
-        pulse={pulse}
-        staleness={staleness}
-        legendPosition={legendPositionProp}
-        pointIdAccessor={props.pointIdAccessor}
-      />
-    )
-  }
-) as unknown as {
-  <TDatum extends Datum = Datum>(props: RealtimeHeatmapProps<TDatum> & React.RefAttributes<RealtimeFrameHandle>): React.ReactElement | null
+  return (
+    <StreamXYFrame
+      ref={frameRef}
+      chartType="heatmap"
+      runtimeMode="streaming"
+      size={resolvedSize}
+      maxDevicePixelRatio={props.maxDevicePixelRatio}
+      margin={margin}
+      className={resolvedClassName}
+      arrowOfTime={arrowOfTime}
+      windowMode={windowMode}
+      windowSize={windowSize}
+      data={data}
+      timeAccessor={timeAccessor}
+      valueAccessor={valueAccessor}
+      categoryAccessor={categoryAccessor}
+      xExtent={timeExtent}
+      yExtent={valueExtent}
+      extentPadding={extentPadding}
+      heatmapXBins={heatmapXBins}
+      heatmapYBins={heatmapYBins}
+      heatmapAggregation={aggregation}
+      colorScheme={colorScheme !== "custom" ? colorScheme : undefined}
+      heatmapColorScale={
+        colorScheme === "custom" && typeof customColorScale === "function"
+          ? customColorScale
+          : undefined
+      }
+      showAxes={showAxes}
+      background={background}
+      hoverAnnotation={enableHover}
+      tooltipContent={resolvedTooltip}
+      {...buildCustomBehaviorProps({
+        linkedHover,
+        selection,
+        onObservation,
+        forceHoverBehavior: true,
+        mobileInteraction: resolved.mobileInteraction,
+        customHoverBehavior: combinedHoverBehavior as (d: Datum | null) => void
+      })}
+      annotations={annotations}
+      autoPlaceAnnotations={autoPlaceAnnotations}
+      svgAnnotationRules={svgAnnotationRules}
+      tickFormatTime={tickFormatTime}
+      tickFormatValue={tickFormatValue}
+      decay={decay}
+      pulse={pulse}
+      staleness={staleness}
+      legendPosition={legendPositionProp}
+      pointIdAccessor={props.pointIdAccessor}
+    />
+  )
+}) as unknown as {
+  <TDatum extends Datum = Datum>(
+    props: RealtimeHeatmapProps<TDatum> &
+      React.RefAttributes<RealtimeFrameHandle>
+  ): React.ReactElement | null
   displayName?: string
 }
 RealtimeHeatmap.displayName = "RealtimeHeatmap"

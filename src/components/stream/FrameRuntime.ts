@@ -34,7 +34,7 @@ const defaultClock: FrameClock = () =>
 export function createSeededFrameRandom(seed: number): FrameRandom {
   let state = seed >>> 0
   return () => {
-    state += 0x6D2B79F5
+    state += 0x6d2b79f5
     let value = state
     value = Math.imul(value ^ (value >>> 15), value | 1)
     value ^= value + Math.imul(value ^ (value >>> 7), value | 61)
@@ -43,7 +43,9 @@ export function createSeededFrameRandom(seed: number): FrameRandom {
 }
 
 function normalizeSeed(seed: number | undefined): number | undefined {
-  return typeof seed === "number" && Number.isFinite(seed) ? Math.trunc(seed) : undefined
+  return typeof seed === "number" && Number.isFinite(seed)
+    ? Math.trunc(seed)
+    : undefined
 }
 
 function readClock(clock: FrameClock, fallback: number): number {
@@ -92,7 +94,9 @@ export class FrameRuntime {
     return this.visibleValue
   }
 
-  configure(options: Pick<FrameRuntimeOptions, "clock" | "random" | "seed">): void {
+  configure(
+    options: Pick<FrameRuntimeOptions, "clock" | "random" | "seed">
+  ): void {
     this.setClock(options.clock)
     this.setRandomSource(options.random, options.seed)
   }
@@ -116,7 +120,7 @@ export class FrameRuntime {
       now: this.now(),
       paused: this.pausedValue,
       seed: this.seedValue,
-      visible: this.visibleValue,
+      visible: this.visibleValue
     }
   }
 
@@ -145,11 +149,16 @@ export class FrameRuntime {
     this.lastWallTime = readClock(nextClock, this.lastWallTime)
   }
 
-  private setRandomSource(random: FrameRandom | undefined, seed: number | undefined): void {
+  private setRandomSource(
+    random: FrameRandom | undefined,
+    seed: number | undefined
+  ): void {
     const nextSeed = normalizeSeed(seed)
     if (random === this.randomInput && nextSeed === this.seedValue) return
     this.randomInput = random
     this.seedValue = nextSeed
-    this.randomSource = random ?? (nextSeed === undefined ? Math.random : createSeededFrameRandom(nextSeed))
+    this.randomSource =
+      random ??
+      (nextSeed === undefined ? Math.random : createSeededFrameRandom(nextSeed))
   }
 }

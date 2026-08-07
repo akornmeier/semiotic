@@ -1,4 +1,3 @@
-
 import React from "react"
 import { render, act } from "@testing-library/react"
 import { RealtimeHeatmap } from "./RealtimeHeatmap"
@@ -7,12 +6,18 @@ import { setupCanvasMock } from "../../../test-utils/canvasMock"
 
 describe("RealtimeHeatmap", () => {
   let cleanup: () => void
-  beforeEach(() => { cleanup = setupCanvasMock() })
-  afterEach(() => { cleanup() })
+  beforeEach(() => {
+    cleanup = setupCanvasMock()
+  })
+  afterEach(() => {
+    cleanup()
+  })
 
   it("renders a canvas-based frame", () => {
     const { container } = render(
-      <TooltipProvider><RealtimeHeatmap /></TooltipProvider>
+      <TooltipProvider>
+        <RealtimeHeatmap />
+      </TooltipProvider>
     )
     const frame = container.querySelector(".stream-xy-frame")
     expect(frame).toBeTruthy()
@@ -21,7 +26,11 @@ describe("RealtimeHeatmap", () => {
 
   it("ref exposes push, pushMany, getData, and clear", () => {
     const ref = React.createRef<React.ElementRef<typeof RealtimeHeatmap>>()
-    render(<TooltipProvider><RealtimeHeatmap ref={ref} /></TooltipProvider>)
+    render(
+      <TooltipProvider>
+        <RealtimeHeatmap ref={ref} />
+      </TooltipProvider>
+    )
     expect(typeof ref.current!.push).toBe("function")
     expect(typeof ref.current!.pushMany).toBe("function")
     expect(typeof ref.current!.getData).toBe("function")
@@ -30,17 +39,33 @@ describe("RealtimeHeatmap", () => {
 
   it("push and getData track data", () => {
     const ref = React.createRef<React.ElementRef<typeof RealtimeHeatmap>>()
-    render(<TooltipProvider><RealtimeHeatmap ref={ref} timeAccessor="t" valueAccessor="v" /></TooltipProvider>)
-    act(() => { ref.current!.push({ t: 1, v: 5 }) })
-    act(() => { ref.current!.push({ t: 2, v: 10 }) })
+    render(
+      <TooltipProvider>
+        <RealtimeHeatmap ref={ref} timeAccessor="t" valueAccessor="v" />
+      </TooltipProvider>
+    )
+    act(() => {
+      ref.current!.push({ t: 1, v: 5 })
+    })
+    act(() => {
+      ref.current!.push({ t: 2, v: 10 })
+    })
     expect(ref.current!.getData().length).toBe(2)
   })
 
   it("clear empties the buffer", () => {
     const ref = React.createRef<React.ElementRef<typeof RealtimeHeatmap>>()
-    render(<TooltipProvider><RealtimeHeatmap ref={ref} timeAccessor="t" valueAccessor="v" /></TooltipProvider>)
-    act(() => { ref.current!.push({ t: 1, v: 5 }) })
-    act(() => { ref.current!.clear() })
+    render(
+      <TooltipProvider>
+        <RealtimeHeatmap ref={ref} timeAccessor="t" valueAccessor="v" />
+      </TooltipProvider>
+    )
+    act(() => {
+      ref.current!.push({ t: 1, v: 5 })
+    })
+    act(() => {
+      ref.current!.clear()
+    })
     expect(ref.current!.getData().length).toBe(0)
   })
 
@@ -68,7 +93,10 @@ describe("RealtimeHeatmap", () => {
     const { container } = render(
       <TooltipProvider>
         <RealtimeHeatmap
-          data={[{ time: 1, value: 5 }, { time: 2, value: 10 }]}
+          data={[
+            { time: 1, value: 5 },
+            { time: 2, value: 10 }
+          ]}
           timeAccessor="time"
           valueAccessor="value"
         />
@@ -83,7 +111,10 @@ describe("RealtimeHeatmap", () => {
     render(
       <TooltipProvider>
         <RealtimeHeatmap
-          data={[{ x: 5, y: 5, value: 2 }, { x: 95, y: 95, value: 7 }]}
+          data={[
+            { x: 5, y: 5, value: 2 },
+            { x: 95, y: 95, value: 7 }
+          ]}
           timeAccessor="x"
           valueAccessor="value"
           timeExtent={[0, 100]}

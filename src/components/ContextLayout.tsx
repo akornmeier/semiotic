@@ -48,7 +48,7 @@ export function ContextLayout({
   mobileBreakpoint = 480,
   gap = 12,
   className,
-  style,
+  style
 }: ContextLayoutProps) {
   const instanceId = React.useId().replace(/[^a-zA-Z0-9_-]/g, "")
   const responsiveClassName = `semiotic-context-layout-${instanceId}`
@@ -57,16 +57,22 @@ export function ContextLayout({
 
   const containerStyle: React.CSSProperties = {
     display: "flex",
-    flexDirection: isHorizontal ? (isReversed ? "row-reverse" : "row") : (isReversed ? "column-reverse" : "column"),
+    flexDirection: isHorizontal
+      ? isReversed
+        ? "row-reverse"
+        : "row"
+      : isReversed
+        ? "column-reverse"
+        : "column",
     gap,
     width: "100%",
-    ...style,
+    ...style
   }
 
   const primaryStyle: React.CSSProperties = {
     flex: "1 1 0%",
     minWidth: 0,
-    minHeight: 0,
+    minHeight: 0
   }
 
   const contextStyle: React.CSSProperties = isHorizontal
@@ -92,12 +98,18 @@ export function ContextLayout({
         }
       `}</style>
       <div
-        className={["semiotic-context-layout", responsiveClassName, className].filter(Boolean).join(" ")}
+        className={["semiotic-context-layout", responsiveClassName, className]
+          .filter(Boolean)
+          .join(" ")}
         data-mobile-position={mobilePosition}
         style={containerStyle}
       >
-        <div className="semiotic-context-primary" style={primaryStyle}>{children}</div>
-        <div className="semiotic-context-panel" style={contextStyle}>{context}</div>
+        <div className="semiotic-context-primary" style={primaryStyle}>
+          {children}
+        </div>
+        <div className="semiotic-context-panel" style={contextStyle}>
+          {context}
+        </div>
       </div>
     </>
   )

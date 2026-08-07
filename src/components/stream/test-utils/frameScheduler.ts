@@ -20,7 +20,7 @@ export function createFrameScheduler(firstHandle = 0) {
     cancelAnimationFrame: (handle) => {
       cancelledHandles.push(handle)
       callbacks.delete(handle)
-    },
+    }
   }
 
   return {
@@ -34,6 +34,6 @@ export function createFrameScheduler(firstHandle = 0) {
       const pending = [...callbacks.values()]
       callbacks.clear()
       for (const callback of pending) callback(timestamp)
-    },
+    }
   }
 }

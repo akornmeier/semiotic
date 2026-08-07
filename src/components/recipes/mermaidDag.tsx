@@ -60,9 +60,10 @@ type NodeShape =
   | "hexagon"
   | "flag"
 
-
 function truncate(label: string, maxChars: number): string {
-  return label.length > maxChars ? `${label.slice(0, Math.max(1, maxChars - 1))}…` : label
+  return label.length > maxChars
+    ? `${label.slice(0, Math.max(1, maxChars - 1))}…`
+    : label
 }
 
 /** A human-readable flowchart "type" for each shape — surfaced in the tooltip. */
@@ -75,7 +76,7 @@ const SHAPE_KIND: Record<NodeShape, string> = {
   circle: "connector",
   diamond: "decision",
   hexagon: "preparation",
-  flag: "process",
+  flag: "process"
 }
 
 /** SVG element drawing the node's shape, centered at (cx, cy). */
@@ -87,7 +88,7 @@ function shapeGlyph(
   h: number,
   fill: string,
   stroke: string,
-  strokeWidth: number,
+  strokeWidth: number
 ): ReactNode {
   const left = cx - w / 2
   const top = cy - h / 2
@@ -102,7 +103,17 @@ function shapeGlyph(
     }
     case "stadium":
     case "round": {
-      return <rect x={left} y={top} width={w} height={h} rx={shape === "stadium" ? h / 2 : 8} ry={shape === "stadium" ? h / 2 : 8} {...common} />
+      return (
+        <rect
+          x={left}
+          y={top}
+          width={w}
+          height={h}
+          rx={shape === "stadium" ? h / 2 : 8}
+          ry={shape === "stadium" ? h / 2 : 8}
+          {...common}
+        />
+      )
     }
     case "hexagon": {
       const inset = Math.min(w * 0.18, 16)
@@ -125,8 +136,22 @@ function shapeGlyph(
       return (
         <g>
           <rect x={left} y={top} width={w} height={h} rx={3} {...common} />
-          <line x1={left + bar} y1={top} x2={left + bar} y2={top + h} stroke={stroke} strokeWidth={strokeWidth} />
-          <line x1={left + w - bar} y1={top} x2={left + w - bar} y2={top + h} stroke={stroke} strokeWidth={strokeWidth} />
+          <line
+            x1={left + bar}
+            y1={top}
+            x2={left + bar}
+            y2={top + h}
+            stroke={stroke}
+            strokeWidth={strokeWidth}
+          />
+          <line
+            x1={left + w - bar}
+            y1={top}
+            x2={left + w - bar}
+            y2={top + h}
+            stroke={stroke}
+            strokeWidth={strokeWidth}
+          />
         </g>
       )
     }
@@ -137,7 +162,9 @@ function shapeGlyph(
   }
 }
 
-export const mermaidDagLayout: NetworkCustomLayout<MermaidDagConfig> = (ctx) => {
+export const mermaidDagLayout: NetworkCustomLayout<MermaidDagConfig> = (
+  ctx
+) => {
   const cfg = ctx.config || {}
   const plot = ctx.dimensions.plot
   const dir = cfg.direction ?? "TD"
@@ -171,7 +198,10 @@ export const mermaidDagLayout: NetworkCustomLayout<MermaidDagConfig> = (ctx) => 
   const layerCount = maxLayer + 1
   let maxInLayer = 1
   for (const list of byLayer.values()) {
-    list.sort((a, b) => Number(readField(a, rowAcc, 0)) - Number(readField(b, rowAcc, 0)))
+    list.sort(
+      (a, b) =>
+        Number(readField(a, rowAcc, 0)) - Number(readField(b, rowAcc, 0))
+    )
     maxInLayer = Math.max(maxInLayer, list.length)
   }
 
@@ -180,19 +210,33 @@ export const mermaidDagLayout: NetworkCustomLayout<MermaidDagConfig> = (ctx) => 
   const crossSpan = horizontal ? plot.height : plot.width
   const depthCell = depthSpan / layerCount
   const crossCell = crossSpan / (maxInLayer + 1)
-  const w = Math.max(44, Math.min(cfg.nodeWidth ?? 150, horizontal ? depthCell - 36 : crossCell * 0.92))
-  const h = Math.max(26, Math.min(cfg.nodeHeight ?? 46, horizontal ? crossCell * 0.7 : depthCell * 0.5))
+  const w = Math.max(
+    44,
+    Math.min(
+      cfg.nodeWidth ?? 150,
+      horizontal ? depthCell - 36 : crossCell * 0.92
+    )
+  )
+  const h = Math.max(
+    26,
+    Math.min(
+      cfg.nodeHeight ?? 46,
+      horizontal ? crossCell * 0.7 : depthCell * 0.5
+    )
+  )
 
   // ── Logical → pixel mapping ──────────────────────────────────────────────
   const depthPad = (horizontal ? w : h) / 2 + 6
   const depthExtent = Math.max(1, depthSpan - 2 * depthPad)
   const depthAt = (layer: number): number => {
     const l = reversed ? layerCount - 1 - layer : layer
-    const base = layerCount > 1 ? (l / (layerCount - 1)) * depthExtent : depthExtent / 2
+    const base =
+      layerCount > 1 ? (l / (layerCount - 1)) * depthExtent : depthExtent / 2
     return (horizontal ? plot.x : plot.y) + depthPad + base
   }
   const crossAt = (indexInLayer: number, count: number): number =>
-    (horizontal ? plot.y : plot.x) + ((indexInLayer + 1) / (count + 1)) * crossSpan
+    (horizontal ? plot.y : plot.x) +
+    ((indexInLayer + 1) / (count + 1)) * crossSpan
 
   const pos = new Map<string, { cx: number; cy: number; shape: NodeShape }>()
   const sceneNodes: NetworkSceneNode[] = []
@@ -219,14 +263,28 @@ export const mermaidDagLayout: NetworkCustomLayout<MermaidDagConfig> = (ctx) => 
         w,
         h,
         style: { fill: "transparent", stroke: "transparent" },
-        datum: { id: node.id, name: label, type: SHAPE_KIND[shape] ?? "process", shape },
+        datum: {
+          id: node.id,
+          name: label,
+          type: SHAPE_KIND[shape] ?? "process",
+          shape
+        },
         id: node.id,
-        label,
+        label
       })
 
       nodeGlyphs.push(
         <g key={`n-${node.id}`}>
-          {shapeGlyph(shape, cx, cy, w, h, nodeFill, shape === "diamond" ? accent : nodeStroke, 1.5)}
+          {shapeGlyph(
+            shape,
+            cx,
+            cy,
+            w,
+            h,
+            nodeFill,
+            shape === "diamond" ? accent : nodeStroke,
+            1.5
+          )}
           <text
             x={cx}
             y={cy}
@@ -238,7 +296,7 @@ export const mermaidDagLayout: NetworkCustomLayout<MermaidDagConfig> = (ctx) => 
           >
             {truncate(label, Math.max(4, Math.floor((w - 12) / 7)))}
           </text>
-        </g>,
+        </g>
       )
     })
   }
@@ -292,12 +350,20 @@ export const mermaidDagLayout: NetworkCustomLayout<MermaidDagConfig> = (ctx) => 
               stroke={nodeStroke}
               strokeWidth={0.75}
             />
-            <text x={mx} y={my} textAnchor="middle" dominantBaseline="central" fontSize={11} fill={textColor} style={{ pointerEvents: "none" }}>
+            <text
+              x={mx}
+              y={my}
+              textAnchor="middle"
+              dominantBaseline="central"
+              fontSize={11}
+              fill={textColor}
+              style={{ pointerEvents: "none" }}
+            >
               {elabel}
             </text>
           </g>
         )}
-      </g>,
+      </g>
     )
   })
 

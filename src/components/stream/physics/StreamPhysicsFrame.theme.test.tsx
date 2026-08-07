@@ -2,7 +2,10 @@ import * as React from "react"
 import { act } from "react"
 import { afterEach, beforeEach, describe, expect, it } from "vitest"
 import { render } from "@testing-library/react"
-import { setupCanvasMock, type CanvasContextMock } from "../../../test-utils/canvasMock"
+import {
+  setupCanvasMock,
+  type CanvasContextMock
+} from "../../../test-utils/canvasMock"
 import { ThemeProvider } from "../../ThemeProvider"
 import { _resetCSSColorCacheForTest } from "../renderers/resolveCSSColor"
 import { createFrameScheduler } from "../test-utils/frameScheduler"
@@ -65,21 +68,27 @@ describe("StreamPhysicsFrame theme repainting", () => {
     )
 
     const { container, rerender } = render(chart("carbon"))
-    const canvasContext = ctx as CanvasContextMock & { canvas: HTMLCanvasElement }
+    const canvasContext = ctx as CanvasContextMock & {
+      canvas: HTMLCanvasElement
+    }
     canvasContext.canvas = container.querySelector("canvas")!
     capture.styles.length = 0
 
     try {
       const requestsBeforeDark = scheduler.requestedHandles.length
       rerender(chart("carbon-dark"))
-      expect(scheduler.requestedHandles.length).toBeGreaterThan(requestsBeforeDark)
+      expect(scheduler.requestedHandles.length).toBeGreaterThan(
+        requestsBeforeDark
+      )
       if (scheduler.pendingCount) act(() => scheduler.flush())
       expect(capture.styles).toContain("#161616")
 
       capture.styles.length = 0
       const requestsBeforeLight = scheduler.requestedHandles.length
       rerender(chart("carbon"))
-      expect(scheduler.requestedHandles.length).toBeGreaterThan(requestsBeforeLight)
+      expect(scheduler.requestedHandles.length).toBeGreaterThan(
+        requestsBeforeLight
+      )
       if (scheduler.pendingCount) act(() => scheduler.flush())
       expect(capture.styles).toContain("#ffffff")
     } finally {
@@ -103,7 +112,9 @@ describe("StreamPhysicsFrame theme repainting", () => {
         />
       </div>
     )
-    const canvasContext = ctx as CanvasContextMock & { canvas: HTMLCanvasElement }
+    const canvasContext = ctx as CanvasContextMock & {
+      canvas: HTMLCanvasElement
+    }
     canvasContext.canvas = container.querySelector("canvas")!
     capture.styles.length = 0
 
@@ -116,7 +127,9 @@ describe("StreamPhysicsFrame theme repainting", () => {
         await new Promise((resolve) => setTimeout(resolve, 0))
       })
 
-      expect(scheduler.requestedHandles.length).toBeGreaterThan(requestsBeforeChange)
+      expect(scheduler.requestedHandles.length).toBeGreaterThan(
+        requestsBeforeChange
+      )
       if (scheduler.pendingCount) act(() => scheduler.flush())
       expect(capture.styles).toContain("#abcdef")
     } finally {

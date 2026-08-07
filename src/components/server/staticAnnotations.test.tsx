@@ -4,11 +4,16 @@ Object.assign(global, { TextEncoder, TextDecoder })
 
 import * as React from "react"
 import * as ReactDOMServer from "react-dom/server"
-import { renderStaticAnnotations, type StaticAnnotationConfig } from "./staticAnnotations"
+import {
+  renderStaticAnnotations,
+  type StaticAnnotationConfig
+} from "./staticAnnotations"
 import { LIGHT_THEME, DARK_THEME } from "../store/ThemeStore"
 import { scaleLinear } from "d3-scale"
 
-function renderAnnotationsString(config: Parameters<typeof renderStaticAnnotations>[0]): string {
+function renderAnnotationsString(
+  config: Parameters<typeof renderStaticAnnotations>[0]
+): string {
   const node = renderStaticAnnotations(config)
   if (!node) return ""
   return ReactDOMServer.renderToStaticMarkup(<svg>{node}</svg>)
@@ -19,16 +24,20 @@ const yScale = scaleLinear().domain([0, 100]).range([300, 0])
 const baseConfig: Omit<StaticAnnotationConfig, "annotations"> = {
   scales: { x: xScale, y: yScale },
   layout: { width: 400, height: 300 },
-  theme: LIGHT_THEME,
+  theme: LIGHT_THEME
 }
 
 describe("renderStaticAnnotations", () => {
   it("returns null for empty annotations", () => {
-    expect(renderStaticAnnotations({ ...baseConfig, annotations: [] })).toBeNull()
+    expect(
+      renderStaticAnnotations({ ...baseConfig, annotations: [] })
+    ).toBeNull()
   })
 
   it("returns null for undefined annotations", () => {
-    expect(renderStaticAnnotations({ ...baseConfig, annotations: undefined })).toBeNull()
+    expect(
+      renderStaticAnnotations({ ...baseConfig, annotations: undefined })
+    ).toBeNull()
   })
 
   it("honors svgAnnotationRules for custom annotation types and falls through on null", () => {
@@ -36,7 +45,7 @@ describe("renderStaticAnnotations", () => {
       ...baseConfig,
       annotations: [
         { type: "range-middle", x: 50, y: 50, color: "#DB2777" },
-        { type: "y-threshold", value: 25, label: "Floor" },
+        { type: "y-threshold", value: 25, label: "Floor" }
       ],
       svgAnnotationRules: (ann, i, context) => {
         if (ann.type !== "range-middle") return null
@@ -48,7 +57,7 @@ describe("renderStaticAnnotations", () => {
             <circle cx={cx} cy={cy} r={4} fill={String(ann.color)} />
           </g>
         )
-      },
+      }
     })
     expect(svg).toContain("range-middle-overlay")
     expect(svg).toContain("#DB2777")
@@ -60,12 +69,12 @@ describe("renderStaticAnnotations", () => {
     const svg = renderAnnotationsString({
       scales: {
         // Only a geo projection — no Cartesian data scales (geo frame shape).
-        geoProjection: ([lon, lat]) => [lon * 3, lat * 2],
+        geoProjection: ([lon, lat]) => [lon * 3, lat * 2]
       },
       layout: { width: 400, height: 300 },
       theme: LIGHT_THEME,
       annotations: [
-        { type: "geo-pin", coordinates: [10, 20], color: "#0E9AA7" },
+        { type: "geo-pin", coordinates: [10, 20], color: "#0E9AA7" }
       ],
       svgAnnotationRules: (ann, i, context) => {
         if (ann.type !== "geo-pin") return null
@@ -81,7 +90,7 @@ describe("renderStaticAnnotations", () => {
             <circle cx={cx} cy={cy} r={6} fill={String(ann.color)} />
           </g>
         )
-      },
+      }
     })
     expect(svg).toContain("geo-custom-pin")
     expect(svg).toContain("#0E9AA7")
@@ -104,7 +113,7 @@ describe("renderStaticAnnotations", () => {
             {String(ann.label)}
           </text>
         )
-      },
+      }
     })
     expect(seen).toEqual(["network"])
   })
@@ -112,15 +121,21 @@ describe("renderStaticAnnotations", () => {
   it("advertises frameType ordinal + projection for ordinal annotation contexts", () => {
     const seen: Array<{ frameType?: string; projection?: string }> = []
     renderAnnotationsString({
-      scales: { o: ((v: string) => (v === "a" ? 0 : 1)) as never, r: (v: number) => v },
+      scales: {
+        o: ((v: string) => (v === "a" ? 0 : 1)) as never,
+        r: (v: number) => v
+      },
       layout: { width: 200, height: 150 },
       theme: LIGHT_THEME,
       projection: "horizontal",
       annotations: [{ type: "custom-ordinal", label: "O" }],
       svgAnnotationRules: (_ann, _i, context) => {
-        seen.push({ frameType: context.frameType, projection: context.projection })
+        seen.push({
+          frameType: context.frameType,
+          projection: context.projection
+        })
         return null
-      },
+      }
     })
     // Rule returned null → falls through; still observed the context.
     expect(seen).toEqual([{ frameType: "ordinal", projection: "horizontal" }])
@@ -130,7 +145,7 @@ describe("renderStaticAnnotations", () => {
     it("renders horizontal dashed line at data value", () => {
       const svg = renderAnnotationsString({
         ...baseConfig,
-        annotations: [{ type: "y-threshold", value: 50, label: "Target" }],
+        annotations: [{ type: "y-threshold", value: 50, label: "Target" }]
       })
       expect(svg).toContain("semiotic-annotations")
       expect(svg).toContain("<line")
@@ -141,7 +156,7 @@ describe("renderStaticAnnotations", () => {
     it("uses custom color", () => {
       const svg = renderAnnotationsString({
         ...baseConfig,
-        annotations: [{ type: "y-threshold", value: 50, color: "#ff0000" }],
+        annotations: [{ type: "y-threshold", value: 50, color: "#ff0000" }]
       })
       expect(svg).toContain("#ff0000")
     })
@@ -149,7 +164,14 @@ describe("renderStaticAnnotations", () => {
     it("positions label on the left when specified", () => {
       const svg = renderAnnotationsString({
         ...baseConfig,
-        annotations: [{ type: "y-threshold", value: 50, label: "Left", labelPosition: "left" }],
+        annotations: [
+          {
+            type: "y-threshold",
+            value: 50,
+            label: "Left",
+            labelPosition: "left"
+          }
+        ]
       })
       expect(svg).toContain('text-anchor="start"')
     })
@@ -157,7 +179,14 @@ describe("renderStaticAnnotations", () => {
     it("positions label in center when specified", () => {
       const svg = renderAnnotationsString({
         ...baseConfig,
-        annotations: [{ type: "y-threshold", value: 50, label: "Center", labelPosition: "center" }],
+        annotations: [
+          {
+            type: "y-threshold",
+            value: 50,
+            label: "Center",
+            labelPosition: "center"
+          }
+        ]
       })
       expect(svg).toContain('text-anchor="middle"')
     })
@@ -165,7 +194,7 @@ describe("renderStaticAnnotations", () => {
     it("skips when value is null", () => {
       const svg = renderAnnotationsString({
         ...baseConfig,
-        annotations: [{ type: "y-threshold", value: null }],
+        annotations: [{ type: "y-threshold", value: null }]
       })
       expect(svg).toBe("")
     })
@@ -173,7 +202,7 @@ describe("renderStaticAnnotations", () => {
     it("places a top-edge threshold label below its rule", () => {
       const svg = renderAnnotationsString({
         ...baseConfig,
-        annotations: [{ type: "y-threshold", value: 100, label: "Ceiling" }],
+        annotations: [{ type: "y-threshold", value: 100, label: "Ceiling" }]
       })
       expect(svg).toContain('y="16"')
     })
@@ -183,7 +212,7 @@ describe("renderStaticAnnotations", () => {
     it("renders vertical dashed line at data value", () => {
       const svg = renderAnnotationsString({
         ...baseConfig,
-        annotations: [{ type: "x-threshold", value: 50, label: "Midpoint" }],
+        annotations: [{ type: "x-threshold", value: 50, label: "Midpoint" }]
       })
       expect(svg).toContain("<line")
       expect(svg).toContain("Midpoint")
@@ -193,7 +222,7 @@ describe("renderStaticAnnotations", () => {
       const svg = renderAnnotationsString({
         ...baseConfig,
         scales: { y: yScale },
-        annotations: [{ type: "x-threshold", value: 50 }],
+        annotations: [{ type: "x-threshold", value: 50 }]
       })
       expect(svg).toBe("")
     })
@@ -201,7 +230,7 @@ describe("renderStaticAnnotations", () => {
     it("keeps the default top label clear of the plot edge", () => {
       const svg = renderAnnotationsString({
         ...baseConfig,
-        annotations: [{ type: "x-threshold", value: 50, label: "Midpoint" }],
+        annotations: [{ type: "x-threshold", value: 50, label: "Midpoint" }]
       })
       expect(svg).toContain('y="16"')
     })
@@ -211,7 +240,9 @@ describe("renderStaticAnnotations", () => {
     it("renders shaded horizontal band", () => {
       const svg = renderAnnotationsString({
         ...baseConfig,
-        annotations: [{ type: "band", y0: 30, y1: 70, label: "Range", fill: "#aabbcc" }],
+        annotations: [
+          { type: "band", y0: 30, y1: 70, label: "Range", fill: "#aabbcc" }
+        ]
       })
       expect(svg).toContain("<rect")
       expect(svg).toContain("#aabbcc")
@@ -221,7 +252,7 @@ describe("renderStaticAnnotations", () => {
     it("uses default opacity", () => {
       const svg = renderAnnotationsString({
         ...baseConfig,
-        annotations: [{ type: "band", y0: 30, y1: 70 }],
+        annotations: [{ type: "band", y0: 30, y1: 70 }]
       })
       expect(svg).toContain('opacity="0.1"')
     })
@@ -229,7 +260,7 @@ describe("renderStaticAnnotations", () => {
     it("extends to the domain max when y1 is missing", () => {
       const svg = renderAnnotationsString({
         ...baseConfig,
-        annotations: [{ type: "band", y0: 30 }],
+        annotations: [{ type: "band", y0: 30 }]
       })
       expect(svg).toContain('<rect x="0" y="0" width="400" height="210"')
     })
@@ -237,7 +268,7 @@ describe("renderStaticAnnotations", () => {
     it("extends to the domain min when y0 is missing", () => {
       const svg = renderAnnotationsString({
         ...baseConfig,
-        annotations: [{ type: "band", y1: 70 }],
+        annotations: [{ type: "band", y1: 70 }]
       })
       expect(svg).toMatch(/<rect x="0" y="90(\.\d+)?" width="400" height="210"/)
     })
@@ -245,7 +276,7 @@ describe("renderStaticAnnotations", () => {
     it("treats an explicit null bound the same as an omitted one", () => {
       const svg = renderAnnotationsString({
         ...baseConfig,
-        annotations: [{ type: "band", y0: 30, y1: null }],
+        annotations: [{ type: "band", y0: 30, y1: null }]
       })
       expect(svg).toContain('<rect x="0" y="0" width="400" height="210"')
     })
@@ -255,7 +286,7 @@ describe("renderStaticAnnotations", () => {
     it("renders a shaded vertical band using the x scale", () => {
       const svg = renderAnnotationsString({
         ...baseConfig,
-        annotations: [{ type: "x-band", x0: 20, x1: 60, color: "#7C5CFF" }],
+        annotations: [{ type: "x-band", x0: 20, x1: 60, color: "#7C5CFF" }]
       })
       expect(svg).toContain('<rect x="80" y="0" width="160" height="300"')
       expect(svg).toContain('fill="#7C5CFF"')
@@ -264,7 +295,7 @@ describe("renderStaticAnnotations", () => {
     it("normalizes reversed bounds and renders a label", () => {
       const svg = renderAnnotationsString({
         ...baseConfig,
-        annotations: [{ type: "x-band", x0: 70, x1: 30, label: "Phase" }],
+        annotations: [{ type: "x-band", x0: 70, x1: 30, label: "Phase" }]
       })
       expect(svg).toContain('<rect x="120" y="0" width="160" height="300"')
       expect(svg).toContain("Phase")
@@ -273,7 +304,7 @@ describe("renderStaticAnnotations", () => {
     it("keeps a top band label clear of the plot edge", () => {
       const svg = renderAnnotationsString({
         ...baseConfig,
-        annotations: [{ type: "x-band", x0: 20, x1: 60, label: "Phase" }],
+        annotations: [{ type: "x-band", x0: 20, x1: 60, label: "Phase" }]
       })
       expect(svg).toContain('y="16"')
     })
@@ -281,7 +312,7 @@ describe("renderStaticAnnotations", () => {
     it("extends to the domain max when x1 is missing", () => {
       const svg = renderAnnotationsString({
         ...baseConfig,
-        annotations: [{ type: "x-band", x0: 30 }],
+        annotations: [{ type: "x-band", x0: 30 }]
       })
       expect(svg).toContain('<rect x="120" y="0" width="280" height="300"')
     })
@@ -289,7 +320,7 @@ describe("renderStaticAnnotations", () => {
     it("extends to the domain min when x0 is missing", () => {
       const svg = renderAnnotationsString({
         ...baseConfig,
-        annotations: [{ type: "x-band", x1: 70 }],
+        annotations: [{ type: "x-band", x1: 70 }]
       })
       expect(svg).toContain('<rect x="0" y="0" width="280" height="300"')
     })
@@ -297,7 +328,7 @@ describe("renderStaticAnnotations", () => {
     it("treats an explicit null bound the same as an omitted one", () => {
       const svg = renderAnnotationsString({
         ...baseConfig,
-        annotations: [{ type: "x-band", x0: 30, x1: null }],
+        annotations: [{ type: "x-band", x0: 30, x1: null }]
       })
       expect(svg).toContain('<rect x="120" y="0" width="280" height="300"')
     })
@@ -307,7 +338,7 @@ describe("renderStaticAnnotations", () => {
     it("renders text at data coordinates", () => {
       const svg = renderAnnotationsString({
         ...baseConfig,
-        annotations: [{ type: "text", x: 50, y: 50, label: "Hello" }],
+        annotations: [{ type: "text", x: 50, y: 50, label: "Hello" }]
       })
       expect(svg).toContain("Hello")
     })
@@ -315,7 +346,9 @@ describe("renderStaticAnnotations", () => {
     it("renders label with connector line", () => {
       const svg = renderAnnotationsString({
         ...baseConfig,
-        annotations: [{ type: "label", x: 50, y: 50, label: "Note", dx: 30, dy: -20 }],
+        annotations: [
+          { type: "label", x: 50, y: 50, label: "Note", dx: 30, dy: -20 }
+        ]
       })
       expect(svg).toContain("Note")
       expect(svg).toContain("<line") // connector
@@ -326,8 +359,15 @@ describe("renderStaticAnnotations", () => {
         ...baseConfig,
         annotations: [
           { type: "callout-circle", x: 25, y: 25, label: "Circle", radius: 16 },
-          { type: "callout-rect", x: 75, y: 75, label: "Rect", width: 30, height: 20 },
-        ],
+          {
+            type: "callout-rect",
+            x: 75,
+            y: 75,
+            label: "Rect",
+            width: 30,
+            height: 20
+          }
+        ]
       })
       expect(svg).toContain('<circle r="16"')
       expect(svg).toContain('width="30"')
@@ -341,7 +381,7 @@ describe("renderStaticAnnotations", () => {
         ...baseConfig,
         xAccessor: "time",
         yAccessor: "val",
-        annotations: [{ type: "text", time: 25, val: 75, label: "Point" }],
+        annotations: [{ type: "text", time: 25, val: 75, label: "Point" }]
       })
       expect(svg).toContain("Point")
     })
@@ -351,7 +391,7 @@ describe("renderStaticAnnotations", () => {
         ...baseConfig,
         autoPlaceAnnotations: true,
         scales: { geoProjection: () => [384, 150] },
-        annotations: [{ type: "label", coordinates: [5, 5], label: "Geo" }],
+        annotations: [{ type: "label", coordinates: [5, 5], label: "Geo" }]
       })
       const x1Match = svg.match(/x1="([^"]+)"/)
       const x2Match = svg.match(/x2="([^"]+)"/)
@@ -367,7 +407,7 @@ describe("renderStaticAnnotations", () => {
     it("skips when coordinates cannot be resolved", () => {
       const svg = renderAnnotationsString({
         ...baseConfig,
-        annotations: [{ type: "text", label: "Missing coords" }],
+        annotations: [{ type: "text", label: "Missing coords" }]
       })
       expect(svg).toBe("")
     })
@@ -376,13 +416,15 @@ describe("renderStaticAnnotations", () => {
   describe("category-highlight", () => {
     it("renders highlight rect for ordinal category", () => {
       const bandScale = Object.assign(
-        (v: string) => v === "A" ? 50 : v === "B" ? 150 : 250,
+        (v: string) => (v === "A" ? 50 : v === "B" ? 150 : 250),
         { bandwidth: () => 80 }
       )
       const svg = renderAnnotationsString({
         ...baseConfig,
         scales: { o: bandScale },
-        annotations: [{ type: "category-highlight", category: "A", color: "#ff6600" }],
+        annotations: [
+          { type: "category-highlight", category: "A", color: "#ff6600" }
+        ]
       })
       expect(svg).toContain("<rect")
       expect(svg).toContain("#ff6600")
@@ -390,13 +432,15 @@ describe("renderStaticAnnotations", () => {
 
     it("renders a vertical highlight label below the plot edge", () => {
       const bandScale = Object.assign(
-        (v: string) => v === "A" ? 50 : undefined,
-        { bandwidth: () => 80 },
+        (v: string) => (v === "A" ? 50 : undefined),
+        { bandwidth: () => 80 }
       )
       const svg = renderAnnotationsString({
         ...baseConfig,
         scales: { o: bandScale },
-        annotations: [{ type: "category-highlight", category: "A", label: "Focus" }],
+        annotations: [
+          { type: "category-highlight", category: "A", label: "Focus" }
+        ]
       })
       expect(svg).toContain("Focus")
       expect(svg).toContain('y="16"')
@@ -405,7 +449,7 @@ describe("renderStaticAnnotations", () => {
     it("skips when scale is missing", () => {
       const svg = renderAnnotationsString({
         ...baseConfig,
-        annotations: [{ type: "category-highlight", category: "A" }],
+        annotations: [{ type: "category-highlight", category: "A" }]
       })
       expect(svg).toBe("")
     })
@@ -418,8 +462,8 @@ describe("renderStaticAnnotations", () => {
         annotations: [
           { type: "y-threshold", value: 50, label: "Target" },
           { type: "x-threshold", value: 25, label: "Start" },
-          { type: "text", x: 75, y: 75, label: "Point" },
-        ],
+          { type: "text", x: 75, y: 75, label: "Point" }
+        ]
       })
       expect(svg).toContain("Target")
       expect(svg).toContain("Start")
@@ -432,7 +476,7 @@ describe("renderStaticAnnotations", () => {
       const svg = renderAnnotationsString({
         ...baseConfig,
         theme: DARK_THEME,
-        annotations: [{ type: "text", x: 50, y: 50, label: "Dark" }],
+        annotations: [{ type: "text", x: 50, y: 50, label: "Dark" }]
       })
       expect(svg).toContain(DARK_THEME.colors.text)
     })

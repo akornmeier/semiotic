@@ -2,14 +2,25 @@ import { scaleLinear, scaleBand } from "d3-scale"
 import { buildBarScene, buildClusterBarScene } from "./barScene"
 import { buildPieScene } from "./pieScene"
 import { buildPointScene, buildSwarmScene } from "./pointScene"
-import { buildBoxplotScene, buildViolinScene, buildHistogramScene, buildRidgelineScene } from "./statisticalScene"
+import {
+  buildBoxplotScene,
+  buildViolinScene,
+  buildHistogramScene,
+  buildRidgelineScene
+} from "./statisticalScene"
 import { buildTimelineScene } from "./timelineScene"
 import { buildConnectors } from "./connectorScene"
 import { buildFunnelScene } from "./funnelScene"
 import { buildBarFunnelScene } from "./barFunnelScene"
 import { buildSwimlaneScene } from "./swimlaneScene"
 import type { OrdinalSceneContext } from "./types"
-import type { OrdinalScales, OrdinalColumn, OrdinalLayout, OrdinalPipelineConfig, WedgeSceneNode } from "../ordinalTypes"
+import type {
+  OrdinalScales,
+  OrdinalColumn,
+  OrdinalLayout,
+  OrdinalPipelineConfig,
+  WedgeSceneNode
+} from "../ordinalTypes"
 import type { RectSceneNode, Style } from "../types"
 import type { Datum } from "../../charts/shared/datumTypes"
 
@@ -17,13 +28,20 @@ import type { Datum } from "../../charts/shared/datumTypes"
 
 const defaultStyle: Style = { fill: "#4682b4", opacity: 1 }
 
-function makeScales(opts: {
-  projection?: "vertical" | "horizontal" | "radial"
-  rDomain?: [number, number]
-  rRange?: [number, number]
-  oDomain?: string[]
-} = {}): OrdinalScales {
-  const { projection = "vertical", rDomain = [0, 100], rRange = [300, 0], oDomain = ["A", "B"] } = opts
+function makeScales(
+  opts: {
+    projection?: "vertical" | "horizontal" | "radial"
+    rDomain?: [number, number]
+    rRange?: [number, number]
+    oDomain?: string[]
+  } = {}
+): OrdinalScales {
+  const {
+    projection = "vertical",
+    rDomain = [0, 100],
+    rRange = [300, 0],
+    oDomain = ["A", "B"]
+  } = opts
   return {
     o: scaleBand<string>().domain(oDomain).range([0, 400]).padding(0.1),
     r: scaleLinear().domain(rDomain).range(rRange),
@@ -31,7 +49,11 @@ function makeScales(opts: {
   }
 }
 
-function makeColumn(name: string, pieceData: Datum[], overrides: Partial<OrdinalColumn> = {}): OrdinalColumn {
+function makeColumn(
+  name: string,
+  pieceData: Datum[],
+  overrides: Partial<OrdinalColumn> = {}
+): OrdinalColumn {
   return {
     name,
     x: 10,
@@ -46,7 +68,9 @@ function makeColumn(name: string, pieceData: Datum[], overrides: Partial<Ordinal
   }
 }
 
-function makeConfig(overrides: Partial<OrdinalPipelineConfig> = {}): OrdinalPipelineConfig {
+function makeConfig(
+  overrides: Partial<OrdinalPipelineConfig> = {}
+): OrdinalPipelineConfig {
   return {
     chartType: "bar",
     windowSize: 200,
@@ -57,7 +81,9 @@ function makeConfig(overrides: Partial<OrdinalPipelineConfig> = {}): OrdinalPipe
   }
 }
 
-function makeCtx(overrides: Partial<OrdinalSceneContext> = {}): OrdinalSceneContext {
+function makeCtx(
+  overrides: Partial<OrdinalSceneContext> = {}
+): OrdinalSceneContext {
   const scales = overrides.scales || makeScales()
   return {
     scales,
@@ -67,8 +93,10 @@ function makeCtx(overrides: Partial<OrdinalSceneContext> = {}): OrdinalSceneCont
     getO: overrides.getO || ((d: Datum) => d.category),
     multiScales: overrides.multiScales || [],
     rAccessors: overrides.rAccessors || [(d: Datum) => d.value],
-    resolvePieceStyle: overrides.resolvePieceStyle || (() => ({ ...defaultStyle })),
-    resolveSummaryStyle: overrides.resolveSummaryStyle || (() => ({ ...defaultStyle })),
+    resolvePieceStyle:
+      overrides.resolvePieceStyle || (() => ({ ...defaultStyle })),
+    resolveSummaryStyle:
+      overrides.resolveSummaryStyle || (() => ({ ...defaultStyle })),
     getRawRange: overrides.getRawRange || (() => null),
     ...overrides
   }
@@ -88,7 +116,7 @@ describe("buildBarScene", () => {
     })
     const nodes = buildBarScene(ctx, layout)
     expect(nodes).toHaveLength(2)
-    expect(nodes.every(n => n.type === "rect")).toBe(true)
+    expect(nodes.every((n) => n.type === "rect")).toBe(true)
   })
 
   it("returns empty array for empty columns", () => {
@@ -121,7 +149,11 @@ describe("buildBarScene", () => {
   })
 
   it("handles horizontal projection", () => {
-    const scales = makeScales({ projection: "horizontal", rDomain: [0, 100], rRange: [0, 400] })
+    const scales = makeScales({
+      projection: "horizontal",
+      rDomain: [0, 100],
+      rRange: [0, 400]
+    })
     const ctx = makeCtx({
       scales,
       config: makeConfig({ projection: "horizontal" }),
@@ -176,7 +208,7 @@ describe("buildBarScene", () => {
         A: makeColumn("A", [
           { category: "A", value: 30, stack: "pos" },
           { category: "A", value: -20, stack: "neg" }
-        ]),
+        ])
       },
       getStack: (d: Datum) => d.stack
     })
@@ -245,8 +277,8 @@ describe("buildBarScene", () => {
   it("tags every bar with roundedEdge so the renderer can orient gradients", () => {
     const ctx = makeCtx({
       columns: {
-        A: makeColumn("A", [{ category: "A", value: 10 }]),  // positive
-        B: makeColumn("B", [{ category: "B", value: -4 }]),  // negative
+        A: makeColumn("A", [{ category: "A", value: 10 }]), // positive
+        B: makeColumn("B", [{ category: "B", value: -4 }]) // negative
       }
     })
     const nodes = buildBarScene(ctx, layout)
@@ -261,19 +293,21 @@ describe("buildBarScene", () => {
   })
 
   it("attaches config.gradientFill to every rect node", () => {
-    const gradientFill = { stops: [
-      { offset: 0, opacity: 0.9 },
-      { offset: 1, opacity: 0.1 },
-    ] }
+    const gradientFill = {
+      stops: [
+        { offset: 0, opacity: 0.9 },
+        { offset: 1, opacity: 0.1 }
+      ]
+    }
     const ctx = makeCtx({
       config: makeConfig({ gradientFill }),
       columns: {
         A: makeColumn("A", [{ category: "A", value: 10 }]),
-        B: makeColumn("B", [{ category: "B", value: 20 }]),
+        B: makeColumn("B", [{ category: "B", value: 20 }])
       }
     })
     const nodes = buildBarScene(ctx, layout)
-    const rects = nodes.filter(n => n.type === "rect")
+    const rects = nodes.filter((n) => n.type === "rect")
     expect(rects.length).toBe(2)
     for (const n of rects) {
       if (n.type === "rect") expect(n.fillGradient).toEqual(gradientFill)
@@ -296,7 +330,7 @@ describe("buildClusterBarScene", () => {
     })
     const nodes = buildClusterBarScene(ctx, layout)
     expect(nodes).toHaveLength(2)
-    expect(nodes.every(n => n.type === "rect")).toBe(true)
+    expect(nodes.every((n) => n.type === "rect")).toBe(true)
     // The two bars should have different x positions (side by side)
     if (nodes[0].type === "rect" && nodes[1].type === "rect") {
       expect(nodes[0].x).not.toBe(nodes[1].x)
@@ -310,14 +344,16 @@ describe("buildClusterBarScene", () => {
   })
 
   it("handles horizontal projection", () => {
-    const scales = makeScales({ projection: "horizontal", rDomain: [0, 100], rRange: [0, 400] })
+    const scales = makeScales({
+      projection: "horizontal",
+      rDomain: [0, 100],
+      rRange: [0, 400]
+    })
     const ctx = makeCtx({
       scales,
       getGroup: (d: Datum) => d.group,
       columns: {
-        A: makeColumn("A", [
-          { category: "A", value: 30, group: "g1" }
-        ])
+        A: makeColumn("A", [{ category: "A", value: 30, group: "g1" }])
       }
     })
     const nodes = buildClusterBarScene(ctx, layout)
@@ -336,13 +372,19 @@ describe("buildPieScene", () => {
     const ctx = makeCtx({
       config: makeConfig({ chartType: "pie" }),
       columns: {
-        A: makeColumn("A", [{ category: "A", value: 60 }], { pct: 0.6, pctStart: 0 }),
-        B: makeColumn("B", [{ category: "B", value: 40 }], { pct: 0.4, pctStart: 0.6 })
+        A: makeColumn("A", [{ category: "A", value: 60 }], {
+          pct: 0.6,
+          pctStart: 0
+        }),
+        B: makeColumn("B", [{ category: "B", value: 40 }], {
+          pct: 0.4,
+          pctStart: 0.6
+        })
       }
     })
     const nodes = buildPieScene(ctx, layout)
     expect(nodes).toHaveLength(2)
-    expect(nodes.every(n => n.type === "wedge")).toBe(true)
+    expect(nodes.every((n) => n.type === "wedge")).toBe(true)
   })
 
   it("sets cx and cy to 0 (frame handles translation)", () => {
@@ -460,11 +502,15 @@ describe("buildPieScene", () => {
   describe("gauge mode (sweepAngle < 360 + cornerRadius)", () => {
     it("marks roundedEnds.start on the first wedge and roundedEnds.end on the last", () => {
       const ctx = makeCtx({
-        config: makeConfig({ chartType: "donut", sweepAngle: 240, cornerRadius: 8 }),
+        config: makeConfig({
+          chartType: "donut",
+          sweepAngle: 240,
+          cornerRadius: 8
+        }),
         columns: {
           A: makeColumn("A", [{ value: 33 }], { pct: 0.33, pctStart: 0 }),
           B: makeColumn("B", [{ value: 33 }], { pct: 0.33, pctStart: 0.33 }),
-          C: makeColumn("C", [{ value: 34 }], { pct: 0.34, pctStart: 0.66 }),
+          C: makeColumn("C", [{ value: 34 }], { pct: 0.34, pctStart: 0.66 })
         }
       })
       const nodes = buildPieScene(ctx, layout)
@@ -476,10 +522,10 @@ describe("buildPieScene", () => {
 
     it("does not mark roundedEnds when sweepAngle is full circle (regular donut)", () => {
       const ctx = makeCtx({
-        config: makeConfig({ chartType: "donut", cornerRadius: 8 }),  // no sweepAngle → full 360
+        config: makeConfig({ chartType: "donut", cornerRadius: 8 }), // no sweepAngle → full 360
         columns: {
           A: makeColumn("A", [{ value: 50 }], { pct: 0.5, pctStart: 0 }),
-          B: makeColumn("B", [{ value: 50 }], { pct: 0.5, pctStart: 0.5 }),
+          B: makeColumn("B", [{ value: 50 }], { pct: 0.5, pctStart: 0.5 })
         }
       })
       const nodes = buildPieScene(ctx, layout)
@@ -492,8 +538,14 @@ describe("buildPieScene", () => {
       // all-corner rounding is exactly the right behavior. The override
       // is only needed when ≥ 2 wedges create internal boundaries.
       const ctx = makeCtx({
-        config: makeConfig({ chartType: "donut", sweepAngle: 240, cornerRadius: 8 }),
-        columns: { A: makeColumn("A", [{ value: 100 }], { pct: 1, pctStart: 0 }) }
+        config: makeConfig({
+          chartType: "donut",
+          sweepAngle: 240,
+          cornerRadius: 8
+        }),
+        columns: {
+          A: makeColumn("A", [{ value: 100 }], { pct: 1, pctStart: 0 })
+        }
       })
       const nodes = buildPieScene(ctx, layout)
       expect(nodes[0].roundedEnds).toBeUndefined()
@@ -501,10 +553,10 @@ describe("buildPieScene", () => {
 
     it("does not mark roundedEnds when cornerRadius is unset", () => {
       const ctx = makeCtx({
-        config: makeConfig({ chartType: "donut", sweepAngle: 240 }),  // no cornerRadius
+        config: makeConfig({ chartType: "donut", sweepAngle: 240 }), // no cornerRadius
         columns: {
           A: makeColumn("A", [{ value: 50 }], { pct: 0.5, pctStart: 0 }),
-          B: makeColumn("B", [{ value: 50 }], { pct: 0.5, pctStart: 0.5 }),
+          B: makeColumn("B", [{ value: 50 }], { pct: 0.5, pctStart: 0.5 })
         }
       })
       const nodes = buildPieScene(ctx, layout)
@@ -514,30 +566,52 @@ describe("buildPieScene", () => {
 
     it("honors explicit gauge overlay layout metadata", () => {
       const ctx = makeCtx({
-        config: makeConfig({ chartType: "donut", sweepAngle: 240, cornerRadius: 8 }),
+        config: makeConfig({
+          chartType: "donut",
+          sweepAngle: 240,
+          cornerRadius: 8
+        }),
         columns: {
-          track: makeColumn("track", [{
-            category: "track",
-            value: 1,
-            _pctStart: 0,
-            _pct: 1,
-            _roundedEnds: { start: true, end: true },
-            _nonInteractive: true,
-          }], { pct: 0.5, pctStart: 0.5 }),
-          "fill-0": makeColumn("fill-0", [{
-            category: "fill-0",
-            value: 0.35,
-            _pctStart: 0,
-            _pct: 0.35,
-            _roundedEnds: { start: true, end: false },
-          }], { pct: 0.25, pctStart: 0 }),
-          "fill-1": makeColumn("fill-1", [{
-            category: "fill-1",
-            value: 0.35,
-            _pctStart: 0.35,
-            _pct: 0.35,
-            _roundedEnds: { start: false, end: true },
-          }], { pct: 0.25, pctStart: 0.25 }),
+          track: makeColumn(
+            "track",
+            [
+              {
+                category: "track",
+                value: 1,
+                _pctStart: 0,
+                _pct: 1,
+                _roundedEnds: { start: true, end: true },
+                _nonInteractive: true
+              }
+            ],
+            { pct: 0.5, pctStart: 0.5 }
+          ),
+          "fill-0": makeColumn(
+            "fill-0",
+            [
+              {
+                category: "fill-0",
+                value: 0.35,
+                _pctStart: 0,
+                _pct: 0.35,
+                _roundedEnds: { start: true, end: false }
+              }
+            ],
+            { pct: 0.25, pctStart: 0 }
+          ),
+          "fill-1": makeColumn(
+            "fill-1",
+            [
+              {
+                category: "fill-1",
+                value: 0.35,
+                _pctStart: 0.35,
+                _pct: 0.35,
+                _roundedEnds: { start: false, end: true }
+              }
+            ],
+            { pct: 0.25, pctStart: 0.25 }
+          )
         }
       })
       const nodes = buildPieScene(ctx, layout)
@@ -548,7 +622,9 @@ describe("buildPieScene", () => {
       expect(nodes[1].roundedEnds).toEqual({ start: true, end: false })
       expect(nodes[2].roundedEnds).toEqual({ start: false, end: true })
       expect(nodes[1].startAngle).toBeCloseTo(nodes[0].startAngle)
-      expect(nodes[2].endAngle).toBeCloseTo(nodes[0].startAngle + totalArc * 0.7)
+      expect(nodes[2].endAngle).toBeCloseTo(
+        nodes[0].startAngle + totalArc * 0.7
+      )
     })
 
     it("propagates _gradientBand from datum to wedge for the band-clip renderer", () => {
@@ -557,35 +633,56 @@ describe("buildPieScene", () => {
       // metadata onto the scene node so the canvas/SVG renderer can
       // paint slices inside a clip mask shaped like the wedge.
       const ctx = makeCtx({
-        config: makeConfig({ chartType: "donut", sweepAngle: 240, cornerRadius: 14 }),
+        config: makeConfig({
+          chartType: "donut",
+          sweepAngle: 240,
+          cornerRadius: 14
+        }),
         columns: {
-          track: makeColumn("track", [{
-            category: "track",
-            value: 1,
-            _pctStart: 0,
-            _pct: 1,
-            _roundedEnds: { start: true, end: true },
-            _nonInteractive: true,
-          }], { pct: 0.5, pctStart: 0.5 }),
-          band: makeColumn("band", [{
-            category: "band",
-            value: 0.7,
-            _pctStart: 0,
-            _pct: 0.7,
-            _roundedEnds: { start: true, end: true },
-            _nonInteractive: true,
-            _gradientBand: { colors: ["#ef4444", "#f59e0b", "#3b82f6"] },
-          }], { pct: 0.7, pctStart: 0 }),
+          track: makeColumn(
+            "track",
+            [
+              {
+                category: "track",
+                value: 1,
+                _pctStart: 0,
+                _pct: 1,
+                _roundedEnds: { start: true, end: true },
+                _nonInteractive: true
+              }
+            ],
+            { pct: 0.5, pctStart: 0.5 }
+          ),
+          band: makeColumn(
+            "band",
+            [
+              {
+                category: "band",
+                value: 0.7,
+                _pctStart: 0,
+                _pct: 0.7,
+                _roundedEnds: { start: true, end: true },
+                _nonInteractive: true,
+                _gradientBand: { colors: ["#ef4444", "#f59e0b", "#3b82f6"] }
+              }
+            ],
+            { pct: 0.7, pctStart: 0 }
+          )
         }
       })
       const nodes = buildPieScene(ctx, layout)
       const totalArc = (240 * Math.PI) / 180
       expect(nodes[1].roundedEnds).toEqual({ start: true, end: true })
       expect(nodes[1].startAngle).toBeCloseTo(nodes[0].startAngle)
-      expect(nodes[1].endAngle).toBeCloseTo(nodes[0].startAngle + totalArc * 0.7)
-      expect(nodes[1]._gradientBand?.colors).toEqual(["#ef4444", "#f59e0b", "#3b82f6"])
+      expect(nodes[1].endAngle).toBeCloseTo(
+        nodes[0].startAngle + totalArc * 0.7
+      )
+      expect(nodes[1]._gradientBand?.colors).toEqual([
+        "#ef4444",
+        "#f59e0b",
+        "#3b82f6"
+      ])
     })
-
   })
 })
 
@@ -604,7 +701,7 @@ describe("buildPointScene", () => {
     })
     const nodes = buildPointScene(ctx, layout)
     expect(nodes).toHaveLength(3)
-    expect(nodes.every(n => n.type === "point")).toBe(true)
+    expect(nodes.every((n) => n.type === "point")).toBe(true)
   })
 
   it("positions points vertically: x=col.middle, y=rScale(value)", () => {
@@ -626,7 +723,11 @@ describe("buildPointScene", () => {
   })
 
   it("positions points horizontally: x=rScale(value), y=col.middle", () => {
-    const scales = makeScales({ projection: "horizontal", rDomain: [0, 100], rRange: [0, 400] })
+    const scales = makeScales({
+      projection: "horizontal",
+      rDomain: [0, 100],
+      rRange: [0, 400]
+    })
     const ctx = makeCtx({
       scales,
       columns: {
@@ -698,9 +799,13 @@ describe("buildSwarmScene", () => {
     })
     const nodes = buildSwarmScene(ctx, layout)
     expect(nodes).toHaveLength(3)
-    expect(nodes.every(n => n.type === "point")).toBe(true)
+    expect(nodes.every((n) => n.type === "point")).toBe(true)
     // Points with same value should have different x due to jitter (vertical projection)
-    if (nodes[0].type === "point" && nodes[1].type === "point" && nodes[2].type === "point") {
+    if (
+      nodes[0].type === "point" &&
+      nodes[1].type === "point" &&
+      nodes[2].type === "point"
+    ) {
       const xs = [nodes[0].x, nodes[1].x, nodes[2].x]
       // At least two should differ (deterministic jitter)
       expect(new Set(xs).size).toBeGreaterThan(1)
@@ -728,15 +833,18 @@ describe("buildSwarmScene", () => {
 
   it("emits SymbolSceneNodes (size πr²) when a symbol accessor is set", () => {
     const ctx = makeCtx({
-      config: { ...makeConfig(), symbolMap: { Civil: "star", Defense: "triangle" } },
+      config: {
+        ...makeConfig(),
+        symbolMap: { Civil: "star", Defense: "triangle" }
+      },
       getSymbol: (d: Datum) => d.cls as string,
       resolvePieceStyle: () => ({ fill: "#000", r: 4 }),
       columns: {
         A: makeColumn("A", [
           { category: "A", value: 30, cls: "Civil" },
-          { category: "A", value: 40, cls: "Defense" },
-        ]),
-      },
+          { category: "A", value: 40, cls: "Defense" }
+        ])
+      }
     })
     const nodes = buildSwarmScene(ctx, layout)
     expect(nodes).toHaveLength(2)
@@ -770,7 +878,7 @@ describe("buildBoxplotScene", () => {
       columns: { A: makeColumn("A", sampleData) }
     })
     const nodes = buildBoxplotScene(ctx, layout)
-    const boxNode = nodes.find(n => n.type === "boxplot")
+    const boxNode = nodes.find((n) => n.type === "boxplot")
     expect(boxNode).toBeDefined()
     if (boxNode && boxNode.type === "boxplot") {
       expect(boxNode.stats.n).toBe(10)
@@ -790,7 +898,7 @@ describe("buildBoxplotScene", () => {
       columns: { A: makeColumn("A", sampleData, { middle: 50 }) }
     })
     const nodes = buildBoxplotScene(ctx, layout)
-    const boxNode = nodes.find(n => n.type === "boxplot")
+    const boxNode = nodes.find((n) => n.type === "boxplot")
     if (boxNode && boxNode.type === "boxplot") {
       expect(boxNode.projection).toBe("vertical")
       expect(boxNode.x).toBe(50) // col.middle
@@ -810,10 +918,7 @@ describe("buildBoxplotScene", () => {
 
   it("produces outlier points when showOutliers is true", () => {
     // Add extreme outlier
-    const dataWithOutlier = [
-      ...sampleData,
-      { category: "A", value: 500 }
-    ]
+    const dataWithOutlier = [...sampleData, { category: "A", value: 500 }]
     const scales = makeScales({ rDomain: [0, 500], rRange: [300, 0] })
     const ctx = makeCtx({
       scales,
@@ -821,15 +926,12 @@ describe("buildBoxplotScene", () => {
       columns: { A: makeColumn("A", dataWithOutlier) }
     })
     const nodes = buildBoxplotScene(ctx, layout)
-    const outlierPoints = nodes.filter(n => n.type === "point")
+    const outlierPoints = nodes.filter((n) => n.type === "point")
     expect(outlierPoints.length).toBeGreaterThanOrEqual(1)
   })
 
   it("does not produce outlier points when showOutliers is false", () => {
-    const dataWithOutlier = [
-      ...sampleData,
-      { category: "A", value: 500 }
-    ]
+    const dataWithOutlier = [...sampleData, { category: "A", value: 500 }]
     const scales = makeScales({ rDomain: [0, 500], rRange: [300, 0] })
     const ctx = makeCtx({
       scales,
@@ -837,7 +939,7 @@ describe("buildBoxplotScene", () => {
       columns: { A: makeColumn("A", dataWithOutlier) }
     })
     const nodes = buildBoxplotScene(ctx, layout)
-    const outlierPoints = nodes.filter(n => n.type === "point")
+    const outlierPoints = nodes.filter((n) => n.type === "point")
     expect(outlierPoints).toHaveLength(0)
   })
 
@@ -936,10 +1038,18 @@ describe("buildViolinScene", () => {
   it("violin path extends to vMin and vMax (no bin-center inset)", () => {
     // Horizontal projection: values on x-axis
     // sampleData ranges from value=10 to value=90
-    const scales = makeScales({ rDomain: [0, 100], rRange: [0, 400], projection: "horizontal" })
+    const scales = makeScales({
+      rDomain: [0, 100],
+      rRange: [0, 400],
+      projection: "horizontal"
+    })
     const ctx = makeCtx({
       scales,
-      config: makeConfig({ chartType: "violin", bins: 10, projection: "horizontal" }),
+      config: makeConfig({
+        chartType: "violin",
+        bins: 10,
+        projection: "horizontal"
+      }),
       columns: { A: makeColumn("A", sampleData) }
     })
     const nodes = buildViolinScene(ctx, layout)
@@ -948,12 +1058,14 @@ describe("buildViolinScene", () => {
       const path = nodes[0].pathString
       // sampleData: value = 10 + (i * 80) / 49, so vMin ≈ 10, vMax ≈ 90
       // rScale(10) = 40, rScale(90) = 360
-      const xAtVMin = scales.r(10)  // 40
-      const xAtVMax = scales.r(90)  // 360
+      const xAtVMin = scales.r(10) // 40
+      const xAtVMax = scales.r(90) // 360
 
       // Extract all x-coordinates from the path
       const coords = path.match(/[ML]\s+([\d.e+-]+)\s+([\d.e+-]+)/g)!
-      const xValues = coords.map(c => parseFloat(c.replace(/^[ML]\s+/, '').split(/\s+/)[0]))
+      const xValues = coords.map((c) =>
+        parseFloat(c.replace(/^[ML]\s+/, "").split(/\s+/)[0])
+      )
 
       // Path should start and end at the data extremes, not half a bin inset
       expect(Math.min(...xValues)).toBeCloseTo(xAtVMin, 0)
@@ -977,7 +1089,7 @@ describe("buildHistogramScene", () => {
     })
     const nodes = buildHistogramScene(ctx, layout)
     expect(nodes.length).toBeGreaterThan(0)
-    expect(nodes.every(n => n.type === "rect")).toBe(true)
+    expect(nodes.every((n) => n.type === "rect")).toBe(true)
   })
 
   it("skips empty bins", () => {
@@ -1034,14 +1146,28 @@ describe("buildHistogramScene", () => {
   it("two categories with disjoint ranges share the same bin boundaries when rScale domain covers both", () => {
     // Category A: values in [0, 50], Category B: values in [60, 100]
     // With a shared rScale domain of [0, 100], both should use the same bin edges
-    const catA = Array.from({ length: 10 }, (_, i) => ({ category: "A", value: i * 5 }))
-    const catB = Array.from({ length: 10 }, (_, i) => ({ category: "B", value: 60 + i * 4 }))
+    const catA = Array.from({ length: 10 }, (_, i) => ({
+      category: "A",
+      value: i * 5
+    }))
+    const catB = Array.from({ length: 10 }, (_, i) => ({
+      category: "B",
+      value: 60 + i * 4
+    }))
 
     // Global domain covers the full range
-    const scales = makeScales({ rDomain: [0, 100], rRange: [0, 400], projection: "horizontal" })
+    const scales = makeScales({
+      rDomain: [0, 100],
+      rRange: [0, 400],
+      projection: "horizontal"
+    })
     const ctx = makeCtx({
       scales,
-      config: makeConfig({ chartType: "histogram", bins: 10, projection: "horizontal" }),
+      config: makeConfig({
+        chartType: "histogram",
+        bins: 10,
+        projection: "horizontal"
+      }),
       columns: {
         A: makeColumn("A", catA, { x: 0, width: 80, middle: 40 }),
         B: makeColumn("B", catB, { x: 100, width: 80, middle: 140 })
@@ -1049,16 +1175,19 @@ describe("buildHistogramScene", () => {
     })
 
     const nodes = buildHistogramScene(ctx, layout)
-    const rectsA = nodes.filter(n => n.type === "rect" && n.group === "A")
-    const rectsB = nodes.filter(n => n.type === "rect" && n.group === "B")
+    const rectsA = nodes.filter((n) => n.type === "rect" && n.group === "A")
+    const rectsB = nodes.filter((n) => n.type === "rect" && n.group === "B")
 
     expect(rectsA.length).toBeGreaterThan(0)
     expect(rectsB.length).toBeGreaterThan(0)
 
     // All rects should have x positions that align to the same bin grid
     // Bin width = (100 - 0) / 10 = 10 data units → each bin spans the same x-pixel width
-    const allRects = nodes.filter(n => n.type === "rect") as Array<{ x: number; w: number }>
-    const binWidths = new Set(allRects.map(r => Math.round(r.w * 100) / 100))
+    const allRects = nodes.filter((n) => n.type === "rect") as Array<{
+      x: number
+      w: number
+    }>
+    const binWidths = new Set(allRects.map((r) => Math.round(r.w * 100) / 100))
     // All bins should have the same width (within floating-point tolerance)
     expect(binWidths.size).toBe(1)
   })
@@ -1115,7 +1244,11 @@ describe("buildRidgelineScene", () => {
 
 describe("buildTimelineScene", () => {
   it("returns rect nodes for timeline ranges", () => {
-    const scales = makeScales({ projection: "horizontal", rDomain: [0, 100], rRange: [0, 400] })
+    const scales = makeScales({
+      projection: "horizontal",
+      rDomain: [0, 100],
+      rRange: [0, 400]
+    })
     const ctx = makeCtx({
       scales,
       config: makeConfig({ chartType: "timeline", projection: "horizontal" }),
@@ -1130,7 +1263,11 @@ describe("buildTimelineScene", () => {
   })
 
   it("computes horizontal bar from start to end", () => {
-    const scales = makeScales({ projection: "horizontal", rDomain: [0, 100], rRange: [0, 400] })
+    const scales = makeScales({
+      projection: "horizontal",
+      rDomain: [0, 100],
+      rRange: [0, 400]
+    })
     const ctx = makeCtx({
       scales,
       config: makeConfig({ chartType: "timeline", projection: "horizontal" }),
@@ -1149,7 +1286,11 @@ describe("buildTimelineScene", () => {
   })
 
   it("handles vertical timeline", () => {
-    const scales = makeScales({ projection: "vertical", rDomain: [0, 100], rRange: [300, 0] })
+    const scales = makeScales({
+      projection: "vertical",
+      rDomain: [0, 100],
+      rRange: [300, 0]
+    })
     const ctx = makeCtx({
       scales,
       config: makeConfig({ chartType: "timeline", projection: "vertical" }),
@@ -1179,7 +1320,11 @@ describe("buildTimelineScene", () => {
   })
 
   it("handles inverted start/end (end < start)", () => {
-    const scales = makeScales({ projection: "horizontal", rDomain: [0, 100], rRange: [0, 400] })
+    const scales = makeScales({
+      projection: "horizontal",
+      rDomain: [0, 100],
+      rRange: [0, 400]
+    })
     const ctx = makeCtx({
       scales,
       config: makeConfig({ chartType: "timeline", projection: "horizontal" }),
@@ -1209,8 +1354,22 @@ describe("buildConnectors", () => {
   it("returns connector nodes linking pieces with same connector key", () => {
     const scales = makeScales()
     const pieceNodes = [
-      { type: "point" as const, x: 10, y: 20, r: 5, style: defaultStyle, datum: { id: 1, category: "A", group: "g1" } },
-      { type: "point" as const, x: 100, y: 80, r: 5, style: defaultStyle, datum: { id: 2, category: "B", group: "g1" } }
+      {
+        type: "point" as const,
+        x: 10,
+        y: 20,
+        r: 5,
+        style: defaultStyle,
+        datum: { id: 1, category: "A", group: "g1" }
+      },
+      {
+        type: "point" as const,
+        x: 100,
+        y: 80,
+        r: 5,
+        style: defaultStyle,
+        datum: { id: 2, category: "B", group: "g1" }
+      }
     ]
     const ctx = makeCtx({
       scales,
@@ -1236,7 +1395,14 @@ describe("buildConnectors", () => {
   it("returns empty when connector key is falsy", () => {
     const scales = makeScales()
     const pieceNodes = [
-      { type: "point" as const, x: 10, y: 20, r: 5, style: defaultStyle, datum: { id: 1, category: "A" } }
+      {
+        type: "point" as const,
+        x: 10,
+        y: 20,
+        r: 5,
+        style: defaultStyle,
+        datum: { id: 1, category: "A" }
+      }
     ]
     const ctx = makeCtx({
       scales,
@@ -1250,7 +1416,14 @@ describe("buildConnectors", () => {
   it("does not connect groups with only one point", () => {
     const scales = makeScales()
     const pieceNodes = [
-      { type: "point" as const, x: 10, y: 20, r: 5, style: defaultStyle, datum: { category: "A", group: "solo" } }
+      {
+        type: "point" as const,
+        x: 10,
+        y: 20,
+        r: 5,
+        style: defaultStyle,
+        datum: { category: "A", group: "solo" }
+      }
     ]
     const ctx = makeCtx({
       scales,
@@ -1264,8 +1437,24 @@ describe("buildConnectors", () => {
   it("connects rect nodes using their center", () => {
     const scales = makeScales()
     const pieceNodes = [
-      { type: "rect" as const, x: 0, y: 0, w: 20, h: 40, style: defaultStyle, datum: { category: "A", group: "g1" } },
-      { type: "rect" as const, x: 100, y: 50, w: 20, h: 40, style: defaultStyle, datum: { category: "B", group: "g1" } }
+      {
+        type: "rect" as const,
+        x: 0,
+        y: 0,
+        w: 20,
+        h: 40,
+        style: defaultStyle,
+        datum: { category: "A", group: "g1" }
+      },
+      {
+        type: "rect" as const,
+        x: 100,
+        y: 50,
+        w: 20,
+        h: 40,
+        style: defaultStyle,
+        datum: { category: "B", group: "g1" }
+      }
     ]
     const ctx = makeCtx({
       scales,
@@ -1281,8 +1470,22 @@ describe("buildConnectors", () => {
   it("uses connectorStyle function when provided", () => {
     const scales = makeScales()
     const pieceNodes = [
-      { type: "point" as const, x: 10, y: 20, r: 5, style: defaultStyle, datum: { category: "A", group: "g1", color: "red" } },
-      { type: "point" as const, x: 100, y: 80, r: 5, style: defaultStyle, datum: { category: "B", group: "g1", color: "blue" } }
+      {
+        type: "point" as const,
+        x: 10,
+        y: 20,
+        r: 5,
+        style: defaultStyle,
+        datum: { category: "A", group: "g1", color: "red" }
+      },
+      {
+        type: "point" as const,
+        x: 100,
+        y: 80,
+        r: 5,
+        style: defaultStyle,
+        datum: { category: "B", group: "g1", color: "blue" }
+      }
     ]
     const ctx = makeCtx({
       scales,
@@ -1300,8 +1503,22 @@ describe("buildConnectors", () => {
   it("uses default style when no connectorStyle is set", () => {
     const scales = makeScales()
     const pieceNodes = [
-      { type: "point" as const, x: 10, y: 20, r: 5, style: defaultStyle, datum: { category: "A", group: "g1" } },
-      { type: "point" as const, x: 100, y: 80, r: 5, style: defaultStyle, datum: { category: "B", group: "g1" } }
+      {
+        type: "point" as const,
+        x: 10,
+        y: 20,
+        r: 5,
+        style: defaultStyle,
+        datum: { category: "A", group: "g1" }
+      },
+      {
+        type: "point" as const,
+        x: 100,
+        y: 80,
+        r: 5,
+        style: defaultStyle,
+        datum: { category: "B", group: "g1" }
+      }
     ]
     const ctx = makeCtx({
       scales,
@@ -1317,9 +1534,30 @@ describe("buildConnectors", () => {
   it("creates multiple connectors for chains of 3+ points", () => {
     const scales = makeScales({ oDomain: ["A", "B", "C"] })
     const pieceNodes = [
-      { type: "point" as const, x: 10, y: 20, r: 5, style: defaultStyle, datum: { category: "A", group: "chain" } },
-      { type: "point" as const, x: 50, y: 50, r: 5, style: defaultStyle, datum: { category: "B", group: "chain" } },
-      { type: "point" as const, x: 90, y: 80, r: 5, style: defaultStyle, datum: { category: "C", group: "chain" } }
+      {
+        type: "point" as const,
+        x: 10,
+        y: 20,
+        r: 5,
+        style: defaultStyle,
+        datum: { category: "A", group: "chain" }
+      },
+      {
+        type: "point" as const,
+        x: 50,
+        y: 50,
+        r: 5,
+        style: defaultStyle,
+        datum: { category: "B", group: "chain" }
+      },
+      {
+        type: "point" as const,
+        x: 90,
+        y: 80,
+        r: 5,
+        style: defaultStyle,
+        datum: { category: "C", group: "chain" }
+      }
     ]
     const ctx = makeCtx({
       scales,
@@ -1335,7 +1573,17 @@ describe("buildConnectors", () => {
   it("ignores node types other than point and rect", () => {
     const scales = makeScales()
     const pieceNodes: WedgeSceneNode[] = [
-      { type: "wedge" as const, cx: 0, cy: 0, innerRadius: 0, outerRadius: 50, startAngle: 0, endAngle: Math.PI, style: defaultStyle, datum: { category: "A", group: "g1" } },
+      {
+        type: "wedge" as const,
+        cx: 0,
+        cy: 0,
+        innerRadius: 0,
+        outerRadius: 50,
+        startAngle: 0,
+        endAngle: Math.PI,
+        style: defaultStyle,
+        datum: { category: "A", group: "g1" }
+      }
     ]
     const ctx = makeCtx({
       scales,
@@ -1370,16 +1618,28 @@ describe("buildFunnelScene", () => {
       scales,
       config: makeConfig({ chartType: "funnel", projection: "horizontal" }),
       columns: {
-        Visitors: makeColumn("Visitors", [{ step: "Visitors", value: 1000 }], { x: scales.o("Visitors")!, width: band, pieceData: [{ step: "Visitors", value: 1000 }] }),
-        Signups: makeColumn("Signups", [{ step: "Signups", value: 600 }], { x: scales.o("Signups")!, width: band, pieceData: [{ step: "Signups", value: 600 }] }),
-        Paid: makeColumn("Paid", [{ step: "Paid", value: 200 }], { x: scales.o("Paid")!, width: band, pieceData: [{ step: "Paid", value: 200 }] }),
+        Visitors: makeColumn("Visitors", [{ step: "Visitors", value: 1000 }], {
+          x: scales.o("Visitors")!,
+          width: band,
+          pieceData: [{ step: "Visitors", value: 1000 }]
+        }),
+        Signups: makeColumn("Signups", [{ step: "Signups", value: 600 }], {
+          x: scales.o("Signups")!,
+          width: band,
+          pieceData: [{ step: "Signups", value: 600 }]
+        }),
+        Paid: makeColumn("Paid", [{ step: "Paid", value: 200 }], {
+          x: scales.o("Paid")!,
+          width: band,
+          pieceData: [{ step: "Paid", value: 200 }]
+        })
       },
-      getR: (d: Datum) => d.value,
+      getR: (d: Datum) => d.value
     })
     const nodes = buildFunnelScene(ctx, layout)
 
     // 3 rect nodes + 2 trapezoid connectors = 5
-    const rects = nodes.filter(n => n.type === "rect")
+    const rects = nodes.filter((n) => n.type === "rect")
     expect(rects.length).toBe(3)
 
     // Bars should be centered around layout.width/2 = 200
@@ -1396,7 +1656,11 @@ describe("buildFunnelScene", () => {
     }
 
     // Width should be proportional: 1000:600:200 = 5:3:1
-    if (rects[0].type === "rect" && rects[1].type === "rect" && rects[2].type === "rect") {
+    if (
+      rects[0].type === "rect" &&
+      rects[1].type === "rect" &&
+      rects[2].type === "rect"
+    ) {
       const ratio01 = rects[0].w / rects[1].w
       expect(ratio01).toBeCloseTo(1000 / 600, 1)
       const ratio02 = rects[0].w / rects[2].w
@@ -1414,37 +1678,47 @@ describe("buildFunnelScene", () => {
       config: makeConfig({ chartType: "funnel", projection: "horizontal" }),
       getStack: (d: Datum) => d.channel,
       columns: {
-        Step1: makeColumn("Step1", [
-          { step: "Step1", value: 100, channel: "Web" },
-          { step: "Step1", value: 80, channel: "Mobile" },
-        ], { x: scales.o("Step1")!, width: band }),
-        Step2: makeColumn("Step2", [
-          { step: "Step2", value: 60, channel: "Web" },
-          { step: "Step2", value: 40, channel: "Mobile" },
-        ], { x: scales.o("Step2")!, width: band }),
+        Step1: makeColumn(
+          "Step1",
+          [
+            { step: "Step1", value: 100, channel: "Web" },
+            { step: "Step1", value: 80, channel: "Mobile" }
+          ],
+          { x: scales.o("Step1")!, width: band }
+        ),
+        Step2: makeColumn(
+          "Step2",
+          [
+            { step: "Step2", value: 60, channel: "Web" },
+            { step: "Step2", value: 40, channel: "Mobile" }
+          ],
+          { x: scales.o("Step2")!, width: band }
+        )
       },
-      getR: (d: Datum) => d.value,
+      getR: (d: Datum) => d.value
     })
 
     const nodes = buildFunnelScene(ctx, layout)
-    const rects = nodes.filter(n => n.type === "rect")
+    const rects = nodes.filter((n) => n.type === "rect")
     const centerX = layout.width / 2
 
     // 2 steps x 2 categories = 4 rects
     expect(rects.length).toBe(4)
 
     // Step1 rects: Web (even index=0) extends right from center, Mobile (odd index=1) extends left
-    const step1Rects = rects.filter(n => n.type === "rect" && n.datum!.__funnelStep === "Step1")
+    const step1Rects = rects.filter(
+      (n) => n.type === "rect" && n.datum!.__funnelStep === "Step1"
+    )
     expect(step1Rects.length).toBe(2)
 
     // Web (category index 0, even) should be to the right of center
-    const webRect = step1Rects.find(n => n.datum!.category === "Web")!
+    const webRect = step1Rects.find((n) => n.datum!.category === "Web")!
     if (webRect.type === "rect") {
       expect(webRect.x).toBeGreaterThanOrEqual(centerX - 1) // starts at or right of center
     }
 
     // Mobile (category index 1, odd) should be to the left of center
-    const mobileRect = step1Rects.find(n => n.datum!.category === "Mobile")!
+    const mobileRect = step1Rects.find((n) => n.datum!.category === "Mobile")!
     if (mobileRect.type === "rect") {
       expect(mobileRect.x + mobileRect.w).toBeLessThanOrEqual(centerX + 1) // ends at or left of center
     }
@@ -1459,15 +1733,18 @@ describe("buildFunnelScene", () => {
       scales,
       config: makeConfig({ chartType: "funnel", projection: "horizontal" }),
       columns: {
-        A: makeColumn("A", [{ value: 100 }], { x: scales.o("A")!, width: band }),
+        A: makeColumn("A", [{ value: 100 }], {
+          x: scales.o("A")!,
+          width: band
+        }),
         B: makeColumn("B", [{ value: 50 }], { x: scales.o("B")!, width: band }),
-        C: makeColumn("C", [{ value: 25 }], { x: scales.o("C")!, width: band }),
+        C: makeColumn("C", [{ value: 25 }], { x: scales.o("C")!, width: band })
       },
-      getR: (d: Datum) => d.value,
+      getR: (d: Datum) => d.value
     })
 
     const nodes = buildFunnelScene(ctx, layout)
-    const trapezoids = nodes.filter(n => n.type === "trapezoid")
+    const trapezoids = nodes.filter((n) => n.type === "trapezoid")
 
     // 3 steps = 2 connectors
     expect(trapezoids.length).toBe(2)
@@ -1504,14 +1781,20 @@ describe("buildFunnelScene", () => {
       scales,
       config: makeConfig({ chartType: "funnel", projection: "horizontal" }),
       columns: {
-        Visit: makeColumn("Visit", [{ value: 100 }], { x: scales.o("Visit")!, width: band }),
-        Signup: makeColumn("Signup", [{ value: 40 }], { x: scales.o("Signup")!, width: band }),
+        Visit: makeColumn("Visit", [{ value: 100 }], {
+          x: scales.o("Visit")!,
+          width: band
+        }),
+        Signup: makeColumn("Signup", [{ value: 40 }], {
+          x: scales.o("Signup")!,
+          width: band
+        })
       },
-      getR: (d: Datum) => d.value,
+      getR: (d: Datum) => d.value
     })
 
     const nodes = buildFunnelScene(ctx, layout)
-    const rects = nodes.filter(n => n.type === "rect")
+    const rects = nodes.filter((n) => n.type === "rect")
 
     for (const r of rects) {
       if (r.type === "rect") {
@@ -1531,23 +1814,36 @@ describe("buildFunnelScene", () => {
       scales,
       config: makeConfig({ chartType: "funnel", projection: "horizontal" }),
       columns: {
-        Top: makeColumn("Top", [{ value: 200 }], { x: scales.o("Top")!, width: band }),
-        Mid: makeColumn("Mid", [{ value: 100 }], { x: scales.o("Mid")!, width: band }),
-        Bot: makeColumn("Bot", [{ value: 50 }], { x: scales.o("Bot")!, width: band }),
+        Top: makeColumn("Top", [{ value: 200 }], {
+          x: scales.o("Top")!,
+          width: band
+        }),
+        Mid: makeColumn("Mid", [{ value: 100 }], {
+          x: scales.o("Mid")!,
+          width: band
+        }),
+        Bot: makeColumn("Bot", [{ value: 50 }], {
+          x: scales.o("Bot")!,
+          width: band
+        })
       },
-      getR: (d: Datum) => d.value,
+      getR: (d: Datum) => d.value
     })
 
     const nodes = buildFunnelScene(ctx, layout)
-    const rects = nodes.filter(n => n.type === "rect")
+    const rects = nodes.filter((n) => n.type === "rect")
 
     // First step
-    const firstRect = rects.find(n => n.type === "rect" && n.datum!.__funnelStep === "Top")!
+    const firstRect = rects.find(
+      (n) => n.type === "rect" && n.datum!.__funnelStep === "Top"
+    )!
     expect(firstRect.datum!.__funnelPercent).toBeCloseTo(100)
     expect(firstRect.datum!.__funnelIsFirstStep).toBe(true)
 
     // Second step should not be marked as first step
-    const midRect = rects.find(n => n.type === "rect" && n.datum!.__funnelStep === "Mid")!
+    const midRect = rects.find(
+      (n) => n.type === "rect" && n.datum!.__funnelStep === "Mid"
+    )!
     expect(midRect.datum!.__funnelIsFirstStep).toBe(false)
   })
 
@@ -1556,7 +1852,7 @@ describe("buildFunnelScene", () => {
     const ctx = makeCtx({
       scales,
       config: makeConfig({ chartType: "funnel", projection: "horizontal" }),
-      columns: {},
+      columns: {}
     })
     const nodes = buildFunnelScene(ctx, layout)
     expect(nodes).toHaveLength(0)
@@ -1571,23 +1867,32 @@ describe("buildFunnelScene", () => {
       scales,
       config: makeConfig({ chartType: "funnel", projection: "horizontal" }),
       columns: {
-        S1: makeColumn("S1", [{ value: 400 }], { x: scales.o("S1")!, width: band }),
-        S2: makeColumn("S2", [{ value: 200 }], { x: scales.o("S2")!, width: band }),
-        S3: makeColumn("S3", [{ value: 100 }], { x: scales.o("S3")!, width: band }),
+        S1: makeColumn("S1", [{ value: 400 }], {
+          x: scales.o("S1")!,
+          width: band
+        }),
+        S2: makeColumn("S2", [{ value: 200 }], {
+          x: scales.o("S2")!,
+          width: band
+        }),
+        S3: makeColumn("S3", [{ value: 100 }], {
+          x: scales.o("S3")!,
+          width: band
+        })
       },
-      getR: (d: Datum) => d.value,
+      getR: (d: Datum) => d.value
     })
 
     const nodes = buildFunnelScene(ctx, layout)
-    const rects = nodes.filter(n => n.type === "rect")
+    const rects = nodes.filter((n) => n.type === "rect")
 
-    const s1 = rects.find(n => n.datum!.__funnelStep === "S1")!
-    const s2 = rects.find(n => n.datum!.__funnelStep === "S2")!
-    const s3 = rects.find(n => n.datum!.__funnelStep === "S3")!
+    const s1 = rects.find((n) => n.datum!.__funnelStep === "S1")!
+    const s2 = rects.find((n) => n.datum!.__funnelStep === "S2")!
+    const s3 = rects.find((n) => n.datum!.__funnelStep === "S3")!
 
     expect(s1.datum!.__funnelPercent).toBeCloseTo(100) // 400/400
-    expect(s2.datum!.__funnelPercent).toBeCloseTo(50)  // 200/400
-    expect(s3.datum!.__funnelPercent).toBeCloseTo(25)  // 100/400
+    expect(s2.datum!.__funnelPercent).toBeCloseTo(50) // 200/400
+    expect(s3.datum!.__funnelPercent).toBeCloseTo(25) // 100/400
   })
 })
 
@@ -1613,15 +1918,26 @@ describe("buildBarFunnelScene", () => {
       scales,
       config: makeConfig({ chartType: "bar-funnel", projection: "vertical" }),
       columns: {
-        Aware: makeColumn("Aware", [{ value: 100 }], { x: scales.o("Aware")!, width: band }),
-        Interest: makeColumn("Interest", [{ value: 60 }], { x: scales.o("Interest")!, width: band }),
-        Decision: makeColumn("Decision", [{ value: 30 }], { x: scales.o("Decision")!, width: band }),
+        Aware: makeColumn("Aware", [{ value: 100 }], {
+          x: scales.o("Aware")!,
+          width: band
+        }),
+        Interest: makeColumn("Interest", [{ value: 60 }], {
+          x: scales.o("Interest")!,
+          width: band
+        }),
+        Decision: makeColumn("Decision", [{ value: 30 }], {
+          x: scales.o("Decision")!,
+          width: band
+        })
       },
-      getR: (d: Datum) => d.value,
+      getR: (d: Datum) => d.value
     })
 
     const nodes = buildBarFunnelScene(ctx, layout)
-    const retainedBars = nodes.filter(n => n.type === "rect" && !n.datum!.__barFunnelIsDropoff)
+    const retainedBars = nodes.filter(
+      (n) => n.type === "rect" && !n.datum!.__barFunnelIsDropoff
+    )
 
     // 3 steps = 3 retained bars
     expect(retainedBars.length).toBe(3)
@@ -1647,14 +1963,22 @@ describe("buildBarFunnelScene", () => {
       scales,
       config: makeConfig({ chartType: "bar-funnel", projection: "vertical" }),
       columns: {
-        Step1: makeColumn("Step1", [{ value: 100 }], { x: scales.o("Step1")!, width: band }),
-        Step2: makeColumn("Step2", [{ value: 70 }], { x: scales.o("Step2")!, width: band }),
+        Step1: makeColumn("Step1", [{ value: 100 }], {
+          x: scales.o("Step1")!,
+          width: band
+        }),
+        Step2: makeColumn("Step2", [{ value: 70 }], {
+          x: scales.o("Step2")!,
+          width: band
+        })
       },
-      getR: (d: Datum) => d.value,
+      getR: (d: Datum) => d.value
     })
 
     const nodes = buildBarFunnelScene(ctx, layout)
-    const dropoffBars = nodes.filter(n => n.type === "rect" && n.datum!.__barFunnelIsDropoff === true)
+    const dropoffBars = nodes.filter(
+      (n) => n.type === "rect" && n.datum!.__barFunnelIsDropoff === true
+    )
 
     // Step2 has dropoff of 100-70=30
     expect(dropoffBars.length).toBe(1)
@@ -1662,7 +1986,12 @@ describe("buildBarFunnelScene", () => {
     expect(dropoffBars[0]!.datum!.__barFunnelIsDropoff).toBe(true)
 
     // Dropoff bar should sit on top of the retained bar for Step2
-    const step2Retained = nodes.find(n => n.type === "rect" && n.datum!.__barFunnelStep === "Step2" && !n.datum!.__barFunnelIsDropoff)!
+    const step2Retained = nodes.find(
+      (n) =>
+        n.type === "rect" &&
+        n.datum!.__barFunnelStep === "Step2" &&
+        !n.datum!.__barFunnelIsDropoff
+    )!
     if (dropoffBars[0].type === "rect" && step2Retained.type === "rect") {
       // Dropoff top (y) should be above retained top (y), i.e. smaller y value
       expect(dropoffBars[0].y).toBeLessThan(step2Retained.y)
@@ -1680,16 +2009,24 @@ describe("buildBarFunnelScene", () => {
       scales,
       config: makeConfig({ chartType: "bar-funnel", projection: "vertical" }),
       columns: {
-        First: makeColumn("First", [{ value: 100 }], { x: scales.o("First")!, width: band }),
-        Second: makeColumn("Second", [{ value: 50 }], { x: scales.o("Second")!, width: band }),
+        First: makeColumn("First", [{ value: 100 }], {
+          x: scales.o("First")!,
+          width: band
+        }),
+        Second: makeColumn("Second", [{ value: 50 }], {
+          x: scales.o("Second")!,
+          width: band
+        })
       },
-      getR: (d: Datum) => d.value,
+      getR: (d: Datum) => d.value
     })
 
     const nodes = buildBarFunnelScene(ctx, layout)
 
     // First step should have __barFunnelIsFirstStep=true and no dropoff bar
-    const firstStepNodes = nodes.filter(n => n.type === "rect" && n.datum!.__barFunnelStep === "First")
+    const firstStepNodes = nodes.filter(
+      (n) => n.type === "rect" && n.datum!.__barFunnelStep === "First"
+    )
     expect(firstStepNodes.length).toBe(1) // only retained, no dropoff
     expect(firstStepNodes[0]!.datum!.__barFunnelIsFirstStep).toBe(true)
     expect(firstStepNodes[0]!.datum!.__barFunnelIsDropoff).toBe(false)
@@ -1706,26 +2043,38 @@ describe("buildBarFunnelScene", () => {
       config: makeConfig({ chartType: "bar-funnel", projection: "vertical" }),
       getStack: (d: Datum) => d.channel,
       columns: {
-        S1: makeColumn("S1", [
-          { value: 100, channel: "Web" },
-          { value: 80, channel: "App" },
-        ], { x: scales.o("S1")!, width: band }),
-        S2: makeColumn("S2", [
-          { value: 60, channel: "Web" },
-          { value: 40, channel: "App" },
-        ], { x: scales.o("S2")!, width: band }),
+        S1: makeColumn(
+          "S1",
+          [
+            { value: 100, channel: "Web" },
+            { value: 80, channel: "App" }
+          ],
+          { x: scales.o("S1")!, width: band }
+        ),
+        S2: makeColumn(
+          "S2",
+          [
+            { value: 60, channel: "Web" },
+            { value: 40, channel: "App" }
+          ],
+          { x: scales.o("S2")!, width: band }
+        )
       },
-      getR: (d: Datum) => d.value,
+      getR: (d: Datum) => d.value
     })
 
     const nodes = buildBarFunnelScene(ctx, layout)
-    const retainedBars = nodes.filter(n => n.type === "rect" && !n.datum!.__barFunnelIsDropoff)
+    const retainedBars = nodes.filter(
+      (n) => n.type === "rect" && !n.datum!.__barFunnelIsDropoff
+    )
 
     // 2 steps x 2 categories = 4 retained bars
     expect(retainedBars.length).toBe(4)
 
     // Within the same step, bars for different categories should have different x positions
-    const s1Retained = retainedBars.filter(n => n.datum!.__barFunnelStep === "S1")
+    const s1Retained = retainedBars.filter(
+      (n) => n.datum!.__barFunnelStep === "S1"
+    )
     expect(s1Retained.length).toBe(2)
     if (s1Retained[0].type === "rect" && s1Retained[1].type === "rect") {
       expect(s1Retained[0].x).not.toBeCloseTo(s1Retained[1].x, 0)
@@ -1741,14 +2090,20 @@ describe("buildBarFunnelScene", () => {
       scales,
       config: makeConfig({ chartType: "bar-funnel", projection: "vertical" }),
       columns: {
-        Top: makeColumn("Top", [{ value: 100 }], { x: scales.o("Top")!, width: band }),
-        Bottom: makeColumn("Bottom", [{ value: 40 }], { x: scales.o("Bottom")!, width: band }),
+        Top: makeColumn("Top", [{ value: 100 }], {
+          x: scales.o("Top")!,
+          width: band
+        }),
+        Bottom: makeColumn("Bottom", [{ value: 40 }], {
+          x: scales.o("Bottom")!,
+          width: band
+        })
       },
-      getR: (d: Datum) => d.value,
+      getR: (d: Datum) => d.value
     })
 
     const nodes = buildBarFunnelScene(ctx, layout)
-    const rects = nodes.filter(n => n.type === "rect")
+    const rects = nodes.filter((n) => n.type === "rect")
 
     for (const r of rects) {
       expect(r.datum!.__barFunnelStep).toBeDefined()
@@ -1757,10 +2112,16 @@ describe("buildBarFunnelScene", () => {
     }
 
     // Check specific percent values
-    const topRect = rects.find(n => n.datum!.__barFunnelStep === "Top" && !n.datum!.__barFunnelIsDropoff)!
+    const topRect = rects.find(
+      (n) =>
+        n.datum!.__barFunnelStep === "Top" && !n.datum!.__barFunnelIsDropoff
+    )!
     expect(topRect.datum!.__barFunnelPercent).toBeCloseTo(100) // 100/100
 
-    const bottomRetained = rects.find(n => n.datum!.__barFunnelStep === "Bottom" && !n.datum!.__barFunnelIsDropoff)!
+    const bottomRetained = rects.find(
+      (n) =>
+        n.datum!.__barFunnelStep === "Bottom" && !n.datum!.__barFunnelIsDropoff
+    )!
     expect(bottomRetained.datum!.__barFunnelPercent).toBeCloseTo(40) // 40/100
   })
 })
@@ -1769,7 +2130,11 @@ describe("buildBarFunnelScene", () => {
 
 describe("buildSwimlaneScene", () => {
   it("each datum gets its own rect node", () => {
-    const scales = makeScales({ projection: "horizontal", rDomain: [0, 100], rRange: [0, 400] })
+    const scales = makeScales({
+      projection: "horizontal",
+      rDomain: [0, 100],
+      rRange: [0, 400]
+    })
     const ctx = makeCtx({
       scales,
       config: makeConfig({ chartType: "swimlane", projection: "horizontal" }),
@@ -1778,19 +2143,23 @@ describe("buildSwimlaneScene", () => {
         LaneA: makeColumn("LaneA", [
           { value: 20, sub: "task1" },
           { value: 30, sub: "task2" },
-          { value: 10, sub: "task3" },
-        ]),
+          { value: 10, sub: "task3" }
+        ])
       },
-      getR: (d: Datum) => d.value,
+      getR: (d: Datum) => d.value
     })
 
     const nodes = buildSwimlaneScene(ctx, layout)
     expect(nodes.length).toBe(3)
-    expect(nodes.every(n => n.type === "rect")).toBe(true)
+    expect(nodes.every((n) => n.type === "rect")).toBe(true)
   })
 
   it("rects within a lane stack sequentially (offset accumulates)", () => {
-    const scales = makeScales({ projection: "horizontal", rDomain: [0, 100], rRange: [0, 400] })
+    const scales = makeScales({
+      projection: "horizontal",
+      rDomain: [0, 100],
+      rRange: [0, 400]
+    })
     const ctx = makeCtx({
       scales,
       config: makeConfig({ chartType: "swimlane", projection: "horizontal" }),
@@ -1799,10 +2168,10 @@ describe("buildSwimlaneScene", () => {
         Lane: makeColumn("Lane", [
           { value: 20, sub: "a" },
           { value: 30, sub: "b" },
-          { value: 10, sub: "c" },
-        ]),
+          { value: 10, sub: "c" }
+        ])
       },
-      getR: (d: Datum) => d.value,
+      getR: (d: Datum) => d.value
     })
 
     const nodes = buildSwimlaneScene(ctx, layout)
@@ -1831,7 +2200,11 @@ describe("buildSwimlaneScene", () => {
   })
 
   it("duplicate subcategories allowed (same subcategory appears multiple times)", () => {
-    const scales = makeScales({ projection: "horizontal", rDomain: [0, 100], rRange: [0, 400] })
+    const scales = makeScales({
+      projection: "horizontal",
+      rDomain: [0, 100],
+      rRange: [0, 400]
+    })
     const ctx = makeCtx({
       scales,
       config: makeConfig({ chartType: "swimlane", projection: "horizontal" }),
@@ -1840,10 +2213,10 @@ describe("buildSwimlaneScene", () => {
         Lane: makeColumn("Lane", [
           { value: 15, sub: "task" },
           { value: 25, sub: "task" },
-          { value: 10, sub: "task" },
-        ]),
+          { value: 10, sub: "task" }
+        ])
       },
-      getR: (d: Datum) => d.value,
+      getR: (d: Datum) => d.value
     })
 
     const nodes = buildSwimlaneScene(ctx, layout)
@@ -1852,7 +2225,11 @@ describe("buildSwimlaneScene", () => {
     expect(nodes.length).toBe(3)
 
     // They should still stack sequentially, not overlap
-    if (nodes[0].type === "rect" && nodes[1].type === "rect" && nodes[2].type === "rect") {
+    if (
+      nodes[0].type === "rect" &&
+      nodes[1].type === "rect" &&
+      nodes[2].type === "rect"
+    ) {
       // First ends where second begins
       expect(nodes[0].x + nodes[0].w).toBeCloseTo(nodes[1].x, 1)
       // Second ends where third begins
@@ -1861,7 +2238,11 @@ describe("buildSwimlaneScene", () => {
   })
 
   it("negative values converted to absolute", () => {
-    const scales = makeScales({ projection: "horizontal", rDomain: [0, 100], rRange: [0, 400] })
+    const scales = makeScales({
+      projection: "horizontal",
+      rDomain: [0, 100],
+      rRange: [0, 400]
+    })
     const ctx = makeCtx({
       scales,
       config: makeConfig({ chartType: "swimlane", projection: "horizontal" }),
@@ -1869,10 +2250,10 @@ describe("buildSwimlaneScene", () => {
       columns: {
         Lane: makeColumn("Lane", [
           { value: -30, sub: "neg" },
-          { value: 20, sub: "pos" },
-        ]),
+          { value: 20, sub: "pos" }
+        ])
       },
-      getR: (d: Datum) => d.value,
+      getR: (d: Datum) => d.value
     })
 
     const nodes = buildSwimlaneScene(ctx, layout)
@@ -1890,7 +2271,11 @@ describe("buildSwimlaneScene", () => {
   })
 
   it("zero values skipped", () => {
-    const scales = makeScales({ projection: "horizontal", rDomain: [0, 100], rRange: [0, 400] })
+    const scales = makeScales({
+      projection: "horizontal",
+      rDomain: [0, 100],
+      rRange: [0, 400]
+    })
     const ctx = makeCtx({
       scales,
       config: makeConfig({ chartType: "swimlane", projection: "horizontal" }),
@@ -1899,10 +2284,10 @@ describe("buildSwimlaneScene", () => {
         Lane: makeColumn("Lane", [
           { value: 20, sub: "a" },
           { value: 0, sub: "b" },
-          { value: 10, sub: "c" },
-        ]),
+          { value: 10, sub: "c" }
+        ])
       },
-      getR: (d: Datum) => d.value,
+      getR: (d: Datum) => d.value
     })
 
     const nodes = buildSwimlaneScene(ctx, layout)
@@ -1917,7 +2302,11 @@ describe("buildSwimlaneScene", () => {
 
   it("vertical projection affects rect dimensions (stacks bottom-to-top)", () => {
     // Vertical: rScale maps [0,100] → [300,0] (value axis is y)
-    const scales = makeScales({ projection: "vertical", rDomain: [0, 100], rRange: [300, 0] })
+    const scales = makeScales({
+      projection: "vertical",
+      rDomain: [0, 100],
+      rRange: [300, 0]
+    })
     const ctx = makeCtx({
       scales,
       config: makeConfig({ chartType: "swimlane", projection: "vertical" }),
@@ -1925,10 +2314,10 @@ describe("buildSwimlaneScene", () => {
       columns: {
         Lane: makeColumn("Lane", [
           { value: 40, sub: "x" },
-          { value: 30, sub: "y" },
-        ]),
+          { value: 30, sub: "y" }
+        ])
       },
-      getR: (d: Datum) => d.value,
+      getR: (d: Datum) => d.value
     })
 
     const nodes = buildSwimlaneScene(ctx, layout)
@@ -1952,24 +2341,36 @@ describe("buildSwimlaneScene", () => {
   // ── roundedTop ────────────────────────────────────────────────────────
   describe("roundedTop", () => {
     it("horizontal multi-segment lane: first piece rounds left, last piece rounds right", () => {
-      const scales = makeScales({ projection: "horizontal", rDomain: [0, 100], rRange: [0, 400] })
+      const scales = makeScales({
+        projection: "horizontal",
+        rDomain: [0, 100],
+        rRange: [0, 400]
+      })
       const ctx = makeCtx({
         scales,
-        config: makeConfig({ chartType: "swimlane", projection: "horizontal", roundedTop: 6 }),
+        config: makeConfig({
+          chartType: "swimlane",
+          projection: "horizontal",
+          roundedTop: 6
+        }),
         getStack: (d: Datum) => d.sub,
         columns: {
           Lane: makeColumn("Lane", [
             { value: 20, sub: "a" },
             { value: 30, sub: "b" },
-            { value: 10, sub: "c" },
-          ]),
+            { value: 10, sub: "c" }
+          ])
         },
-        getR: (d: Datum) => d.value,
+        getR: (d: Datum) => d.value
       })
 
       const nodes = buildSwimlaneScene(ctx, layout)
       expect(nodes.length).toBe(3)
-      if (nodes[0].type === "rect" && nodes[1].type === "rect" && nodes[2].type === "rect") {
+      if (
+        nodes[0].type === "rect" &&
+        nodes[1].type === "rect" &&
+        nodes[2].type === "rect"
+      ) {
         // First piece: left corners rounded only
         expect(nodes[0].cornerRadii).toEqual({ tl: 6, bl: 6 })
         // Middle piece: no rounding
@@ -1980,13 +2381,21 @@ describe("buildSwimlaneScene", () => {
     })
 
     it("horizontal single-segment lane: rounds all four corners", () => {
-      const scales = makeScales({ projection: "horizontal", rDomain: [0, 100], rRange: [0, 400] })
+      const scales = makeScales({
+        projection: "horizontal",
+        rDomain: [0, 100],
+        rRange: [0, 400]
+      })
       const ctx = makeCtx({
         scales,
-        config: makeConfig({ chartType: "swimlane", projection: "horizontal", roundedTop: 8 }),
+        config: makeConfig({
+          chartType: "swimlane",
+          projection: "horizontal",
+          roundedTop: 8
+        }),
         getStack: (d: Datum) => d.sub,
         columns: { Lane: makeColumn("Lane", [{ value: 50, sub: "only" }]) },
-        getR: (d: Datum) => d.value,
+        getR: (d: Datum) => d.value
       })
 
       const nodes = buildSwimlaneScene(ctx, layout)
@@ -1997,24 +2406,36 @@ describe("buildSwimlaneScene", () => {
     })
 
     it("vertical multi-segment lane: bottom piece rounds bottom, top piece rounds top", () => {
-      const scales = makeScales({ projection: "vertical", rDomain: [0, 100], rRange: [400, 0] })
+      const scales = makeScales({
+        projection: "vertical",
+        rDomain: [0, 100],
+        rRange: [400, 0]
+      })
       const ctx = makeCtx({
         scales,
-        config: makeConfig({ chartType: "swimlane", projection: "vertical", roundedTop: 5 }),
+        config: makeConfig({
+          chartType: "swimlane",
+          projection: "vertical",
+          roundedTop: 5
+        }),
         getStack: (d: Datum) => d.sub,
         columns: {
           Lane: makeColumn("Lane", [
             { value: 30, sub: "low" },
             { value: 20, sub: "mid" },
-            { value: 10, sub: "high" },
-          ]),
+            { value: 10, sub: "high" }
+          ])
         },
-        getR: (d: Datum) => d.value,
+        getR: (d: Datum) => d.value
       })
 
       const nodes = buildSwimlaneScene(ctx, layout)
       expect(nodes.length).toBe(3)
-      if (nodes[0].type === "rect" && nodes[1].type === "rect" && nodes[2].type === "rect") {
+      if (
+        nodes[0].type === "rect" &&
+        nodes[1].type === "rect" &&
+        nodes[2].type === "rect"
+      ) {
         // First piece (offset 0) sits at bottom of column in pixel space → bottom corners round
         expect(nodes[0].cornerRadii).toEqual({ bl: 5, br: 5 })
         expect(nodes[1].cornerRadii).toBeUndefined()
@@ -2024,18 +2445,26 @@ describe("buildSwimlaneScene", () => {
     })
 
     it("zero roundedTop leaves all pieces square", () => {
-      const scales = makeScales({ projection: "horizontal", rDomain: [0, 100], rRange: [0, 400] })
+      const scales = makeScales({
+        projection: "horizontal",
+        rDomain: [0, 100],
+        rRange: [0, 400]
+      })
       const ctx = makeCtx({
         scales,
-        config: makeConfig({ chartType: "swimlane", projection: "horizontal", roundedTop: 0 }),
+        config: makeConfig({
+          chartType: "swimlane",
+          projection: "horizontal",
+          roundedTop: 0
+        }),
         getStack: (d: Datum) => d.sub,
         columns: {
           Lane: makeColumn("Lane", [
             { value: 20, sub: "a" },
-            { value: 30, sub: "b" },
-          ]),
+            { value: 30, sub: "b" }
+          ])
         },
-        getR: (d: Datum) => d.value,
+        getR: (d: Datum) => d.value
       })
 
       const nodes = buildSwimlaneScene(ctx, layout)

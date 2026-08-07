@@ -24,12 +24,12 @@ function makeStubScales(): StreamScales {
   const x = Object.assign((v: number) => v * 3, {
     ticks: () => [0, 25, 50, 75, 100],
     domain: () => [0, 100],
-    range: () => [0, 300],
+    range: () => [0, 300]
   })
   const y = Object.assign((v: number) => 200 - (v / 100) * 200, {
     ticks: () => [0, 25, 50, 75, 100],
     domain: () => [0, 100],
-    range: () => [200, 0],
+    range: () => [200, 0]
   })
   return { x, y } as unknown as StreamScales
 }
@@ -39,7 +39,7 @@ const baseProps = {
   height: 200,
   totalWidth: 360,
   totalHeight: 240,
-  margin: { top: 10, right: 20, bottom: 30, left: 40 },
+  margin: { top: 10, right: 20, bottom: 30, left: 40 }
 }
 
 describe("per-axis grid visibility", () => {
@@ -51,10 +51,12 @@ describe("per-axis grid visibility", () => {
         showAxes={true}
         showGrid={true}
         axes={[{ orient: "bottom", grid: false }, { orient: "left" }]}
-      />,
+      />
     )
 
-    const gridLines = Array.from(container.querySelectorAll("g.stream-grid line"))
+    const gridLines = Array.from(
+      container.querySelectorAll("g.stream-grid line")
+    )
     expect(gridLines.length).toBeGreaterThan(0)
     // Horizontal (y-axis) grid lines begin at x=0. No bottom-axis ticks
     // should contribute their vertical x-grid lines.
@@ -69,10 +71,12 @@ describe("per-axis grid visibility", () => {
         showAxes={true}
         showGrid={true}
         axes={[{ orient: "bottom", grid: false }, { orient: "left" }]}
-      />,
+      />
     )
 
-    const gridLines = Array.from(container.querySelectorAll("g.stream-grid line"))
+    const gridLines = Array.from(
+      container.querySelectorAll("g.stream-grid line")
+    )
     expect(gridLines.length).toBeGreaterThan(0)
     for (const line of gridLines) expect(line.getAttribute("x1")).toBe("0")
   })
@@ -88,7 +92,7 @@ describe("tickAnchor: edges", () => {
         scales={makeStubScales()}
         showAxes={true}
         axes={[{ orient: "bottom" }]}
-      />,
+      />
     )
     const tickTexts = container.querySelectorAll(
       "[data-orient='bottom'] text.semiotic-axis-tick"
@@ -106,14 +110,18 @@ describe("tickAnchor: edges", () => {
         scales={makeStubScales()}
         showAxes={true}
         axes={[{ orient: "bottom", tickAnchor: "edges" }]}
-      />,
+      />
     )
     const tickTexts = Array.from(
-      container.querySelectorAll("[data-orient='bottom'] text.semiotic-axis-tick"),
+      container.querySelectorAll(
+        "[data-orient='bottom'] text.semiotic-axis-tick"
+      )
     )
     expect(tickTexts.length).toBeGreaterThanOrEqual(3)
     expect(tickTexts[0].getAttribute("text-anchor")).toBe("start")
-    expect(tickTexts[tickTexts.length - 1].getAttribute("text-anchor")).toBe("end")
+    expect(tickTexts[tickTexts.length - 1].getAttribute("text-anchor")).toBe(
+      "end"
+    )
     for (const t of tickTexts.slice(1, -1)) {
       expect(t.getAttribute("text-anchor")).toBe("middle")
     }
@@ -131,16 +139,18 @@ describe("tickAnchor: edges", () => {
         scales={makeStubScales()}
         showAxes={true}
         axes={[{ orient: "left", tickAnchor: "edges" }, { orient: "bottom" }]}
-      />,
+      />
     )
     const tickTexts = Array.from(
-      container.querySelectorAll("[data-orient='left'] text.semiotic-axis-tick"),
+      container.querySelectorAll("[data-orient='left'] text.semiotic-axis-tick")
     )
     expect(tickTexts.length).toBeGreaterThanOrEqual(3)
     // Bottommost (first by ascending value, last by descending pixel)
     expect(tickTexts[0].getAttribute("dominant-baseline")).toBe("auto")
     // Topmost (last by ascending value, first by descending pixel)
-    expect(tickTexts[tickTexts.length - 1].getAttribute("dominant-baseline")).toBe("hanging")
+    expect(
+      tickTexts[tickTexts.length - 1].getAttribute("dominant-baseline")
+    ).toBe("hanging")
     for (const t of tickTexts.slice(1, -1)) {
       expect(t.getAttribute("dominant-baseline")).toBe("middle")
     }
@@ -153,7 +163,7 @@ describe("tickAnchor: edges", () => {
     const forwardYScale = Object.assign(identity, {
       ticks: () => [0, 25, 50, 75, 100],
       domain: () => [0, 100],
-      range: () => [0, 200],
+      range: () => [0, 200]
     })
     const { container } = render(
       <SVGOverlay
@@ -161,14 +171,16 @@ describe("tickAnchor: edges", () => {
         scales={{ x: makeStubScales().x, y: forwardYScale } as StreamScales}
         showAxes={true}
         axes={[{ orient: "left", tickAnchor: "edges" }, { orient: "bottom" }]}
-      />,
+      />
     )
     const tickTexts = Array.from(
-      container.querySelectorAll("[data-orient='left'] text.semiotic-axis-tick"),
+      container.querySelectorAll("[data-orient='left'] text.semiotic-axis-tick")
     )
     // First tick (value=0, pixel=0) is now topmost — should hang.
     expect(tickTexts[0].getAttribute("dominant-baseline")).toBe("hanging")
-    expect(tickTexts[tickTexts.length - 1].getAttribute("dominant-baseline")).toBe("auto")
+    expect(
+      tickTexts[tickTexts.length - 1].getAttribute("dominant-baseline")
+    ).toBe("auto")
   })
 
   it("'edges' mode on bottom axis honors a reversed x scale (regression)", () => {
@@ -178,7 +190,7 @@ describe("tickAnchor: edges", () => {
     const reverseX = Object.assign((v: number) => 300 - v * 3, {
       ticks: () => [0, 25, 50, 75, 100],
       domain: () => [0, 100],
-      range: () => [300, 0],
+      range: () => [300, 0]
     })
     const { container } = render(
       <SVGOverlay
@@ -186,15 +198,19 @@ describe("tickAnchor: edges", () => {
         scales={{ x: reverseX, y: makeStubScales().y } as StreamScales}
         showAxes={true}
         axes={[{ orient: "bottom", tickAnchor: "edges" }]}
-      />,
+      />
     )
     const tickTexts = Array.from(
-      container.querySelectorAll("[data-orient='bottom'] text.semiotic-axis-tick"),
+      container.querySelectorAll(
+        "[data-orient='bottom'] text.semiotic-axis-tick"
+      )
     )
     // tick[0] (value=0, pixel=300) is rightmost → `end`
     // tick[last] (value=100, pixel=0) is leftmost → `start`
     expect(tickTexts[0].getAttribute("text-anchor")).toBe("end")
-    expect(tickTexts[tickTexts.length - 1].getAttribute("text-anchor")).toBe("start")
+    expect(tickTexts[tickTexts.length - 1].getAttribute("text-anchor")).toBe(
+      "start"
+    )
   })
 
   it("StreamXYFrameProps.axes accepts tickAnchor at the type level (compile-time regression)", () => {
@@ -203,8 +219,18 @@ describe("tickAnchor: edges", () => {
     // from the public `frameProps.axes` shape. The runtime expectation is
     // already covered by the per-axis tests above.
     const axes: import("./types").StreamXYFrameProps["axes"] = [
-      { orient: "bottom", tickAnchor: "edges", landmarkTicks: true, autoRotate: true },
-      { orient: "left", tickAnchor: "middle", gridStyle: "dashed", includeMax: true },
+      {
+        orient: "bottom",
+        tickAnchor: "edges",
+        landmarkTicks: true,
+        autoRotate: true
+      },
+      {
+        orient: "left",
+        tickAnchor: "middle",
+        gridStyle: "dashed",
+        includeMax: true
+      }
     ]
     expect(axes).toHaveLength(2)
   })
@@ -217,12 +243,18 @@ describe("tickAnchor: edges", () => {
         showAxes={true}
         axes={[
           { orient: "left", tickAnchor: "middle" }, // explicit middle
-          { orient: "bottom", tickAnchor: "edges" }, // edges
+          { orient: "bottom", tickAnchor: "edges" } // edges
         ]}
-      />,
+      />
     )
-    const left = Array.from(container.querySelectorAll("[data-orient='left'] text.semiotic-axis-tick"))
-    const bottom = Array.from(container.querySelectorAll("[data-orient='bottom'] text.semiotic-axis-tick"))
+    const left = Array.from(
+      container.querySelectorAll("[data-orient='left'] text.semiotic-axis-tick")
+    )
+    const bottom = Array.from(
+      container.querySelectorAll(
+        "[data-orient='bottom'] text.semiotic-axis-tick"
+      )
+    )
     // Left axis: all middle
     for (const t of left) {
       expect(t.getAttribute("dominant-baseline")).toBe("middle")
@@ -243,7 +275,7 @@ describe("data-orient axis groups", () => {
         scales={makeStubScales()}
         showAxes={true}
         axes={[{ orient: "bottom" }]}
-      />,
+      />
     )
     const bottom = container.querySelector("g[data-orient='bottom']")
     expect(bottom).toBeTruthy()
@@ -257,7 +289,7 @@ describe("data-orient axis groups", () => {
         scales={makeStubScales()}
         showAxes={true}
         axes={[{ orient: "left" }, { orient: "bottom" }]}
-      />,
+      />
     )
     const left = container.querySelector("g[data-orient='left']")
     expect(left).toBeTruthy()
@@ -269,7 +301,7 @@ describe("data-orient axis groups", () => {
     const yScaleRight = Object.assign((v: number) => 200 - v * 2, {
       ticks: () => ticksRight,
       domain: () => [0, 100],
-      range: () => [200, 0],
+      range: () => [200, 0]
     })
     const { container } = render(
       <SVGOverlay
@@ -277,7 +309,7 @@ describe("data-orient axis groups", () => {
         scales={{ ...makeStubScales(), yRight: yScaleRight } as StreamScales}
         showAxes={true}
         axes={[{ orient: "bottom" }, { orient: "right" }]}
-      />,
+      />
     )
     const right = container.querySelector("g[data-orient='right']")
     expect(right).toBeTruthy()
@@ -287,11 +319,13 @@ describe("data-orient axis groups", () => {
 
 describe("side legends with axis labels", () => {
   const legend = {
-    legendGroups: [{
-      label: "",
-      styleFn: () => ({ fill: "#555" }),
-      items: [{ label: "Series" }],
-    }],
+    legendGroups: [
+      {
+        label: "",
+        styleFn: () => ({ fill: "#555" }),
+        items: [{ label: "Series" }]
+      }
+    ]
   }
 
   it("keeps a right axis title inside the legend gutter", () => {
@@ -302,14 +336,11 @@ describe("side legends with axis labels", () => {
         margin={{ ...baseProps.margin, right: 180 }}
         scales={makeStubScales()}
         showAxes={true}
-        axes={[
-          { orient: "bottom" },
-          { orient: "right", label: "Right value" },
-        ]}
+        axes={[{ orient: "bottom" }, { orient: "right", label: "Right value" }]}
         legend={legend}
         legendPosition="right"
         legendLayout={{ sideGutter: 70 }}
-      />,
+      />
     )
 
     const label = container.querySelector(
@@ -326,14 +357,11 @@ describe("side legends with axis labels", () => {
         margin={{ ...baseProps.margin, left: 180 }}
         scales={makeStubScales()}
         showAxes={true}
-        axes={[
-          { orient: "bottom" },
-          { orient: "left", label: "Left value" },
-        ]}
+        axes={[{ orient: "bottom" }, { orient: "left", label: "Left value" }]}
         legend={legend}
         legendPosition="left"
         legendLayout={{ sideGutter: 70 }}
-      />,
+      />
     )
 
     const label = container.querySelector(
@@ -353,9 +381,11 @@ describe("font-size CSS variables", () => {
         scales={makeStubScales()}
         showAxes={true}
         axes={[{ orient: "bottom" }]}
-      />,
+      />
     )
-    const tickText = container.querySelector("text.semiotic-axis-tick") as SVGTextElement | null
+    const tickText = container.querySelector(
+      "text.semiotic-axis-tick"
+    ) as SVGTextElement | null
     expect(tickText).toBeTruthy()
     const style = tickText!.getAttribute("style") || ""
     expect(style).toContain("var(--semiotic-tick-font-size, 12px)")
@@ -369,9 +399,11 @@ describe("font-size CSS variables", () => {
         showAxes={true}
         axes={[{ orient: "bottom" }]}
         xLabel="Hour"
-      />,
+      />
     )
-    const label = container.querySelector("text.semiotic-axis-label") as SVGTextElement | null
+    const label = container.querySelector(
+      "text.semiotic-axis-label"
+    ) as SVGTextElement | null
     expect(label).toBeTruthy()
     const style = label!.getAttribute("style") || ""
     expect(style).toContain("var(--semiotic-axis-label-font-size, 12px)")
@@ -394,9 +426,11 @@ describe("font-size CSS variables", () => {
         scales={makeStubScales()}
         showAxes={true}
         axes={[{ orient: "bottom" }]}
-      />,
+      />
     )
-    const tickText = container.querySelector("text.semiotic-axis-tick") as SVGTextElement | null
+    const tickText = container.querySelector(
+      "text.semiotic-axis-tick"
+    ) as SVGTextElement | null
     expect(tickText).toBeTruthy()
     expect(tickText!.getAttribute("font-size")).toBe("12")
   })
@@ -405,22 +439,30 @@ describe("font-size CSS variables", () => {
     const { container } = render(
       <SVGOverlay
         {...baseProps}
-        scales={{
-          ...makeStubScales(),
-          x: Object.assign((v: number) => v * 3, {
-            ticks: () => [new Date(2024, 0, 1), new Date(2024, 1, 1)],
-            domain: () => [new Date(2024, 0, 1), new Date(2024, 1, 1)],
-            range: () => [0, 300],
-          }),
-        } as unknown as StreamScales}
+        scales={
+          {
+            ...makeStubScales(),
+            x: Object.assign((v: number) => v * 3, {
+              ticks: () => [new Date(2024, 0, 1), new Date(2024, 1, 1)],
+              domain: () => [new Date(2024, 0, 1), new Date(2024, 1, 1)],
+              range: () => [0, 300]
+            })
+          } as unknown as StreamScales
+        }
         showAxes={true}
         axes={[{ orient: "bottom", landmarkTicks: true }]}
-      />,
+      />
     )
-    const tickTexts = Array.from(container.querySelectorAll("text.semiotic-axis-tick"))
-    const landmark = tickTexts.find(t => (t.getAttribute("style") || "").includes("calc("))
+    const tickTexts = Array.from(
+      container.querySelectorAll("text.semiotic-axis-tick")
+    )
+    const landmark = tickTexts.find((t) =>
+      (t.getAttribute("style") || "").includes("calc(")
+    )
     expect(landmark).toBeTruthy()
-    expect(landmark!.getAttribute("style")).toContain("calc(var(--semiotic-tick-font-size, 12px) + 1px)")
+    expect(landmark!.getAttribute("style")).toContain(
+      "calc(var(--semiotic-tick-font-size, 12px) + 1px)"
+    )
   })
 
   it("moves the x-axis label below rotated tick labels", () => {
@@ -433,13 +475,15 @@ describe("font-size CSS variables", () => {
           {
             orient: "bottom",
             autoRotate: true,
-            tickFormat: (d: number) => `Long stage ${d}`,
-          },
+            tickFormat: (d: number) => `Long stage ${d}`
+          }
         ]}
         xLabel="Event step"
-      />,
+      />
     )
-    const label = container.querySelector("text.semiotic-axis-label") as SVGTextElement | null
+    const label = container.querySelector(
+      "text.semiotic-axis-label"
+    ) as SVGTextElement | null
     expect(label).toBeTruthy()
     expect(label!.getAttribute("y")).toBe(String(baseProps.height + 58))
   })
@@ -450,12 +494,14 @@ describe("font-size CSS variables", () => {
   // legend was placed on top of the rotated chrome.
   it("widens the bottom-legend gutter when bottom ticks rotate", () => {
     const legend = {
-      legendGroups: [{
-        label: "",
-        type: "fill" as const,
-        items: [{ label: "Series A" }],
-        styleFn: () => ({ fill: "#f00" }),
-      }],
+      legendGroups: [
+        {
+          label: "",
+          type: "fill" as const,
+          items: [{ label: "Series A" }],
+          styleFn: () => ({ fill: "#f00" })
+        }
+      ]
     }
     // A deep bottom margin so the placement clamp (which keeps the legend on
     // canvas when the reservation is too small) never masks the gutter.
@@ -464,7 +510,7 @@ describe("font-size CSS variables", () => {
       height: 200,
       totalWidth: 360,
       totalHeight: 340,
-      margin: { top: 10, right: 20, bottom: 120, left: 40 },
+      margin: { top: 10, right: 20, bottom: 120, left: 40 }
     }
     const legendY = (autoRotate: boolean) => {
       const { container } = render(
@@ -472,24 +518,36 @@ describe("font-size CSS variables", () => {
           {...roomy}
           scales={makeStubScales()}
           showAxes={true}
-          axes={[{
-            orient: "bottom",
-            autoRotate,
-            tickFormat: (d: number) => `Long stage ${d}`,
-          }]}
+          axes={[
+            {
+              orient: "bottom",
+              autoRotate,
+              tickFormat: (d: number) => `Long stage ${d}`
+            }
+          ]}
           xLabel="Event step"
           legend={legend}
           legendPosition="bottom"
-        />,
+        />
       )
       // The legend group is the one translated to the left margin and placed
       // below the plot area.
-      const group = Array.from(container.querySelectorAll("g[transform]")).find((g) => {
-        const m = /translate\((-?[\d.]+),\s*(-?[\d.]+)\)/.exec(g.getAttribute("transform") ?? "")
-        return !!m && Number(m[1]) === roomy.margin.left && Number(m[2]) > roomy.height
-      })
+      const group = Array.from(container.querySelectorAll("g[transform]")).find(
+        (g) => {
+          const m = /translate\((-?[\d.]+),\s*(-?[\d.]+)\)/.exec(
+            g.getAttribute("transform") ?? ""
+          )
+          return (
+            !!m &&
+            Number(m[1]) === roomy.margin.left &&
+            Number(m[2]) > roomy.height
+          )
+        }
+      )
       expect(group).toBeTruthy()
-      const m = /translate\((-?[\d.]+),\s*(-?[\d.]+)\)/.exec(group!.getAttribute("transform") ?? "")
+      const m = /translate\((-?[\d.]+),\s*(-?[\d.]+)\)/.exec(
+        group!.getAttribute("transform") ?? ""
+      )
       return Number(m![2])
     }
     // 64px rotated title band vs the 46px un-rotated one.

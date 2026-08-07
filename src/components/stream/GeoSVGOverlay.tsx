@@ -66,7 +66,10 @@ interface GeoSVGOverlayProps {
   ) => ReactNode
   pointNodes?: { pointId?: string; x: number; y: number; r: number }[]
   /** Project geographic `[longitude, latitude]` annotation coordinates. */
-  geoProjection?: (longitude: number, latitude: number) => [number, number] | null
+  geoProjection?: (
+    longitude: number,
+    latitude: number
+  ) => [number, number] | null
 }
 
 /**
@@ -100,7 +103,7 @@ export function GeoSVGOverlay(props: GeoSVGOverlayProps) {
     autoPlaceAnnotations,
     svgAnnotationRules,
     pointNodes,
-    geoProjection,
+    geoProjection
   } = props
   const annotationActivation = useAnnotationActivationOptions({
     onAnnotationActivate,
@@ -129,9 +132,18 @@ export function GeoSVGOverlay(props: GeoSVGOverlayProps) {
     // this in staticAnnotations; this closes the client-only gap.
     const projectedAnnotations = geoProjection
       ? visibleAnnotations.map((annotation) => {
-          if (!Array.isArray(annotation.coordinates) || annotation.coordinates.length < 2) return annotation
-          const projected = geoProjection(Number(annotation.coordinates[0]), Number(annotation.coordinates[1]))
-          return projected ? { ...annotation, x: projected[0], y: projected[1] } : annotation
+          if (
+            !Array.isArray(annotation.coordinates) ||
+            annotation.coordinates.length < 2
+          )
+            return annotation
+          const projected = geoProjection(
+            Number(annotation.coordinates[0]),
+            Number(annotation.coordinates[1])
+          )
+          return projected
+            ? { ...annotation, x: projected[0], y: projected[1] }
+            : annotation
         })
       : visibleAnnotations
 
@@ -142,7 +154,7 @@ export function GeoSVGOverlay(props: GeoSVGOverlayProps) {
     const context: AnnotationContext = {
       scales: {
         x: (value: unknown) => Number(value),
-        y: (value: unknown) => Number(value),
+        y: (value: unknown) => Number(value)
       } as unknown as AnnotationContext["scales"],
       timeAxis: "x",
       width,
@@ -167,7 +179,16 @@ export function GeoSVGOverlay(props: GeoSVGOverlayProps) {
       svgAnnotationRules,
       context
     )
-  }, [annotations, autoPlaceAnnotations, svgAnnotationRules, width, height, pointNodes, annotationActivation, geoProjection])
+  }, [
+    annotations,
+    autoPlaceAnnotations,
+    svgAnnotationRules,
+    width,
+    height,
+    pointNodes,
+    annotationActivation,
+    geoProjection
+  ])
 
   const hasContent =
     showAxes ||

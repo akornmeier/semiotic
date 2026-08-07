@@ -20,7 +20,9 @@ import type { OrdinalChartType } from "../ordinalTypes"
 
 // "custom" isn't listed — XYCustomChart/OrdinalCustomChart charts build their
 // scene via a user-supplied layout function instead of a registry lookup.
-export const ORDINAL_SCENE_BUILDERS: Partial<Record<OrdinalChartType, SceneBuilderFn>> = {
+export const ORDINAL_SCENE_BUILDERS: Partial<
+  Record<OrdinalChartType, SceneBuilderFn>
+> = {
   bar: buildBarScene,
   clusterbar: buildClusterBarScene,
   point: buildPointScene,

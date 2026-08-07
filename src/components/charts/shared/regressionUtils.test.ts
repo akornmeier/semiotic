@@ -13,9 +13,18 @@ describe("buildRegressionAnnotation", () => {
   })
 
   it("turns a method-string into a trend annotation with that method", () => {
-    expect(buildRegressionAnnotation("loess")).toEqual({ type: "trend", method: "loess" })
-    expect(buildRegressionAnnotation("polynomial")).toEqual({ type: "trend", method: "polynomial" })
-    expect(buildRegressionAnnotation("linear")).toEqual({ type: "trend", method: "linear" })
+    expect(buildRegressionAnnotation("loess")).toEqual({
+      type: "trend",
+      method: "loess"
+    })
+    expect(buildRegressionAnnotation("polynomial")).toEqual({
+      type: "trend",
+      method: "polynomial"
+    })
+    expect(buildRegressionAnnotation("linear")).toEqual({
+      type: "trend",
+      method: "linear"
+    })
   })
 
   it("forwards full config (method + styling) through", () => {
@@ -25,7 +34,7 @@ describe("buildRegressionAnnotation", () => {
       color: "#ff0000",
       strokeWidth: 3,
       strokeDasharray: "4,4",
-      label: "Trend",
+      label: "Trend"
     })
     expect(ann).toEqual({
       type: "trend",
@@ -34,13 +43,18 @@ describe("buildRegressionAnnotation", () => {
       color: "#ff0000",
       strokeWidth: 3,
       strokeDasharray: "4,4",
-      label: "Trend",
+      label: "Trend"
     })
   })
 
   it("defaults method to linear when only styling is supplied", () => {
     const ann = buildRegressionAnnotation({ color: "#000", label: "L" })
-    expect(ann).toEqual({ type: "trend", method: "linear", color: "#000", label: "L" })
+    expect(ann).toEqual({
+      type: "trend",
+      method: "linear",
+      color: "#000",
+      label: "L"
+    })
   })
 
   it("forwards order for polynomial", () => {

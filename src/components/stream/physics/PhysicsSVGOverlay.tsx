@@ -93,8 +93,12 @@ export function buildPhysicsAnnotationContext(options: {
   data?: Datum[]
 }): AnnotationContext {
   const { width, height, pointNodes = [], data } = options
-  const x = scaleLinear().domain([0, Math.max(1, width)]).range([0, Math.max(1, width)])
-  const y = scaleLinear().domain([0, Math.max(1, height)]).range([0, Math.max(1, height)])
+  const x = scaleLinear()
+    .domain([0, Math.max(1, width)])
+    .range([0, Math.max(1, width)])
+  const y = scaleLinear()
+    .domain([0, Math.max(1, height)])
+    .range([0, Math.max(1, height)])
   return {
     scales: { x, y },
     width,
@@ -240,7 +244,12 @@ export function PhysicsSVGOverlay(props: PhysicsSVGOverlayProps) {
             {title}
           </text>
         ) : title ? (
-          <foreignObject x={0} y={0} width={totalWidth} height={Math.max(margin.top, 28)}>
+          <foreignObject
+            x={0}
+            y={0}
+            width={totalWidth}
+            height={Math.max(margin.top, 28)}
+          >
             {title}
           </foreignObject>
         ) : null}

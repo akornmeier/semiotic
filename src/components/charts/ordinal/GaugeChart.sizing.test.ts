@@ -20,19 +20,20 @@ function computeArcBounds(sweepDeg: number) {
 
   const points: [number, number][] = [
     [Math.cos(offsetRad), Math.sin(offsetRad)],
-    [Math.cos(offsetRad + sweepRad), Math.sin(offsetRad + sweepRad)],
+    [Math.cos(offsetRad + sweepRad), Math.sin(offsetRad + sweepRad)]
   ]
   for (let a = 0; a < Math.PI * 2; a += Math.PI / 2) {
-    const norm = ((a - offsetRad) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2)
+    const norm =
+      (((a - offsetRad) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2)
     if (norm <= sweepRad + 0.001) points.push([Math.cos(a), Math.sin(a)])
   }
   points.push([0, 0]) // center
 
   return {
-    minX: Math.min(...points.map(p => p[0])),
-    maxX: Math.max(...points.map(p => p[0])),
-    minY: Math.min(...points.map(p => p[1])),
-    maxY: Math.max(...points.map(p => p[1])),
+    minX: Math.min(...points.map((p) => p[0])),
+    maxX: Math.max(...points.map((p) => p[0])),
+    minY: Math.min(...points.map((p) => p[1])),
+    maxY: Math.max(...points.map((p) => p[1]))
   }
 }
 
@@ -143,14 +144,15 @@ function computeGaugeMargins(width: number, height: number, sweepDeg: number) {
   //   Bottom: R*(1-arcCenterY) <= height/2 - 4
   //   Left:   R*(1+arcCenterX) <= width/2 - 4
   //   Right:  R*(1-arcCenterX) <= width/2 - 4
-  const constraints = [
-    (width - 2 * PAD) / arcW,
-    (height - 2 * PAD) / arcH,
-  ]
-  if (1 + arcCenterY !== 0) constraints.push((height / 2 - 4) / Math.abs(1 + arcCenterY))
-  if (1 - arcCenterY !== 0) constraints.push((height / 2 - 4) / Math.abs(1 - arcCenterY))
-  if (1 + arcCenterX !== 0) constraints.push((width / 2 - 4) / Math.abs(1 + arcCenterX))
-  if (1 - arcCenterX !== 0) constraints.push((width / 2 - 4) / Math.abs(1 - arcCenterX))
+  const constraints = [(width - 2 * PAD) / arcW, (height - 2 * PAD) / arcH]
+  if (1 + arcCenterY !== 0)
+    constraints.push((height / 2 - 4) / Math.abs(1 + arcCenterY))
+  if (1 - arcCenterY !== 0)
+    constraints.push((height / 2 - 4) / Math.abs(1 - arcCenterY))
+  if (1 + arcCenterX !== 0)
+    constraints.push((width / 2 - 4) / Math.abs(1 + arcCenterX))
+  if (1 - arcCenterX !== 0)
+    constraints.push((width / 2 - 4) / Math.abs(1 - arcCenterX))
 
   const R = Math.min(...constraints)
   const S = 2 * (R + 4)
@@ -167,7 +169,16 @@ function computeGaugeMargins(width: number, height: number, sweepDeg: number) {
   const actualLayoutH = height - marginTop - marginBottom
   const frameRadius = Math.min(actualLayoutW, actualLayoutH) / 2 - 4
 
-  return { marginLeft, marginTop, marginRight, marginBottom, layoutW: actualLayoutW, layoutH: actualLayoutH, frameRadius, maxRadius: R }
+  return {
+    marginLeft,
+    marginTop,
+    marginRight,
+    marginBottom,
+    layoutW: actualLayoutW,
+    layoutH: actualLayoutH,
+    frameRadius,
+    maxRadius: R
+  }
 }
 
 describe("Gauge sizing", () => {
@@ -192,10 +203,10 @@ describe("Gauge sizing", () => {
   it("arc bounding box for 180° is correct (top half)", () => {
     const b = computeArcBounds(180)
     // 180° sunrise: arc from 9 o'clock to 3 o'clock (top half)
-    expect(b.minX).toBeCloseTo(-1, 1)  // 9 o'clock
-    expect(b.maxX).toBeCloseTo(1, 1)   // 3 o'clock
-    expect(b.minY).toBeCloseTo(-1, 1)  // 12 o'clock (top)
-    expect(b.maxY).toBeCloseTo(0, 1)   // center (bottom of arc, NOT 6 o'clock)
+    expect(b.minX).toBeCloseTo(-1, 1) // 9 o'clock
+    expect(b.maxX).toBeCloseTo(1, 1) // 3 o'clock
+    expect(b.minY).toBeCloseTo(-1, 1) // 12 o'clock (top)
+    expect(b.maxY).toBeCloseTo(0, 1) // center (bottom of arc, NOT 6 o'clock)
   })
 
   it("arc bounding box for 240° extends slightly below center", () => {

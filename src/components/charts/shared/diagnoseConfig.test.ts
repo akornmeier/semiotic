@@ -351,21 +351,25 @@ describe("diagnoseConfig", () => {
     expect(diag.severity).toBe("error")
     expect(diag.domain).toBe("data")
     expect(diag.field).toBe("y")
-    expect(result.diagnoses.filter((d) => d.code === "DEGENERATE_EXTENT")).toHaveLength(1)
+    expect(
+      result.diagnoses.filter((d) => d.code === "DEGENERATE_EXTENT")
+    ).toHaveLength(1)
   })
 
   it("inherits chart-aware numeric safety checks from auditData", () => {
     const log = diagnoseConfig("LineChart", {
       data: [
         { x: 1, y: 10 },
-        { x: 2, y: 0 },
+        { x: 2, y: 0 }
       ],
       xAccessor: "x",
       yAccessor: "y",
       yScaleType: "log",
       title: "Logarithmic response"
     })
-    expect(log.diagnoses.find((d) => d.code === "LOG_NON_POSITIVE")).toMatchObject({
+    expect(
+      log.diagnoses.find((d) => d.code === "LOG_NON_POSITIVE")
+    ).toMatchObject({
       domain: "data",
       field: "y",
       rows: [1],
@@ -391,16 +395,18 @@ describe("diagnoseConfig", () => {
     const result = diagnoseConfig("PieChart", {
       data: [
         { category: "A", value: 4 },
-        { category: "B", value: -1 },
+        { category: "B", value: -1 }
       ],
       categoryAccessor: "category",
-      valueAccessor: "value",
+      valueAccessor: "value"
     })
-    expect(result.diagnoses.filter((item) =>
-      item.code === "NEGATIVE_VALUE" || item.code === "PART_TO_WHOLE_NEGATIVE"
-    )).toEqual([
-      expect.objectContaining({ code: "NEGATIVE_VALUE", rows: [1] }),
-    ])
+    expect(
+      result.diagnoses.filter(
+        (item) =>
+          item.code === "NEGATIVE_VALUE" ||
+          item.code === "PART_TO_WHOLE_NEGATIVE"
+      )
+    ).toEqual([expect.objectContaining({ code: "NEGATIVE_VALUE", rows: [1] })])
   })
 
   it("warns on zero-span domains without failing an otherwise valid config", () => {
@@ -501,9 +507,11 @@ describe("diagnoseConfig", () => {
     const result = diagnoseConfig("LineChart", {
       data: [{ timestamp: 1, valueA: 2 }],
       xAccessor: "timestamp",
-      yAccessor: "value",
+      yAccessor: "value"
     })
-    const diagnosis = result.diagnoses.find((d) => d.code === "ACCESSOR_MISSING")
+    const diagnosis = result.diagnoses.find(
+      (d) => d.code === "ACCESSOR_MISSING"
+    )
     expect(diagnosis?.fix).toContain("yAccessor={d => d.myValue}")
   })
 
@@ -1062,9 +1070,7 @@ describe("diagnoseConfig", () => {
           valueAccessor: "value",
           title: "Mix"
         })
-        const diag = result.diagnoses.find(
-          (d) => d.code === "NEGATIVE_VALUE"
-        )
+        const diag = result.diagnoses.find((d) => d.code === "NEGATIVE_VALUE")
         expect(diag).toBeDefined()
         expect(diag?.severity).toBe("error")
         expect(diag?.rows).toEqual([1])

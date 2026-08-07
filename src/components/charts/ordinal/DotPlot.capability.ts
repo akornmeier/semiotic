@@ -12,7 +12,8 @@ export const DotPlotCapability: ChartCapability = {
   fits: (profile) => {
     if (!profile.primary.category) return "needs a category field"
     if (!profile.primary.y) return "needs a numeric value field"
-    if ((profile.categoryCount ?? 0) > 30) return "too many categories for a dot plot"
+    if ((profile.categoryCount ?? 0) > 30)
+      return "too many categories for a dot plot"
     return null
   },
 
@@ -25,14 +26,14 @@ export const DotPlotCapability: ChartCapability = {
       if (obsPerCategory >= 10) return 3
       return 5
     },
-    "rank": 5,
-    "outlier-detection": 3,
+    rank: 5,
+    "outlier-detection": 3
   },
 
   buildProps: (profile) => ({
     data: profile.data,
     categoryAccessor: profile.primary.category,
-    valueAccessor: profile.primary.y,
+    valueAccessor: profile.primary.y
   }),
 
   // DotPlot's edge over BarChart is when the category count is in the awkward
@@ -41,6 +42,6 @@ export const DotPlotCapability: ChartCapability = {
   // choice and DotPlot's accuracy advantage isn't decisive.
   scaleFit: scaleHints({
     cardinality: { sweetSpot: [10, 30], caveatAbove: 40 },
-    rows: { sweetSpot: [5, 300] },
-  }),
+    rows: { sweetSpot: [5, 300] }
+  })
 }

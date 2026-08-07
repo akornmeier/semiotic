@@ -12,10 +12,7 @@ import {
 import type { Datum } from "../charts/shared/datumTypes"
 import { computeBinExtent } from "../realtime/BinAccumulator"
 import { computeWaterfallExtent } from "../realtime/renderers/waterfallRenderer"
-import {
-  computeDivergingStackExtent,
-  computeStackOffsets
-} from "./SceneGraph"
+import { computeDivergingStackExtent, computeStackOffsets } from "./SceneGraph"
 import type { PipelineConfig } from "./pipelineConfig"
 import type { ArrowOfTime, StreamScales } from "./types"
 import type { ResolvedRibbon } from "./xySceneBuilders/ribbonScene"
@@ -35,10 +32,7 @@ export function mergePartialDomain(
   userExtent: [number | undefined, number | undefined] | [number] | undefined
 ): [number, number] {
   if (!userExtent) return dataDomain
-  return [
-    userExtent[0] ?? dataDomain[0],
-    userExtent[1] ?? dataDomain[1]
-  ]
+  return [userExtent[0] ?? dataDomain[0], userExtent[1] ?? dataDomain[1]]
 }
 
 export function isFullySpecifiedExtent(
@@ -54,7 +48,12 @@ export function isFullySpecifiedExtent(
 export function resolveStackedAreaYDomain(options: {
   config: Pick<
     PipelineConfig,
-    "normalize" | "baseline" | "stackOrder" | "extentPadding" | "axisExtent" | "yAxisExtent"
+    | "normalize"
+    | "baseline"
+    | "stackOrder"
+    | "extentPadding"
+    | "axisExtent"
+    | "yAxisExtent"
   >
   groups: { key: string; data: Datum[] }[]
   getX: (d: Datum) => number
@@ -144,15 +143,19 @@ export function resolveStackedAreaYDomain(options: {
     }
     groupKeys = [...bottoms.reverse(), ...tops]
   } else if (order === "asc") {
-    groupKeys = groups.map((g) => g.key).sort((a, b) => {
-      const d = (groupTotals.get(a) ?? 0) - (groupTotals.get(b) ?? 0)
-      return d !== 0 ? d : keyCmp(a, b)
-    })
+    groupKeys = groups
+      .map((g) => g.key)
+      .sort((a, b) => {
+        const d = (groupTotals.get(a) ?? 0) - (groupTotals.get(b) ?? 0)
+        return d !== 0 ? d : keyCmp(a, b)
+      })
   } else if (order === "desc") {
-    groupKeys = groups.map((g) => g.key).sort((a, b) => {
-      const d = (groupTotals.get(b) ?? 0) - (groupTotals.get(a) ?? 0)
-      return d !== 0 ? d : keyCmp(a, b)
-    })
+    groupKeys = groups
+      .map((g) => g.key)
+      .sort((a, b) => {
+        const d = (groupTotals.get(b) ?? 0) - (groupTotals.get(a) ?? 0)
+        return d !== 0 ? d : keyCmp(a, b)
+      })
   } else {
     groupKeys = groups.map((g) => g.key).sort(keyCmp)
   }
@@ -192,8 +195,11 @@ export function resolveStackedAreaYDomain(options: {
     const pad = exactMode ? 0 : range > 0 ? range * config.extentPadding : 1
     yDomain = [lo - pad, hi + pad]
   } else {
-    const pad =
-      exactMode ? 0 : maxStacked > 0 ? maxStacked * config.extentPadding : 1
+    const pad = exactMode
+      ? 0
+      : maxStacked > 0
+        ? maxStacked * config.extentPadding
+        : 1
     yDomain = [0, maxStacked + pad]
   }
 
@@ -271,8 +277,11 @@ export function padYDomain(
   }
 ): [number, number] {
   const range = yDomain[1] - yDomain[0]
-  const pad =
-    options.exactMode ? 0 : range > 0 ? range * options.extentPadding : 1
+  const pad = options.exactMode
+    ? 0
+    : range > 0
+      ? range * options.extentPadding
+      : 1
   const next: [number, number] = [
     options.userMin != null ? yDomain[0] : yDomain[0] - pad,
     options.userMax != null ? yDomain[1] : yDomain[1] + pad
@@ -341,9 +350,10 @@ export function makePipelineScale(
       .clamp(true) as unknown as ScaleLinear<number, number>
   }
   if (type === "symlog") {
-    return scaleSymlog()
-      .domain(domain)
-      .range(range) as unknown as ScaleLinear<number, number>
+    return scaleSymlog().domain(domain).range(range) as unknown as ScaleLinear<
+      number,
+      number
+    >
   }
   if (type === "time") {
     return scaleTime()
@@ -394,9 +404,6 @@ export function buildPipelineScales(options: {
 
   return {
     x: makePipelineScale(config.xScaleType, xDomain, [sp, layout.width - sp]),
-    y: makePipelineScale(config.yScaleType, yDomain, [
-      layout.height - sp,
-      sp
-    ])
+    y: makePipelineScale(config.yScaleType, yDomain, [layout.height - sp, sp])
   }
 }

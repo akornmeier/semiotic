@@ -53,7 +53,7 @@ export function CategoryColorProvider({
   colors,
   categories,
   colorScheme = "category10",
-  children,
+  children
 }: CategoryColorProviderProps) {
   const colorMap = useMemo(() => {
     if (colors) return colors
@@ -62,7 +62,11 @@ export function CategoryColorProvider({
       // Object-map `colorScheme` → look each category up directly for exact
       // per-category colors; categories absent from the map fall back to the
       // default palette so every category still gets a distinct color.
-      if (colorScheme && typeof colorScheme === "object" && !Array.isArray(colorScheme)) {
+      if (
+        colorScheme &&
+        typeof colorScheme === "object" &&
+        !Array.isArray(colorScheme)
+      ) {
         const explicit = colorScheme as Record<string, unknown>
         const map: CategoryColorMap = {}
         let fallbackIdx = 0

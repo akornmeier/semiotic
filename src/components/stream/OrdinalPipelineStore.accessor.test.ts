@@ -2,7 +2,9 @@ import { OrdinalPipelineStore } from "./OrdinalPipelineStore"
 import type { OrdinalPipelineConfig } from "./ordinalTypes"
 import type { Datum } from "../charts/shared/datumTypes"
 
-function makeConfig(overrides: Partial<OrdinalPipelineConfig> = {}): OrdinalPipelineConfig {
+function makeConfig(
+  overrides: Partial<OrdinalPipelineConfig> = {}
+): OrdinalPipelineConfig {
   return {
     chartType: "bar",
     windowSize: 1000,
@@ -34,9 +36,11 @@ describe("OrdinalPipelineStore — Accessor Stability", () => {
   })
 
   it("re-resolves oAccessor for a new inline-arrow identity (identity semantics)", () => {
-    const store = new OrdinalPipelineStore(makeConfig({
-      oAccessor: (d: Datum) => d.name
-    }))
+    const store = new OrdinalPipelineStore(
+      makeConfig({
+        oAccessor: (d: Datum) => d.name
+      })
+    )
     const originalGetO = store.getOAccessor()
 
     // Simulate React re-render passing a NEW function object with the same
@@ -55,9 +59,11 @@ describe("OrdinalPipelineStore — Accessor Stability", () => {
   })
 
   it("re-resolves oAccessor when function source changes", () => {
-    const store = new OrdinalPipelineStore(makeConfig({
-      oAccessor: (d: Datum) => d.name
-    }))
+    const store = new OrdinalPipelineStore(
+      makeConfig({
+        oAccessor: (d: Datum) => d.name
+      })
+    )
     const originalGetO = store.getOAccessor()
 
     store.updateConfig({ oAccessor: (d: Datum) => d.label })
@@ -73,9 +79,11 @@ describe("OrdinalPipelineStore — Accessor Stability", () => {
   })
 
   it("re-resolves rAccessor for a new function identity (identity semantics)", () => {
-    const store = new OrdinalPipelineStore(makeConfig({
-      rAccessor: (d: Datum) => d.count
-    }))
+    const store = new OrdinalPipelineStore(
+      makeConfig({
+        rAccessor: (d: Datum) => d.count
+      })
+    )
     const originalGetR = store.getRAccessor()
 
     // New inline-arrow identity → re-resolve (source text is not consulted).
@@ -84,9 +92,11 @@ describe("OrdinalPipelineStore — Accessor Stability", () => {
   })
 
   it("does not re-resolve stackBy for equivalent string", () => {
-    const store = new OrdinalPipelineStore(makeConfig({
-      stackBy: "group"
-    }))
+    const store = new OrdinalPipelineStore(
+      makeConfig({
+        stackBy: "group"
+      })
+    )
 
     // No error, accessor stays stable
     store.updateConfig({ stackBy: "group" })
@@ -100,9 +110,11 @@ describe("OrdinalPipelineStore — Accessor Stability", () => {
   })
 
   it("re-resolves colorAccessor for a new function identity and the store still works", () => {
-    const store = new OrdinalPipelineStore(makeConfig({
-      colorAccessor: (d: Datum) => d.type
-    }))
+    const store = new OrdinalPipelineStore(
+      makeConfig({
+        colorAccessor: (d: Datum) => d.type
+      })
+    )
 
     // Simulate re-render passing a new function object
     store.updateConfig({ colorAccessor: (d: Datum) => d.type })
@@ -121,8 +133,16 @@ describe("OrdinalPipelineStore — Accessor Stability", () => {
     // identical source text but different captured prefixes must produce
     // different category domains. Source-text equality retained the stale domain.
     const makeO = (prefix: string) => (d: Datum) => `${prefix}-${d.k as string}`
-    const store = new OrdinalPipelineStore(makeConfig({ oAccessor: makeO("a") }))
-    store.ingest({ inserts: [{ k: "x", value: 1 }, { k: "y", value: 2 }], bounded: true })
+    const store = new OrdinalPipelineStore(
+      makeConfig({ oAccessor: makeO("a") })
+    )
+    store.ingest({
+      inserts: [
+        { k: "x", value: 1 },
+        { k: "y", value: 2 }
+      ],
+      bounded: true
+    })
     store.computeScene({ width: 200, height: 200 })
     expect(store.scales!.o.domain().sort()).toEqual(["a-x", "a-y"])
 
@@ -135,16 +155,22 @@ describe("OrdinalPipelineStore — Accessor Stability", () => {
   })
 
   it("rebuilds the value extent from retained data when rAccessor changes", () => {
-    const makeR = (multiplier: number) => (d: Datum) => (d.value as number) * multiplier
-    const store = new OrdinalPipelineStore(makeConfig({
-      chartType: "bar",
-      extentPadding: 0,
-      oSort: false,
-      rAccessor: makeR(1),
-    }))
+    const makeR = (multiplier: number) => (d: Datum) =>
+      (d.value as number) * multiplier
+    const store = new OrdinalPipelineStore(
+      makeConfig({
+        chartType: "bar",
+        extentPadding: 0,
+        oSort: false,
+        rAccessor: makeR(1)
+      })
+    )
     store.ingest({
-      inserts: [{ category: "a", value: 10 }, { category: "b", value: 20 }],
-      bounded: true,
+      inserts: [
+        { category: "a", value: 10 },
+        { category: "b", value: 20 }
+      ],
+      bounded: true
     })
     store.computeScene({ width: 200, height: 200 })
     expect(store.scales!.r.domain()).toEqual([0, 20])
@@ -157,10 +183,12 @@ describe("OrdinalPipelineStore — Accessor Stability", () => {
   })
 
   it("categoryAccessor alias follows same equivalence rules", () => {
-    const store = new OrdinalPipelineStore(makeConfig({
-      oAccessor: undefined,
-      categoryAccessor: "region"
-    }))
+    const store = new OrdinalPipelineStore(
+      makeConfig({
+        oAccessor: undefined,
+        categoryAccessor: "region"
+      })
+    )
     const originalGetO = store.getOAccessor()
 
     store.updateConfig({ categoryAccessor: "region" })
@@ -198,7 +226,9 @@ describe("OrdinalPipelineStore — Accessor Stability", () => {
   // reaches the inner equivalence check and triggers re-resolution.
 
   it("explicitly clearing categoryAccessor reverts the resolver to the fallback key", () => {
-    const store = new OrdinalPipelineStore(makeConfig({ categoryAccessor: "region" }))
+    const store = new OrdinalPipelineStore(
+      makeConfig({ categoryAccessor: "region" })
+    )
     const beforeAccessor = store.getOAccessor()
     const d = { region: "west", category: "fallback-value", value: 1 }
     expect(beforeAccessor(d)).toBe("west")
@@ -224,19 +254,24 @@ describe("OrdinalPipelineStore — Accessor Stability", () => {
   // ── Cache invalidation on config changes ───────────────────────────
 
   it("color scheme changes produce different bar colors (cache invalidated)", () => {
-    const store = new OrdinalPipelineStore(makeConfig({
-      colorScheme: ["#aaaaaa", "#bbbbbb", "#cccccc"]
-    }))
+    const store = new OrdinalPipelineStore(
+      makeConfig({
+        colorScheme: ["#aaaaaa", "#bbbbbb", "#cccccc"]
+      })
+    )
     store.ingest({
-      inserts: [{ category: "A", value: 10 }, { category: "B", value: 20 }],
+      inserts: [
+        { category: "A", value: 10 },
+        { category: "B", value: 20 }
+      ],
       bounded: true
     })
     store.computeScene({ width: 400, height: 300 })
-    const before = store.scene.find(n => n.type === "rect")?.style.fill
+    const before = store.scene.find((n) => n.type === "rect")?.style.fill
 
     store.updateConfig({ colorScheme: ["#111111", "#222222", "#333333"] })
     store.computeScene({ width: 400, height: 300 })
-    const after = store.scene.find(n => n.type === "rect")?.style.fill
+    const after = store.scene.find((n) => n.type === "rect")?.style.fill
 
     expect(before).toBeDefined()
     expect(after).not.toBe(before)
@@ -245,19 +280,24 @@ describe("OrdinalPipelineStore — Accessor Stability", () => {
   it("themeCategorical changes invalidate the color cache", () => {
     // `_colorSchemeMap` falls back to `themeCategorical` when `colorScheme`
     // isn't an explicit array — a theme switch must update fill colors.
-    const store = new OrdinalPipelineStore(makeConfig({
-      themeCategorical: ["#aaaaaa", "#bbbbbb", "#cccccc"]
-    }))
+    const store = new OrdinalPipelineStore(
+      makeConfig({
+        themeCategorical: ["#aaaaaa", "#bbbbbb", "#cccccc"]
+      })
+    )
     store.ingest({
-      inserts: [{ category: "A", value: 10 }, { category: "B", value: 20 }],
+      inserts: [
+        { category: "A", value: 10 },
+        { category: "B", value: 20 }
+      ],
       bounded: true
     })
     store.computeScene({ width: 400, height: 300 })
-    const before = store.scene.find(n => n.type === "rect")?.style.fill
+    const before = store.scene.find((n) => n.type === "rect")?.style.fill
 
     store.updateConfig({ themeCategorical: ["#111111", "#222222", "#333333"] })
     store.computeScene({ width: 400, height: 300 })
-    const after = store.scene.find(n => n.type === "rect")?.style.fill
+    const after = store.scene.find((n) => n.type === "rect")?.style.fill
 
     expect(before).toBeDefined()
     expect(after).not.toBe(before)
@@ -268,22 +308,27 @@ describe("OrdinalPipelineStore — Accessor Stability", () => {
     // which can legitimately go from defined → undefined when the theme is reset.
     // The cache key uses `in config` so this case must still invalidate; previously
     // a `!== undefined` check let the stale palette persist.
-    const store = new OrdinalPipelineStore(makeConfig({
-      themeCategorical: ["#aaaaaa", "#bbbbbb", "#cccccc"]
-    }))
+    const store = new OrdinalPipelineStore(
+      makeConfig({
+        themeCategorical: ["#aaaaaa", "#bbbbbb", "#cccccc"]
+      })
+    )
     store.ingest({
-      inserts: [{ category: "A", value: 10 }, { category: "B", value: 20 }],
+      inserts: [
+        { category: "A", value: 10 },
+        { category: "B", value: 20 }
+      ],
       bounded: true
     })
     store.computeScene({ width: 400, height: 300 })
-    const before = store.scene.find(n => n.type === "rect")?.style.fill
+    const before = store.scene.find((n) => n.type === "rect")?.style.fill
 
     // Explicitly clear themeCategorical (theme switch path). Only the
     // field under test is passed — `updateConfig` does a shallow merge, so
     // everything else is preserved from the original `makeConfig()` state.
     store.updateConfig({ themeCategorical: undefined })
     store.computeScene({ width: 400, height: 300 })
-    const after = store.scene.find(n => n.type === "rect")?.style.fill
+    const after = store.scene.find((n) => n.type === "rect")?.style.fill
 
     expect(before).toBeDefined()
     expect(after).not.toBe(before)

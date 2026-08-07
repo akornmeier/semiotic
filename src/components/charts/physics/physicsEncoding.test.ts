@@ -2,24 +2,43 @@ import { describe, expect, it } from "vitest"
 import { compilePhysicsEncoding } from "./physicsEncoding"
 
 const data = [
-  { id: "a", x: 10, y: 20, arrival: 100, hue: "#f00", team: "alpha", weight: 3, note: "n1" },
-  { id: "b", x: 30, y: 40, arrival: 200, hue: "#0f0", team: "beta", weight: 5, note: "n2" }
+  {
+    id: "a",
+    x: 10,
+    y: 20,
+    arrival: 100,
+    hue: "#f00",
+    team: "alpha",
+    weight: 3,
+    note: "n1"
+  },
+  {
+    id: "b",
+    x: 30,
+    y: 40,
+    arrival: 200,
+    hue: "#0f0",
+    team: "beta",
+    weight: 5,
+    note: "n2"
+  }
 ]
 
 describe("compilePhysicsEncoding", () => {
   it("composes the neutral motion channels and layers physics on top", () => {
-    const { rows, byId, spawns, semanticItems, bodyStyle } = compilePhysicsEncoding({
-      data,
-      encoding: {
-        id: "id",
-        placement: { x: "x", y: "y" },
-        time: { arrival: "arrival" },
-        appearance: { color: "hue", size: { constant: 8 } },
-        dynamics: { mass: "weight" },
-        process: { group: "team" },
-        evidence: { note: "note" }
-      }
-    })
+    const { rows, byId, spawns, semanticItems, bodyStyle } =
+      compilePhysicsEncoding({
+        data,
+        encoding: {
+          id: "id",
+          placement: { x: "x", y: "y" },
+          time: { arrival: "arrival" },
+          appearance: { color: "hue", size: { constant: 8 } },
+          dynamics: { mass: "weight" },
+          process: { group: "team" },
+          evidence: { note: "note" }
+        }
+      })
 
     expect(rows).toHaveLength(2)
     const a = byId.get("a")!
@@ -37,7 +56,12 @@ describe("compilePhysicsEncoding", () => {
     // Spawn + style + semantic item derived from the row.
     expect(spawns[0]).toMatchObject({ id: "a", x: 10, y: 20, mass: 3 })
     expect(bodyStyle({ id: "a" } as never)).toMatchObject({ fill: "#f00" })
-    expect(semanticItems[0]).toMatchObject({ id: "a", bodyId: "a", label: "a", group: "alpha" })
+    expect(semanticItems[0]).toMatchObject({
+      id: "a",
+      bodyId: "a",
+      label: "a",
+      group: "alpha"
+    })
   })
 
   it("applies scales and placement defaults", () => {

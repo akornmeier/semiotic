@@ -8,7 +8,12 @@ import type {
 
 export type ChainReactionMode = "snapshot" | "replay" | "mechanical"
 export type ChainReactionInsight = "none" | "blocker-amplification"
-export type ChainReactionControl = "play" | "pause" | "step" | "reset" | "settle"
+export type ChainReactionControl =
+  | "play"
+  | "pause"
+  | "step"
+  | "reset"
+  | "settle"
 
 export type ChainReactionObservation<TDatum extends Datum = Datum> =
   | { type: "task-completed"; taskID: string; datum: TDatum }
@@ -20,7 +25,11 @@ export type ChainReactionObservation<TDatum extends Datum = Datum> =
       downstreamTaskCount: number
       affectedLaneCount: number
     }
-  | { type: "blocker-previewed"; blockerID: string; downstreamTaskIDs: string[] }
+  | {
+      type: "blocker-previewed"
+      blockerID: string
+      downstreamTaskIDs: string[]
+    }
   | { type: "machine-settled" }
 
 export interface ChainReactionTaskState {

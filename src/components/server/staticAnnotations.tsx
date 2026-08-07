@@ -11,8 +11,14 @@ import Annotation from "../Annotation"
 import type { SemioticTheme } from "../store/ThemeStore"
 import { renderAnnotationPass } from "../charts/shared/annotationRules"
 import type { AnnotationContext } from "../realtime/types"
-import { annotationLayout, type AutoPlaceAnnotations } from "../recipes/annotationLayout"
-import { AnnotationLabel, type AnnotationLabelBackground } from "../charts/shared/AnnotationLabel"
+import {
+  annotationLayout,
+  type AutoPlaceAnnotations
+} from "../recipes/annotationLayout"
+import {
+  AnnotationLabel,
+  type AnnotationLabelBackground
+} from "../charts/shared/AnnotationLabel"
 import { resolveSvgFill } from "../charts/shared/hatchFill"
 import { filterAnnotationsByStatus } from "../ai/annotationProvenance"
 
@@ -34,7 +40,7 @@ function resolveAnnotationColor(ann: Datum, theme: SemioticTheme): string {
 function ssrLabelBackground(
   ann: Datum,
   theme: SemioticTheme,
-  defaultType: "halo" | "none",
+  defaultType: "halo" | "none"
 ): AnnotationLabelBackground {
   const lb = ann.labelBackground as AnnotationLabelBackground | undefined
   // A halo/box only aids legibility if it actually paints. The default light
@@ -45,8 +51,10 @@ function ssrLabelBackground(
   // SSR is standalone, so fall back to the theme's opaque `surface` (the "paper"
   // behind the plot) whenever the background is transparent/unset.
   const rawBg = theme.colors.background
-  const bg = rawBg && rawBg !== "transparent" ? rawBg : (theme.colors.surface || rawBg)
-  if (lb === undefined) return defaultType === "none" ? "none" : { type: "halo", fill: bg }
+  const bg =
+    rawBg && rawBg !== "transparent" ? rawBg : theme.colors.surface || rawBg
+  if (lb === undefined)
+    return defaultType === "none" ? "none" : { type: "halo", fill: bg }
   if (lb === false || lb === "none") return "none"
   if (lb === true || lb === "halo") return { type: "halo", fill: bg }
   if (lb === "box") return { type: "box", fill: bg }
@@ -100,7 +108,7 @@ export interface StaticAnnotationConfig {
   svgAnnotationRules?: (
     annotation: Datum,
     index: number,
-    context: AnnotationContext,
+    context: AnnotationContext
   ) => React.ReactNode
   /** Chart data forwarded into the AnnotationContext for custom rules. */
   annotationData?: Datum[]
@@ -122,12 +130,22 @@ function resolveCoords(
 ): { x: number | null; y: number | null } {
   // Geo projection first — coordinates is the documented field for geo
   // annotations and bypasses the x/y scale entirely.
-  if (Array.isArray(ann.coordinates) && ann.coordinates.length >= 2 && scales.geoProjection) {
-    const projected = scales.geoProjection([ann.coordinates[0], ann.coordinates[1]])
+  if (
+    Array.isArray(ann.coordinates) &&
+    ann.coordinates.length >= 2 &&
+    scales.geoProjection
+  ) {
+    const projected = scales.geoProjection([
+      ann.coordinates[0],
+      ann.coordinates[1]
+    ])
     if (projected) return { x: projected[0], y: projected[1] }
   }
 
-  return { x: resolveXPixel(ann, scales, xAccessor), y: resolveYPixel(ann, scales, yAccessor) }
+  return {
+    x: resolveXPixel(ann, scales, xAccessor),
+    y: resolveYPixel(ann, scales, yAccessor)
+  }
 }
 
 function resolveXPixel(
@@ -136,7 +154,8 @@ function resolveXPixel(
   xAccessor?: string
 ): number | null {
   if (ann.x != null && scales.x) return scales.x(ann.x)
-  if (xAccessor && ann[xAccessor] != null && scales.x) return scales.x(ann[xAccessor])
+  if (xAccessor && ann[xAccessor] != null && scales.x)
+    return scales.x(ann[xAccessor])
   // Pixel passthrough for frames without a continuous x scale (e.g. network)
   // or annotations that have already been projected by the caller.
   if (typeof ann.x === "number") return ann.x
@@ -149,7 +168,8 @@ function resolveYPixel(
   yAccessor?: string
 ): number | null {
   if (ann.y != null && scales.y) return scales.y(ann.y)
-  if (yAccessor && ann[yAccessor] != null && scales.y) return scales.y(ann[yAccessor])
+  if (yAccessor && ann[yAccessor] != null && scales.y)
+    return scales.y(ann[yAccessor])
   if (typeof ann.y === "number") return ann.y
   return null
 }
@@ -157,7 +177,9 @@ function resolveYPixel(
 /**
  * Render annotations as static SVG elements.
  */
-export function renderStaticAnnotations(config: StaticAnnotationConfig): React.ReactNode {
+export function renderStaticAnnotations(
+  config: StaticAnnotationConfig
+): React.ReactNode {
   const { annotations: rawAnnotations } = config
   if (!rawAnnotations || rawAnnotations.length === 0) return null
   // Match describeChart/nav tree: hide retracted & superseded notes by default
@@ -171,12 +193,15 @@ export function renderStaticAnnotations(config: StaticAnnotationConfig): React.R
   const geoProject = config.scales.geoProjection
   const annotations = geoProject
     ? filtered.map((annotation) => {
-        if (!Array.isArray(annotation.coordinates) || annotation.coordinates.length < 2) {
+        if (
+          !Array.isArray(annotation.coordinates) ||
+          annotation.coordinates.length < 2
+        ) {
           return annotation
         }
         const projected = geoProject([
           Number(annotation.coordinates[0]),
-          Number(annotation.coordinates[1]),
+          Number(annotation.coordinates[1])
         ])
         return projected
           ? { ...annotation, x: projected[0], y: projected[1] }
@@ -205,7 +230,9 @@ export function renderStaticAnnotations(config: StaticAnnotationConfig): React.R
       ? "xy"
       : "network"
   const projection: AnnotationContext["projection"] = config.projection
-    ? (config.projection === "horizontal" ? "horizontal" : "vertical")
+    ? config.projection === "horizontal"
+      ? "horizontal"
+      : "vertical"
     : undefined
 
   // Scales bag matches the client SVG overlay contract so custom
@@ -219,7 +246,7 @@ export function renderStaticAnnotations(config: StaticAnnotationConfig): React.R
       time: scaleX,
       value: scaleY,
       o: config.scales.o,
-      ...(geoProject ? { geoProjection: geoProject } : {}),
+      ...(geoProject ? { geoProjection: geoProject } : {})
     } as AnnotationContext["scales"],
     width: config.layout.width,
     height: config.layout.height,
@@ -227,14 +254,16 @@ export function renderStaticAnnotations(config: StaticAnnotationConfig): React.R
     yAccessor: config.yAccessor,
     data: config.annotationData,
     frameType,
-    ...(projection ? { projection } : {}),
+    ...(projection ? { projection } : {})
   }
 
   const layoutAnnotations = config.autoPlaceAnnotations
     ? annotationLayout({
         annotations,
         context: annotationContext,
-        ...(typeof config.autoPlaceAnnotations === "object" ? config.autoPlaceAnnotations : {}),
+        ...(typeof config.autoPlaceAnnotations === "object"
+          ? config.autoPlaceAnnotations
+          : {})
       })
     : annotations
 
@@ -244,16 +273,20 @@ export function renderStaticAnnotations(config: StaticAnnotationConfig): React.R
     layoutAnnotations,
     (ann, i) => renderAnnotation(ann, i, config),
     config.svgAnnotationRules,
-    annotationContext,
+    annotationContext
   )
   const pfx = config.idPrefix ? `${config.idPrefix}-` : ""
-  return elements.length > 0 ? <g id={`${pfx}annotations`} className="semiotic-annotations">{elements}</g> : null
+  return elements.length > 0 ? (
+    <g id={`${pfx}annotations`} className="semiotic-annotations">
+      {elements}
+    </g>
+  ) : null
 }
 
 function renderAnnotation(
   ann: Datum,
   index: number,
-  config: StaticAnnotationConfig,
+  config: StaticAnnotationConfig
 ): React.ReactNode | null {
   const { scales, layout, theme, xAccessor, yAccessor } = config
   switch (ann.type) {
@@ -272,12 +305,26 @@ function renderAnnotation(
         if (px == null) return null
         return (
           <g key={`ann-ythresh-${index}`} opacity={ann.opacity}>
-            <line x1={px} y1={0} x2={px} y2={layout.height}
-              stroke={color} strokeWidth={lineWidth} strokeDasharray={dasharray} />
+            <line
+              x1={px}
+              y1={0}
+              x2={px}
+              y2={layout.height}
+              stroke={color}
+              strokeWidth={lineWidth}
+              strokeDasharray={dasharray}
+            />
             {label && (
-              <AnnotationLabel x={px + 4} y={TOP_LABEL_BASELINE} textAnchor="start"
-                fontSize={theme.typography.tickSize} fill={color} fontFamily={theme.typography.fontFamily}
-                text={label} background={ssrLabelBackground(ann, theme, "halo")} />
+              <AnnotationLabel
+                x={px + 4}
+                y={TOP_LABEL_BASELINE}
+                textAnchor="start"
+                fontSize={theme.typography.tickSize}
+                fill={color}
+                fontFamily={theme.typography.fontFamily}
+                text={label}
+                background={ssrLabelBackground(ann, theme, "halo")}
+              />
             )}
           </g>
         )
@@ -289,16 +336,35 @@ function renderAnnotation(
       return (
         <g key={`ann-ythresh-${index}`}>
           <line
-            x1={0} y1={py} x2={layout.width} y2={py}
-            stroke={color} strokeWidth={lineWidth} strokeDasharray={dasharray}
+            x1={0}
+            y1={py}
+            x2={layout.width}
+            y2={py}
+            stroke={color}
+            strokeWidth={lineWidth}
+            strokeDasharray={dasharray}
           />
           {label && (
             <AnnotationLabel
-              x={labelPos === "left" ? 4 : labelPos === "center" ? layout.width / 2 : layout.width - 4}
-              y={py < TOP_THRESHOLD_LABEL_FLIP
-                ? Math.min(layout.height - 4, py + TOP_LABEL_BASELINE)
-                : py - 6}
-              textAnchor={labelPos === "left" ? "start" : labelPos === "center" ? "middle" : "end"}
+              x={
+                labelPos === "left"
+                  ? 4
+                  : labelPos === "center"
+                    ? layout.width / 2
+                    : layout.width - 4
+              }
+              y={
+                py < TOP_THRESHOLD_LABEL_FLIP
+                  ? Math.min(layout.height - 4, py + TOP_LABEL_BASELINE)
+                  : py - 6
+              }
+              textAnchor={
+                labelPos === "left"
+                  ? "start"
+                  : labelPos === "center"
+                    ? "middle"
+                    : "end"
+              }
               fontSize={theme.typography.tickSize}
               fill={color}
               fontFamily={theme.typography.fontFamily}
@@ -319,9 +385,12 @@ function renderAnnotation(
       // mirrors the CSR contract (`OrdinalSVGOverlay` maps
       // `context.scales.x` to the r-scale when `projection === "horizontal"`)
       // and the equivalent horizontal branch on `y-threshold` above.
-      const px = config.projection === "horizontal" && scales.r
-        ? scales.r(value)
-        : scales.x ? scales.x(value) : null
+      const px =
+        config.projection === "horizontal" && scales.r
+          ? scales.r(value)
+          : scales.x
+            ? scales.x(value)
+            : null
       if (px == null) return null
       const color = resolveAnnotationColor(ann, theme)
       const label = ann.label
@@ -331,13 +400,24 @@ function renderAnnotation(
       return (
         <g key={`ann-xthresh-${index}`} opacity={ann.opacity}>
           <line
-            x1={px} y1={0} x2={px} y2={layout.height}
-            stroke={color} strokeWidth={lineWidth} strokeDasharray={dasharray}
+            x1={px}
+            y1={0}
+            x2={px}
+            y2={layout.height}
+            stroke={color}
+            strokeWidth={lineWidth}
+            strokeDasharray={dasharray}
           />
           {label && (
             <AnnotationLabel
               x={px > layout.width * 0.6 ? px - 4 : px + 4}
-              y={labelPos === "bottom" ? layout.height - 4 : labelPos === "center" ? layout.height / 2 : TOP_LABEL_BASELINE}
+              y={
+                labelPos === "bottom"
+                  ? layout.height - 4
+                  : labelPos === "center"
+                    ? layout.height / 2
+                    : TOP_LABEL_BASELINE
+              }
               textAnchor={px > layout.width * 0.6 ? "end" : "start"}
               fontSize={theme.typography.tickSize}
               fill={color}
@@ -362,7 +442,10 @@ function renderAnnotation(
       const top = Math.min(y0, y1)
       const height = Math.abs(y1 - y0)
       // Region fill may be a declarative HatchFill → inline <pattern>.
-      const bandFill = resolveSvgFill(ann.fill || resolveAnnotationColor(ann, theme), `ssr-band-${index}`)
+      const bandFill = resolveSvgFill(
+        ann.fill || resolveAnnotationColor(ann, theme),
+        `ssr-band-${index}`
+      )
       // Base fill alpha from `fillOpacity` (matches the client renderer);
       // `opacity` is the group/decay alpha so freshness dimming composes.
       const fillOpacity = ann.fillOpacity ?? 0.1
@@ -370,12 +453,17 @@ function renderAnnotation(
         <g key={`ann-band-${index}`} opacity={ann.opacity}>
           {bandFill.def && <defs>{bandFill.def}</defs>}
           <rect
-            x={0} y={top} width={layout.width} height={height}
-            fill={bandFill.fill} fillOpacity={fillOpacity}
+            x={0}
+            y={top}
+            width={layout.width}
+            height={height}
+            fill={bandFill.fill}
+            fillOpacity={fillOpacity}
           />
           {ann.label && (
             <AnnotationLabel
-              x={layout.width - 4} y={Math.max(top, 0) + TOP_LABEL_BASELINE}
+              x={layout.width - 4}
+              y={Math.max(top, 0) + TOP_LABEL_BASELINE}
               textAnchor="end"
               fontSize={theme.typography.tickSize}
               fill={ann.color || resolveAnnotationColor(ann, theme)}
@@ -400,24 +488,36 @@ function renderAnnotation(
       if (x0 == null || x1 == null) return null
       const left = Math.min(x0, x1)
       const width = Math.abs(x1 - x0)
-      const xBandFill = resolveSvgFill(ann.fill || resolveAnnotationColor(ann, theme), `ssr-xband-${index}`)
+      const xBandFill = resolveSvgFill(
+        ann.fill || resolveAnnotationColor(ann, theme),
+        `ssr-xband-${index}`
+      )
       const fillOpacity = ann.fillOpacity ?? 0.1
       return (
         <g key={`ann-xband-${index}`} opacity={ann.opacity}>
           {xBandFill.def && <defs>{xBandFill.def}</defs>}
           <rect
-            x={left} y={0} width={width} height={layout.height}
-            fill={xBandFill.fill} fillOpacity={fillOpacity}
+            x={left}
+            y={0}
+            width={width}
+            height={layout.height}
+            fill={xBandFill.fill}
+            fillOpacity={fillOpacity}
           />
           {ann.label && (
             <AnnotationLabel
-              x={left + 4} y={TOP_LABEL_BASELINE}
+              x={left + 4}
+              y={TOP_LABEL_BASELINE}
               textAnchor="start"
               fontSize={theme.typography.tickSize}
               // Match the client x-band label default (`--semiotic-primary`),
               // not the generic annotation text color — otherwise an unlabeled-
               // color x-band reads dark in SSR but primary-tinted on canvas.
-              fill={ann.color || theme.colors.primary || resolveAnnotationColor(ann, theme)}
+              fill={
+                ann.color ||
+                theme.colors.primary ||
+                resolveAnnotationColor(ann, theme)
+              }
               fontFamily={theme.typography.fontFamily}
               fontWeight="bold"
               text={ann.label}
@@ -441,12 +541,17 @@ function renderAnnotation(
         return (
           <g key={`ann-cathighlight-${index}`}>
             <rect
-              x={0} y={oVal} width={layout.width} height={bandwidth}
-              fill={color} opacity={opacity}
+              x={0}
+              y={oVal}
+              width={layout.width}
+              height={bandwidth}
+              fill={color}
+              opacity={opacity}
             />
             {label && (
               <AnnotationLabel
-                x={12} y={oVal + bandwidth / 2}
+                x={12}
+                y={oVal + bandwidth / 2}
                 dominantBaseline="middle"
                 fill={color}
                 fontSize={theme.typography.tickSize}
@@ -462,12 +567,17 @@ function renderAnnotation(
       return (
         <g key={`ann-cathighlight-${index}`}>
           <rect
-            x={oVal} y={0} width={bandwidth} height={layout.height}
-            fill={color} opacity={opacity}
+            x={oVal}
+            y={0}
+            width={bandwidth}
+            height={layout.height}
+            fill={color}
+            opacity={opacity}
           />
           {label && (
             <AnnotationLabel
-              x={oVal + bandwidth / 2} y={TOP_LABEL_BASELINE}
+              x={oVal + bandwidth / 2}
+              y={TOP_LABEL_BASELINE}
               textAnchor="middle"
               fill={color}
               fontSize={theme.typography.tickSize}
@@ -495,7 +605,8 @@ function renderAnnotation(
       const dy = ann.dy ?? (isText ? 0 : -30)
       const color = ann.color || theme.colors.text
       if (!isText) {
-        const renderedType = ann.type === "callout" ? "callout-circle" : ann.type
+        const renderedType =
+          ann.type === "callout" ? "callout-circle" : ann.type
         const subject =
           renderedType === "callout-circle"
             ? { radius: ann.radius ?? 12, radiusPadding: ann.radiusPadding }
@@ -513,7 +624,7 @@ function renderAnnotation(
               note: {
                 label: ann.label,
                 title: ann.title,
-                wrap: ann.wrap || 120,
+                wrap: ann.wrap || 120
               },
               type: renderedType,
               ...(subject ? { subject } : {}),
@@ -522,7 +633,7 @@ function renderAnnotation(
               disable: ann.disable,
               opacity: ann.opacity,
               strokeDasharray: ann.strokeDasharray,
-              className: ann.className,
+              className: ann.className
             }}
           />
         )

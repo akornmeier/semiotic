@@ -20,7 +20,9 @@ function isMobileCanvasEnvironment(): boolean {
   const coarsePointer =
     typeof window.matchMedia === "function" &&
     window.matchMedia("(pointer: coarse)").matches
-  const narrowViewport = Math.min(window.innerWidth || Infinity, window.innerHeight || Infinity) < 768
+  const narrowViewport =
+    Math.min(window.innerWidth || Infinity, window.innerHeight || Infinity) <
+    768
   return coarsePointer || narrowViewport
 }
 
@@ -75,10 +77,13 @@ export function prepareCanvas(
 export function getDevicePixelRatio(maxDevicePixelRatio?: number): number {
   if (typeof window === "undefined") return 1
   const raw = window.devicePixelRatio || 1
-  const defaultCap = isMobileCanvasEnvironment() ? MOBILE_CANVAS_DPR_CAP : DESKTOP_CANVAS_DPR_CAP
-  const cap = typeof maxDevicePixelRatio === "number" && maxDevicePixelRatio > 0
-    ? maxDevicePixelRatio
-    : defaultCap
+  const defaultCap = isMobileCanvasEnvironment()
+    ? MOBILE_CANVAS_DPR_CAP
+    : DESKTOP_CANVAS_DPR_CAP
+  const cap =
+    typeof maxDevicePixelRatio === "number" && maxDevicePixelRatio > 0
+      ? maxDevicePixelRatio
+      : defaultCap
   return Math.max(1, Math.min(raw, cap))
 }
 
@@ -92,8 +97,13 @@ export function getDevicePixelRatio(maxDevicePixelRatio?: number): number {
  * *current* resolution. Once that query stops matching, the next query must
  * be armed for the browser's new DPR.
  */
-export function subscribeToDevicePixelRatioChange(listener: () => void): () => void {
-  if (typeof window === "undefined" || typeof window.matchMedia !== "function") {
+export function subscribeToDevicePixelRatioChange(
+  listener: () => void
+): () => void {
+  if (
+    typeof window === "undefined" ||
+    typeof window.matchMedia !== "function"
+  ) {
     return () => undefined
   }
 

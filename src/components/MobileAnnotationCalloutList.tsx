@@ -7,7 +7,10 @@ export interface MobileAnnotationCalloutListProps {
   title?: React.ReactNode
   empty?: React.ReactNode
   ordered?: boolean
-  renderItem?: (item: MobileAnnotationCalloutItem, index: number) => React.ReactNode
+  renderItem?: (
+    item: MobileAnnotationCalloutItem,
+    index: number
+  ) => React.ReactNode
   className?: string
   style?: React.CSSProperties
 }
@@ -19,7 +22,7 @@ export function MobileAnnotationCalloutList({
   ordered = true,
   renderItem,
   className,
-  style,
+  style
 }: MobileAnnotationCalloutListProps) {
   if (!items.length) return empty ? <>{empty}</> : null
 
@@ -27,7 +30,9 @@ export function MobileAnnotationCalloutList({
 
   return (
     <section
-      className={["semiotic-mobile-annotation-callouts", className].filter(Boolean).join(" ")}
+      className={["semiotic-mobile-annotation-callouts", className]
+        .filter(Boolean)
+        .join(" ")}
       style={style}
     >
       <style>{`
@@ -69,7 +74,9 @@ export function MobileAnnotationCalloutList({
       <ListTag>
         {items.map((item, index) => (
           <li key={item.id}>
-            {renderItem ? renderItem(item, index) : (
+            {renderItem ? (
+              renderItem(item, index)
+            ) : (
               <>
                 <span>{item.label}</span>
                 {(item.source || item.emphasis) && (

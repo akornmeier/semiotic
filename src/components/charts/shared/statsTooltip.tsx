@@ -31,7 +31,9 @@ export function buildStatsTooltip(options?: {
     if (stats && stats.median != null) {
       return (
         <div className="semiotic-tooltip" style={defaultTooltipStyle}>
-          {category && <div style={{ fontWeight: "bold" }}>{String(category)}</div>}
+          {category && (
+            <div style={{ fontWeight: "bold" }}>{String(category)}</div>
+          )}
           {stats.n != null && <div>n = {stats.n}</div>}
           {stats.min != null && <div>Min: {stats.min.toLocaleString()}</div>}
           {stats.q1 != null && <div>Q1: {stats.q1.toLocaleString()}</div>}
@@ -40,7 +42,10 @@ export function buildStatsTooltip(options?: {
           {stats.max != null && <div>Max: {stats.max.toLocaleString()}</div>}
           {stats.mean != null && (
             <div style={{ opacity: 0.8 }}>
-              Mean: {stats.mean.toLocaleString(undefined, { maximumFractionDigits: 2 })}
+              Mean:{" "}
+              {stats.mean.toLocaleString(undefined, {
+                maximumFractionDigits: 2
+              })}
             </div>
           )}
         </div>
@@ -52,18 +57,23 @@ export function buildStatsTooltip(options?: {
       const pieces = Array.isArray(d.data) ? d.data : []
       const va = options.valueAccessor
       const values = pieces
-        .map((point) => Number(typeof va === "function" ? va(point) : point[va]))
+        .map((point) =>
+          Number(typeof va === "function" ? va(point) : point[va])
+        )
         .filter((v: number) => Number.isFinite(v))
         .sort((a: number, b: number) => a - b)
       const n = values.length
-      const median = n > 0
-        ? n % 2 !== 0
-          ? values[Math.floor(n / 2)]
-          : (values[n / 2 - 1] + values[n / 2]) / 2
-        : null
+      const median =
+        n > 0
+          ? n % 2 !== 0
+            ? values[Math.floor(n / 2)]
+            : (values[n / 2 - 1] + values[n / 2]) / 2
+          : null
       return (
         <div className="semiotic-tooltip" style={defaultTooltipStyle}>
-          {category && <div style={{ fontWeight: "bold" }}>{String(category)}</div>}
+          {category && (
+            <div style={{ fontWeight: "bold" }}>{String(category)}</div>
+          )}
           {n > 0 && <div>n = {n}</div>}
           {median != null && <div>Median: {median.toLocaleString()}</div>}
         </div>

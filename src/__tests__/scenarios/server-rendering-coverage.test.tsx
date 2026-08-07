@@ -13,23 +13,30 @@ import { TextEncoder, TextDecoder } from "util"
 import type { Datum } from "../../components/charts/shared/datumTypes"
 Object.assign(global, { TextEncoder, TextDecoder })
 
-import { renderChart, renderDashboard } from "../../components/server/renderToStaticSVG"
+import {
+  renderChart,
+  renderDashboard
+} from "../../components/server/renderToStaticSVG"
 
 function isValidSVG(svg: string): boolean {
-  return svg.startsWith("<svg") && svg.includes("</svg>") && svg.includes('xmlns="http://www.w3.org/2000/svg"')
+  return (
+    svg.startsWith("<svg") &&
+    svg.includes("</svg>") &&
+    svg.includes('xmlns="http://www.w3.org/2000/svg"')
+  )
 }
 
 const barData = [
   { category: "A", value: 10, group: "X" },
   { category: "B", value: 20, group: "Y" },
-  { category: "C", value: 15, group: "X" },
+  { category: "C", value: 15, group: "X" }
 ]
 
 const lineData = [
   { x: 1, y: 10, series: "Alpha" },
   { x: 2, y: 20, series: "Alpha" },
   { x: 3, y: 15, series: "Beta" },
-  { x: 4, y: 25, series: "Beta" },
+  { x: 4, y: 25, series: "Beta" }
 ]
 
 // ── Annotations ────────────────────────────────────────────────────────
@@ -40,8 +47,11 @@ describe("annotations across chart types", () => {
       data: barData,
       categoryAccessor: "category",
       valueAccessor: "value",
-      annotations: [{ type: "y-threshold", value: 15, label: "Target", color: "#e45050" }],
-      width: 400, height: 300,
+      annotations: [
+        { type: "y-threshold", value: 15, label: "Target", color: "#e45050" }
+      ],
+      width: 400,
+      height: 300
     })
     expect(isValidSVG(svg)).toBe(true)
     expect(svg).toContain("Target")
@@ -53,7 +63,8 @@ describe("annotations across chart types", () => {
       xAccessor: "x",
       yAccessor: "y",
       annotations: [{ type: "y-threshold", value: 18, label: "SLA" }],
-      width: 400, height: 300,
+      width: 400,
+      height: 300
     })
     expect(isValidSVG(svg)).toBe(true)
     expect(svg).toContain("SLA")
@@ -64,8 +75,16 @@ describe("annotations across chart types", () => {
       data: barData,
       categoryAccessor: "category",
       valueAccessor: "value",
-      annotations: [{ type: "category-highlight", category: "B", color: "#4589ff", opacity: 0.15 }],
-      width: 400, height: 300,
+      annotations: [
+        {
+          type: "category-highlight",
+          category: "B",
+          color: "#4589ff",
+          opacity: 0.15
+        }
+      ],
+      width: 400,
+      height: 300
     })
     expect(isValidSVG(svg)).toBe(true)
   })
@@ -74,7 +93,16 @@ describe("annotations across chart types", () => {
 // ── Theme + background ─────────────────────────────────────────────────
 
 describe("theme and background resolution", () => {
-  const themes = ["tufte", "dark", "bi-tool", "pastels", "italian", "journalist", "playful", "high-contrast"]
+  const themes = [
+    "tufte",
+    "dark",
+    "bi-tool",
+    "pastels",
+    "italian",
+    "journalist",
+    "playful",
+    "high-contrast"
+  ]
 
   for (const theme of themes) {
     it(`${theme} theme produces valid SVG`, () => {
@@ -83,7 +111,8 @@ describe("theme and background resolution", () => {
         categoryAccessor: "category",
         valueAccessor: "value",
         theme,
-        width: 300, height: 200,
+        width: 300,
+        height: 200
       })
       expect(isValidSVG(svg)).toBe(true)
     })
@@ -96,7 +125,8 @@ describe("theme and background resolution", () => {
       valueAccessor: "value",
       theme: "dark",
       background: "#ff0000",
-      width: 300, height: 200,
+      width: 300,
+      height: 200
     })
     expect(svg).toContain("#ff0000")
   })
@@ -108,7 +138,8 @@ describe("theme and background resolution", () => {
       valueAccessor: "value",
       colorBy: "group",
       theme: "dark",
-      width: 300, height: 200,
+      width: 300,
+      height: 200
     })
     expect(isValidSVG(svg)).toBe(true)
     // Should have rect elements with fills (not all the same default color)
@@ -131,7 +162,8 @@ describe("legend at all four positions", () => {
         colorBy: "group",
         showLegend: true,
         legendPosition: pos,
-        width: 400, height: 300,
+        width: 400,
+        height: 300
       })
       expect(isValidSVG(svg)).toBe(true)
       expect(svg).toContain("semiotic-legend")
@@ -145,13 +177,18 @@ describe("GaugeChart rendering", () => {
   const thresholds = [
     { value: 60, color: "#22c55e", label: "Normal" },
     { value: 80, color: "#f59e0b", label: "Warning" },
-    { value: 100, color: "#ef4444", label: "Critical" },
+    { value: 100, color: "#ef4444", label: "Critical" }
   ]
 
   it("renders at minimum value", () => {
     const svg = renderChart("GaugeChart", {
-      value: 0, min: 0, max: 100, sweep: 240,
-      thresholds, width: 300, height: 300,
+      value: 0,
+      min: 0,
+      max: 100,
+      sweep: 240,
+      thresholds,
+      width: 300,
+      height: 300
     })
     expect(isValidSVG(svg)).toBe(true)
     // Needle should be present (line + circle)
@@ -161,25 +198,39 @@ describe("GaugeChart rendering", () => {
 
   it("renders at maximum value", () => {
     const svg = renderChart("GaugeChart", {
-      value: 100, min: 0, max: 100, sweep: 240,
-      thresholds, width: 300, height: 300,
+      value: 100,
+      min: 0,
+      max: 100,
+      sweep: 240,
+      thresholds,
+      width: 300,
+      height: 300
     })
     expect(isValidSVG(svg)).toBe(true)
   })
 
   it("renders with custom sweep angle", () => {
     const svg = renderChart("GaugeChart", {
-      value: 50, min: 0, max: 100, sweep: 180,
-      thresholds, width: 300, height: 300,
+      value: 50,
+      min: 0,
+      max: 100,
+      sweep: 180,
+      thresholds,
+      width: 300,
+      height: 300
     })
     expect(isValidSVG(svg)).toBe(true)
   })
 
   it("handles min === max without crash (divide-by-zero guard)", () => {
     const svg = renderChart("GaugeChart", {
-      value: 50, min: 50, max: 50, sweep: 240,
+      value: 50,
+      min: 50,
+      max: 50,
+      sweep: 240,
       thresholds: [{ value: 50, color: "#ccc" }],
-      width: 300, height: 300,
+      width: 300,
+      height: 300
     })
     expect(isValidSVG(svg)).toBe(true)
   })
@@ -189,11 +240,31 @@ describe("GaugeChart rendering", () => {
 
 describe("dashboard composition", () => {
   it("renders mixed chart types in one dashboard", () => {
-    const svg = renderDashboard([
-      { component: "BarChart", props: { data: barData, categoryAccessor: "category", valueAccessor: "value" } },
-      { component: "LineChart", props: { data: lineData, xAccessor: "x", yAccessor: "y" } },
-      { component: "PieChart", props: { data: barData, categoryAccessor: "category", valueAccessor: "value" } },
-    ], { width: 900, layout: { columns: 3 } })
+    const svg = renderDashboard(
+      [
+        {
+          component: "BarChart",
+          props: {
+            data: barData,
+            categoryAccessor: "category",
+            valueAccessor: "value"
+          }
+        },
+        {
+          component: "LineChart",
+          props: { data: lineData, xAccessor: "x", yAccessor: "y" }
+        },
+        {
+          component: "PieChart",
+          props: {
+            data: barData,
+            categoryAccessor: "category",
+            valueAccessor: "value"
+          }
+        }
+      ],
+      { width: 900, layout: { columns: 3 } }
+    )
 
     expect(isValidSVG(svg)).toBe(true)
     // Each chart is in a foreignObject
@@ -202,24 +273,56 @@ describe("dashboard composition", () => {
   })
 
   it("dashboard with theme applies consistently", () => {
-    const svg = renderDashboard([
-      { component: "BarChart", props: { data: barData, categoryAccessor: "category", valueAccessor: "value" } },
-      { component: "LineChart", props: { data: lineData, xAccessor: "x", yAccessor: "y" } },
-    ], { theme: "dark", width: 800 })
+    const svg = renderDashboard(
+      [
+        {
+          component: "BarChart",
+          props: {
+            data: barData,
+            categoryAccessor: "category",
+            valueAccessor: "value"
+          }
+        },
+        {
+          component: "LineChart",
+          props: { data: lineData, xAccessor: "x", yAccessor: "y" }
+        }
+      ],
+      { theme: "dark", width: 800 }
+    )
 
     expect(isValidSVG(svg)).toBe(true)
   })
 
   it("dashboard with colSpan and title", () => {
-    const svg = renderDashboard([
-      { component: "LineChart", colSpan: 2, props: { data: lineData, xAccessor: "x", yAccessor: "y", title: "Wide Chart" } },
-      { component: "BarChart", props: { data: barData, categoryAccessor: "category", valueAccessor: "value" } },
-    ], {
-      title: "My Dashboard",
-      subtitle: "Q1 2026",
-      width: 800,
-      layout: { columns: 2 },
-    })
+    const svg = renderDashboard(
+      [
+        {
+          component: "LineChart",
+          colSpan: 2,
+          props: {
+            data: lineData,
+            xAccessor: "x",
+            yAccessor: "y",
+            title: "Wide Chart"
+          }
+        },
+        {
+          component: "BarChart",
+          props: {
+            data: barData,
+            categoryAccessor: "category",
+            valueAccessor: "value"
+          }
+        }
+      ],
+      {
+        title: "My Dashboard",
+        subtitle: "Q1 2026",
+        width: 800,
+        layout: { columns: 2 }
+      }
+    )
 
     expect(isValidSVG(svg)).toBe(true)
     expect(svg).toContain("My Dashboard")
@@ -235,7 +338,8 @@ describe("custom margins", () => {
       categoryAccessor: "category",
       valueAccessor: "value",
       margin: { top: 50, right: 50, bottom: 50, left: 100 },
-      width: 400, height: 300,
+      width: 400,
+      height: 300
     })
     expect(isValidSVG(svg)).toBe(true)
     // The translate transform should reflect the margin
@@ -250,7 +354,7 @@ describe("hierarchy charts with colorByDepth", () => {
     name: "Root",
     children: [
       { name: "A", children: [{ name: "A1" }, { name: "A2" }] },
-      { name: "B", children: [{ name: "B1" }] },
+      { name: "B", children: [{ name: "B1" }] }
     ]
   }
 
@@ -258,9 +362,10 @@ describe("hierarchy charts with colorByDepth", () => {
     const svg = renderChart("Treemap", {
       data: treeData,
       childrenAccessor: "children",
-      valueAccessor: (d: Datum) => d.children ? 0 : 1,
+      valueAccessor: (d: Datum) => (d.children ? 0 : 1),
       colorByDepth: true,
-      width: 400, height: 300,
+      width: 400,
+      height: 300
     })
     expect(isValidSVG(svg)).toBe(true)
     // Should have rect elements for treemap cells
@@ -274,7 +379,8 @@ describe("hierarchy charts with colorByDepth", () => {
       childrenAccessor: "children",
       colorByDepth: true,
       theme: "italian",
-      width: 400, height: 300,
+      width: 400,
+      height: 300
     })
     expect(isValidSVG(svg)).toBe(true)
   })
@@ -290,7 +396,8 @@ describe("rounded corners in SSR", () => {
       valueAccessor: "value",
       colorBy: "category",
       cornerRadius: 8,
-      width: 300, height: 300,
+      width: 300,
+      height: 300
     })
     expect(isValidSVG(svg)).toBe(true)
     expect(svg).toContain("<path")
@@ -303,7 +410,8 @@ describe("rounded corners in SSR", () => {
       valueAccessor: "value",
       colorBy: "category",
       cornerRadius: 6,
-      width: 300, height: 300,
+      width: 300,
+      height: 300
     })
     expect(isValidSVG(svg)).toBe(true)
   })
@@ -314,7 +422,8 @@ describe("rounded corners in SSR", () => {
       categoryAccessor: "category",
       valueAccessor: "value",
       roundedTop: 6,
-      width: 400, height: 300,
+      width: 400,
+      height: 300
     })
     expect(isValidSVG(svg)).toBe(true)
     expect(svg).toContain("<path")
@@ -325,7 +434,7 @@ describe("rounded corners in SSR", () => {
       { category: "A", value: 10, group: "X" },
       { category: "A", value: 5, group: "Y" },
       { category: "B", value: 20, group: "X" },
-      { category: "B", value: 8, group: "Y" },
+      { category: "B", value: 8, group: "Y" }
     ]
     const svg = renderChart("StackedBarChart", {
       data: stackData,
@@ -333,7 +442,8 @@ describe("rounded corners in SSR", () => {
       valueAccessor: "value",
       stackBy: "group",
       roundedTop: 6,
-      width: 400, height: 300,
+      width: 400,
+      height: 300
     })
     expect(isValidSVG(svg)).toBe(true)
     // Topmost segments render as <path> (rounded), others as <rect>
@@ -347,7 +457,8 @@ describe("rounded corners in SSR", () => {
       valueAccessor: "value",
       orientation: "horizontal",
       roundedTop: 6,
-      width: 400, height: 300,
+      width: 400,
+      height: 300
     })
     expect(isValidSVG(svg)).toBe(true)
     expect(svg).toContain("<path")

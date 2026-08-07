@@ -42,7 +42,7 @@ const EMITTED_COMPONENTS = [
   "PieChart",
   "DonutChart",
   "DotPlot",
-  "Histogram",
+  "Histogram"
 ] as const
 
 // Minimal valid Vega-Lite specs that produce each component. If
@@ -51,7 +51,10 @@ const SPEC_PROBES: Record<string, VegaLiteSpec> = {
   BarChart: {
     mark: "bar",
     data: { values: [{ region: "N", v: 1 }] },
-    encoding: { x: { field: "region", type: "nominal" }, y: { field: "v", type: "quantitative" } },
+    encoding: {
+      x: { field: "region", type: "nominal" },
+      y: { field: "v", type: "quantitative" }
+    }
   },
   StackedBarChart: {
     mark: "bar",
@@ -59,18 +62,24 @@ const SPEC_PROBES: Record<string, VegaLiteSpec> = {
     encoding: {
       x: { field: "region", type: "nominal" },
       y: { field: "v", type: "quantitative" },
-      color: { field: "cat", type: "nominal" },
-    },
+      color: { field: "cat", type: "nominal" }
+    }
   },
   LineChart: {
     mark: "line",
     data: { values: [{ x: 1, y: 1 }] },
-    encoding: { x: { field: "x", type: "quantitative" }, y: { field: "y", type: "quantitative" } },
+    encoding: {
+      x: { field: "x", type: "quantitative" },
+      y: { field: "y", type: "quantitative" }
+    }
   },
   AreaChart: {
     mark: "area",
     data: { values: [{ x: 1, y: 1 }] },
-    encoding: { x: { field: "x", type: "quantitative" }, y: { field: "y", type: "quantitative" } },
+    encoding: {
+      x: { field: "x", type: "quantitative" },
+      y: { field: "y", type: "quantitative" }
+    }
   },
   StackedAreaChart: {
     mark: "area",
@@ -78,13 +87,16 @@ const SPEC_PROBES: Record<string, VegaLiteSpec> = {
     encoding: {
       x: { field: "x", type: "quantitative" },
       y: { field: "y", type: "quantitative" },
-      color: { field: "cat", type: "nominal" },
-    },
+      color: { field: "cat", type: "nominal" }
+    }
   },
   Scatterplot: {
     mark: "point",
     data: { values: [{ x: 1, y: 1 }] },
-    encoding: { x: { field: "x", type: "quantitative" }, y: { field: "y", type: "quantitative" } },
+    encoding: {
+      x: { field: "x", type: "quantitative" },
+      y: { field: "y", type: "quantitative" }
+    }
   },
   BubbleChart: {
     mark: "point",
@@ -92,8 +104,8 @@ const SPEC_PROBES: Record<string, VegaLiteSpec> = {
     encoding: {
       x: { field: "x", type: "quantitative" },
       y: { field: "y", type: "quantitative" },
-      size: { field: "s", type: "quantitative" },
-    },
+      size: { field: "s", type: "quantitative" }
+    }
   },
   Heatmap: {
     mark: "rect",
@@ -101,29 +113,41 @@ const SPEC_PROBES: Record<string, VegaLiteSpec> = {
     encoding: {
       x: { field: "d", type: "nominal" },
       y: { field: "h", type: "nominal" },
-      color: { field: "t", type: "quantitative" },
-    },
+      color: { field: "t", type: "quantitative" }
+    }
   },
   PieChart: {
     mark: "arc",
     data: { values: [{ c: "A", v: 1 }] },
-    encoding: { theta: { field: "v", type: "quantitative" }, color: { field: "c", type: "nominal" } },
+    encoding: {
+      theta: { field: "v", type: "quantitative" },
+      color: { field: "c", type: "nominal" }
+    }
   },
   DonutChart: {
     mark: { type: "arc", innerRadius: 50 },
     data: { values: [{ c: "A", v: 1 }] },
-    encoding: { theta: { field: "v", type: "quantitative" }, color: { field: "c", type: "nominal" } },
+    encoding: {
+      theta: { field: "v", type: "quantitative" },
+      color: { field: "c", type: "nominal" }
+    }
   },
   DotPlot: {
     mark: "tick",
     data: { values: [{ cat: "A", v: 1 }] },
-    encoding: { x: { field: "v", type: "quantitative" }, y: { field: "cat", type: "nominal" } },
+    encoding: {
+      x: { field: "v", type: "quantitative" },
+      y: { field: "cat", type: "nominal" }
+    }
   },
   Histogram: {
     mark: "bar",
     data: { values: [{ v: 1 }] },
-    encoding: { x: { field: "v", type: "quantitative", bin: true }, y: { aggregate: "count" } },
-  },
+    encoding: {
+      x: { field: "v", type: "quantitative", bin: true },
+      y: { aggregate: "count" }
+    }
+  }
 }
 
 describe("Vega-Lite translator coverage", () => {
@@ -131,7 +155,7 @@ describe("Vega-Lite translator coverage", () => {
     for (const name of EMITTED_COMPONENTS) {
       expect(
         Semiotic[name as keyof typeof Semiotic],
-        `Component "${name}" listed in EMITTED_COMPONENTS but not exported by semiotic — the /features/vega-lite demo would crash trying to render it.`,
+        `Component "${name}" listed in EMITTED_COMPONENTS but not exported by semiotic — the /features/vega-lite demo would crash trying to render it.`
       ).toBeDefined()
     }
   })
@@ -141,16 +165,26 @@ describe("Vega-Lite translator coverage", () => {
       const result = fromVegaLite(spec)
       expect(
         result.component,
-        `Vega-Lite spec for ${expectedComponent} translated to ${result.component} — expected ${expectedComponent}.`,
+        `Vega-Lite spec for ${expectedComponent} translated to ${result.component} — expected ${expectedComponent}.`
       ).toBe(expectedComponent)
 
       // Pull the actual component out of the semiotic surface and
       // smoke-render it with the translator-produced props. A
       // throw here means the docs demo's `COMPONENT_MAP` entry
       // would also throw at runtime.
-      const Component = Semiotic[result.component as keyof typeof Semiotic] as React.ComponentType<Record<string, unknown>>
+      const Component = Semiotic[
+        result.component as keyof typeof Semiotic
+      ] as React.ComponentType<Record<string, unknown>>
       expect(Component, `${result.component} not exported`).toBeDefined()
-      expect(() => render(React.createElement(Component, { ...result.props, width: 200, height: 100 }))).not.toThrow()
+      expect(() =>
+        render(
+          React.createElement(Component, {
+            ...result.props,
+            width: 200,
+            height: 100
+          })
+        )
+      ).not.toThrow()
     }
   })
 
@@ -159,7 +193,10 @@ describe("Vega-Lite translator coverage", () => {
     // the EMITTED_COMPONENTS list — a missing probe entry would
     // silently weaken coverage.
     for (const name of EMITTED_COMPONENTS) {
-      expect(SPEC_PROBES, `EMITTED_COMPONENTS includes ${name} but SPEC_PROBES has no spec for it`).toHaveProperty(name)
+      expect(
+        SPEC_PROBES,
+        `EMITTED_COMPONENTS includes ${name} but SPEC_PROBES has no spec for it`
+      ).toHaveProperty(name)
     }
   })
 })

@@ -66,7 +66,7 @@ export const KNOWN_CHART_COMPONENTS = [
 ] as const
 
 const KNOWN_CHART_COMPONENT_SET: ReadonlySet<string> = new Set(
-  KNOWN_CHART_COMPONENTS,
+  KNOWN_CHART_COMPONENTS
 )
 
 export function isKnownChartComponent(componentName: string): boolean {

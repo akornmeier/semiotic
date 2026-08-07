@@ -21,11 +21,11 @@ export const PieChartCapability: ChartCapability = {
   intentScores: {
     "part-to-whole": 4,
     "compare-categories": 2,
-    "rank": 1,
+    rank: 1
   },
 
   caveats: () => [
-    "angle comparisons are less accurate than length — prefer a bar chart unless part-to-whole is the explicit message",
+    "angle comparisons are less accurate than length — prefer a bar chart unless part-to-whole is the explicit message"
   ],
 
   variants: [
@@ -33,8 +33,8 @@ export const PieChartCapability: ChartCapability = {
       key: "pie",
       label: "Pie",
       props: {},
-      tags: ["pie"],
-    },
+      tags: ["pie"]
+    }
     // No "donut" variant here — DonutChart is a separate capability with its
     // own buildProps/innerRadius. Emitting a PieChart→DonutChart override
     // duplicated DonutChart in the ranked list and crowded out lower-score
@@ -45,13 +45,13 @@ export const PieChartCapability: ChartCapability = {
     data: profile.data,
     categoryAccessor: profile.primary.category,
     valueAccessor: profile.primary.y,
-    ...(variant?.props ?? {}),
+    ...(variant?.props ?? {})
   }),
 
   // Pie comparison via angle is perceptually weak above ~7 slices (Cleveland-McGill
   // rank position vs angle); the descriptor `fits()` caps at 8 already, but in
   // the 5–8 range we still bias against to nudge toward bar-style alternatives.
   scaleFit: scaleHints({
-    cardinality: { sweetSpot: [2, 5], caveatAbove: 6 },
-  }),
+    cardinality: { sweetSpot: [2, 5], caveatAbove: 6 }
+  })
 }

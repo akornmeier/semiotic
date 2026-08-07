@@ -9,14 +9,15 @@ export const SankeyDiagramCapability: ChartCapability = {
   numericContracts: BUILT_IN_NUMERIC_CONTRACTS.SankeyDiagram,
 
   fits: (profile) => {
-    if (!profile.hasNetwork || !profile.network) return "needs a {nodes, edges} network with edge weights"
+    if (!profile.hasNetwork || !profile.network)
+      return "needs a {nodes, edges} network with edge weights"
     if (profile.network.edges.length < 2) return "needs 2+ weighted edges"
     return null
   },
 
   intentScores: {
-    "flow": 5,
-    "part-to-whole": 3,
+    flow: 5,
+    "part-to-whole": 3
   },
 
   buildProps: (profile) => ({
@@ -25,6 +26,6 @@ export const SankeyDiagramCapability: ChartCapability = {
     sourceAccessor: "source",
     targetAccessor: "target",
     valueAccessor: "value",
-    nodeIdAccessor: "id",
-  }),
+    nodeIdAccessor: "id"
+  })
 }

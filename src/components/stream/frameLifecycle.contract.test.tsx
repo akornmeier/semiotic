@@ -27,13 +27,15 @@ interface FrameFamily {
 const XY_DATA = [{ id: "xy", x: 1, y: 2 }]
 const ORDINAL_DATA = [{ id: "ordinal", category: "A", value: 2 }]
 const NETWORK_NODES = [{ id: "source" }, { id: "target" }]
-const NETWORK_EDGES = [{ id: "edge", source: "source", target: "target", value: 1 }]
+const NETWORK_EDGES = [
+  { id: "edge", source: "source", target: "target", value: 1 }
+]
 const GEO_POINTS = [{ id: "geo", lon: -122.4, lat: 37.8 }]
 
 const FRAME_FAMILIES: readonly FrameFamily[] = [
   {
     name: "XY",
-    makeFrame: props => (
+    makeFrame: (props) => (
       <StreamXYFrame
         chartType="scatter"
         data={XY_DATA}
@@ -43,11 +45,11 @@ const FRAME_FAMILIES: readonly FrameFamily[] = [
         accessibleTable={false}
         {...props}
       />
-    ),
+    )
   },
   {
     name: "ordinal",
-    makeFrame: props => (
+    makeFrame: (props) => (
       <StreamOrdinalFrame
         chartType="bar"
         data={ORDINAL_DATA}
@@ -57,11 +59,11 @@ const FRAME_FAMILIES: readonly FrameFamily[] = [
         accessibleTable={false}
         {...props}
       />
-    ),
+    )
   },
   {
     name: "network",
-    makeFrame: props => (
+    makeFrame: (props) => (
       <StreamNetworkFrame
         chartType="sankey"
         nodes={NETWORK_NODES}
@@ -70,11 +72,11 @@ const FRAME_FAMILIES: readonly FrameFamily[] = [
         accessibleTable={false}
         {...props}
       />
-    ),
+    )
   },
   {
     name: "geo",
-    makeFrame: props => (
+    makeFrame: (props) => (
       <StreamGeoFrame
         projection="mercator"
         points={GEO_POINTS}
@@ -84,25 +86,25 @@ const FRAME_FAMILIES: readonly FrameFamily[] = [
         accessibleTable={false}
         {...props}
       />
-    ),
+    )
   },
   {
     name: "physics",
-    makeFrame: props => (
+    makeFrame: (props) => (
       <StreamPhysicsFrame
         size={[160, 100]}
         continuous
         config={{ fixedDt: 0.1 }}
         {...props}
       />
-    ),
-  },
+    )
+  }
 ]
 
 function setDocumentHidden(hidden: boolean): void {
   Object.defineProperty(document, "hidden", {
     configurable: true,
-    get: () => hidden,
+    get: () => hidden
   })
   document.dispatchEvent(new Event("visibilitychange"))
 }
@@ -142,7 +144,12 @@ describe("FrameRuntime common lifecycle contract", () => {
   it("replays the same seeded random sequence for every frame family host", () => {
     const replay = () => {
       const runtime = new FrameRuntime({ seed: 41 })
-      return [runtime.random(), runtime.random(), runtime.random(), runtime.random()]
+      return [
+        runtime.random(),
+        runtime.random(),
+        runtime.random(),
+        runtime.random()
+      ]
     }
 
     const first = replay()
@@ -158,7 +165,10 @@ describe("all frame families share lifecycle scheduling", () => {
 
   beforeEach(() => {
     restoreCanvas = setupCanvasMock({ stubRaf: "noop" })
-    originalHiddenDescriptor = Object.getOwnPropertyDescriptor(document, "hidden")
+    originalHiddenDescriptor = Object.getOwnPropertyDescriptor(
+      document,
+      "hidden"
+    )
     setDocumentHidden(false)
   })
 
@@ -175,7 +185,7 @@ describe("all frame families share lifecycle scheduling", () => {
 
   it.each(FRAME_FAMILIES)(
     "$name cancels pending work while paused or hidden, then reschedules and tears down cleanly",
-    family => {
+    (family) => {
       const scheduler = createFrameScheduler(0)
       let wallTime = 0
       const baseProps: LifecycleProps = {
@@ -183,7 +193,7 @@ describe("all frame families share lifecycle scheduling", () => {
         frameScheduler: scheduler.scheduler,
         paused: true,
         seed: 41,
-        suspendWhenHidden: true,
+        suspendWhenHidden: true
       }
       const view = render(family.makeFrame(baseProps))
 
@@ -220,6 +230,6 @@ describe("all frame families share lifecycle scheduling", () => {
 
       view.unmount()
       expect(scheduler.pendingCount).toBe(0)
-    },
+    }
   )
 })

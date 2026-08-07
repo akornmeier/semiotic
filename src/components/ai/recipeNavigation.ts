@@ -1,8 +1,5 @@
 import type { Datum } from "../charts/shared/datumTypes"
-import type {
-  ChartRecipe,
-  PortableNavigationStrategy,
-} from "./chartRecipes"
+import type { ChartRecipe, PortableNavigationStrategy } from "./chartRecipes"
 import type { NavTreeNode } from "./navigationTree"
 import {
   fieldForRole,
@@ -10,7 +7,7 @@ import {
   firstRole,
   recipeConfig,
   recipeData,
-  roleByName,
+  roleByName
 } from "./recipeSemantics"
 
 export interface RecipeNavigationOptions {
@@ -27,7 +24,7 @@ function slug(value: unknown): string {
 }
 
 function isPortableStrategy(
-  value: ChartRecipe["navigation"],
+  value: ChartRecipe["navigation"]
 ): value is PortableNavigationStrategy {
   return !!value && typeof value === "object"
 }
@@ -36,20 +33,23 @@ function defaultLeafLabel(
   datum: Datum,
   recipe: ChartRecipe,
   config: Record<string, unknown>,
-  data: Datum[],
+  data: Datum[]
 ): string {
   const category = firstRole(recipe, ["nominal", "ordinal"])
   const quantitative = recipe.dataRoles.filter(
-    (role) => role.semanticType === "quantitative",
+    (role) => role.semanticType === "quantitative"
   )
-  const categoryField = category ? fieldForRole(category, config, data) : undefined
+  const categoryField = category
+    ? fieldForRole(category, config, data)
+    : undefined
   const parts: string[] = []
   if (categoryField && datum[categoryField] != null) {
     parts.push(String(datum[categoryField]))
   }
   for (const role of quantitative) {
     const field = fieldForRole(role, config, data)
-    if (field && datum[field] != null) parts.push(`${role.role}: ${String(datum[field])}`)
+    if (field && datum[field] != null)
+      parts.push(`${role.role}: ${String(datum[field])}`)
   }
   return parts.length > 0 ? parts.join(", ") : "Data item"
 }
@@ -62,7 +62,7 @@ function defaultLeafLabel(
 export function buildRecipeNavigationTree(
   recipe: ChartRecipe,
   props: Datum,
-  options: RecipeNavigationOptions = {},
+  options: RecipeNavigationOptions = {}
 ): NavTreeNode {
   const data = recipeData(props)
   const config = recipeConfig(props)
@@ -77,13 +77,17 @@ export function buildRecipeNavigationTree(
     ? recipe.navigation
     : undefined
   const groupRole =
-    (strategy?.groupByRole ? roleByName(recipe, strategy.groupByRole) : undefined) ??
+    (strategy?.groupByRole
+      ? roleByName(recipe, strategy.groupByRole)
+      : undefined) ??
     (strategy?.groupBy?.[0]
-      ? roleByName(recipe, strategy.groupBy[0]) ??
-        recipe.dataRoles.find((role) => role.field === strategy.groupBy?.[0])
+      ? (roleByName(recipe, strategy.groupBy[0]) ??
+        recipe.dataRoles.find((role) => role.field === strategy.groupBy?.[0]))
       : undefined) ??
     firstRole(recipe, ["nominal", "ordinal"])
-  const groupField = groupRole ? fieldForRole(groupRole, config, data) : undefined
+  const groupField = groupRole
+    ? fieldForRole(groupRole, config, data)
+    : undefined
   const idRole =
     (strategy?.idRole ? roleByName(recipe, strategy.idRole) : undefined) ??
     firstRole(recipe, ["identifier"])
@@ -95,7 +99,7 @@ export function buildRecipeNavigationTree(
         recipe,
         config,
         data,
-        { count: data.length },
+        { count: data.length }
       )
     : `${recipe.name}: ${data.length} ${data.length === 1 ? "item" : "items"} represented.`
   const root: NavTreeNode = {
@@ -103,7 +107,7 @@ export function buildRecipeNavigationTree(
     role: "chart",
     label: rootSummary,
     level: 1,
-    children: [],
+    children: []
   }
 
   let emitted = 0
@@ -116,7 +120,7 @@ export function buildRecipeNavigationTree(
           recipe,
           config,
           data,
-          { count: data.length },
+          { count: data.length }
         )
       : defaultLeafLabel(datum, recipe, config, data)
     return {
@@ -124,7 +128,7 @@ export function buildRecipeNavigationTree(
       role: "datum",
       label,
       level,
-      datum,
+      datum
     }
   }
 
@@ -140,13 +144,15 @@ export function buildRecipeNavigationTree(
       const available = Math.max(0, maxLeaves - emitted)
       const shown = rows.slice(0, available)
       emitted += shown.length
-      const children = shown.map((datum, index) => leaf(datum, groupIndex * 100000 + index, 3))
+      const children = shown.map((datum, index) =>
+        leaf(datum, groupIndex * 100000 + index, 3)
+      )
       if (shown.length < rows.length) {
         children.push({
           id: `more-${slug(name)}`,
           role: "datum",
           label: `…and ${rows.length - shown.length} more items`,
-          level: 3,
+          level: 3
         })
       }
       return {
@@ -154,7 +160,7 @@ export function buildRecipeNavigationTree(
         role: "series",
         label: `${name}: ${rows.length} ${rows.length === 1 ? "item" : "items"}.`,
         level: 2,
-        children,
+        children
       }
     })
   } else {
@@ -165,7 +171,7 @@ export function buildRecipeNavigationTree(
         id: "more",
         role: "datum",
         label: `…and ${data.length - shown.length} more items`,
-        level: 2,
+        level: 2
       })
     }
   }

@@ -17,7 +17,10 @@ import {
   type CollisionSwarmProjectionMetadata
 } from "./physicsChartUtils"
 import type { StyleRule } from "../shared/styleRules"
-import { usePhysicsHocHandle, type PhysicsFrameHandle } from "./physicsHocHandle"
+import {
+  usePhysicsHocHandle,
+  type PhysicsFrameHandle
+} from "./physicsHocHandle"
 import {
   composePhysicsFrameGraphics,
   renderPhysicsChartState,
@@ -34,7 +37,8 @@ import {
 } from "./physicsHocUtils"
 
 export interface CollisionSwarmChartProps<TDatum extends Datum = Datum>
-  extends Omit<BaseChartProps, "margin" | "selection">,
+  extends
+    Omit<BaseChartProps, "margin" | "selection">,
     PhysicsSharedChartProps {
   data?: TDatum[]
   size?: [number, number]
@@ -88,7 +92,10 @@ function collisionSwarmProjectionOverlay(
     const mid = min + (max - min) / 2
     const ticks = [
       { label: formatTick(min), x: metadata.xRange[0] },
-      { label: formatTick(mid), x: metadata.xRange[0] + (metadata.xRange[1] - metadata.xRange[0]) / 2 },
+      {
+        label: formatTick(mid),
+        x: metadata.xRange[0] + (metadata.xRange[1] - metadata.xRange[0]) / 2
+      },
       { label: formatTick(max), x: metadata.xRange[1] }
     ]
 
@@ -254,7 +261,8 @@ export const CollisionSwarmChart = forwardRef(function CollisionSwarmChart<
     accessibleTable: modeAccessibleTable
   } = layoutMode
   const resolvedPointRadius =
-    pointRadius ?? (chartMode === "sparkline" ? 2 : chartMode === "context" ? 4 : 5)
+    pointRadius ??
+    (chartMode === "sparkline" ? 2 : chartMode === "context" ? 4 : 5)
   const frameRef = useRef<StreamPhysicsFrameHandle>(null)
   const chartData = useMemo(() => data ?? [], [data])
   const layout = useMemo(
@@ -291,8 +299,12 @@ export const CollisionSwarmChart = forwardRef(function CollisionSwarmChart<
       const single = buildCollisionSwarmPhysics({
         data: [datum],
         xAccessor: xAccessor as ChartAccessor<Datum, number>,
-        groupAccessor: groupAccessor as ChartAccessor<Datum, string> | undefined,
-        radiusAccessor: radiusAccessor as ChartAccessor<Datum, number> | undefined,
+        groupAccessor: groupAccessor as
+          | ChartAccessor<Datum, string>
+          | undefined,
+        radiusAccessor: radiusAccessor as
+          | ChartAccessor<Datum, number>
+          | undefined,
         pointRadius: resolvedPointRadius,
         seed: seed + index + 1,
         size: chartSize,
@@ -336,10 +348,11 @@ export const CollisionSwarmChart = forwardRef(function CollisionSwarmChart<
     (colorBy as ChartAccessor<Datum, string> | undefined) ??
     (groupAccessor as ChartAccessor<Datum, string> | undefined)
   const bodyStyle = useMemo(
-    () => styleFromColorAccessor(resolvedColorBy, "#4e79a7", {
-      styleRules,
-      valueAccessor: xAccessor as string | ((d: Datum) => unknown),
-    }),
+    () =>
+      styleFromColorAccessor(resolvedColorBy, "#4e79a7", {
+        styleRules,
+        valueAccessor: xAccessor as string | ((d: Datum) => unknown)
+      }),
     [resolvedColorBy, styleRules, xAccessor]
   )
 
@@ -352,8 +365,7 @@ export const CollisionSwarmChart = forwardRef(function CollisionSwarmChart<
     onObservation: props.onObservation,
     onClick: props.onClick,
     onBodyHover: frameProps?.onBodyHover,
-    fallbackFields:
-      typeof xAccessor === "string" ? [xAccessor] : undefined
+    fallbackFields: typeof xAccessor === "string" ? [xAccessor] : undefined
   })
 
   const stateEl = renderPhysicsChartState({

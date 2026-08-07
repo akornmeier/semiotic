@@ -4,7 +4,7 @@ import type {
   ProcessSankeyEdge,
   ProcessSankeyIssue,
   ProcessSankeyIssueSeverity,
-  ProcessSankeyNode,
+  ProcessSankeyNode
 } from "./processSankeyTypes"
 
 /**
@@ -31,13 +31,16 @@ export const PROCESS_SANKEY_VALIDATION_POLICY: Record<
 > = {
   static: { duplicateIds: "fatal", invalidSystemTime: "warn" },
   mcp: { duplicateIds: "fatal", invalidSystemTime: "warn" },
-  push: { duplicateIds: "warn", invalidSystemTime: "strip" },
+  push: { duplicateIds: "warn", invalidSystemTime: "strip" }
 }
 
 export function resolveProcessSankeyValidationPolicy(
-  usageMode: ProcessSankeyUsageMode = "static",
+  usageMode: ProcessSankeyUsageMode = "static"
 ): ProcessSankeyValidationPolicy {
-  return PROCESS_SANKEY_VALIDATION_POLICY[usageMode] ?? PROCESS_SANKEY_VALIDATION_POLICY.static
+  return (
+    PROCESS_SANKEY_VALIDATION_POLICY[usageMode] ??
+    PROCESS_SANKEY_VALIDATION_POLICY.static
+  )
 }
 
 /** Issue kinds that always block layout (missing structure / true reverse time). */
@@ -47,15 +50,20 @@ const FATAL_ISSUE_KINDS = new Set([
   "backward-edge",
   "invalid-edge-time",
   "invalid-value",
-  "invalid-node-time",
+  "invalid-node-time"
 ])
 
-export function processSankeyIssueSeverity(issue: ProcessSankeyIssue): ProcessSankeyIssueSeverity {
-  if (issue.severity === "fatal" || issue.severity === "warn") return issue.severity
+export function processSankeyIssueSeverity(
+  issue: ProcessSankeyIssue
+): ProcessSankeyIssueSeverity {
+  if (issue.severity === "fatal" || issue.severity === "warn")
+    return issue.severity
   return FATAL_ISSUE_KINDS.has(issue.kind) ? "fatal" : "warn"
 }
 
-export function partitionProcessSankeyIssues(issues: readonly ProcessSankeyIssue[]): {
+export function partitionProcessSankeyIssues(
+  issues: readonly ProcessSankeyIssue[]
+): {
   fatal: ProcessSankeyIssue[]
   warnings: ProcessSankeyIssue[]
 } {
@@ -72,9 +80,11 @@ export function validateProcessSankey(
   nodes: ProcessSankeyNode[],
   edges: ProcessSankeyEdge[],
   domain: [number, number],
-  options: { usageMode?: ProcessSankeyUsageMode } = {},
+  options: { usageMode?: ProcessSankeyUsageMode } = {}
 ): ProcessSankeyIssue[] {
-  const policy = resolveProcessSankeyValidationPolicy(options.usageMode ?? "static")
+  const policy = resolveProcessSankeyValidationPolicy(
+    options.usageMode ?? "static"
+  )
   const issues: ProcessSankeyIssue[] = []
   const nodeIds = new Set<string>()
   for (const node of nodes) {
@@ -82,7 +92,7 @@ export function validateProcessSankey(
       issues.push({
         kind: "duplicate-node",
         id: node.id,
-        severity: policy.duplicateIds,
+        severity: policy.duplicateIds
       })
     }
     nodeIds.add(node.id)
@@ -92,18 +102,20 @@ export function validateProcessSankey(
   // An inverted/malformed domain otherwise flows silently into scaleTime
   // and produces a chart with the x-axis wired backward.
   const domainShapeOk = Array.isArray(domain) && domain.length === 2
-  const domainFinite = domainShapeOk && Number.isFinite(domain[0]) && Number.isFinite(domain[1])
+  const domainFinite =
+    domainShapeOk && Number.isFinite(domain[0]) && Number.isFinite(domain[1])
   const domainOrdered = domainFinite && domain[0] <= domain[1]
   if (!domainShapeOk || !domainFinite || !domainOrdered) {
     issues.push({ kind: "invalid-domain" })
   }
   for (const n of nodes) {
     if (n.xExtent != null) {
-      const valid = Array.isArray(n.xExtent)
-        && n.xExtent.length === 2
-        && Number.isFinite(n.xExtent[0])
-        && Number.isFinite(n.xExtent[1])
-        && n.xExtent[0] <= n.xExtent[1]
+      const valid =
+        Array.isArray(n.xExtent) &&
+        n.xExtent.length === 2 &&
+        Number.isFinite(n.xExtent[0]) &&
+        Number.isFinite(n.xExtent[1]) &&
+        n.xExtent[0] <= n.xExtent[1]
       if (!valid) issues.push({ kind: "invalid-node-time", id: n.id })
     }
   }
@@ -112,22 +124,34 @@ export function validateProcessSankey(
       issues.push({
         kind: "duplicate-edge",
         id: e.id,
-        severity: policy.duplicateIds,
+        severity: policy.duplicateIds
       })
     }
     edgeIds.add(e.id)
     if (!nodeIds.has(e.source)) {
-      issues.push({ kind: "missing-node", id: e.id, endpoint: "source", nodeId: e.source })
+      issues.push({
+        kind: "missing-node",
+        id: e.id,
+        endpoint: "source",
+        nodeId: e.source
+      })
     }
     if (!nodeIds.has(e.target)) {
-      issues.push({ kind: "missing-node", id: e.id, endpoint: "target", nodeId: e.target })
+      issues.push({
+        kind: "missing-node",
+        id: e.id,
+        endpoint: "target",
+        nodeId: e.target
+      })
     }
     if (!Number.isFinite(e.startTime) || !Number.isFinite(e.endTime)) {
       issues.push({ kind: "invalid-edge-time", id: e.id })
       continue
     }
-    if ((e.systemInTime != null && !Number.isFinite(e.systemInTime)) ||
-        (e.systemOutTime != null && !Number.isFinite(e.systemOutTime))) {
+    if (
+      (e.systemInTime != null && !Number.isFinite(e.systemInTime)) ||
+      (e.systemOutTime != null && !Number.isFinite(e.systemOutTime))
+    ) {
       issues.push({ kind: "invalid-system-time", id: e.id, severity: "warn" })
     }
     if (!Number.isFinite(e.value) || e.value <= 0) {
@@ -136,7 +160,13 @@ export function validateProcessSankey(
     // Instantaneous events (endTime === startTime) are legal — admissions,
     // round closures, stage openings. Only true reverse time is fatal.
     if (e.endTime < e.startTime) {
-      issues.push({ kind: "backward-edge", severity: "fatal", id: e.id, source: e.source, target: e.target })
+      issues.push({
+        kind: "backward-edge",
+        severity: "fatal",
+        id: e.id,
+        source: e.source,
+        target: e.target
+      })
     }
   }
   return issues
@@ -149,32 +179,43 @@ export function validateProcessSankey(
 export function applyProcessSankeyValidationPolicy<T extends ProcessSankeyEdge>(
   edges: T[],
   issues: readonly ProcessSankeyIssue[],
-  usageMode: ProcessSankeyUsageMode = "static",
+  usageMode: ProcessSankeyUsageMode = "static"
 ): T[] {
   const policy = resolveProcessSankeyValidationPolicy(usageMode)
   if (policy.invalidSystemTime !== "strip") return edges
   const bad = new Set(
-    issues.filter((i) => i.kind === "invalid-system-time").map((i) => i.id),
+    issues.filter((i) => i.kind === "invalid-system-time").map((i) => i.id)
   )
   if (bad.size === 0) return edges
   return edges.map((edge) => {
     if (!bad.has(edge.id)) return edge
     const next = { ...edge }
-    if (next.systemInTime != null && !Number.isFinite(next.systemInTime)) delete next.systemInTime
-    if (next.systemOutTime != null && !Number.isFinite(next.systemOutTime)) delete next.systemOutTime
+    if (next.systemInTime != null && !Number.isFinite(next.systemInTime))
+      delete next.systemInTime
+    if (next.systemOutTime != null && !Number.isFinite(next.systemOutTime))
+      delete next.systemOutTime
     return next
   })
 }
 
 export function formatProcessSankeyIssue(issue: ProcessSankeyIssue): string {
-  if (issue.kind === "invalid-node-time") return `node ${issue.id} has an invalid xExtent (must be [start, end] with start <= end)`
-  if (issue.kind === "invalid-edge-time") return `edge ${issue.id} has an invalid startTime or endTime`
-  if (issue.kind === "invalid-domain") return "time domain must be a 2-tuple of finite times [start, end] with start <= end"
-  if (issue.kind === "invalid-value") return `edge ${issue.id} must have a positive finite value`
-  if (issue.kind === "missing-node") return `edge ${issue.id} references missing ${issue.endpoint} node "${issue.nodeId}"`
-  if (issue.kind === "backward-edge") return `edge ${issue.id} (${issue.source}->${issue.target}) ends before it starts`
-  if (issue.kind === "duplicate-node") return `node id "${issue.id}" is duplicated`
-  if (issue.kind === "duplicate-edge") return `edge id "${issue.id}" is duplicated`
-  if (issue.kind === "invalid-system-time") return `edge ${issue.id} has an invalid systemInTime or systemOutTime`
+  if (issue.kind === "invalid-node-time")
+    return `node ${issue.id} has an invalid xExtent (must be [start, end] with start <= end)`
+  if (issue.kind === "invalid-edge-time")
+    return `edge ${issue.id} has an invalid startTime or endTime`
+  if (issue.kind === "invalid-domain")
+    return "time domain must be a 2-tuple of finite times [start, end] with start <= end"
+  if (issue.kind === "invalid-value")
+    return `edge ${issue.id} must have a positive finite value`
+  if (issue.kind === "missing-node")
+    return `edge ${issue.id} references missing ${issue.endpoint} node "${issue.nodeId}"`
+  if (issue.kind === "backward-edge")
+    return `edge ${issue.id} (${issue.source}->${issue.target}) ends before it starts`
+  if (issue.kind === "duplicate-node")
+    return `node id "${issue.id}" is duplicated`
+  if (issue.kind === "duplicate-edge")
+    return `edge id "${issue.id}" is duplicated`
+  if (issue.kind === "invalid-system-time")
+    return `edge ${issue.id} has an invalid systemInTime or systemOutTime`
   return issue.kind
 }

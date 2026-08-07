@@ -1,7 +1,14 @@
 "use client"
 
 import * as React from "react"
-import { forwardRef, useCallback, useEffect, useMemo, useRef, useState } from "react"
+import {
+  forwardRef,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState
+} from "react"
 import StreamPhysicsFrame, {
   type PhysicsBodyStyleContext,
   type PhysicsSemanticItem,
@@ -22,9 +29,7 @@ import {
 import type { Datum } from "../shared/datumTypes"
 import type { BaseChartProps, ChartAccessor } from "../shared/types"
 import { filterSparseArray } from "../shared/sparseArray"
-import {
-  physicsProcessGroupSemanticItems
-} from "./physicsProcessPrimitives"
+import { physicsProcessGroupSemanticItems } from "./physicsProcessPrimitives"
 import {
   buildProcessFlowPhysics,
   physicsChartArea,
@@ -34,7 +39,10 @@ import {
   type ProcessFlowProjectionMetadata,
   type ProcessFlowStageDef
 } from "./physicsChartUtils"
-import { usePhysicsHocHandle, type PhysicsFrameHandle } from "./physicsHocHandle"
+import {
+  usePhysicsHocHandle,
+  type PhysicsFrameHandle
+} from "./physicsHocHandle"
 import {
   composePhysicsFrameGraphics,
   renderPhysicsChartState,
@@ -53,7 +61,8 @@ import {
 export type { ProcessFlowStageDef, ProcessFlowProjectionMetadata }
 
 export interface ProcessFlowChartProps<TDatum extends Datum = Datum>
-  extends Omit<BaseChartProps, "margin" | "selection">,
+  extends
+    Omit<BaseChartProps, "margin" | "selection">,
     PhysicsSharedChartProps {
   data?: TDatum[]
   size?: [number, number]
@@ -155,7 +164,9 @@ function processFlowChrome(
         id: stage.id,
         label: stage.label,
         x0: band?.x0 ?? stage.x - stage.width / 2,
-        x1: (band?.x0 ?? stage.x - stage.width / 2) + (band?.width ?? stage.width),
+        x1:
+          (band?.x0 ?? stage.x - stage.width / 2) +
+          (band?.width ?? stage.width),
         x: stage.x,
         width: band?.width ?? stage.width,
         count: stage.count,
@@ -432,7 +443,10 @@ export const ProcessFlowChart = forwardRef(function ProcessFlowChart<
   })
 
   const bodyStyle = useMemo(
-    () => styleFromColorAccessor(colorBy as ChartAccessor<Datum, string> | undefined),
+    () =>
+      styleFromColorAccessor(
+        colorBy as ChartAccessor<Datum, string> | undefined
+      ),
     [colorBy]
   )
 
@@ -494,22 +508,27 @@ export const ProcessFlowChart = forwardRef(function ProcessFlowChart<
 
   const handleTick = useCallback<
     NonNullable<StreamPhysicsFrameProps["onTick"]>
-  >((result, controls) => {
-    frameOnTickRef.current?.(result, controls)
-    if (!trackCapacity) return
-    const controllers = capacityControllersRef.current
-    if (!controllers?.length) return
-    const next: Record<string, CapacityQueueSnapshot> = {}
-    for (const controller of controllers) {
-      const snap = controller.getSnapshot?.() as CapacityQueueSnapshot | undefined
-      if (snap && typeof snap.regionId === "string") {
-        next[snap.regionId] = snap
+  >(
+    (result, controls) => {
+      frameOnTickRef.current?.(result, controls)
+      if (!trackCapacity) return
+      const controllers = capacityControllersRef.current
+      if (!controllers?.length) return
+      const next: Record<string, CapacityQueueSnapshot> = {}
+      for (const controller of controllers) {
+        const snap = controller.getSnapshot?.() as
+          | CapacityQueueSnapshot
+          | undefined
+        if (snap && typeof snap.regionId === "string") {
+          next[snap.regionId] = snap
+        }
       }
-    }
-    setCapacityStats((prev) =>
-      capacitySnapshotsEqual(prev, next) ? prev : next
-    )
-  }, [trackCapacity])
+      setCapacityStats((prev) =>
+        capacitySnapshotsEqual(prev, next) ? prev : next
+      )
+    },
+    [trackCapacity]
+  )
 
   const resolvedBodyStyle = useMemo(() => {
     const base = bodyStyle
@@ -583,7 +602,12 @@ export const ProcessFlowChart = forwardRef(function ProcessFlowChart<
     )
   }
 
-  const chrome = processFlowChrome(metadata, showChrome, capacityStats, chromeOptions)
+  const chrome = processFlowChrome(
+    metadata,
+    showChrome,
+    capacityStats,
+    chromeOptions
+  )
   const projectionOverlay = processFlowProjectionOverlay(
     layout.projectionRows,
     metadata,
@@ -644,9 +668,7 @@ export const ProcessFlowChart = forwardRef(function ProcessFlowChart<
         frameProps.foregroundGraphics
       )}
       initialSpawns={layout.initialSpawns}
-      initialSpawnPacing={
-        initialSpawnPacing ?? layout.initialSpawnPacing
-      }
+      initialSpawnPacing={initialSpawnPacing ?? layout.initialSpawnPacing}
       onTick={handleTick}
       paused={paused}
       responsiveHeight={responsiveHeight}

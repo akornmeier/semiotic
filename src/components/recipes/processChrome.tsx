@@ -66,10 +66,26 @@ export interface ProcessChromeOptions {
 }
 
 const ROLE_PALETTE = {
-  flow: { fill: "rgba(59, 130, 246, 0.14)", stroke: "rgba(96, 165, 250, 0.7)", accent: "#60a5fa" },
-  capacity: { fill: "rgba(251, 146, 60, 0.18)", stroke: "rgba(251, 146, 60, 0.85)", accent: "#fb923c" },
-  portal: { fill: "rgba(244, 114, 182, 0.14)", stroke: "rgba(244, 114, 182, 0.7)", accent: "#f472b6" },
-  absorb: { fill: "rgba(52, 211, 153, 0.18)", stroke: "rgba(52, 211, 153, 0.8)", accent: "#34d399" }
+  flow: {
+    fill: "rgba(59, 130, 246, 0.14)",
+    stroke: "rgba(96, 165, 250, 0.7)",
+    accent: "#60a5fa"
+  },
+  capacity: {
+    fill: "rgba(251, 146, 60, 0.18)",
+    stroke: "rgba(251, 146, 60, 0.85)",
+    accent: "#fb923c"
+  },
+  portal: {
+    fill: "rgba(244, 114, 182, 0.14)",
+    stroke: "rgba(244, 114, 182, 0.7)",
+    accent: "#f472b6"
+  },
+  absorb: {
+    fill: "rgba(52, 211, 153, 0.18)",
+    stroke: "rgba(52, 211, 153, 0.8)",
+    accent: "#34d399"
+  }
 } as const
 
 const AVG_LABEL_CHAR_PX = 6.2
@@ -156,8 +172,17 @@ export function processChrome(
     outlineStages = false,
     testId = "process-flow-chrome"
   } = options
-  const { width: w, height: h, left, right, topY, bottomY, midY, stages, groups = [] } =
-    layout
+  const {
+    width: w,
+    height: h,
+    left,
+    right,
+    topY,
+    bottomY,
+    midY,
+    stages,
+    groups = []
+  } = layout
   const laneH = bottomY - topY
 
   return (
@@ -190,7 +215,13 @@ export function processChrome(
           />
         </linearGradient>
       </defs>
-      <rect x={0} y={0} width={w} height={h} fill="url(#semiotic-process-floor)" />
+      <rect
+        x={0}
+        y={0}
+        width={w}
+        height={h}
+        fill="url(#semiotic-process-floor)"
+      />
       <rect
         x={left - 6}
         y={topY - 8}
@@ -225,7 +256,8 @@ export function processChrome(
         const badge = stageBadge(stage)
         const badgeTextMaxW = Math.max(16, bandW - 10)
         const fittedBadge = fittedLabel(badge, badgeTextMaxW, "auto")
-        const showBadge = showCapacityBadges && stage.showBadge !== false && bandW >= 32
+        const showBadge =
+          showCapacityBadges && stage.showBadge !== false && bandW >= 32
         const countText =
           stage.count != null
             ? `n=${stage.count}${stage.processed != null ? ` done ${stage.processed}` : ""}`
@@ -276,7 +308,9 @@ export function processChrome(
                   fontWeight={800}
                   className="semiotic-process-chrome__stage-label"
                   textLength={label.textLength}
-                  lengthAdjust={label.textLength ? "spacingAndGlyphs" : undefined}
+                  lengthAdjust={
+                    label.textLength ? "spacingAndGlyphs" : undefined
+                  }
                 >
                   <title>{stage.label}</title>
                   {label.text}
@@ -292,7 +326,9 @@ export function processChrome(
                 fontSize={9}
                 fontWeight={700}
                 textLength={fittedBadge.textLength}
-                lengthAdjust={fittedBadge.textLength ? "spacingAndGlyphs" : undefined}
+                lengthAdjust={
+                  fittedBadge.textLength ? "spacingAndGlyphs" : undefined
+                }
               >
                 <title>{badge}</title>
                 {fittedBadge.text}
@@ -307,7 +343,9 @@ export function processChrome(
                 fontSize={11}
                 fontWeight={800}
                 textLength={fittedCount.textLength}
-                lengthAdjust={fittedCount.textLength ? "spacingAndGlyphs" : undefined}
+                lengthAdjust={
+                  fittedCount.textLength ? "spacingAndGlyphs" : undefined
+                }
               >
                 <title>{countText}</title>
                 {fittedCount.text}
@@ -327,12 +365,21 @@ export function processChrome(
               : almost
                 ? "rgba(251, 191, 36, 0.28)"
                 : "rgba(15, 23, 42, 0.75)"
-            const stroke = done ? "#34d399" : almost ? "#fbbf24" : "var(--semiotic-border, #64748b)"
-            const status = total > 0
-              ? `${absorbed}/${total}${done ? " shipped" : almost ? " almost" : ""}`
-              : `feature ${groupIndex + 1}`
+            const stroke = done
+              ? "#34d399"
+              : almost
+                ? "#fbbf24"
+                : "var(--semiotic-border, #64748b)"
+            const status =
+              total > 0
+                ? `${absorbed}/${total}${done ? " shipped" : almost ? " almost" : ""}`
+                : `feature ${groupIndex + 1}`
             const socketW = clamp(
-              Math.max(54, estimateLabelWidth(group.label) + 18, estimateLabelWidth(status) + 16),
+              Math.max(
+                54,
+                estimateLabelWidth(group.label) + 18,
+                estimateLabelWidth(status) + 16
+              ),
               54,
               104
             )
@@ -358,7 +405,9 @@ export function processChrome(
                   fontSize={10}
                   fontWeight={800}
                   textLength={fittedGroup.textLength}
-                  lengthAdjust={fittedGroup.textLength ? "spacingAndGlyphs" : undefined}
+                  lengthAdjust={
+                    fittedGroup.textLength ? "spacingAndGlyphs" : undefined
+                  }
                 >
                   <title>{group.label}</title>
                   {fittedGroup.text}
@@ -371,7 +420,9 @@ export function processChrome(
                   fontSize={9}
                   fontWeight={700}
                   textLength={fittedStatus.textLength}
-                  lengthAdjust={fittedStatus.textLength ? "spacingAndGlyphs" : undefined}
+                  lengthAdjust={
+                    fittedStatus.textLength ? "spacingAndGlyphs" : undefined
+                  }
                 >
                   <title>{status}</title>
                   {fittedStatus.text}

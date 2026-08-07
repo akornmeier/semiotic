@@ -2,7 +2,7 @@ import {
   type ChangeSet,
   type Invalidation,
   type UpdateResult,
-  UpdateResultTracker,
+  UpdateResultTracker
 } from "./pipelineUpdateContract"
 
 const DATA_INVALIDATIONS: readonly Invalidation[] = [
@@ -13,14 +13,14 @@ const DATA_INVALIDATIONS: readonly Invalidation[] = [
   "data-paint",
   "overlay",
   "accessibility",
-  "evidence",
+  "evidence"
 ]
 
 const RESTYLE_INVALIDATIONS: readonly Invalidation[] = [
   "scene-style",
   "data-paint",
   "accessibility",
-  "evidence",
+  "evidence"
 ]
 
 /**
@@ -38,7 +38,7 @@ export interface NetworkConfigPatchDependency {
 
 const dependency = (
   retainedData: NetworkRetainedDataEffect,
-  invalidations: readonly Invalidation[],
+  invalidations: readonly Invalidation[]
 ): NetworkConfigPatchDependency => ({ retainedData, invalidations })
 
 const RETAINED_REBUILD: readonly Invalidation[] = [
@@ -48,7 +48,7 @@ const RETAINED_REBUILD: readonly Invalidation[] = [
   "data-paint",
   "overlay",
   "accessibility",
-  "evidence",
+  "evidence"
 ]
 
 const LAYOUT: readonly Invalidation[] = [
@@ -57,7 +57,7 @@ const LAYOUT: readonly Invalidation[] = [
   "data-paint",
   "overlay",
   "accessibility",
-  "evidence",
+  "evidence"
 ]
 
 const GEOMETRY: readonly Invalidation[] = [
@@ -65,14 +65,14 @@ const GEOMETRY: readonly Invalidation[] = [
   "data-paint",
   "overlay",
   "accessibility",
-  "evidence",
+  "evidence"
 ]
 
 const STYLE: readonly Invalidation[] = [
   "scene-style",
   "data-paint",
   "accessibility",
-  "evidence",
+  "evidence"
 ]
 
 const LABELS: readonly Invalidation[] = [
@@ -80,7 +80,7 @@ const LABELS: readonly Invalidation[] = [
   "data-paint",
   "overlay",
   "accessibility",
-  "evidence",
+  "evidence"
 ]
 
 const NOOP: readonly Invalidation[] = []
@@ -162,7 +162,7 @@ export const NETWORK_CONFIG_PATCH_DEPENDENCIES: Readonly<
   __skipForceSimulation: dependency("preserve", NOOP),
   __hierarchyRoot: dependency("preserve", NOOP),
   __orbitState: dependency("preserve", NOOP),
-  __previousPositions: dependency("preserve", NOOP),
+  __previousPositions: dependency("preserve", NOOP)
 }
 
 const DEFAULT_CONFIG_PATCH_DEPENDENCY = dependency("preserve", LAYOUT)
@@ -174,14 +174,14 @@ export interface NetworkConfigPatchClassification {
 
 /** Union the declared effects for a patch after its effective keys are known. */
 export function classifyNetworkConfigPatch(
-  keys: readonly string[],
+  keys: readonly string[]
 ): NetworkConfigPatchClassification {
   let retainedData: NetworkRetainedDataEffect = "preserve"
   const invalidations = new Set<Invalidation>()
 
   for (const key of keys) {
-    const effect = NETWORK_CONFIG_PATCH_DEPENDENCIES[key]
-      ?? DEFAULT_CONFIG_PATCH_DEPENDENCY
+    const effect =
+      NETWORK_CONFIG_PATCH_DEPENDENCIES[key] ?? DEFAULT_CONFIG_PATCH_DEPENDENCY
     if (effect.retainedData === "rebuild") retainedData = "rebuild"
     for (const invalidation of effect.invalidations) {
       invalidations.add(invalidation)
@@ -211,14 +211,14 @@ export class NetworkPipelineUpdateResults {
   recordData(kind: DataChangeKind, count?: number): UpdateResult {
     return this.tracker.record(
       { kind, ...(count === undefined ? {} : { count }) },
-      DATA_INVALIDATIONS,
+      DATA_INVALIDATIONS
     )
   }
 
   recordNoop(kind: DataChangeKind | "restyle"): UpdateResult {
     return this.tracker.record(
       { kind, ...(kind === "restyle" ? {} : { count: 0 }) },
-      [],
+      []
     )
   }
 
@@ -232,7 +232,7 @@ export class NetworkPipelineUpdateResults {
     const classification = classifyNetworkConfigPatch(keys)
     return this.tracker.record(
       { kind: "config", keys },
-      classification.invalidations,
+      classification.invalidations
     )
   }
 }

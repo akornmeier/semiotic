@@ -2,10 +2,7 @@
  * Physics chart layout builders — barrel re-export.
  * Implementations live in per-chart modules next to this file.
  */
-export type {
-  PhysicsChartLayout,
-  PhysicsChartArea
-} from "./physicsChartShared"
+export type { PhysicsChartLayout, PhysicsChartArea } from "./physicsChartShared"
 export {
   projectionRowsToSemanticItems,
   physicsChartArea,
@@ -30,10 +27,7 @@ export type {
   EventDropProjectionMetadata,
   EventDropPhysicsOptions
 } from "./eventDropPhysics"
-export {
-  buildEventDropPhysics,
-  placeEventDropSpawn
-} from "./eventDropPhysics"
+export { buildEventDropPhysics, placeEventDropSpawn } from "./eventDropPhysics"
 
 export type {
   PhysicsPileMechanicalSampleOptions,

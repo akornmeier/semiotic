@@ -3,7 +3,7 @@ import { act, render, renderHook, screen } from "@testing-library/react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import {
   resolveResponsiveDimension,
-  useResponsiveSize,
+  useResponsiveSize
 } from "./useResponsiveSize"
 
 let resizeCallback: ResizeObserverCallback | undefined
@@ -29,7 +29,9 @@ describe("useResponsiveSize", () => {
     expect(resolveResponsiveDimension(357.9, 320, 720, 20)).toBe(360)
     expect(resolveResponsiveDimension(100, 320, 720, 20)).toBe(320)
     expect(resolveResponsiveDimension(900, 320, 720, 20)).toBe(720)
-    expect(resolveResponsiveDimension(Number.NaN, Number.POSITIVE_INFINITY)).toBe(0)
+    expect(
+      resolveResponsiveDimension(Number.NaN, Number.POSITIVE_INFINITY)
+    ).toBe(0)
   })
 
   it("keeps the base size for SSR and quantizes measured width", () => {
@@ -37,9 +39,11 @@ describe("useResponsiveSize", () => {
       const [ref, size] = useResponsiveSize([320, 200], true, false, {
         minWidth: 320,
         maxWidth: 720,
-        widthStep: 20,
+        widthStep: 20
       })
-      return <div ref={ref} data-testid="container" data-size={size.join("x")} />
+      return (
+        <div ref={ref} data-testid="container" data-size={size.join("x")} />
+      )
     }
 
     render(<Harness />)
@@ -49,7 +53,7 @@ describe("useResponsiveSize", () => {
     act(() => {
       resizeCallback?.(
         [{ contentRect: { width: 357.9, height: 999 } } as ResizeObserverEntry],
-        {} as ResizeObserver,
+        {} as ResizeObserver
       )
     })
 
@@ -58,7 +62,9 @@ describe("useResponsiveSize", () => {
 
   it("does not require ResizeObserver during static rendering", () => {
     vi.stubGlobal("ResizeObserver", undefined)
-    const { result } = renderHook(() => useResponsiveSize([480, 240], true, true))
+    const { result } = renderHook(() =>
+      useResponsiveSize([480, 240], true, true)
+    )
     expect(result.current[1]).toEqual([480, 240])
   })
 })

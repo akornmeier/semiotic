@@ -106,25 +106,38 @@ export function MarginalGraphics({
           <g data-testid={`marginal-boxplot-${orient}`}>
             {/* Whisker line */}
             <line
-              x1={xWLow} y1={baseY + growDir * (offset + boxThickness / 2)}
-              x2={xWHigh} y2={baseY + growDir * (offset + boxThickness / 2)}
-              stroke={config.fill} strokeWidth={config.strokeWidth}
+              x1={xWLow}
+              y1={baseY + growDir * (offset + boxThickness / 2)}
+              x2={xWHigh}
+              y2={baseY + growDir * (offset + boxThickness / 2)}
+              stroke={config.fill}
+              strokeWidth={config.strokeWidth}
             />
             {/* Whisker caps */}
             <line
-              x1={xWLow} y1={baseY + growDir * offset}
-              x2={xWLow} y2={baseY + growDir * (offset + boxThickness)}
-              stroke={config.fill} strokeWidth={config.strokeWidth}
+              x1={xWLow}
+              y1={baseY + growDir * offset}
+              x2={xWLow}
+              y2={baseY + growDir * (offset + boxThickness)}
+              stroke={config.fill}
+              strokeWidth={config.strokeWidth}
             />
             <line
-              x1={xWHigh} y1={baseY + growDir * offset}
-              x2={xWHigh} y2={baseY + growDir * (offset + boxThickness)}
-              stroke={config.fill} strokeWidth={config.strokeWidth}
+              x1={xWHigh}
+              y1={baseY + growDir * offset}
+              x2={xWHigh}
+              y2={baseY + growDir * (offset + boxThickness)}
+              stroke={config.fill}
+              strokeWidth={config.strokeWidth}
             />
             {/* Box */}
             <rect
               x={Math.min(x1, x2)}
-              y={orient === "top" ? baseY - offset - boxThickness : baseY + offset}
+              y={
+                orient === "top"
+                  ? baseY - offset - boxThickness
+                  : baseY + offset
+              }
               width={Math.abs(x2 - x1)}
               height={boxThickness}
               fill={config.fill}
@@ -134,9 +147,20 @@ export function MarginalGraphics({
             />
             {/* Median line */}
             <line
-              x1={xMed} y1={orient === "top" ? baseY - offset - boxThickness : baseY + offset}
-              x2={xMed} y2={orient === "top" ? baseY - offset : baseY + offset + boxThickness}
-              stroke={config.fill} strokeWidth={2}
+              x1={xMed}
+              y1={
+                orient === "top"
+                  ? baseY - offset - boxThickness
+                  : baseY + offset
+              }
+              x2={xMed}
+              y2={
+                orient === "top"
+                  ? baseY - offset
+                  : baseY + offset + boxThickness
+              }
+              stroke={config.fill}
+              strokeWidth={2}
             />
           </g>
         )
@@ -154,21 +178,34 @@ export function MarginalGraphics({
           <g data-testid={`marginal-boxplot-${orient}`}>
             <line
               x1={baseX + growDir * (offset + boxThickness / 2)}
-              y1={yWLow} x2={baseX + growDir * (offset + boxThickness / 2)} y2={yWHigh}
-              stroke={config.fill} strokeWidth={config.strokeWidth}
+              y1={yWLow}
+              x2={baseX + growDir * (offset + boxThickness / 2)}
+              y2={yWHigh}
+              stroke={config.fill}
+              strokeWidth={config.strokeWidth}
             />
             <line
-              x1={baseX + growDir * offset} y1={yWLow}
-              x2={baseX + growDir * (offset + boxThickness)} y2={yWLow}
-              stroke={config.fill} strokeWidth={config.strokeWidth}
+              x1={baseX + growDir * offset}
+              y1={yWLow}
+              x2={baseX + growDir * (offset + boxThickness)}
+              y2={yWLow}
+              stroke={config.fill}
+              strokeWidth={config.strokeWidth}
             />
             <line
-              x1={baseX + growDir * offset} y1={yWHigh}
-              x2={baseX + growDir * (offset + boxThickness)} y2={yWHigh}
-              stroke={config.fill} strokeWidth={config.strokeWidth}
+              x1={baseX + growDir * offset}
+              y1={yWHigh}
+              x2={baseX + growDir * (offset + boxThickness)}
+              y2={yWHigh}
+              stroke={config.fill}
+              strokeWidth={config.strokeWidth}
             />
             <rect
-              x={orient === "left" ? baseX - offset - boxThickness : baseX + offset}
+              x={
+                orient === "left"
+                  ? baseX - offset - boxThickness
+                  : baseX + offset
+              }
               y={Math.min(y1, y2)}
               width={boxThickness}
               height={Math.abs(y2 - y1)}
@@ -178,11 +215,20 @@ export function MarginalGraphics({
               strokeWidth={config.strokeWidth}
             />
             <line
-              x1={orient === "left" ? baseX - offset - boxThickness : baseX + offset}
+              x1={
+                orient === "left"
+                  ? baseX - offset - boxThickness
+                  : baseX + offset
+              }
               y1={yMed}
-              x2={orient === "left" ? baseX - offset : baseX + offset + boxThickness}
+              x2={
+                orient === "left"
+                  ? baseX - offset
+                  : baseX + offset + boxThickness
+              }
               y2={yMed}
-              stroke={config.fill} strokeWidth={2}
+              stroke={config.fill}
+              strokeWidth={2}
             />
           </g>
         )
@@ -190,9 +236,7 @@ export function MarginalGraphics({
     }
 
     // Binned types: histogram, violin, ridgeline
-    const binner = d3Bin()
-      .domain(domain)
-      .thresholds(config.bins)
+    const binner = d3Bin().domain(domain).thresholds(config.bins)
 
     const bins = binner(values)
     if (bins.length === 0) return null
@@ -215,9 +259,14 @@ export function MarginalGraphics({
               return (
                 <rect
                   key={i}
-                  x={x} y={y} width={Math.max(w, 0.5)} height={barSize}
-                  fill={config.fill} fillOpacity={config.fillOpacity}
-                  stroke={config.stroke} strokeWidth={config.strokeWidth}
+                  x={x}
+                  y={y}
+                  width={Math.max(w, 0.5)}
+                  height={barSize}
+                  fill={config.fill}
+                  fillOpacity={config.fillOpacity}
+                  stroke={config.stroke}
+                  strokeWidth={config.strokeWidth}
                 />
               )
             } else {
@@ -227,9 +276,14 @@ export function MarginalGraphics({
               return (
                 <rect
                   key={i}
-                  x={x} y={Math.min(y, y + h)} width={barSize} height={Math.abs(h)}
-                  fill={config.fill} fillOpacity={config.fillOpacity}
-                  stroke={config.stroke} strokeWidth={config.strokeWidth}
+                  x={x}
+                  y={Math.min(y, y + h)}
+                  width={barSize}
+                  height={Math.abs(h)}
+                  fill={config.fill}
+                  fillOpacity={config.fillOpacity}
+                  stroke={config.stroke}
+                  strokeWidth={config.strokeWidth}
                 />
               )
             }
@@ -279,7 +333,8 @@ export function MarginalGraphics({
         <g data-testid={`marginal-violin-${orient}`}>
           <polygon
             points={points.join(" ")}
-            fill={config.fill} fillOpacity={config.fillOpacity}
+            fill={config.fill}
+            fillOpacity={config.fillOpacity}
             stroke={config.stroke === "none" ? config.fill : config.stroke}
             strokeWidth={config.strokeWidth}
           />
@@ -307,7 +362,10 @@ export function MarginalGraphics({
         }
 
         // Close back to baseline
-        const endX = bins[bins.length - 1].x1 != null ? scale(bins[bins.length - 1].x1!) : length
+        const endX =
+          bins[bins.length - 1].x1 != null
+            ? scale(bins[bins.length - 1].x1!)
+            : length
         pathParts.push(`L${endX},${baseY}`)
         pathParts.push("Z")
       } else {
@@ -324,7 +382,10 @@ export function MarginalGraphics({
           pathParts.push(`L${x},${y}`)
         }
 
-        const endY = bins[bins.length - 1].x1 != null ? scale(bins[bins.length - 1].x1!) : length
+        const endY =
+          bins[bins.length - 1].x1 != null
+            ? scale(bins[bins.length - 1].x1!)
+            : length
         pathParts.push(`L${baseX},${endY}`)
         pathParts.push("Z")
       }
@@ -333,7 +394,8 @@ export function MarginalGraphics({
         <g data-testid={`marginal-ridgeline-${orient}`}>
           <path
             d={pathParts.join(" ")}
-            fill={config.fill} fillOpacity={config.fillOpacity}
+            fill={config.fill}
+            fillOpacity={config.fillOpacity}
             stroke={config.stroke === "none" ? config.fill : config.stroke}
             strokeWidth={config.strokeWidth}
           />

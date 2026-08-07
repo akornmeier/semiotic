@@ -26,7 +26,14 @@ export type CrucibleComponentStatus =
 export type CrucibleProductStatus = "forming" | "complete"
 
 export type CrucibleMotion =
-  "charge" | "mix" | "hold" | "press" | "bind" | "separate" | "pour" | "quench"
+  | "charge"
+  | "mix"
+  | "hold"
+  | "press"
+  | "bind"
+  | "separate"
+  | "pour"
+  | "quench"
 
 export type CrucibleMetricMap = Record<string, number>
 
@@ -171,7 +178,9 @@ export interface CrucibleEjectEffect {
 }
 
 export type CrucibleMetricTarget =
-  "run" | { components: CrucibleSelector } | { productIds: readonly string[] }
+  | "run"
+  | { components: CrucibleSelector }
+  | { productIds: readonly string[] }
 
 export interface CrucibleSetMetricEffect {
   type: "set-metric"
@@ -431,7 +440,10 @@ export interface CrucibleReplayResult<TDatum extends Datum = Datum> {
 }
 
 export type CrucibleProjectionGroupBy =
-  "status" | "outlet" | "category" | "product"
+  | "status"
+  | "outlet"
+  | "category"
+  | "product"
 
 export interface CrucibleProjectionSpec {
   groupBy?: CrucibleProjectionGroupBy

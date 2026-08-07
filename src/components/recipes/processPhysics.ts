@@ -322,33 +322,18 @@ export function processStageLayout(
         bottomY,
         wallOpts
       ),
-      segmentCollider(
-        `${idPrefix}-left`,
-        left,
-        topY,
-        left,
-        bottomY,
-        { ...wallOpts, thickness: Math.max(6, thickness - 2) }
-      ),
-      segmentCollider(
-        `${idPrefix}-right`,
-        right,
-        topY,
-        right,
-        bottomY,
-        { ...wallOpts, thickness: Math.max(6, thickness) }
-      )
+      segmentCollider(`${idPrefix}-left`, left, topY, left, bottomY, {
+        ...wallOpts,
+        thickness: Math.max(6, thickness - 2)
+      }),
+      segmentCollider(`${idPrefix}-right`, right, topY, right, bottomY, {
+        ...wallOpts,
+        thickness: Math.max(6, thickness)
+      })
     )
   } else if (shape === "funnel") {
     colliders.push(
-      segmentCollider(
-        `${idPrefix}-top`,
-        left,
-        topY,
-        right,
-        pinchTop,
-        wallOpts
-      ),
+      segmentCollider(`${idPrefix}-top`, left, topY, right, pinchTop, wallOpts),
       segmentCollider(
         `${idPrefix}-bottom`,
         left,
@@ -357,14 +342,10 @@ export function processStageLayout(
         pinchBottom,
         wallOpts
       ),
-      segmentCollider(
-        `${idPrefix}-left`,
-        left,
-        topY,
-        left,
-        bottomY,
-        { ...wallOpts, thickness: Math.max(6, thickness - 2) }
-      ),
+      segmentCollider(`${idPrefix}-left`, left, topY, left, bottomY, {
+        ...wallOpts,
+        thickness: Math.max(6, thickness - 2)
+      }),
       segmentCollider(
         `${idPrefix}-right`,
         right,
@@ -425,22 +406,14 @@ export function processStageLayout(
         bottomY,
         wallOpts
       ),
-      segmentCollider(
-        `${idPrefix}-left`,
-        left,
-        topY,
-        left,
-        bottomY,
-        { ...wallOpts, thickness: Math.max(6, thickness - 2) }
-      ),
-      segmentCollider(
-        `${idPrefix}-right`,
-        right,
-        topY,
-        right,
-        bottomY,
-        { ...wallOpts, thickness: Math.max(6, thickness) }
-      )
+      segmentCollider(`${idPrefix}-left`, left, topY, left, bottomY, {
+        ...wallOpts,
+        thickness: Math.max(6, thickness - 2)
+      }),
+      segmentCollider(`${idPrefix}-right`, right, topY, right, bottomY, {
+        ...wallOpts,
+        thickness: Math.max(6, thickness)
+      })
     )
   }
 
@@ -451,8 +424,7 @@ export function processStageLayout(
 
   const membranes: ProcessVolumeMembraneBand[] = (options.membranes ?? []).map(
     (membrane) => {
-      const x =
-        membraneSpanLeft + clamp(membrane.offset, 0, 1) * membraneSpan
+      const x = membraneSpanLeft + clamp(membrane.offset, 0, 1) * membraneSpan
       const width = membrane.width ?? 18 + membrane.cost * 18
       const height = usableHeight - 16
       const y = midY + (membrane.wobble ?? 0) * 0.25
@@ -563,12 +535,7 @@ function regionBase(
     label: options.label,
     description: options.description,
     kind: options.kind,
-    shape: aabbFromCenter(
-      options.x,
-      options.y,
-      options.width,
-      options.height
-    ),
+    shape: aabbFromCenter(options.x, options.y, options.width, options.height),
     bodyFilter: options.bodyFilter,
     collider: options.collider,
     colliderThickness: options.colliderThickness,
@@ -607,7 +574,7 @@ export function processStageRegions(
     const authoredMetadata =
       typeof options.metadata === "function"
         ? options.metadata(stage)
-        : options.metadata ?? {}
+        : (options.metadata ?? {})
     return {
       ...regionBase({
         id: idPrefix ? `${idPrefix}:${stage.id}` : stage.id,

@@ -43,7 +43,9 @@ describe("useHydrationLifecycle cleanup", () => {
     function Probe() {
       const storeRef = useRef<{ cancelIntroAnimation?: () => void } | null>({})
       const dirtyRef = useRef(false)
-      const renderFnRef = useRef(() => { calls.push("renderFn") })
+      const renderFnRef = useRef(() => {
+        calls.push("renderFn")
+      })
       useHydrationLifecycle({
         // Internally `useHydration` flips this from false to true
         // after the first commit. We hard-wire it to true here and
@@ -53,7 +55,7 @@ describe("useHydrationLifecycle cleanup", () => {
         storeRef,
         dirtyRef,
         renderFnRef,
-        cleanup: () => calls.push("cleanup"),
+        cleanup: () => calls.push("cleanup")
       })
       return null
     }
@@ -70,7 +72,9 @@ describe("useHydrationLifecycle cleanup", () => {
     function Probe() {
       const storeRef = useRef<{ cancelIntroAnimation?: () => void } | null>({})
       const dirtyRef = useRef(false)
-      const renderFnRef = useRef(() => { calls.push("render") })
+      const renderFnRef = useRef(() => {
+        calls.push("render")
+      })
       useHydrationLifecycle({
         hydrated: true,
         wasHydratingFromSSR: false,
@@ -92,20 +96,25 @@ describe("useHydrationLifecycle cleanup", () => {
       const [hydrated, setHydrated] = React.useState(false)
       const storeRef = useRef<{ cancelIntroAnimation?: () => void } | null>({})
       const dirtyRef = useRef(false)
-      const renderFnRef = useRef(() => { calls.push(`renderFn(hydrated=${hydrated})`) })
+      const renderFnRef = useRef(() => {
+        calls.push(`renderFn(hydrated=${hydrated})`)
+      })
       // Update the renderFn closure on every render so it sees the
       // current `hydrated` value.
-      renderFnRef.current = () => { calls.push(`renderFn(hydrated=${hydrated})`) }
+      renderFnRef.current = () => {
+        calls.push(`renderFn(hydrated=${hydrated})`)
+      }
       useHydrationLifecycle({
         hydrated,
         wasHydratingFromSSR: false,
         storeRef,
         dirtyRef,
         renderFnRef,
-        cleanup: () => calls.push("cleanup"),
+        cleanup: () => calls.push("cleanup")
       })
       // Expose a setter so the test can flip hydrated from outside.
-      ;(globalThis as { __setHydrated?: (v: boolean) => void }).__setHydrated = setHydrated
+      ;(globalThis as { __setHydrated?: (v: boolean) => void }).__setHydrated =
+        setHydrated
       return null
     }
     let unmount: () => void = () => {}
@@ -117,19 +126,21 @@ describe("useHydrationLifecycle cleanup", () => {
     // Flip the hydrated flag — exactly the transition that previously
     // fired the cleanup.
     await act(async () => {
-      ;(globalThis as { __setHydrated?: (v: boolean) => void }).__setHydrated?.(true)
+      ;(globalThis as { __setHydrated?: (v: boolean) => void }).__setHydrated?.(
+        true
+      )
     })
     // The layout effect re-fires (new renderFn call), but the
     // cleanup must NOT fire — that was the regression.
     expect(calls).toEqual([
       "renderFn(hydrated=false)",
-      "renderFn(hydrated=true)",
+      "renderFn(hydrated=true)"
     ])
     unmount()
     expect(calls).toEqual([
       "renderFn(hydrated=false)",
       "renderFn(hydrated=true)",
-      "cleanup",
+      "cleanup"
     ])
   })
 
@@ -137,7 +148,9 @@ describe("useHydrationLifecycle cleanup", () => {
     // Defensive guarantee: a parent that recreates the cleanup arrow
     // every render shouldn't see a stale closure fire on unmount.
     const calls: string[] = []
-    let activeCleanup = () => { calls.push("cleanup-A") }
+    let activeCleanup = () => {
+      calls.push("cleanup-A")
+    }
     function Probe({ which }: { which: "A" | "B" }) {
       const storeRef = useRef<{ cancelIntroAnimation?: () => void } | null>({})
       const dirtyRef = useRef(false)
@@ -148,12 +161,14 @@ describe("useHydrationLifecycle cleanup", () => {
         storeRef,
         dirtyRef,
         renderFnRef,
-        cleanup: activeCleanup,
+        cleanup: activeCleanup
       })
       return <span>{which}</span>
     }
     const { rerender, unmount } = render(<Probe which="A" />)
-    activeCleanup = () => { calls.push("cleanup-B") }
+    activeCleanup = () => {
+      calls.push("cleanup-B")
+    }
     rerender(<Probe which="B" />)
     expect(calls).toEqual([])
     unmount()

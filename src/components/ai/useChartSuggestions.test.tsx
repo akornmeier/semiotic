@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it } from "vitest"
 import {
   enableConversationArc,
   getConversationArcStore,
-  type ConversationArcEvent,
+  type ConversationArcEvent
 } from "./conversationArc"
 import { useChartSuggestions } from "./useChartSuggestions"
 
@@ -17,7 +17,7 @@ afterEach(() => {
 const TREND_DATA = Array.from({ length: 12 }, (_, i) => ({
   month: i + 1,
   revenue: 1000 + i * 100,
-  cost: 800 + i * 60,
+  cost: 800 + i * 60
 }))
 
 describe("useChartSuggestions — conversation-arc instrumentation", () => {
@@ -38,7 +38,10 @@ describe("useChartSuggestions — conversation-arc instrumentation", () => {
 
     const events = seen.filter((e) => e.type === "suggestion-shown")
     expect(events).toHaveLength(1)
-    const e = events[0] as Extract<ConversationArcEvent, { type: "suggestion-shown" }>
+    const e = events[0] as Extract<
+      ConversationArcEvent,
+      { type: "suggestion-shown" }
+    >
     expect(e.intent).toBe("trend")
     expect(e.components.length).toBeGreaterThan(0)
     expect(typeof e.topScore).toBe("number")

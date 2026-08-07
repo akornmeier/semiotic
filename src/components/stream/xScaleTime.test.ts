@@ -22,7 +22,7 @@ describe("PipelineStore xScaleType=time integration", () => {
       windowSize: 200,
       windowMode: "sliding",
       arrowOfTime: "right",
-      extentPadding: 0.05,
+      extentPadding: 0.05
     })
 
     // Ingest bounded data
@@ -44,12 +44,12 @@ describe("PipelineStore xScaleType=time integration", () => {
     expect(ticks[0]).toBeInstanceOf(Date)
 
     // Format check: should produce real dates, not "Dec 31"
-    const formatted = ticks.map(t => {
+    const formatted = ticks.map((t) => {
       const d = new Date(t)
       return `${d.toLocaleString("en", { month: "short" })} ${d.getDate()}`
     })
     // None should say "Dec 31" (that would mean scaleLinear was used)
-    const dec31Count = formatted.filter(f => f.includes("Dec 31")).length
+    const dec31Count = formatted.filter((f) => f.includes("Dec 31")).length
     expect(dec31Count).toBe(0)
   })
 
@@ -57,7 +57,7 @@ describe("PipelineStore xScaleType=time integration", () => {
     const data = [
       { month: "2026-01", value: 10 },
       { month: "2026-02", value: 20 },
-      { month: "2026-03", value: 15 },
+      { month: "2026-03", value: 15 }
     ]
 
     const store = new PipelineStore({
@@ -69,7 +69,7 @@ describe("PipelineStore xScaleType=time integration", () => {
       windowSize: 200,
       windowMode: "sliding",
       arrowOfTime: "right",
-      extentPadding: 0.05,
+      extentPadding: 0.05
     })
 
     store.ingest({ inserts: data, bounded: true })
@@ -84,7 +84,11 @@ describe("PipelineStore xScaleType=time integration", () => {
     expect(lineNode?.type).toBe("line")
     if (lineNode?.type === "line") {
       expect(lineNode.path).toHaveLength(3)
-      expect(lineNode.path.every(([x, y]) => Number.isFinite(x) && Number.isFinite(y))).toBe(true)
+      expect(
+        lineNode.path.every(
+          ([x, y]) => Number.isFinite(x) && Number.isFinite(y)
+        )
+      ).toBe(true)
     }
   })
 
@@ -103,7 +107,7 @@ describe("PipelineStore xScaleType=time integration", () => {
       windowSize: 200,
       windowMode: "sliding",
       arrowOfTime: "right",
-      extentPadding: 0.05,
+      extentPadding: 0.05
     })
 
     store.ingest({ inserts: data, bounded: true })

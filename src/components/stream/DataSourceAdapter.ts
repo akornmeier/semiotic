@@ -38,15 +38,22 @@ export class DataSourceAdapter<T extends object = Datum> {
   /** Whether a microtask flush is already scheduled */
   private flushScheduled = false
 
-  constructor(callback: ChangesetCallback<T>, options?: { chunkThreshold?: number; chunkSize?: number }) {
+  constructor(
+    callback: ChangesetCallback<T>,
+    options?: { chunkThreshold?: number; chunkSize?: number }
+  ) {
     this.callback = callback
     this.chunkThreshold = options?.chunkThreshold ?? CHUNK_THRESHOLD
     this.chunkSize = options?.chunkSize ?? CHUNK_SIZE
   }
 
   /** Update chunking options without recreating the adapter. */
-  updateChunkOptions(options: { chunkThreshold?: number; chunkSize?: number }): void {
-    if (options.chunkThreshold != null) this.chunkThreshold = options.chunkThreshold
+  updateChunkOptions(options: {
+    chunkThreshold?: number
+    chunkSize?: number
+  }): void {
+    if (options.chunkThreshold != null)
+      this.chunkThreshold = options.chunkThreshold
     if (options.chunkSize != null) this.chunkSize = options.chunkSize
   }
 
@@ -100,7 +107,11 @@ export class DataSourceAdapter<T extends object = Datum> {
     // Large dataset — progressive chunked ingestion.
     // First chunk is bounded: true (resets buffer and sizes it to full length).
     // Subsequent chunks are bounded: false (appends without clearing).
-    this.callback({ inserts: data.slice(0, this.chunkSize), bounded: true, totalSize: data.length })
+    this.callback({
+      inserts: data.slice(0, this.chunkSize),
+      bounded: true,
+      totalSize: data.length
+    })
 
     let offset = this.chunkSize
     const scheduleNext = () => {
@@ -168,7 +179,11 @@ export class DataSourceAdapter<T extends object = Datum> {
     this.flushScheduled = false
 
     if (data.length <= this.chunkThreshold) {
-      this.callback({ inserts: data, bounded: true, preserveCategoryOrder: true })
+      this.callback({
+        inserts: data,
+        bounded: true,
+        preserveCategoryOrder: true
+      })
       return
     }
 
@@ -176,7 +191,7 @@ export class DataSourceAdapter<T extends object = Datum> {
       inserts: data.slice(0, this.chunkSize),
       bounded: true,
       preserveCategoryOrder: true,
-      totalSize: data.length,
+      totalSize: data.length
     })
 
     let offset = this.chunkSize

@@ -1,13 +1,29 @@
 import { describe, it, expect } from "vitest"
 import { packedClusterMatrix } from "./packedClusterMatrix"
 import type { PackedClusterMatrixConfig } from "./packedClusterMatrix"
-import { shade, makeShade, readField, dimFor, matchesHighlight, signatureKey, LayoutCache } from "./recipeUtils"
-import { roundedEnclosure, boundsOf, bandLabel, markCallout } from "./recipeChrome"
+import {
+  shade,
+  makeShade,
+  readField,
+  dimFor,
+  matchesHighlight,
+  signatureKey,
+  LayoutCache
+} from "./recipeUtils"
+import {
+  roundedEnclosure,
+  boundsOf,
+  bandLabel,
+  markCallout
+} from "./recipeChrome"
 import { legendGroupsFrom } from "./recipeLegend"
 import { symbolPathString } from "../stream/symbolPath"
 import { networkSceneNodeToSVG } from "../stream/SceneToSVG"
 import type { ReactElement } from "react"
-import type { NetworkLayoutContext, NetworkLayoutSelection } from "../stream/networkCustomLayout"
+import type {
+  NetworkLayoutContext,
+  NetworkLayoutSelection
+} from "../stream/networkCustomLayout"
 import type { RealtimeNode, NetworkSymbolNode } from "../stream/networkTypes"
 import type { Datum } from "../charts/shared/datumTypes"
 
@@ -27,7 +43,8 @@ function findElements(
     const el = node as { type: unknown; props?: Record<string, unknown> }
     const found: FoundElement = { type: el.type, props: el.props ?? {} }
     if (pred(found)) out.push(found)
-    if (el.props && "children" in el.props) findElements(el.props.children, pred, out)
+    if (el.props && "children" in el.props)
+      findElements(el.props.children, pred, out)
   }
   return out
 }
@@ -45,7 +62,10 @@ type Sat = {
 
 function nodesFrom(rows: Sat[]): RealtimeNode[] {
   // The frame hands recipes ingest-wrapped nodes: fields live on `node.data`.
-  return rows.map((r) => ({ id: r.id, data: r as unknown as Datum })) as unknown as RealtimeNode[]
+  return rows.map((r) => ({
+    id: r.id,
+    data: r as unknown as Datum
+  })) as unknown as RealtimeNode[]
 }
 
 function makeCtx(
@@ -56,25 +76,80 @@ function makeCtx(
   return {
     nodes,
     edges: [],
-    dimensions: { width: 600, height: 400, plot: { x: 0, y: 0, width: 600, height: 400 } },
-    theme: { semantic: { primary: "#4e79a7" }, categorical: ["#4e79a7", "#f28e2c", "#59a14f"] },
+    dimensions: {
+      width: 600,
+      height: 400,
+      plot: { x: 0, y: 0, width: 600, height: 400 }
+    },
+    theme: {
+      semantic: { primary: "#4e79a7" },
+      categorical: ["#4e79a7", "#f28e2c", "#59a14f"]
+    },
     resolveColor: (key: string) => {
       let h = 0
       for (let i = 0; i < key.length; i++) h = (h * 31 + key.charCodeAt(i)) | 0
       return ["#4e79a7", "#f28e2c", "#59a14f"][Math.abs(h) % 3]
     },
     config,
-    selection,
+    selection
   }
 }
 
 const SAMPLE: Sat[] = [
-  { id: "a1", region: "US", orbit: "LEO", mass: 200, category: "Comms", klass: "Biz", launch: "2019-01-01" },
-  { id: "a2", region: "US", orbit: "LEO", mass: 1200, category: "Imaging", klass: "Defense", launch: "2010-01-01" },
-  { id: "a3", region: "US", orbit: "GEO", mass: 4000, category: "Comms", klass: "Biz", launch: "2001-01-01" },
-  { id: "b1", region: "EU", orbit: "LEO", mass: 300, category: "Research", klass: "Civil", launch: "2015-01-01" },
-  { id: "b2", region: "EU", orbit: "GEO", mass: 2500, category: "Comms", klass: "Civil", launch: "2008-01-01" },
-  { id: "c1", region: "China", orbit: "MEO", mass: 1500, category: "Navigation", klass: "Defense", launch: "2018-01-01" },
+  {
+    id: "a1",
+    region: "US",
+    orbit: "LEO",
+    mass: 200,
+    category: "Comms",
+    klass: "Biz",
+    launch: "2019-01-01"
+  },
+  {
+    id: "a2",
+    region: "US",
+    orbit: "LEO",
+    mass: 1200,
+    category: "Imaging",
+    klass: "Defense",
+    launch: "2010-01-01"
+  },
+  {
+    id: "a3",
+    region: "US",
+    orbit: "GEO",
+    mass: 4000,
+    category: "Comms",
+    klass: "Biz",
+    launch: "2001-01-01"
+  },
+  {
+    id: "b1",
+    region: "EU",
+    orbit: "LEO",
+    mass: 300,
+    category: "Research",
+    klass: "Civil",
+    launch: "2015-01-01"
+  },
+  {
+    id: "b2",
+    region: "EU",
+    orbit: "GEO",
+    mass: 2500,
+    category: "Comms",
+    klass: "Civil",
+    launch: "2008-01-01"
+  },
+  {
+    id: "c1",
+    region: "China",
+    orbit: "MEO",
+    mass: 1500,
+    category: "Navigation",
+    klass: "Defense",
+    launch: "2018-01-01"
+  }
 ]
 
 const baseConfig: PackedClusterMatrixConfig = {
@@ -86,7 +161,7 @@ const baseConfig: PackedClusterMatrixConfig = {
   shadeAccessor: "launch",
   columnOrder: ["US", "EU", "China"],
   rowOrder: ["LEO", "MEO", "GEO"],
-  symbolMap: { Biz: "circle", Civil: "star", Defense: "triangle" },
+  symbolMap: { Biz: "circle", Civil: "star", Defense: "triangle" }
 }
 
 describe("packedClusterMatrix", () => {
@@ -134,7 +209,14 @@ describe("packedClusterMatrix", () => {
 
   it("dims glyphs that don't match a highlight", () => {
     const result = packedClusterMatrix(
-      makeCtx({ ...baseConfig, highlight: { field: "category", value: "Comms" }, dimOpacity: 0.1 }, nodesFrom(SAMPLE))
+      makeCtx(
+        {
+          ...baseConfig,
+          highlight: { field: "category", value: "Comms" },
+          dimOpacity: 0.1
+        },
+        nodesFrom(SAMPLE)
+      )
     )
     const symbols = (result.sceneNodes ?? []).filter(
       (n): n is NetworkSymbolNode => n.type === "symbol"
@@ -148,11 +230,20 @@ describe("packedClusterMatrix", () => {
   it("highlights an exact region×orbit cell with a multi-field AND highlight", () => {
     const result = packedClusterMatrix(
       makeCtx(
-        { ...baseConfig, highlight: [{ field: "region", value: "US" }, { field: "orbit", value: "LEO" }], dimOpacity: 0.1 },
+        {
+          ...baseConfig,
+          highlight: [
+            { field: "region", value: "US" },
+            { field: "orbit", value: "LEO" }
+          ],
+          dimOpacity: 0.1
+        },
         nodesFrom(SAMPLE)
       )
     )
-    const symbols = (result.sceneNodes ?? []).filter((n): n is NetworkSymbolNode => n.type === "symbol")
+    const symbols = (result.sceneNodes ?? []).filter(
+      (n): n is NetworkSymbolNode => n.type === "symbol"
+    )
     for (const n of symbols) {
       const d = n.datum as Sat
       const lit = d.region === "US" && d.orbit === "LEO"
@@ -163,25 +254,43 @@ describe("packedClusterMatrix", () => {
   it("dims glyphs outside an active shared selection", () => {
     const selection: NetworkLayoutSelection = {
       isActive: true,
-      predicate: (d) => (d as Sat).region === "US",
+      predicate: (d) => (d as Sat).region === "US"
     }
-    const result = packedClusterMatrix(makeCtx(baseConfig, nodesFrom(SAMPLE), selection))
+    const result = packedClusterMatrix(
+      makeCtx(baseConfig, nodesFrom(SAMPLE), selection)
+    )
     const symbols = (result.sceneNodes ?? []).filter(
       (n): n is NetworkSymbolNode => n.type === "symbol"
     )
-    expect(symbols.filter((n) => (n.datum as Sat).region === "US").every((n) => n.style.opacity === 1)).toBe(true)
-    expect(symbols.filter((n) => (n.datum as Sat).region !== "US").every((n) => (n.style.opacity ?? 1) < 1)).toBe(true)
+    expect(
+      symbols
+        .filter((n) => (n.datum as Sat).region === "US")
+        .every((n) => n.style.opacity === 1)
+    ).toBe(true)
+    expect(
+      symbols
+        .filter((n) => (n.datum as Sat).region !== "US")
+        .every((n) => (n.style.opacity ?? 1) < 1)
+    ).toBe(true)
   })
 
   it("draws a marker dot (in the overlay) for flagged records", () => {
     const flagged = SAMPLE.map((s) => (s.id === "b1" ? { ...s, uk: true } : s))
     const result = packedClusterMatrix(
-      makeCtx({ ...baseConfig, markerAccessor: "uk", markerColor: "#fff" }, nodesFrom(flagged))
+      makeCtx(
+        { ...baseConfig, markerAccessor: "uk", markerColor: "#fff" },
+        nodesFrom(flagged)
+      )
     )
     // Markers are decorative overlay circles (not scene nodes), so they don't
     // become separate hit/keyboard-nav targets over their own glyph.
-    expect((result.sceneNodes ?? []).some((n) => n.type === "circle")).toBe(false)
-    const markers = findElements(result.overlays, (el) => el.type === "circle" && el.props?.fill === "#fff")
+    expect((result.sceneNodes ?? []).some((n) => n.type === "circle")).toBe(
+      false
+    )
+    const markers = findElements(
+      result.overlays,
+      (el) => el.type === "circle" && el.props?.fill === "#fff"
+    )
     expect(markers).toHaveLength(1)
   })
 
@@ -202,7 +311,14 @@ describe("packedClusterMatrix", () => {
 
   it("falls back to a single default shape with no symbolAccessor", () => {
     const result = packedClusterMatrix(
-      makeCtx({ columnAccessor: "region", rowAccessor: "orbit", defaultSymbol: "diamond" }, nodesFrom(SAMPLE))
+      makeCtx(
+        {
+          columnAccessor: "region",
+          rowAccessor: "orbit",
+          defaultSymbol: "diamond"
+        },
+        nodesFrom(SAMPLE)
+      )
     )
     const symbols = (result.sceneNodes ?? []).filter(
       (n): n is NetworkSymbolNode => n.type === "symbol"
@@ -226,15 +342,20 @@ describe("packedClusterMatrix", () => {
       iconMap: { Civil: "star" },
       iconColor: "#fff",
       columnOrder: ["US", "EU", "China"],
-      rowOrder: ["LEO", "MEO", "GEO"],
+      rowOrder: ["LEO", "MEO", "GEO"]
     }
     const result = packedClusterMatrix(makeCtx(cfg, nodesFrom(SAMPLE)))
-    const symbols = (result.sceneNodes ?? []).filter((n): n is NetworkSymbolNode => n.type === "symbol")
+    const symbols = (result.sceneNodes ?? []).filter(
+      (n): n is NetworkSymbolNode => n.type === "symbol"
+    )
     expect(symbols.every((n) => n.symbolType === "circle")).toBe(true)
     // Two Civil records (b1, b2) → two stroked icon paths in the overlay.
     const icons = findElements(
       result.overlays,
-      (el) => el.type === "path" && el.props?.fill === "none" && el.props?.stroke === "#fff"
+      (el) =>
+        el.type === "path" &&
+        el.props?.fill === "none" &&
+        el.props?.stroke === "#fff"
     )
     expect(icons).toHaveLength(SAMPLE.filter((s) => s.klass === "Civil").length)
   })
@@ -242,7 +363,10 @@ describe("packedClusterMatrix", () => {
   it("banded mode draws one enclosure per row-band; stacked draws one per cell", () => {
     const enclosureCount = (cfg: PackedClusterMatrixConfig) => {
       const r = packedClusterMatrix(makeCtx(cfg, nodesFrom(SAMPLE)))
-      return findElements(r.overlays, (el) => el.type === "rect" && el.props?.fill === "none").length
+      return findElements(
+        r.overlays,
+        (el) => el.type === "rect" && el.props?.fill === "none"
+      ).length
     }
     // SAMPLE: rows {LEO, MEO, GEO} = 3 bands; cells {US-LEO,US-GEO,EU-LEO,EU-GEO,China-MEO} = 5.
     expect(enclosureCount({ ...baseConfig, rowMode: "banded" })).toBe(3)
@@ -251,7 +375,13 @@ describe("packedClusterMatrix", () => {
 
   it("renders a callout (ring + connector + label) to the matching mark", () => {
     const result = packedClusterMatrix(
-      makeCtx({ ...baseConfig, callouts: [{ field: "id", value: "a1", label: "Probe A1" }] }, nodesFrom(SAMPLE))
+      makeCtx(
+        {
+          ...baseConfig,
+          callouts: [{ field: "id", value: "a1", label: "Probe A1" }]
+        },
+        nodesFrom(SAMPLE)
+      )
     )
     const labels = findElements(result.overlays, (el) => el.type === "text")
     expect(labels.some((el) => el.props?.children === "Probe A1")).toBe(true)
@@ -260,7 +390,13 @@ describe("packedClusterMatrix", () => {
 
 describe("recipeChrome kit", () => {
   it("roundedEnclosure returns a stroked, non-filled rect", () => {
-    const el = roundedEnclosure({ x: 1, y: 2, width: 10, height: 20, stroke: "#fff" }) as {
+    const el = roundedEnclosure({
+      x: 1,
+      y: 2,
+      width: 10,
+      height: 20,
+      stroke: "#fff"
+    }) as {
       type: string
       props: Record<string, unknown>
     }
@@ -272,7 +408,13 @@ describe("recipeChrome kit", () => {
 
   it("boundsOf computes a padded bounding box, null when empty", () => {
     expect(boundsOf([], 2)).toBeNull()
-    const b = boundsOf([{ x: 10, y: 10, r: 2 }, { x: 20, y: 30, r: 4 }], 1)!
+    const b = boundsOf(
+      [
+        { x: 10, y: 10, r: 2 },
+        { x: 20, y: 30, r: 4 }
+      ],
+      1
+    )!
     expect(b.x).toBe(10 - 2 - 1)
     expect(b.y).toBe(10 - 2 - 1)
     expect(b.width).toBe(20 + 4 - (10 - 2) + 2)
@@ -280,17 +422,33 @@ describe("recipeChrome kit", () => {
 
   it("bandLabel suppresses a label that would overflow maxWidth", () => {
     expect(bandLabel({ text: "x", x: 0, y: 0, maxWidth: 100 })).not.toBeNull()
-    expect(bandLabel({ text: "a very long label that overflows", x: 0, y: 0, maxWidth: 20 })).toBeNull()
+    expect(
+      bandLabel({
+        text: "a very long label that overflows",
+        x: 0,
+        y: 0,
+        maxWidth: 20
+      })
+    ).toBeNull()
   })
 
   it("markCallout draws a connector path and a label, plus a ring when markRadius>0", () => {
-    const el = markCallout({ markX: 50, markY: 50, labelX: 50, labelY: 100, label: "L", markRadius: 6 }) as {
+    const el = markCallout({
+      markX: 50,
+      markY: 50,
+      labelX: 50,
+      labelY: 100,
+      label: "L",
+      markRadius: 6
+    }) as {
       props: { children: unknown }
     }
     const kids = findElements(el, () => true)
     expect(kids.some((k) => k.type === "path")).toBe(true)
     expect(kids.some((k) => k.type === "circle")).toBe(true)
-    expect(kids.some((k) => k.type === "text" && k.props?.children === "L")).toBe(true)
+    expect(
+      kids.some((k) => k.type === "text" && k.props?.children === "L")
+    ).toBe(true)
   })
 })
 
@@ -307,14 +465,25 @@ describe("symbol marks are keyboard-navigable", () => {
   it("extractNetworkNavPoints includes symbol nodes", async () => {
     const { extractNetworkNavPoints } = await import("../stream/keyboardNav")
     const result = packedClusterMatrix(makeCtx(baseConfig, nodesFrom(SAMPLE)))
-    const navPoints = extractNetworkNavPoints((result.sceneNodes ?? []) as never)
+    const navPoints = extractNetworkNavPoints(
+      (result.sceneNodes ?? []) as never
+    )
     // Every emitted glyph should yield a nav point (was 0 before symbol support).
     expect(navPoints.length).toBe(SAMPLE.length)
   })
 })
 
 describe("symbolPathString", () => {
-  const names = ["circle", "square", "triangle", "diamond", "star", "cross", "wye", "chevron"]
+  const names = [
+    "circle",
+    "square",
+    "triangle",
+    "diamond",
+    "star",
+    "cross",
+    "wye",
+    "chevron"
+  ]
   it("produces a non-empty path for every named shape", () => {
     for (const n of names) {
       const d = symbolPathString(n, 120)
@@ -324,8 +493,12 @@ describe("symbolPathString", () => {
     }
   })
   it("distinguishes shapes", () => {
-    expect(symbolPathString("circle", 120)).not.toEqual(symbolPathString("triangle", 120))
-    expect(symbolPathString("chevron", 120)).not.toEqual(symbolPathString("star", 120))
+    expect(symbolPathString("circle", 120)).not.toEqual(
+      symbolPathString("triangle", 120)
+    )
+    expect(symbolPathString("chevron", 120)).not.toEqual(
+      symbolPathString("star", 120)
+    )
   })
   it("returns a custom path verbatim", () => {
     expect(symbolPathString("circle", 120, "M0,0L1,1Z")).toBe("M0,0L1,1Z")
@@ -342,9 +515,12 @@ describe("networkSceneNodeToSVG (symbol)", () => {
       symbolType: "star",
       style: { fill: "#7b52c9", opacity: 0.9 },
       datum: { id: "x" },
-      id: "x",
+      id: "x"
     }
-    const el = networkSceneNodeToSVG(node, 0) as { type: string; props: Record<string, unknown> }
+    const el = networkSceneNodeToSVG(node, 0) as {
+      type: string
+      props: Record<string, unknown>
+    }
     expect(el.type).toBe("path")
     expect(typeof el.props.d).toBe("string")
     expect((el.props.d as string).length).toBeGreaterThan(0)
@@ -377,8 +553,18 @@ describe("dimFor / matchesHighlight", () => {
   it("matchesHighlight: single + AND-array constraints", () => {
     expect(matchesHighlight(d, { field: "region", value: "US" })).toBe(true)
     expect(matchesHighlight(d, { field: "region", value: "EU" })).toBe(false)
-    expect(matchesHighlight(d, [{ field: "region", value: "US" }, { field: "orbit", value: "LEO" }])).toBe(true)
-    expect(matchesHighlight(d, [{ field: "region", value: "US" }, { field: "orbit", value: "GEO" }])).toBe(false)
+    expect(
+      matchesHighlight(d, [
+        { field: "region", value: "US" },
+        { field: "orbit", value: "LEO" }
+      ])
+    ).toBe(true)
+    expect(
+      matchesHighlight(d, [
+        { field: "region", value: "US" },
+        { field: "orbit", value: "GEO" }
+      ])
+    ).toBe(false)
   })
 
   it("dimFor: no cue ⇒ everything at baseOpacity", () => {
@@ -387,22 +573,47 @@ describe("dimFor / matchesHighlight", () => {
   })
 
   it("dimFor: highlight lights matches, dims the rest", () => {
-    expect(dimFor(d, { highlight: { field: "region", value: "US" }, dimOpacity: 0.1 })).toBe(1)
-    expect(dimFor(d, { highlight: { field: "region", value: "EU" }, dimOpacity: 0.1 })).toBe(0.1)
+    expect(
+      dimFor(d, {
+        highlight: { field: "region", value: "US" },
+        dimOpacity: 0.1
+      })
+    ).toBe(1)
+    expect(
+      dimFor(d, {
+        highlight: { field: "region", value: "EU" },
+        dimOpacity: 0.1
+      })
+    ).toBe(0.1)
   })
 
   it("dimFor: predicate composes with highlight (AND)", () => {
     // matches highlight but fails predicate ⇒ dimmed
     expect(
-      dimFor(d, { highlight: { field: "region", value: "US" }, predicate: () => false, dimOpacity: 0.2 })
+      dimFor(d, {
+        highlight: { field: "region", value: "US" },
+        predicate: () => false,
+        dimOpacity: 0.2
+      })
     ).toBe(0.2)
   })
 
   it("dimFor: brighten lifts the matched opacity, capped at 1", () => {
     // parallelCoordinates: base 0.45 + 0.4 brighten on a match
-    expect(dimFor(d, { predicate: () => true, baseOpacity: 0.45, brighten: 0.4 })).toBeCloseTo(0.85)
-    expect(dimFor(d, { predicate: () => true, baseOpacity: 0.8, brighten: 0.4 })).toBe(1)
-    expect(dimFor(d, { predicate: () => false, baseOpacity: 0.45, dimOpacity: 0.08, brighten: 0.4 })).toBe(0.08)
+    expect(
+      dimFor(d, { predicate: () => true, baseOpacity: 0.45, brighten: 0.4 })
+    ).toBeCloseTo(0.85)
+    expect(
+      dimFor(d, { predicate: () => true, baseOpacity: 0.8, brighten: 0.4 })
+    ).toBe(1)
+    expect(
+      dimFor(d, {
+        predicate: () => false,
+        baseOpacity: 0.45,
+        dimOpacity: 0.08,
+        brighten: 0.4
+      })
+    ).toBe(0.08)
   })
 })
 
@@ -415,7 +626,10 @@ describe("signatureKey / LayoutCache", () => {
   it("LayoutCache.getOrCompute computes on miss, reuses on hit", () => {
     const cache = new LayoutCache<number>(3)
     let calls = 0
-    const compute = () => { calls++; return 42 }
+    const compute = () => {
+      calls++
+      return 42
+    }
     expect(cache.getOrCompute("k", compute)).toBe(42)
     expect(cache.getOrCompute("k", compute)).toBe(42)
     expect(calls).toBe(1) // second call was a cache hit
@@ -435,7 +649,10 @@ describe("signatureKey / LayoutCache", () => {
 
 describe("legendGroupsFrom", () => {
   it("builds a fill color group from a colorMap", () => {
-    const [g] = legendGroupsFrom({ colorMap: { A: "#f00", B: "#0f0" }, colorLabel: "Cat" })
+    const [g] = legendGroupsFrom({
+      colorMap: { A: "#f00", B: "#0f0" },
+      colorLabel: "Cat"
+    })
     expect(g.label).toBe("Cat")
     expect(g.type).toBe("fill")
     expect(g.items.map((i) => i.label)).toEqual(["A", "B"])
@@ -443,17 +660,26 @@ describe("legendGroupsFrom", () => {
   })
 
   it("builds a color group from keys + resolver, line type", () => {
-    const [g] = legendGroupsFrom({ keys: ["x"], color: (k) => (k === "x" ? "#abc" : "#000"), colorType: "line" })
+    const [g] = legendGroupsFrom({
+      keys: ["x"],
+      color: (k) => (k === "x" ? "#abc" : "#000"),
+      colorType: "line"
+    })
     expect(g.type).toBe("line")
     expect(g.items[0].color).toBe("#abc")
     expect(g.styleFn(g.items[0], 0).fill).toBe("none")
   })
 
   it("symbol group renders a glyph path via the function type", () => {
-    const groups = legendGroupsFrom({ symbolMap: { Civil: "star", Defense: "triangle" }, symbolLabel: "Class" })
+    const groups = legendGroupsFrom({
+      symbolMap: { Civil: "star", Defense: "triangle" },
+      symbolLabel: "Class"
+    })
     const g = groups[0]
     expect(typeof g.type).toBe("function")
-    const el = (g.type as (i: typeof g.items[0]) => ReactElement)(g.items[0]) as {
+    const el = (g.type as (i: (typeof g.items)[0]) => ReactElement)(
+      g.items[0]
+    ) as {
       type: string
       props: Record<string, unknown>
     }
@@ -463,9 +689,15 @@ describe("legendGroupsFrom", () => {
   })
 
   it("size group renders sized circles from the radius scale", () => {
-    const groups = legendGroupsFrom({ sizeStops: [10, 100], sizeRadius: (v) => Math.sqrt(v), sizeLabel: "Mass" })
+    const groups = legendGroupsFrom({
+      sizeStops: [10, 100],
+      sizeRadius: (v) => Math.sqrt(v),
+      sizeLabel: "Mass"
+    })
     const g = groups[0]
-    const el = (g.type as (i: typeof g.items[0]) => ReactElement)(g.items[1]) as {
+    const el = (g.type as (i: (typeof g.items)[0]) => ReactElement)(
+      g.items[1]
+    ) as {
       type: string
       props: Record<string, unknown>
     }
@@ -478,7 +710,7 @@ describe("legendGroupsFrom", () => {
       colorMap: { A: "#f00" },
       symbolMap: { S: "star" },
       sizeStops: [1],
-      sizeRadius: () => 4,
+      sizeRadius: () => 4
     })
     expect(groups).toHaveLength(3)
     expect(groups[0].type).toBe("fill")

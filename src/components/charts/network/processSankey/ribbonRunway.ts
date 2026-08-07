@@ -25,7 +25,7 @@ interface RibbonRunwayEdge {
 export function computeFeederRibbonRunwayStarts(
   nodes: readonly RibbonRunwayNode[],
   edges: readonly RibbonRunwayEdge[],
-  domain: readonly [number, number],
+  domain: readonly [number, number]
 ): Map<string, number> {
   const incomingNodeIds = new Set(edges.map((edge) => edge.target))
   const nodeById = new Map(nodes.map((node) => [node.id, node]))
@@ -50,15 +50,24 @@ export function computeFeederRibbonRunwayStarts(
   }
   const lockstepGroups = new Set<string>()
   for (const [group, members] of groupMembers) {
-    const groupEdges = members.flatMap((member) => outgoingBySource.get(member.id) ?? [])
+    const groupEdges = members.flatMap(
+      (member) => outgoingBySource.get(member.id) ?? []
+    )
     const departureTimes = new Set(groupEdges.map((edge) => edge.startTime))
-    if (groupEdges.length > 0 && departureTimes.size === 1 && members.every((member) => {
-      const start = member.xExtent?.[0]
-      const departure = groupEdges[0].startTime
-      return !incomingNodeIds.has(member.id) &&
-        (outgoingBySource.get(member.id)?.length ?? 0) > 0 &&
-        Number.isFinite(start) && start! < departure
-    })) {
+    if (
+      groupEdges.length > 0 &&
+      departureTimes.size === 1 &&
+      members.every((member) => {
+        const start = member.xExtent?.[0]
+        const departure = groupEdges[0].startTime
+        return (
+          !incomingNodeIds.has(member.id) &&
+          (outgoingBySource.get(member.id)?.length ?? 0) > 0 &&
+          Number.isFinite(start) &&
+          start! < departure
+        )
+      })
+    ) {
       lockstepGroups.add(group)
     }
   }
@@ -68,8 +77,8 @@ export function computeFeederRibbonRunwayStarts(
     const node = nodeById.get(source)
     if (node?.group && !lockstepGroups.has(node.group)) continue
     const explicitStart = node?.xExtent?.[0]
-    const sorted = [...outgoing].sort((a, b) =>
-      a.startTime - b.startTime || a.id.localeCompare(b.id),
+    const sorted = [...outgoing].sort(
+      (a, b) => a.startTime - b.startTime || a.id.localeCompare(b.id)
     )
     // Without xExtent, computeNode's synthesized source stock begins one data
     // unit before the first departure. A much earlier systemInTime decorates
@@ -85,17 +94,25 @@ export function computeFeederRibbonRunwayStarts(
 
       for (let cursor = index; cursor < end; cursor++) {
         const edge = sorted[cursor]
-        const hasExplicitStart = Number.isFinite(explicitStart) && explicitStart! < edge.startTime
-        const hasSystemStart = Number.isFinite(edge.systemInTime) && edge.systemInTime! < edge.startTime
+        const hasExplicitStart =
+          Number.isFinite(explicitStart) && explicitStart! < edge.startTime
+        const hasSystemStart =
+          Number.isFinite(edge.systemInTime) &&
+          edge.systemInTime! < edge.startTime
         if (!hasExplicitStart && !hasSystemStart) continue
 
         let floor = domain[0]
         if (hasExplicitStart) floor = Math.max(floor, explicitStart!)
         if (hasSystemStart) floor = Math.max(floor, edge.systemInTime!)
-        if (!hasExplicitStart && hasSystemStart && Number.isFinite(implicitStockStart)) {
+        if (
+          !hasExplicitStart &&
+          hasSystemStart &&
+          Number.isFinite(implicitStockStart)
+        ) {
           floor = Math.max(floor, implicitStockStart)
         }
-        if (previousDeparture != null) floor = Math.max(floor, previousDeparture)
+        if (previousDeparture != null)
+          floor = Math.max(floor, previousDeparture)
         if (floor < edge.startTime) runwayByEdge.set(edge.id, floor)
       }
 
@@ -104,17 +121,20 @@ export function computeFeederRibbonRunwayStarts(
     }
   }
 
-
   // A lockstep bonded group is one contiguous silhouette. Use its latest
   // member floor for every ribbon so no member begins before a neighbor exists.
   for (const [group, members] of groupMembers) {
     if (!lockstepGroups.has(group)) continue
-    const groupEdges = members.flatMap((member) => outgoingBySource.get(member.id) ?? [])
+    const groupEdges = members.flatMap(
+      (member) => outgoingBySource.get(member.id) ?? []
+    )
     if (!groupEdges.every((edge) => runwayByEdge.has(edge.id))) {
       for (const edge of groupEdges) runwayByEdge.delete(edge.id)
       continue
     }
-    const sharedFloor = Math.max(...groupEdges.map((edge) => runwayByEdge.get(edge.id)!))
+    const sharedFloor = Math.max(
+      ...groupEdges.map((edge) => runwayByEdge.get(edge.id)!)
+    )
     for (const edge of groupEdges) runwayByEdge.set(edge.id, sharedFloor)
   }
 
@@ -128,7 +148,7 @@ export function computeFeederVisualDepartureTimes(
   ribbonInputsByEdge: ReadonlyMap<string, { sx: number }>,
   runwayStartByEdge: ReadonlyMap<string, number>,
   xScale: (time: number) => number,
-  invertX: (pixel: number) => number,
+  invertX: (pixel: number) => number
 ): Map<string, number> {
   const visualDepartureByEdge = new Map<string, number>()
   for (const edge of edges) {
@@ -157,7 +177,7 @@ export type FeederVisualDepartureIndex = Map<string, Map<number, number>>
 export function indexFeederVisualDepartures(
   edges: readonly RibbonRunwayEdge[],
   visualDepartureByEdge: ReadonlyMap<string, number>,
-  sourceGroupByNode?: ReadonlyMap<string, string>,
+  sourceGroupByNode?: ReadonlyMap<string, string>
 ): FeederVisualDepartureIndex {
   const indexed: FeederVisualDepartureIndex = new Map()
   const membersByGroup = new Map<string, string[]>()
@@ -168,13 +188,24 @@ export function indexFeederVisualDepartures(
   }
   for (const edge of edges) {
     const visualTime = visualDepartureByEdge.get(edge.id)
-    if (visualTime == null || !Number.isFinite(visualTime) || !(visualTime < edge.startTime)) continue
+    if (
+      visualTime == null ||
+      !Number.isFinite(visualTime) ||
+      !(visualTime < edge.startTime)
+    )
+      continue
     const group = sourceGroupByNode?.get(edge.source)
-    const affectedNodes = group == null ? [edge.source] : (membersByGroup.get(group) ?? [edge.source])
+    const affectedNodes =
+      group == null
+        ? [edge.source]
+        : (membersByGroup.get(group) ?? [edge.source])
     for (const nodeId of affectedNodes) {
       const byTime = indexed.get(nodeId) ?? new Map<number, number>()
       const current = byTime.get(edge.startTime)
-      byTime.set(edge.startTime, current == null ? visualTime : Math.min(current, visualTime))
+      byTime.set(
+        edge.startTime,
+        current == null ? visualTime : Math.min(current, visualTime)
+      )
       indexed.set(nodeId, byTime)
     }
   }
@@ -188,7 +219,7 @@ export function indexFeederVisualDepartures(
  */
 export function projectFeederBandSamples<TSample extends FeederSample>(
   samples: readonly TSample[],
-  visualByAuthoredTime: ReadonlyMap<number, number> | undefined,
+  visualByAuthoredTime: ReadonlyMap<number, number> | undefined
 ): readonly TSample[] {
   if (!visualByAuthoredTime || visualByAuthoredTime.size === 0) return samples
 

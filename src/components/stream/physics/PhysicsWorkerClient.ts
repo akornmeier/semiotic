@@ -28,9 +28,10 @@ export function canUsePhysicsWorker(): boolean {
 export function createPhysicsWorker(): Worker {
   // Retain the literal ESM URL so consumer bundlers include this asset; use
   // the real CJS filename when tsup has erased import.meta.url.
-  const workerUrl = typeof import.meta.url === "string" && import.meta.url
-    ? new URL("./physicsWorker.js", import.meta.url)
-    : commonJsWorkerModuleUrl("physicsWorker.js")
+  const workerUrl =
+    typeof import.meta.url === "string" && import.meta.url
+      ? new URL("./physicsWorker.js", import.meta.url)
+      : commonJsWorkerModuleUrl("physicsWorker.js")
   return new Worker(workerUrl, {
     type: "module",
     name: "semiotic-physics"
@@ -46,7 +47,9 @@ function abortError(): Error {
   return error
 }
 
-function responseError(response: Extract<PhysicsWorkerResponse, { ok: false }>) {
+function responseError(
+  response: Extract<PhysicsWorkerResponse, { ok: false }>
+) {
   const error = new Error(response.error.message)
   error.name = response.error.name ?? "Error"
   if (response.error.stack) error.stack = response.error.stack
@@ -185,10 +188,7 @@ export class PhysicsWorkerSession {
     deltaSeconds: number,
     signal?: AbortSignal
   ): Promise<PhysicsWorkerFrame> {
-    const payload = await this.request(
-      { type: "tick", deltaSeconds },
-      signal
-    )
+    const payload = await this.request({ type: "tick", deltaSeconds }, signal)
     if (payload.type !== "frame") {
       throw new Error("Physics worker returned a non-frame tick response")
     }

@@ -13,14 +13,14 @@ describe("Network node coloring via nodeStyle", () => {
     { id: "Alice", group: "teamA" },
     { id: "Bob", group: "teamA" },
     { id: "Dave", group: "teamB" },
-    { id: "Eve", group: "teamB" },
+    { id: "Eve", group: "teamB" }
   ]
 
   const edges = [
     { source: "Lead", target: "Alice" },
     { source: "Lead", target: "Dave" },
     { source: "Alice", target: "Bob" },
-    { source: "Dave", target: "Eve" },
+    { source: "Dave", target: "Eve" }
   ]
 
   it("should color nodes by group when nodeStyle is provided", () => {
@@ -29,7 +29,9 @@ describe("Network node coloring via nodeStyle", () => {
       edges,
       width: 400,
       height: 300,
-      nodeStyle: (d: { data?: { group?: keyof typeof groupColors } }) => ({ fill: groupColors[d.data?.group as keyof typeof groupColors] || "#888" }),
+      nodeStyle: (d: { data?: { group?: keyof typeof groupColors } }) => ({
+        fill: groupColors[d.data?.group as keyof typeof groupColors] || "#888"
+      })
     })
 
     // Check that our specific colors appear in the SVG
@@ -42,9 +44,9 @@ describe("Network node coloring via nodeStyle", () => {
     const blueCount = (svg.match(/#a8c8f0/g) || []).length
     const redCount = (svg.match(/#f0a8a8/g) || []).length
 
-    expect(purpleCount).toBe(1)  // 1 broker node
-    expect(blueCount).toBe(2)    // 2 teamA nodes
-    expect(redCount).toBe(2)     // 2 teamB nodes
+    expect(purpleCount).toBe(1) // 1 broker node
+    expect(blueCount).toBe(2) // 2 teamA nodes
+    expect(redCount).toBe(2) // 2 teamB nodes
   })
 
   it("should respect pre-set x/y positions with iterations=0", () => {
@@ -52,17 +54,25 @@ describe("Network node coloring via nodeStyle", () => {
     const pinnedNodes = [
       { id: "A", group: "teamA", x: 50, y: 80 },
       { id: "B", group: "teamA", x: 100, y: 80 },
-      { id: "C", group: "teamB", x: 300, y: 80 },
+      { id: "C", group: "teamB", x: 300, y: 80 }
     ]
     const svg = renderChart("ForceDirectedGraph", {
       nodes: pinnedNodes,
-      edges: [{ source: "A", target: "B" }, { source: "B", target: "C" }],
-      width: 400, height: 200,
+      edges: [
+        { source: "A", target: "B" },
+        { source: "B", target: "C" }
+      ],
+      width: 400,
+      height: 200,
       iterations: 0,
-      nodeStyle: (d: { data?: { group?: keyof typeof groupColors } }) => ({ fill: groupColors[d.data?.group as keyof typeof groupColors] || "#888" }),
+      nodeStyle: (d: { data?: { group?: keyof typeof groupColors } }) => ({
+        fill: groupColors[d.data?.group as keyof typeof groupColors] || "#888"
+      })
     })
 
-    const circles = [...svg.matchAll(/cx="([\d.]+)"/g)].map(m => parseFloat(m[1]))
+    const circles = [...svg.matchAll(/cx="([\d.]+)"/g)].map((m) =>
+      parseFloat(m[1])
+    )
     expect(circles.length).toBe(3)
 
     // Verify barbell ordering: A < B << C
@@ -76,21 +86,32 @@ describe("Network node coloring via nodeStyle", () => {
     const pinnedNodes = [
       { id: "A", group: "teamA", x: 80, y: 80 },
       { id: "B", group: "teamB", x: 250, y: 80 },
-      { id: "Bridge", group: "broker", x: 165, y: 80 },
+      { id: "Bridge", group: "broker", x: 165, y: 80 }
     ]
     const snapshots = [
-      { nodes: pinnedNodes, edges: [{ source: "Bridge", target: "A" }, { source: "Bridge", target: "B" }] },
+      {
+        nodes: pinnedNodes,
+        edges: [
+          { source: "Bridge", target: "A" },
+          { source: "Bridge", target: "B" }
+        ]
+      },
       { nodes: pinnedNodes, edges: [{ source: "Bridge", target: "A" }] }, // B link removed
-      { nodes: pinnedNodes.filter(n => n.id !== "Bridge"), edges: [] },   // Bridge removed
+      { nodes: pinnedNodes.filter((n) => n.id !== "Bridge"), edges: [] } // Bridge removed
     ]
 
     const frames = generateFrameSequence("ForceDirectedGraph", snapshots, {
-      width: 400, height: 200, iterations: 0,
-      nodeStyle: (d: { data?: { group?: keyof typeof groupColors } }) => ({ fill: groupColors[d.data?.group as keyof typeof groupColors] || "#888" }),
+      width: 400,
+      height: 200,
+      iterations: 0,
+      nodeStyle: (d: { data?: { group?: keyof typeof groupColors } }) => ({
+        fill: groupColors[d.data?.group as keyof typeof groupColors] || "#888"
+      })
     })
 
     // Frame 0 and frame 1 should have A at the same position
-    const getCxValues = (svg: string) => [...svg.matchAll(/cx="([\d.]+)"/g)].map(m => parseFloat(m[1]!))
+    const getCxValues = (svg: string) =>
+      [...svg.matchAll(/cx="([\d.]+)"/g)].map((m) => parseFloat(m[1]!))
     const frame0cx = getCxValues(frames[0])
     const frame1cx = getCxValues(frames[1])
 
@@ -105,18 +126,21 @@ describe("Network node coloring via nodeStyle", () => {
 
   it("should color sankey nodes via nodeStyle", () => {
     const stageColors = {
-      "Source": "#7b9ec4",
-      "Middle": "#5ba8a0",
-      "Sink": "#6aaf6a",
+      Source: "#7b9ec4",
+      Middle: "#5ba8a0",
+      Sink: "#6aaf6a"
     }
     const svg = renderChart("SankeyDiagram", {
       edges: [
         { source: "Source", target: "Middle", value: 100 },
-        { source: "Middle", target: "Sink", value: 100 },
+        { source: "Middle", target: "Sink", value: 100 }
       ],
-      width: 400, height: 200,
+      width: 400,
+      height: 200,
       showLabels: true,
-      nodeStyle: (d: { data?: { id?: keyof typeof stageColors } }) => ({ fill: stageColors[d.data?.id as keyof typeof stageColors] || "#888" }),
+      nodeStyle: (d: { data?: { id?: keyof typeof stageColors } }) => ({
+        fill: stageColors[d.data?.id as keyof typeof stageColors] || "#888"
+      })
     })
 
     expect(svg).toContain("#7b9ec4") // source blue
@@ -128,9 +152,10 @@ describe("Network node coloring via nodeStyle", () => {
     const svg = renderChart("ForceDirectedGraph", {
       nodes: [{ id: "A" }, { id: "B" }],
       edges: [{ source: "A", target: "B" }],
-      width: 300, height: 150,
+      width: 300,
+      height: 150,
       theme: "dark",
-      showLabels: true,
+      showLabels: true
     })
 
     // Labels should use dark theme text color, not #333
@@ -141,9 +166,10 @@ describe("Network node coloring via nodeStyle", () => {
   it("should use theme text color for sankey labels in dark mode", () => {
     const svg = renderChart("SankeyDiagram", {
       edges: [{ source: "A", target: "B", value: 100 }],
-      width: 300, height: 150,
+      width: 300,
+      height: 150,
       theme: "dark",
-      showLabels: true,
+      showLabels: true
     })
 
     // Dark theme text color is #e0e0e0, should NOT contain hardcoded #333
@@ -155,18 +181,31 @@ describe("Network node coloring via nodeStyle", () => {
       { source: "Lead", target: "Alice" },
       { source: "Lead", target: "Dave" },
       { source: "Alice", target: "Bob" },
-      { source: "Dave", target: "Eve" },
+      { source: "Dave", target: "Eve" }
     ]
 
     const snapshots = [
       { nodes, edges: allEdges },
-      { nodes, edges: allEdges.filter(e => !(e.source === "Lead" && e.target === "Dave")) },
-      { nodes: nodes.filter(n => n.id !== "Lead"), edges: allEdges.filter(e => e.source !== "Lead" && e.target !== "Lead") },
+      {
+        nodes,
+        edges: allEdges.filter(
+          (e) => !(e.source === "Lead" && e.target === "Dave")
+        )
+      },
+      {
+        nodes: nodes.filter((n) => n.id !== "Lead"),
+        edges: allEdges.filter(
+          (e) => e.source !== "Lead" && e.target !== "Lead"
+        )
+      }
     ]
 
     const frames = generateFrameSequence("ForceDirectedGraph", snapshots, {
-      width: 400, height: 300,
-      nodeStyle: (d: { data?: { group?: keyof typeof groupColors } }) => ({ fill: groupColors[d.data?.group as keyof typeof groupColors] || "#888" }),
+      width: 400,
+      height: 300,
+      nodeStyle: (d: { data?: { group?: keyof typeof groupColors } }) => ({
+        fill: groupColors[d.data?.group as keyof typeof groupColors] || "#888"
+      })
     })
 
     expect(frames).toHaveLength(3)

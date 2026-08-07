@@ -1,12 +1,23 @@
 import { findNearestNode, findAllNodesAtX } from "./CanvasHitTester"
-import type { LineSceneNode, AreaSceneNode, PointSceneNode, RectSceneNode } from "./types"
+import type {
+  LineSceneNode,
+  AreaSceneNode,
+  PointSceneNode,
+  RectSceneNode
+} from "./types"
 import { quadtree } from "d3-quadtree"
 
 describe("CanvasHitTester — findNearestNode", () => {
   it("finds nearest point on a sorted line path", () => {
     const line: LineSceneNode = {
       type: "line",
-      path: [[10, 50], [30, 40], [50, 30], [70, 20], [90, 10]],
+      path: [
+        [10, 50],
+        [30, 40],
+        [50, 30],
+        [70, 20],
+        [90, 10]
+      ],
       rawValues: [5, 6, 7, 8, 9],
       style: { stroke: "#000" },
       datum: [
@@ -27,7 +38,11 @@ describe("CanvasHitTester — findNearestNode", () => {
   it("returns correct datum for line hit at edge", () => {
     const line: LineSceneNode = {
       type: "line",
-      path: [[0, 100], [50, 50], [100, 0]],
+      path: [
+        [0, 100],
+        [50, 50],
+        [100, 0]
+      ],
       rawValues: [0, 5, 10],
       style: { stroke: "#000" },
       datum: [{ id: "first" }, { id: "mid" }, { id: "last" }]
@@ -41,9 +56,30 @@ describe("CanvasHitTester — findNearestNode", () => {
 
   it("finds nearest point in scatter", () => {
     const points: PointSceneNode[] = [
-      { type: "point", x: 20, y: 80, r: 5, style: { fill: "red" }, datum: { id: "a" } },
-      { type: "point", x: 60, y: 40, r: 5, style: { fill: "blue" }, datum: { id: "b" } },
-      { type: "point", x: 80, y: 20, r: 5, style: { fill: "green" }, datum: { id: "c" } }
+      {
+        type: "point",
+        x: 20,
+        y: 80,
+        r: 5,
+        style: { fill: "red" },
+        datum: { id: "a" }
+      },
+      {
+        type: "point",
+        x: 60,
+        y: 40,
+        r: 5,
+        style: { fill: "blue" },
+        datum: { id: "b" }
+      },
+      {
+        type: "point",
+        x: 80,
+        y: 20,
+        r: 5,
+        style: { fill: "green" },
+        datum: { id: "c" }
+      }
     ]
 
     const result = findNearestNode(points, 62, 42)
@@ -67,8 +103,16 @@ describe("CanvasHitTester — findNearestNode", () => {
   it("handles area node hit testing with sorted topPath", () => {
     const area: AreaSceneNode = {
       type: "area",
-      topPath: [[10, 80], [50, 50], [90, 20]],
-      bottomPath: [[10, 100], [50, 100], [90, 100]],
+      topPath: [
+        [10, 80],
+        [50, 50],
+        [90, 20]
+      ],
+      bottomPath: [
+        [10, 100],
+        [50, 100],
+        [90, 100]
+      ],
       style: { fill: "#000" },
       datum: [{ x: 1 }, { x: 5 }, { x: 9 }]
     }
@@ -96,10 +140,38 @@ describe("CanvasHitTester — findNearestNode", () => {
 
   it("quadtree fast path returns nearest point", () => {
     const points: PointSceneNode[] = [
-      { type: "point", x: 10, y: 10, r: 5, style: { fill: "red" }, datum: { id: "a" } },
-      { type: "point", x: 50, y: 50, r: 5, style: { fill: "blue" }, datum: { id: "b" } },
-      { type: "point", x: 90, y: 90, r: 5, style: { fill: "green" }, datum: { id: "c" } },
-      { type: "point", x: 200, y: 200, r: 5, style: { fill: "purple" }, datum: { id: "d" } }
+      {
+        type: "point",
+        x: 10,
+        y: 10,
+        r: 5,
+        style: { fill: "red" },
+        datum: { id: "a" }
+      },
+      {
+        type: "point",
+        x: 50,
+        y: 50,
+        r: 5,
+        style: { fill: "blue" },
+        datum: { id: "b" }
+      },
+      {
+        type: "point",
+        x: 90,
+        y: 90,
+        r: 5,
+        style: { fill: "green" },
+        datum: { id: "c" }
+      },
+      {
+        type: "point",
+        x: 200,
+        y: 200,
+        r: 5,
+        style: { fill: "purple" },
+        datum: { id: "d" }
+      }
     ]
 
     const qt = quadtree<PointSceneNode>()
@@ -120,10 +192,20 @@ describe("CanvasHitTester — findNearestNode", () => {
     // visit-based path evaluates every candidate in the search region, so
     // B is returned directly.
     const pointA: PointSceneNode = {
-      type: "point", x: 100, y: 100, r: 1, style: { fill: "red" }, datum: { id: "a" }
+      type: "point",
+      x: 100,
+      y: 100,
+      r: 1,
+      style: { fill: "red" },
+      datum: { id: "a" }
     }
     const pointB: PointSceneNode = {
-      type: "point", x: 120, y: 100, r: 20, style: { fill: "blue" }, datum: { id: "b" }
+      type: "point",
+      x: 120,
+      y: 100,
+      r: 20,
+      style: { fill: "blue" },
+      datum: { id: "b" }
     }
 
     const points: PointSceneNode[] = [pointA, pointB]
@@ -145,7 +227,12 @@ describe("CanvasHitTester — findNearestNode", () => {
     // so the visit sees the big point and confirms the hit against its
     // own hitRadius (85).
     const big: PointSceneNode = {
-      type: "point", x: 90, y: 0, r: 80, style: { fill: "green" }, datum: { id: "big" }
+      type: "point",
+      x: 90,
+      y: 0,
+      r: 80,
+      style: { fill: "green" },
+      datum: { id: "big" }
     }
     const scene: PointSceneNode[] = [big]
     const qt = quadtree<PointSceneNode>()
@@ -165,15 +252,29 @@ describe("CanvasHitTester — findNearestNode", () => {
 
   it("quadtree does not interfere with non-point node types", () => {
     const point: PointSceneNode = {
-      type: "point", x: 200, y: 200, r: 5, style: { fill: "red" }, datum: { id: "pt" }
+      type: "point",
+      x: 200,
+      y: 200,
+      r: 5,
+      style: { fill: "red" },
+      datum: { id: "pt" }
     }
     const rect: RectSceneNode = {
-      type: "rect", x: 40, y: 40, w: 30, h: 30,
-      style: { fill: "blue" }, datum: { id: "rect" }
+      type: "rect",
+      x: 40,
+      y: 40,
+      w: 30,
+      h: 30,
+      style: { fill: "blue" },
+      datum: { id: "rect" }
     }
     const line: LineSceneNode = {
       type: "line",
-      path: [[50, 10], [50, 50], [50, 90]],
+      path: [
+        [50, 10],
+        [50, 50],
+        [50, 90]
+      ],
       style: { stroke: "#000" },
       datum: [{ id: "l1" }, { id: "l2" }, { id: "l3" }]
     }
@@ -205,7 +306,7 @@ describe("CanvasHitTester — findNearestNode", () => {
       w: 60,
       h: 20,
       style: { fill: "#eee" },
-      datum: null,
+      datum: null
     }
     const dataRect: RectSceneNode = {
       type: "rect",
@@ -214,7 +315,7 @@ describe("CanvasHitTester — findNearestNode", () => {
       w: 20,
       h: 10,
       style: { fill: "#09f" },
-      datum: { id: "data" },
+      datum: { id: "data" }
     }
 
     const hit = findNearestNode([track, dataRect], 50, 50)
@@ -231,9 +332,13 @@ describe("hit radius defaults", () => {
     // Horizontal line at y=50. Cursor at y=75 — 25px away (within 30px default).
     const line: LineSceneNode = {
       type: "line",
-      path: [[10, 50], [50, 50], [90, 50]],
+      path: [
+        [10, 50],
+        [50, 50],
+        [90, 50]
+      ],
       style: { stroke: "#000", strokeWidth: 2 },
-      datum: [{ id: "a" }, { id: "b" }, { id: "c" }],
+      datum: [{ id: "a" }, { id: "b" }, { id: "c" }]
     }
     const hit = findNearestNode([line], 50, 75) // 25px from line
     expect(hit).not.toBeNull()
@@ -243,9 +348,13 @@ describe("hit radius defaults", () => {
   it("line hit test rejects beyond 30px default", () => {
     const line: LineSceneNode = {
       type: "line",
-      path: [[10, 50], [50, 50], [90, 50]],
+      path: [
+        [10, 50],
+        [50, 50],
+        [90, 50]
+      ],
       style: { stroke: "#000", strokeWidth: 2 },
-      datum: [{ id: "a" }, { id: "b" }, { id: "c" }],
+      datum: [{ id: "a" }, { id: "b" }, { id: "c" }]
     }
     const hit = findNearestNode([line], 50, 85) // 35px from line
     expect(hit).toBeNull()
@@ -254,9 +363,13 @@ describe("hit radius defaults", () => {
   it("line hit test uses custom maxDistance", () => {
     const line: LineSceneNode = {
       type: "line",
-      path: [[10, 50], [50, 50], [90, 50]],
+      path: [
+        [10, 50],
+        [50, 50],
+        [90, 50]
+      ],
       style: { stroke: "#000", strokeWidth: 2 },
-      datum: [{ id: "a" }, { id: "b" }, { id: "c" }],
+      datum: [{ id: "a" }, { id: "b" }, { id: "c" }]
     }
     // 45px away — beyond 30px default but within 50px custom
     const hit = findNearestNode([line], 50, 95, 50)
@@ -265,9 +378,12 @@ describe("hit radius defaults", () => {
 
   it("point hit test respects default 30px maxDistance", () => {
     const point: PointSceneNode = {
-      type: "point", x: 50, y: 50, r: 5,
+      type: "point",
+      x: 50,
+      y: 50,
+      r: 5,
       style: { fill: "#000" },
-      datum: { id: "p1" },
+      datum: { id: "p1" }
     }
     // 25px away — within 30px
     const hit = findNearestNode([point], 50, 75)
@@ -276,9 +392,12 @@ describe("hit radius defaults", () => {
 
   it("point hit test rejects beyond 30px default", () => {
     const point: PointSceneNode = {
-      type: "point", x: 50, y: 50, r: 5,
+      type: "point",
+      x: 50,
+      y: 50,
+      r: 5,
       style: { fill: "#000" },
-      datum: { id: "p1" },
+      datum: { id: "p1" }
     }
     // 35px away — beyond 30px
     const hit = findNearestNode([point], 50, 85)
@@ -289,27 +408,43 @@ describe("hit radius defaults", () => {
 describe("findAllNodesAtX", () => {
   const lineA: LineSceneNode = {
     type: "line",
-    path: [[10, 100], [50, 60], [90, 20]],
+    path: [
+      [10, 100],
+      [50, 60],
+      [90, 20]
+    ],
     style: { stroke: "red" },
     datum: [{ id: "a1" }, { id: "a2" }, { id: "a3" }],
-    group: "Series A",
+    group: "Series A"
   }
 
   const lineB: LineSceneNode = {
     type: "line",
-    path: [[10, 80], [50, 40], [90, 10]],
+    path: [
+      [10, 80],
+      [50, 40],
+      [90, 10]
+    ],
     style: { stroke: "blue" },
     datum: [{ id: "b1" }, { id: "b2" }, { id: "b3" }],
-    group: "Series B",
+    group: "Series B"
   }
 
   const area: AreaSceneNode = {
     type: "area",
-    topPath: [[10, 90], [50, 50], [90, 15]],
-    bottomPath: [[10, 100], [50, 100], [90, 100]],
+    topPath: [
+      [10, 90],
+      [50, 50],
+      [90, 15]
+    ],
+    bottomPath: [
+      [10, 100],
+      [50, 100],
+      [90, 100]
+    ],
     style: { fill: "green", stroke: "green" },
     datum: [{ id: "area1" }],
-    group: "Area C",
+    group: "Area C"
   }
 
   it("returns all line nodes at a given X pixel", () => {
@@ -322,7 +457,7 @@ describe("findAllNodesAtX", () => {
   it("includes area nodes", () => {
     const results = findAllNodesAtX([lineA, area], 50, 30)
     expect(results).toHaveLength(2)
-    const groups = results.map(r => r.group)
+    const groups = results.map((r) => r.group)
     expect(groups).toContain("Series A")
     expect(groups).toContain("Area C")
   })
@@ -345,11 +480,19 @@ describe("findAllNodesAtX", () => {
   it("returns interpolated bottom Y for area nodes", () => {
     const slopedArea: AreaSceneNode = {
       type: "area",
-      topPath: [[10, 90], [50, 50], [90, 10]],
-      bottomPath: [[10, 120], [50, 100], [90, 80]],
+      topPath: [
+        [10, 90],
+        [50, 50],
+        [90, 10]
+      ],
+      bottomPath: [
+        [10, 120],
+        [50, 100],
+        [90, 80]
+      ],
       style: { fill: "green" },
       datum: [{ id: "a1" }, { id: "a2" }, { id: "a3" }],
-      group: "Area",
+      group: "Area"
     }
 
     const results = findAllNodesAtX([slopedArea], 30, 30)
@@ -371,9 +514,12 @@ describe("findAllNodesAtX", () => {
 
   it("ignores non-line/area nodes", () => {
     const point: PointSceneNode = {
-      type: "point", x: 50, y: 50, r: 5,
+      type: "point",
+      x: 50,
+      y: 50,
+      r: 5,
       style: { fill: "orange" },
-      datum: { id: "p1" },
+      datum: { id: "p1" }
     }
     const results = findAllNodesAtX([point, lineA], 50, 30)
     expect(results).toHaveLength(1)

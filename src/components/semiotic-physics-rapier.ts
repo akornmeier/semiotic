@@ -21,6 +21,4 @@ export {
   optionalEngineDependencyError
 } from "./stream/physics/PhysicsOptionalEngineAdapters"
 
-export type {
-  PhysicsOptionalEngineInstallDetails
-} from "./stream/physics/PhysicsOptionalEngineAdapters"
+export type { PhysicsOptionalEngineInstallDetails } from "./stream/physics/PhysicsOptionalEngineAdapters"

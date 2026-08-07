@@ -1,7 +1,12 @@
 import { vi } from "vitest"
 import { barCanvasRenderer } from "./barCanvasRenderer"
 import { scaleLinear } from "d3-scale"
-import type { RectSceneNode, SceneNode, StreamScales, StreamLayout } from "../types"
+import type {
+  RectSceneNode,
+  SceneNode,
+  StreamScales,
+  StreamLayout
+} from "../types"
 import { createMockCanvasContext as _createCtx } from "../../../test-utils/canvasMock"
 
 function createMockCanvasContext() {
@@ -157,7 +162,9 @@ describe("barCanvasRenderer", () => {
     const ctx = createMockCanvasContext()
     const pointNode: SceneNode = {
       type: "point",
-      x: 0, y: 0, r: 5,
+      x: 0,
+      y: 0,
+      r: 5,
       style: { fill: "#ccc" },
       datum: {}
     }
@@ -248,10 +255,12 @@ describe("barCanvasRenderer", () => {
       const ctx = createMockCanvasContext()
       const node = makeRectNode({
         roundedEdge: "top",
-        fillGradient: { stops: [
-          { offset: 0, color: "#ff0000" },
-          { offset: 1, color: "#0000ff" },
-        ]},
+        fillGradient: {
+          stops: [
+            { offset: 0, color: "#ff0000" },
+            { offset: 1, color: "#0000ff" }
+          ]
+        }
       })
       barCanvasRenderer(ctx, [node], makeScales(), makeLayout())
       expect(ctx.createLinearGradient).toHaveBeenCalled()
@@ -265,7 +274,7 @@ describe("barCanvasRenderer", () => {
       const node = makeRectNode({
         style: { fill: "#abcdef" },
         roundedEdge: "top",
-        fillGradient: { stops: [{ offset: 0, color: "#ff0000" }] },
+        fillGradient: { stops: [{ offset: 0, color: "#ff0000" }] }
       })
       barCanvasRenderer(ctx, [node], makeScales(), makeLayout())
       expect(ctx.fillStyle).toBe("#abcdef")
@@ -274,12 +283,17 @@ describe("barCanvasRenderer", () => {
     it("vertical positive bar (roundedEdge=top): gradient runs top → bottom", () => {
       const ctx = createMockCanvasContext()
       const node = makeRectNode({
-        x: 10, y: 20, w: 50, h: 100,
+        x: 10,
+        y: 20,
+        w: 50,
+        h: 100,
         roundedEdge: "top",
-        fillGradient: { stops: [
-          { offset: 0, color: "#ff0000" },
-          { offset: 1, color: "#0000ff" },
-        ]},
+        fillGradient: {
+          stops: [
+            { offset: 0, color: "#ff0000" },
+            { offset: 1, color: "#0000ff" }
+          ]
+        }
       })
       barCanvasRenderer(ctx, [node], makeScales(), makeLayout())
       // tip (top) at y=20, base at y=120 — gradient along the y-axis only.
@@ -289,12 +303,17 @@ describe("barCanvasRenderer", () => {
     it("vertical negative bar (roundedEdge=bottom): gradient runs bottom → top", () => {
       const ctx = createMockCanvasContext()
       const node = makeRectNode({
-        x: 10, y: 20, w: 50, h: 100,
+        x: 10,
+        y: 20,
+        w: 50,
+        h: 100,
         roundedEdge: "bottom",
-        fillGradient: { stops: [
-          { offset: 0, color: "#ff0000" },
-          { offset: 1, color: "#0000ff" },
-        ]},
+        fillGradient: {
+          stops: [
+            { offset: 0, color: "#ff0000" },
+            { offset: 1, color: "#0000ff" }
+          ]
+        }
       })
       barCanvasRenderer(ctx, [node], makeScales(), makeLayout())
       // Negative bars point downward, so tip is at y+h and base at y.
@@ -304,12 +323,17 @@ describe("barCanvasRenderer", () => {
     it("horizontal positive bar (roundedEdge=right): gradient runs right → left", () => {
       const ctx = createMockCanvasContext()
       const node = makeRectNode({
-        x: 10, y: 20, w: 80, h: 20,
+        x: 10,
+        y: 20,
+        w: 80,
+        h: 20,
         roundedEdge: "right",
-        fillGradient: { stops: [
-          { offset: 0, color: "#ff0000" },
-          { offset: 1, color: "#0000ff" },
-        ]},
+        fillGradient: {
+          stops: [
+            { offset: 0, color: "#ff0000" },
+            { offset: 1, color: "#0000ff" }
+          ]
+        }
       })
       barCanvasRenderer(ctx, [node], makeScales(), makeLayout())
       // Tip (right) at x+w=90, base at x=10 — gradient along x-axis only.
@@ -319,12 +343,17 @@ describe("barCanvasRenderer", () => {
     it("horizontal negative bar (roundedEdge=left): gradient runs left → right", () => {
       const ctx = createMockCanvasContext()
       const node = makeRectNode({
-        x: 10, y: 20, w: 80, h: 20,
+        x: 10,
+        y: 20,
+        w: 80,
+        h: 20,
         roundedEdge: "left",
-        fillGradient: { stops: [
-          { offset: 0, color: "#ff0000" },
-          { offset: 1, color: "#0000ff" },
-        ]},
+        fillGradient: {
+          stops: [
+            { offset: 0, color: "#ff0000" },
+            { offset: 1, color: "#0000ff" }
+          ]
+        }
       })
       barCanvasRenderer(ctx, [node], makeScales(), makeLayout())
       expect(ctx.createLinearGradient).toHaveBeenCalledWith(10, 20, 90, 20)
@@ -336,10 +365,12 @@ describe("barCanvasRenderer", () => {
         style: { fill: "#abcdef" },
         roundedEdge: "top",
         // Two configured stops, but one has a NaN offset → only 1 survives.
-        fillGradient: { stops: [
-          { offset: NaN, color: "#ff0000" },
-          { offset: 1, color: "#0000ff" },
-        ]},
+        fillGradient: {
+          stops: [
+            { offset: NaN, color: "#ff0000" },
+            { offset: 1, color: "#0000ff" }
+          ]
+        }
       })
       barCanvasRenderer(ctx, [node], makeScales(), makeLayout())
       // Falls back to the solid node.style.fill — no gradient created.
@@ -355,10 +386,12 @@ describe("barCanvasRenderer", () => {
       const node = makeRectNode({
         style: { fill: fakePattern },
         roundedEdge: "top",
-        fillGradient: { stops: [
-          { offset: 0, opacity: 0.8 },
-          { offset: 1, opacity: 0.05 },
-        ] },
+        fillGradient: {
+          stops: [
+            { offset: 0, opacity: 0.8 },
+            { offset: 1, opacity: 0.05 }
+          ]
+        }
       })
       barCanvasRenderer(ctx, [node], makeScales(), makeLayout())
       expect(ctx.createLinearGradient).not.toHaveBeenCalled()
@@ -371,10 +404,12 @@ describe("barCanvasRenderer", () => {
         style: { fill: "#3366cc" },
         roundedTop: 6,
         roundedEdge: "top",
-        fillGradient: { stops: [
-          { offset: 0, opacity: 0.8 },
-          { offset: 1, opacity: 0.05 },
-        ] },
+        fillGradient: {
+          stops: [
+            { offset: 0, opacity: 0.8 },
+            { offset: 1, opacity: 0.05 }
+          ]
+        }
       })
       barCanvasRenderer(ctx, [node], makeScales(), makeLayout())
       expect(ctx.createLinearGradient).toHaveBeenCalled()

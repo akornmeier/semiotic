@@ -83,7 +83,9 @@ export const ProcessFlowChartCapability: ChartCapability = {
       data: profile.data,
       ...(idField ? { idAccessor: idField } : {}),
       stageAccessor: stageField,
-      ...(groupField ? { groupBy: groupField, groupCompletion: "allAbsorbed" } : {}),
+      ...(groupField
+        ? { groupBy: groupField, groupCompletion: "allAbsorbed" }
+        : {}),
       stages,
       showProjection: true,
       showChrome: true

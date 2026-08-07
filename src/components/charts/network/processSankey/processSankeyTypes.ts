@@ -160,7 +160,11 @@ export interface ProcessSankeyOptions {
   plotH: number
   pairing?: "value" | "temporal"
   packing?: "off" | "reuse"
-  laneOrder?: "insertion" | "crossing-min" | "inside-out" | "crossing-min+inside-out"
+  laneOrder?:
+    | "insertion"
+    | "crossing-min"
+    | "inside-out"
+    | "crossing-min+inside-out"
   lifetimeMode?: "full" | "half"
   /** Cap band inflation in pixels per value unit. Unset preserves the legacy
    * fill-the-plot scale. */

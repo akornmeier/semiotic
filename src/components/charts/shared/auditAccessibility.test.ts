@@ -70,9 +70,12 @@ describe("auditAccessibility — title/description criticals", () => {
 
   it("does not credit unsupported direct summary text", () => {
     const r = auditAccessibility("RealtimeLineChart", {
-      summary: "A useful trend summary that this chart API does not support directly.",
+      summary:
+        "A useful trend summary that this chart API does not support directly."
     })
-    expect(status(r, "understandable.unsupported-description-prop")).toBe("warn")
+    expect(status(r, "understandable.unsupported-description-prop")).toBe(
+      "warn"
+    )
     expect(status(r, "understandable.title-summary-caption")).toBe("fail")
     expect(status(r, "understandable.explain-purpose")).toBe("fail")
   })
@@ -678,7 +681,6 @@ describe("auditAccessibility — physics motion contract", () => {
     expect(status(r, "flexible.reduced-motion")).toBe("warn")
     expect(status(r, "flexible.sim-pause-control")).toBe("warn")
   })
-
 
   it("also lets existing continuous charts pass reduced-motion when a pause control is declared", () => {
     const r = auditAccessibility("OrbitDiagram", {

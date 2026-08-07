@@ -26,14 +26,14 @@ const nodes = [
   { id: "a", group: "x" },
   { id: "b", group: "x" },
   { id: "c", group: "y" },
-  { id: "d", group: "y" },
+  { id: "d", group: "y" }
 ]
 
 const edges = [
   { source: "a", target: "b", value: 5 },
   { source: "a", target: "c", value: 2 },
   { source: "b", target: "d", value: 3 },
-  { source: "c", target: "d", value: 4 },
+  { source: "c", target: "d", value: 4 }
 ]
 
 /** Hierarchy nodes: intermediate levels may omit `value` (summed from leaves). */
@@ -50,17 +50,17 @@ const hierarchy: HierarchyNode = {
       name: "alpha",
       children: [
         { name: "alpha-1", value: 10 },
-        { name: "alpha-2", value: 7 },
-      ],
+        { name: "alpha-2", value: 7 }
+      ]
     },
     {
       name: "beta",
       children: [
         { name: "beta-1", value: 4 },
-        { name: "beta-2", value: 8 },
-      ],
-    },
-  ],
+        { name: "beta-2", value: 8 }
+      ]
+    }
+  ]
 }
 
 interface HydrationCase {
@@ -71,53 +71,127 @@ interface HydrationCase {
 const cases: HydrationCase[] = [
   // Force-directed: simulation-based node positions. Server pass and
   // first-client-render share the same store, so positions agree.
-  { name: "ForceDirectedGraph", render: () => (
-    <ForceDirectedGraph nodes={nodes} edges={edges} nodeIDAccessor="id" sourceAccessor="source" targetAccessor="target" iterations={50} width={400} height={300} />
-  ) },
+  {
+    name: "ForceDirectedGraph",
+    render: () => (
+      <ForceDirectedGraph
+        nodes={nodes}
+        edges={edges}
+        nodeIDAccessor="id"
+        sourceAccessor="source"
+        targetAccessor="target"
+        iterations={50}
+        width={400}
+        height={300}
+      />
+    )
+  },
   // Ribbons (chord scene primitive).
-  { name: "ChordDiagram", render: () => (
-    <ChordDiagram edges={edges} valueAccessor="value" nodeIdAccessor="id" sourceAccessor="source" targetAccessor="target" width={400} height={400} />
-  ) },
+  {
+    name: "ChordDiagram",
+    render: () => (
+      <ChordDiagram
+        edges={edges}
+        valueAccessor="value"
+        nodeIdAccessor="id"
+        sourceAccessor="source"
+        targetAccessor="target"
+        width={400}
+        height={400}
+      />
+    )
+  },
   // Bezier edges + rect nodes (sankey scene primitives).
-  { name: "SankeyDiagram", render: () => (
-    <SankeyDiagram nodes={nodes} edges={edges} nodeIdAccessor="id" sourceAccessor="source" targetAccessor="target" valueAccessor="value" width={500} height={300} />
-  ) },
+  {
+    name: "SankeyDiagram",
+    render: () => (
+      <SankeyDiagram
+        nodes={nodes}
+        edges={edges}
+        nodeIdAccessor="id"
+        sourceAccessor="source"
+        targetAccessor="target"
+        valueAccessor="value"
+        width={500}
+        height={300}
+      />
+    )
+  },
   // Hierarchy: rects + connectors.
-  { name: "TreeDiagram", render: () => (
-    <TreeDiagram data={hierarchy} childrenAccessor="children" valueAccessor="value" width={500} height={400} />
-  ) },
-  { name: "Treemap", render: () => (
-    <Treemap data={hierarchy} childrenAccessor="children" valueAccessor="value" width={500} height={400} />
-  ) },
-  { name: "CirclePack", render: () => (
-    <CirclePack data={hierarchy} childrenAccessor="children" valueAccessor="value" width={400} height={400} />
-  ) },
+  {
+    name: "TreeDiagram",
+    render: () => (
+      <TreeDiagram
+        data={hierarchy}
+        childrenAccessor="children"
+        valueAccessor="value"
+        width={500}
+        height={400}
+      />
+    )
+  },
+  {
+    name: "Treemap",
+    render: () => (
+      <Treemap
+        data={hierarchy}
+        childrenAccessor="children"
+        valueAccessor="value"
+        width={500}
+        height={400}
+      />
+    )
+  },
+  {
+    name: "CirclePack",
+    render: () => (
+      <CirclePack
+        data={hierarchy}
+        childrenAccessor="children"
+        valueAccessor="value"
+        width={400}
+        height={400}
+      />
+    )
+  },
   // Orbit: arcs + animated node positions. We freeze animation off so
   // the snapshot is stable; the SSR branch otherwise emits whatever
   // the store has at that microsecond.
-  { name: "OrbitDiagram", render: () => (
-    <OrbitDiagram data={hierarchy} childrenAccessor="children" animated={false} width={400} height={400} />
-  ) },
+  {
+    name: "OrbitDiagram",
+    render: () => (
+      <OrbitDiagram
+        data={hierarchy}
+        childrenAccessor="children"
+        animated={false}
+        width={400}
+        height={400}
+      />
+    )
+  },
   // Custom layout: trivial geometry to prove the boundary works for
   // user-supplied scene generators too.
-  { name: "NetworkCustomChart", render: () => (
-    <NetworkCustomChart
-      nodes={nodes}
-      edges={edges}
-      layout={(ctx) => ({
-        sceneNodes: ctx.nodes.map((n, i) => ({
-          type: "circle" as const,
-          cx: 50 + i * 80,
-          cy: 100,
-          r: 12,
-          style: { fill: ctx.resolveColor(String(n.id)) },
-          datum: n,
-        })),
-      })}
-      width={400}
-      height={200}
-    />
-  ) },
+  {
+    name: "NetworkCustomChart",
+    render: () => (
+      <NetworkCustomChart
+        nodes={nodes}
+        edges={edges}
+        layout={(ctx) => ({
+          sceneNodes: ctx.nodes.map((n, i) => ({
+            type: "circle" as const,
+            cx: 50 + i * 80,
+            cy: 100,
+            r: 12,
+            style: { fill: ctx.resolveColor(String(n.id)) },
+            datum: n
+          }))
+        })}
+        width={400}
+        height={200}
+      />
+    )
+  }
 ]
 
 describe("Network HOC catalog — hydration parity", () => {
@@ -146,7 +220,9 @@ describe("Network HOC catalog — hydration parity", () => {
         const html = renderToString(c.render())
         container.innerHTML = html
 
-        const rootBox: { current: ReturnType<typeof hydrateRoot> | null } = { current: null }
+        const rootBox: { current: ReturnType<typeof hydrateRoot> | null } = {
+          current: null
+        }
         act(() => {
           rootBox.current = hydrateRoot(container, c.render())
         })
@@ -165,7 +241,9 @@ describe("Network HOC catalog — hydration parity", () => {
         const html = renderToString(c.render())
         container.innerHTML = html
 
-        const rootBox: { current: ReturnType<typeof hydrateRoot> | null } = { current: null }
+        const rootBox: { current: ReturnType<typeof hydrateRoot> | null } = {
+          current: null
+        }
         act(() => {
           rootBox.current = hydrateRoot(container, c.render())
         })

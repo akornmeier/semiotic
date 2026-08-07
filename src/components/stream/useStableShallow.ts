@@ -61,7 +61,7 @@ function shallowEqualTwoLevel(a: unknown, b: unknown): boolean {
 
 function shallowEqualKeys(
   a: Record<string, unknown>,
-  b: Record<string, unknown>,
+  b: Record<string, unknown>
 ): boolean {
   const ak = Object.keys(a)
   const bk = Object.keys(b)

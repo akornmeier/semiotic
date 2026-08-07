@@ -12,7 +12,9 @@ describe("resolveMotionAccessor", () => {
   it("reads a field, calls a function, and unwraps a constant", () => {
     const row = { id: "a", value: 7 }
     expect(resolveMotionAccessor("value", row, 0)).toBe(7)
-    expect(resolveMotionAccessor((d: typeof row) => d.value * 2, row, 0)).toBe(14)
+    expect(resolveMotionAccessor((d: typeof row) => d.value * 2, row, 0)).toBe(
+      14
+    )
     // The constant wrapper keeps literal strings from being read as field names.
     expect(resolveMotionAccessor({ constant: "value" }, row, 0)).toBe("value")
     expect(resolveMotionAccessor(undefined, row, 0)).toBeUndefined()
@@ -21,33 +23,79 @@ describe("resolveMotionAccessor", () => {
 
 describe("opacityFromAge", () => {
   it("linear ramps from full at age 0 to the floor at the extent", () => {
-    expect(opacityFromAge({ age: 0, extent: 10, type: "linear", minOpacity: 0.1 })).toBeCloseTo(1)
-    expect(opacityFromAge({ age: 10, extent: 10, type: "linear", minOpacity: 0.1 })).toBeCloseTo(0.1)
-    expect(opacityFromAge({ age: 5, extent: 10, type: "linear", minOpacity: 0.1 })).toBeCloseTo(0.55)
+    expect(
+      opacityFromAge({ age: 0, extent: 10, type: "linear", minOpacity: 0.1 })
+    ).toBeCloseTo(1)
+    expect(
+      opacityFromAge({ age: 10, extent: 10, type: "linear", minOpacity: 0.1 })
+    ).toBeCloseTo(0.1)
+    expect(
+      opacityFromAge({ age: 5, extent: 10, type: "linear", minOpacity: 0.1 })
+    ).toBeCloseTo(0.55)
   })
 
   it("exponential halves toward the floor every half-life", () => {
-    const o = opacityFromAge({ age: 4, extent: 10, type: "exponential", halfLife: 4, minOpacity: 0 })
+    const o = opacityFromAge({
+      age: 4,
+      extent: 10,
+      type: "exponential",
+      halfLife: 4,
+      minOpacity: 0
+    })
     expect(o).toBeCloseTo(0.5)
   })
 
   it("step holds full until the threshold, then drops to the floor", () => {
-    expect(opacityFromAge({ age: 3, extent: 10, type: "step", threshold: 5, minOpacity: 0.2 })).toBe(1)
-    expect(opacityFromAge({ age: 6, extent: 10, type: "step", threshold: 5, minOpacity: 0.2 })).toBe(0.2)
+    expect(
+      opacityFromAge({
+        age: 3,
+        extent: 10,
+        type: "step",
+        threshold: 5,
+        minOpacity: 0.2
+      })
+    ).toBe(1)
+    expect(
+      opacityFromAge({
+        age: 6,
+        extent: 10,
+        type: "step",
+        threshold: 5,
+        minOpacity: 0.2
+      })
+    ).toBe(0.2)
   })
 
   it("handles NaN, Infinity, and degenerate extents", () => {
     expect(opacityFromAge({ age: NaN, extent: 10, type: "linear" })).toBe(1)
-    expect(opacityFromAge({ age: Infinity, extent: 10, type: "linear", minOpacity: 0.1 })).toBe(0.1)
+    expect(
+      opacityFromAge({
+        age: Infinity,
+        extent: 10,
+        type: "linear",
+        minOpacity: 0.1
+      })
+    ).toBe(0.1)
     expect(opacityFromAge({ age: 5, extent: 0, type: "linear" })).toBe(1)
     // minOpacity is clamped into [0, 1].
-    expect(opacityFromAge({ age: 10, extent: 10, type: "linear", minOpacity: 5 })).toBe(1)
+    expect(
+      opacityFromAge({ age: 10, extent: 10, type: "linear", minOpacity: 5 })
+    ).toBe(1)
   })
 })
 
 describe("compileMotionEncoding", () => {
   const data = [
-    { id: "a", t: 100, x: 1, y: 2, vx: 3, vy: 4, stage: "queue", note: "first" },
+    {
+      id: "a",
+      t: 100,
+      x: 1,
+      y: 2,
+      vx: 3,
+      vy: 4,
+      stage: "queue",
+      note: "first"
+    },
     { id: "b", t: 200, x: 5, y: 6, vx: 0, vy: 0, stage: "done", note: "second" }
   ]
 
@@ -66,7 +114,11 @@ describe("compileMotionEncoding", () => {
     })
     expect(rows).toHaveLength(2)
     const a = byId.get("a")!
-    expect(a.time).toMatchObject({ arrival: 100, basis: "event", unit: "milliseconds" })
+    expect(a.time).toMatchObject({
+      arrival: 100,
+      basis: "event",
+      unit: "milliseconds"
+    })
     expect(a.placement).toMatchObject({ x: 1, y: 2, space: "data" })
     expect(a.kinematics).toMatchObject({ velocityX: 3, velocityY: 4 })
     expect(a.evidence.note).toBe("first")
@@ -85,7 +137,10 @@ describe("compileMotionEncoding", () => {
       compileMotionEncoding({ data: [{ id: "" }], encoding: { id: "id" } })
     ).toThrow(/empty id/)
     expect(() =>
-      compileMotionEncoding({ data: [{ id: "x" }, { id: "x" }], encoding: { id: "id" } })
+      compileMotionEncoding({
+        data: [{ id: "x" }, { id: "x" }],
+        encoding: { id: "id" }
+      })
     ).toThrow(/Duplicate/)
   })
 })
@@ -98,7 +153,9 @@ describe("resolveMotionAge", () => {
       lifecycle: "fresh"
     })
     // age 40 against ttl 20: past 1.5×ttl (aging) but under 3×ttl (expired) → stale.
-    expect(resolveMotionAge({ now: 130, arrival: 90, ttl: 20 }).lifecycle).toBe("stale")
+    expect(resolveMotionAge({ now: 130, arrival: 90, ttl: 20 }).lifecycle).toBe(
+      "stale"
+    )
   })
 })
 

@@ -4,7 +4,7 @@ import {
   US_PROCESS_NODES,
   US_PROCESS_EDGES,
   US_DOMAIN,
-  US_CORE_NODE_IDS,
+  US_CORE_NODE_IDS
 } from "../../../../../docs/src/pages/examples/data/unitedStatesHistoryRiver.js"
 
 type UsRiverNode = {
@@ -28,7 +28,9 @@ function toLayoutInput() {
   const nodes = (US_PROCESS_NODES as UsRiverNode[]).map((n) => ({
     id: n.id,
     group: n.group,
-    xExtent: n.xExtent ? [Number(n.xExtent[0]), Number(n.xExtent[1])] as [number, number] : undefined,
+    xExtent: n.xExtent
+      ? ([Number(n.xExtent[0]), Number(n.xExtent[1])] as [number, number])
+      : undefined
   }))
   const edges = (US_PROCESS_EDGES as UsRiverEdge[]).map((e) => ({
     id: e.id,
@@ -38,7 +40,7 @@ function toLayoutInput() {
     startTime: Number(e.startTime),
     endTime: Number(e.endTime),
     systemInTime: e.systemInTime != null ? Number(e.systemInTime) : undefined,
-    systemOutTime: e.systemOutTime != null ? Number(e.systemOutTime) : undefined,
+    systemOutTime: e.systemOutTime != null ? Number(e.systemOutTime) : undefined
   }))
   return { nodes, edges }
 }
@@ -60,10 +62,14 @@ describe("US river layout — bonded feeder proximity", () => {
       lanePlacement: "hug",
       lifetimeMode: "full",
       domain: [US_DOMAIN[0], US_DOMAIN[1]],
-      maxValueScale: 28,
+      maxValueScale: 28
     })
 
-    const founding = ["MIDDLE_COLONIES", "NEW_ENGLAND_COLONIES", "SOUTHERN_COLONIES"]
+    const founding = [
+      "MIDDLE_COLONIES",
+      "NEW_ENGLAND_COLONIES",
+      "SOUTHERN_COLONIES"
+    ]
     const foundingSlots = founding.map((id) => full.slotByNode[id])
     const states = full.slotByNode[US_CORE_NODE_IDS.states]
     const fMin = Math.min(...foundingSlots)
@@ -93,16 +99,22 @@ describe("US river layout — bonded feeder proximity", () => {
       lanePlacement: "hug",
       lifetimeMode: "full",
       domain: [US_DOMAIN[0], US_DOMAIN[1]],
-      maxValueScale: 28,
+      maxValueScale: 28
     })
 
-    const foundingEdges = edges.filter((e) =>
-      ["MIDDLE_COLONIES", "NEW_ENGLAND_COLONIES", "SOUTHERN_COLONIES"].includes(e.source) &&
-      e.target === US_CORE_NODE_IDS.states,
+    const foundingEdges = edges.filter(
+      (e) =>
+        [
+          "MIDDLE_COLONIES",
+          "NEW_ENGLAND_COLONIES",
+          "SOUTHERN_COLONIES"
+        ].includes(e.source) && e.target === US_CORE_NODE_IDS.states
     )
     expect(foundingEdges.length).toBe(3)
     for (const edge of foundingEdges) {
-      const span = Math.abs(full.slotByNode[edge.source] - full.slotByNode[edge.target])
+      const span = Math.abs(
+        full.slotByNode[edge.source] - full.slotByNode[edge.target]
+      )
       // Same-row handoff (0) or adjacent bonded sibling (1–2) — never the old
       // far-lane span of 3–5 that forced ribbons through unrelated packs.
       expect(span).toBeLessThanOrEqual(2)
@@ -120,7 +132,7 @@ describe("US river layout budget (M1 AC3)", () => {
       lanePlacement: "hug" as const,
       lifetimeMode: "full" as const,
       domain: [US_DOMAIN[0], US_DOMAIN[1]] as [number, number],
-      maxValueScale: 28,
+      maxValueScale: 28
     }
 
     // Warm packing cache once so the timed pass matches a resize reflow

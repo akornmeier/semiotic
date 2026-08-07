@@ -30,7 +30,16 @@ export interface FocusRingProps {
 
 const FOCUS_STROKE = "var(--semiotic-focus, #005fcc)"
 
-export function FocusRing({ active, hoverPoint, margin, size, shape = "circle", width, height, pathData }: FocusRingProps) {
+export function FocusRing({
+  active,
+  hoverPoint,
+  margin,
+  size,
+  shape = "circle",
+  width,
+  height,
+  pathData
+}: FocusRingProps) {
   if (!active || !hoverPoint) return null
 
   const cx = hoverPoint.x + margin.left
@@ -105,7 +114,7 @@ export function FocusRing({ active, hoverPoint, margin, size, shape = "circle", 
         width: size[0],
         height: size[1],
         pointerEvents: "none",
-        zIndex: 2,
+        zIndex: 2
       }}
       aria-hidden="true"
     >

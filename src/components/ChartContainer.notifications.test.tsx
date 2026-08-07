@@ -15,15 +15,15 @@ const NOTIFICATIONS: ChartNotification[] = [
     level: "error",
     title: "Truncated axis",
     message: "Start the bar axis at zero.",
-    source: "datapitfalls · Graphical Gaffes",
+    source: "datapitfalls · Graphical Gaffes"
   },
   {
     id: "loaded-title",
     level: "warning",
     title: "Loaded title",
-    message: "Title with the measured change.",
+    message: "Title with the measured change."
   },
-  { id: "fyi", message: "Data refreshes nightly." },
+  { id: "fyi", message: "Data refreshes nightly." }
 ]
 
 function renderContainer(
@@ -64,7 +64,9 @@ describe("ChartContainer notifications", () => {
   it("opens a popover with the notification cards on click", () => {
     renderContainer(NOTIFICATIONS)
     fireEvent.click(getToggle())
-    expect(screen.getByRole("dialog", { name: "Chart notifications" })).toBeTruthy()
+    expect(
+      screen.getByRole("dialog", { name: "Chart notifications" })
+    ).toBeTruthy()
     expect(screen.getByText("Truncated axis")).toBeTruthy()
     expect(screen.getByText("Start the bar axis at zero.")).toBeTruthy()
     expect(screen.getByText("datapitfalls · Graphical Gaffes")).toBeTruthy()
@@ -81,7 +83,9 @@ describe("ChartContainer notifications", () => {
 
   it("keeps an aria-live status region announcing the count + severity", () => {
     const { container } = renderContainer(NOTIFICATIONS)
-    const region = container.querySelector(".semiotic-chart-notifications [role='status']")
+    const region = container.querySelector(
+      ".semiotic-chart-notifications [role='status']"
+    )
     expect(region).toBeTruthy()
     expect(region!.getAttribute("aria-live")).toBe("polite")
     expect(region!.textContent).toContain("3 chart notifications")
@@ -111,7 +115,9 @@ describe("ChartContainer notifications", () => {
     renderContainer(NOTIFICATIONS, onDismiss)
     fireEvent.click(getToggle())
     fireEvent.click(
-      screen.getByRole("button", { name: "Dismiss notification: Truncated axis" })
+      screen.getByRole("button", {
+        name: "Dismiss notification: Truncated axis"
+      })
     )
     expect(screen.queryByText("Truncated axis")).toBeNull()
     expect(screen.getByText("Loaded title")).toBeTruthy()
@@ -124,19 +130,25 @@ describe("ChartContainer notifications", () => {
     const { container } = renderContainer(NOTIFICATIONS)
     fireEvent.click(getToggle())
     fireEvent.click(
-      screen.getByRole("button", { name: "Dismiss notification: Truncated axis" })
+      screen.getByRole("button", {
+        name: "Dismiss notification: Truncated axis"
+      })
     )
     const badge = container.querySelector(".semiotic-chart-notifications-badge")
     expect(badge!.textContent).toBe("2")
     // Most severe is now the warning.
-    expect(getToggle().getAttribute("aria-label")).toContain("most severe: warning")
+    expect(getToggle().getAttribute("aria-label")).toContain(
+      "most severe: warning"
+    )
   })
 
   it("keeps a dismissed notification dismissed when the same list re-renders", () => {
     const { rerender } = renderContainer(NOTIFICATIONS)
     fireEvent.click(getToggle())
     fireEvent.click(
-      screen.getByRole("button", { name: "Dismiss notification: Truncated axis" })
+      screen.getByRole("button", {
+        name: "Dismiss notification: Truncated axis"
+      })
     )
     rerender(
       <ChartContainer title="Test" notifications={[...NOTIFICATIONS]}>
@@ -151,7 +163,9 @@ describe("ChartContainer notifications", () => {
   it("removes the whole affordance once every notification is dismissed", () => {
     const { container } = renderContainer([NOTIFICATIONS[2]])
     fireEvent.click(getToggle())
-    fireEvent.click(screen.getByRole("button", { name: "Dismiss notification" }))
+    fireEvent.click(
+      screen.getByRole("button", { name: "Dismiss notification" })
+    )
     expect(container.querySelector(".semiotic-chart-notifications")).toBeNull()
   })
 
@@ -165,7 +179,9 @@ describe("ChartContainer notifications", () => {
     )
     expect(container.querySelector(".semiotic-chart-header")).toBeTruthy()
     fireEvent.click(getToggle())
-    fireEvent.click(screen.getByRole("button", { name: "Dismiss notification" }))
+    fireEvent.click(
+      screen.getByRole("button", { name: "Dismiss notification" })
+    )
     expect(container.querySelector(".semiotic-chart-header")).toBeNull()
   })
 
@@ -200,11 +216,18 @@ describe("ChartContainer notifications", () => {
 
   it("hides the dismiss button when dismissible is false", () => {
     renderContainer([
-      { id: "pinned", title: "Pinned", message: "Cannot remove", dismissible: false },
+      {
+        id: "pinned",
+        title: "Pinned",
+        message: "Cannot remove",
+        dismissible: false
+      }
     ])
     fireEvent.click(getToggle())
     expect(screen.getByText("Pinned")).toBeTruthy()
-    expect(screen.queryByRole("button", { name: /Dismiss notification/ })).toBeNull()
+    expect(
+      screen.queryByRole("button", { name: /Dismiss notification/ })
+    ).toBeNull()
   })
 
   it("renders no affordance when notifications is empty or absent", () => {

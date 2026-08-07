@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest"
 import {
   DEFAULT_LIFECYCLE_THRESHOLDS,
   bandFromAge,
-  type LifecycleBand,
+  type LifecycleBand
 } from "./lifecycleBands"
 
 const DAY = 24 * 60 * 60 * 1000
@@ -50,11 +50,17 @@ describe("bandFromAge", () => {
     for (let age = 0; age <= 500; age += 10) {
       seen.add(bandFromAge(age, ttl))
     }
-    expect(seen).toEqual(new Set<LifecycleBand>(["fresh", "aging", "stale", "expired"]))
+    expect(seen).toEqual(
+      new Set<LifecycleBand>(["fresh", "aging", "stale", "expired"])
+    )
   })
 
   it("exposes the default thresholds for downstream introspection", () => {
-    expect(DEFAULT_LIFECYCLE_THRESHOLDS).toEqual({ fresh: 1.0, aging: 1.5, stale: 3.0 })
+    expect(DEFAULT_LIFECYCLE_THRESHOLDS).toEqual({
+      fresh: 1.0,
+      aging: 1.5,
+      stale: 3.0
+    })
   })
 
   it("is pure — same inputs always return same band", () => {

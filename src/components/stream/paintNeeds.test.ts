@@ -12,8 +12,12 @@ describe("paintNeeds", () => {
   })
 
   it("needsDataCanvasPaint is true for dirty, transition, continuous, encoding", () => {
-    expect(needsDataCanvasPaint({ dirtyOrRebuilt: true, transitioning: false })).toBe(true)
-    expect(needsDataCanvasPaint({ dirtyOrRebuilt: false, transitioning: true })).toBe(true)
+    expect(
+      needsDataCanvasPaint({ dirtyOrRebuilt: true, transitioning: false })
+    ).toBe(true)
+    expect(
+      needsDataCanvasPaint({ dirtyOrRebuilt: false, transitioning: true })
+    ).toBe(true)
     expect(
       needsDataCanvasPaint({
         dirtyOrRebuilt: false,

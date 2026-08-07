@@ -3,7 +3,10 @@ import type { StreamGeoFrameHandle } from "../../stream/geoTypes"
 import { vi } from "vitest"
 import React from "react"
 import { render } from "@testing-library/react"
-import { ProportionalSymbolMap, type ProportionalSymbolMapProps } from "./ProportionalSymbolMap"
+import {
+  ProportionalSymbolMap,
+  type ProportionalSymbolMapProps
+} from "./ProportionalSymbolMap"
 import { TooltipProvider } from "../../store/TooltipStore"
 import type { AreasProp } from "../../geo/useReferenceAreas"
 
@@ -12,9 +15,16 @@ let lastGeoFrameProps = {} as CapturedGeoFrameProps
 vi.mock("../../stream/StreamGeoFrame", () => {
   return {
     __esModule: true,
-    default: React.forwardRef<Partial<StreamGeoFrameHandle>, CapturedGeoFrameProps>((props, _ref) => {
+    default: React.forwardRef<
+      Partial<StreamGeoFrameHandle>,
+      CapturedGeoFrameProps
+    >((props, _ref) => {
       lastGeoFrameProps = props
-      return <div className="stream-geo-frame"><svg /></div>
+      return (
+        <div className="stream-geo-frame">
+          <svg />
+        </div>
+      )
     })
   }
 })
@@ -26,9 +36,27 @@ vi.mock("../../geo/useReferenceAreas", () => ({
 
 const samplePoints = [
   { id: "London", lon: -0.1, lat: 51.5, population: 9000000, region: "Europe" },
-  { id: "Tokyo", lon: 139.69, lat: 35.69, population: 14000000, region: "Asia" },
-  { id: "New York", lon: -74.0, lat: 40.71, population: 8300000, region: "Americas" },
-  { id: "Sydney", lon: 151.21, lat: -33.87, population: 5300000, region: "Oceania" },
+  {
+    id: "Tokyo",
+    lon: 139.69,
+    lat: 35.69,
+    population: 14000000,
+    region: "Asia"
+  },
+  {
+    id: "New York",
+    lon: -74.0,
+    lat: 40.71,
+    population: 8300000,
+    region: "Americas"
+  },
+  {
+    id: "Sydney",
+    lon: 151.21,
+    lat: -33.87,
+    population: 5300000,
+    region: "Oceania"
+  }
 ]
 type SamplePoint = (typeof samplePoints)[number]
 type SymbolMapXAccessor = ProportionalSymbolMapProps<SamplePoint>["xAccessor"]
@@ -49,14 +77,22 @@ describe("ProportionalSymbolMap", () => {
     it("renders without error when loading transitions to false", () => {
       const { rerender, container } = render(
         <Wrapper>
-          <ProportionalSymbolMap points={samplePoints} sizeBy="population" loading={true} />
+          <ProportionalSymbolMap
+            points={samplePoints}
+            sizeBy="population"
+            loading={true}
+          />
         </Wrapper>
       )
       expect(container.querySelector(".semiotic-loading-bar")).toBeTruthy()
 
       rerender(
         <Wrapper>
-          <ProportionalSymbolMap points={samplePoints} sizeBy="population" loading={false} />
+          <ProportionalSymbolMap
+            points={samplePoints}
+            sizeBy="population"
+            loading={false}
+          />
         </Wrapper>
       )
       expect(lastGeoFrameProps.points).toBe(samplePoints)
@@ -99,7 +135,10 @@ describe("ProportionalSymbolMap", () => {
         expect(() =>
           rerender(
             <Wrapper>
-              <ProportionalSymbolMap points={samplePoints} sizeBy="population" />
+              <ProportionalSymbolMap
+                points={samplePoints}
+                sizeBy="population"
+              />
             </Wrapper>
           )
         ).not.toThrow()
@@ -107,9 +146,10 @@ describe("ProportionalSymbolMap", () => {
         expect(lastGeoFrameProps.pointStyle(samplePoints[1]).r).toBeGreaterThan(
           lastGeoFrameProps.pointStyle(samplePoints[3]).r
         )
-        const hookErr = errSpy.mock.calls.some((c) =>
-          String(c[0]).includes("Rendered more hooks") ||
-          String(c[0]).includes("change in the order of Hooks")
+        const hookErr = errSpy.mock.calls.some(
+          (c) =>
+            String(c[0]).includes("Rendered more hooks") ||
+            String(c[0]).includes("change in the order of Hooks")
         )
         expect(hookErr).toBe(false)
       } finally {
@@ -124,7 +164,11 @@ describe("ProportionalSymbolMap", () => {
     it("forwards projection", () => {
       render(
         <Wrapper>
-          <ProportionalSymbolMap points={samplePoints} sizeBy="population" projection="mercator" />
+          <ProportionalSymbolMap
+            points={samplePoints}
+            sizeBy="population"
+            projection="mercator"
+          />
         </Wrapper>
       )
       expect(lastGeoFrameProps.projection).toBe("mercator")
@@ -142,7 +186,12 @@ describe("ProportionalSymbolMap", () => {
     it("forwards size from width and height", () => {
       render(
         <Wrapper>
-          <ProportionalSymbolMap points={samplePoints} sizeBy="population" width={800} height={500} />
+          <ProportionalSymbolMap
+            points={samplePoints}
+            sizeBy="population"
+            width={800}
+            height={500}
+          />
         </Wrapper>
       )
       expect(lastGeoFrameProps.size).toEqual([800, 500])
@@ -151,10 +200,21 @@ describe("ProportionalSymbolMap", () => {
     it("uses compact margins in sparkline mode", () => {
       render(
         <Wrapper>
-          <ProportionalSymbolMap points={samplePoints} sizeBy="population" mode="sparkline" width={118} height={36} />
+          <ProportionalSymbolMap
+            points={samplePoints}
+            sizeBy="population"
+            mode="sparkline"
+            width={118}
+            height={36}
+          />
         </Wrapper>
       )
-      expect(lastGeoFrameProps.margin).toEqual({ top: 2, bottom: 2, left: 0, right: 0 })
+      expect(lastGeoFrameProps.margin).toEqual({
+        top: 2,
+        bottom: 2,
+        left: 0,
+        right: 0
+      })
       expect(lastGeoFrameProps.enableHover).toBe(false)
       expect(lastGeoFrameProps.pointStyle(samplePoints[1]).r).toBe(4)
       expect(lastGeoFrameProps.pointStyle(samplePoints[3]).r).toBe(1)
@@ -163,7 +223,11 @@ describe("ProportionalSymbolMap", () => {
     it("forwards title", () => {
       render(
         <Wrapper>
-          <ProportionalSymbolMap points={samplePoints} sizeBy="population" title="Cities" />
+          <ProportionalSymbolMap
+            points={samplePoints}
+            sizeBy="population"
+            title="Cities"
+          />
         </Wrapper>
       )
       expect(lastGeoFrameProps.title).toBe("Cities")
@@ -230,7 +294,11 @@ describe("ProportionalSymbolMap", () => {
     it("pointStyle returns different colors when colorBy is set", () => {
       render(
         <Wrapper>
-          <ProportionalSymbolMap points={samplePoints} sizeBy="population" colorBy="region" />
+          <ProportionalSymbolMap
+            points={samplePoints}
+            sizeBy="population"
+            colorBy="region"
+          />
         </Wrapper>
       )
       const styleEurope = lastGeoFrameProps.pointStyle(samplePoints[0]) // Europe
@@ -266,22 +334,47 @@ describe("ProportionalSymbolMap", () => {
 
   describe("background areas", () => {
     it("forwards areas and areaStyle", () => {
-      const bgAreas: AreasProp = [{ type: "Feature", properties: {}, geometry: { type: "Polygon", coordinates: [] } }]
+      const bgAreas: AreasProp = [
+        {
+          type: "Feature",
+          properties: {},
+          geometry: { type: "Polygon", coordinates: [] }
+        }
+      ]
       render(
         <Wrapper>
-          <ProportionalSymbolMap points={samplePoints} sizeBy="population" areas={bgAreas} />
+          <ProportionalSymbolMap
+            points={samplePoints}
+            sizeBy="population"
+            areas={bgAreas}
+          />
         </Wrapper>
       )
       expect(lastGeoFrameProps.areas).toBe(bgAreas)
-      expect(lastGeoFrameProps.areaStyle).toEqual({ fill: "#f0f0f0", stroke: "#ccc", strokeWidth: 0.5 })
+      expect(lastGeoFrameProps.areaStyle).toEqual({
+        fill: "#f0f0f0",
+        stroke: "#ccc",
+        strokeWidth: 0.5
+      })
     })
 
     it("forwards custom areaStyle", () => {
-      const bgAreas: AreasProp = [{ type: "Feature", properties: {}, geometry: { type: "Polygon", coordinates: [] } }]
+      const bgAreas: AreasProp = [
+        {
+          type: "Feature",
+          properties: {},
+          geometry: { type: "Polygon", coordinates: [] }
+        }
+      ]
       const customStyle = { fill: "#eef", stroke: "#999" }
       render(
         <Wrapper>
-          <ProportionalSymbolMap points={samplePoints} sizeBy="population" areas={bgAreas} areaStyle={customStyle} />
+          <ProportionalSymbolMap
+            points={samplePoints}
+            sizeBy="population"
+            areas={bgAreas}
+            areaStyle={customStyle}
+          />
         </Wrapper>
       )
       expect(lastGeoFrameProps.areaStyle).toBe(customStyle)
@@ -303,7 +396,11 @@ describe("ProportionalSymbolMap", () => {
     it("defaults zoomable to true with tileURL", () => {
       render(
         <Wrapper>
-          <ProportionalSymbolMap points={samplePoints} sizeBy="population" tileURL="https://tile/{z}/{x}/{y}.png" />
+          <ProportionalSymbolMap
+            points={samplePoints}
+            sizeBy="population"
+            tileURL="https://tile/{z}/{x}/{y}.png"
+          />
         </Wrapper>
       )
       expect(lastGeoFrameProps.zoomable).toBe(true)
@@ -316,7 +413,11 @@ describe("ProportionalSymbolMap", () => {
     it("renders loading state when loading is true", () => {
       const { container } = render(
         <Wrapper>
-          <ProportionalSymbolMap points={samplePoints} sizeBy="population" loading={true} />
+          <ProportionalSymbolMap
+            points={samplePoints}
+            sizeBy="population"
+            loading={true}
+          />
         </Wrapper>
       )
       expect(container.querySelector(".semiotic-loading-bar")).toBeTruthy()

@@ -78,7 +78,7 @@ const NON_FLOWCHART = new Set([
   "c4context",
   "sankey-beta",
   "block-beta",
-  "xychart-beta",
+  "xychart-beta"
 ])
 
 const DIRECTIONS = new Set(["TD", "TB", "BT", "LR", "RL"])
@@ -98,12 +98,15 @@ const SHAPES: Array<[string, string, MermaidNodeShape]> = [
   ["[", "]", "rect"],
   ["(", ")", "round"],
   ["{", "}", "diamond"],
-  [">", "]", "flag"],
+  [">", "]", "flag"]
 ]
 
 function stripQuotes(s: string): string {
   const t = s.trim()
-  if (t.length >= 2 && ((t[0] === '"' && t.endsWith('"')) || (t[0] === "'" && t.endsWith("'")))) {
+  if (
+    t.length >= 2 &&
+    ((t[0] === '"' && t.endsWith('"')) || (t[0] === "'" && t.endsWith("'")))
+  ) {
     return t.slice(1, -1)
   }
   return t
@@ -125,8 +128,14 @@ function parseNodeToken(tokenRaw: string): ParsedNode | null {
   const rest = token.slice(id.length).trim()
   if (!rest) return { id }
   for (const [open, close, shape] of SHAPES) {
-    if (rest.startsWith(open) && rest.endsWith(close) && rest.length >= open.length + close.length) {
-      const label = stripQuotes(rest.slice(open.length, rest.length - close.length))
+    if (
+      rest.startsWith(open) &&
+      rest.endsWith(close) &&
+      rest.length >= open.length + close.length
+    ) {
+      const label = stripQuotes(
+        rest.slice(open.length, rest.length - close.length)
+      )
       return { id, label, shape }
     }
   }
@@ -143,7 +152,7 @@ export function fromMermaid(text: string): MermaidResult {
     direction: "TD",
     nodes: [],
     edges: [],
-    ...(warnings.length ? { warnings } : {}),
+    ...(warnings.length ? { warnings } : {})
   })
 
   if (typeof text !== "string" || !text.trim()) {
@@ -169,11 +178,11 @@ export function fromMermaid(text: string): MermaidResult {
     if (NON_FLOWCHART.has(headerKeyword)) {
       warnings.push(
         `Mermaid "${header.split(/\s+/)[0]}" diagrams aren't supported — only graph/flowchart compile to a Semiotic graph. ` +
-          "Other diagram types are declined rather than mistranslated.",
+          "Other diagram types are declined rather than mistranslated."
       )
     } else {
       warnings.push(
-        `Expected a "graph" or "flowchart" header; got "${header}". Treating remaining lines as flowchart edges.`,
+        `Expected a "graph" or "flowchart" header; got "${header}". Treating remaining lines as flowchart edges.`
       )
     }
     if (NON_FLOWCHART.has(headerKeyword)) return empty()
@@ -181,10 +190,12 @@ export function fromMermaid(text: string): MermaidResult {
 
   let direction: MermaidDirection = "TD"
   const dirToken = header.split(/\s+/)[1]?.toUpperCase()
-  if (dirToken && DIRECTIONS.has(dirToken)) direction = dirToken as MermaidDirection
+  if (dirToken && DIRECTIONS.has(dirToken))
+    direction = dirToken as MermaidDirection
 
   // Body lines (skip the header if it was a real graph/flowchart header).
-  const bodyStart = headerKeyword === "graph" || headerKeyword === "flowchart" ? 1 : 0
+  const bodyStart =
+    headerKeyword === "graph" || headerKeyword === "flowchart" ? 1 : 0
 
   const nodeMap = new Map<string, MermaidNode>()
   const edges: MermaidEdge[] = []
@@ -198,7 +209,7 @@ export function fromMermaid(text: string): MermaidResult {
         label: parsed.label ?? parsed.id,
         shape: parsed.shape ?? "rect",
         layer: 0,
-        row: insertionOrder++,
+        row: insertionOrder++
       })
     } else if (parsed.label && existing.label === existing.id) {
       // A later definition supplies the label/shape for a node first seen bare.
@@ -217,8 +228,15 @@ export function fromMermaid(text: string): MermaidResult {
   for (let li = bodyStart; li < lines.length; li++) {
     const raw = normalizeLabels(lines[li])
     // Skip directives we don't model (subgraph, classDef, style, click, etc.).
-    if (/^(subgraph|end|classDef|class|style|click|linkStyle|direction)\b/.test(raw)) {
-      if (/^subgraph\b/.test(raw)) warnings.push("`subgraph` grouping is flattened; nodes are kept, the grouping is dropped.")
+    if (
+      /^(subgraph|end|classDef|class|style|click|linkStyle|direction)\b/.test(
+        raw
+      )
+    ) {
+      if (/^subgraph\b/.test(raw))
+        warnings.push(
+          "`subgraph` grouping is flattened; nodes are kept, the grouping is dropped."
+        )
       continue
     }
 
@@ -244,7 +262,9 @@ export function fromMermaid(text: string): MermaidResult {
       }
       // Multiple targets via `A & B`: take the first; warn on the rest.
       if (nodePart.includes("&")) {
-        warnings.push('Multiple nodes joined with "&" — only the first is linked in this alpha.')
+        warnings.push(
+          'Multiple nodes joined with "&" — only the first is linked in this alpha.'
+        )
         nodePart = nodePart.split("&")[0].trim()
       }
       const node = parseNodeToken(nodePart)
@@ -254,7 +274,11 @@ export function fromMermaid(text: string): MermaidResult {
       }
       ensureNode(node)
       if (prev) {
-        edges.push({ source: prev.id, target: node.id, ...(edgeLabel ? { label: edgeLabel } : {}) })
+        edges.push({
+          source: prev.id,
+          target: node.id,
+          ...(edgeLabel ? { label: edgeLabel } : {})
+        })
       }
       prev = node
     }
@@ -272,7 +296,7 @@ export function fromMermaid(text: string): MermaidResult {
     direction,
     nodes: [...nodeMap.values()],
     edges,
-    ...(warnings.length ? { warnings } : {}),
+    ...(warnings.length ? { warnings } : {})
   }
 }
 
@@ -281,7 +305,7 @@ export function fromMermaid(text: string): MermaidResult {
 function layerGraph(
   nodeMap: Map<string, MermaidNode>,
   edges: MermaidEdge[],
-  warnings: string[],
+  warnings: string[]
 ): void {
   const adjacency = new Map<string, string[]>()
   const indegree = new Map<string, number>()
@@ -317,7 +341,9 @@ function layerGraph(
   if (processed < nodeMap.size) {
     // A cycle prevented a full topological order; the unprocessed nodes keep
     // their best-effort layer. Mermaid flowcharts may legitimately cycle.
-    warnings.push("Graph contains a cycle; layering is best-effort (not a strict DAG).")
+    warnings.push(
+      "Graph contains a cycle; layering is best-effort (not a strict DAG)."
+    )
   }
 
   // Assign rows: order within each layer by insertion order (the node's initial row).

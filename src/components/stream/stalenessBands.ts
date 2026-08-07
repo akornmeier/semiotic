@@ -10,7 +10,7 @@
 import {
   bandFromAge,
   type LifecycleBand,
-  type LifecycleBandThresholds,
+  type LifecycleBandThresholds
 } from "../realtime/lifecycleBands"
 import type { StalenessConfig } from "./types"
 
@@ -23,7 +23,7 @@ export const DEFAULT_STALENESS_BAND_OPACITY: Record<LifecycleBand, number> = {
   fresh: 1,
   aging: 0.7,
   stale: 0.45,
-  expired: 0.25,
+  expired: 0.25
 }
 
 export interface ResolvedStaleness {
@@ -57,13 +57,18 @@ export function resolveStaleness(
   // binary `idleMs > 0` would read as always-stale. Neither degenerate reading
   // is intended.
   const threshold =
-    staleness.threshold != null && staleness.threshold > 0 ? staleness.threshold : 5000
+    staleness.threshold != null && staleness.threshold > 0
+      ? staleness.threshold
+      : 5000
   const graded = staleness.graded
 
   if (graded) {
     const opts = typeof graded === "object" ? graded : {}
     const band = bandFromAge(idleMs, threshold, opts.thresholds)
-    const opacities = { ...DEFAULT_STALENESS_BAND_OPACITY, ...(opts.opacities ?? {}) }
+    const opacities = {
+      ...DEFAULT_STALENESS_BAND_OPACITY,
+      ...(opts.opacities ?? {})
+    }
     return { alpha: opacities[band], band, isStale: band !== "fresh" }
   }
 

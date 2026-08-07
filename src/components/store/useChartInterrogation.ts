@@ -10,7 +10,10 @@ import { getConversationArcStore } from "../ai/conversationArc"
 // the ellipsis doesn't replace meaningful tail content.
 const MAX_ARC_QUERY_LENGTH = 500
 const MAX_ARC_ANSWER_LENGTH = 2000
-function truncateForArc(text: string | undefined, max: number): string | undefined {
+function truncateForArc(
+  text: string | undefined,
+  max: number
+): string | undefined {
   if (text == null) return text
   if (text.length <= max) return text
   return text.slice(0, max - 1) + "…"
@@ -24,7 +27,7 @@ import type { IntentId } from "../ai/intents"
 import {
   buildReaderGrounding,
   type ChartReaderGrounding,
-  type ChartReaderGroundingOptions,
+  type ChartReaderGroundingOptions
 } from "../ai/readerGrounding"
 
 /**
@@ -143,7 +146,10 @@ export interface UseChartInterrogationResult {
    *   annotations: [{ type: "callout", ts: now, value: 850, note: "Slow query?" }],
    * })
    */
-  announce: (message: { text: string; annotations?: ReadonlyArray<Datum> }) => void
+  announce: (message: {
+    text: string
+    annotations?: ReadonlyArray<Datum>
+  }) => void
   /** Conversation history, oldest first. */
   history: ReadonlyArray<InterrogationMessage>
   /** Statistical summary of the data — memoized, safe to pass to a prompt. */
@@ -192,7 +198,7 @@ export function useChartInterrogation(
     suggestionsIntent,
     suggestionsMax,
     focus,
-    includeGrounding,
+    includeGrounding
   } = options
 
   const [history, setHistory] = useState<InterrogationMessage[]>([])
@@ -213,7 +219,7 @@ export function useChartInterrogation(
         ? suggestCharts(data, {
             profile,
             intent: suggestionsIntent,
-            maxResults: suggestionsMax ?? 5,
+            maxResults: suggestionsMax ?? 5
           })
         : undefined,
     [includeSuggestions, profile, data, suggestionsIntent, suggestionsMax]
@@ -226,7 +232,7 @@ export function useChartInterrogation(
       componentName,
       {
         data: data ?? [],
-        ...(props ?? {}),
+        ...(props ?? {})
       },
       groundingOptions
     )
@@ -263,11 +269,12 @@ export function useChartInterrogation(
     // is called by the consumer. Latency is computed from
     // `performance.now()` so it tracks elapsed wall-clock between ask
     // and answer regardless of any tab-throttling on Date.now.
-    const askedAt = typeof performance !== "undefined" ? performance.now() : Date.now()
+    const askedAt =
+      typeof performance !== "undefined" ? performance.now() : Date.now()
     getConversationArcStore().record({
       type: "interrogation-asked",
       component: componentNameRef.current,
-      query: truncateForArc(trimmed, MAX_ARC_QUERY_LENGTH)!,
+      query: truncateForArc(trimmed, MAX_ARC_QUERY_LENGTH)!
     })
     try {
       const result = await onQueryRef.current(trimmed, {
@@ -278,11 +285,15 @@ export function useChartInterrogation(
         componentName: componentNameRef.current,
         props: propsRef.current,
         grounding: groundingRef.current,
-        focus: focusRef.current ?? undefined,
+        focus: focusRef.current ?? undefined
       })
-      setHistory((prev) => [...prev, { role: "assistant", text: result.answer }])
+      setHistory((prev) => [
+        ...prev,
+        { role: "assistant", text: result.answer }
+      ])
       if (result.annotations) setAiAnnotations(result.annotations)
-      const answeredAt = typeof performance !== "undefined" ? performance.now() : Date.now()
+      const answeredAt =
+        typeof performance !== "undefined" ? performance.now() : Date.now()
       getConversationArcStore().record({
         type: "interrogation-answered",
         component: componentNameRef.current,
@@ -290,21 +301,22 @@ export function useChartInterrogation(
         annotationCount: result.annotations?.length,
         // Clamp to ≥0 in case the Date.now() fallback was used and
         // the system clock moved backwards between ask and answer.
-        latencyMs: Math.max(0, Math.round(answeredAt - askedAt)),
+        latencyMs: Math.max(0, Math.round(answeredAt - askedAt))
       })
     } catch (err) {
       const e = err instanceof Error ? err : new Error(String(err))
       setError(e)
       setHistory((prev) => [
         ...prev,
-        { role: "assistant", text: "Sorry, I couldn't process that query." },
+        { role: "assistant", text: "Sorry, I couldn't process that query." }
       ])
-      const answeredAt = typeof performance !== "undefined" ? performance.now() : Date.now()
+      const answeredAt =
+        typeof performance !== "undefined" ? performance.now() : Date.now()
       getConversationArcStore().record({
         type: "interrogation-answered",
         component: componentNameRef.current,
         error: true,
-        latencyMs: Math.max(0, Math.round(answeredAt - askedAt)),
+        latencyMs: Math.max(0, Math.round(answeredAt - askedAt))
       })
     } finally {
       setLoading(false)
@@ -312,7 +324,13 @@ export function useChartInterrogation(
   }, [])
 
   const announce = useCallback(
-    ({ text, annotations: newAnnotations }: { text: string; annotations?: ReadonlyArray<Datum> }) => {
+    ({
+      text,
+      annotations: newAnnotations
+    }: {
+      text: string
+      annotations?: ReadonlyArray<Datum>
+    }) => {
       const trimmed = text.trim()
       if (!trimmed) return
       setHistory((prev) => [...prev, { role: "assistant", text: trimmed }])
@@ -323,7 +341,7 @@ export function useChartInterrogation(
         setAiAnnotations((prev) => [...prev, ...newAnnotations])
       }
     },
-    [],
+    []
   )
 
   const reset = useCallback(() => {

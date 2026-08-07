@@ -4,7 +4,11 @@ import { suggestCharts } from "./suggestCharts"
 import { getCapabilities } from "./chartCapabilities"
 import type { ChartDataProfile, Suggestion } from "./chartCapabilityTypes"
 import type { IntentId } from "./intents"
-import { effectiveFamiliarity, stretchFamiliarityCeiling, type AudienceProfile } from "./audienceProfile"
+import {
+  effectiveFamiliarity,
+  stretchFamiliarityCeiling,
+  type AudienceProfile
+} from "./audienceProfile"
 
 /**
  * A "stretch pick" — an unfamiliar-but-fitting chart paired with the
@@ -70,12 +74,13 @@ interface PairCandidate {
  */
 export function suggestStretchCharts(
   data: ReadonlyArray<Datum> | null | undefined,
-  options: SuggestStretchChartsOptions = {},
+  options: SuggestStretchChartsOptions = {}
 ): StretchSuggestion[] {
   const audience = options.audience
   if (!audience) return []
 
-  const profile = options.profile ?? profileData(data ?? [], { rawInput: options.rawInput })
+  const profile =
+    options.profile ?? profileData(data ?? [], { rawInput: options.rawInput })
   const ceiling = stretchFamiliarityCeiling(audience)
   const scoreTolerance = options.scoreTolerance ?? 1.5
   const maxResults = options.maxResults ?? 5
@@ -84,7 +89,10 @@ export function suggestStretchCharts(
   const capabilities = getCapabilities()
   const familiarityByComponent = new Map<string, number>()
   for (const c of capabilities) {
-    familiarityByComponent.set(c.component, effectiveFamiliarity(c.component, c.rubric.familiarity, audience))
+    familiarityByComponent.set(
+      c.component,
+      effectiveFamiliarity(c.component, c.rubric.familiarity, audience)
+    )
   }
 
   // Run a familiar-only pass (no audience bias) so we have a baseline ranking
@@ -97,7 +105,7 @@ export function suggestStretchCharts(
     includeVariants: true,
     minScore: 1.0,
     allow: options.allow,
-    deny: options.deny,
+    deny: options.deny
   })
 
   // Top-scoring familiar pick — used as the "you'd already pick this" anchor
@@ -105,17 +113,21 @@ export function suggestStretchCharts(
   // the global top; per-intent buckets aren't needed because `suggestCharts`
   // has already ranked by the requested intent (or by overall fit).
   const familiarPicks = baseline.filter(
-    (s) => (familiarityByComponent.get(s.component) ?? s.rubric.familiarity) >= 4,
+    (s) =>
+      (familiarityByComponent.get(s.component) ?? s.rubric.familiarity) >= 4
   )
   const topFamiliar = familiarPicks[0]
 
   // Identify stretches: charts that fit, with audience familiarity ≤ ceiling.
   const stretchCandidates: PairCandidate[] = []
   for (const candidate of baseline) {
-    const familiarity = familiarityByComponent.get(candidate.component) ?? candidate.rubric.familiarity
+    const familiarity =
+      familiarityByComponent.get(candidate.component) ??
+      candidate.rubric.familiarity
     if (familiarity > ceiling) continue
 
-    const isIncreaseTarget = audience.targets?.[candidate.component]?.direction === "increase"
+    const isIncreaseTarget =
+      audience.targets?.[candidate.component]?.direction === "increase"
     const withinTolerance = topFamiliar
       ? topFamiliar.score - candidate.score <= scoreTolerance
       : true
@@ -133,7 +145,9 @@ export function suggestStretchCharts(
     if (seen.has(key)) continue
     seen.add(key)
 
-    const familiarity = familiarityByComponent.get(stretch.component) ?? stretch.rubric.familiarity
+    const familiarity =
+      familiarityByComponent.get(stretch.component) ??
+      stretch.rubric.familiarity
     const target = audience.targets?.[stretch.component]
     const rationale =
       target?.reason ??
@@ -147,7 +161,7 @@ export function suggestStretchCharts(
       suggestion: stretch,
       replacing: familiar?.component,
       rationale,
-      familiarity,
+      familiarity
     })
     if (out.length >= maxResults) break
   }

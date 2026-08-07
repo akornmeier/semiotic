@@ -19,7 +19,7 @@ describe("PipelineStore customLayout integration", () => {
         w: 3,
         h: 4,
         style: { fill: "#ff0" },
-        datum: { tag: "from-layout" },
+        datum: { tag: "from-layout" }
       }
       return { nodes: [node] }
     }
@@ -33,7 +33,7 @@ describe("PipelineStore customLayout integration", () => {
       yAccessor: "y",
       customLayout: layout,
       layoutConfig: { greeting: "hi" },
-      layoutMargin: { top: 10, right: 20, bottom: 30, left: 40 },
+      layoutMargin: { top: 10, right: 20, bottom: 30, left: 40 }
     })
     store.ingest({ inserts: [{ x: 1, y: 2 }], bounded: true })
     store.computeScene({ width: 200, height: 100 })
@@ -42,8 +42,18 @@ describe("PipelineStore customLayout integration", () => {
     expect(store.scene[0].type).toBe("rect")
     expect(invokedWith).not.toBeNull()
     expect(invokedWith!.config).toEqual({ greeting: "hi" })
-    expect(invokedWith!.dimensions.plot).toEqual({ x: 0, y: 0, width: 200, height: 100 })
-    expect(invokedWith!.dimensions.margin).toEqual({ top: 10, right: 20, bottom: 30, left: 40 })
+    expect(invokedWith!.dimensions.plot).toEqual({
+      x: 0,
+      y: 0,
+      width: 200,
+      height: 100
+    })
+    expect(invokedWith!.dimensions.margin).toEqual({
+      top: 10,
+      right: 20,
+      bottom: 30,
+      left: 40
+    })
     expect(invokedWith!.scales).toBeTruthy()
     expect(typeof invokedWith!.resolveColor).toBe("function")
   })
@@ -59,7 +69,7 @@ describe("PipelineStore customLayout integration", () => {
       extentPadding: 0,
       xAccessor: "x",
       yAccessor: "y",
-      customLayout: layout,
+      customLayout: layout
     })
     store.ingest({ inserts: [{ x: 1, y: 1 }], bounded: true })
     store.computeScene({ width: 100, height: 100 })
@@ -70,17 +80,19 @@ describe("PipelineStore customLayout integration", () => {
   it("preserves the last good custom scene/result and reports a structured failure", () => {
     const overlay = { _sentinel: "last-good" } as unknown as React.ReactNode
     const result = {
-      nodes: [{
-        type: "rect" as const,
-        x: 12,
-        y: 18,
-        w: 20,
-        h: 10,
-        style: { fill: "#123456", opacity: 1 },
-        datum: { x: 1, y: 1 },
-      }],
+      nodes: [
+        {
+          type: "rect" as const,
+          x: 12,
+          y: 18,
+          w: 20,
+          h: 10,
+          style: { fill: "#123456", opacity: 1 },
+          datum: { x: 1, y: 1 }
+        }
+      ],
       overlays: overlay,
-      restyle: () => ({ opacity: 0.5 }),
+      restyle: () => ({ opacity: 0.5 })
     }
     let shouldThrow = false
     const onLayoutError = vi.fn()
@@ -96,7 +108,7 @@ describe("PipelineStore customLayout integration", () => {
         if (shouldThrow) throw new Error("xy exploded")
         return result
       },
-      onLayoutError,
+      onLayoutError
     })
     expect(store.lastCustomLayoutResult).toBeNull()
     store.ingest({ inserts: [{ x: 1, y: 1 }], bounded: true })
@@ -124,7 +136,7 @@ describe("PipelineStore customLayout integration", () => {
       error: { name: "Error", message: "xy exploded" },
       recovery: "preserved-last-good-scene",
       preservedLastGoodScene: true,
-      affectedRevision: 1,
+      affectedRevision: 1
     })
     expect(onLayoutError).toHaveBeenCalledWith(store.lastCustomLayoutFailure)
 
@@ -152,10 +164,13 @@ describe("PipelineStore customLayout integration", () => {
         w: 4,
         h: 10,
         style: { fill: "#0f0" },
-        datum: { tag: "stem" },
+        datum: { tag: "stem" }
       }
       // Overlay encodes the width it was solved at so we can detect staleness.
-      return { nodes: [node], overlays: { _solvedWidth: w } as unknown as React.ReactNode }
+      return {
+        nodes: [node],
+        overlays: { _solvedWidth: w } as unknown as React.ReactNode
+      }
     }
     const store = new PipelineStore({
       chartType: "custom",
@@ -165,19 +180,25 @@ describe("PipelineStore customLayout integration", () => {
       extentPadding: 0,
       xAccessor: "x",
       yAccessor: "y",
-      customLayout: layout,
+      customLayout: layout
     })
     store.ingest({ inserts: [{ x: 1, y: 1 }], bounded: true })
 
     store.computeScene({ width: 200, height: 100 })
     expect(invocations).toBe(1)
-    expect((store.customLayoutOverlays as unknown as { _solvedWidth: number })._solvedWidth).toBe(200)
+    expect(
+      (store.customLayoutOverlays as unknown as { _solvedWidth: number })
+        ._solvedWidth
+    ).toBe(200)
     expect((store.scene[0] as RectSceneNode).x).toBe(200 - 24)
 
     // Dimension-only change: the layout must run again at the new width.
     store.computeScene({ width: 400, height: 100 })
     expect(invocations).toBe(2)
-    expect((store.customLayoutOverlays as unknown as { _solvedWidth: number })._solvedWidth).toBe(400)
+    expect(
+      (store.customLayoutOverlays as unknown as { _solvedWidth: number })
+        ._solvedWidth
+    ).toBe(400)
     // Scene node honors the fixed offset at the new width — not a 2× remap.
     expect((store.scene[0] as RectSceneNode).x).toBe(400 - 24)
   })
@@ -194,26 +215,32 @@ describe("PipelineStore customLayout integration", () => {
       extentPadding: 0,
       xAccessor: "x",
       yAccessor: "y",
-      customLayout: layout,
+      customLayout: layout
     })
     store.ingest({ inserts: [{ x: 1, y: 1 }], bounded: true })
     store.computeScene({ width: 100, height: 100 })
 
-    expect(warn).toHaveBeenCalledWith(expect.stringContaining("returned overlays but no data-bearing scene nodes"))
+    expect(warn).toHaveBeenCalledWith(
+      expect.stringContaining(
+        "returned overlays but no data-bearing scene nodes"
+      )
+    )
   })
 
   it("warns when customLayout scene nodes all have null datums", () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined)
     const layout = () => ({
-      nodes: [{
-        type: "rect",
-        x: 0,
-        y: 0,
-        w: 10,
-        h: 10,
-        style: { fill: "#000" },
-        datum: null,
-      } satisfies RectSceneNode],
+      nodes: [
+        {
+          type: "rect",
+          x: 0,
+          y: 0,
+          w: 10,
+          h: 10,
+          style: { fill: "#000" },
+          datum: null
+        } satisfies RectSceneNode
+      ]
     })
     const store = new PipelineStore({
       chartType: "custom",
@@ -223,16 +250,20 @@ describe("PipelineStore customLayout integration", () => {
       extentPadding: 0,
       xAccessor: "x",
       yAccessor: "y",
-      customLayout: layout,
+      customLayout: layout
     })
     store.ingest({ inserts: [{ x: 1, y: 1 }], bounded: true })
     store.computeScene({ width: 100, height: 100 })
 
-    expect(warn).toHaveBeenCalledWith(expect.stringContaining("every scene-node datum is null"))
+    expect(warn).toHaveBeenCalledWith(
+      expect.stringContaining("every scene-node datum is null")
+    )
   })
 
   it("reports an empty-scene recovery when the first custom layout attempt throws", () => {
-    const layout = () => { throw new Error("boom") }
+    const layout = () => {
+      throw new Error("boom")
+    }
     const onLayoutError = vi.fn()
     const store = new PipelineStore({
       chartType: "custom",
@@ -243,7 +274,7 @@ describe("PipelineStore customLayout integration", () => {
       xAccessor: "x",
       yAccessor: "y",
       customLayout: layout,
-      onLayoutError,
+      onLayoutError
     })
     store.ingest({ inserts: [{ x: 1, y: 1 }], bounded: true })
     store.computeScene({ width: 100, height: 100 })
@@ -253,7 +284,7 @@ describe("PipelineStore customLayout integration", () => {
     expect(store.lastCustomLayoutFailure).toMatchObject({
       recovery: "empty-scene",
       preservedLastGoodScene: false,
-      error: { name: "Error", message: "boom" },
+      error: { name: "Error", message: "boom" }
     })
     expect(onLayoutError).toHaveBeenCalledWith(store.lastCustomLayoutFailure)
   })
@@ -266,13 +297,14 @@ describe("PipelineStore customLayout integration", () => {
         nodes: [
           {
             type: "rect",
-            x: 0, y: 0,
+            x: 0,
+            y: 0,
             w: ctx.dimensions.plot.width,
             h: ctx.dimensions.plot.height,
             style: { fill: "#000" },
-            datum: null,
-          } satisfies RectSceneNode,
-        ],
+            datum: null
+          } satisfies RectSceneNode
+        ]
       }
     }
     const store = new PipelineStore({
@@ -283,7 +315,7 @@ describe("PipelineStore customLayout integration", () => {
       extentPadding: 0,
       xAccessor: "x",
       yAccessor: "y",
-      customLayout: layout,
+      customLayout: layout
     })
     store.ingest({ inserts: [], bounded: true })
     store.computeScene({ width: 50, height: 25 })
@@ -297,13 +329,19 @@ describe("PipelineStore customLayout integration", () => {
       nodes: [
         {
           type: "area",
-          topPath: [[0, 0], [10, 0]],
-          bottomPath: [[0, 10], [10, 10]],
+          topPath: [
+            [0, 0],
+            [10, 0]
+          ],
+          bottomPath: [
+            [0, 10],
+            [10, 10]
+          ],
           style: { fill: "#abc" },
           datum: null,
-          clipRect: { x: 1, y: 2, width: 3, height: 4 },
-        } satisfies AreaSceneNode,
-      ],
+          clipRect: { x: 1, y: 2, width: 3, height: 4 }
+        } satisfies AreaSceneNode
+      ]
     })
     const store = new PipelineStore({
       chartType: "custom",
@@ -313,7 +351,7 @@ describe("PipelineStore customLayout integration", () => {
       extentPadding: 0,
       xAccessor: "x",
       yAccessor: "y",
-      customLayout: layout,
+      customLayout: layout
     })
     store.ingest({ inserts: [{ x: 1, y: 1 }], bounded: true })
     store.computeScene({ width: 100, height: 100 })
@@ -326,25 +364,49 @@ describe("PipelineStore customLayout integration", () => {
 describe("PipelineStore custom-layout restyle + selection channel", () => {
   type Sel = { isActive: boolean; predicate: (d: { id?: string }) => boolean }
   const dimRestyle = (node: { datum: unknown }, selection: Sel | null) =>
-    selection?.isActive && !selection.predicate(node.datum as { id?: string }) ? { opacity: 0.1 } : { opacity: 1 }
+    selection?.isActive && !selection.predicate(node.datum as { id?: string })
+      ? { opacity: 0.1 }
+      : { opacity: 1 }
 
-  function makeStore(opts: { restyle?: typeof dimRestyle; layoutSelection?: Sel } = {}) {
+  function makeStore(
+    opts: { restyle?: typeof dimRestyle; layoutSelection?: Sel } = {}
+  ) {
     let capturedSel: unknown
     const layout = (ctx: LayoutContext) => {
       capturedSel = ctx.selection
       return {
         nodes: ctx.data.map((d, i) => ({
-          type: "point" as const, x: i * 10, y: 0, r: 4, style: { fill: "#abc", opacity: 1 }, datum: d, pointId: String(d.id),
+          type: "point" as const,
+          x: i * 10,
+          y: 0,
+          r: 4,
+          style: { fill: "#abc", opacity: 1 },
+          datum: d,
+          pointId: String(d.id)
         })),
-        ...(opts.restyle && { restyle: opts.restyle }),
+        ...(opts.restyle && { restyle: opts.restyle })
       }
     }
     const store = new PipelineStore({
-      chartType: "custom", windowSize: 100, windowMode: "sliding", arrowOfTime: "right", extentPadding: 0,
-      xAccessor: "x", yAccessor: "y", customLayout: layout,
-      ...(opts.layoutSelection && { layoutSelection: opts.layoutSelection as never }),
+      chartType: "custom",
+      windowSize: 100,
+      windowMode: "sliding",
+      arrowOfTime: "right",
+      extentPadding: 0,
+      xAccessor: "x",
+      yAccessor: "y",
+      customLayout: layout,
+      ...(opts.layoutSelection && {
+        layoutSelection: opts.layoutSelection as never
+      })
     })
-    store.ingest({ inserts: [{ id: "a", x: 0, y: 0 }, { id: "b", x: 1, y: 0 }], bounded: true })
+    store.ingest({
+      inserts: [
+        { id: "a", x: 0, y: 0 },
+        { id: "b", x: 1, y: 0 }
+      ],
+      bounded: true
+    })
     store.computeScene({ width: 200, height: 100 })
     return { store, getCapturedSel: () => capturedSel }
   }
@@ -358,12 +420,22 @@ describe("PipelineStore custom-layout restyle + selection channel", () => {
   it("flags hasCustomRestyle and restyleScene mutates styles off base (no compounding)", () => {
     const { store } = makeStore({ restyle: dimRestyle })
     expect(store.hasCustomRestyle).toBe(true)
-    store.restyleScene({ isActive: true, predicate: (d: { id?: string }) => d.id === "a" })
-    const byId = new Map(store.scene.map((n) => [(n.datum as { id: string }).id, n as PointSceneNode] as const))
+    store.restyleScene({
+      isActive: true,
+      predicate: (d: { id?: string }) => d.id === "a"
+    })
+    const byId = new Map(
+      store.scene.map(
+        (n) => [(n.datum as { id: string }).id, n as PointSceneNode] as const
+      )
+    )
     expect(byId.get("a")!.style.opacity).toBe(1)
     expect(byId.get("b")!.style.opacity).toBe(0.1)
     // Re-restyle off base — not compounded.
-    store.restyleScene({ isActive: true, predicate: (d: { id?: string }) => d.id === "b" })
+    store.restyleScene({
+      isActive: true,
+      predicate: (d: { id?: string }) => d.id === "b"
+    })
     expect(byId.get("a")!.style.opacity).toBe(0.1)
     expect(byId.get("b")!.style.opacity).toBe(1)
     expect(byId.get("a")!.style.fill).toBe("#abc")

@@ -3,17 +3,17 @@ import type { Datum } from "./charts/shared/datumTypes"
 import * as React from "react"
 import { useState, useEffect, useRef, useCallback } from "react"
 import { useChartObserver } from "./store/useObservation"
-import type { ChartObservation, ClickObservation } from "./store/ObservationStore"
+import type {
+  ChartObservation,
+  ClickObservation
+} from "./store/ObservationStore"
 
 export interface DetailsPanelProps {
   /**
    * Render function receiving the clicked datum and the full observation.
    * Return null to hide the panel for a given datum.
    */
-  children: (
-    datum: Datum,
-    observation: ClickObservation
-  ) => React.ReactNode
+  children: (datum: Datum, observation: ClickObservation) => React.ReactNode
 
   /** Panel position relative to the chart. Default: "right" */
   position?: "right" | "bottom" | "overlay"
@@ -63,27 +63,32 @@ export function DetailsPanel({
   showClose = true,
   onToggle,
   className,
-  style,
+  style
 }: DetailsPanelProps) {
   const [selectedDatum, setSelectedDatum] = useState<Datum | null>(null)
-  const [selectedObservation, setSelectedObservation] = useState<ClickObservation | null>(null)
+  const [selectedObservation, setSelectedObservation] =
+    useState<ClickObservation | null>(null)
   const [isOpen, setIsOpen] = useState(false)
   const [isAnimating, setIsAnimating] = useState(false)
   const panelRef = useRef<HTMLDivElement>(null)
-  const animTimerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
+  const animTimerRef = useRef<ReturnType<typeof setTimeout> | undefined>(
+    undefined
+  )
 
-  const observationTypes = trigger === "click"
-    ? (["click", "click-end"] as ChartObservation["type"][])
-    : (["hover", "hover-end"] as ChartObservation["type"][])
+  const observationTypes =
+    trigger === "click"
+      ? (["click", "click-end"] as ChartObservation["type"][])
+      : (["hover", "hover-end"] as ChartObservation["type"][])
 
   const { latest: storeLatest } = useChartObserver({
     types: observationTypes,
     chartId,
-    limit: 1,
+    limit: 1
   })
 
   // Use direct observation prop if provided, otherwise fall back to store
-  const latest = directObservation !== undefined ? directObservation : storeLatest
+  const latest =
+    directObservation !== undefined ? directObservation : storeLatest
 
   const handleClose = useCallback(() => {
     setIsAnimating(true)
@@ -107,11 +112,17 @@ export function DetailsPanel({
         if (!wasOpen) {
           setIsAnimating(true)
           clearTimeout(animTimerRef.current)
-          animTimerRef.current = setTimeout(() => setIsAnimating(false), ANIMATION_DURATION)
+          animTimerRef.current = setTimeout(
+            () => setIsAnimating(false),
+            ANIMATION_DURATION
+          )
         }
         return true
       })
-    } else if (dismissOnEmpty && (latest.type === "click-end" || latest.type === "hover-end")) {
+    } else if (
+      dismissOnEmpty &&
+      (latest.type === "click-end" || latest.type === "hover-end")
+    ) {
       handleClose()
     }
   }, [dismissOnEmpty, handleClose, latest])
@@ -126,9 +137,10 @@ export function DetailsPanel({
 
   if (!selectedDatum && !isAnimating) return null
 
-  const content = selectedDatum && selectedObservation
-    ? children(selectedDatum, selectedObservation)
-    : null
+  const content =
+    selectedDatum && selectedObservation
+      ? children(selectedDatum, selectedObservation)
+      : null
 
   if (content === null && !isAnimating) return null
 
@@ -147,12 +159,23 @@ export function DetailsPanel({
           aria-label="Close details"
           style={closeButtonStyle}
         >
-          <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
+          <svg
+            width="12"
+            height="12"
+            viewBox="0 0 12 12"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.5"
+            strokeLinecap="round"
+          >
             <path d="M2 2l8 8M10 2l-8 8" />
           </svg>
         </button>
       )}
-      <div className="semiotic-details-content" style={{ overflow: "auto", flex: 1 }}>
+      <div
+        className="semiotic-details-content"
+        style={{ overflow: "auto", flex: 1 }}
+      >
         {content}
       </div>
     </div>
@@ -175,7 +198,9 @@ function getPanelStyle(
     zIndex: 10,
     display: "flex",
     flexDirection: "column",
-    transition: isAnimating ? `transform ${ANIMATION_DURATION}ms ease-out, opacity ${ANIMATION_DURATION}ms ease-out` : undefined,
+    transition: isAnimating
+      ? `transform ${ANIMATION_DURATION}ms ease-out, opacity ${ANIMATION_DURATION}ms ease-out`
+      : undefined
   }
 
   if (position === "right") {
@@ -188,7 +213,7 @@ function getPanelStyle(
       borderLeftWidth: 1,
       padding: "12px 16px",
       transform: isOpen ? "translateX(0)" : `translateX(${size}px)`,
-      opacity: isOpen ? 1 : 0,
+      opacity: isOpen ? 1 : 0
     }
   }
 
@@ -202,7 +227,7 @@ function getPanelStyle(
       borderTopWidth: 1,
       padding: "12px 16px",
       transform: isOpen ? "translateY(0)" : `translateY(${size}px)`,
-      opacity: isOpen ? 1 : 0,
+      opacity: isOpen ? 1 : 0
     }
   }
 
@@ -211,14 +236,16 @@ function getPanelStyle(
     ...base,
     top: "50%",
     left: "50%",
-    transform: isOpen ? "translate(-50%, -50%) scale(1)" : "translate(-50%, -50%) scale(0.95)",
+    transform: isOpen
+      ? "translate(-50%, -50%) scale(1)"
+      : "translate(-50%, -50%) scale(0.95)",
     opacity: isOpen ? 1 : 0,
     width: Math.min(size, 400),
     maxHeight: "80%",
     borderWidth: 1,
     borderRadius: 8,
     padding: "16px 20px",
-    boxShadow: "0 8px 32px rgba(0,0,0,0.12)",
+    boxShadow: "0 8px 32px rgba(0,0,0,0.12)"
   }
 }
 
@@ -237,7 +264,7 @@ const closeButtonStyle: React.CSSProperties = {
   borderRadius: 4,
   color: "var(--semiotic-text-secondary, #666)",
   padding: 0,
-  zIndex: 1,
+  zIndex: 1
 }
 
 DetailsPanel.displayName = "DetailsPanel"

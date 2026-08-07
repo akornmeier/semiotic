@@ -45,7 +45,9 @@ export function observePhysicsSensorTransitions(
   context: PhysicsObservationContext
 ): Set<string> {
   const currentPairs = new Set(
-    world.activeSensorPairs().map((pair) => sensorPairKey(pair.sensorId, pair.bodyId))
+    world
+      .activeSensorPairs()
+      .map((pair) => sensorPairKey(pair.sensorId, pair.bodyId))
   )
   if (currentPairs.size === 0 && previousPairs.size === 0) return currentPairs
   const bodyById = new Map(world.readState().map((body) => [body.id, body]))
@@ -55,9 +57,10 @@ export function observePhysicsSensorTransitions(
     const sensor = context.observation.sensors[sensorId]
     const body = bodyById.get(bodyId)
     context.emit({
-      type: direction === "enter"
-        ? (sensor?.enterType ?? "physics-bin-enter")
-        : (sensor?.exitType ?? "physics-bin-exit"),
+      type:
+        direction === "enter"
+          ? (sensor?.enterType ?? "physics-bin-enter")
+          : (sensor?.exitType ?? "physics-bin-exit"),
       timestamp: context.elapsedSeconds,
       chartType: context.observation.chartType,
       chartId: context.observation.chartId,

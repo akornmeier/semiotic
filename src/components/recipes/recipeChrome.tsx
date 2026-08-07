@@ -76,7 +76,12 @@ export function boundsOf(
     if (p.y + r > maxY) maxY = p.y + r
   }
   if (!Number.isFinite(minX)) return null
-  return { x: minX - pad, y: minY - pad, width: maxX - minX + pad * 2, height: maxY - minY + pad * 2 }
+  return {
+    x: minX - pad,
+    y: minY - pad,
+    width: maxX - minX + pad * 2,
+    height: maxY - minY + pad * 2
+  }
 }
 
 /** Axis-aligned box with a top-left origin (chip, card, scene rect). */
@@ -155,7 +160,8 @@ export interface BandLabelProps {
  *  `maxWidth` (the dedup pattern marimekko/parallelCoordinates hand-roll). */
 export function bandLabel(p: BandLabelProps): ReactElement | null {
   const fontSize = p.fontSize ?? 12
-  if (p.maxWidth != null && p.text.length * fontSize * 0.56 > p.maxWidth) return null
+  if (p.maxWidth != null && p.text.length * fontSize * 0.56 > p.maxWidth)
+    return null
   return (
     <text
       key={p.keyId}
@@ -207,7 +213,10 @@ export interface HatchFillOptions {
  * // <>{hatch.def}<path d={bandPath} fill={hatch.fill} /></>
  * ```
  */
-export function hatchFill(opts: HatchFillOptions): { def: ReactElement; fill: string } {
+export function hatchFill(opts: HatchFillOptions): {
+  def: ReactElement
+  fill: string
+} {
   const spacing = opts.spacing ?? 8
   const color = opts.color ?? "currentColor"
   const def = (
@@ -317,7 +326,12 @@ export function linearAxis(p: LinearAxisProps): ReactElement {
     let anchor: "start" | "middle" | "end"
     if (p.labelAnchor) anchor = p.labelAnchor
     else if (horizontal) {
-      anchor = p.edgeAnchor && i === 0 ? "start" : p.edgeAnchor && i === lastIndex ? "end" : "middle"
+      anchor =
+        p.edgeAnchor && i === 0
+          ? "start"
+          : p.edgeAnchor && i === lastIndex
+            ? "end"
+            : "middle"
     } else {
       anchor = orient === "left" ? "end" : "start"
     }
@@ -427,7 +441,14 @@ export function markCallout(p: MarkCalloutProps): ReactElement {
   return (
     <g key={p.keyId} className={p.className} style={{ pointerEvents: "none" }}>
       {ring > 0 && (
-        <circle cx={p.markX} cy={p.markY} r={ring} fill="none" stroke={stroke} strokeWidth={strokeWidth} />
+        <circle
+          cx={p.markX}
+          cy={p.markY}
+          r={ring}
+          fill="none"
+          stroke={stroke}
+          strokeWidth={strokeWidth}
+        />
       )}
       <path d={d} fill="none" stroke={stroke} strokeWidth={strokeWidth} />
       <text

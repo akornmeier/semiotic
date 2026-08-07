@@ -54,9 +54,7 @@ export function useTargetPresentation({
     if (!target || !Number.isFinite(target.value)) return null
 
     const percent =
-      typeof value === "number" &&
-      Number.isFinite(value) &&
-      target.value !== 0
+      typeof value === "number" && Number.isFinite(value) && target.value !== 0
         ? percentFormatter.format(value / target.value)
         : null
     const formattedValue = targetFormatter(target.value)

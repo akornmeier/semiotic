@@ -16,20 +16,20 @@
 import type {
   ChartCapability,
   ChartDataProfile,
-  ChartVariant,
+  ChartVariant
 } from "../../ai/chartCapabilityTypes"
 import {
   IDID_SPEC_VERSION,
   validatePortableCapability,
   type PortableChartCapability,
   type PortableChartVariant,
-  type PortableMobileCapability,
+  type PortableMobileCapability
 } from "./spec"
 import type {
   PortabilityDiagnostic,
   PortabilityLoss,
   PortabilityProvenance,
-  PortabilityStatus,
+  PortabilityStatus
 } from "./result"
 
 /** Runtime capability plus the exact portable descriptor that shaped it. */
@@ -46,9 +46,7 @@ export interface PortableCapabilityBindingResult {
   provenance: PortabilityProvenance
 }
 
-function bindingProvenance(
-  descriptor: unknown,
-): PortabilityProvenance {
+function bindingProvenance(descriptor: unknown): PortabilityProvenance {
   const value = descriptor as { specVersion?: unknown } | null
   return {
     adapter: "semiotic/idid-capability-binding",
@@ -58,13 +56,13 @@ function bindingProvenance(
     specVersion:
       typeof value?.specVersion === "string"
         ? value.specVersion
-        : IDID_SPEC_VERSION,
+        : IDID_SPEC_VERSION
   }
 }
 
 function refused(
   descriptor: unknown,
-  diagnostics: PortabilityDiagnostic[],
+  diagnostics: PortabilityDiagnostic[]
 ): PortableCapabilityBindingResult {
   return {
     status: "refused",
@@ -72,9 +70,9 @@ function refused(
     lossReport: diagnostics.map(({ code, message, path }) => ({
       code,
       message,
-      path,
+      path
     })),
-    provenance: bindingProvenance(descriptor),
+    provenance: bindingProvenance(descriptor)
   }
 }
 
@@ -92,15 +90,13 @@ function bindVariant(variant: PortableChartVariant): ChartVariant {
     ...(variant.rubricDeltas !== undefined
       ? { rubricDeltas: { ...variant.rubricDeltas } }
       : {}),
-    ...(variant.caveats !== undefined
-      ? { caveats: [...variant.caveats] }
-      : {}),
-    ...(variant.tags !== undefined ? { tags: [...variant.tags] } : {}),
+    ...(variant.caveats !== undefined ? { caveats: [...variant.caveats] } : {}),
+    ...(variant.tags !== undefined ? { tags: [...variant.tags] } : {})
   }
 }
 
 function bindMobile(
-  mobile: PortableMobileCapability,
+  mobile: PortableMobileCapability
 ): NonNullable<ChartCapability["mobile"]> {
   const bound: NonNullable<ChartCapability["mobile"]> = {}
   if (mobile.strategy !== undefined) bound.strategy = mobile.strategy
@@ -147,17 +143,13 @@ function bindMobile(
 
 function combinedCaveats(
   host: ChartCapability,
-  portable: PortableChartCapability,
+  portable: PortableChartCapability
 ): ((profile: ChartDataProfile) => readonly string[]) | undefined {
-  const portableCaveats = portable.caveats
-    ? [...portable.caveats]
-    : []
+  const portableCaveats = portable.caveats ? [...portable.caveats] : []
   if (!host.caveats && portableCaveats.length === 0) return undefined
 
   return (profile) => {
-    const hostCaveats = host.caveats
-      ? Array.from(host.caveats(profile))
-      : []
+    const hostCaveats = host.caveats ? Array.from(host.caveats(profile)) : []
     return [...new Set([...hostCaveats, ...portableCaveats])]
   }
 }
@@ -174,7 +166,7 @@ function combinedCaveats(
  */
 export function bindPortableCapability(
   descriptor: unknown,
-  host: ChartCapability | undefined,
+  host: ChartCapability | undefined
 ): PortableCapabilityBindingResult {
   const validation = validatePortableCapability(descriptor)
   if (!validation.valid) {
@@ -183,31 +175,35 @@ export function bindPortableCapability(
       validation.errors.map((message) => ({
         code: "INVALID_PORTABLE_CAPABILITY",
         severity: "error" as const,
-        message,
-      })),
+        message
+      }))
     )
   }
 
   const portable = descriptor as PortableChartCapability
   if (!host) {
-    return refused(descriptor, [{
-      code: "HOST_CAPABILITY_NOT_FOUND",
-      severity: "error",
-      path: "/component",
-      message:
-        `No host capability is registered for "${portable.component}". ` +
-        "Resolve or register the renderer's executable capability before binding portable metadata.",
-    }])
+    return refused(descriptor, [
+      {
+        code: "HOST_CAPABILITY_NOT_FOUND",
+        severity: "error",
+        path: "/component",
+        message:
+          `No host capability is registered for "${portable.component}". ` +
+          "Resolve or register the renderer's executable capability before binding portable metadata."
+      }
+    ])
   }
   if (portable.component !== host.component) {
-    return refused(descriptor, [{
-      code: "CAPABILITY_COMPONENT_MISMATCH",
-      severity: "error",
-      path: "/component",
-      message:
-        `Portable component "${portable.component}" cannot bind to host component ` +
-        `"${host.component}".`,
-    }])
+    return refused(descriptor, [
+      {
+        code: "CAPABILITY_COMPONENT_MISMATCH",
+        severity: "error",
+        path: "/component",
+        message:
+          `Portable component "${portable.component}" cannot bind to host component ` +
+          `"${host.component}".`
+      }
+    ])
   }
 
   const caveats = combinedCaveats(host, portable)
@@ -224,7 +220,7 @@ export function bindPortableCapability(
     ...(portable.mobile !== undefined
       ? { mobile: bindMobile(portable.mobile) }
       : {}),
-    portableDescriptor: portable,
+    portableDescriptor: portable
   }
 
   return {
@@ -232,6 +228,6 @@ export function bindPortableCapability(
     capability,
     diagnostics: [],
     lossReport: [],
-    provenance: bindingProvenance(descriptor),
+    provenance: bindingProvenance(descriptor)
   }
 }

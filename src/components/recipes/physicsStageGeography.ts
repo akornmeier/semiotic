@@ -77,7 +77,9 @@ export interface PhysicsStageGeographyOptions {
   /** Charge travels down (boards, piles) or right (process lanes, routes). */
   flow?: "down" | "right"
   /** Outer inset in px. */
-  padding?: number | { top?: number; right?: number; bottom?: number; left?: number }
+  padding?:
+    | number
+    | { top?: number; right?: number; bottom?: number; left?: number }
   /** Fraction of the flow axis given to the entry zone. */
   chargeExtent?: number
   /** Fraction of the flow axis given to the settled destinations. */
@@ -100,9 +102,12 @@ const DEFAULTS = {
   channelRatio: 1
 }
 
-function resolvePadding(
-  padding: PhysicsStageGeographyOptions["padding"]
-): { top: number; right: number; bottom: number; left: number } {
+function resolvePadding(padding: PhysicsStageGeographyOptions["padding"]): {
+  top: number
+  right: number
+  bottom: number
+  left: number
+} {
   if (padding == null) {
     const p = DEFAULTS.padding
     return { top: p, right: p, bottom: p, left: p }
@@ -147,7 +152,10 @@ export function physicsStageGeography(
   const [width, height] = options.size
   const flow = options.flow ?? DEFAULTS.flow
   const pad = resolvePadding(options.padding)
-  const channelRatio = Math.max(0.05, Math.min(1, options.channelRatio ?? DEFAULTS.channelRatio))
+  const channelRatio = Math.max(
+    0.05,
+    Math.min(1, options.channelRatio ?? DEFAULTS.channelRatio)
+  )
 
   const plot = {
     x: pad.left,
@@ -158,10 +166,16 @@ export function physicsStageGeography(
 
   // Split the flow axis into charge → apparatus → destinations → projection.
   const along = flow === "down" ? plot.height : plot.width
-  const chargeAlong = along * Math.max(0, options.chargeExtent ?? DEFAULTS.chargeExtent)
-  const projectionAlong = along * Math.max(0, options.projectionExtent ?? DEFAULTS.projectionExtent)
-  const destinationAlong = along * Math.max(0, options.destinationExtent ?? DEFAULTS.destinationExtent)
-  const apparatusAlong = Math.max(0, along - chargeAlong - destinationAlong - projectionAlong)
+  const chargeAlong =
+    along * Math.max(0, options.chargeExtent ?? DEFAULTS.chargeExtent)
+  const projectionAlong =
+    along * Math.max(0, options.projectionExtent ?? DEFAULTS.projectionExtent)
+  const destinationAlong =
+    along * Math.max(0, options.destinationExtent ?? DEFAULTS.destinationExtent)
+  const apparatusAlong = Math.max(
+    0,
+    along - chargeAlong - destinationAlong - projectionAlong
+  )
 
   const items = normalizeDestinations(options.destinations)
   const across = flow === "down" ? plot.width : plot.height
@@ -242,7 +256,7 @@ export function physicsChargePoint(
 ): { x: number; y: number } {
   const { charge, flow } = geography
   const safeCount = Math.max(1, count)
-  const fraction = (index % safeCount + 0.5) / safeCount
+  const fraction = ((index % safeCount) + 0.5) / safeCount
   return flow === "down"
     ? { x: charge.x + charge.width * fraction, y: charge.y + charge.height / 2 }
     : { x: charge.x + charge.width / 2, y: charge.y + charge.height * fraction }
@@ -289,10 +303,19 @@ export function physicsStageColliders(
       })
       // One divider per interior boundary — n destinations need n-1 dividers.
       for (let index = 1; index < destinations.length; index += 1) {
-        const x = destinations[index].centerX - (destinations[index].centerX - destinations[index - 1].centerX) / 2
+        const x =
+          destinations[index].centerX -
+          (destinations[index].centerX - destinations[index - 1].centerX) / 2
         colliders.push({
           id: `${prefix}-divider-${index}`,
-          shape: { type: "segment", x1: x, y1: band.y, x2: x, y2: floorY, thickness }
+          shape: {
+            type: "segment",
+            x1: x,
+            y1: band.y,
+            x2: x,
+            y2: floorY,
+            thickness
+          }
         })
       }
     } else {
@@ -309,10 +332,19 @@ export function physicsStageColliders(
         }
       })
       for (let index = 1; index < destinations.length; index += 1) {
-        const y = destinations[index].centerY - (destinations[index].centerY - destinations[index - 1].centerY) / 2
+        const y =
+          destinations[index].centerY -
+          (destinations[index].centerY - destinations[index - 1].centerY) / 2
         colliders.push({
           id: `${prefix}-divider-${index}`,
-          shape: { type: "segment", x1: band.x, y1: y, x2: wallX, y2: y, thickness }
+          shape: {
+            type: "segment",
+            x1: band.x,
+            y1: y,
+            x2: wallX,
+            y2: y,
+            thickness
+          }
         })
       }
     }
@@ -320,8 +352,21 @@ export function physicsStageColliders(
 
   if (options.walls !== false) {
     colliders.push(
-      { id: `${prefix}-wall-left`, shape: { type: "segment", x1: 1, y1: 0, x2: 1, y2: height, thickness } },
-      { id: `${prefix}-wall-right`, shape: { type: "segment", x1: width - 1, y1: 0, x2: width - 1, y2: height, thickness } }
+      {
+        id: `${prefix}-wall-left`,
+        shape: { type: "segment", x1: 1, y1: 0, x2: 1, y2: height, thickness }
+      },
+      {
+        id: `${prefix}-wall-right`,
+        shape: {
+          type: "segment",
+          x1: width - 1,
+          y1: 0,
+          x2: width - 1,
+          y2: height,
+          thickness
+        }
+      }
     )
   }
   return colliders

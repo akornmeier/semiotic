@@ -68,7 +68,10 @@ export class ChartErrorBoundary extends React.Component<
       return (
         <ChartError
           componentName="ChartErrorBoundary"
-          message={error.message || "An unexpected error occurred while rendering this chart."}
+          message={
+            error.message ||
+            "An unexpected error occurred while rendering this chart."
+          }
           width={600}
           height={400}
         />

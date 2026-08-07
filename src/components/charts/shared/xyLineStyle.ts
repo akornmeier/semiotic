@@ -1,7 +1,11 @@
 import type { Datum } from "./datumTypes"
 import { DEFAULT_COLOR, getColor } from "./colorUtils"
 import type { Accessor, ChartAccessor } from "./types"
-import { resolveStyleRules, type StyleRule, type StyleRuleContext } from "./styleRules"
+import {
+  resolveStyleRules,
+  type StyleRule,
+  type StyleRuleContext
+} from "./styleRules"
 
 /** Pure portion of the LineChart style contract, shared by CSR and SSR. */
 export interface XYLineBaseStyleOptions {
@@ -22,7 +26,7 @@ export interface XYLineBaseStyleOptions {
  * same default/color/fill/rule precedence as the client HOC.
  */
 export function buildXYLineBaseStyle(
-  options: XYLineBaseStyleOptions,
+  options: XYLineBaseStyleOptions
 ): (datum: Datum, group?: string) => Datum {
   const {
     lineWidth = 2,
@@ -33,20 +37,25 @@ export function buildXYLineBaseStyle(
     fillArea,
     areaOpacity = 0.3,
     styleRules,
-    ruleContext,
+    ruleContext
   } = options
 
   return (datum: Datum, group?: string): Datum => {
     const style: Datum = { strokeWidth: lineWidth }
-    const shouldFill = fillArea === true
-      || (Array.isArray(fillArea) && group != null && fillArea.includes(group))
+    const shouldFill =
+      fillArea === true ||
+      (Array.isArray(fillArea) && group != null && fillArea.includes(group))
 
     let resolved: string | undefined
     if (resolveStroke) {
       resolved = resolveStroke(datum, group)
     } else if (colorBy) {
       if (colorScale) {
-        resolved = getColor(datum, colorBy as ChartAccessor<Datum, string>, colorScale) as string
+        resolved = getColor(
+          datum,
+          colorBy as ChartAccessor<Datum, string>,
+          colorScale
+        ) as string
       }
     } else {
       resolved = color || DEFAULT_COLOR
@@ -66,8 +75,10 @@ export function buildXYLineBaseStyle(
         resolveStyleRules(
           datum,
           styleRules,
-          ruleContext ? ruleContext(datum, group) : { value: undefined, category: group },
-        ),
+          ruleContext
+            ? ruleContext(datum, group)
+            : { value: undefined, category: group }
+        )
       )
     }
     return style

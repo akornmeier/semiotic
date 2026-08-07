@@ -82,7 +82,10 @@ export interface OrdinalPieceStyleOptions {
    */
   baseStyleExtras?:
     | Record<string, string | number | undefined>
-    | ((d: Datum, category?: string) => Record<string, string | number | undefined>)
+    | ((
+        d: Datum,
+        category?: string
+      ) => Record<string, string | number | undefined>)
   /**
    * After the base fill is resolved, also write it to `stroke`.
    * Used by statistical-summary charts (BoxPlot / ViolinPlot /
@@ -143,7 +146,7 @@ export interface OrdinalPieceStyleOptions {
  * ```
  */
 export function useOrdinalPieceStyle(
-  options: OrdinalPieceStyleOptions,
+  options: OrdinalPieceStyleOptions
 ): (d: Datum, category?: string) => PieceStyleObject {
   const {
     colorBy,
@@ -162,7 +165,7 @@ export function useOrdinalPieceStyle(
     baseStyleExtras,
     linkStrokeToFill = false,
     styleRules,
-    resolveRuleValue,
+    resolveRuleValue
   } = options
 
   // 1 — base fill from colorBy or theme/scheme fallback. When
@@ -198,9 +201,11 @@ export function useOrdinalPieceStyle(
           // cycling (Pie/Donut/Funnel). Bar-style charts pass
           // `undefined` so all pieces resolve to colorScheme[0].
           baseStyle.fill = resolveDefaultFill(
-            color, themeCategorical, colorScheme,
+            color,
+            themeCategorical,
+            colorScheme,
             cycleByCategory ? category : undefined,
-            categoryIndexMap,
+            categoryIndexMap
           )
         }
       }
@@ -211,18 +216,34 @@ export function useOrdinalPieceStyle(
       if (styleRules && styleRules.length > 0) {
         const ruled = resolveStyleRules(d, styleRules, {
           value: resolveRuleValue ? resolveRuleValue(d) : undefined,
-          category,
+          category
         })
         Object.assign(baseStyle, ruled)
       }
       // Summary-style charts link the box outline to the fill so
       // stroke and fill come from the same resolved color.
-      if (linkStrokeToFill && baseStyle.stroke === undefined && baseStyle.fill !== undefined) {
+      if (
+        linkStrokeToFill &&
+        baseStyle.stroke === undefined &&
+        baseStyle.fill !== undefined
+      ) {
         baseStyle.stroke = baseStyle.fill
       }
       return baseStyle
     }
-  }, [colorBy, colorScale, color, themeCategorical, colorScheme, categoryIndexMap, cycleByCategory, baseStyleExtras, linkStrokeToFill, styleRules, resolveRuleValue])
+  }, [
+    colorBy,
+    colorScale,
+    color,
+    themeCategorical,
+    colorScheme,
+    categoryIndexMap,
+    cycleByCategory,
+    baseStyleExtras,
+    linkStrokeToFill,
+    styleRules,
+    resolveRuleValue
+  ])
 
   // 2 — overlay user-supplied pieceStyle on top of base. Function form
   // composes (call both, spread); object form spreads directly.
@@ -232,13 +253,18 @@ export function useOrdinalPieceStyle(
       if (typeof userPieceStyle === "function") {
         return (d: Datum, category?: string) => ({
           ...basePieceStyle(d, category),
-          ...(userPieceStyle as (d: Datum, category?: string) => Record<string, string | number | undefined>)(d, category) || {},
+          ...((
+            userPieceStyle as (
+              d: Datum,
+              category?: string
+            ) => Record<string, string | number | undefined>
+          )(d, category) || {})
         })
       }
       // Object form — spread the static overrides per call.
       return (d: Datum, category?: string) => ({
         ...basePieceStyle(d, category),
-        ...(userPieceStyle as Record<string, string | number | undefined>),
+        ...(userPieceStyle as Record<string, string | number | undefined>)
       })
     })()
     // 3 — primitive props (stroke/strokeWidth/opacity) applied LAST.
@@ -248,7 +274,12 @@ export function useOrdinalPieceStyle(
   // 4 — selection wrap. When active, dims pieces that don't match the
   // selection predicate. No-op when no selection is set.
   return useMemo(
-    () => wrapStyleWithSelection(mergedPieceStyle, effectiveSelectionHook ?? null, resolvedSelection),
-    [mergedPieceStyle, effectiveSelectionHook, resolvedSelection],
+    () =>
+      wrapStyleWithSelection(
+        mergedPieceStyle,
+        effectiveSelectionHook ?? null,
+        resolvedSelection
+      ),
+    [mergedPieceStyle, effectiveSelectionHook, resolvedSelection]
   )
 }

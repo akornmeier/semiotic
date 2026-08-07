@@ -522,8 +522,7 @@ export function resolveCrucibleBodyStyle(
   const wrapped = body.datum as CrucibleBodyDatum | undefined
   return {
     fill: defaultFill,
-    stroke:
-      wrapped?.kind === "product" ? "var(--semiotic-bg, #fffaf0)" : INK,
+    stroke: wrapped?.kind === "product" ? "var(--semiotic-bg, #fffaf0)" : INK,
     strokeWidth: wrapped?.kind === "product" ? 1.8 : 1.1,
     opacity: 0.96,
     ...userStyle

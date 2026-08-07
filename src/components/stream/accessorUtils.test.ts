@@ -1,5 +1,9 @@
 import { describe, it, expect } from "vitest"
-import { accessorsEquivalent, resolveAccessor, resolveStringAccessor } from "./accessorUtils"
+import {
+  accessorsEquivalent,
+  resolveAccessor,
+  resolveStringAccessor
+} from "./accessorUtils"
 import type { Datum } from "../charts/shared/datumTypes"
 
 describe("accessorsEquivalent", () => {
@@ -35,7 +39,8 @@ describe("accessorsEquivalent", () => {
     // `.toString()` is identical for both — the source text is the same — but
     // they compute different results. Identity comparison catches this; the old
     // source-text comparison did not, which was the P0 correctness bug.
-    const makeAccessor = (mult: number) => (d: Datum) => (d.value as number) * mult
+    const makeAccessor = (mult: number) => (d: Datum) =>
+      (d.value as number) * mult
     const times1 = makeAccessor(1)
     const times10 = makeAccessor(10)
     expect(times1.toString()).toBe(times10.toString())

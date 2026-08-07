@@ -2,10 +2,18 @@ import { describe, it, expect } from "vitest"
 import { quadtree } from "d3-quadtree"
 import { findHitPointInQuadtree } from "./quadtreeHitTest"
 
-interface TestPoint { x: number; y: number; r: number; id: string }
+interface TestPoint {
+  x: number
+  y: number
+  r: number
+  id: string
+}
 
 function makeQt(points: TestPoint[]) {
-  return quadtree<TestPoint>().x(p => p.x).y(p => p.y).addAll(points)
+  return quadtree<TestPoint>()
+    .x((p) => p.x)
+    .y((p) => p.y)
+    .addAll(points)
 }
 
 describe("findHitPointInQuadtree", () => {
@@ -34,8 +42,8 @@ describe("findHitPointInQuadtree", () => {
     // miss the bigger point behind it that *does* contain the cursor.
     // getHitRadius(r, 30) = max(r + 5, 12, 30).
     const points: TestPoint[] = [
-      { x: 10, y: 0, r: 1, id: "small" },   // dist 40, hitRadius 30 → MISS
-      { x: 110, y: 0, r: 80, id: "big" }    // dist 60, hitRadius 85 → HIT
+      { x: 10, y: 0, r: 1, id: "small" }, // dist 40, hitRadius 30 → MISS
+      { x: 110, y: 0, r: 80, id: "big" } // dist 60, hitRadius 85 → HIT
     ]
     const qt = makeQt(points)
     const hit = findHitPointInQuadtree(qt, 50, 0, 30, 80)
@@ -44,8 +52,8 @@ describe("findHitPointInQuadtree", () => {
 
   it("among multiple hits returns the closest by distance", () => {
     const points: TestPoint[] = [
-      { x: 100, y: 100, r: 30, id: "far" },   // 30px away, hitRadius ≥ 35
-      { x: 108, y: 100, r: 20, id: "near" }   // 22px away, hitRadius ≥ 25
+      { x: 100, y: 100, r: 30, id: "far" }, // 30px away, hitRadius ≥ 35
+      { x: 108, y: 100, r: 20, id: "near" } // 22px away, hitRadius ≥ 25
     ]
     const qt = makeQt(points)
     const hit = findHitPointInQuadtree(qt, 130, 100, 30, 30)
@@ -58,7 +66,12 @@ describe("findHitPointInQuadtree", () => {
     // This test just confirms correctness at scale.
     const points: TestPoint[] = []
     for (let i = 0; i < 10000; i++) {
-      points.push({ x: 1000 + (i % 100), y: 1000 + Math.floor(i / 100), r: 2, id: `bg${i}` })
+      points.push({
+        x: 1000 + (i % 100),
+        y: 1000 + Math.floor(i / 100),
+        r: 2,
+        id: `bg${i}`
+      })
     }
     points.push({ x: 50, y: 50, r: 5, id: "target" })
     const qt = makeQt(points)

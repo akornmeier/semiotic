@@ -8,7 +8,7 @@ import type {
   AreaSceneNode,
   PointSceneNode,
   SceneNode,
-  Style,
+  Style
 } from "../../stream/types"
 import type { LayoutContext, LayoutResult } from "../../stream/customLayout"
 import { useCustomLayoutSelection } from "../../stream/customLayoutSelection"
@@ -20,7 +20,10 @@ import { resolveStyleRules, type StyleRule } from "../shared/styleRules"
 import { resolveDefaultFill, useThemeCategorical } from "../shared/hooks"
 import { buildBumpRibbonGeometry } from "../../geometry/bumpRibbonGeometry"
 import type { LegendValue } from "../../types/legendTypes"
-import type { LegendInteractionMode, LegendPosition } from "../shared/useChartLegend"
+import type {
+  LegendInteractionMode,
+  LegendPosition
+} from "../shared/useChartLegend"
 import { useTheme } from "../../ThemeProvider"
 import { useBumpTooltip } from "./bumpTooltip"
 
@@ -57,11 +60,11 @@ export interface RankBumpDataOptions<TDatum extends Datum = Datum> {
 function accessorValue<TDatum extends Datum, TValue>(
   accessor: ChartAccessor<TDatum, TValue>,
   datum: TDatum,
-  index: number,
+  index: number
 ): TValue {
   return typeof accessor === "function"
     ? accessor(datum, index)
-    : datum[accessor] as TValue
+    : (datum[accessor] as TValue)
 }
 
 function xIdentity(value: unknown): string {
@@ -71,13 +74,13 @@ function xIdentity(value: unknown): string {
 
 export function mapBumpAnnotations(
   annotations: Datum[] | undefined,
-  xValues: unknown[],
+  xValues: unknown[]
 ): Datum[] | undefined {
   if (!annotations?.length) return undefined
   const xIndexByKey = new Map(
-    xValues.map((value, index) => [xIdentity(value), index]),
+    xValues.map((value, index) => [xIdentity(value), index])
   )
-  return annotations.map(annotation => {
+  return annotations.map((annotation) => {
     const mapped = { ...annotation }
     const mapField = (field: "x" | "x0" | "x1" | "value") => {
       if (!(field in annotation)) return
@@ -88,8 +91,8 @@ export function mapBumpAnnotations(
     mapField("x0")
     mapField("x1")
     if (
-      typeof annotation.type === "string"
-      && (annotation.type === "x-threshold" || annotation.type === "x")
+      typeof annotation.type === "string" &&
+      (annotation.type === "x-threshold" || annotation.type === "x")
     ) {
       mapField("value")
     }
@@ -115,20 +118,29 @@ export function resolveBumpColorScheme(options: {
     colorScheme,
     neutralColor,
     themeCategorical,
-    themeNeutral,
+    themeNeutral
   } = options
   if (highlightTop == null && color == null) return colorScheme
 
-  const topCount = highlightTop == null
-    ? overallOrder.length
-    : Math.max(0, Math.floor(highlightTop))
+  const topCount =
+    highlightTop == null
+      ? overallOrder.length
+      : Math.max(0, Math.floor(highlightTop))
   const highlighted = new Set(overallOrder.slice(0, topCount))
   const categoryIndexMap = new Map<string, number>()
   const resolved: Record<string, string> = {}
   for (const series of seriesOrder) {
-    resolved[series] = color ?? (highlighted.has(series)
-      ? resolveDefaultFill(undefined, themeCategorical, colorScheme, series, categoryIndexMap)
-      : neutralColor ?? themeNeutral ?? "#b8bec8")
+    resolved[series] =
+      color ??
+      (highlighted.has(series)
+        ? resolveDefaultFill(
+            undefined,
+            themeCategorical,
+            colorScheme,
+            series,
+            categoryIndexMap
+          )
+        : (neutralColor ?? themeNeutral ?? "#b8bec8"))
   }
   return resolved
 }
@@ -140,16 +152,20 @@ export function resolveBumpColorScheme(options: {
  */
 export function rankBumpData<TDatum extends Datum = Datum>(
   input: TDatum[],
-  options: RankBumpDataOptions<TDatum> = {},
+  options: RankBumpDataOptions<TDatum> = {}
 ): RankedBumpData<TDatum> {
-  const xAccessor = options.xAccessor ?? ("x" as ChartAccessor<TDatum, number | Date | string>)
+  const xAccessor =
+    options.xAccessor ?? ("x" as ChartAccessor<TDatum, number | Date | string>)
   const yAccessor = options.yAccessor ?? ("y" as ChartAccessor<TDatum, number>)
   const lineBy = options.lineBy ?? ("series" as ChartAccessor<TDatum, string>)
   const rankDirection = options.rankDirection ?? "descending"
 
   const xValues: unknown[] = []
   const xIndexByKey = new Map<string, number>()
-  const rowsByX = new Map<number, Array<{ datum: TDatum; inputIndex: number; series: string; value: number }>>()
+  const rowsByX = new Map<
+    number,
+    Array<{ datum: TDatum; inputIndex: number; series: string; value: number }>
+  >()
   const seriesOrder: string[] = []
   const seriesIndex = new Map<string, number>()
 
@@ -194,10 +210,12 @@ export function rankBumpData<TDatum extends Datum = Datum>(
   for (let xIndex = 0; xIndex < xValues.length; xIndex++) {
     const rows = rowsByX.get(xIndex) ?? []
     rows.sort((a, b) => {
-      const valueOrder = rankDirection === "descending"
-        ? b.value - a.value
-        : a.value - b.value
-      return valueOrder || (seriesIndex.get(a.series) ?? 0) - (seriesIndex.get(b.series) ?? 0)
+      const valueOrder =
+        rankDirection === "descending" ? b.value - a.value : a.value - b.value
+      return (
+        valueOrder ||
+        (seriesIndex.get(a.series) ?? 0) - (seriesIndex.get(b.series) ?? 0)
+      )
     })
 
     rows.forEach((row, rankIndex) => {
@@ -208,7 +226,7 @@ export function rankBumpData<TDatum extends Datum = Datum>(
         xValue: xValues[xIndex],
         series: row.series,
         value: row.value,
-        rank,
+        rank
       })
       rankTotals.set(row.series, (rankTotals.get(row.series) ?? 0) + rank)
       rankCounts.set(row.series, (rankCounts.get(row.series) ?? 0) + 1)
@@ -219,17 +237,22 @@ export function rankBumpData<TDatum extends Datum = Datum>(
   const overallOrder = [...seriesOrder].sort((a, b) => {
     const aCount = rankCounts.get(a) ?? 0
     const bCount = rankCounts.get(b) ?? 0
-    const aAverage = ((rankTotals.get(a) ?? 0) + (xValues.length - aCount) * missingRank)
-      / Math.max(1, xValues.length)
-    const bAverage = ((rankTotals.get(b) ?? 0) + (xValues.length - bCount) * missingRank)
-      / Math.max(1, xValues.length)
-    return aAverage - bAverage
-      || (seriesIndex.get(a) ?? 0) - (seriesIndex.get(b) ?? 0)
+    const aAverage =
+      ((rankTotals.get(a) ?? 0) + (xValues.length - aCount) * missingRank) /
+      Math.max(1, xValues.length)
+    const bAverage =
+      ((rankTotals.get(b) ?? 0) + (xValues.length - bCount) * missingRank) /
+      Math.max(1, xValues.length)
+    return (
+      aAverage - bAverage ||
+      (seriesIndex.get(a) ?? 0) - (seriesIndex.get(b) ?? 0)
+    )
   })
 
-  const topCount = options.highlightTop == null
-    ? overallOrder.length
-    : Math.max(0, Math.floor(options.highlightTop))
+  const topCount =
+    options.highlightTop == null
+      ? overallOrder.length
+      : Math.max(0, Math.floor(options.highlightTop))
   const highlighted = new Set(overallOrder.slice(0, topCount))
 
   const data = rankedRows.map((row): RankedBumpDatum<TDatum> => {
@@ -244,7 +267,7 @@ export function rankBumpData<TDatum extends Datum = Datum>(
       __bumpValue: row.value,
       __bumpRank: row.rank,
       __bumpXValue: row.xValue,
-      __bumpHighlighted: isHighlighted,
+      __bumpHighlighted: isHighlighted
     }
   })
 
@@ -253,7 +276,7 @@ export function rankBumpData<TDatum extends Datum = Datum>(
     xValues,
     seriesOrder,
     overallOrder,
-    valueExtent: valueMin === Infinity ? [0, 0] : [valueMin, valueMax],
+    valueExtent: valueMin === Infinity ? [0, 0] : [valueMin, valueMax]
   }
 }
 
@@ -298,13 +321,12 @@ function BumpLabel({
   side,
   color,
   highlighted,
-  labelStyle,
+  labelStyle
 }: BumpLabelProps): React.ReactElement {
   const selection = useCustomLayoutSelection()
   const dimmed = selection.isActive && !selection.predicate(datum)
-  const customStyle = typeof labelStyle === "function"
-    ? labelStyle(datum.__bumpRaw)
-    : labelStyle
+  const customStyle =
+    typeof labelStyle === "function" ? labelStyle(datum.__bumpRaw) : labelStyle
 
   return (
     <text
@@ -315,12 +337,13 @@ function BumpLabel({
       textAnchor={side === "end" ? "start" : "end"}
       fill={color}
       fillOpacity={dimmed ? 0.16 : 1}
-      fontWeight={highlighted ? 650 : 450} fontSize={12}
+      fontWeight={highlighted ? 650 : 450}
+      fontSize={12}
       style={{
         pointerEvents: "none",
         fontFamily: "var(--semiotic-font-family, sans-serif)",
         fontSize: "var(--semiotic-axis-label-font-size, 12px)",
-        ...customStyle,
+        ...customStyle
       }}
     >
       {datum.__bumpSeries}
@@ -331,19 +354,22 @@ function BumpLabel({
 function nodeBumpDatum(node: SceneNode): RankedBumpDatum | undefined {
   const datum = Array.isArray(node.datum) ? node.datum[0] : node.datum
   return datum && typeof datum === "object" && "__bumpSeries" in datum
-    ? datum as RankedBumpDatum
+    ? (datum as RankedBumpDatum)
     : undefined
 }
 
 function interpolateWidth(
   value: number,
   extent: [number, number],
-  range: [number, number],
+  range: [number, number]
 ): number {
   const [domainMin, domainMax] = extent
   const [rangeMin, rangeMax] = range
   if (domainMax === domainMin) return (rangeMin + rangeMax) / 2
-  const t = Math.max(0, Math.min(1, (value - domainMin) / (domainMax - domainMin)))
+  const t = Math.max(
+    0,
+    Math.min(1, (value - domainMin) / (domainMax - domainMin))
+  )
   return rangeMin + (rangeMax - rangeMin) * t
 }
 
@@ -357,7 +383,7 @@ function bumpRuleContext(datum: RankedBumpDatum) {
     value: datum.__bumpValue,
     x: numericStyleValue(datum.__bumpXValue),
     y: datum.__bumpValue,
-    category: datum.__bumpSeries,
+    category: datum.__bumpSeries
   }
 }
 
@@ -373,11 +399,13 @@ export function bumpLayout(ctx: LayoutContext<BumpLayoutConfig>): LayoutResult {
   // Neutral trajectories paint first so the highlighted overall leaders stay
   // legible at crossings.
   const orderedSeries = config.seriesOrder
-    .filter(series => bySeries.has(series))
+    .filter((series) => bySeries.has(series))
     .sort((a, b) => {
       const ah = bySeries.get(a)?.[0]?.__bumpHighlighted ? 1 : 0
       const bh = bySeries.get(b)?.[0]?.__bumpHighlighted ? 1 : 0
-      return ah - bh || config.seriesOrder.indexOf(a) - config.seriesOrder.indexOf(b)
+      return (
+        ah - bh || config.seriesOrder.indexOf(a) - config.seriesOrder.indexOf(b)
+      )
     })
 
   const nodes: Array<AreaSceneNode | PointSceneNode> = []
@@ -389,24 +417,30 @@ export function bumpLayout(ctx: LayoutContext<BumpLayoutConfig>): LayoutResult {
 
     const isHighlighted = rows[0].__bumpHighlighted
     const resolvedSeriesColor = ctx.resolveColor(rows[0].__bumpSeries, rows[0])
-    const color = config.color ?? (isHighlighted
-      ? resolvedSeriesColor
-      : config.neutralColor
-        ?? ctx.theme.semantic.textSecondary
-        ?? ctx.theme.semantic.border
-        ?? resolvedSeriesColor)
-    const centers = rows.map(row => ({
+    const color =
+      config.color ??
+      (isHighlighted
+        ? resolvedSeriesColor
+        : (config.neutralColor ??
+          ctx.theme.semantic.textSecondary ??
+          ctx.theme.semantic.border ??
+          resolvedSeriesColor))
+    const centers = rows.map((row) => ({
       x: ctx.scales.x(row.x),
       y: ctx.scales.y(row.y),
       radius: config.ribbon
-        ? interpolateWidth(row.__bumpValue, config.valueExtent, config.ribbonSizeRange) / 2
-        : Math.max(0.5, config.lineWidth / 2),
+        ? interpolateWidth(
+            row.__bumpValue,
+            config.valueExtent,
+            config.ribbonSizeRange
+          ) / 2
+        : Math.max(0.5, config.lineWidth / 2)
     }))
     const geometry = buildBumpRibbonGeometry(centers, {
       curve: config.curve,
-      samplesPerSegment: config.samplesPerSegment,
+      samplesPerSegment: config.samplesPerSegment
     })
-    const sampledData = geometry.datumIndices.map(index => rows[index])
+    const sampledData = geometry.datumIndices.map((index) => rows[index])
 
     // Both modes deliberately emit the same area node. Line mode is simply a
     // constant-width ribbon, so toggling `ribbon` interpolates the two
@@ -415,20 +449,30 @@ export function bumpLayout(ctx: LayoutContext<BumpLayoutConfig>): LayoutResult {
       fill: color,
       fillOpacity: 1,
       opacity: isHighlighted
-        ? (config.ribbon ? config.ribbonOpacity : config.lineOpacity)
-        : Math.min(config.ribbon ? config.ribbonOpacity : config.lineOpacity, 0.58),
+        ? config.ribbon
+          ? config.ribbonOpacity
+          : config.lineOpacity
+        : Math.min(
+            config.ribbon ? config.ribbonOpacity : config.lineOpacity,
+            0.58
+          )
     }
     if (config.styleRules?.length) {
       Object.assign(
         areaStyle,
-        resolveStyleRules(rows[0].__bumpRaw, config.styleRules, bumpRuleContext(rows[0])),
+        resolveStyleRules(
+          rows[0].__bumpRaw,
+          config.styleRules,
+          bumpRuleContext(rows[0])
+        )
       )
     }
     if (config.areaStyle) {
       Object.assign(areaStyle, config.areaStyle(rows[0].__bumpRaw) ?? {})
     }
     if (config.stroke !== undefined) areaStyle.stroke = config.stroke
-    if (config.strokeWidth !== undefined) areaStyle.strokeWidth = config.strokeWidth
+    if (config.strokeWidth !== undefined)
+      areaStyle.strokeWidth = config.strokeWidth
     if (config.opacity !== undefined) areaStyle.opacity = config.opacity
 
     nodes.push({
@@ -437,13 +481,13 @@ export function bumpLayout(ctx: LayoutContext<BumpLayoutConfig>): LayoutResult {
       bottomPath: geometry.bottomPath,
       style: areaStyle,
       datum: sampledData,
-      accessibleDatum: rows.map(row => row.__bumpRaw),
+      accessibleDatum: rows.map((row) => row.__bumpRaw),
       accessibility: {
         label: `${series} ranking trajectory`,
-        tableFields: rows.map(row => row.__bumpRaw),
+        tableFields: rows.map((row) => row.__bumpRaw)
       },
       group: series,
-      interactive: true,
+      interactive: true
     })
 
     if (config.showPoints) {
@@ -451,19 +495,24 @@ export function bumpLayout(ctx: LayoutContext<BumpLayoutConfig>): LayoutResult {
         const pointStyle: Style & { r?: number } = {
           fill: color,
           stroke: "none",
-          opacity: isHighlighted ? 1 : 0.75,
+          opacity: isHighlighted ? 1 : 0.75
         }
         if (config.styleRules?.length) {
           Object.assign(
             pointStyle,
-            resolveStyleRules(row.__bumpRaw, config.styleRules, bumpRuleContext(row)),
+            resolveStyleRules(
+              row.__bumpRaw,
+              config.styleRules,
+              bumpRuleContext(row)
+            )
           )
         }
         if (config.pointStyle) {
           Object.assign(pointStyle, config.pointStyle(row.__bumpRaw) ?? {})
         }
         if (config.stroke !== undefined) pointStyle.stroke = config.stroke
-        if (config.strokeWidth !== undefined) pointStyle.strokeWidth = config.strokeWidth
+        if (config.strokeWidth !== undefined)
+          pointStyle.strokeWidth = config.strokeWidth
         if (config.opacity !== undefined) pointStyle.opacity = config.opacity
 
         nodes.push({
@@ -475,15 +524,19 @@ export function bumpLayout(ctx: LayoutContext<BumpLayoutConfig>): LayoutResult {
           datum: row,
           accessibleDatum: row.__bumpRaw,
           accessibility: {
-            label: `${series}, rank ${row.__bumpRank}, value ${row.__bumpValue}`,
+            label: `${series}, rank ${row.__bumpRank}, value ${row.__bumpValue}`
           },
-          pointId: `${series}:${row.x}`,
+          pointId: `${series}:${row.x}`
         })
       })
     }
 
     const labelMode = config.showLabels === true ? "end" : config.showLabels
-    const addLabel = (row: RankedBumpDatum, index: number, side: "start" | "end") => {
+    const addLabel = (
+      row: RankedBumpDatum,
+      index: number,
+      side: "start" | "end"
+    ) => {
       labels.push(
         <BumpLabel
           key={`${series}-${side}`}
@@ -494,26 +547,31 @@ export function bumpLayout(ctx: LayoutContext<BumpLayoutConfig>): LayoutResult {
           color={typeof areaStyle.fill === "string" ? areaStyle.fill : color}
           highlighted={isHighlighted}
           labelStyle={config.labelStyle}
-        />,
+        />
       )
     }
-    if (labelMode === "start" || labelMode === "both") addLabel(rows[0], 0, "start")
-    if (labelMode === "end" || labelMode === "both") addLabel(rows.at(-1)!, rows.length - 1, "end")
+    if (labelMode === "start" || labelMode === "both")
+      addLabel(rows[0], 0, "start")
+    if (labelMode === "end" || labelMode === "both")
+      addLabel(rows.at(-1)!, rows.length - 1, "end")
   }
 
   return {
     nodes,
-    overlays: labels.length ? <g className="semiotic-bump-labels">{labels}</g> : undefined,
+    overlays: labels.length ? (
+      <g className="semiotic-bump-labels">{labels}</g>
+    ) : undefined,
     restyle: (node, selection) => {
       const datum = nodeBumpDatum(node)
       if (selection?.isActive && datum && !selection.predicate(datum)) {
         return { opacity: 0.14 }
       }
-    },
+    }
   }
 }
 
-export interface BumpChartProps<TDatum extends Datum = Datum> extends BaseChartProps, AxisConfig {
+export interface BumpChartProps<TDatum extends Datum = Datum>
+  extends BaseChartProps, AxisConfig {
   /** Flat observations. Each x-column is ranked from `yAccessor`. */
   data: TDatum[]
   /** Ranking column accessor. First-seen order determines the x-axis order. Default `"x"`. */
@@ -564,10 +622,12 @@ export interface BumpChartProps<TDatum extends Datum = Datum> extends BaseChartP
   /** Annotation objects. X coordinates may use the original x values. */
   annotations?: Datum[]
   /** Additional frame props, with BumpChart geometry remaining controlled. */
-  frameProps?: Partial<Omit<
-    StreamXYFrameProps,
-    "chartType" | "data" | "size" | "customLayout" | "layoutConfig"
-  >>
+  frameProps?: Partial<
+    Omit<
+      StreamXYFrameProps,
+      "chartType" | "data" | "size" | "customLayout" | "layoutConfig"
+    >
+  >
 }
 
 /**
@@ -597,10 +657,9 @@ export interface BumpChartProps<TDatum extends Datum = Datum> extends BaseChartP
  *   ribbon
  * />
  */
-export const BumpChart = forwardRef(function BumpChart<TDatum extends Datum = Datum>(
-  props: BumpChartProps<TDatum>,
-  ref: React.Ref<RealtimeFrameHandle>,
-) {
+export const BumpChart = forwardRef(function BumpChart<
+  TDatum extends Datum = Datum
+>(props: BumpChartProps<TDatum>, ref: React.Ref<RealtimeFrameHandle>) {
   const themeCategorical = useThemeCategorical()
   const theme = useTheme()
   const {
@@ -633,12 +692,19 @@ export const BumpChart = forwardRef(function BumpChart<TDatum extends Datum = Da
     frameProps = {},
     xFormat,
     yFormat,
-    onClick,
+    onClick
   } = props
 
   const ranked = useMemo(
-    () => rankBumpData(data, { xAccessor, yAccessor, lineBy, rankDirection, highlightTop }),
-    [data, xAccessor, yAccessor, lineBy, rankDirection, highlightTop],
+    () =>
+      rankBumpData(data, {
+        xAccessor,
+        yAccessor,
+        lineBy,
+        rankDirection,
+        highlightTop
+      }),
+    [data, xAccessor, yAccessor, lineBy, rankDirection, highlightTop]
   )
 
   const {
@@ -649,16 +715,17 @@ export const BumpChart = forwardRef(function BumpChart<TDatum extends Datum = Da
   } = frameProps
 
   const resolvedColorScheme = useMemo(
-    () => resolveBumpColorScheme({
-      seriesOrder: ranked.seriesOrder,
-      overallOrder: ranked.overallOrder,
-      highlightTop,
-      color: props.color,
-      colorScheme,
-      neutralColor,
-      themeCategorical,
-      themeNeutral: theme.colors.textSecondary,
-    }),
+    () =>
+      resolveBumpColorScheme({
+        seriesOrder: ranked.seriesOrder,
+        overallOrder: ranked.overallOrder,
+        highlightTop,
+        color: props.color,
+        colorScheme,
+        neutralColor,
+        themeCategorical,
+        themeNeutral: theme.colors.textSecondary
+      }),
     [
       ranked.seriesOrder,
       ranked.overallOrder,
@@ -667,44 +734,66 @@ export const BumpChart = forwardRef(function BumpChart<TDatum extends Datum = Da
       colorScheme,
       neutralColor,
       themeCategorical,
-      theme.colors.textSecondary,
-    ],
+      theme.colors.textSecondary
+    ]
   )
 
-  const layoutConfig = useMemo<BumpLayoutConfig>(() => ({
-    ribbon,
-    curve,
-    samplesPerSegment,
-    ribbonSizeRange,
-    valueExtent: ranked.valueExtent,
-    seriesOrder: ranked.seriesOrder,
-    lineWidth,
-    ribbonOpacity,
-    lineOpacity,
-    neutralColor,
-    color: props.color,
-    stroke: props.stroke,
-    strokeWidth: props.strokeWidth,
-    opacity: props.opacity,
-    styleRules,
-    areaStyle: frameAreaStyle as ((datum: Datum) => Style) | undefined,
-    pointStyle: framePointStyle as ((datum: Datum) => Style & { r?: number }) | undefined,
-    labelStyle: labelStyle as BumpLayoutConfig["labelStyle"],
-    showPoints,
-    pointRadius,
-    showLabels,
-  }), [
-    ribbon, curve, samplesPerSegment, ribbonSizeRange, ranked.valueExtent,
-    ranked.seriesOrder, lineWidth, ribbonOpacity, lineOpacity, neutralColor,
-    props.color, props.stroke, props.strokeWidth, props.opacity, styleRules,
-    frameAreaStyle, framePointStyle, labelStyle, showPoints, pointRadius, showLabels,
-  ])
+  const layoutConfig = useMemo<BumpLayoutConfig>(
+    () => ({
+      ribbon,
+      curve,
+      samplesPerSegment,
+      ribbonSizeRange,
+      valueExtent: ranked.valueExtent,
+      seriesOrder: ranked.seriesOrder,
+      lineWidth,
+      ribbonOpacity,
+      lineOpacity,
+      neutralColor,
+      color: props.color,
+      stroke: props.stroke,
+      strokeWidth: props.strokeWidth,
+      opacity: props.opacity,
+      styleRules,
+      areaStyle: frameAreaStyle as ((datum: Datum) => Style) | undefined,
+      pointStyle: framePointStyle as
+        | ((datum: Datum) => Style & { r?: number })
+        | undefined,
+      labelStyle: labelStyle as BumpLayoutConfig["labelStyle"],
+      showPoints,
+      pointRadius,
+      showLabels
+    }),
+    [
+      ribbon,
+      curve,
+      samplesPerSegment,
+      ribbonSizeRange,
+      ranked.valueExtent,
+      ranked.seriesOrder,
+      lineWidth,
+      ribbonOpacity,
+      lineOpacity,
+      neutralColor,
+      props.color,
+      props.stroke,
+      props.strokeWidth,
+      props.opacity,
+      styleRules,
+      frameAreaStyle,
+      framePointStyle,
+      labelStyle,
+      showPoints,
+      pointRadius,
+      showLabels
+    ]
+  )
 
   const { tooltip: resolvedTooltip, formatX } = useBumpTooltip<TDatum>({
     tooltip,
     xValues: ranked.xValues,
     xFormat,
-    yFormat,
+    yFormat
   })
 
   const handleClick = useMemo(() => {
@@ -724,20 +813,20 @@ export const BumpChart = forwardRef(function BumpChart<TDatum extends Datum = Da
       tickValues: yTickValues,
       tickFormat: (value: string | number | Date) => String(value),
       label: props.yLabel ?? "Rank",
-      baseline: false,
+      baseline: false
     },
     {
       orient: "bottom" as const,
       tickValues: xTickValues,
       tickFormat: formatX,
       label: props.xLabel,
-      tickAnchor: "edges" as const,
-    },
+      tickAnchor: "edges" as const
+    }
   ]
 
   const mappedAnnotations = useMemo(
     () => mapBumpAnnotations(props.annotations, ranked.xValues),
-    [props.annotations, ranked.xValues],
+    [props.annotations, ranked.xValues]
   )
 
   return (
@@ -766,7 +855,14 @@ export const BumpChart = forwardRef(function BumpChart<TDatum extends Datum = Da
       mobileInteraction={props.mobileInteraction}
       mobileSemantics={props.mobileSemantics}
       mode={props.mode}
-      margin={props.margin ?? { top: 20, right: showLabels ? 110 : 24, bottom: 48, left: 48 }}
+      margin={
+        props.margin ?? {
+          top: 20,
+          right: showLabels ? 110 : 24,
+          bottom: 48,
+          left: 48
+        }
+      }
       className={props.className}
       title={props.title}
       description={props.description}
@@ -790,7 +886,7 @@ export const BumpChart = forwardRef(function BumpChart<TDatum extends Datum = Da
       frameProps={{
         axes,
         axisExtent: "exact",
-        ...restFrameProps,
+        ...restFrameProps
       }}
     />
   )

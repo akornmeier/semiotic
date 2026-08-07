@@ -1,6 +1,11 @@
 import React from "react"
 import { renderHook, act } from "@testing-library/react"
-import { useSelection, useLinkedHover, useBrushSelection, useFilteredData } from "./useSelection"
+import {
+  useSelection,
+  useLinkedHover,
+  useBrushSelection,
+  useFilteredData
+} from "./useSelection"
 import { SelectionProvider } from "./SelectionStore"
 
 const wrapper = ({ children }: { children: React.ReactNode }) => (
@@ -11,10 +16,9 @@ const wrapper = ({ children }: { children: React.ReactNode }) => (
 
 describe("useSelection", () => {
   it("returns the expected shape", () => {
-    const { result } = renderHook(
-      () => useSelection({ name: "test" }),
-      { wrapper }
-    )
+    const { result } = renderHook(() => useSelection({ name: "test" }), {
+      wrapper
+    })
 
     expect(result.current).toHaveProperty("predicate")
     expect(result.current).toHaveProperty("isActive")
@@ -30,26 +34,23 @@ describe("useSelection", () => {
   })
 
   it("starts with isActive false", () => {
-    const { result } = renderHook(
-      () => useSelection({ name: "test" }),
-      { wrapper }
-    )
+    const { result } = renderHook(() => useSelection({ name: "test" }), {
+      wrapper
+    })
     expect(result.current.isActive).toBe(false)
   })
 
   it("predicate returns true when no selection is active", () => {
-    const { result } = renderHook(
-      () => useSelection({ name: "test" }),
-      { wrapper }
-    )
+    const { result } = renderHook(() => useSelection({ name: "test" }), {
+      wrapper
+    })
     expect(result.current.predicate({ anything: true })).toBe(true)
   })
 
   it("selectPoints updates isActive and predicate", () => {
-    const { result } = renderHook(
-      () => useSelection({ name: "test" }),
-      { wrapper }
-    )
+    const { result } = renderHook(() => useSelection({ name: "test" }), {
+      wrapper
+    })
 
     act(() => {
       result.current.selectPoints({ category: ["A", "B"] })
@@ -62,10 +63,9 @@ describe("useSelection", () => {
   })
 
   it("selectInterval updates isActive and predicate", () => {
-    const { result } = renderHook(
-      () => useSelection({ name: "test" }),
-      { wrapper }
-    )
+    const { result } = renderHook(() => useSelection({ name: "test" }), {
+      wrapper
+    })
 
     act(() => {
       result.current.selectInterval({ x: [10, 50] })
@@ -80,10 +80,9 @@ describe("useSelection", () => {
   })
 
   it("clear resets the selection", () => {
-    const { result } = renderHook(
-      () => useSelection({ name: "test" }),
-      { wrapper }
-    )
+    const { result } = renderHook(() => useSelection({ name: "test" }), {
+      wrapper
+    })
 
     act(() => {
       result.current.selectPoints({ category: ["A"] })
@@ -308,7 +307,10 @@ describe("useBrushSelection", () => {
     )
 
     act(() => {
-      result.current.brushInteraction.during([[10, 20], [50, 80]])
+      result.current.brushInteraction.during([
+        [10, 20],
+        [50, 80]
+      ])
     })
 
     expect(result.current.isActive).toBe(true)
@@ -324,7 +326,10 @@ describe("useBrushSelection", () => {
     )
 
     act(() => {
-      result.current.brushInteraction.during([[10, 20], [50, 80]])
+      result.current.brushInteraction.during([
+        [10, 20],
+        [50, 80]
+      ])
     })
     expect(result.current.isActive).toBe(true)
 
@@ -346,10 +351,9 @@ describe("useFilteredData", () => {
   ]
 
   it("returns all data when no selection is active", () => {
-    const { result } = renderHook(
-      () => useFilteredData(data, "test"),
-      { wrapper }
-    )
+    const { result } = renderHook(() => useFilteredData(data, "test"), {
+      wrapper
+    })
     expect(result.current).toEqual(data)
   })
 

@@ -14,7 +14,7 @@ vi.mock("../custom/XYCustomChart", () => ({
   XYCustomChart: React.forwardRef((props: XYCustomChartProps, _ref) => {
     capturedProps = props
     return <div data-testid="xy-custom-chart" />
-  }),
+  })
 }))
 
 const data = [
@@ -23,7 +23,7 @@ const data = [
   { year: 2022, team: "Cinder", score: 50 },
   { year: 2023, team: "Alpha", score: 40 },
   { year: 2023, team: "Bravo", score: 95 },
-  { year: 2023, team: "Cinder", score: 60 },
+  { year: 2023, team: "Cinder", score: 60 }
 ]
 
 describe("rankBumpData", () => {
@@ -31,19 +31,23 @@ describe("rankBumpData", () => {
     const ranked = rankBumpData(data, {
       xAccessor: "year",
       yAccessor: "score",
-      lineBy: "team",
+      lineBy: "team"
     })
 
     expect(ranked.xValues).toEqual([2022, 2023])
-    expect(ranked.data.filter(d => d.x === 0).map(d => [d.__bumpSeries, d.y])).toEqual([
+    expect(
+      ranked.data.filter((d) => d.x === 0).map((d) => [d.__bumpSeries, d.y])
+    ).toEqual([
       ["Alpha", 1],
       ["Bravo", 2],
-      ["Cinder", 3],
+      ["Cinder", 3]
     ])
-    expect(ranked.data.filter(d => d.x === 1).map(d => [d.__bumpSeries, d.y])).toEqual([
+    expect(
+      ranked.data.filter((d) => d.x === 1).map((d) => [d.__bumpSeries, d.y])
+    ).toEqual([
       ["Bravo", 1],
       ["Cinder", 2],
-      ["Alpha", 3],
+      ["Alpha", 3]
     ])
   })
 
@@ -53,15 +57,19 @@ describe("rankBumpData", () => {
       yAccessor: "score",
       lineBy: "team",
       rankDirection: "ascending",
-      highlightTop: 1,
+      highlightTop: 1
     })
 
-    expect(ranked.data.filter(d => d.x === 0).map(d => d.__bumpSeries)).toEqual([
-      "Cinder", "Bravo", "Alpha",
-    ])
-    expect(new Set(
-      ranked.data.filter(d => !d.__bumpHighlighted).map(d => d.__bumpColorGroup),
-    )).toEqual(new Set(["Other"]))
+    expect(
+      ranked.data.filter((d) => d.x === 0).map((d) => d.__bumpSeries)
+    ).toEqual(["Cinder", "Bravo", "Alpha"])
+    expect(
+      new Set(
+        ranked.data
+          .filter((d) => !d.__bumpHighlighted)
+          .map((d) => d.__bumpColorGroup)
+      )
+    ).toEqual(new Set(["Other"]))
   })
 })
 
@@ -80,7 +88,7 @@ describe("BumpChart", () => {
         ribbon
         highlightTop={2}
         animate={{ duration: 700 }}
-      />,
+      />
     )
 
     expect(capturedProps).not.toBeNull()
@@ -91,7 +99,7 @@ describe("BumpChart", () => {
     expect(capturedProps?.hoverHighlight).toBe(true)
     expect(capturedProps?.layoutConfig).toMatchObject({
       ribbon: true,
-      seriesOrder: ["Alpha", "Bravo", "Cinder"],
+      seriesOrder: ["Alpha", "Bravo", "Cinder"]
     })
   })
 
@@ -104,7 +112,7 @@ describe("BumpChart", () => {
         lineBy="team"
         ribbon
         showLabels={false}
-      />,
+      />
     )
 
     const layout = capturedProps?.layout
@@ -113,24 +121,30 @@ describe("BumpChart", () => {
       data: capturedProps?.data as Datum[],
       scales: {
         x: scaleLinear().domain([0, 1]).range([0, 300]),
-        y: scaleLinear().domain([3.5, 0.5]).range([240, 0]),
+        y: scaleLinear().domain([3.5, 0.5]).range([240, 0])
       },
       dimensions: {
         width: 300,
         height: 240,
         margin: { top: 0, right: 0, bottom: 0, left: 0 },
-        plot: { x: 0, y: 0, width: 300, height: 240 },
+        plot: { x: 0, y: 0, width: 300, height: 240 }
       },
       theme: { semantic: {}, categorical: [] },
-      resolveColor: series => series === "Alpha" ? "#f00" : "#00f",
-      config: capturedProps?.layoutConfig ?? {},
+      resolveColor: (series) => (series === "Alpha" ? "#f00" : "#00f"),
+      config: capturedProps?.layoutConfig ?? {}
     })
 
-    const areas = result?.nodes?.filter(node => node.type === "area") ?? []
+    const areas = result?.nodes?.filter((node) => node.type === "area") ?? []
     expect(areas).toHaveLength(3)
-    expect(areas.map(area => area.group)).toEqual(["Alpha", "Bravo", "Cinder"])
-    expect(areas.every(area => area.topPath.length === area.bottomPath.length)).toBe(true)
-    expect(areas.every(area => area.topPath.length === 13)).toBe(true)
+    expect(areas.map((area) => area.group)).toEqual([
+      "Alpha",
+      "Bravo",
+      "Cinder"
+    ])
+    expect(
+      areas.every((area) => area.topPath.length === area.bottomPath.length)
+    ).toBe(true)
+    expect(areas.every((area) => area.topPath.length === 13)).toBe(true)
   })
 
   it("uses stable area geometry for a principled line-to-ribbon morph", () => {
@@ -143,30 +157,31 @@ describe("BumpChart", () => {
         ribbon={false}
         lineWidth={4}
         showLabels={false}
-      />,
+      />
     )
 
     const layoutContext = () => ({
       data: capturedProps?.data as Datum[],
       scales: {
         x: scaleLinear().domain([0, 1]).range([0, 300]),
-        y: scaleLinear().domain([3.5, 0.5]).range([240, 0]),
+        y: scaleLinear().domain([3.5, 0.5]).range([240, 0])
       },
       dimensions: {
         width: 300,
         height: 240,
         margin: { top: 0, right: 0, bottom: 0, left: 0 },
-        plot: { x: 0, y: 0, width: 300, height: 240 },
+        plot: { x: 0, y: 0, width: 300, height: 240 }
       },
       theme: { semantic: {}, categorical: [] },
       resolveColor: () => "#f00",
-      config: capturedProps?.layoutConfig ?? {},
+      config: capturedProps?.layoutConfig ?? {}
     })
     const lineResult = capturedProps?.layout(layoutContext())
-    const lineAreas = lineResult?.nodes?.filter(node => node.type === "area") ?? []
+    const lineAreas =
+      lineResult?.nodes?.filter((node) => node.type === "area") ?? []
     const lineWidthAtStart = Math.hypot(
       lineAreas[0].topPath[0][0] - lineAreas[0].bottomPath[0][0],
-      lineAreas[0].topPath[0][1] - lineAreas[0].bottomPath[0][1],
+      lineAreas[0].topPath[0][1] - lineAreas[0].bottomPath[0][1]
     )
 
     rerender(
@@ -178,18 +193,21 @@ describe("BumpChart", () => {
         ribbon
         lineWidth={4}
         showLabels={false}
-      />,
+      />
     )
     const ribbonResult = capturedProps?.layout(layoutContext())
-    const ribbonAreas = ribbonResult?.nodes?.filter(node => node.type === "area") ?? []
+    const ribbonAreas =
+      ribbonResult?.nodes?.filter((node) => node.type === "area") ?? []
     const ribbonWidthAtStart = Math.hypot(
       ribbonAreas[0].topPath[0][0] - ribbonAreas[0].bottomPath[0][0],
-      ribbonAreas[0].topPath[0][1] - ribbonAreas[0].bottomPath[0][1],
+      ribbonAreas[0].topPath[0][1] - ribbonAreas[0].bottomPath[0][1]
     )
 
-    expect(lineAreas.map(node => node.group)).toEqual(ribbonAreas.map(node => node.group))
-    expect(lineAreas.map(node => node.topPath.length)).toEqual(
-      ribbonAreas.map(node => node.topPath.length),
+    expect(lineAreas.map((node) => node.group)).toEqual(
+      ribbonAreas.map((node) => node.group)
+    )
+    expect(lineAreas.map((node) => node.topPath.length)).toEqual(
+      ribbonAreas.map((node) => node.topPath.length)
     )
     expect(lineWidthAtStart).toBeCloseTo(4)
     expect(ribbonWidthAtStart).toBeGreaterThan(lineWidthAtStart)
@@ -204,34 +222,44 @@ describe("BumpChart", () => {
         lineBy="team"
         ribbon
         showLabels={false}
-      />,
+      />
     )
 
     const result = capturedProps?.layout({
       data: capturedProps?.data as Datum[],
       scales: {
         x: scaleLinear().domain([0, 1]).range([0, 300]),
-        y: scaleLinear().domain([3.5, 0.5]).range([240, 0]),
+        y: scaleLinear().domain([3.5, 0.5]).range([240, 0])
       },
       dimensions: {
         width: 300,
         height: 240,
         margin: { top: 0, right: 0, bottom: 0, left: 0 },
-        plot: { x: 0, y: 0, width: 300, height: 240 },
+        plot: { x: 0, y: 0, width: 300, height: 240 }
       },
       theme: { semantic: {}, categorical: [] },
       resolveColor: () => "#f00",
-      config: capturedProps?.layoutConfig ?? {},
+      config: capturedProps?.layoutConfig ?? {}
     })
-    const areas = result?.nodes?.filter(node => node.type === "area") ?? []
+    const areas = result?.nodes?.filter((node) => node.type === "area") ?? []
     const selection = {
       isActive: true,
-      predicate: (datum: Datum) => datum.__bumpSeries === "Alpha",
+      predicate: (datum: Datum) => datum.__bumpSeries === "Alpha"
     }
 
-    expect(result?.restyle?.(areas.find(node => node.group === "Alpha")!, selection)).toBeUndefined()
-    expect(result?.restyle?.(areas.find(node => node.group === "Bravo")!, selection)).toEqual({
-      opacity: 0.14,
+    expect(
+      result?.restyle?.(
+        areas.find((node) => node.group === "Alpha")!,
+        selection
+      )
+    ).toBeUndefined()
+    expect(
+      result?.restyle?.(
+        areas.find((node) => node.group === "Bravo")!,
+        selection
+      )
+    ).toEqual({
+      opacity: 0.14
     })
   })
 
@@ -243,8 +271,8 @@ describe("BumpChart", () => {
           colors: {
             ...LIGHT_THEME.colors,
             categorical: ["#123456", "#abcdef"],
-            textSecondary: "#778899",
-          },
+            textSecondary: "#778899"
+          }
         }}
       >
         <BumpChart
@@ -258,13 +286,13 @@ describe("BumpChart", () => {
           legendInteraction="highlight"
           legendPosition="bottom"
         />
-      </ThemeProvider>,
+      </ThemeProvider>
     )
 
     expect(capturedProps?.colorScheme).toEqual({
       Alpha: "#778899",
       Bravo: "#123456",
-      Cinder: "#778899",
+      Cinder: "#778899"
     })
     expect(capturedProps?.legendInteraction).toBe("highlight")
     expect(capturedProps?.legendPosition).toBe("bottom")
@@ -285,41 +313,41 @@ describe("BumpChart", () => {
         opacity={0.42}
         frameProps={{
           areaStyle: () => ({ fill: "#0a0" }),
-          pointStyle: () => ({ fill: "#a0a", r: 6 }),
+          pointStyle: () => ({ fill: "#a0a", r: 6 })
         }}
-      />,
+      />
     )
 
     const result = capturedProps?.layout({
       data: capturedProps?.data as Datum[],
       scales: {
         x: scaleLinear().domain([0, 1]).range([0, 300]),
-        y: scaleLinear().domain([3.5, 0.5]).range([240, 0]),
+        y: scaleLinear().domain([3.5, 0.5]).range([240, 0])
       },
       dimensions: {
         width: 300,
         height: 240,
         margin: { top: 0, right: 0, bottom: 0, left: 0 },
-        plot: { x: 0, y: 0, width: 300, height: 240 },
+        plot: { x: 0, y: 0, width: 300, height: 240 }
       },
       theme: { semantic: { textSecondary: "#777" }, categorical: ["#f00"] },
       resolveColor: () => "#f00",
-      config: capturedProps?.layoutConfig ?? {},
+      config: capturedProps?.layoutConfig ?? {}
     })
 
-    const area = result?.nodes?.find(node => node.type === "area")
-    const point = result?.nodes?.find(node => node.type === "point")
+    const area = result?.nodes?.find((node) => node.type === "area")
+    const point = result?.nodes?.find((node) => node.type === "point")
     expect(area?.style).toMatchObject({
       fill: "#0a0",
       stroke: "#111",
       strokeWidth: 4,
-      opacity: 0.42,
+      opacity: 0.42
     })
     expect(point?.style).toMatchObject({
       fill: "#a0a",
       stroke: "#111",
       strokeWidth: 4,
-      opacity: 0.42,
+      opacity: 0.42
     })
     expect(point?.type === "point" ? point.r : undefined).toBe(6)
   })
@@ -331,7 +359,7 @@ describe("BumpChart", () => {
       { date: first, team: "Alpha", score: 12 },
       { date: second, team: "Alpha", score: 18 },
       { date: first, team: "Bravo", score: 10 },
-      { date: second, team: "Bravo", score: 20 },
+      { date: second, team: "Bravo", score: 20 }
     ]
     render(
       <BumpChart
@@ -339,14 +367,20 @@ describe("BumpChart", () => {
         xAccessor="date"
         yAccessor="score"
         lineBy="team"
-        xFormat={value => value instanceof Date ? String(value.getUTCFullYear()) : String(value)}
-        yFormat={value => `$${value}`}
-        annotations={[{ type: "x-threshold", value: second, label: "Next year" }]}
+        xFormat={(value) =>
+          value instanceof Date ? String(value.getUTCFullYear()) : String(value)
+        }
+        yFormat={(value) => `$${value}`}
+        annotations={[
+          { type: "x-threshold", value: second, label: "Next year" }
+        ]}
         showLabels={false}
-      />,
+      />
     )
 
-    const bottomAxis = capturedProps?.frameProps?.axes?.find(axis => axis.orient === "bottom")
+    const bottomAxis = capturedProps?.frameProps?.axes?.find(
+      (axis) => axis.orient === "bottom"
+    )
     expect(bottomAxis?.tickFormat?.(0, 0, [0, 1])).toBe("2024")
     expect(capturedProps?.annotations?.[0].value).toBe(1)
 
@@ -368,23 +402,29 @@ describe("BumpChart", () => {
         lineBy="team"
         tooltip={{ mode: "multi" }}
         showLabels={false}
-      />,
+      />
     )
 
     const tooltip = capturedProps?.tooltip
     expect(isMultiTooltipConfig(tooltip)).toBe(true)
-    const rankedAt2022 = (capturedProps?.data as Datum[]).filter(row => row.x === 0)
+    const rankedAt2022 = (capturedProps?.data as Datum[]).filter(
+      (row) => row.x === 0
+    )
     if (isMultiTooltipConfig(tooltip)) {
-      render(<>{tooltip.content?.({
-        data: rankedAt2022[0],
-        xValue: 0,
-        allSeries: rankedAt2022.map((row, index) => ({
-          group: row.__bumpSeries as string,
-          value: row.y as number,
-          color: ["#f00", "#0f0", "#00f"][index],
-          datum: row,
-        })),
-      })}</>)
+      render(
+        <>
+          {tooltip.content?.({
+            data: rankedAt2022[0],
+            xValue: 0,
+            allSeries: rankedAt2022.map((row, index) => ({
+              group: row.__bumpSeries as string,
+              value: row.y as number,
+              color: ["#f00", "#0f0", "#00f"][index],
+              datum: row
+            }))
+          })}
+        </>
+      )
     }
 
     expect(screen.getByText("2022")).toBeInTheDocument()
@@ -403,21 +443,23 @@ describe("BumpChart", () => {
         lineBy="team"
         tooltip={{ mode: "multi", content }}
         showLabels={false}
-      />,
+      />
     )
 
     const tooltip = capturedProps?.tooltip
-    const rankedAt2022 = (capturedProps?.data as Datum[]).filter(row => row.x === 0)
+    const rankedAt2022 = (capturedProps?.data as Datum[]).filter(
+      (row) => row.x === 0
+    )
     if (isMultiTooltipConfig(tooltip)) {
       tooltip.content?.({
         data: rankedAt2022[0],
         xValue: 0,
-        allSeries: rankedAt2022.map(row => ({
+        allSeries: rankedAt2022.map((row) => ({
           group: row.__bumpSeries as string,
           value: row.y as number,
           color: "#f00",
-          datum: row,
-        })),
+          datum: row
+        }))
       })
     }
 
@@ -428,7 +470,7 @@ describe("BumpChart", () => {
     expect(received?.allSeries).toMatchObject([
       { group: "Alpha", value: 90, rank: 1, datum: data[0] },
       { group: "Bravo", value: 70, rank: 2, datum: data[1] },
-      { group: "Cinder", value: 50, rank: 3, datum: data[2] },
+      { group: "Cinder", value: 50, rank: 3, datum: data[2] }
     ])
   })
 })

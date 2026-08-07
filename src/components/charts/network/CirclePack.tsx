@@ -20,7 +20,9 @@ import { buildCustomBehaviorProps } from "../shared/streamPropsHelpers"
 /**
  * CirclePack component props
  */
-export interface CirclePackProps<TNode extends Datum = Datum> extends BaseChartProps {
+export interface CirclePackProps<
+  TNode extends Datum = Datum
+> extends BaseChartProps {
   data: TNode
   childrenAccessor?: ChartAccessor<TNode, TNode[]>
   valueAccessor?: ChartAccessor<TNode, number>
@@ -78,21 +80,26 @@ export interface CirclePackProps<TNode extends Datum = Datum> extends BaseChartP
  * />
  * ```
  */
-export function CirclePack<TNode extends Datum = Datum>(props: CirclePackProps<TNode>) {
-
-  const resolved = useChartMode(props.mode, {
-    width: props.width,
-    height: props.height,
-    enableHover: props.enableHover,
-    showLabels: props.showLabels,
-    title: props.title,
-    description: props.description,
-    accessibleTable: props.accessibleTable,
-    summary: props.summary,
+export function CirclePack<TNode extends Datum = Datum>(
+  props: CirclePackProps<TNode>
+) {
+  const resolved = useChartMode(
+    props.mode,
+    {
+      width: props.width,
+      height: props.height,
+      enableHover: props.enableHover,
+      showLabels: props.showLabels,
+      title: props.title,
+      description: props.description,
+      accessibleTable: props.accessibleTable,
+      summary: props.summary,
       mobileInteraction: props.mobileInteraction,
-    mobileSemantics: props.mobileSemantics,
-    responsiveRules: props.responsiveRules,
-}, { width: 600, height: 600 })
+      mobileSemantics: props.mobileSemantics,
+      responsiveRules: props.responsiveRules
+    },
+    { width: 600, height: 600 }
+  )
 
   const {
     data,
@@ -119,13 +126,25 @@ export function CirclePack<TNode extends Datum = Datum>(props: CirclePackProps<T
     legendInteraction,
     stroke,
     strokeWidth,
-    opacity,
+    opacity
   } = props
 
-  const { width, height, enableHover, showLabels = true, title, description, summary, accessibleTable } = resolved
+  const {
+    width,
+    height,
+    enableHover,
+    showLabels = true,
+    title,
+    description,
+    summary,
+    accessibleTable
+  } = resolved
 
   const allNodes = useMemo(() => {
-    return flattenHierarchy(data ?? null, childrenAccessor as string | ((d: Datum) => Datum[]))
+    return flattenHierarchy(
+      data ?? null,
+      childrenAccessor as string | ((d: Datum) => Datum[])
+    )
   }, [data, childrenAccessor])
 
   // Consolidated network setup. Same shape as Treemap's migration —
@@ -136,7 +155,9 @@ export function CirclePack<TNode extends Datum = Datum>(props: CirclePackProps<T
     nodes: allNodes,
     edges: undefined,
     inferNodes: false,
-    colorBy: colorByDepth ? undefined : (colorBy as string | ((d: Datum) => string) | undefined),
+    colorBy: colorByDepth
+      ? undefined
+      : (colorBy as string | ((d: Datum) => string) | undefined),
     colorScheme,
     showLegend: false,
     legendInteraction,
@@ -150,10 +171,11 @@ export function CirclePack<TNode extends Datum = Datum>(props: CirclePackProps<T
     chartId,
     marginDefaults: resolved.marginDefaults,
     userMargin,
-    width, height,
+    width,
+    height,
     hasTitle: !!title,
     loading,
-    loadingContent,
+    loadingContent
   })
   const categoryIndexMap = useMemo(() => new Map<string, number>(), [])
 
@@ -166,15 +188,34 @@ export function CirclePack<TNode extends Datum = Datum>(props: CirclePackProps<T
         fillOpacity: circleOpacity
       }
       if (colorByDepth) {
-        baseStyle.fill = DEPTH_PALETTE_COLORS[(d.depth || 0) % DEPTH_PALETTE_COLORS.length]
+        baseStyle.fill =
+          DEPTH_PALETTE_COLORS[(d.depth || 0) % DEPTH_PALETTE_COLORS.length]
       } else if (colorBy) {
-        baseStyle.fill = getColor(d.data || d, colorBy as string | ((d: Datum) => string), setup.colorScale)
+        baseStyle.fill = getColor(
+          d.data || d,
+          colorBy as string | ((d: Datum) => string),
+          setup.colorScale
+        )
       } else {
-        baseStyle.fill = resolveDefaultFill(undefined, setup.themeCategorical, colorScheme, undefined, categoryIndexMap)
+        baseStyle.fill = resolveDefaultFill(
+          undefined,
+          setup.themeCategorical,
+          colorScheme,
+          undefined,
+          categoryIndexMap
+        )
       }
       return baseStyle
     }
-  }, [colorBy, colorByDepth, setup.colorScale, circleOpacity, setup.themeCategorical, colorScheme, categoryIndexMap])
+  }, [
+    colorBy,
+    colorByDepth,
+    setup.colorScale,
+    circleOpacity,
+    setup.themeCategorical,
+    colorScheme,
+    categoryIndexMap
+  ])
 
   const nodeStyleFn = useMemo(
     () => mergeShapeStyle(baseNodeStyleFn, { stroke, strokeWidth, opacity }),
@@ -187,57 +228,71 @@ export function CirclePack<TNode extends Datum = Datum>(props: CirclePackProps<T
 
   // Validate
   const error = validateObjectData({ componentName: "CirclePack", data })
-  if (error) return <ChartError componentName="CirclePack" message={error} width={width} height={height} />
+  if (error)
+    return (
+      <ChartError
+        componentName="CirclePack"
+        message={error}
+        width={width}
+        height={height}
+      />
+    )
 
   // ── Loading guard (deferred to after all hooks) ────────────────────────
   if (setup.loadingEl) return setup.loadingEl
 
   return (
     <SafeRender componentName="CirclePack" width={width} height={height}>
-    <StreamNetworkFrame
-      chartType="circlepack"
-      {...(data != null && { data })}
-      size={[width, height]}
-      responsiveWidth={props.responsiveWidth}
-      responsiveHeight={props.responsiveHeight}
-      maxDevicePixelRatio={props.maxDevicePixelRatio}
-      margin={setup.margin}
-      nodeIDAccessor={nodeIdAccessor}
-      childrenAccessor={childrenAccessor}
-      hierarchySum={hierarchySumFn}
-      padding={paddingProp}
-      nodeStyle={nodeStyleFn}
-      colorBy={colorBy}
-      colorScheme={setup.effectivePalette}
-      colorByDepth={colorByDepth}
-      nodeLabel={showLabels ? (nodeLabel || nodeIdAccessor) : undefined}
-      showLabels={showLabels}
-      enableHover={enableHover}
-      tooltipContent={tooltip === false ? () => null : (normalizeTooltip(tooltip) || undefined)}
-      {...buildCustomBehaviorProps({
-        linkedHover,
-        selection,
-        onObservation,
-        onClick,
-        mobileInteraction: setup.mobileInteraction,
-        customHoverBehavior: setup.customHoverBehavior,
-        customClickBehavior: setup.customClickBehavior,
-        linkedHoverInClickPredicate: false,
-      })}
-      {...(legendInteraction && legendInteraction !== "none" && {
-        legendHoverBehavior: setup.legendState.onLegendHover,
-        legendClickBehavior: setup.legendState.onLegendClick,
-        legendHighlightedCategory: setup.legendState.highlightedCategory,
-        legendIsolatedCategories: setup.legendState.isolatedCategories,
-      })}
-      className={className}
-      title={title}
-      description={description}
-      summary={summary}
-      accessibleTable={accessibleTable}
-      {...(props.animate != null && { animate: props.animate })}
-      {...frameProps}
-    />
-  </SafeRender>)
+      <StreamNetworkFrame
+        chartType="circlepack"
+        {...(data != null && { data })}
+        size={[width, height]}
+        responsiveWidth={props.responsiveWidth}
+        responsiveHeight={props.responsiveHeight}
+        maxDevicePixelRatio={props.maxDevicePixelRatio}
+        margin={setup.margin}
+        nodeIDAccessor={nodeIdAccessor}
+        childrenAccessor={childrenAccessor}
+        hierarchySum={hierarchySumFn}
+        padding={paddingProp}
+        nodeStyle={nodeStyleFn}
+        colorBy={colorBy}
+        colorScheme={setup.effectivePalette}
+        colorByDepth={colorByDepth}
+        nodeLabel={showLabels ? nodeLabel || nodeIdAccessor : undefined}
+        showLabels={showLabels}
+        enableHover={enableHover}
+        tooltipContent={
+          tooltip === false
+            ? () => null
+            : normalizeTooltip(tooltip) || undefined
+        }
+        {...buildCustomBehaviorProps({
+          linkedHover,
+          selection,
+          onObservation,
+          onClick,
+          mobileInteraction: setup.mobileInteraction,
+          customHoverBehavior: setup.customHoverBehavior,
+          customClickBehavior: setup.customClickBehavior,
+          linkedHoverInClickPredicate: false
+        })}
+        {...(legendInteraction &&
+          legendInteraction !== "none" && {
+            legendHoverBehavior: setup.legendState.onLegendHover,
+            legendClickBehavior: setup.legendState.onLegendClick,
+            legendHighlightedCategory: setup.legendState.highlightedCategory,
+            legendIsolatedCategories: setup.legendState.isolatedCategories
+          })}
+        className={className}
+        title={title}
+        description={description}
+        summary={summary}
+        accessibleTable={accessibleTable}
+        {...(props.animate != null && { animate: props.animate })}
+        {...frameProps}
+      />
+    </SafeRender>
+  )
 }
 CirclePack.displayName = "CirclePack"

@@ -43,13 +43,13 @@ const ORDINAL_LAYOUT = { width: 240, height: 120 }
 const xyInitial: XYRow[] = [
   { id: "a", x: 1, x2: 10, y: 2, y2: 20 },
   { id: "b", x: 2, x2: 20, y: 4, y2: 40 },
-  { id: "c", x: 3, x2: 30, y: 6, y2: 60 },
+  { id: "c", x: 3, x2: 30, y: 6, y2: 60 }
 ]
 
 const ordinalInitial: OrdinalRow[] = [
   { id: "a", category: "A", category2: "North", value: 2, value2: 20 },
   { id: "b", category: "B", category2: "South", value: 4, value2: 40 },
-  { id: "c", category: "C", category2: "West", value: 6, value2: 60 },
+  { id: "c", category: "C", category2: "West", value: 6, value2: 60 }
 ]
 
 function makeXYConfig(overrides: Partial<PipelineConfig> = {}): PipelineConfig {
@@ -63,12 +63,12 @@ function makeXYConfig(overrides: Partial<PipelineConfig> = {}): PipelineConfig {
     xAccessor: "x",
     yAccessor: "y",
     pointIdAccessor: "id",
-    ...overrides,
+    ...overrides
   }
 }
 
 function makeOrdinalConfig(
-  overrides: Partial<OrdinalPipelineConfig> = {},
+  overrides: Partial<OrdinalPipelineConfig> = {}
 ): OrdinalPipelineConfig {
   return {
     chartType: "bar",
@@ -84,7 +84,7 @@ function makeOrdinalConfig(
     // sort intentionally gives bounded replacement and streaming append
     // different category-order policies; that policy is covered separately.
     oSort: false,
-    ...overrides,
+    ...overrides
   }
 }
 
@@ -105,7 +105,7 @@ function xySceneSignature(store: PipelineStore) {
       id: datumId(node.datum),
       x: round(node.x),
       y: round(node.y),
-      r: round(node.r),
+      r: round(node.r)
     }
   })
 }
@@ -117,7 +117,7 @@ function ordinalSceneSignature(store: OrdinalPipelineStore) {
     x: "x" in node ? round(node.x) : undefined,
     y: "y" in node ? round(node.y) : undefined,
     w: "w" in node ? round(node.w) : undefined,
-    h: "h" in node ? round(node.h) : undefined,
+    h: "h" in node ? round(node.h) : undefined
   }))
 }
 
@@ -126,7 +126,10 @@ function seedXY(store: PipelineStore, data: XYRow[] = xyInitial): void {
   store.computeScene(XY_LAYOUT)
 }
 
-function seedOrdinal(store: OrdinalPipelineStore, data: OrdinalRow[] = ordinalInitial): void {
+function seedOrdinal(
+  store: OrdinalPipelineStore,
+  data: OrdinalRow[] = ordinalInitial
+): void {
   store.ingest({ inserts: data, bounded: true })
   store.computeScene(ORDINAL_LAYOUT)
 }
@@ -135,7 +138,7 @@ function expectXYToMatchFresh(
   store: PipelineStore,
   data: XYRow[],
   config: Partial<PipelineConfig> = {},
-  layout = XY_LAYOUT,
+  layout = XY_LAYOUT
 ): void {
   const fresh = new PipelineStore(makeXYConfig(config))
   fresh.ingest({ inserts: data, bounded: true })
@@ -151,7 +154,7 @@ function expectOrdinalToMatchFresh(
   store: OrdinalPipelineStore,
   data: OrdinalRow[],
   config: Partial<OrdinalPipelineConfig> = {},
-  layout = ORDINAL_LAYOUT,
+  layout = ORDINAL_LAYOUT
 ): void {
   const fresh = new OrdinalPipelineStore(makeOrdinalConfig(config))
   fresh.ingest({ inserts: data, bounded: true })
@@ -172,41 +175,50 @@ describe("dynamic-prop contract matrix — retained data", () => {
   }> = [
     {
       name: "add",
-      apply: (store) => store.ingest({
-        inserts: [{ id: "d", x: 4, x2: 40, y: 8, y2: 80 }],
-        bounded: false,
-      }),
-      expected: [...xyInitial, { id: "d", x: 4, x2: 40, y: 8, y2: 80 }],
+      apply: (store) =>
+        store.ingest({
+          inserts: [{ id: "d", x: 4, x2: 40, y: 8, y2: 80 }],
+          bounded: false
+        }),
+      expected: [...xyInitial, { id: "d", x: 4, x2: 40, y: 8, y2: 80 }]
     },
     {
       name: "update",
-      apply: (store) => { store.update("b", (datum) => ({ ...datum, y: 44 })) },
-      expected: xyInitial.map((datum) => datum.id === "b" ? { ...datum, y: 44 } : datum),
+      apply: (store) => {
+        store.update("b", (datum) => ({ ...datum, y: 44 }))
+      },
+      expected: xyInitial.map((datum) =>
+        datum.id === "b" ? { ...datum, y: 44 } : datum
+      )
     },
     {
       name: "remove",
-      apply: (store) => { store.remove("b") },
-      expected: xyInitial.filter((datum) => datum.id !== "b"),
+      apply: (store) => {
+        store.remove("b")
+      },
+      expected: xyInitial.filter((datum) => datum.id !== "b")
     },
     {
       name: "replace",
-      apply: (store) => store.ingest({
-        inserts: [
-          { id: "d", x: 4, x2: 40, y: 8, y2: 80 },
-          { id: "e", x: 5, x2: 50, y: 10, y2: 100 },
-        ],
-        bounded: true,
-      }),
+      apply: (store) =>
+        store.ingest({
+          inserts: [
+            { id: "d", x: 4, x2: 40, y: 8, y2: 80 },
+            { id: "e", x: 5, x2: 50, y: 10, y2: 100 }
+          ],
+          bounded: true
+        }),
       expected: [
         { id: "d", x: 4, x2: 40, y: 8, y2: 80 },
-        { id: "e", x: 5, x2: 50, y: 10, y2: 100 },
-      ],
+        { id: "e", x: 5, x2: 50, y: 10, y2: 100 }
+      ]
     },
     {
       name: "reorder",
-      apply: (store) => store.ingest({ inserts: [...xyInitial].reverse(), bounded: true }),
-      expected: [...xyInitial].reverse(),
-    },
+      apply: (store) =>
+        store.ingest({ inserts: [...xyInitial].reverse(), bounded: true }),
+      expected: [...xyInitial].reverse()
+    }
   ]
 
   const ordinalCases: Array<{
@@ -216,41 +228,61 @@ describe("dynamic-prop contract matrix — retained data", () => {
   }> = [
     {
       name: "add",
-      apply: (store) => store.ingest({
-        inserts: [{ id: "d", category: "D", category2: "East", value: 8, value2: 80 }],
-        bounded: false,
-      }),
-      expected: [...ordinalInitial, { id: "d", category: "D", category2: "East", value: 8, value2: 80 }],
+      apply: (store) =>
+        store.ingest({
+          inserts: [
+            { id: "d", category: "D", category2: "East", value: 8, value2: 80 }
+          ],
+          bounded: false
+        }),
+      expected: [
+        ...ordinalInitial,
+        { id: "d", category: "D", category2: "East", value: 8, value2: 80 }
+      ]
     },
     {
       name: "update",
-      apply: (store) => { store.update("b", (datum) => ({ ...datum, value: 44 })) },
-      expected: ordinalInitial.map((datum) => datum.id === "b" ? { ...datum, value: 44 } : datum),
+      apply: (store) => {
+        store.update("b", (datum) => ({ ...datum, value: 44 }))
+      },
+      expected: ordinalInitial.map((datum) =>
+        datum.id === "b" ? { ...datum, value: 44 } : datum
+      )
     },
     {
       name: "remove",
-      apply: (store) => { store.remove("b") },
-      expected: ordinalInitial.filter((datum) => datum.id !== "b"),
+      apply: (store) => {
+        store.remove("b")
+      },
+      expected: ordinalInitial.filter((datum) => datum.id !== "b")
     },
     {
       name: "replace",
-      apply: (store) => store.ingest({
-        inserts: [
-          { id: "d", category: "D", category2: "East", value: 8, value2: 80 },
-          { id: "e", category: "E", category2: "Central", value: 10, value2: 100 },
-        ],
-        bounded: true,
-      }),
+      apply: (store) =>
+        store.ingest({
+          inserts: [
+            { id: "d", category: "D", category2: "East", value: 8, value2: 80 },
+            {
+              id: "e",
+              category: "E",
+              category2: "Central",
+              value: 10,
+              value2: 100
+            }
+          ],
+          bounded: true
+        }),
       expected: [
         { id: "d", category: "D", category2: "East", value: 8, value2: 80 },
-        { id: "e", category: "E", category2: "Central", value: 10, value2: 100 },
-      ],
+        { id: "e", category: "E", category2: "Central", value: 10, value2: 100 }
+      ]
     },
     {
       name: "reorder",
-      apply: (store) => store.ingest({ inserts: [...ordinalInitial].reverse(), bounded: true }),
-      expected: [...ordinalInitial].reverse(),
-    },
+      apply: (store) =>
+        store.ingest({ inserts: [...ordinalInitial].reverse(), bounded: true }),
+      expected: [...ordinalInitial].reverse()
+    }
   ]
 
   for (const scenario of xyCases) {
@@ -311,11 +343,11 @@ describe("dynamic-prop contract matrix — configuration lifecycle", () => {
         x: index * 10,
         y: 10,
         r: 4,
-        style: { fill: "#2563eb", opacity: 1 },
+        style: { fill: "#2563eb", opacity: 1 }
       })),
       restyle: (node: { datum: Datum }, selection: { id: string } | null) => ({
-        opacity: selection && node.datum.id !== selection.id ? 0.1 : 1,
-      }),
+        opacity: selection && node.datum.id !== selection.id ? 0.1 : 1
+      })
     }))
     const replacementLayout = vi.fn((ctx: { data: Datum[] }) => ({
       nodes: ctx.data.map((datum, index) => ({
@@ -325,26 +357,36 @@ describe("dynamic-prop contract matrix — configuration lifecycle", () => {
         x: index * 20,
         y: 20,
         r: 5,
-        style: { fill: "#dc2626", opacity: 1 },
-      })),
+        style: { fill: "#dc2626", opacity: 1 }
+      }))
     }))
-    const store = new PipelineStore(makeXYConfig({
-      chartType: "custom",
-      customLayout: firstLayout as never,
-    }))
+    const store = new PipelineStore(
+      makeXYConfig({
+        chartType: "custom",
+        customLayout: firstLayout as never
+      })
+    )
     seedXY(store)
     expect(firstLayout).toHaveBeenCalledTimes(1)
 
     store.setLayoutSelection({ id: "a" } as never)
     store.restyleScene({ id: "a" } as never)
-    expect(store.scene.find((node) => node.type === "point" && datumId(node.datum) === "b")?.style?.opacity).toBe(0.1)
+    expect(
+      store.scene.find(
+        (node) => node.type === "point" && datumId(node.datum) === "b"
+      )?.style?.opacity
+    ).toBe(0.1)
     expect(store.consumeStylePaintPending()).toBe(true)
     expect(store.consumeStylePaintPending()).toBe(false)
 
     store.updateConfig({ customLayout: replacementLayout as never })
     store.computeScene(XY_LAYOUT)
     expect(replacementLayout).toHaveBeenCalledTimes(1)
-    expect(store.scene.every((node) => node.type !== "point" || node.style.fill === "#dc2626")).toBe(true)
+    expect(
+      store.scene.every(
+        (node) => node.type !== "point" || node.style.fill === "#dc2626"
+      )
+    ).toBe(true)
   })
 
   it("adds/removes pulse resources and keeps windowSize explicitly mount-only", () => {
@@ -360,7 +402,9 @@ describe("dynamic-prop contract matrix — configuration lifecycle", () => {
     store.updateConfig({ pulse: undefined, windowSize: 8 })
     store.computeScene(XY_LAYOUT)
     expect(store.getBuffer().capacity).toBe(originalCapacity)
-    expect(warn).toHaveBeenCalledWith(expect.stringContaining("windowSize changed after mount"))
+    expect(warn).toHaveBeenCalledWith(
+      expect.stringContaining("windowSize changed after mount")
+    )
     expect(store.scene.some((node) => "_pulseIntensity" in node)).toBe(false)
   })
 

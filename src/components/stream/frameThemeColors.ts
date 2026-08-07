@@ -38,7 +38,9 @@ export const LIGHT_FRAME_THEME: FrameThemeColors = {
 export function withAlpha(color: string, alphaHex: string): string {
   const trimmed = color.trim()
   if (/^#[0-9a-f]{3}$/i.test(trimmed)) {
-    const r = trimmed[1], g = trimmed[2], b = trimmed[3]
+    const r = trimmed[1],
+      g = trimmed[2],
+      b = trimmed[3]
     return `#${r}${r}${g}${g}${b}${b}${alphaHex}`
   }
   if (/^#[0-9a-f]{6}$/i.test(trimmed)) {
@@ -52,18 +54,24 @@ export function withAlpha(color: string, alphaHex: string): string {
   return trimmed
 }
 
-export function resolveFrameThemeColors(el: HTMLElement | null): FrameThemeColors {
+export function resolveFrameThemeColors(
+  el: HTMLElement | null
+): FrameThemeColors {
   if (!el) return LIGHT_FRAME_THEME
   const style = getComputedStyle(el)
 
   const semioticBorder = style.getPropertyValue("--semiotic-border").trim()
-  const semioticTextSecondary = style.getPropertyValue("--semiotic-text-secondary").trim()
+  const semioticTextSecondary = style
+    .getPropertyValue("--semiotic-text-secondary")
+    .trim()
   const semioticBg = style.getPropertyValue("--semiotic-bg").trim()
   const semioticPrimary = style.getPropertyValue("--semiotic-primary").trim()
 
-  const textSecondary = semioticTextSecondary || style.getPropertyValue("--text-secondary").trim()
+  const textSecondary =
+    semioticTextSecondary || style.getPropertyValue("--text-secondary").trim()
   const textPrimary = style.getPropertyValue("--text-primary").trim()
-  const surface3 = semioticBorder || style.getPropertyValue("--surface-3").trim()
+  const surface3 =
+    semioticBorder || style.getPropertyValue("--surface-3").trim()
   const surface0 = semioticBg || style.getPropertyValue("--surface-0").trim()
 
   if (!textSecondary && !textPrimary && !semioticBorder && !semioticPrimary) {
@@ -73,9 +81,15 @@ export function resolveFrameThemeColors(el: HTMLElement | null): FrameThemeColor
   return {
     axisStroke: surface3 || LIGHT_FRAME_THEME.axisStroke,
     tickText: textSecondary || LIGHT_FRAME_THEME.tickText,
-    crosshair: textSecondary ? withAlpha(textSecondary, "66") : LIGHT_FRAME_THEME.crosshair,
-    hoverFill: surface0 ? withAlpha(surface0, "4D") : LIGHT_FRAME_THEME.hoverFill,
-    hoverStroke: textSecondary ? withAlpha(textSecondary, "99") : LIGHT_FRAME_THEME.hoverStroke,
+    crosshair: textSecondary
+      ? withAlpha(textSecondary, "66")
+      : LIGHT_FRAME_THEME.crosshair,
+    hoverFill: surface0
+      ? withAlpha(surface0, "4D")
+      : LIGHT_FRAME_THEME.hoverFill,
+    hoverStroke: textSecondary
+      ? withAlpha(textSecondary, "99")
+      : LIGHT_FRAME_THEME.hoverStroke,
     pointRing: surface0 || LIGHT_FRAME_THEME.pointRing,
     primary: semioticPrimary || LIGHT_FRAME_THEME.primary,
     background: surface0 || LIGHT_FRAME_THEME.background

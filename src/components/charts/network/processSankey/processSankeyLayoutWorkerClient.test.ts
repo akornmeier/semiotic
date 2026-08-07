@@ -7,7 +7,7 @@ import {
   runProcessSankeyLayoutWorker,
   shouldUseProcessSankeyWorker,
   type ProcessSankeyWorkerRequest,
-  type ProcessSankeyWorkerResponse,
+  type ProcessSankeyWorkerResponse
 } from "./processSankeyLayoutWorkerClient"
 import { buildProcessSankeyScenes } from "./buildScenes"
 
@@ -38,47 +38,82 @@ afterEach(() => {
   MockWorker.instances = []
   Object.defineProperty(globalThis, "Worker", {
     configurable: true,
-    value: originalWorker,
+    value: originalWorker
   })
 })
 
 describe("ProcessSankey layout worker client", () => {
   it("uses estimated work for automatic execution", () => {
-    expect(shouldUseProcessSankeyWorker("sync", 1000, 1000, "reuse", "crossing-min")).toBe(false)
-    expect(shouldUseProcessSankeyWorker("worker", 1, 0, "off", "insertion")).toBe(true)
-    expect(shouldUseProcessSankeyWorker("auto", 4, 4, "off", "insertion")).toBe(false)
+    expect(
+      shouldUseProcessSankeyWorker("sync", 1000, 1000, "reuse", "crossing-min")
+    ).toBe(false)
+    expect(
+      shouldUseProcessSankeyWorker("worker", 1, 0, "off", "insertion")
+    ).toBe(true)
+    expect(shouldUseProcessSankeyWorker("auto", 4, 4, "off", "insertion")).toBe(
+      false
+    )
     // Dense river-scale packing + ordering exceeds the default threshold.
-    expect(shouldUseProcessSankeyWorker("auto", 80, 100, "reuse", "crossing-min+inside-out")).toBe(true)
-    expect(estimateProcessSankeyLayoutCost(80, 100, "reuse", "crossing-min")).toBeGreaterThan(50_000)
+    expect(
+      shouldUseProcessSankeyWorker(
+        "auto",
+        80,
+        100,
+        "reuse",
+        "crossing-min+inside-out"
+      )
+    ).toBe(true)
+    expect(
+      estimateProcessSankeyLayoutCost(80, 100, "reuse", "crossing-min")
+    ).toBeGreaterThan(50_000)
   })
 
   it("forces main thread when styleRules contain predicates", () => {
     expect(processSankeyStyleRulesNeedMainThread(undefined)).toBe(false)
-    expect(processSankeyStyleRulesNeedMainThread([{ when: { gt: 1 }, style: { fill: "red" } }])).toBe(false)
-    expect(processSankeyStyleRulesNeedMainThread([{ when: () => true, style: { fill: "red" } }])).toBe(true)
+    expect(
+      processSankeyStyleRulesNeedMainThread([
+        { when: { gt: 1 }, style: { fill: "red" } }
+      ])
+    ).toBe(false)
+    expect(
+      processSankeyStyleRulesNeedMainThread([
+        { when: () => true, style: { fill: "red" } }
+      ])
+    ).toBe(true)
   })
 
   it("forces main thread for non-serializable accessors (processSankeyNeedsMainThread)", async () => {
-    const { processSankeyNeedsMainThread } = await import("./processSankeyLayoutWorkerClient")
+    const { processSankeyNeedsMainThread } =
+      await import("./processSankeyLayoutWorkerClient")
     expect(processSankeyNeedsMainThread({})).toBe(false)
-    expect(processSankeyNeedsMainThread({
-      styleRules: [{ when: { field: "status", eq: "x" }, style: { fill: "red" } }],
-    })).toBe(false)
-    expect(processSankeyNeedsMainThread({
-      styleRules: [{ when: () => true, style: { fill: "red" } }],
-    })).toBe(true)
-    expect(processSankeyNeedsMainThread({
-      labelPriorityAccessor: () => 1,
-    })).toBe(true)
-    expect(processSankeyNeedsMainThread({
-      labelPriorityAccessor: "priority",
-    })).toBe(false)
+    expect(
+      processSankeyNeedsMainThread({
+        styleRules: [
+          { when: { field: "status", eq: "x" }, style: { fill: "red" } }
+        ]
+      })
+    ).toBe(false)
+    expect(
+      processSankeyNeedsMainThread({
+        styleRules: [{ when: () => true, style: { fill: "red" } }]
+      })
+    ).toBe(true)
+    expect(
+      processSankeyNeedsMainThread({
+        labelPriorityAccessor: () => 1
+      })
+    ).toBe(true)
+    expect(
+      processSankeyNeedsMainThread({
+        labelPriorityAccessor: "priority"
+      })
+    ).toBe(false)
   })
 
   it("falls back when Worker is unavailable", async () => {
     Object.defineProperty(globalThis, "Worker", {
       configurable: true,
-      value: undefined,
+      value: undefined
     })
     await expect(
       runProcessSankeyLayoutWorker({
@@ -90,39 +125,41 @@ describe("ProcessSankey layout worker client", () => {
           plotH: 100,
           ribbonLane: "both",
           edgeOpacity: 0.3,
-          layoutOpts: {},
+          layoutOpts: {}
         },
         colorById: {},
-        fallbackPalette: ["#000"],
-      }),
+        fallbackPalette: ["#000"]
+      })
     ).rejects.toThrow(/unavailable/i)
   })
 
   it("reuses a long-lived worker across layouts", async () => {
     Object.defineProperty(globalThis, "Worker", {
       configurable: true,
-      value: MockWorker,
+      value: MockWorker
     })
     const request: ProcessSankeyWorkerRequest = {
       input: {
         nodes: [{ id: "A" }, { id: "B" }],
-        edges: [{
-          id: "e",
-          source: "A",
-          target: "B",
-          value: 1,
-          startTime: 0,
-          endTime: 1,
-        }],
+        edges: [
+          {
+            id: "e",
+            source: "A",
+            target: "B",
+            value: 1,
+            startTime: 0,
+            endTime: 1
+          }
+        ],
         domain: [0, 2],
         plotW: 200,
         plotH: 200,
         ribbonLane: "both",
         edgeOpacity: 0.4,
-        layoutOpts: { packing: "off", laneOrder: "insertion" },
+        layoutOpts: { packing: "off", laneOrder: "insertion" }
       },
       colorById: { A: "#111", B: "#222" },
-      fallbackPalette: ["#333"],
+      fallbackPalette: ["#333"]
     }
 
     const first = runProcessSankeyLayoutWorker(request)
@@ -138,13 +175,13 @@ describe("ProcessSankey layout worker client", () => {
         issues: [],
         warnings: [],
         domain: [0, 2],
-        timelineExtent: 200,
-      },
+        timelineExtent: 200
+      }
     } as MessageEvent)
 
     await expect(first).resolves.toMatchObject({
       domain: [0, 2],
-      timelineExtent: 200,
+      timelineExtent: 200
     })
     expect(worker.terminated).toBe(false)
 
@@ -159,8 +196,8 @@ describe("ProcessSankey layout worker client", () => {
         issues: [],
         warnings: [],
         domain: [0, 2],
-        timelineExtent: 200,
-      },
+        timelineExtent: 200
+      }
     } as MessageEvent)
     await second
     expect(worker.terminated).toBe(false)
@@ -169,7 +206,7 @@ describe("ProcessSankey layout worker client", () => {
   it("rejects with AbortError when cancelled without terminating the session", async () => {
     Object.defineProperty(globalThis, "Worker", {
       configurable: true,
-      value: MockWorker,
+      value: MockWorker
     })
     const controller = new AbortController()
     const promise = runProcessSankeyLayoutWorker(
@@ -182,12 +219,12 @@ describe("ProcessSankey layout worker client", () => {
           plotH: 10,
           ribbonLane: "both",
           edgeOpacity: 0.3,
-          layoutOpts: {},
+          layoutOpts: {}
         },
         colorById: {},
-        fallbackPalette: ["#000"],
+        fallbackPalette: ["#000"]
       },
-      controller.signal,
+      controller.signal
     )
     controller.abort()
     await expect(promise).rejects.toMatchObject({ name: "AbortError" })
@@ -198,35 +235,39 @@ describe("ProcessSankey layout worker client", () => {
     const response: ProcessSankeyWorkerResponse = {
       layout: null,
       layoutConfig: {
-        bands: [{
-          id: "A",
-          pathD: "M0,0",
-          fill: "#111",
-          rawDatum: { id: "A" },
-          labelX: 0,
-          labelY: 0,
-          labelText: "A",
-        }],
-        ribbons: [{
-          id: "e",
-          pathD: "M0,0",
-          fill: "#111",
-          opacity: 0.4,
-          rawDatum: { id: "e" },
-        }],
-        showLabels: true,
+        bands: [
+          {
+            id: "A",
+            pathD: "M0,0",
+            fill: "#111",
+            rawDatum: { id: "A" },
+            labelX: 0,
+            labelY: 0,
+            labelText: "A"
+          }
+        ],
+        ribbons: [
+          {
+            id: "e",
+            pathD: "M0,0",
+            fill: "#111",
+            opacity: 0.4,
+            rawDatum: { id: "e" }
+          }
+        ],
+        showLabels: true
       },
       issues: [],
       warnings: [],
       domain: [0, 100],
-      timelineExtent: 400,
+      timelineExtent: 400
     }
     const rawNode = { id: "A", label: "Alpha" }
     const rawEdge = { id: "e", value: 3 }
     const revived = reattachProcessSankeySceneDatums(
       response,
       new Map([["A", rawNode]]),
-      new Map([["e", rawEdge]]),
+      new Map([["e", rawEdge]])
     )
     expect(revived.layoutConfig.bands[0].rawDatum).toBe(rawNode)
     expect(revived.layoutConfig.ribbons[0].rawDatum).toBe(rawEdge)
@@ -239,16 +280,18 @@ describe("ProcessSankey layout worker client", () => {
     const common = {
       nodes: [
         { id: "A", xExtent: [0, 10] as [number, number] },
-        { id: "B", xExtent: [0, 10] as [number, number] },
+        { id: "B", xExtent: [0, 10] as [number, number] }
       ],
-      edges: [{
-        id: "e",
-        source: "A",
-        target: "B",
-        value: 2,
-        startTime: 2,
-        endTime: 8,
-      }],
+      edges: [
+        {
+          id: "e",
+          source: "A",
+          target: "B",
+          value: 2,
+          startTime: 2,
+          endTime: 8
+        }
+      ],
       domain: [0, 10] as [number, number],
       plotW: 400,
       plotH: 300,
@@ -257,13 +300,13 @@ describe("ProcessSankey layout worker client", () => {
       colorOf: (id: string) => (id === "A" ? "#a" : "#b"),
       layoutOpts: {
         packing: "off" as const,
-        laneOrder: "insertion" as const,
-      },
+        laneOrder: "insertion" as const
+      }
     }
     const a = buildProcessSankeyScenes(common)
     const b = buildProcessSankeyScenes(common)
     expect(a.layoutConfig.bands.map((band) => band.pathD)).toEqual(
-      b.layoutConfig.bands.map((band) => band.pathD),
+      b.layoutConfig.bands.map((band) => band.pathD)
     )
     expect(a.layout?.centerlines).toEqual(b.layout?.centerlines)
   })

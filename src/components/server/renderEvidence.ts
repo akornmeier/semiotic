@@ -70,9 +70,10 @@ export interface EvidenceSink {
 }
 
 /** Tally scene nodes by their `type` field. */
-export function tallyByType(
-  nodes: ReadonlyArray<{ type?: string }>
-): { count: number; byType: Record<string, number> } {
+export function tallyByType(nodes: ReadonlyArray<{ type?: string }>): {
+  count: number
+  byType: Record<string, number>
+} {
   const byType: Record<string, number> = {}
   for (const n of nodes) {
     const t = typeof n?.type === "string" && n.type.length > 0 ? n.type : "node"
@@ -83,7 +84,8 @@ export function tallyByType(
 
 /** Coerce a d3 domain endpoint (number | Date | string) to a finite number, or null. */
 function toFiniteNumber(v: unknown): number | null {
-  const n = v instanceof Date ? v.getTime() : typeof v === "number" ? v : Number(v)
+  const n =
+    v instanceof Date ? v.getTime() : typeof v === "number" ? v : Number(v)
   return Number.isFinite(n) ? n : null
 }
 
@@ -140,7 +142,7 @@ export function buildEvidence(input: BuildEvidenceInput): RenderEvidence {
         x: margin.left,
         y: margin.top,
         width: input.width - margin.left - margin.right,
-        height: input.height - margin.top - margin.bottom,
+        height: input.height - margin.top - margin.bottom
       }
     : undefined
   return {
@@ -157,11 +159,13 @@ export function buildEvidence(input: BuildEvidenceInput): RenderEvidence {
     ...(input.categories ? { categories: input.categories } : {}),
     ...(input.nodeCount !== undefined ? { nodeCount: input.nodeCount } : {}),
     ...(input.edgeCount !== undefined ? { edgeCount: input.edgeCount } : {}),
-    ...(input.legendItems !== undefined ? { legendItems: input.legendItems } : {}),
+    ...(input.legendItems !== undefined
+      ? { legendItems: input.legendItems }
+      : {}),
     annotationCount,
     ariaLabel,
     warnings,
     ...(margin ? { margin } : {}),
-    ...(plot ? { plot } : {}),
+    ...(plot ? { plot } : {})
   }
 }

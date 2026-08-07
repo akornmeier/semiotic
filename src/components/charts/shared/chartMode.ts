@@ -2,7 +2,7 @@ import type {
   ChartMode,
   LinkedHoverProp,
   MobileInteractionProp,
-  ResolvedMobileInteractionConfig,
+  ResolvedMobileInteractionConfig
 } from "./types"
 import type { MobileVisualizationContract } from "./auditMobileVisualization"
 import { resolveResponsiveRules } from "./responsiveRules"
@@ -19,14 +19,14 @@ export const MOBILE_INTERACTION_DEFAULTS: ResolvedMobileInteractionConfig = {
   targetSize: MOBILE_INTERACTION_TARGET_SIZE,
   snap: "nearestDatum",
   brushHandleSize: MOBILE_INTERACTION_TARGET_SIZE,
-  standardControls: false,
+  standardControls: false
 }
 
 export const DISABLED_MOBILE_INTERACTION: ResolvedMobileInteractionConfig = {
   ...MOBILE_INTERACTION_DEFAULTS,
   enabled: false,
   tapToSelect: false,
-  tapToLockTooltip: false,
+  tapToLockTooltip: false
 }
 
 export function resolveMobileInteraction(
@@ -35,7 +35,7 @@ export function resolveMobileInteraction(
     mode?: ChartMode
     width?: number
     mobileSemantics?: MobileVisualizationContract
-  } = {},
+  } = {}
 ): ResolvedMobileInteractionConfig {
   const semanticInteraction = context.mobileSemantics?.interaction
   const semanticTarget =
@@ -44,8 +44,11 @@ export function resolveMobileInteraction(
       : typeof context.mobileSemantics?.minimumHitTarget === "number"
         ? context.mobileSemantics.minimumHitTarget
         : undefined
-  const inferredMobile = context.mode === "mobile" || (typeof context.width === "number" && context.width <= 480)
-  const hasSemanticInteraction = !!semanticInteraction || semanticTarget !== undefined
+  const inferredMobile =
+    context.mode === "mobile" ||
+    (typeof context.width === "number" && context.width <= 480)
+  const hasSemanticInteraction =
+    !!semanticInteraction || semanticTarget !== undefined
   const config = input && typeof input === "object" ? input : undefined
   const enabled =
     input !== false &&
@@ -60,47 +63,66 @@ export function resolveMobileInteraction(
     tapToSelect: mobileConfig.tapToSelect ?? true,
     tapToLockTooltip: mobileConfig.tapToLockTooltip ?? true,
     clearSelection: mobileConfig.clearSelection ?? "backgroundTap",
-    targetSize: mobileConfig.targetSize ?? semanticTarget ?? MOBILE_INTERACTION_TARGET_SIZE,
+    targetSize:
+      mobileConfig.targetSize ??
+      semanticTarget ??
+      MOBILE_INTERACTION_TARGET_SIZE,
     snap: mobileConfig.snap ?? "nearestDatum",
-    brushHandleSize: mobileConfig.brushHandleSize ?? MOBILE_INTERACTION_TARGET_SIZE,
-    standardControls: mobileConfig.standardControls ?? false,
+    brushHandleSize:
+      mobileConfig.brushHandleSize ?? MOBILE_INTERACTION_TARGET_SIZE,
+    standardControls: mobileConfig.standardControls ?? false
   }
 }
 
 const MODE_DEFAULTS = {
   primary: {
-    width: 600, height: 400,
-    showAxes: true, showGrid: false, enableHover: true,
+    width: 600,
+    height: 400,
+    showAxes: true,
+    showGrid: false,
+    enableHover: true,
     showLegend: undefined as boolean | undefined,
     showLabels: undefined as boolean | undefined,
-    marginDefaults: { top: 50, bottom: 60, left: 70, right: 40 },
+    marginDefaults: { top: 50, bottom: 60, left: 70, right: 40 }
   },
   context: {
-    width: 400, height: 250,
-    showAxes: false, showGrid: false, enableHover: false,
+    width: 400,
+    height: 250,
+    showAxes: false,
+    showGrid: false,
+    enableHover: false,
     showLegend: false as boolean | undefined,
     showLabels: false as boolean | undefined,
-    marginDefaults: { top: 10, bottom: 10, left: 10, right: 10 },
+    marginDefaults: { top: 10, bottom: 10, left: 10, right: 10 }
   },
   sparkline: {
-    width: 120, height: 24,
-    showAxes: false, showGrid: false, enableHover: false,
+    width: 120,
+    height: 24,
+    showAxes: false,
+    showGrid: false,
+    enableHover: false,
     showLegend: false as boolean | undefined,
     showLabels: false as boolean | undefined,
-    marginDefaults: { top: 2, bottom: 2, left: 0, right: 0 },
+    marginDefaults: { top: 2, bottom: 2, left: 0, right: 0 }
   },
   mobile: {
-    width: 390, height: 300,
-    showAxes: true, showGrid: false, enableHover: true,
+    width: 390,
+    height: 300,
+    showAxes: true,
+    showGrid: false,
+    enableHover: true,
     showLegend: false as boolean | undefined,
     showLabels: true as boolean | undefined,
-    marginDefaults: { top: 28, bottom: 42, left: 44, right: 16 },
-  },
+    marginDefaults: { top: 28, bottom: 42, left: 44, right: 16 }
+  }
 }
 
 /** Runtime guard for public prop bags where `mode` may be chart-specific. */
 export function isChartMode(value: unknown): value is ChartMode {
-  return typeof value === "string" && Object.prototype.hasOwnProperty.call(MODE_DEFAULTS, value)
+  return (
+    typeof value === "string" &&
+    Object.prototype.hasOwnProperty.call(MODE_DEFAULTS, value)
+  )
 }
 
 export interface ChartModeInput {
@@ -154,29 +176,45 @@ export interface ChartModeResult {
 export function resolveChartMode(
   mode: ChartMode | undefined,
   userProps: ChartModeInput,
-  primaryDefaults?: { width?: number; height?: number },
+  primaryDefaults?: { width?: number; height?: number }
 ): ChartModeResult {
   const baseMode = mode || "primary"
   const baseDefaults = MODE_DEFAULTS[baseMode]
-  const baseWidth = (!mode || mode === "primary") && primaryDefaults?.width ? primaryDefaults.width : baseDefaults.width
-  const baseHeight = (!mode || mode === "primary") && primaryDefaults?.height ? primaryDefaults.height : baseDefaults.height
-  const responsiveBase = { ...userProps, mode } as ChartModeInput & Record<string, unknown>
+  const baseWidth =
+    (!mode || mode === "primary") && primaryDefaults?.width
+      ? primaryDefaults.width
+      : baseDefaults.width
+  const baseHeight =
+    (!mode || mode === "primary") && primaryDefaults?.height
+      ? primaryDefaults.height
+      : baseDefaults.height
+  const responsiveBase = { ...userProps, mode } as ChartModeInput &
+    Record<string, unknown>
   const responsiveProps = resolveResponsiveRules(responsiveBase, {
     width: userProps.width ?? baseWidth,
-    height: userProps.height ?? baseHeight,
+    height: userProps.height ?? baseHeight
   }).props as ChartModeInput & { mode?: ChartMode }
   const resolvedMode = responsiveProps.mode || mode || "primary"
   const defaults = MODE_DEFAULTS[resolvedMode]
-  const suppressLabels = resolvedMode === "context" || resolvedMode === "sparkline"
-  const defaultWidth = resolvedMode === "primary" && primaryDefaults?.width ? primaryDefaults.width : defaults.width
-  const defaultHeight = resolvedMode === "primary" && primaryDefaults?.height ? primaryDefaults.height : defaults.height
+  const suppressLabels =
+    resolvedMode === "context" || resolvedMode === "sparkline"
+  const defaultWidth =
+    resolvedMode === "primary" && primaryDefaults?.width
+      ? primaryDefaults.width
+      : defaults.width
+  const defaultHeight =
+    resolvedMode === "primary" && primaryDefaults?.height
+      ? primaryDefaults.height
+      : defaults.height
   return {
     mode: resolvedMode,
     width: responsiveProps.width ?? defaultWidth,
     height: responsiveProps.height ?? defaultHeight,
     showAxes: responsiveProps.showAxes ?? defaults.showAxes,
     showGrid: responsiveProps.showGrid ?? defaults.showGrid,
-    enableHover: responsiveProps.enableHover ?? (responsiveProps.linkedHover ? true : defaults.enableHover),
+    enableHover:
+      responsiveProps.enableHover ??
+      (responsiveProps.linkedHover ? true : defaults.enableHover),
     showLegend: responsiveProps.showLegend ?? defaults.showLegend,
     showLabels: responsiveProps.showLabels ?? defaults.showLabels,
     title: suppressLabels ? undefined : responsiveProps.title,
@@ -187,14 +225,21 @@ export function resolveChartMode(
     yLabel: suppressLabels ? undefined : responsiveProps.yLabel,
     categoryLabel: suppressLabels ? undefined : responsiveProps.categoryLabel,
     valueLabel: suppressLabels ? undefined : responsiveProps.valueLabel,
-    marginDefaults: adjustMarginsForCategoryTicks(defaults.marginDefaults, responsiveProps.showCategoryTicks, responsiveProps.orientation),
+    marginDefaults: adjustMarginsForCategoryTicks(
+      defaults.marginDefaults,
+      responsiveProps.showCategoryTicks,
+      responsiveProps.orientation
+    ),
     compactMode: suppressLabels,
-    mobileInteraction: resolveMobileInteraction(responsiveProps.mobileInteraction, {
-      mode: resolvedMode,
-      width: responsiveProps.width ?? defaultWidth,
-      mobileSemantics: responsiveProps.mobileSemantics,
-    }),
-    mobileSemantics: responsiveProps.mobileSemantics,
+    mobileInteraction: resolveMobileInteraction(
+      responsiveProps.mobileInteraction,
+      {
+        mode: resolvedMode,
+        width: responsiveProps.width ?? defaultWidth,
+        mobileSemantics: responsiveProps.mobileSemantics
+      }
+    ),
+    mobileSemantics: responsiveProps.mobileSemantics
   }
 }
 
@@ -206,15 +251,17 @@ const AXIS_FREE_MARGIN_DEFAULTS = { top: 10, bottom: 10, left: 10, right: 10 }
  * important: responsive rules may have changed the effective chart mode.
  */
 export function resolveAxisFreeMarginDefaults(
-  resolved: Pick<ChartModeResult, "compactMode" | "marginDefaults">,
+  resolved: Pick<ChartModeResult, "compactMode" | "marginDefaults">
 ): ChartModeResult["marginDefaults"] {
-  return resolved.compactMode ? resolved.marginDefaults : AXIS_FREE_MARGIN_DEFAULTS
+  return resolved.compactMode
+    ? resolved.marginDefaults
+    : AXIS_FREE_MARGIN_DEFAULTS
 }
 
 function adjustMarginsForCategoryTicks(
   defaults: { top: number; bottom: number; left: number; right: number },
   showCategoryTicks: boolean | undefined,
-  orientation: string | undefined,
+  orientation: string | undefined
 ): { top: number; bottom: number; left: number; right: number } {
   if (showCategoryTicks !== false) return defaults
   const adjusted = { ...defaults }

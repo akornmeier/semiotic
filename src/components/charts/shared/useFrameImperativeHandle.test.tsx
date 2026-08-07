@@ -51,7 +51,10 @@ interface GeoFakeFrame {
 }
 
 // Tiny consumer component that mirrors the call shape every HOC uses.
-function makeXYHarness(frame: XYFakeFrame, overrides?: Partial<RealtimeFrameHandle>) {
+function makeXYHarness(
+  frame: XYFakeFrame,
+  overrides?: Partial<RealtimeFrameHandle>
+) {
   const handleRef = React.createRef<RealtimeFrameHandle>()
   const Harness = () => {
     const frameRef = React.useRef<XYFakeFrame>(frame)
@@ -62,22 +65,36 @@ function makeXYHarness(frame: XYFakeFrame, overrides?: Partial<RealtimeFrameHand
   return handleRef
 }
 
-function makeNetworkHarness(frame: NetworkFakeFrame, overrides?: Partial<RealtimeFrameHandle>) {
+function makeNetworkHarness(
+  frame: NetworkFakeFrame,
+  overrides?: Partial<RealtimeFrameHandle>
+) {
   const handleRef = React.createRef<RealtimeFrameHandle>()
   const Harness = () => {
     const frameRef = React.useRef<NetworkFakeFrame>(frame)
-    useFrameImperativeHandle(handleRef, { variant: "network", frameRef, overrides })
+    useFrameImperativeHandle(handleRef, {
+      variant: "network",
+      frameRef,
+      overrides
+    })
     return null
   }
   render(<Harness />)
   return handleRef
 }
 
-function makeGeoHarness(frame: GeoFakeFrame, overrides?: Partial<RealtimeFrameHandle>) {
+function makeGeoHarness(
+  frame: GeoFakeFrame,
+  overrides?: Partial<RealtimeFrameHandle>
+) {
   const handleRef = React.createRef<RealtimeFrameHandle>()
   const Harness = () => {
     const frameRef = React.useRef<GeoFakeFrame>(frame)
-    useFrameImperativeHandle(handleRef, { variant: "geo-points", frameRef, overrides })
+    useFrameImperativeHandle(handleRef, {
+      variant: "geo-points",
+      frameRef,
+      overrides
+    })
     return null
   }
   render(<Harness />)
@@ -93,7 +110,7 @@ describe("useFrameImperativeHandle — xy variant", () => {
       update: vi.fn(() => [{ id: "b" } as Datum]),
       clear: vi.fn(),
       getData: vi.fn(() => [{ x: 1 } as Datum]),
-      getScales: vi.fn(() => ({ x: "scaleLinear" })),
+      getScales: vi.fn(() => ({ x: "scaleLinear" }))
     }
     const handle = makeXYHarness(frame).current!
 
@@ -125,7 +142,7 @@ describe("useFrameImperativeHandle — xy variant", () => {
       update: vi.fn(() => undefined as unknown as Datum[]),
       clear: vi.fn(),
       getData: vi.fn(() => undefined as unknown as Datum[]),
-      getScales: vi.fn(() => undefined),
+      getScales: vi.fn(() => undefined)
     }
     const handle = makeXYHarness(frame).current!
     expect(handle.remove("missing")).toEqual([])
@@ -138,7 +155,7 @@ describe("useFrameImperativeHandle — xy variant", () => {
     const layoutResult = { nodes: [{ type: "point", x: 1, y: 2 }] }
     const failure = {
       code: "CUSTOM_LAYOUT_ERROR",
-      recovery: "empty-scene",
+      recovery: "empty-scene"
     }
     const frame = {
       push: vi.fn(),
@@ -149,7 +166,7 @@ describe("useFrameImperativeHandle — xy variant", () => {
       getData: vi.fn(() => []),
       getScales: vi.fn(() => null),
       getCustomLayout: vi.fn(() => layoutResult),
-      getLayoutFailure: vi.fn(() => failure),
+      getLayoutFailure: vi.fn(() => failure)
     }
     const handle = makeXYHarness(frame as XYFakeFrame).current!
     expect(handle.getCustomLayout!()).toBe(layoutResult)
@@ -162,7 +179,7 @@ describe("useFrameImperativeHandle — xy variant", () => {
       update: vi.fn(() => []),
       clear: vi.fn(),
       getData: vi.fn(() => []),
-      getScales: vi.fn(() => null),
+      getScales: vi.fn(() => null)
     }
     expect(makeXYHarness(bare).current!.getCustomLayout!()).toBeNull()
     expect(makeXYHarness(bare).current!.getLayoutFailure!()).toBeNull()
@@ -176,11 +193,14 @@ describe("useFrameImperativeHandle — xy variant", () => {
       update: vi.fn(() => []),
       clear: vi.fn(),
       getData: vi.fn(() => []),
-      getScales: vi.fn(() => null),
+      getScales: vi.fn(() => null)
     }
     const customPush = vi.fn()
     const customClear = vi.fn()
-    const handle = makeXYHarness(frame, { push: customPush, clear: customClear }).current!
+    const handle = makeXYHarness(frame, {
+      push: customPush,
+      clear: customClear
+    }).current!
 
     handle.push({ x: 9 } as Datum)
     expect(customPush).toHaveBeenCalledWith({ x: 9 })
@@ -207,9 +227,9 @@ describe("useFrameImperativeHandle — network variant", () => {
       getTopology: vi.fn(() => ({
         nodes: [
           { id: "a", data: { id: "a", kind: "before" } },
-          { id: "b", data: { id: "b", kind: "before" } },
-        ],
-      })),
+          { id: "b", data: { id: "b", kind: "before" } }
+        ]
+      }))
     }
     const handle = makeNetworkHarness(frame).current!
 
@@ -223,7 +243,7 @@ describe("useFrameImperativeHandle — network variant", () => {
     const batch = handle.remove(["a", "b"])
     expect(batch).toEqual([
       { id: "a", kind: "before" },
-      { id: "b", kind: "before" },
+      { id: "b", kind: "before" }
     ])
     expect(frame.removeNode).toHaveBeenCalledTimes(2)
 
@@ -233,7 +253,7 @@ describe("useFrameImperativeHandle — network variant", () => {
     const updated = handle.update(["a", "b"], updater)
     expect(updated).toEqual([
       { id: "a", kind: "after" },
-      { id: "b", kind: "after" },
+      { id: "b", kind: "after" }
     ])
     expect(frame.updateNode).toHaveBeenNthCalledWith(1, "a", updater)
     expect(frame.updateNode).toHaveBeenNthCalledWith(2, "b", updater)
@@ -249,9 +269,9 @@ describe("useFrameImperativeHandle — network variant", () => {
       getTopology: vi.fn(() => ({
         nodes: [
           { id: "with-payload", data: { kind: "real" } as Datum },
-          { id: "no-payload" }, // streamed node with no `data` field
-        ],
-      })),
+          { id: "no-payload" } // streamed node with no `data` field
+        ]
+      }))
     }
     const handle = makeNetworkHarness(frame).current!
     // Pre-migration inline shape: payload-less nodes surface as
@@ -267,7 +287,7 @@ describe("useFrameImperativeHandle — network variant", () => {
       removeNode: vi.fn(),
       updateNode: vi.fn(),
       clear: vi.fn(),
-      getTopology: vi.fn(() => null),
+      getTopology: vi.fn(() => null)
     }
     const handle = makeNetworkHarness(frame).current!
     // The pre-migration inline handles in network HOCs did not have a
@@ -287,7 +307,7 @@ describe("useFrameImperativeHandle — geo-points variant", () => {
       pushMany: vi.fn(),
       removePoint: vi.fn(() => removed),
       clear: vi.fn(),
-      getData: vi.fn(() => []),
+      getData: vi.fn(() => [])
     }
     const handle = makeGeoHarness(frame).current!
 
@@ -300,7 +320,12 @@ describe("useFrameImperativeHandle — geo-points variant", () => {
     // pre-migration inline behavior in ProportionalSymbolMap.
     expect(result).toEqual(removed)
     // Push was called with the updater applied to each removed row.
-    expect(frame.push).toHaveBeenCalledWith({ id: "a", lon: 0, lat: 0, value: 2 })
+    expect(frame.push).toHaveBeenCalledWith({
+      id: "a",
+      lon: 0,
+      lat: 0,
+      value: 2
+    })
   })
 
   it("omits getScales entirely (does not assign () => null)", () => {
@@ -309,7 +334,7 @@ describe("useFrameImperativeHandle — geo-points variant", () => {
       pushMany: vi.fn(),
       removePoint: vi.fn(),
       clear: vi.fn(),
-      getData: vi.fn(() => []),
+      getData: vi.fn(() => [])
     }
     const handle = makeGeoHarness(frame).current!
     expect(handle).not.toHaveProperty("getScales")

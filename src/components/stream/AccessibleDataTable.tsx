@@ -4,7 +4,7 @@ import { useDataSummary } from "../DataSummaryContext"
 import { SR_ONLY_STYLE } from "./AriaLiveTooltip"
 import {
   extractAllRows,
-  type AccessibleSceneNode as AnySceneNode,
+  type AccessibleSceneNode as AnySceneNode
 } from "./accessibleDataRows"
 import {
   buildNetworkTableModel,
@@ -12,7 +12,7 @@ import {
   fmt,
   fmtCell,
   formatSummary,
-  type NetworkTableElement,
+  type NetworkTableElement
 } from "./accessibleDataTableModel"
 
 export { extractAllRows } from "./accessibleDataRows"
@@ -488,8 +488,10 @@ export function NetworkAccessibleDataTable({
     )
   }
 
-  const { nodeRows, edgeRows, hasWeights, summary } =
-    buildNetworkTableModel(safeNodes, safeEdges)
+  const { nodeRows, edgeRows, hasWeights, summary } = buildNetworkTableModel(
+    safeNodes,
+    safeEdges
+  )
 
   const shownNodeCount = Math.min(visibleNodeCount, nodeRows.length)
   const sampleNodes = nodeRows.slice(0, shownNodeCount)

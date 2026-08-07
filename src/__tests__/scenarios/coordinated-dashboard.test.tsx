@@ -15,9 +15,12 @@ import {
   useLinkedHover,
   useFilteredData,
   type UseLinkedHoverResult,
-  type UseSelectionResult,
+  type UseSelectionResult
 } from "../../components/LinkedCharts"
-import { CategoryColorProvider, useCategoryColors } from "../../components/CategoryColors"
+import {
+  CategoryColorProvider,
+  useCategoryColors
+} from "../../components/CategoryColors"
 import { ChartGrid } from "../../components/ChartGrid"
 
 // ── Helpers ─────────────────────────────────────────────────────────────
@@ -25,7 +28,7 @@ import { ChartGrid } from "../../components/ChartGrid"
 /** A hook consumer that exposes selection state for assertions */
 function SelectionProbe({
   name,
-  probeRef,
+  probeRef
 }: {
   name: string
   probeRef: React.MutableRefObject<SelectionProbeHandle>
@@ -38,7 +41,7 @@ function SelectionProbe({
 /** A hook consumer that produces selections on demand */
 function SelectionEmitter({
   name,
-  emitRef,
+  emitRef
 }: {
   name: string
   emitRef: React.MutableRefObject<SelectionEmitterHandle>
@@ -52,7 +55,7 @@ function SelectionEmitter({
 function HoverEmitter({
   name,
   fields,
-  emitRef,
+  emitRef
 }: {
   name: string
   fields: string[]
@@ -65,7 +68,7 @@ function HoverEmitter({
 
 /** Reads useCategoryColors and exposes the color record */
 function ColorProbe({
-  probeRef,
+  probeRef
 }: {
   probeRef: React.MutableRefObject<Record<string, string> | null>
 }) {
@@ -229,7 +232,10 @@ describe("Coordinated Dashboard Scenarios", () => {
     const probe2 = testRef<Record<string, string> | null>()
 
     render(
-      <CategoryColorProvider categories={["A", "B", "C"]} colorScheme="category10">
+      <CategoryColorProvider
+        categories={["A", "B", "C"]}
+        colorScheme="category10"
+      >
         <ColorProbe probeRef={probe1} />
         <ColorProbe probeRef={probe2} />
       </CategoryColorProvider>
@@ -317,16 +323,22 @@ describe("Coordinated Dashboard Scenarios", () => {
     act(() => {
       emitRef.current.selectPoints({
         region: ["North"],
-        product: ["Widget"],
+        product: ["Widget"]
       })
     })
 
     expect(probeRef.current.isActive).toBe(true)
     // Both fields match
-    expect(probeRef.current.predicate({ region: "North", product: "Widget" })).toBe(true)
+    expect(
+      probeRef.current.predicate({ region: "North", product: "Widget" })
+    ).toBe(true)
     // One field doesn't match
-    expect(probeRef.current.predicate({ region: "North", product: "Gadget" })).toBe(false)
-    expect(probeRef.current.predicate({ region: "South", product: "Widget" })).toBe(false)
+    expect(
+      probeRef.current.predicate({ region: "North", product: "Gadget" })
+    ).toBe(false)
+    expect(
+      probeRef.current.predicate({ region: "South", product: "Widget" })
+    ).toBe(false)
   })
 
   // 11. useFilteredData applies selection predicate to data array
@@ -335,7 +347,7 @@ describe("Coordinated Dashboard Scenarios", () => {
       { region: "North", value: 10 },
       { region: "South", value: 20 },
       { region: "North", value: 30 },
-      { region: "East", value: 40 },
+      { region: "East", value: 40 }
     ]
 
     let filtered: typeof data = []
@@ -370,7 +382,9 @@ describe("Coordinated Dashboard Scenarios", () => {
     const probeRef = testRef<SelectionProbeHandle>()
 
     const { container } = render(
-      <CategoryColorProvider colors={{ Alpha: "#f00", Beta: "#0f0", Gamma: "#00f" }}>
+      <CategoryColorProvider
+        colors={{ Alpha: "#f00", Beta: "#0f0", Gamma: "#00f" }}
+      >
         <LinkedCharts
           showLegend
           legendInteraction="highlight"

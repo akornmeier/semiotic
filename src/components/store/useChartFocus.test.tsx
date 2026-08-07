@@ -3,13 +3,18 @@ import { renderHook, act } from "@testing-library/react"
 import { describe, it, expect } from "vitest"
 import { useChartFocus } from "./useChartFocus"
 import { ObservationProvider, useObservationSelector } from "./ObservationStore"
-import type { ChartObservation, ObservationStoreState } from "./ObservationStore"
+import type {
+  ChartObservation,
+  ObservationStoreState
+} from "./ObservationStore"
 
 const wrapper = ({ children }: { children: React.ReactNode }) => (
   <ObservationProvider>{children}</ObservationProvider>
 )
 
-function makeHover(overrides: Partial<ChartObservation> = {}): ChartObservation {
+function makeHover(
+  overrides: Partial<ChartObservation> = {}
+): ChartObservation {
   return {
     type: "hover",
     datum: { month: 4, revenue: 32 },
@@ -17,22 +22,26 @@ function makeHover(overrides: Partial<ChartObservation> = {}): ChartObservation 
     y: 200,
     timestamp: Date.now(),
     chartType: "line",
-    ...overrides,
+    ...overrides
   } as ChartObservation
 }
 
-function makeHoverEnd(overrides: Partial<ChartObservation> = {}): ChartObservation {
+function makeHoverEnd(
+  overrides: Partial<ChartObservation> = {}
+): ChartObservation {
   return {
     type: "hover-end",
     timestamp: Date.now(),
     chartType: "line",
-    ...overrides,
+    ...overrides
   } as ChartObservation
 }
 
 function useFocusWithPush(options?: Parameters<typeof useChartFocus>[0]) {
   const focus = useChartFocus(options)
-  const push = useObservationSelector((s: ObservationStoreState) => s.pushObservation)
+  const push = useObservationSelector(
+    (s: ObservationStoreState) => s.pushObservation
+  )
   return { focus, push }
 }
 
@@ -51,7 +60,7 @@ describe("useChartFocus", () => {
       datum: { month: 4, revenue: 32 },
       x: 100,
       y: 200,
-      source: "hover",
+      source: "hover"
     })
   })
 
@@ -65,7 +74,10 @@ describe("useChartFocus", () => {
   })
 
   it("respects type filter — click-only mode ignores hovers", () => {
-    const { result } = renderHook(() => useFocusWithPush({ types: ["click"] }), { wrapper })
+    const { result } = renderHook(
+      () => useFocusWithPush({ types: ["click"] }),
+      { wrapper }
+    )
     act(() => {
       result.current.push(makeHover())
     })
@@ -75,7 +87,7 @@ describe("useChartFocus", () => {
   it("filters by chartId when set", () => {
     const { result } = renderHook(
       () => useFocusWithPush({ chartId: "chartA" }),
-      { wrapper },
+      { wrapper }
     )
     act(() => {
       result.current.push(makeHover({ chartId: "chartB" }))
@@ -94,7 +106,7 @@ describe("useChartFocus", () => {
       result.current.push({
         type: "hover",
         timestamp: Date.now(),
-        chartType: "line",
+        chartType: "line"
         // no datum
       } as ChartObservation)
     })

@@ -6,4 +6,3 @@
 
 export * from "./semiotic-utils-core"
 export * from "./semiotic-utils-react"
-

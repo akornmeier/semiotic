@@ -7,7 +7,7 @@ export {
   renderChart,
   renderChartWithEvidence,
   renderToImage,
-  renderDashboard,
+  renderDashboard
 } from "./server/renderToStaticSVG"
 
 export type { RenderEvidence } from "./server/renderEvidence"
@@ -16,7 +16,7 @@ export type {
   RenderToImageOptions,
   DashboardChart,
   DashboardLayout,
-  RenderDashboardOptions,
+  RenderDashboardOptions
 } from "./server/renderToStaticSVG"
 export type {
   CategoricalLegendConfig,
@@ -25,7 +25,7 @@ export type {
   LegendGroup,
   LegendItem,
   LegendLayout,
-  LegendValue,
+  LegendValue
 } from "./types/legendTypes"
 
 export {
@@ -35,7 +35,11 @@ export {
   generatePhysicsFrameSVGs,
   generateFrameSequence
 } from "./server/animatedGif"
-export type { AnimatedGifOptions, PhysicsGifFrameProps, PhysicsGifOptions } from "./server/animatedGif"
+export type {
+  AnimatedGifOptions,
+  PhysicsGifFrameProps,
+  PhysicsGifOptions
+} from "./server/animatedGif"
 
 export { resolveTheme, themeStyles } from "./server/themeResolver"
 export type { ThemeInput } from "./server/themeResolver"

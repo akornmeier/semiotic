@@ -299,7 +299,8 @@ export const processFlowChart: ChartConfig = {
       gravityY: rest.gravityY
     })
     const metadata = layout.metadata as
-      { regionEffects?: unknown[] } | undefined
+      | { regionEffects?: unknown[] }
+      | undefined
     return {
       ...common,
       config: layout.config,

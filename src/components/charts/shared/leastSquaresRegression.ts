@@ -105,7 +105,7 @@ export function polynomialRegression(
   for (let i = 0; i < k; i++) {
     let a = 0
     for (const [x, y] of data) {
-      if (y !== null) a += (x ** i) * y
+      if (y !== null) a += x ** i * y
     }
     lhs.push(a)
 
@@ -128,7 +128,7 @@ export function polynomialRegression(
     round(x),
     round(
       coefficients.reduce(
-        (sum, coefficient, power) => sum + coefficient * (x ** power),
+        (sum, coefficient, power) => sum + coefficient * x ** power,
         0
       )
     )
@@ -156,9 +156,15 @@ export function fitLinearForForecast(
   points: ReadonlyArray<readonly [number, number]>
 ): ((x: number) => number) | null {
   const n = points.length
-  let sumX = 0, sumY = 0, sumXX = 0, sumXY = 0
+  let sumX = 0,
+    sumY = 0,
+    sumXX = 0,
+    sumXY = 0
   for (const [x, y] of points) {
-    sumX += x; sumY += y; sumXX += x * x; sumXY += x * y
+    sumX += x
+    sumY += y
+    sumXX += x * x
+    sumXY += x * y
   }
   const det = n * sumXX - sumX * sumX
   if (Math.abs(det) < 1e-12) return null
@@ -193,8 +199,11 @@ export function forecastIntervalStats(
  * forecast call sites as {@link fitLinearForForecast}.
  */
 export function confidenceZScore(confidence: number): number {
-  return confidence >= 0.99 ? 2.576
-    : confidence >= 0.95 ? 1.96
-    : confidence >= 0.9 ? 1.645
-    : 1.0
+  return confidence >= 0.99
+    ? 2.576
+    : confidence >= 0.95
+      ? 1.96
+      : confidence >= 0.9
+        ? 1.645
+        : 1.0
 }

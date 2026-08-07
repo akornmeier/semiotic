@@ -6,35 +6,42 @@ import { TooltipProvider } from "../../store/TooltipStore"
 import type { Datum } from "./datumTypes"
 import type { SelectionHookResult } from "./selectionUtils"
 
-const wrapper = ({ children }: { children: React.ReactNode }) =>
+const wrapper = ({ children }: { children: React.ReactNode }) => (
   <TooltipProvider>{children}</TooltipProvider>
+)
 
 describe("useXYLineStyle", () => {
   describe("color resolution", () => {
     it("resolves stroke via colorBy + colorScale", () => {
-      const colorScale = (key: string) => key === "A" ? "#abc" : "#def"
+      const colorScale = (key: string) => (key === "A" ? "#abc" : "#def")
       const { result } = renderHook(
         () => useXYLineStyle({ colorBy: "series", colorScale, lineWidth: 3 }),
-        { wrapper },
+        { wrapper }
       )
       const styleFor = result.current
-      expect(styleFor({ series: "A", x: 1, y: 2 })).toMatchObject({ stroke: "#abc", strokeWidth: 3 })
-      expect(styleFor({ series: "B", x: 1, y: 2 })).toMatchObject({ stroke: "#def", strokeWidth: 3 })
+      expect(styleFor({ series: "A", x: 1, y: 2 })).toMatchObject({
+        stroke: "#abc",
+        strokeWidth: 3
+      })
+      expect(styleFor({ series: "B", x: 1, y: 2 })).toMatchObject({
+        stroke: "#def",
+        strokeWidth: 3
+      })
     })
 
     it("falls back to `color` prop when colorBy is unset", () => {
       const { result } = renderHook(
         () => useXYLineStyle({ color: "#f00", lineWidth: 1 }),
-        { wrapper },
+        { wrapper }
       )
-      expect(result.current({ x: 1, y: 2 })).toMatchObject({ stroke: "#f00", strokeWidth: 1 })
+      expect(result.current({ x: 1, y: 2 })).toMatchObject({
+        stroke: "#f00",
+        strokeWidth: 1
+      })
     })
 
     it("falls back to DEFAULT_COLOR when neither colorBy nor color is set", () => {
-      const { result } = renderHook(
-        () => useXYLineStyle({}),
-        { wrapper },
-      )
+      const { result } = renderHook(() => useXYLineStyle({}), { wrapper })
       // DEFAULT_COLOR is exported from hooks.ts; just assert stroke is present
       // and is a string. The exact hex is an implementation detail of theme.
       const style = result.current({ x: 1, y: 2 })
@@ -45,13 +52,19 @@ describe("useXYLineStyle", () => {
     it("resolveStroke wins over colorBy+colorScale (MultiAxisLineChart path)", () => {
       // MultiAxisLineChart hands in a series-map resolver. Even when
       // colorBy + colorScale are also supplied, the resolver wins.
-      const seriesColors = new Map([["mpg", "#111"], ["hp", "#222"]])
+      const seriesColors = new Map([
+        ["mpg", "#111"],
+        ["hp", "#222"]
+      ])
       const { result } = renderHook(
-        () => useXYLineStyle({
-          colorBy: "series", colorScale: () => "#ignored",
-          resolveStroke: (d) => seriesColors.get((d as Datum).series as string) || "#fallback",
-        }),
-        { wrapper },
+        () =>
+          useXYLineStyle({
+            colorBy: "series",
+            colorScale: () => "#ignored",
+            resolveStroke: (d) =>
+              seriesColors.get((d as Datum).series as string) || "#fallback"
+          }),
+        { wrapper }
       )
       expect(result.current({ series: "mpg" }).stroke).toBe("#111")
       expect(result.current({ series: "hp" }).stroke).toBe("#222")
@@ -63,10 +76,14 @@ describe("useXYLineStyle", () => {
       // `(datum, group?)`. Verify the group flows to the resolver.
       const seen: string[] = []
       const { result } = renderHook(
-        () => useXYLineStyle({
-          resolveStroke: (_d, group) => { seen.push(group ?? "<none>"); return "#000" },
-        }),
-        { wrapper },
+        () =>
+          useXYLineStyle({
+            resolveStroke: (_d, group) => {
+              seen.push(group ?? "<none>")
+              return "#000"
+            }
+          }),
+        { wrapper }
       )
       result.current({ x: 1 }, "series-a")
       result.current({ x: 2 }, "series-b")
@@ -82,7 +99,7 @@ describe("useXYLineStyle", () => {
       // every push-mode series into a single color.
       const { result } = renderHook(
         () => useXYLineStyle({ colorBy: "series", color: "#fallback" }),
-        { wrapper },
+        { wrapper }
       )
       const style = result.current({ series: "A" })
       expect(style.stroke).toBeUndefined()
@@ -95,23 +112,25 @@ describe("useXYLineStyle", () => {
   describe("fillArea", () => {
     it("sets fill + fillOpacity when fillArea is true", () => {
       const { result } = renderHook(
-        () => useXYLineStyle({
-          color: "#abc", fillArea: true, areaOpacity: 0.5,
-        }),
-        { wrapper },
+        () =>
+          useXYLineStyle({
+            color: "#abc",
+            fillArea: true,
+            areaOpacity: 0.5
+          }),
+        { wrapper }
       )
       expect(result.current({ x: 1, y: 2 })).toMatchObject({
         stroke: "#abc",
         fill: "#abc",
-        fillOpacity: 0.5,
+        fillOpacity: 0.5
       })
     })
 
     it("omits fill when fillArea is false/undefined", () => {
-      const { result } = renderHook(
-        () => useXYLineStyle({ color: "#abc" }),
-        { wrapper },
-      )
+      const { result } = renderHook(() => useXYLineStyle({ color: "#abc" }), {
+        wrapper
+      })
       const style = result.current({ x: 1, y: 2 })
       expect(style.stroke).toBe("#abc")
       expect(style.fill).toBeUndefined()
@@ -120,12 +139,13 @@ describe("useXYLineStyle", () => {
 
     it("group-aware fillArea — only fills matching series", () => {
       const { result } = renderHook(
-        () => useXYLineStyle({
-          color: "#abc",
-          fillArea: ["A", "C"],
-          areaOpacity: 0.4,
-        }),
-        { wrapper },
+        () =>
+          useXYLineStyle({
+            color: "#abc",
+            fillArea: ["A", "C"],
+            areaOpacity: 0.4
+          }),
+        { wrapper }
       )
       expect(result.current({ x: 1 }, "A").fill).toBe("#abc")
       expect(result.current({ x: 1 }, "B").fill).toBeUndefined()
@@ -138,19 +158,23 @@ describe("useXYLineStyle", () => {
   describe("primitive overlay", () => {
     it("top-level `stroke` overrides the resolved stroke (color resolution loses)", () => {
       const { result } = renderHook(
-        () => useXYLineStyle({
-          colorBy: "series", colorScale: () => "#resolved",
-          stroke: "var(--brand-primary)",
-        }),
-        { wrapper },
+        () =>
+          useXYLineStyle({
+            colorBy: "series",
+            colorScale: () => "#resolved",
+            stroke: "var(--brand-primary)"
+          }),
+        { wrapper }
       )
-      expect(result.current({ series: "A" }).stroke).toBe("var(--brand-primary)")
+      expect(result.current({ series: "A" }).stroke).toBe(
+        "var(--brand-primary)"
+      )
     })
 
     it("top-level `strokeWidth` wins over `lineWidth`", () => {
       const { result } = renderHook(
         () => useXYLineStyle({ lineWidth: 2, strokeWidth: 8, color: "#000" }),
-        { wrapper },
+        { wrapper }
       )
       expect(result.current({ x: 1 }).strokeWidth).toBe(8)
     })
@@ -158,14 +182,17 @@ describe("useXYLineStyle", () => {
     it("top-level `opacity` is applied as a flat field", () => {
       const { result } = renderHook(
         () => useXYLineStyle({ color: "#000", opacity: 0.6 }),
-        { wrapper },
+        { wrapper }
       )
       expect(result.current({ x: 1 }).opacity).toBe(0.6)
     })
   })
 
   describe("selection wrapping", () => {
-    function makeHook(active: boolean, matches: (d: Datum) => boolean): SelectionHookResult {
+    function makeHook(
+      active: boolean,
+      matches: (d: Datum) => boolean
+    ): SelectionHookResult {
       return {
         isActive: active,
         predicate: matches,
@@ -173,17 +200,19 @@ describe("useXYLineStyle", () => {
         clear: () => {},
         selection: null,
         selectionList: [],
-        notify: () => {},
+        notify: () => {}
       } as unknown as SelectionHookResult
     }
 
     it("dims non-matching datums when a selection is active", () => {
       const hook = makeHook(true, (d) => d.series === "A")
       const { result } = renderHook(
-        () => useXYLineStyle({
-          color: "#000", effectiveSelectionHook: hook,
-        }),
-        { wrapper },
+        () =>
+          useXYLineStyle({
+            color: "#000",
+            effectiveSelectionHook: hook
+          }),
+        { wrapper }
       )
       const styleFor = result.current
       // Matched: opacity stays at base
@@ -196,10 +225,9 @@ describe("useXYLineStyle", () => {
     })
 
     it("is a no-op when effectiveSelectionHook is null/undefined (minimap path)", () => {
-      const { result } = renderHook(
-        () => useXYLineStyle({ color: "#000" }),
-        { wrapper },
-      )
+      const { result } = renderHook(() => useXYLineStyle({ color: "#000" }), {
+        wrapper
+      })
       const style = result.current({ x: 1 })
       expect(style.opacity).toBeUndefined()
     })
@@ -211,13 +239,14 @@ describe("useXYLineStyle", () => {
       // `fillArea: string[]` still fills the right series with selection on.
       const hook = makeHook(true, () => true) // every datum selected
       const { result } = renderHook(
-        () => useXYLineStyle({
-          color: "#000",
-          fillArea: ["A"],
-          areaOpacity: 0.5,
-          effectiveSelectionHook: hook,
-        }),
-        { wrapper },
+        () =>
+          useXYLineStyle({
+            color: "#000",
+            fillArea: ["A"],
+            areaOpacity: 0.5,
+            effectiveSelectionHook: hook
+          }),
+        { wrapper }
       )
       const styleFor = result.current
       // group "A" → fill present (group-aware fillArea hit)
@@ -230,8 +259,9 @@ describe("useXYLineStyle", () => {
   describe("memoization", () => {
     it("returns referentially-stable function when inputs are unchanged", () => {
       const { result, rerender } = renderHook(
-        ({ stroke }: { stroke?: string }) => useXYLineStyle({ color: "#000", stroke }),
-        { wrapper, initialProps: { stroke: undefined as string | undefined } },
+        ({ stroke }: { stroke?: string }) =>
+          useXYLineStyle({ color: "#000", stroke }),
+        { wrapper, initialProps: { stroke: undefined as string | undefined } }
       )
       const first = result.current
       rerender({ stroke: undefined })
@@ -240,8 +270,9 @@ describe("useXYLineStyle", () => {
 
     it("returns a new function when stroke changes", () => {
       const { result, rerender } = renderHook(
-        ({ stroke }: { stroke?: string }) => useXYLineStyle({ color: "#000", stroke }),
-        { wrapper, initialProps: { stroke: undefined as string | undefined } },
+        ({ stroke }: { stroke?: string }) =>
+          useXYLineStyle({ color: "#000", stroke }),
+        { wrapper, initialProps: { stroke: undefined as string | undefined } }
       )
       const first = result.current
       rerender({ stroke: "#f00" })

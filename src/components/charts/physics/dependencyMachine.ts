@@ -1,6 +1,9 @@
 import type { Datum } from "../shared/datumTypes"
 import { resolveMotionAccessor } from "../shared/motionEncoding"
-import { buildDirectedAdjacency, reachableFrom } from "../../recipes/networkAnalysis"
+import {
+  buildDirectedAdjacency,
+  reachableFrom
+} from "../../recipes/networkAnalysis"
 
 export type DependencyAccessor<TDatum, TValue> =
   | keyof TDatum
@@ -26,8 +29,9 @@ export interface DependencyMachineAccessors<TDatum extends Datum = Datum> {
   milestoneAccessor?: DependencyAccessor<TDatum, boolean | undefined>
 }
 
-export interface CompileDependencyMachineOptions<TDatum extends Datum = Datum>
-  extends DependencyMachineAccessors<TDatum> {
+export interface CompileDependencyMachineOptions<
+  TDatum extends Datum = Datum
+> extends DependencyMachineAccessors<TDatum> {
   data: readonly TDatum[]
   /** Defaults to first-seen lane order. */
   laneOrder?: readonly string[]
@@ -253,7 +257,9 @@ export function compileDependencyMachine<TDatum extends Datum = Datum>(
       })
       return
     }
-    const lane = String(readAccessor(datum, index, options.laneAccessor) ?? "Unassigned")
+    const lane = String(
+      readAccessor(datum, index, options.laneAccessor) ?? "Unassigned"
+    )
     if (!seenLanes.has(lane)) {
       seenLanes.add(lane)
       firstSeenLanes.push(lane)
@@ -299,7 +305,8 @@ export function compileDependencyMachine<TDatum extends Datum = Datum>(
       ]
     : firstSeenLanes
   const laneIndex = new Map(laneOrder.map((lane, index) => [lane, index]))
-  for (const node of byID.values()) node.laneIndex = laneIndex.get(node.lane) ?? 0
+  for (const node of byID.values())
+    node.laneIndex = laneIndex.get(node.lane) ?? 0
 
   const incoming = new Map<string, DependencyMachineEdge[]>()
   const outgoing = new Map<string, DependencyMachineEdge[]>()
@@ -378,7 +385,9 @@ export function compileDependencyMachine<TDatum extends Datum = Datum>(
       const nextIndegree = (indegree.get(edge.targetID) ?? 0) - 1
       indegree.set(edge.targetID, nextIndegree)
       if (nextIndegree === 0) {
-        const insertion = queue.findIndex((candidate) => candidate > edge.targetID)
+        const insertion = queue.findIndex(
+          (candidate) => candidate > edge.targetID
+        )
         if (insertion < 0) queue.push(edge.targetID)
         else queue.splice(insertion, 0, edge.targetID)
       }
@@ -455,7 +464,8 @@ export function routeDependencyTracks<TDatum extends Datum = Datum>(
     group.push(node)
     grouped.set(key, group)
   }
-  for (const group of grouped.values()) group.sort((a, b) => compareText(a.id, b.id))
+  for (const group of grouped.values())
+    group.sort((a, b) => compareText(a.id, b.id))
 
   // Tasks that share a lane *and* a dependency depth stack inside their level
   // band. The stack has to be sized from the tile height, not a fixed nudge:
@@ -474,7 +484,10 @@ export function routeDependencyTracks<TDatum extends Datum = Datum>(
 
   const tasks: DependencyTaskPlacement[] = machine.nodes.map((node) => {
     const group = grouped.get(`${node.laneIndex}:${node.level}`) ?? [node]
-    const slot = Math.max(0, group.findIndex((candidate) => candidate.id === node.id))
+    const slot = Math.max(
+      0,
+      group.findIndex((candidate) => candidate.id === node.id)
+    )
     const centeredSlot = slot - (group.length - 1) / 2
     const slotHeight = slotHeightFor(group.length)
     const slotOffset = centeredSlot * (slotHeight + SLOT_GAP)
@@ -498,10 +511,16 @@ export function routeDependencyTracks<TDatum extends Datum = Datum>(
     const target = taskByID.get(edge.targetID)
     if (!source || !target) return
     const targetIncoming = machine.incoming.get(edge.targetID) ?? []
-    const socketSpan = Math.min(target.width * 0.72, Math.max(1, targetIncoming.length - 1) * 14)
-    const socketX = targetIncoming.length <= 1
-      ? target.x
-      : target.x - socketSpan / 2 + (socketSpan * edge.socketIndex) / (targetIncoming.length - 1)
+    const socketSpan = Math.min(
+      target.width * 0.72,
+      Math.max(1, targetIncoming.length - 1) * 14
+    )
+    const socketX =
+      targetIncoming.length <= 1
+        ? target.x
+        : target.x -
+          socketSpan / 2 +
+          (socketSpan * edge.socketIndex) / (targetIncoming.length - 1)
     const socketY = target.y - target.height / 2 - socketRadius - 2
     const socket: DependencySocketPlacement = {
       id: edge.socketID,
@@ -583,9 +602,10 @@ export function replayStateTransitions(
   events: readonly DependencyReplayEvent[],
   clock: DependencyReplayClock
 ): DependencyReplayState {
-  const authoredClock = typeof clock === "object" && !(clock instanceof Date)
-    ? clock.currentTime
-    : clock
+  const authoredClock =
+    typeof clock === "object" && !(clock instanceof Date)
+      ? clock.currentTime
+      : clock
   const currentTime = timeNumber(authoredClock as number | Date)
   const indexed = events
     .map((event, index) => ({ event, index, time: timeNumber(event.at) }))
@@ -631,7 +651,10 @@ export function calculateBlockerAmplification<TDatum extends Datum = Datum>(
   // of" question is exactly a directed reachable set.
   const adjacency = buildDirectedAdjacency(
     machine.nodes,
-    machine.edges.map((edge) => ({ source: edge.sourceID, target: edge.targetID }))
+    machine.edges.map((edge) => ({
+      source: edge.sourceID,
+      target: edge.targetID
+    }))
   )
   const downstream = [...reachableFrom(adjacency, blockerID)]
     .map((taskID) => machine.byID.get(taskID))
@@ -652,4 +675,3 @@ export function calculateBlockerAmplification<TDatum extends Datum = Datum>(
     affectedLanes
   }
 }
-

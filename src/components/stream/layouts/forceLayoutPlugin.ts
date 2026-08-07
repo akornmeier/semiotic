@@ -65,7 +65,10 @@ export const forceLayoutPlugin: NetworkLayoutPlugin = {
     // and repulsion while strengthening the positional pull, so the simulation
     // settles inside the plot instead of relying on a final boundary clamp.
     // Charts at or above 200px retain their historical force magnitudes.
-    const spatialScale = Math.max(0.1, Math.min(1, Math.min(size[0], size[1]) / 200))
+    const spatialScale = Math.max(
+      0.1,
+      Math.min(1, Math.min(size[0], size[1]) / 200)
+    )
     const positionalStrength = Math.min(0.5, 0.06 + (1 - spatialScale) * 1.8)
 
     // Retrieve previous positions if stashed by the pipeline store
@@ -78,7 +81,8 @@ export const forceLayoutPlugin: NetworkLayoutPlugin = {
     const newNodes: RealtimeNode[] = []
 
     for (const node of nodes) {
-      const hasCurrentPos = node.x != null && node.y != null && (node.x !== 0 || node.y !== 0)
+      const hasCurrentPos =
+        node.x != null && node.y != null && (node.x !== 0 || node.y !== 0)
       const prevPos = previousPositions?.get(node.id)
 
       if (hasCurrentPos) {
@@ -95,7 +99,8 @@ export const forceLayoutPlugin: NetworkLayoutPlugin = {
 
     // Decide warm vs cold start
     const newFraction = nodes.length > 0 ? newNodes.length / nodes.length : 1
-    const useWarmStart = positionedCount > 0 && newFraction <= COLD_START_THRESHOLD
+    const useWarmStart =
+      positionedCount > 0 && newFraction <= COLD_START_THRESHOLD
 
     if (useWarmStart) {
       // Warm start: place new nodes near the centroid of their connected neighbors
@@ -107,7 +112,8 @@ export const forceLayoutPlugin: NetworkLayoutPlugin = {
 
         if (neighbors.length > 0) {
           // Place near centroid of connected neighbors with a small offset
-          let sumX = 0, sumY = 0
+          let sumX = 0,
+            sumY = 0
           for (const pos of neighbors) {
             sumX += pos.x
             sumY += pos.y
@@ -137,7 +143,11 @@ export const forceLayoutPlugin: NetworkLayoutPlugin = {
 
       for (let i = 0; i < nodes.length; i++) {
         const node = nodes[i]
-        if (node.x == null || node.y == null || (node.x === 0 && node.y === 0)) {
+        if (
+          node.x == null ||
+          node.y == null ||
+          (node.x === 0 && node.y === 0)
+        ) {
           const r = Math.sqrt(i + 0.5) * 10 * spatialScale
           const theta = i * goldenAngle
           node.x = cx + r * Math.cos(theta)
@@ -148,15 +158,17 @@ export const forceLayoutPlugin: NetworkLayoutPlugin = {
 
     // Adaptive iteration count: reduce iterations for large networks (cold start only)
     const nodeCount = nodes.length
-    const coldIterations = config.iterations ?? Math.max(
-      50,
-      Math.min(300, Math.floor(300 - (nodeCount - 30) * 2))
-    )
+    const coldIterations =
+      config.iterations ??
+      Math.max(50, Math.min(300, Math.floor(300 - (nodeCount - 30) * 2)))
     // config.iterations=0 means "skip simulation" (pinned layout) regardless of warm/cold
-    const iterations = config.__skipForceSimulation ? 0
-      : config.iterations === 0 ? 0
-      : useWarmStart ? WARM_START_ITERATIONS
-      : coldIterations
+    const iterations = config.__skipForceSimulation
+      ? 0
+      : config.iterations === 0
+        ? 0
+        : useWarmStart
+          ? WARM_START_ITERATIONS
+          : coldIterations
 
     // Build node size accessor for charge strength
     const nodeSizeFn = resolveNodeSizeFn(
@@ -199,7 +211,10 @@ export const forceLayoutPlugin: NetworkLayoutPlugin = {
           const targetId = resolveNodeRefId(d.target)
           const endpointDegree = Math.max(
             1,
-            Math.min(degreeById.get(sourceId) ?? 1, degreeById.get(targetId) ?? 1)
+            Math.min(
+              degreeById.get(sourceId) ?? 1,
+              degreeById.get(targetId) ?? 1
+            )
           )
           const weightFactor = weight && weight > 0 ? Math.sqrt(weight) : 1
           return Math.min(
@@ -209,13 +224,9 @@ export const forceLayoutPlugin: NetworkLayoutPlugin = {
         })
         .distance((d) => {
           const source =
-            typeof d.source === "string"
-              ? nodeById.get(d.source)
-              : d.source
+            typeof d.source === "string" ? nodeById.get(d.source) : d.source
           const target =
-            typeof d.target === "string"
-              ? nodeById.get(d.target)
-              : d.target
+            typeof d.target === "string" ? nodeById.get(d.target) : d.target
           const endpointClearance =
             (source ? nodeRadius(source) : 0) +
             (target ? nodeRadius(target) : 0) +
@@ -365,9 +376,9 @@ export const forceLayoutPlugin: NetworkLayoutPlugin = {
     // `undefined` fills from the modulo lookup below, so guard the length.
     const palette = Array.isArray(config.colorScheme)
       ? config.colorScheme
-      : (config.themeCategorical && config.themeCategorical.length > 0
-          ? config.themeCategorical
-          : (schemeCategory10 as readonly string[]))
+      : config.themeCategorical && config.themeCategorical.length > 0
+        ? config.themeCategorical
+        : (schemeCategory10 as readonly string[])
     const nodeColorMap = new Map<string, string>()
     nodes.forEach((n, i) => {
       nodeColorMap.set(n.id, palette[i % palette.length])
@@ -382,10 +393,16 @@ export const forceLayoutPlugin: NetworkLayoutPlugin = {
       if (node.x == null || node.y == null) continue
 
       const r = nodeSizeFn(wrapWithDataHint(node, "nodeSize"))
-      const userStyle = nodeStyleFn ? nodeStyleFn(wrapWithDataHint(node, "nodeStyle")) : {}
+      const userStyle = nodeStyleFn
+        ? nodeStyleFn(wrapWithDataHint(node, "nodeStyle"))
+        : {}
       const style: Style = {
         // Node fill: user > categorical > theme primary > hardcoded fallback.
-        fill: userStyle.fill || nodeColorMap.get(node.id) || config.themeSemantic?.primary || "#007bff",
+        fill:
+          userStyle.fill ||
+          nodeColorMap.get(node.id) ||
+          config.themeSemantic?.primary ||
+          "#007bff",
         // Halo stroke against neighbor overlaps: user > theme surface (contrasts with chart bg) > #fff.
         stroke: userStyle.stroke || config.themeSemantic?.surface || "#fff",
         strokeWidth: userStyle.strokeWidth ?? 2,
@@ -418,10 +435,16 @@ export const forceLayoutPlugin: NetworkLayoutPlugin = {
       if (sourceNode.x == null || sourceNode.y == null) continue
       if (targetNode.x == null || targetNode.y == null) continue
 
-      const userStyle = edgeStyleFn ? edgeStyleFn(wrapWithDataHint(edge, "edgeStyle")) : {}
+      const userStyle = edgeStyleFn
+        ? edgeStyleFn(wrapWithDataHint(edge, "edgeStyle"))
+        : {}
       const style: Style = {
         // Edge stroke: user > theme border (chart chrome) > theme secondary > #999.
-        stroke: userStyle.stroke || config.themeSemantic?.border || config.themeSemantic?.secondary || "#999",
+        stroke:
+          userStyle.stroke ||
+          config.themeSemantic?.border ||
+          config.themeSemantic?.secondary ||
+          "#999",
         strokeWidth: userStyle.strokeWidth ?? 1,
         opacity: userStyle.opacity ?? 0.6
       }

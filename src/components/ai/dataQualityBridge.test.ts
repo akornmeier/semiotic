@@ -2,12 +2,12 @@ import { describe, expect, it } from "vitest"
 import { describeChart } from "./describeChart"
 import {
   applyAnnotationLifecycle,
-  applyAnnotationStatus,
+  applyAnnotationStatus
 } from "./annotationProvenance"
 import {
   dataQualityToAnnotations,
   fromDbtArtifacts,
-  fromGreatExpectations,
+  fromGreatExpectations
 } from "./dataQualityBridge"
 import type { DataQualityResult } from "./dataQualityBridge"
 
@@ -27,10 +27,12 @@ describe("dataQualityToAnnotations", () => {
         source: "great-expectations",
         basis: "statistical-test",
         createdAt: "2026-06-20T14:00:00Z",
-        dataVersion: "run-42",
-      },
+        dataVersion: "run-42"
+      }
     ]
-    const { annotations, unplaced } = dataQualityToAnnotations(results, { ttlHint: "P7D" })
+    const { annotations, unplaced } = dataQualityToAnnotations(results, {
+      ttlHint: "P7D"
+    })
     expect(unplaced).toEqual([])
     expect(annotations).toHaveLength(1)
     const a = annotations[0]
@@ -45,26 +47,35 @@ describe("dataQualityToAnnotations", () => {
       source: "great-expectations",
       createdAt: "2026-06-20T14:00:00Z",
       dataVersion: "run-42",
-      stableId: "ge:between:amount",
+      stableId: "ge:between:amount"
     })
-    expect(a.lifecycle).toMatchObject({ status: "proposed", anchor: "semantic", ttlHint: "P7D" })
+    expect(a.lifecycle).toMatchObject({
+      status: "proposed",
+      anchor: "semantic",
+      ttlHint: "P7D"
+    })
   })
 
   it("maps min/max/threshold to a threshold on the chosen axis", () => {
     const base = { status: "fail" as const, source: "dbt" as const }
-    const y = dataQualityToAnnotations([{ id: "t1", kind: "min", value: 5, ...base }])
+    const y = dataQualityToAnnotations([
+      { id: "t1", kind: "min", value: 5, ...base }
+    ])
     expect(y.annotations[0].type).toBe("y-threshold")
     expect(y.annotations[0].value).toBe(5)
-    const x = dataQualityToAnnotations([{ id: "t2", kind: "max", value: 9, ...base }], {
-      valueAxis: "x",
-    })
+    const x = dataQualityToAnnotations(
+      [{ id: "t2", kind: "max", value: 9, ...base }],
+      {
+        valueAxis: "x"
+      }
+    )
     expect(x.annotations[0].type).toBe("x-threshold")
   })
 
   it("maps a freshness check to an x-threshold at the parsed timestamp", () => {
     const at = "2026-06-20T14:00:00Z"
     const { annotations } = dataQualityToAnnotations([
-      { id: "f1", kind: "freshness", status: "error", at, source: "dbt" },
+      { id: "f1", kind: "freshness", status: "error", at, source: "dbt" }
     ])
     expect(annotations[0].type).toBe("x-threshold")
     expect(annotations[0].value).toBe(Date.parse(at))
@@ -72,7 +83,14 @@ describe("dataQualityToAnnotations", () => {
 
   it("declines (does not fabricate) checks with no chart coordinate (D7)", () => {
     const { annotations, unplaced } = dataQualityToAnnotations([
-      { id: "nn", name: "not null", kind: "not-null", status: "fail", column: "email", source: "dbt" },
+      {
+        id: "nn",
+        name: "not null",
+        kind: "not-null",
+        status: "fail",
+        column: "email",
+        source: "dbt"
+      }
     ])
     expect(annotations).toEqual([])
     expect(unplaced).toHaveLength(1)
@@ -82,14 +100,20 @@ describe("dataQualityToAnnotations", () => {
 
   it("declines a range check missing its bounds rather than placing it", () => {
     const { annotations, unplaced } = dataQualityToAnnotations([
-      { id: "r", kind: "range", status: "fail", source: "dbt" },
+      { id: "r", kind: "range", status: "fail", source: "dbt" }
     ])
     expect(annotations).toEqual([])
     expect(unplaced[0].reason).toMatch(/min\/max/)
   })
 
   it("omits passing checks by default, includes them when asked", () => {
-    const pass: DataQualityResult = { id: "p", kind: "range", status: "pass", min: 0, max: 1 }
+    const pass: DataQualityResult = {
+      id: "p",
+      kind: "range",
+      status: "pass",
+      min: 0,
+      max: 1
+    }
     expect(dataQualityToAnnotations([pass]).annotations).toEqual([])
     const incl = dataQualityToAnnotations([pass], { includePassed: true })
     expect(incl.annotations).toHaveLength(1)
@@ -98,20 +122,37 @@ describe("dataQualityToAnnotations", () => {
 
   it("appends confidence < 1 to the label, but keeps verbose detail off the chart", () => {
     const withConf = dataQualityToAnnotations([
-      { id: "a", name: "anomaly", kind: "threshold", status: "fail", value: 3, confidence: 0.7, observedCount: 12 },
+      {
+        id: "a",
+        name: "anomaly",
+        kind: "threshold",
+        status: "fail",
+        value: 3,
+        confidence: 0.7,
+        observedCount: 12
+      }
     ]).annotations[0]
     expect(withConf.label).toContain("anomaly")
     expect(withConf.label).toContain("70%")
     // observed counts are detail — they live in provenance/message, not the label
     expect(withConf.label).not.toContain("12 rows")
     const hardRule = dataQualityToAnnotations([
-      { id: "b", name: "rule", kind: "threshold", status: "fail", value: 3, confidence: 1 },
+      {
+        id: "b",
+        name: "rule",
+        kind: "threshold",
+        status: "fail",
+        value: 3,
+        confidence: 1
+      }
     ]).annotations[0]
     expect(hardRule.label).not.toContain("100%")
   })
 
   it("is pure — does not mutate the input results", () => {
-    const input: DataQualityResult[] = [{ id: "x", kind: "range", status: "fail", min: 0, max: 5 }]
+    const input: DataQualityResult[] = [
+      { id: "x", kind: "range", status: "fail", min: 0, max: 5 }
+    ]
     const snapshot = JSON.parse(JSON.stringify(input))
     dataQualityToAnnotations(input, { ttlHint: 1000 })
     expect(input).toEqual(snapshot)
@@ -119,14 +160,28 @@ describe("dataQualityToAnnotations", () => {
 
   it("composes with the shipped lifecycle + status treatments (Beta visual states)", () => {
     const { annotations } = dataQualityToAnnotations(
-      [{ id: "x", kind: "range", status: "fail", min: 0, max: 5, createdAt: "2020-01-01T00:00:00Z" }],
+      [
+        {
+          id: "x",
+          kind: "range",
+          status: "fail",
+          min: 0,
+          max: 5,
+          createdAt: "2020-01-01T00:00:00Z"
+        }
+      ],
       { ttlHint: 1000, status: "proposed" }
     )
     // Aged well past TTL → stale/expired dimming; proposed status → dim + dash.
-    const aged = applyAnnotationStatus(applyAnnotationLifecycle(annotations, { now: Date.now() }))
+    const aged = applyAnnotationStatus(
+      applyAnnotationLifecycle(annotations, { now: Date.now() })
+    )
     expect(aged.length).toBeGreaterThanOrEqual(0)
     if (aged.length > 0) {
-      expect(typeof aged[0].opacity === "number" || aged[0].strokeDasharray !== undefined).toBe(true)
+      expect(
+        typeof aged[0].opacity === "number" ||
+          aged[0].strokeDasharray !== undefined
+      ).toBe(true)
     }
   })
 })
@@ -137,23 +192,30 @@ describe("fromDbtArtifacts", () => {
   it("maps source freshness to provenanced time thresholds", () => {
     const { annotations } = fromDbtArtifacts({
       sources: {
-        metadata: { generated_at: "2026-06-20T14:05:00Z", invocation_id: "inv-1" },
+        metadata: {
+          generated_at: "2026-06-20T14:05:00Z",
+          invocation_id: "inv-1"
+        },
         results: [
           {
             unique_id: "source.shop.raw.orders",
             status: "error",
             max_loaded_at: "2026-06-20T08:00:00Z",
-            criteria: { error_after: { count: 6, period: "hour" } },
-          },
-        ],
-      },
+            criteria: { error_after: { count: 6, period: "hour" } }
+          }
+        ]
+      }
     })
     expect(annotations).toHaveLength(1)
     const a = annotations[0]
     expect(a.type).toBe("x-threshold")
     expect(a.value).toBe(Date.parse("2026-06-20T08:00:00Z"))
     expect(a.color).toBe("var(--semiotic-danger)")
-    expect(a.provenance).toMatchObject({ source: "dbt", authorKind: "system", dataVersion: "inv-1" })
+    expect(a.provenance).toMatchObject({
+      source: "dbt",
+      authorKind: "system",
+      dataVersion: "inv-1"
+    })
     expect(a.provenance!.createdAt).toBe("2026-06-20T14:05:00Z")
     // Concise, plain label: "<source> stale since <friendly date>"
     expect(a.label).toContain("orders")
@@ -166,12 +228,23 @@ describe("fromDbtArtifacts", () => {
   it("declines run_results test failures (no column/range without manifest)", () => {
     const { annotations, unplaced } = fromDbtArtifacts({
       runResults: {
-        metadata: { generated_at: "2026-06-20T14:05:00Z", invocation_id: "inv-2" },
+        metadata: {
+          generated_at: "2026-06-20T14:05:00Z",
+          invocation_id: "inv-2"
+        },
         results: [
-          { unique_id: "test.shop.not_null_orders_id.abc", status: "fail", failures: 3 },
-          { unique_id: "test.shop.unique_orders_id.def", status: "pass", failures: 0 },
-        ],
-      },
+          {
+            unique_id: "test.shop.not_null_orders_id.abc",
+            status: "fail",
+            failures: 3
+          },
+          {
+            unique_id: "test.shop.unique_orders_id.def",
+            status: "pass",
+            failures: 0
+          }
+        ]
+      }
     })
     expect(annotations).toEqual([])
     // Only the failing test is considered; the passing one is filtered before placement.
@@ -192,31 +265,33 @@ describe("fromGreatExpectations", () => {
         success: false,
         expectation_config: {
           expectation_type: "expect_column_values_to_be_between",
-          kwargs: { column: "amount", min_value: 0, max_value: 1000 },
+          kwargs: { column: "amount", min_value: 0, max_value: 1000 }
         },
-        result: { observed_value: 1450, unexpected_count: 4 },
+        result: { observed_value: 1450, unexpected_count: 4 }
       },
       {
         success: false,
         expectation_config: {
           expectation_type: "expect_column_mean_to_be_between",
-          kwargs: { column: "latency", max_value: 250 },
+          kwargs: { column: "latency", max_value: 250 }
         },
-        result: { observed_value: 312 },
+        result: { observed_value: 312 }
       },
       {
         success: false,
         expectation_config: {
           expectation_type: "expect_column_values_to_be_unique",
-          kwargs: { column: "id" },
+          kwargs: { column: "id" }
         },
-        result: { unexpected_count: 2 },
-      },
-    ],
+        result: { unexpected_count: 2 }
+      }
+    ]
   }
 
   it("maps between/single-bound expectations and declines set/uniqueness ones", () => {
-    const { annotations, unplaced } = fromGreatExpectations(validation, { valueAxis: "y" })
+    const { annotations, unplaced } = fromGreatExpectations(validation, {
+      valueAxis: "y"
+    })
     // between → band; mean max → threshold; uniqueness → unplaced
     const types = annotations.map((a) => a.type).sort()
     expect(types).toEqual(["band", "y-threshold"])
@@ -246,22 +321,31 @@ describe("data-quality bridge → describeChart (report → alert)", () => {
   it("a chart carrying the bridge's annotations describes as an alerting chart", () => {
     const { annotations } = fromGreatExpectations({
       success: false,
-      meta: { run_id: { run_name: "nightly", run_time: "2026-06-21T02:00:00Z" } },
+      meta: {
+        run_id: { run_name: "nightly", run_time: "2026-06-21T02:00:00Z" }
+      },
       results: [
         {
           success: false,
           expectation_config: {
             expectation_type: "expect_column_values_to_be_between",
-            kwargs: { column: "value", min_value: 800, max_value: 1200 },
+            kwargs: { column: "value", min_value: 800, max_value: 1200 }
           },
-          result: { observed_value: 210 },
-        },
-      ],
+          result: { observed_value: 210 }
+        }
+      ]
     })
     const data = [
-      { t: 1, value: 980 }, { t: 2, value: 1010 }, { t: 3, value: 210 },
+      { t: 1, value: 980 },
+      { t: 2, value: 1010 },
+      { t: 3, value: 210 }
     ]
-    const r = describeChart("LineChart", { data, xAccessor: "t", yAccessor: "value", annotations })
+    const r = describeChart("LineChart", {
+      data,
+      xAccessor: "t",
+      yAccessor: "value",
+      annotations
+    })
     // The provenanced (statistical-test) band flips the act — no capability needed.
     expect(r.levels.l4?.startsWith("This is an alerting chart;")).toBe(true)
   })

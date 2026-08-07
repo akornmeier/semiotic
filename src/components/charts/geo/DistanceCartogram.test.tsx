@@ -10,14 +10,23 @@ import type { Datum } from "../shared/datumTypes"
 
 // Mock StreamGeoFrame to capture props and expose ref handle
 let lastGeoFrameProps = {} as CapturedGeoFrameProps
-const mockGetCartogramLayout = vi.fn<() => ReturnType<StreamGeoFrameHandle["getCartogramLayout"]>>(() => ({
-  cx: 300, cy: 200, maxCost: 22, availableRadius: 150, layout: "radial",
+const mockGetCartogramLayout = vi.fn<
+  () => ReturnType<StreamGeoFrameHandle["getCartogramLayout"]>
+>(() => ({
+  cx: 300,
+  cy: 200,
+  maxCost: 22,
+  availableRadius: 150,
+  layout: "radial"
 }))
 
 vi.mock("../../stream/StreamGeoFrame", () => {
   return {
     __esModule: true,
-    default: React.forwardRef<Partial<StreamGeoFrameHandle>, CapturedGeoFrameProps>((props, ref) => {
+    default: React.forwardRef<
+      Partial<StreamGeoFrameHandle>,
+      CapturedGeoFrameProps
+    >((props, ref) => {
       lastGeoFrameProps = props
       React.useImperativeHandle(ref, () => ({
         push: vi.fn(),
@@ -27,9 +36,13 @@ vi.mock("../../stream/StreamGeoFrame", () => {
         getGeoPath: () => null,
         getCartogramLayout: mockGetCartogramLayout,
         getZoom: () => 1,
-        resetZoom: vi.fn(),
+        resetZoom: vi.fn()
       }))
-      return <div className="stream-geo-frame"><svg /></div>
+      return (
+        <div className="stream-geo-frame">
+          <svg />
+        </div>
+      )
     })
   }
 })
@@ -38,12 +51,12 @@ const samplePoints = [
   { id: "London", lon: -0.1, lat: 51.5, flightHours: 0 },
   { id: "Paris", lon: 2.35, lat: 48.86, flightHours: 1.2 },
   { id: "New York", lon: -74.0, lat: 40.71, flightHours: 7.5 },
-  { id: "Tokyo", lon: 139.69, lat: 35.69, flightHours: 11.5 },
+  { id: "Tokyo", lon: 139.69, lat: 35.69, flightHours: 11.5 }
 ]
 
 const sampleLines = [
   { source: "London", target: "Paris" },
-  { source: "London", target: "New York" },
+  { source: "London", target: "New York" }
 ]
 
 const Wrapper = ({ children }: { children: React.ReactNode }) => (
@@ -62,7 +75,11 @@ describe("DistanceCartogram", () => {
     it("renders without error", () => {
       const { container } = render(
         <Wrapper>
-          <DistanceCartogram points={samplePoints} center="London" costAccessor="flightHours" />
+          <DistanceCartogram
+            points={samplePoints}
+            center="London"
+            costAccessor="flightHours"
+          />
         </Wrapper>
       )
       expect(container.querySelector(".stream-geo-frame")).toBeTruthy()
@@ -71,7 +88,11 @@ describe("DistanceCartogram", () => {
     it("handles empty points", () => {
       const { container } = render(
         <Wrapper>
-          <DistanceCartogram points={[]} center="London" costAccessor="flightHours" />
+          <DistanceCartogram
+            points={[]}
+            center="London"
+            costAccessor="flightHours"
+          />
         </Wrapper>
       )
       expect(container.querySelector(".stream-geo-frame")).toBeFalsy()
@@ -80,7 +101,12 @@ describe("DistanceCartogram", () => {
     it("renders loading state", () => {
       const { container } = render(
         <Wrapper>
-          <DistanceCartogram points={samplePoints} center="London" costAccessor="flightHours" loading={true} />
+          <DistanceCartogram
+            points={samplePoints}
+            center="London"
+            costAccessor="flightHours"
+            loading={true}
+          />
         </Wrapper>
       )
       expect(container.querySelector(".semiotic-loading-bar")).toBeTruthy()
@@ -97,13 +123,21 @@ describe("DistanceCartogram", () => {
       try {
         const { rerender } = render(
           <Wrapper>
-            <DistanceCartogram center="London" costAccessor="flightHours" loading />
+            <DistanceCartogram
+              center="London"
+              costAccessor="flightHours"
+              loading
+            />
           </Wrapper>
         )
         expect(() =>
           rerender(
             <Wrapper>
-              <DistanceCartogram points={samplePoints} center="London" costAccessor="flightHours" />
+              <DistanceCartogram
+                points={samplePoints}
+                center="London"
+                costAccessor="flightHours"
+              />
             </Wrapper>
           )
         ).not.toThrow()
@@ -115,12 +149,13 @@ describe("DistanceCartogram", () => {
             costAccessor: "flightHours",
             lineMode: "straight",
             strength: 1,
-            layout: "radial",
+            layout: "radial"
           })
         )
-        const hookErr = errSpy.mock.calls.some((c) =>
-          String(c[0]).includes("Rendered more hooks") ||
-          String(c[0]).includes("change in the order of Hooks")
+        const hookErr = errSpy.mock.calls.some(
+          (c) =>
+            String(c[0]).includes("Rendered more hooks") ||
+            String(c[0]).includes("change in the order of Hooks")
         )
         expect(hookErr).toBe(false)
       } finally {
@@ -135,7 +170,12 @@ describe("DistanceCartogram", () => {
     it("forwards projection", () => {
       render(
         <Wrapper>
-          <DistanceCartogram points={samplePoints} center="London" costAccessor="flightHours" projection="mercator" />
+          <DistanceCartogram
+            points={samplePoints}
+            center="London"
+            costAccessor="flightHours"
+            projection="mercator"
+          />
         </Wrapper>
       )
       expect(lastGeoFrameProps.projection).toBe("mercator")
@@ -144,7 +184,13 @@ describe("DistanceCartogram", () => {
     it("forwards size", () => {
       render(
         <Wrapper>
-          <DistanceCartogram points={samplePoints} center="London" costAccessor="flightHours" width={800} height={500} />
+          <DistanceCartogram
+            points={samplePoints}
+            center="London"
+            costAccessor="flightHours"
+            width={800}
+            height={500}
+          />
         </Wrapper>
       )
       expect(lastGeoFrameProps.size).toEqual([800, 500])
@@ -153,14 +199,29 @@ describe("DistanceCartogram", () => {
     it("uses compact margins and strip layout in sparkline mode", () => {
       render(
         <Wrapper>
-          <DistanceCartogram points={samplePoints} center="London" costAccessor="flightHours" mode="sparkline" width={118} height={36} />
+          <DistanceCartogram
+            points={samplePoints}
+            center="London"
+            costAccessor="flightHours"
+            mode="sparkline"
+            width={118}
+            height={36}
+          />
         </Wrapper>
       )
-      expect(lastGeoFrameProps.margin).toEqual({ top: 2, bottom: 2, left: 0, right: 0 })
+      expect(lastGeoFrameProps.margin).toEqual({
+        top: 2,
+        bottom: 2,
+        left: 0,
+        right: 0
+      })
       expect(lastGeoFrameProps.enableHover).toBe(false)
       // Non-center marks use the sparkline radius; center is slightly larger.
       expect(lastGeoFrameProps.pointStyle(samplePoints[1]).r).toBe(1.5)
-      expect(lastGeoFrameProps.pointStyle(samplePoints[0]).r).toBeCloseTo(1.5 * 1.35, 5)
+      expect(lastGeoFrameProps.pointStyle(samplePoints[0]).r).toBeCloseTo(
+        1.5 * 1.35,
+        5
+      )
       expect(lastGeoFrameProps.projectionTransform.layout).toBe("strip")
     })
 
@@ -182,14 +243,18 @@ describe("DistanceCartogram", () => {
         costAccessor: "flightHours",
         strength: 0.5,
         lineMode: "fractional",
-        layout: "radial",
+        layout: "radial"
       })
     })
 
     it("defaults strength to 1", () => {
       render(
         <Wrapper>
-          <DistanceCartogram points={samplePoints} center="London" costAccessor="flightHours" />
+          <DistanceCartogram
+            points={samplePoints}
+            center="London"
+            costAccessor="flightHours"
+          />
         </Wrapper>
       )
       expect(lastGeoFrameProps.projectionTransform.strength).toBe(1)
@@ -198,7 +263,11 @@ describe("DistanceCartogram", () => {
     it("defaults lineMode to straight", () => {
       render(
         <Wrapper>
-          <DistanceCartogram points={samplePoints} center="London" costAccessor="flightHours" />
+          <DistanceCartogram
+            points={samplePoints}
+            center="London"
+            costAccessor="flightHours"
+          />
         </Wrapper>
       )
       expect(lastGeoFrameProps.projectionTransform.lineMode).toBe("straight")
@@ -211,7 +280,12 @@ describe("DistanceCartogram", () => {
     it("resolves line coordinates from node lookup", () => {
       render(
         <Wrapper>
-          <DistanceCartogram points={samplePoints} center="London" costAccessor="flightHours" lines={sampleLines} />
+          <DistanceCartogram
+            points={samplePoints}
+            center="London"
+            costAccessor="flightHours"
+            lines={sampleLines}
+          />
         </Wrapper>
       )
       expect(lastGeoFrameProps.lines).toHaveLength(2)
@@ -224,7 +298,12 @@ describe("DistanceCartogram", () => {
       const badLines = [...sampleLines, { source: "London", target: "MISSING" }]
       render(
         <Wrapper>
-          <DistanceCartogram points={samplePoints} center="London" costAccessor="flightHours" lines={badLines} />
+          <DistanceCartogram
+            points={samplePoints}
+            center="London"
+            costAccessor="flightHours"
+            lines={badLines}
+          />
         </Wrapper>
       )
       expect(lastGeoFrameProps.lines).toHaveLength(2)
@@ -237,7 +316,11 @@ describe("DistanceCartogram", () => {
     it("produces a pointStyle function", () => {
       render(
         <Wrapper>
-          <DistanceCartogram points={samplePoints} center="London" costAccessor="flightHours" />
+          <DistanceCartogram
+            points={samplePoints}
+            center="London"
+            costAccessor="flightHours"
+          />
         </Wrapper>
       )
       expect(typeof lastGeoFrameProps.pointStyle).toBe("function")
@@ -246,7 +329,11 @@ describe("DistanceCartogram", () => {
     it("uses default color when no colorBy", () => {
       render(
         <Wrapper>
-          <DistanceCartogram points={samplePoints} center="London" costAccessor="flightHours" />
+          <DistanceCartogram
+            points={samplePoints}
+            center="London"
+            costAccessor="flightHours"
+          />
         </Wrapper>
       )
       const style = lastGeoFrameProps.pointStyle(samplePoints[0])
@@ -256,20 +343,36 @@ describe("DistanceCartogram", () => {
     it("applies pointRadius", () => {
       render(
         <Wrapper>
-          <DistanceCartogram points={samplePoints} center="London" costAccessor="flightHours" pointRadius={10} />
+          <DistanceCartogram
+            points={samplePoints}
+            center="London"
+            costAccessor="flightHours"
+            pointRadius={10}
+          />
         </Wrapper>
       )
       // Non-center marks use the raw radius; center is slightly enlarged.
       const style = lastGeoFrameProps.pointStyle(samplePoints[1])
       expect(style.r).toBe(10)
-      expect(lastGeoFrameProps.pointStyle(samplePoints[0]).r).toBeCloseTo(13.5, 5)
+      expect(lastGeoFrameProps.pointStyle(samplePoints[0]).r).toBeCloseTo(
+        13.5,
+        5
+      )
     })
 
     it("uses colorBy string field for point colors", () => {
-      const coloredPoints = samplePoints.map(p => ({ ...p, region: p.id === "London" ? "Europe" : "Other" }))
+      const coloredPoints = samplePoints.map((p) => ({
+        ...p,
+        region: p.id === "London" ? "Europe" : "Other"
+      }))
       render(
         <Wrapper>
-          <DistanceCartogram points={coloredPoints} center="London" costAccessor="flightHours" colorBy="region" />
+          <DistanceCartogram
+            points={coloredPoints}
+            center="London"
+            costAccessor="flightHours"
+            colorBy="region"
+          />
         </Wrapper>
       )
       const styleEurope = lastGeoFrameProps.pointStyle(coloredPoints[0])
@@ -279,14 +382,19 @@ describe("DistanceCartogram", () => {
     })
 
     it("uses colorBy function for point colors", () => {
-      const colorByFn = (d: Datum) => d.flightHours <= 5 ? "Short" : "Long"
+      const colorByFn = (d: Datum) => (d.flightHours <= 5 ? "Short" : "Long")
       render(
         <Wrapper>
-          <DistanceCartogram points={samplePoints} center="London" costAccessor="flightHours" colorBy={colorByFn} />
+          <DistanceCartogram
+            points={samplePoints}
+            center="London"
+            costAccessor="flightHours"
+            colorBy={colorByFn}
+          />
         </Wrapper>
       )
       const styleParis = lastGeoFrameProps.pointStyle(samplePoints[1]) // 1.2 hrs → Short
-      const styleNY = lastGeoFrameProps.pointStyle(samplePoints[2])   // 7.5 hrs → Long
+      const styleNY = lastGeoFrameProps.pointStyle(samplePoints[2]) // 7.5 hrs → Long
       expect(typeof styleParis.fill).toBe("string")
       expect(typeof styleNY.fill).toBe("string")
       // Colors should differ between categories
@@ -300,7 +408,11 @@ describe("DistanceCartogram", () => {
     it("passes foregroundGraphics to StreamGeoFrame", () => {
       render(
         <Wrapper>
-          <DistanceCartogram points={samplePoints} center="London" costAccessor="flightHours" />
+          <DistanceCartogram
+            points={samplePoints}
+            center="London"
+            costAccessor="flightHours"
+          />
         </Wrapper>
       )
       // foregroundGraphics is set (may be null initially until cartogram layout is read)
@@ -311,7 +423,11 @@ describe("DistanceCartogram", () => {
     it("showRings defaults to true", () => {
       render(
         <Wrapper>
-          <DistanceCartogram points={samplePoints} center="London" costAccessor="flightHours" />
+          <DistanceCartogram
+            points={samplePoints}
+            center="London"
+            costAccessor="flightHours"
+          />
         </Wrapper>
       )
       // Component should render without error with default showRings=true
@@ -331,7 +447,9 @@ describe("DistanceCartogram", () => {
           />
         </Wrapper>
       )
-      await waitFor(() => expect(lastGeoFrameProps.foregroundGraphics).toBeTruthy())
+      await waitFor(() =>
+        expect(lastGeoFrameProps.foregroundGraphics).toBeTruthy()
+      )
       const markup = renderToStaticMarkup(
         <svg>{lastGeoFrameProps.foregroundGraphics}</svg>
       )
@@ -345,7 +463,7 @@ describe("DistanceCartogram", () => {
         cy: 12,
         maxCost: 22,
         availableRadius: 110,
-        layout: "strip",
+        layout: "strip"
       })
       render(
         <Wrapper>
@@ -360,7 +478,9 @@ describe("DistanceCartogram", () => {
           />
         </Wrapper>
       )
-      await waitFor(() => expect(lastGeoFrameProps.foregroundGraphics).toBeTruthy())
+      await waitFor(() =>
+        expect(lastGeoFrameProps.foregroundGraphics).toBeTruthy()
+      )
       const markup = renderToStaticMarkup(
         <svg>{lastGeoFrameProps.foregroundGraphics}</svg>
       )
@@ -383,7 +503,9 @@ describe("DistanceCartogram", () => {
           />
         </Wrapper>
       )
-      await waitFor(() => expect(lastGeoFrameProps.foregroundGraphics).toBeTruthy())
+      await waitFor(() =>
+        expect(lastGeoFrameProps.foregroundGraphics).toBeTruthy()
+      )
       const markup = renderToStaticMarkup(
         <svg>{lastGeoFrameProps.foregroundGraphics}</svg>
       )
@@ -393,7 +515,12 @@ describe("DistanceCartogram", () => {
     it("accepts showRings=false without error", () => {
       render(
         <Wrapper>
-          <DistanceCartogram points={samplePoints} center="London" costAccessor="flightHours" showRings={false} />
+          <DistanceCartogram
+            points={samplePoints}
+            center="London"
+            costAccessor="flightHours"
+            showRings={false}
+          />
         </Wrapper>
       )
       expect(lastGeoFrameProps).toBeTruthy()
@@ -402,7 +529,12 @@ describe("DistanceCartogram", () => {
     it("accepts showRings as explicit number array", () => {
       render(
         <Wrapper>
-          <DistanceCartogram points={samplePoints} center="London" costAccessor="flightHours" showRings={[5, 10, 15]} />
+          <DistanceCartogram
+            points={samplePoints}
+            center="London"
+            costAccessor="flightHours"
+            showRings={[5, 10, 15]}
+          />
         </Wrapper>
       )
       expect(lastGeoFrameProps).toBeTruthy()
@@ -411,7 +543,12 @@ describe("DistanceCartogram", () => {
     it("accepts showNorth=false without error", () => {
       render(
         <Wrapper>
-          <DistanceCartogram points={samplePoints} center="London" costAccessor="flightHours" showNorth={false} />
+          <DistanceCartogram
+            points={samplePoints}
+            center="London"
+            costAccessor="flightHours"
+            showNorth={false}
+          />
         </Wrapper>
       )
       expect(lastGeoFrameProps).toBeTruthy()
@@ -420,7 +557,12 @@ describe("DistanceCartogram", () => {
     it("accepts costLabel", () => {
       render(
         <Wrapper>
-          <DistanceCartogram points={samplePoints} center="London" costAccessor="flightHours" costLabel="hrs" />
+          <DistanceCartogram
+            points={samplePoints}
+            center="London"
+            costAccessor="flightHours"
+            costLabel="hrs"
+          />
         </Wrapper>
       )
       expect(lastGeoFrameProps).toBeTruthy()
@@ -447,7 +589,11 @@ describe("DistanceCartogram", () => {
     it("defaults zoomable to false without tileURL", () => {
       render(
         <Wrapper>
-          <DistanceCartogram points={samplePoints} center="London" costAccessor="flightHours" />
+          <DistanceCartogram
+            points={samplePoints}
+            center="London"
+            costAccessor="flightHours"
+          />
         </Wrapper>
       )
       expect(lastGeoFrameProps.zoomable).toBeUndefined()
@@ -456,7 +602,12 @@ describe("DistanceCartogram", () => {
     it("defaults zoomable to true with tileURL", () => {
       render(
         <Wrapper>
-          <DistanceCartogram points={samplePoints} center="London" costAccessor="flightHours" tileURL="https://tile/{z}/{x}/{y}.png" />
+          <DistanceCartogram
+            points={samplePoints}
+            center="London"
+            costAccessor="flightHours"
+            tileURL="https://tile/{z}/{x}/{y}.png"
+          />
         </Wrapper>
       )
       expect(lastGeoFrameProps.zoomable).toBe(true)

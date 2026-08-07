@@ -79,7 +79,7 @@ export function valueToAngle(
   min: number,
   max: number,
   sweepRad: number,
-  offsetRad: number,
+  offsetRad: number
 ): number {
   const range = max - min || 1
   const clamped = Math.max(min, Math.min(max, value))
@@ -123,18 +123,21 @@ export interface ArcBoundingBox {
  * const radius = Math.min((W - 2 * pad) / bbox.width, (H - 2 * pad) / bbox.height)
  * ```
  */
-export function computeArcBoundingBox(sweepDegrees: number = 240): ArcBoundingBox {
+export function computeArcBoundingBox(
+  sweepDegrees: number = 240
+): ArcBoundingBox {
   const { sweepRad, offsetRad } = sweepToAngles(sweepDegrees)
   const points: [number, number][] = [
     [Math.cos(offsetRad), Math.sin(offsetRad)],
     [Math.cos(offsetRad + sweepRad), Math.sin(offsetRad + sweepRad)],
-    [0, 0],
+    [0, 0]
   ]
   // Include any of the four cardinal points that fall within the
   // swept arc — they're often extrema, e.g. (0, -1) is the top of a
   // full half-circle.
   for (let a = 0; a < Math.PI * 2; a += Math.PI / 2) {
-    const norm = (((a - offsetRad) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2)
+    const norm =
+      (((a - offsetRad) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2)
     if (norm <= sweepRad + 1e-3) points.push([Math.cos(a), Math.sin(a)])
   }
   const xs = points.map((p) => p[0])
@@ -142,10 +145,13 @@ export function computeArcBoundingBox(sweepDegrees: number = 240): ArcBoundingBo
   const [minX, maxX] = getMinMax(xs)
   const [minY, maxY] = getMinMax(ys)
   return {
-    minX, maxX, minY, maxY,
+    minX,
+    maxX,
+    minY,
+    maxY,
     width: maxX - minX,
     height: maxY - minY,
     cx: (minX + maxX) / 2,
-    cy: (minY + maxY) / 2,
+    cy: (minY + maxY) / 2
   }
 }

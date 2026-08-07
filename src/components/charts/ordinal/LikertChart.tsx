@@ -1,13 +1,30 @@
 "use client"
 import type { Datum } from "../shared/datumTypes"
 import * as React from "react"
-import { useMemo, useCallback, forwardRef, useRef, useImperativeHandle } from "react"
+import {
+  useMemo,
+  useCallback,
+  forwardRef,
+  useRef,
+  useImperativeHandle
+} from "react"
 import StreamOrdinalFrame from "../../stream/StreamOrdinalFrame"
-import type { StreamOrdinalFrameProps, StreamOrdinalFrameHandle } from "../../stream/ordinalTypes"
+import type {
+  StreamOrdinalFrameProps,
+  StreamOrdinalFrameHandle
+} from "../../stream/ordinalTypes"
 import { useChartMode, useThemeDiverging } from "../shared/hooks"
 import type { LegendInteractionMode } from "../shared/hooks"
-import type { BaseChartProps, ChartAccessor, CategoryFormatFn } from "../shared/types"
-import { normalizeTooltip, defaultTooltipStyle, type TooltipProp } from "../../Tooltip/Tooltip"
+import type {
+  BaseChartProps,
+  ChartAccessor,
+  CategoryFormatFn
+} from "../shared/types"
+import {
+  normalizeTooltip,
+  defaultTooltipStyle,
+  type TooltipProp
+} from "../../Tooltip/Tooltip"
 import ChartError from "../shared/ChartError"
 import { SafeRender } from "../shared/withChartWrapper"
 import { validateArrayData } from "../shared/validateChartData"
@@ -20,7 +37,7 @@ import {
   useLikertAggregation,
   defaultDivergingScheme,
   NEUTRAL_NEG,
-  NEUTRAL_POS,
+  NEUTRAL_POS
 } from "../shared/useLikertAggregation"
 import { DEFAULT_LIKERT_LEVELS } from "./LikertChart.defaults"
 
@@ -64,7 +81,9 @@ const EMPTY_CATEGORY_INDEX_MAP = new Map<string, number>()
  * the polarity.
  */
 
-export interface LikertChartProps<TDatum extends Datum = Datum> extends BaseChartProps {
+export interface LikertChartProps<
+  TDatum extends Datum = Datum
+> extends BaseChartProps {
   data?: TDatum[]
 
   /** Question / item accessor — the ordinal axis. */
@@ -181,10 +200,9 @@ export interface LikertChartHandle extends RealtimeFrameHandle {
  * />
  * ```
  */
-export const LikertChart = forwardRef(function LikertChart<TDatum extends Datum = Datum>(
-  props: LikertChartProps<TDatum>,
-  ref: React.Ref<LikertChartHandle>
-) {
+export const LikertChart = forwardRef(function LikertChart<
+  TDatum extends Datum = Datum
+>(props: LikertChartProps<TDatum>, ref: React.Ref<LikertChartHandle>) {
   const resolved = useChartMode(props.mode, {
     width: props.width,
     height: props.height,
@@ -199,30 +217,60 @@ export const LikertChart = forwardRef(function LikertChart<TDatum extends Datum 
     valueLabel: props.valueLabel,
     showCategoryTicks: props.showCategoryTicks,
     orientation: props.orientation,
-      mobileInteraction: props.mobileInteraction,
+    mobileInteraction: props.mobileInteraction,
     mobileSemantics: props.mobileSemantics,
-    responsiveRules: props.responsiveRules,
-})
+    responsiveRules: props.responsiveRules
+  })
 
   const frameRef = useRef<StreamOrdinalFrameHandle>(null)
 
   const {
-    data, margin: userMargin, className,
-    categoryAccessor = "question", valueAccessor, levelAccessor, countAccessor = "count",
-    levels = DEFAULT_LIKERT_LEVELS, orientation = "horizontal",
-    colorScheme: colorSchemeProp, barPadding = 20,
-    tooltip, annotations, valueExtent, frameProps = {}, selection, linkedHover,
-    onObservation, onClick, hoverHighlight, chartId, valueFormat,
-    loading, loadingContent, emptyContent,
+    data,
+    margin: userMargin,
+    className,
+    categoryAccessor = "question",
+    valueAccessor,
+    levelAccessor,
+    countAccessor = "count",
+    levels = DEFAULT_LIKERT_LEVELS,
+    orientation = "horizontal",
+    colorScheme: colorSchemeProp,
+    barPadding = 20,
+    tooltip,
+    annotations,
+    valueExtent,
+    frameProps = {},
+    selection,
+    linkedHover,
+    onObservation,
+    onClick,
+    hoverHighlight,
+    chartId,
+    valueFormat,
+    loading,
+    loadingContent,
+    emptyContent,
     legendInteraction,
     legendPosition: legendPositionProp,
     categoryFormat,
     stroke,
     strokeWidth,
-    opacity,
+    opacity
   } = props
 
-  const { width, height, enableHover, showGrid, showLegend, title, description, summary, accessibleTable, categoryLabel, valueLabel } = resolved
+  const {
+    width,
+    height,
+    enableHover,
+    showGrid,
+    showLegend,
+    title,
+    description,
+    summary,
+    accessibleTable,
+    categoryLabel,
+    valueLabel
+  } = resolved
 
   const isDiverging = orientation === "horizontal"
   const isPushMode = data === undefined
@@ -234,7 +282,11 @@ export const LikertChart = forwardRef(function LikertChart<TDatum extends Datum 
   // is resolved to concrete colors inside defaultDivergingScheme.
   const themeDivergingScheme = useThemeDiverging()
   const colorScheme = useMemo(() => {
-    if (colorSchemeProp && Array.isArray(colorSchemeProp) && colorSchemeProp.length >= levels.length) {
+    if (
+      colorSchemeProp &&
+      Array.isArray(colorSchemeProp) &&
+      colorSchemeProp.length >= levels.length
+    ) {
       return colorSchemeProp
     }
     return defaultDivergingScheme(levels.length, themeDivergingScheme)
@@ -257,7 +309,7 @@ export const LikertChart = forwardRef(function LikertChart<TDatum extends Datum 
     levelAccessor,
     countAccessor,
     isDiverging,
-    frameRef,
+    frameRef
   })
 
   // ── Streaming legend (for margin adjustment only — legend is deterministic) ──
@@ -267,42 +319,48 @@ export const LikertChart = forwardRef(function LikertChart<TDatum extends Datum 
     colorBy: effectiveColorBy,
     colorScheme,
     showLegend,
-    legendPosition: legendPositionProp,
+    legendPosition: legendPositionProp
   })
   const { wrapPush, wrapPushMany } = streaming
 
   const wrappedPush = useCallback(
-    (d: Datum) => wrapPush((next: Datum) => {
-      accumulatorRef.current.push(next)
-      reAggregate(accumulatorRef.current)
-    })(d),
+    (d: Datum) =>
+      wrapPush((next: Datum) => {
+        accumulatorRef.current.push(next)
+        reAggregate(accumulatorRef.current)
+      })(d),
     [wrapPush, reAggregate, accumulatorRef]
   )
   const wrappedPushMany = useCallback(
-    (d: Datum[]) => wrapPushMany((next: Datum[]) => {
-      accumulatorRef.current.push(...next)
-      reAggregate(accumulatorRef.current)
-    })(d),
+    (d: Datum[]) =>
+      wrapPushMany((next: Datum[]) => {
+        accumulatorRef.current.push(...next)
+        reAggregate(accumulatorRef.current)
+      })(d),
     [wrapPushMany, reAggregate, accumulatorRef]
   )
 
-  useImperativeHandle(ref, () => ({
-    push: wrappedPush,
-    pushMany: wrappedPushMany,
-    remove: (id) => frameRef.current?.remove(id) ?? [],
-    update: (id, updater) => frameRef.current?.update(id, updater) ?? [],
-    replace: (rows: Datum[]) => frameRef.current?.replace(rows),
-    clear: () => {
-      accumulatorRef.current = []
-      streaming.resetCategories()
-      frameRef.current?.clear()
-    },
-    getData: () => frameRef.current?.getData() ?? [],
-    // Exposed for debuggability and test verification of streaming
-    // category order. The ordinal scale's domain is the source of truth
-    // for how categories appear in the rendered output.
-    getScales: () => frameRef.current?.getScales() ?? null
-  }), [wrappedPush, wrappedPushMany, accumulatorRef, streaming])
+  useImperativeHandle(
+    ref,
+    () => ({
+      push: wrappedPush,
+      pushMany: wrappedPushMany,
+      remove: (id) => frameRef.current?.remove(id) ?? [],
+      update: (id, updater) => frameRef.current?.update(id, updater) ?? [],
+      replace: (rows: Datum[]) => frameRef.current?.replace(rows),
+      clear: () => {
+        accumulatorRef.current = []
+        streaming.resetCategories()
+        frameRef.current?.clear()
+      },
+      getData: () => frameRef.current?.getData() ?? [],
+      // Exposed for debuggability and test verification of streaming
+      // category order. The ordinal scale's domain is the source of truth
+      // for how categories appear in the rendered output.
+      getScales: () => frameRef.current?.getScales() ?? null
+    }),
+    [wrappedPush, wrappedPushMany, accumulatorRef, streaming]
+  )
 
   // ── Chart setup ──────────────────────────────────────────────────────
   const setup = useChartSetup({
@@ -334,13 +392,17 @@ export const LikertChart = forwardRef(function LikertChart<TDatum extends Datum 
     hasTitle: !!title,
     // Mirrors the server likertChart config's legendAxisChrome: the bottom
     // axis is the value axis when diverging, the category axis otherwise.
-    axisChrome: { hasAxis: resolved.showAxes !== false, hasAxisLabel: isDiverging ? !!valueLabel : !!categoryLabel },
+    axisChrome: {
+      hasAxis: resolved.showAxes !== false,
+      hasAxisLabel: isDiverging ? !!valueLabel : !!categoryLabel
+    }
   })
 
   // ── Neutral color (for split halves) ────────────────────────────────
   const neutralColor = useMemo(() => {
     const n = levels.length
-    if (n % 2 !== 0) return levelColorMap.get(levels[Math.floor(n / 2)]) || "#888"
+    if (n % 2 !== 0)
+      return levelColorMap.get(levels[Math.floor(n / 2)]) || "#888"
     return "#888"
   }, [levels, levelColorMap])
 
@@ -359,20 +421,23 @@ export const LikertChart = forwardRef(function LikertChart<TDatum extends Datum 
     color: undefined,
     themeCategorical: undefined,
     colorScheme: undefined,
-    categoryIndexMap: EMPTY_CATEGORY_INDEX_MAP,  // stable; unused since extras supplies fill
+    categoryIndexMap: EMPTY_CATEGORY_INDEX_MAP, // stable; unused since extras supplies fill
     userPieceStyle: frameProps?.pieceStyle,
-    stroke, strokeWidth, opacity,
+    stroke,
+    strokeWidth,
+    opacity,
     effectiveSelectionHook: setup.effectiveSelectionHook,
     resolvedSelection: setup.resolvedSelection,
     baseStyleExtras: (d) => {
       const label = d.__likertLevelLabel || d.data?.__likertLevelLabel
       const level = d.__likertLevel || d.data?.__likertLevel
-      if (level === NEUTRAL_NEG || level === NEUTRAL_POS) return { fill: neutralColor }
+      if (level === NEUTRAL_NEG || level === NEUTRAL_POS)
+        return { fill: neutralColor }
       const key = label || level
-      return (key && levelColorMap.has(key))
+      return key && levelColorMap.has(key)
         ? { fill: levelColorMap.get(key)! }
         : { fill: "#888" }
-    },
+    }
   })
 
   // ── Tooltip ──────────────────────────────────────────────────────────
@@ -385,16 +450,24 @@ export const LikertChart = forwardRef(function LikertChart<TDatum extends Datum 
     return (d: Datum) => {
       const row = d.data || d
       const rawLevel = row.__likertLevel || "Unknown"
-      const level = (rawLevel === NEUTRAL_NEG || rawLevel === NEUTRAL_POS)
-        ? neutralLevelName
-        : rawLevel
+      const level =
+        rawLevel === NEUTRAL_NEG || rawLevel === NEUTRAL_POS
+          ? neutralLevelName
+          : rawLevel
       const category = row.__likertCategory || ""
       const rawPct = Math.abs(row.__likertPct || 0)
-      const pct = (rawLevel === NEUTRAL_NEG || rawLevel === NEUTRAL_POS) ? rawPct * 2 : rawPct
+      const pct =
+        rawLevel === NEUTRAL_NEG || rawLevel === NEUTRAL_POS
+          ? rawPct * 2
+          : rawPct
       const count = row.__likertCount || 0
-      return React.createElement("div", { className: "semiotic-tooltip", style: defaultTooltipStyle },
+      return React.createElement(
+        "div",
+        { className: "semiotic-tooltip", style: defaultTooltipStyle },
         React.createElement("div", { style: { fontWeight: "bold" } }, category),
-        React.createElement("div", { style: { marginTop: 4 } },
+        React.createElement(
+          "div",
+          { style: { marginTop: 4 } },
           `${level}: ${pct.toFixed(1)}% (n=${count})`
         )
       )
@@ -415,8 +488,12 @@ export const LikertChart = forwardRef(function LikertChart<TDatum extends Datum 
     if (data !== undefined && data.length === 0) return null
     // Matches `accessors` parameter shape on validateArrayData — any here is the
     // same alias the validator uses (string | function-with-unknown-signature).
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- mirrors validateArrayData's AccessorLike
-    const accessors: Record<string, string | ((...args: any[]) => any) | undefined> = { categoryAccessor }
+    /* eslint-disable @typescript-eslint/no-explicit-any -- mirrors validateArrayData's AccessorLike */
+    const accessors: Record<
+      string,
+      string | ((...args: any[]) => any) | undefined
+    > = { categoryAccessor }
+    /* eslint-enable @typescript-eslint/no-explicit-any */
     if (isRawMode) {
       if (valueAccessor) accessors.valueAccessor = valueAccessor
     } else {
@@ -427,17 +504,29 @@ export const LikertChart = forwardRef(function LikertChart<TDatum extends Datum 
       componentName: "LikertChart",
       data,
       accessors,
-      requiredProps: { levels },
+      requiredProps: { levels }
     })
-  }, [data, categoryAccessor, valueAccessor, levelAccessor, countAccessor, levels, isRawMode])
+  }, [
+    data,
+    categoryAccessor,
+    valueAccessor,
+    levelAccessor,
+    countAccessor,
+    levels,
+    isRawMode
+  ])
 
   // ── Legend ────────────────────────────────────────────────────────────
   const legendGroups = useMemo(() => {
-    return [{
-      styleFn: (item: { label: string }) => ({ fill: levelColorMap.get(item.label) || "#888" }),
-      items: levels.map((l) => ({ label: l })),
-      label: "",
-    }]
+    return [
+      {
+        styleFn: (item: { label: string }) => ({
+          fill: levelColorMap.get(item.label) || "#888"
+        }),
+        items: levels.map((l) => ({ label: l })),
+        label: ""
+      }
+    ]
   }, [levels, levelColorMap])
 
   const effectiveLegendProps = useMemo(() => {
@@ -445,11 +534,17 @@ export const LikertChart = forwardRef(function LikertChart<TDatum extends Datum 
       return {
         ...setup.legendBehaviorProps,
         legend: { legendGroups },
-        legendPosition: legendPositionProp || setup.legendPosition || "bottom",
+        legendPosition: legendPositionProp || setup.legendPosition || "bottom"
       }
     }
     return setup.legendBehaviorProps
-  }, [setup.legendBehaviorProps, setup.legendPosition, legendPositionProp, showLegend, legendGroups])
+  }, [
+    setup.legendBehaviorProps,
+    setup.legendPosition,
+    legendPositionProp,
+    showLegend,
+    legendGroups
+  ])
 
   const effectiveMargin = useMemo(() => {
     const m = { ...setup.margin }
@@ -463,14 +558,23 @@ export const LikertChart = forwardRef(function LikertChart<TDatum extends Datum 
       else if (pos === "right" && m.right < 110) m.right = 110
       else if (pos === "left" && m.left < 110) m.left = 110
     } else if (streaming.streamingMarginAdjust) {
-      for (const [key, val] of Object.entries(streaming.streamingMarginAdjust)) {
+      for (const [key, val] of Object.entries(
+        streaming.streamingMarginAdjust
+      )) {
         const k = key as keyof typeof m
         if (m[k] < val) m[k] = val
       }
     }
     if (isDiverging && m.left < 100) m.left = 100
     return m
-  }, [setup.margin, streaming.streamingMarginAdjust, isDiverging, isPushMode, showLegend, legendPositionProp])
+  }, [
+    setup.margin,
+    streaming.streamingMarginAdjust,
+    isDiverging,
+    isPushMode,
+    showLegend,
+    legendPositionProp
+  ])
 
   // ── Axis format ────────────────────────────────────────────────────
   const rFormat = useMemo(() => {
@@ -520,12 +624,15 @@ export const LikertChart = forwardRef(function LikertChart<TDatum extends Datum 
     ...(className && { className }),
     ...(props.animate != null && { animate: props.animate }),
     ...(props.axisExtent !== undefined && { axisExtent: props.axisExtent }),
-    ...(props.autoPlaceAnnotations !== undefined && { autoPlaceAnnotations: props.autoPlaceAnnotations }),
-    tooltipContent: tooltip === false
-      ? () => null
-      : tooltip === true
-        ? defaultTooltipContent
-        : (normalizeTooltip(tooltip) || defaultTooltipContent),
+    ...(props.autoPlaceAnnotations !== undefined && {
+      autoPlaceAnnotations: props.autoPlaceAnnotations
+    }),
+    tooltipContent:
+      tooltip === false
+        ? () => null
+        : tooltip === true
+          ? defaultTooltipContent
+          : normalizeTooltip(tooltip) || defaultTooltipContent,
     ...buildCustomBehaviorProps({
       linkedHover,
       selection,
@@ -534,17 +641,26 @@ export const LikertChart = forwardRef(function LikertChart<TDatum extends Datum 
       hoverHighlight,
       mobileInteraction: setup.mobileInteraction,
       customHoverBehavior: setup.customHoverBehavior,
-      customClickBehavior: setup.customClickBehavior,
+      customClickBehavior: setup.customClickBehavior
     }),
     ...(annotations && annotations.length > 0 && { annotations }),
     ...(valueExtent && { rExtent: valueExtent }),
     // frameProps spread last for escape hatch, but pieceStyle excluded to prevent
     // clobbering the HOC's color-resolved, selection-wrapped style function.
-    ...Object.fromEntries(Object.entries(frameProps).filter(([k]) => k !== "pieceStyle")),
+    ...Object.fromEntries(
+      Object.entries(frameProps).filter(([k]) => k !== "pieceStyle")
+    )
   }
 
   if (validationError) {
-    return <ChartError componentName="LikertChart" message={validationError} width={width} height={height} />
+    return (
+      <ChartError
+        componentName="LikertChart"
+        message={validationError}
+        width={width}
+        height={height}
+      />
+    )
   }
 
   return (

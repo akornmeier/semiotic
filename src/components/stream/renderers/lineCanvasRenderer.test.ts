@@ -1,7 +1,12 @@
 import { vi } from "vitest"
 import { lineCanvasRenderer } from "./lineCanvasRenderer"
 import { scaleLinear } from "d3-scale"
-import type { LineSceneNode, SceneNode, StreamScales, StreamLayout } from "../types"
+import type {
+  LineSceneNode,
+  SceneNode,
+  StreamScales,
+  StreamLayout
+} from "../types"
 import { createMockCanvasContext as createSharedMock } from "../../../test-utils/canvasMock"
 
 // Cast to the renderer-expected context shape — the shared mock exposes
@@ -25,7 +30,11 @@ function makeLayout(): StreamLayout {
 function makeLineNode(overrides: Partial<LineSceneNode> = {}): LineSceneNode {
   return {
     type: "line",
-    path: [[0, 100], [50, 50], [100, 0]],
+    path: [
+      [0, 100],
+      [50, 50],
+      [100, 0]
+    ],
     style: { stroke: "#007bff" },
     datum: [],
     ...overrides
@@ -136,7 +145,10 @@ describe("lineCanvasRenderer", () => {
     const ctx = createMockCanvasContext()
     const rectNode: SceneNode = {
       type: "rect",
-      x: 0, y: 0, w: 10, h: 10,
+      x: 0,
+      y: 0,
+      w: 10,
+      h: 10,
       style: { fill: "#ccc" },
       datum: {}
     }
@@ -150,8 +162,20 @@ describe("lineCanvasRenderer", () => {
   it("renders multiple lines", () => {
     const ctx = createMockCanvasContext()
     const nodes = [
-      makeLineNode({ path: [[0, 0], [10, 10]], style: { stroke: "#f00" } }),
-      makeLineNode({ path: [[20, 20], [30, 30]], style: { stroke: "#0f0" } })
+      makeLineNode({
+        path: [
+          [0, 0],
+          [10, 10]
+        ],
+        style: { stroke: "#f00" }
+      }),
+      makeLineNode({
+        path: [
+          [20, 20],
+          [30, 30]
+        ],
+        style: { stroke: "#0f0" }
+      })
     ]
 
     lineCanvasRenderer(ctx, nodes, makeScales(), makeLayout())
@@ -163,7 +187,11 @@ describe("lineCanvasRenderer", () => {
   it("renders fill area under line when fill and fillOpacity are set", () => {
     const ctx = createMockCanvasContext()
     const node = makeLineNode({
-      path: [[0, 100], [50, 50], [100, 0]],
+      path: [
+        [0, 100],
+        [50, 50],
+        [100, 0]
+      ],
       style: { stroke: "#007bff", fill: "#007bff", fillOpacity: 0.3 }
     })
 
@@ -208,9 +236,15 @@ describe("lineCanvasRenderer", () => {
     // Values go from 50 (below threshold) to 150 (above threshold) to 50 (below)
     // Threshold at 100 — crossings happen at interpolated points, not on exact values
     const node = makeLineNode({
-      path: [[0, 200], [100, 100], [200, 200]],
+      path: [
+        [0, 200],
+        [100, 100],
+        [200, 200]
+      ],
       rawValues: [50, 150, 50],
-      colorThresholds: [{ value: 100, color: "#dc3545", thresholdType: "greater" }],
+      colorThresholds: [
+        { value: 100, color: "#dc3545", thresholdType: "greater" }
+      ],
       style: { stroke: "#007bff" }
     })
 
@@ -239,7 +273,11 @@ describe("lineCanvasRenderer", () => {
   it("uses fast path when rawValues length mismatches path length", () => {
     const ctx = createMockCanvasContext()
     const node = makeLineNode({
-      path: [[0, 0], [50, 50], [100, 100]],
+      path: [
+        [0, 0],
+        [50, 50],
+        [100, 100]
+      ],
       colorThresholds: [{ value: 50, color: "#red", thresholdType: "greater" }],
       rawValues: [10, 20] // wrong length
     })
@@ -309,10 +347,18 @@ describe("lineCanvasRenderer", () => {
       }
     }
 
-    function makeNode(opts: { curve: Curve; decay: boolean; thresholds: boolean }): LineSceneNode {
+    function makeNode(opts: {
+      curve: Curve
+      decay: boolean
+      thresholds: boolean
+    }): LineSceneNode {
       const node: LineSceneNode = {
         type: "line",
-        path: [[0, 100], [50, 50], [100, 0]],
+        path: [
+          [0, 100],
+          [50, 50],
+          [100, 0]
+        ],
         style: { stroke: "#007bff" },
         datum: []
       }
@@ -322,7 +368,9 @@ describe("lineCanvasRenderer", () => {
       }
       if (opts.thresholds) {
         node.rawValues = [50, 150, 50]
-        node.colorThresholds = [{ value: 100, color: "#dc3545", thresholdType: "greater" }]
+        node.colorThresholds = [
+          { value: 100, color: "#dc3545", thresholdType: "greater" }
+        ]
       }
       return node
     }
@@ -333,8 +381,9 @@ describe("lineCanvasRenderer", () => {
         it("renders without crashing and resets globalAlpha to 1", () => {
           const ctx = createMockCanvasContext()
           const node = makeNode({ curve, decay, thresholds })
-          expect(() => lineCanvasRenderer(ctx, [node], makeScales(), makeLayout()))
-            .not.toThrow()
+          expect(() =>
+            lineCanvasRenderer(ctx, [node], makeScales(), makeLayout())
+          ).not.toThrow()
           expect(ctx.globalAlpha).toBe(1)
           expect(ctx.stroke).toHaveBeenCalled()
         })
@@ -355,8 +404,9 @@ describe("lineCanvasRenderer", () => {
             expect(strokeStyles).toContain("#007bff")
             expect(strokeStyles).toContain("#dc3545")
             // beginPath called once per segment (more than the fast-path's single call).
-            expect((ctx.beginPath as ReturnType<typeof vi.fn>).mock.calls.length)
-              .toBeGreaterThan(1)
+            expect(
+              (ctx.beginPath as ReturnType<typeof vi.fn>).mock.calls.length
+            ).toBeGreaterThan(1)
           })
         } else if (decay) {
           it("takes the decay path — one segment per edge, varying globalAlpha, curve ignored", () => {
@@ -365,22 +415,27 @@ describe("lineCanvasRenderer", () => {
             let _alpha = 1
             Object.defineProperty(ctx, "globalAlpha", {
               get: () => _alpha,
-              set: (v: number) => { _alpha = v; alphaValues.push(v) }
+              set: (v: number) => {
+                _alpha = v
+                alphaValues.push(v)
+              }
             })
 
             const node = makeNode({ curve, decay, thresholds })
             lineCanvasRenderer(ctx, [node], makeScales(), makeLayout())
 
             // Decay emits one stroke per edge — path has 3 points, so 2 edges.
-            expect((ctx.stroke as ReturnType<typeof vi.fn>).mock.calls.length)
-              .toBe(node.path.length - 1)
+            expect(
+              (ctx.stroke as ReturnType<typeof vi.fn>).mock.calls.length
+            ).toBe(node.path.length - 1)
             // Each edge's alpha should be in (0, 1) exclusive (decay-modulated).
-            const decayAlphas = alphaValues.filter(a => a > 0 && a < 1)
+            const decayAlphas = alphaValues.filter((a) => a > 0 && a < 1)
             expect(decayAlphas.length).toBeGreaterThan(0)
             // Decay path uses moveTo/lineTo even when curve is set — one
             // moveTo + one lineTo per segment.
-            expect((ctx.moveTo as ReturnType<typeof vi.fn>).mock.calls.length)
-              .toBe(node.path.length - 1)
+            expect(
+              (ctx.moveTo as ReturnType<typeof vi.fn>).mock.calls.length
+            ).toBe(node.path.length - 1)
           })
         } else {
           it(`takes the fast path${curve !== "none" ? " with curve interpolation" : ""}`, () => {
@@ -389,14 +444,21 @@ describe("lineCanvasRenderer", () => {
             lineCanvasRenderer(ctx, [node], makeScales(), makeLayout())
 
             // Fast path: single beginPath, single stroke.
-            expect((ctx.beginPath as ReturnType<typeof vi.fn>).mock.calls.length).toBe(1)
-            expect((ctx.stroke as ReturnType<typeof vi.fn>).mock.calls.length).toBe(1)
+            expect(
+              (ctx.beginPath as ReturnType<typeof vi.fn>).mock.calls.length
+            ).toBe(1)
+            expect(
+              (ctx.stroke as ReturnType<typeof vi.fn>).mock.calls.length
+            ).toBe(1)
 
             if (curve === "none") {
               // Linear fast path hits moveTo once + lineTo (path.length - 1) times.
-              expect((ctx.moveTo as ReturnType<typeof vi.fn>).mock.calls.length).toBe(1)
-              expect((ctx.lineTo as ReturnType<typeof vi.fn>).mock.calls.length)
-                .toBe(node.path.length - 1)
+              expect(
+                (ctx.moveTo as ReturnType<typeof vi.fn>).mock.calls.length
+              ).toBe(1)
+              expect(
+                (ctx.lineTo as ReturnType<typeof vi.fn>).mock.calls.length
+              ).toBe(node.path.length - 1)
             }
             // With a curve factory, d3-shape's line generator drives the context;
             // the call mix of moveTo / lineTo / bezierCurveTo depends on the

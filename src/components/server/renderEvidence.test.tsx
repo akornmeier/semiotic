@@ -12,13 +12,13 @@ import { renderChart, renderChartWithEvidence } from "./renderToStaticSVG"
 
 const lineData = Array.from({ length: 12 }, (_, i) => ({
   month: i + 1,
-  revenue: 100 + i * 12,
+  revenue: 100 + i * 12
 }))
 
 const barData = [
   { product: "Widget", units: 480 },
   { product: "Gadget", units: 620 },
-  { product: "Sprocket", units: 290 },
+  { product: "Sprocket", units: 290 }
 ]
 
 describe("renderChartWithEvidence", () => {
@@ -27,7 +27,7 @@ describe("renderChartWithEvidence", () => {
       data: lineData,
       xAccessor: "month",
       yAccessor: "revenue",
-      title: "Revenue",
+      title: "Revenue"
     }
     const svgOnly = renderChart("LineChart", props)
     const { svg } = renderChartWithEvidence("LineChart", props)
@@ -39,7 +39,7 @@ describe("renderChartWithEvidence", () => {
       data: lineData,
       xAccessor: "month",
       yAccessor: "revenue",
-      title: "Revenue over time",
+      title: "Revenue over time"
     })
     expect(evidence.component).toBe("LineChart")
     expect(evidence.frameType).toBe("xy")
@@ -61,7 +61,7 @@ describe("renderChartWithEvidence", () => {
     const { svg, evidence } = renderChartWithEvidence("LineChart", {
       data: [],
       xAccessor: "month",
-      yAccessor: "revenue",
+      yAccessor: "revenue"
     })
     expect(svg).toContain("<svg")
     expect(evidence.status).toBe("empty")
@@ -72,16 +72,22 @@ describe("renderChartWithEvidence", () => {
 
   it("normalizes pre-grouped AreaChart data and counts only painted marks", () => {
     const { svg, evidence } = renderChartWithEvidence("AreaChart", {
-      data: [{
-        series: "alpha",
-        coordinates: [{ x: 0, y: 1 }, { x: 1, y: 3 }, { x: 2, y: 2 }],
-      }],
+      data: [
+        {
+          series: "alpha",
+          coordinates: [
+            { x: 0, y: 1 },
+            { x: 1, y: 3 },
+            { x: 2, y: 2 }
+          ]
+        }
+      ],
       areaBy: "series",
       lineDataAccessor: "coordinates",
       xAccessor: "x",
       yAccessor: "y",
       width: 400,
-      height: 220,
+      height: 220
     })
     expect(svg).toMatch(/<path[^>]+d="M/)
     expect(evidence.status).toBe("ok")
@@ -93,7 +99,7 @@ describe("renderChartWithEvidence", () => {
       data: barData,
       categoryAccessor: "product",
       valueAccessor: "units",
-      title: "Sales",
+      title: "Sales"
     })
     expect(evidence.frameType).toBe("ordinal")
     expect(evidence.empty).toBe(false)
@@ -112,8 +118,8 @@ describe("renderChartWithEvidence", () => {
       thresholds: [
         { at: 0, level: "danger" },
         { at: 0.95, level: "warning" },
-        { at: 0.99, level: "success" },
-      ],
+        { at: 0.99, level: "success" }
+      ]
     })
     expect(svg).toContain('data-semiotic-component="BigNumber"')
     expect(svg).toContain("97%")
@@ -128,9 +134,9 @@ describe("renderChartWithEvidence", () => {
     const { evidence } = renderChartWithEvidence("SankeyDiagram", {
       edges: [
         { source: "A", target: "B", value: 10 },
-        { source: "B", target: "C", value: 6 },
+        { source: "B", target: "C", value: 6 }
       ],
-      title: "Flow",
+      title: "Flow"
     })
     expect(evidence.frameType).toBe("network")
     expect(evidence.empty).toBe(false)
@@ -150,8 +156,16 @@ describe("renderChartWithEvidence", () => {
           properties: { name: "California", value: 39 },
           geometry: {
             type: "Polygon",
-            coordinates: [[[-124, 32], [-114, 32], [-114, 42], [-124, 42], [-124, 32]]],
-          },
+            coordinates: [
+              [
+                [-124, 32],
+                [-114, 32],
+                [-114, 42],
+                [-124, 42],
+                [-124, 32]
+              ]
+            ]
+          }
         },
         {
           type: "Feature",
@@ -159,12 +173,20 @@ describe("renderChartWithEvidence", () => {
           properties: { name: "Texas", value: 29 },
           geometry: {
             type: "Polygon",
-            coordinates: [[[-106, 26], [-93, 26], [-93, 36], [-106, 36], [-106, 26]]],
-          },
-        },
+            coordinates: [
+              [
+                [-106, 26],
+                [-93, 26],
+                [-93, 36],
+                [-106, 36],
+                [-106, 26]
+              ]
+            ]
+          }
+        }
       ],
       valueAccessor: "value",
-      title: "States",
+      title: "States"
     })
     expect(evidence.frameType).toBe("geo")
     expect(evidence.empty).toBe(false)
@@ -178,8 +200,8 @@ describe("renderChartWithEvidence", () => {
       yAccessor: "revenue",
       annotations: [
         { type: "y-threshold", value: 150, label: "Target" },
-        { type: "label", month: 6, revenue: 172, label: "Mid-year" },
-      ],
+        { type: "label", month: 6, revenue: 172, label: "Mid-year" }
+      ]
     })
     expect(evidence.annotationCount).toBe(2)
   })
@@ -188,7 +210,7 @@ describe("renderChartWithEvidence", () => {
     const { evidence } = renderChartWithEvidence("LineChart", {
       data: lineData,
       xAccessor: "month",
-      yAccessor: "revenue",
+      yAccessor: "revenue"
     })
     expect(evidence.ariaLabel).toMatch(/xy chart, \d+ marks/)
   })
@@ -209,18 +231,25 @@ describe("axisExtent SSR parity", () => {
   const ordinalData = [
     { category: "A", value: 47 },
     { category: "B", value: 23 },
-    { category: "C", value: 31 },
+    { category: "C", value: 31 }
   ]
   const xyData = [
     { x: 3, y: 47 },
     { x: 17, y: 23 },
-    { x: 29, y: 31 },
+    { x: 29, y: 31 }
   ]
 
   it("ordinal: exact pins the value-axis domain and renders an endpoint tick", () => {
-    const base = { data: ordinalData, categoryAccessor: "category", valueAccessor: "value" }
+    const base = {
+      data: ordinalData,
+      categoryAccessor: "category",
+      valueAccessor: "value"
+    }
     const dflt = renderChartWithEvidence("BarChart", base)
-    const exact = renderChartWithEvidence("BarChart", { ...base, axisExtent: "exact" })
+    const exact = renderChartWithEvidence("BarChart", {
+      ...base,
+      axisExtent: "exact"
+    })
     // Domain (bar heights) pinned to the data max.
     expect(exact.evidence.yDomain).toEqual([0, 47])
     expect(exact.evidence.yDomain).not.toEqual(dflt.evidence.yDomain)
@@ -233,7 +262,10 @@ describe("axisExtent SSR parity", () => {
   it("xy: exact pins the y-domain and renders min/max endpoint ticks", () => {
     const base = { data: xyData, xAccessor: "x", yAccessor: "y" }
     const dflt = renderChartWithEvidence("LineChart", base)
-    const exact = renderChartWithEvidence("LineChart", { ...base, axisExtent: "exact" })
+    const exact = renderChartWithEvidence("LineChart", {
+      ...base,
+      axisExtent: "exact"
+    })
     expect(exact.evidence.yDomain).toEqual([23, 47])
     expect(exact.evidence.yDomain).not.toEqual(dflt.evidence.yDomain)
     expect(exact.svg).toContain(">47<") // data max
@@ -248,11 +280,8 @@ describe("axisExtent SSR parity", () => {
       yAccessor: "y",
       axisExtent: "exact",
       frameProps: {
-        axes: [
-          { orient: "bottom" },
-          { orient: "left", extent: "nice" },
-        ],
-      },
+        axes: [{ orient: "bottom" }, { orient: "left", extent: "nice" }]
+      }
     })
     expect(mixed.evidence.yDomain![0]).toBeLessThan(23)
     expect(mixed.evidence.yDomain![1]).toBeGreaterThan(47)
@@ -276,11 +305,14 @@ describe("HOC prop → SSR frame parity", () => {
       { category: "A", value: 10, kind: "x" },
       { category: "A", value: 12, kind: "y" },
       { category: "B", value: 8, kind: "x" },
-      { category: "B", value: 15, kind: "y" },
+      { category: "B", value: 15, kind: "y" }
     ]
     const base = { data, categoryAccessor: "category", valueAccessor: "value" }
     const plain = renderChartWithEvidence("SwarmPlot", base).evidence
-    const symbol = renderChartWithEvidence("SwarmPlot", { ...base, symbolBy: "kind" }).evidence
+    const symbol = renderChartWithEvidence("SwarmPlot", {
+      ...base,
+      symbolBy: "kind"
+    }).evidence
     // Without symbolBy: plain circles. With symbolBy: d3-shape glyph marks.
     expect(plain.markCountByType.symbol ?? 0).toBe(0)
     expect(plain.markCountByType.point ?? 0).toBe(4)
@@ -291,11 +323,14 @@ describe("HOC prop → SSR frame parity", () => {
     const data = [
       { x: 1, y: 4, kind: "x" },
       { x: 2, y: 7, kind: "y" },
-      { x: 3, y: 5, kind: "x" },
+      { x: 3, y: 5, kind: "x" }
     ]
     const base = { data, xAccessor: "x", yAccessor: "y" }
     const plain = renderChartWithEvidence("Scatterplot", base).evidence
-    const symbol = renderChartWithEvidence("Scatterplot", { ...base, symbolBy: "kind" }).evidence
+    const symbol = renderChartWithEvidence("Scatterplot", {
+      ...base,
+      symbolBy: "kind"
+    }).evidence
     expect(plain.markCountByType.symbol ?? 0).toBe(0)
     expect(symbol.markCountByType.symbol).toBe(3)
   })
@@ -303,14 +338,25 @@ describe("HOC prop → SSR frame parity", () => {
   it("SwarmPlot: symbolMap pins categories to explicit shapes", () => {
     const data = [
       { category: "A", value: 10, kind: "hit" },
-      { category: "B", value: 8, kind: "miss" },
+      { category: "B", value: 8, kind: "miss" }
     ]
-    const base = { data, categoryAccessor: "category", valueAccessor: "value", symbolBy: "kind" }
+    const base = {
+      data,
+      categoryAccessor: "category",
+      valueAccessor: "value",
+      symbolBy: "kind"
+    }
     // Glyphs render as <path> elements. Swapping the map must swap the shapes:
     // if symbolMap reached the scene the two SVGs differ; if it were ignored
     // (auto-assigned by first-seen order) they'd be identical.
-    const svg = renderChart("SwarmPlot", { ...base, symbolMap: { hit: "star", miss: "cross" } })
-    const swapped = renderChart("SwarmPlot", { ...base, symbolMap: { hit: "cross", miss: "star" } })
+    const svg = renderChart("SwarmPlot", {
+      ...base,
+      symbolMap: { hit: "star", miss: "cross" }
+    })
+    const swapped = renderChart("SwarmPlot", {
+      ...base,
+      symbolMap: { hit: "cross", miss: "star" }
+    })
     expect(svg).toContain("<path")
     expect(svg).not.toBe(swapped)
   })
@@ -319,11 +365,14 @@ describe("HOC prop → SSR frame parity", () => {
     const data = [
       { step: "Visit", value: 1000 },
       { step: "Signup", value: 400 },
-      { step: "Paid", value: 120 },
+      { step: "Paid", value: 120 }
     ]
     const base = { data, stepAccessor: "step", valueAccessor: "value" }
     const dflt = renderChart("FunnelChart", base)
-    const custom = renderChart("FunnelChart", { ...base, connectorOpacity: 0.42 })
+    const custom = renderChart("FunnelChart", {
+      ...base,
+      connectorOpacity: 0.42
+    })
     expect(custom).not.toBe(dflt)
     expect(custom).toContain("0.42")
   })
@@ -333,11 +382,19 @@ describe("HOC prop → SSR frame parity", () => {
       { lane: "Team A", phase: "plan", value: 3 },
       { lane: "Team A", phase: "build", value: 5 },
       { lane: "Team B", phase: "plan", value: 2 },
-      { lane: "Team B", phase: "ship", value: 4 },
+      { lane: "Team B", phase: "ship", value: 4 }
     ]
-    const base = { data, categoryAccessor: "lane", subcategoryAccessor: "phase", valueAccessor: "value" }
+    const base = {
+      data,
+      categoryAccessor: "lane",
+      subcategoryAccessor: "phase",
+      valueAccessor: "value"
+    }
     const dflt = renderChart("SwimlaneChart", base)
-    const track = renderChart("SwimlaneChart", { ...base, trackFill: "#eeeeee" })
+    const track = renderChart("SwimlaneChart", {
+      ...base,
+      trackFill: "#eeeeee"
+    })
     expect(track).not.toBe(dflt)
     expect(track).toContain("#eeeeee")
   })
@@ -352,10 +409,12 @@ describe("RenderEvidence — resolved margin / plot rect", () => {
     const { svg, evidence } = renderChartWithEvidence("LineChart", {
       data: lineData,
       xAccessor: "month",
-      yAccessor: "revenue",
+      yAccessor: "revenue"
     })
     expect(evidence.margin).toBeDefined()
-    const translateMatch = svg.match(/id="data-area" transform="translate\(([\d.]+),([\d.]+)\)"/)
+    const translateMatch = svg.match(
+      /id="data-area" transform="translate\(([\d.]+),([\d.]+)\)"/
+    )
     expect(translateMatch).toBeTruthy()
     const [, tx, ty] = translateMatch as RegExpMatchArray
     expect(evidence.margin?.left).toBeCloseTo(Number(tx))
@@ -363,18 +422,27 @@ describe("RenderEvidence — resolved margin / plot rect", () => {
     expect(evidence.plot).toEqual({
       x: evidence.margin?.left,
       y: evidence.margin?.top,
-      width: evidence.width - (evidence.margin?.left ?? 0) - (evidence.margin?.right ?? 0),
-      height: evidence.height - (evidence.margin?.top ?? 0) - (evidence.margin?.bottom ?? 0),
+      width:
+        evidence.width -
+        (evidence.margin?.left ?? 0) -
+        (evidence.margin?.right ?? 0),
+      height:
+        evidence.height -
+        (evidence.margin?.top ?? 0) -
+        (evidence.margin?.bottom ?? 0)
     })
   })
 
   it("reflects an auto-reserved legend margin, not just the caller's input margin", () => {
-    const grouped = lineData.map((d, i) => ({ ...d, series: i % 2 === 0 ? "A" : "B" }))
+    const grouped = lineData.map((d, i) => ({
+      ...d,
+      series: i % 2 === 0 ? "A" : "B"
+    }))
     const withoutLegend = renderChartWithEvidence("LineChart", {
       data: grouped,
       xAccessor: "month",
       yAccessor: "revenue",
-      lineBy: "series",
+      lineBy: "series"
     })
     const withLegend = renderChartWithEvidence("LineChart", {
       data: grouped,
@@ -382,7 +450,7 @@ describe("RenderEvidence — resolved margin / plot rect", () => {
       yAccessor: "revenue",
       lineBy: "series",
       showLegend: true,
-      legendPosition: "bottom",
+      legendPosition: "bottom"
     })
     // A bottom legend grows the reserved bottom margin beyond the default —
     // the exact "legend eats into the plot" case a hand-drawn overlay can't
@@ -390,7 +458,9 @@ describe("RenderEvidence — resolved margin / plot rect", () => {
     expect(withLegend.evidence.margin?.bottom).toBeGreaterThan(
       withoutLegend.evidence.margin?.bottom ?? 0
     )
-    const translateMatch = withLegend.svg.match(/id="data-area" transform="translate\(([\d.]+),([\d.]+)\)"/)
+    const translateMatch = withLegend.svg.match(
+      /id="data-area" transform="translate\(([\d.]+),([\d.]+)\)"/
+    )
     const [, tx, ty] = translateMatch as RegExpMatchArray
     expect(withLegend.evidence.margin?.left).toBeCloseTo(Number(tx))
     expect(withLegend.evidence.margin?.top).toBeCloseTo(Number(ty))

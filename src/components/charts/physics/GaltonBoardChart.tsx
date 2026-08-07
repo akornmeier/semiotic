@@ -18,7 +18,10 @@ import {
   styleFromColorAccessor
 } from "./physicsChartUtils"
 import type { StyleRule } from "../shared/styleRules"
-import { usePhysicsHocHandle, type PhysicsFrameHandle } from "./physicsHocHandle"
+import {
+  usePhysicsHocHandle,
+  type PhysicsFrameHandle
+} from "./physicsHocHandle"
 import {
   composePhysicsFrameGraphics,
   renderPhysicsChartState,
@@ -52,7 +55,8 @@ export interface GaltonBoardReferenceLine {
 }
 
 export interface GaltonBoardChartProps<TDatum extends Datum = Datum>
-  extends Omit<BaseChartProps, "margin" | "mode" | "selection">,
+  extends
+    Omit<BaseChartProps, "margin" | "mode" | "selection">,
     PhysicsSharedChartProps {
   data?: TDatum[]
   size?: [number, number]
@@ -184,7 +188,8 @@ function galtonBoardOverlay(
             {rows.map((row, index) => {
               if (row.value <= 0) return null
               const x = area.plot.x + (index + 0.5) * laneWidth
-              const y = yBottom - (row.value / maxValue) * area.plot.height * 0.9
+              const y =
+                yBottom - (row.value / maxValue) * area.plot.height * 0.9
               return (
                 <text
                   key={`${row.label}-${index}`}
@@ -204,7 +209,10 @@ function galtonBoardOverlay(
         {referenceLineArray.map((line, index) => {
           const value = Number(line.value)
           if (!Number.isFinite(value)) return null
-          const ratio = Math.max(0, Math.min(1, (value - domainStart) / domainSpan))
+          const ratio = Math.max(
+            0,
+            Math.min(1, (value - domainStart) / domainSpan)
+          )
           const x = area.plot.x + ratio * area.plot.width
           const color = line.color ?? "var(--semiotic-warning, #f28e2b)"
           const labelY =
@@ -310,7 +318,8 @@ export const GaltonBoardChart = forwardRef(function GaltonBoardChart<
     accessibleTable: modeAccessibleTable
   } = layoutMode
   const resolvedBallRadius =
-    ballRadius ?? (chartMode === "sparkline" ? 1.5 : chartMode === "context" ? 4 : 6)
+    ballRadius ??
+    (chartMode === "sparkline" ? 1.5 : chartMode === "context" ? 4 : 6)
   const frameRef = useRef<StreamPhysicsFrameHandle>(null)
   const resolvedPegRows = Math.max(1, Math.round(pegRows ?? bins - 1))
   const resolvedValueExtent = useMemo(
@@ -352,7 +361,15 @@ export const GaltonBoardChart = forwardRef(function GaltonBoardChart<
         size: chartSize,
         valueExtent: resolvedValueExtent
       }),
-    [bins, chartData, chartSize, resolvedBallRadius, resolvedValueExtent, seed, valueAccessor]
+    [
+      bins,
+      chartData,
+      chartSize,
+      resolvedBallRadius,
+      resolvedValueExtent,
+      seed,
+      valueAccessor
+    ]
   )
   const rerun = usePhysicsRerun(layout.config, rerunMS, paused)
 
@@ -380,7 +397,14 @@ export const GaltonBoardChart = forwardRef(function GaltonBoardChart<
         spawns: [spawn as PhysicsQueuedSpawn]
       }
     },
-    [bins, chartSize, resolvedBallRadius, resolvedValueExtent, seed, valueAccessor]
+    [
+      bins,
+      chartSize,
+      resolvedBallRadius,
+      resolvedValueExtent,
+      seed,
+      valueAccessor
+    ]
   )
   usePhysicsHocHandle(ref, {
     frameRef,
@@ -393,14 +417,16 @@ export const GaltonBoardChart = forwardRef(function GaltonBoardChart<
       ? ("side" as ChartAccessor<Datum, string>)
       : (colorBy as ChartAccessor<Datum, string> | undefined)
   const bodyStyle = useMemo(
-    () => styleFromColorAccessor(resolvedColorBy, "#4e79a7", {
-      styleRules,
-      valueAccessor: valueAccessor as string | ((d: Datum) => unknown),
-    }),
+    () =>
+      styleFromColorAccessor(resolvedColorBy, "#4e79a7", {
+        styleRules,
+        valueAccessor: valueAccessor as string | ((d: Datum) => unknown)
+      }),
     [resolvedColorBy, styleRules, valueAccessor]
   )
   const semanticItems = useMemo(
-    () => projectionRowsToSemanticItems(layout.projectionRows, chartSize, "bin"),
+    () =>
+      projectionRowsToSemanticItems(layout.projectionRows, chartSize, "bin"),
     [chartSize, layout.projectionRows]
   )
 

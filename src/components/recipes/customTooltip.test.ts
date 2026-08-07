@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest"
 import {
   buildTooltipEntries,
   extractTooltipDatum,
-  formatTooltipValue,
+  formatTooltipValue
 } from "./customTooltip"
 
 describe("custom tooltip helpers", () => {
@@ -13,14 +13,14 @@ describe("custom tooltip helpers", () => {
           category: "Planning",
           amount: 72,
           _transitionKey: "internal",
-          onClick: () => null,
-        },
-      },
+          onClick: () => null
+        }
+      }
     }
 
     expect(extractTooltipDatum(payload)).toEqual({
       category: "Planning",
-      amount: 72,
+      amount: 72
     })
   })
 
@@ -31,18 +31,23 @@ describe("custom tooltip helpers", () => {
           category: "Class 1",
           value: 124.25,
           rows: 42,
-          survived: true,
-        },
+          survived: true
+        }
       },
       {
         labels: { category: "Passenger class" },
-        maxEntries: 2,
+        maxEntries: 2
       }
     )
 
     expect(entries).toEqual([
-      { key: "category", label: "Passenger class", value: "Class 1", formatted: "Class 1" },
-      { key: "value", label: "value", value: 124.25, formatted: "124.25" },
+      {
+        key: "category",
+        label: "Passenger class",
+        value: "Class 1",
+        formatted: "Class 1"
+      },
+      { key: "value", label: "value", value: 124.25, formatted: "124.25" }
     ])
   })
 

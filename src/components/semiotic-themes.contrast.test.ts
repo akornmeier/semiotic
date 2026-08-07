@@ -81,7 +81,7 @@ const KNOWN_LOW_CONTRAST_MARKS: Record<string, string[]> = {
     "#bcbd22",
     "#17becf",
     "warning:#f0ad4e",
-    "info:#00a2ce",
+    "info:#00a2ce"
   ],
   "high-contrast": ["#E69F00", "#56B4E9", "#F0E442"],
   pastels: [
@@ -92,7 +92,7 @@ const KNOWN_LOW_CONTRAST_MARKS: Record<string, string[]> = {
     "success:#9ad4a3",
     "danger:#e8869a",
     "warning:#f0c888",
-    "info:#9cb8e0",
+    "info:#9cb8e0"
   ],
   "bi-tool": ["success:#10b981", "warning:#f59e0b"],
   italian: ["#c8a415", "warning:#c8a415"],
@@ -103,9 +103,9 @@ const KNOWN_LOW_CONTRAST_MARKS: Record<string, string[]> = {
     "#84cc16",
     "success:#10d870",
     "warning:#ffaa33",
-    "info:#06b6d4",
+    "info:#06b6d4"
   ],
-  carbon: ["warning:#f1c21b"],
+  carbon: ["warning:#f1c21b"]
 }
 
 const STATUS_ROLES = ["success", "danger", "warning", "error", "info"] as const

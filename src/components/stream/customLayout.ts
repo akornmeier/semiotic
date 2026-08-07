@@ -1,7 +1,12 @@
 import type { ReactNode } from "react"
 import type { Datum } from "../charts/shared/datumTypes"
 import type { MarginType } from "../types/marginType"
-import type { SceneNode, StreamScales, Style, ThemeSemanticColors } from "./types"
+import type {
+  SceneNode,
+  StreamScales,
+  Style,
+  ThemeSemanticColors
+} from "./types"
 import type { CustomLayoutSelection } from "./customLayoutSelection"
 
 /**
@@ -82,7 +87,10 @@ export interface LayoutResult {
    * selection changes re-run the layout. Pairs with `useCustomLayoutSelection`
    * for the `overlays`.
    */
-  restyle?: (node: SceneNode, selection: CustomLayoutSelection | null) => Partial<Style> | void
+  restyle?: (
+    node: SceneNode,
+    selection: CustomLayoutSelection | null
+  ) => Partial<Style> | void
 }
 
 /**

@@ -31,13 +31,18 @@ export function wrapWithDataHint<T extends { data?: Datum }>(
 
   const proxy = new Proxy(datum, {
     get(target, prop, receiver) {
-      if (typeof prop === "string" && !(prop in target) && target.data && prop in target.data) {
+      if (
+        typeof prop === "string" &&
+        !(prop in target) &&
+        target.data &&
+        prop in target.data
+      ) {
         const key = `${callbackName}:${prop}`
         if (!warned.has(key)) {
           warned.add(key)
           console.warn(
             `[Semiotic] "${callbackName}" callback accessed "${prop}" on the wrapper object, but it only exists on ".data". ` +
-            `Use d.data.${prop} (or d.data?.${prop}) instead. Frame callbacks receive RealtimeNode/RealtimeEdge wrappers, not your raw data.`
+              `Use d.data.${prop} (or d.data?.${prop}) instead. Frame callbacks receive RealtimeNode/RealtimeEdge wrappers, not your raw data.`
           )
         }
       }

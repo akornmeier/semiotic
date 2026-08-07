@@ -22,11 +22,13 @@ export const MultiAxisLineChartCapability: ChartCapability = {
 
   intentScores: {
     "compare-series": 4,
-    "trend": 3,
-    "correlation": 3,
+    trend: 3,
+    correlation: 3
   },
 
-  caveats: () => ["dual axes can mislead — only use when measures share interpretation"],
+  caveats: () => [
+    "dual axes can mislead — only use when measures share interpretation"
+  ],
 
   buildProps: (profile) => {
     const numericFields = Object.entries(profile.fields)
@@ -36,7 +38,7 @@ export const MultiAxisLineChartCapability: ChartCapability = {
     return {
       data: profile.data,
       xAccessor: profile.primary.x,
-      series: numericFields,
+      series: numericFields
     }
-  },
+  }
 }

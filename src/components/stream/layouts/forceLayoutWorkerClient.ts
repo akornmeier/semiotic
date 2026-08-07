@@ -11,7 +11,7 @@ import {
   ModuleWorkerSession,
   createSharedWorkerSessionHolder,
   moduleWorkerErrorFromPayload,
-  parseModuleWorkerErrorField,
+  parseModuleWorkerErrorField
 } from "../moduleWorkerSession"
 
 export type ForceLayoutExecution = "auto" | "worker" | "sync"
@@ -73,9 +73,10 @@ export function createForceLayoutWorker(): Worker {
   // Keep the literal ESM URL expression for Vite/Webpack worker-asset
   // discovery. tsup's CJS output has no import.meta.url, so resolve from the
   // emitted CJS filename there instead.
-  const workerUrl = typeof import.meta.url === "string" && import.meta.url
-    ? new URL("./forceLayoutWorker.js", import.meta.url)
-    : commonJsWorkerModuleUrl("forceLayoutWorker.js")
+  const workerUrl =
+    typeof import.meta.url === "string" && import.meta.url
+      ? new URL("./forceLayoutWorker.js", import.meta.url)
+      : commonJsWorkerModuleUrl("forceLayoutWorker.js")
   return new Worker(workerUrl, {
     type: "module",
     name: "semiotic-force-layout"
@@ -89,11 +90,15 @@ export function createFrameForceWorkerRequest(
   size: [number, number],
   previousPositions?: Map<string, { x: number; y: number }> | null
 ): FrameForceWorkerRequest {
-  const radiusOf = resolveNodeSizeFn(config.nodeSize, config.nodeSizeRange, nodes)
+  const radiusOf = resolveNodeSizeFn(
+    config.nodeSize,
+    config.nodeSizeRange,
+    nodes
+  )
   const serializedNodes: RealtimeNode[] = nodes.map((node) => {
     const previous = previousPositions?.get(node.id)
-    const x = node.x !== 0 || node.y !== 0 ? node.x : previous?.x ?? 0
-    const y = node.x !== 0 || node.y !== 0 ? node.y : previous?.y ?? 0
+    const x = node.x !== 0 || node.y !== 0 ? node.x : (previous?.x ?? 0)
+    const y = node.x !== 0 || node.y !== 0 ? node.y : (previous?.y ?? 0)
     return {
       id: node.id,
       x,
@@ -149,7 +154,10 @@ export function createFrameForceWorkerRequest(
  * so request-id / abort / terminate plumbing is shared with ProcessSankey.
  */
 export class ForceLayoutWorkerSession {
-  private readonly session: ModuleWorkerSession<ForceWorkerRequest, ForceWorkerResponse>
+  private readonly session: ModuleWorkerSession<
+    ForceWorkerRequest,
+    ForceWorkerResponse
+  >
 
   constructor(worker: Worker = createForceLayoutWorker()) {
     this.session = new ModuleWorkerSession({
@@ -162,15 +170,15 @@ export class ForceLayoutWorkerSession {
           return {
             requestId,
             ok: false as const,
-            error: moduleWorkerErrorFromPayload(error),
+            error: moduleWorkerErrorFromPayload(error)
           }
         }
         return {
           requestId,
           ok: true as const,
-          payload: { positions: response.positions ?? {} },
+          payload: { positions: response.positions ?? {} }
         }
-      },
+      }
     })
   }
 
@@ -180,7 +188,7 @@ export class ForceLayoutWorkerSession {
 
   request(
     request: ForceWorkerRequest,
-    signal?: AbortSignal,
+    signal?: AbortSignal
   ): Promise<ForceWorkerResponse> {
     return this.session.request(request, signal)
   }
@@ -191,7 +199,7 @@ export class ForceLayoutWorkerSession {
 }
 
 const sharedForceLayoutSession = createSharedWorkerSessionHolder(
-  () => new ForceLayoutWorkerSession(),
+  () => new ForceLayoutWorkerSession()
 )
 
 /** Test helper: drop the shared session so the next call creates a fresh Worker. */
@@ -205,7 +213,7 @@ export function _resetSharedForceLayoutSessionForTest(): void {
  */
 export function runForceLayoutWorker(
   request: ForceWorkerRequest,
-  signal?: AbortSignal,
+  signal?: AbortSignal
 ): Promise<ForceWorkerResponse> {
   if (!canUseForceWorker()) {
     return Promise.reject(new Error("Web Workers are unavailable"))

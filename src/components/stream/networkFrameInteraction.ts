@@ -5,10 +5,7 @@
 import type { HoverData } from "../realtime/types"
 import { buildHoverData, type HoverPointerCoords } from "./hoverUtils"
 import { findNearestNetworkNode } from "./NetworkCanvasHitTester"
-import type {
-  NetworkSceneEdge,
-  NetworkSceneNode
-} from "./networkTypes"
+import type { NetworkSceneEdge, NetworkSceneNode } from "./networkTypes"
 import type { Quadtree } from "d3-quadtree"
 import type { NetworkCircleNode } from "./networkTypes"
 
@@ -75,8 +72,9 @@ export function resolveNetworkPointerHit(options: {
   return { kind: "hit", hover }
 }
 
-export function pointerFromMouseEvent(
-  e: { clientX: number; clientY: number }
-): HoverPointerCoords {
+export function pointerFromMouseEvent(e: {
+  clientX: number
+  clientY: number
+}): HoverPointerCoords {
   return { clientX: e.clientX, clientY: e.clientY }
 }

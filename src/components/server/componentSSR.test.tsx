@@ -31,7 +31,11 @@ import { DotPlot } from "../charts/ordinal/DotPlot"
 import { TemporalHistogram } from "../charts/realtime/RealtimeHistogram"
 
 // Standalone SSR for equivalence tests
-import { renderXYToStaticSVG, renderOrdinalToStaticSVG, renderChart } from "./renderToStaticSVG"
+import {
+  renderXYToStaticSVG,
+  renderOrdinalToStaticSVG,
+  renderChart
+} from "./renderToStaticSVG"
 
 // ── Test data ───────────────────────────────────────────────────────────
 
@@ -40,20 +44,20 @@ const xyData = [
   { x: 2, y: 25 },
   { x: 3, y: 15 },
   { x: 4, y: 30 },
-  { x: 5, y: 20 },
+  { x: 5, y: 20 }
 ]
 
 const categoryData = [
   { category: "A", value: 30 },
   { category: "B", value: 50 },
-  { category: "C", value: 20 },
+  { category: "C", value: 20 }
 ]
 
 const stackData = [
   { category: "A", group: "X", value: 10 },
   { category: "A", group: "Y", value: 20 },
   { category: "B", group: "X", value: 15 },
-  { category: "B", group: "Y", value: 25 },
+  { category: "B", group: "Y", value: 25 }
 ]
 
 const boxData = [
@@ -66,14 +70,14 @@ const boxData = [
   { category: "B", value: 12 },
   { category: "B", value: 18 },
   { category: "B", value: 22 },
-  { category: "B", value: 28 },
+  { category: "B", value: 28 }
 ]
 
 const heatmapData = [
   { x: 0, y: 0, value: 5 },
   { x: 0, y: 1, value: 8 },
   { x: 1, y: 0, value: 3 },
-  { x: 1, y: 1, value: 12 },
+  { x: 1, y: 1, value: 12 }
 ]
 
 // ── Helpers ──────────────────────────────────────────────────────────────
@@ -95,7 +99,7 @@ function differenceFixture() {
     { x: 5, a: 13, b: 8 },
     { x: 6, a: 10, b: 11 },
     { x: 7, a: 7, b: 13 },
-    { x: 8, a: 5, b: 15 },
+    { x: 8, a: 5, b: 15 }
   ]
 }
 
@@ -109,7 +113,13 @@ function countOccurrences(html: string, tag: string): number {
 describe("Component SSR — XY Charts", () => {
   it("LineChart renders SVG path elements, not canvas", () => {
     const html = renderComponent(
-      <LineChart data={xyData} xAccessor="x" yAccessor="y" width={400} height={300} />
+      <LineChart
+        data={xyData}
+        xAccessor="x"
+        yAccessor="y"
+        width={400}
+        height={300}
+      />
     )
 
     // Should NOT contain canvas elements
@@ -129,7 +139,7 @@ describe("Component SSR — XY Charts", () => {
       xAccessor: "x",
       yAccessor: "y",
       width: 400,
-      height: 200,
+      height: 200
     })
 
     // Primary-mode LineChart starts its plot at x=70/y=50. The former
@@ -145,7 +155,7 @@ describe("Component SSR — XY Charts", () => {
         data={[
           { time: 100, value: 5 },
           { time: 900, value: 7 },
-          { time: 2100, value: 4 },
+          { time: 2100, value: 4 }
         ]}
         width={420}
         height={240}
@@ -159,7 +169,13 @@ describe("Component SSR — XY Charts", () => {
 
   it("AreaChart renders area path with fill", () => {
     const html = renderComponent(
-      <AreaChart data={xyData} xAccessor="x" yAccessor="y" width={400} height={300} />
+      <AreaChart
+        data={xyData}
+        xAccessor="x"
+        yAccessor="y"
+        width={400}
+        height={300}
+      />
     )
 
     expect(html).not.toContain("<canvas")
@@ -194,11 +210,11 @@ describe("Component SSR — XY Charts", () => {
       gradientFill: {
         colorStops: [
           { offset: 0, color: "#22c55e" },
-          { offset: 1, color: "#14532d" },
-        ],
+          { offset: 1, color: "#14532d" }
+        ]
       },
       width: 400,
-      height: 300,
+      height: 300
     })
 
     expect(svg).toContain("<linearGradient")
@@ -207,32 +223,35 @@ describe("Component SSR — XY Charts", () => {
     expect(svg).toContain('fill="url(#')
   })
 
-  it.each(["LineChart", "AreaChart"] as const)("renderChart('%s', …) preserves lineGradient", (component) => {
-    const svg = renderChart(component, {
-      data: xyData,
-      xAccessor: "x",
-      yAccessor: "y",
-      lineGradient: {
-        colorStops: [
-          { offset: 0, color: "#ff0000" },
-          { offset: 1, color: "#0000ff" },
-        ],
-      },
-      width: 400,
-      height: 300,
-    })
-    expect(svg).toContain("stroke-gradient")
-    expect(svg).toContain('stop-color="#ff0000"')
-    expect(svg).toContain('stop-color="#0000ff"')
-    expect(svg).toMatch(/stroke="url\(#.*stroke-gradient\)"/)
-  })
+  it.each(["LineChart", "AreaChart"] as const)(
+    "renderChart('%s', …) preserves lineGradient",
+    (component) => {
+      const svg = renderChart(component, {
+        data: xyData,
+        xAccessor: "x",
+        yAccessor: "y",
+        lineGradient: {
+          colorStops: [
+            { offset: 0, color: "#ff0000" },
+            { offset: 1, color: "#0000ff" }
+          ]
+        },
+        width: 400,
+        height: 300
+      })
+      expect(svg).toContain("stroke-gradient")
+      expect(svg).toContain('stop-color="#ff0000"')
+      expect(svg).toContain('stop-color="#0000ff"')
+      expect(svg).toMatch(/stroke="url\(#.*stroke-gradient\)"/)
+    }
+  )
 
   it("uses the shared sparkline mode contract in renderChart", () => {
     const svg = renderChart("LineChart", {
       data: xyData,
       xAccessor: "x",
       yAccessor: "y",
-      mode: "sparkline",
+      mode: "sparkline"
     })
     expect(svg).toContain('width="120"')
     expect(svg).toContain('height="24"')
@@ -246,7 +265,7 @@ describe("Component SSR — XY Charts", () => {
       xAccessor: "x",
       yAccessor: "y",
       width: 400,
-      height: 300,
+      height: 300
     })
     const explicitSvg = renderChart("LineChart", {
       data: xyData,
@@ -255,7 +274,7 @@ describe("Component SSR — XY Charts", () => {
       color: "#123456",
       lineWidth: 7,
       width: 400,
-      height: 300,
+      height: 300
     })
 
     expect(defaultSvg).toContain('stroke="#007bff"')
@@ -271,7 +290,7 @@ describe("Component SSR — XY Charts", () => {
       yAccessor: "y",
       gradientFill: true,
       width: 400,
-      height: 300,
+      height: 300
     })
     const closedArea = svg.match(/<path[^>]*d="[^"]*Z"[^>]*>/)?.[0]
 
@@ -298,7 +317,7 @@ describe("Component SSR — XY Charts", () => {
         seriesBAccessor="b"
         width={400}
         height={300}
-      />,
+      />
     )
 
     expect(html).not.toContain("<canvas")
@@ -315,24 +334,28 @@ describe("Component SSR — XY Charts", () => {
     // that paints quadrants + centerlines + corner labels.
     const svg = renderChart("QuadrantChart", {
       data: [
-        { x: 2, y: 9 }, { x: 9, y: 8 }, { x: 3, y: 5 }, { x: 7, y: 4 },
+        { x: 2, y: 9 },
+        { x: 9, y: 8 },
+        { x: 3, y: 5 },
+        { x: 7, y: 4 }
       ],
       xAccessor: "x",
       yAccessor: "y",
       xCenter: 5,
       yCenter: 5,
       quadrants: {
-        topLeft:     { label: "QW", color: "#22c55e" },
-        topRight:    { label: "SB", color: "#3b82f6" },
-        bottomLeft:  { label: "FI", color: "#94a3b8" },
-        bottomRight: { label: "MP", color: "#ef4444" },
+        topLeft: { label: "QW", color: "#22c55e" },
+        topRight: { label: "SB", color: "#3b82f6" },
+        bottomLeft: { label: "FI", color: "#94a3b8" },
+        bottomRight: { label: "MP", color: "#ef4444" }
       },
       width: 400,
-      height: 400,
+      height: 400
     })
 
     // Four filled <rect> quadrant backgrounds.
-    const filledRects = svg.match(/<rect[^>]*fill="(#22c55e|#3b82f6|#94a3b8|#ef4444)"/g) || []
+    const filledRects =
+      svg.match(/<rect[^>]*fill="(#22c55e|#3b82f6|#94a3b8|#ef4444)"/g) || []
     expect(filledRects.length).toBe(4)
     // Two centerlines + their labels (text elements).
     expect(svg).toMatch(/<line[^>]*x1="\d/)
@@ -358,7 +381,7 @@ describe("Component SSR — XY Charts", () => {
       width: 380,
       height: 380,
       theme: "carbon-dark",
-      showLegend: false,
+      showLegend: false
     })
 
     expect(svg).toContain("<path")
@@ -371,7 +394,7 @@ describe("Component SSR — XY Charts", () => {
       { x: 1, y: 10, group: "A" },
       { x: 2, y: 20, group: "A" },
       { x: 1, y: 15, group: "B" },
-      { x: 2, y: 25, group: "B" },
+      { x: 2, y: 25, group: "B" }
     ]
     const html = renderComponent(
       <StackedAreaChart
@@ -390,36 +413,56 @@ describe("Component SSR — XY Charts", () => {
   it.each([
     ["LineChart", { data: xyData, xAccessor: "x", yAccessor: "y" }],
     ["AreaChart", { data: xyData, xAccessor: "x", yAccessor: "y" }],
-    ["StackedAreaChart", {
-      data: xyData.flatMap(d => [
-        { ...d, group: "A" },
-        { x: d.x, y: d.y * 0.6, group: "B" },
-      ]),
-      xAccessor: "x",
-      yAccessor: "y",
-      areaBy: "group",
-    }],
-  ] as const)("renderChart('%s', …) preserves curve interpolation in SSR", (component, chartProps) => {
-    const linear = renderChart(component, { ...chartProps, curve: "linear", width: 400, height: 300 })
-    const smooth = renderChart(component, { ...chartProps, curve: "monotoneX", width: 400, height: 300 })
+    [
+      "StackedAreaChart",
+      {
+        data: xyData.flatMap((d) => [
+          { ...d, group: "A" },
+          { x: d.x, y: d.y * 0.6, group: "B" }
+        ]),
+        xAccessor: "x",
+        yAccessor: "y",
+        areaBy: "group"
+      }
+    ]
+  ] as const)(
+    "renderChart('%s', …) preserves curve interpolation in SSR",
+    (component, chartProps) => {
+      const linear = renderChart(component, {
+        ...chartProps,
+        curve: "linear",
+        width: 400,
+        height: 300
+      })
+      const smooth = renderChart(component, {
+        ...chartProps,
+        curve: "monotoneX",
+        width: 400,
+        height: 300
+      })
 
-    // The curve must reach the scene serializer: d3's monotone output emits
-    // cubic Bézier commands whereas the linear path contains only segments.
-    expect(smooth).not.toBe(linear)
-    expect(smooth).toMatch(/<path[^>]*d="M[^"]*C/)
-  })
+      // The curve must reach the scene serializer: d3's monotone output emits
+      // cubic Bézier commands whereas the linear path contains only segments.
+      expect(smooth).not.toBe(linear)
+      expect(smooth).toMatch(/<path[^>]*d="M[^"]*C/)
+    }
+  )
 
   it("uses StackedAreaChart's monotoneX default when curve is omitted", () => {
     const svg = renderChart("StackedAreaChart", {
       data: [
-        { x: 0, y: 2, group: "A" }, { x: 1, y: 6, group: "A" }, { x: 2, y: 3, group: "A" },
-        { x: 0, y: 1, group: "B" }, { x: 1, y: 2, group: "B" }, { x: 2, y: 4, group: "B" },
+        { x: 0, y: 2, group: "A" },
+        { x: 1, y: 6, group: "A" },
+        { x: 2, y: 3, group: "A" },
+        { x: 0, y: 1, group: "B" },
+        { x: 1, y: 2, group: "B" },
+        { x: 2, y: 4, group: "B" }
       ],
       xAccessor: "x",
       yAccessor: "y",
       areaBy: "group",
       width: 400,
-      height: 300,
+      height: 300
     })
     expect(svg).toMatch(/<path[^>]*d="M[^"]*C/)
     expect(svg).toContain(">A<")
@@ -432,7 +475,7 @@ describe("Component SSR — XY Charts", () => {
         { x: 1, y: 10, group: "A" },
         { x: 2, y: 20, group: "A" },
         { x: 1, y: 15, group: "B" },
-        { x: 2, y: 25, group: "B" },
+        { x: 2, y: 25, group: "B" }
       ],
       xAccessor: "x",
       yAccessor: "y",
@@ -441,7 +484,7 @@ describe("Component SSR — XY Charts", () => {
       areaOpacity: 1,
       lineWidth: 5,
       width: 400,
-      height: 300,
+      height: 300
     })
 
     expect(svg).toContain('fill-opacity="1"')
@@ -450,7 +493,13 @@ describe("Component SSR — XY Charts", () => {
 
   it("Scatterplot renders circle elements", () => {
     const html = renderComponent(
-      <Scatterplot data={xyData} xAccessor="x" yAccessor="y" width={400} height={300} />
+      <Scatterplot
+        data={xyData}
+        xAccessor="x"
+        yAccessor="y"
+        width={400}
+        height={300}
+      />
     )
 
     expect(html).not.toContain("<canvas")
@@ -501,12 +550,12 @@ describe("Component SSR — Ordinal Charts", () => {
       valueAccessor: "value",
       color: "#9E8FFF",
       width: 400,
-      height: 300,
+      height: 300
     })
 
     // Without colorBy, BarChart's HOC resolves one shared fill. The
     // frame-level palette fallback used to color these by category on SSR.
-    expect((svg.match(/fill="#9E8FFF"/g) || [])).toHaveLength(3)
+    expect(svg.match(/fill="#9E8FFF"/g) || []).toHaveLength(3)
   })
 
   it("StackedBarChart renders stacked rect elements", () => {
@@ -565,7 +614,7 @@ describe("Component SSR — Ordinal Charts", () => {
       innerRadius: 80,
       centerContent: <span>Total: 100</span>,
       width: 600,
-      height: 400,
+      height: 400
     })
 
     // HOC primary margins are 70/50/40/60, placing the radial center at
@@ -600,7 +649,7 @@ describe("Component SSR — Ordinal Charts", () => {
       categoryAccessor: "category",
       valueAccessor: "value",
       width: 400,
-      height: 300,
+      height: 300
     })
 
     // LIGHT_THEME.categorical[0], which is what BoxPlot resolves through
@@ -701,8 +750,14 @@ describe("Component SSR — Equivalence with renderToStaticSVG", () => {
 
     // Component SSR
     const componentHTML = renderComponent(
-      <LineChart data={xyData} xAccessor="x" yAccessor="y" width={500} height={300}
-        frameProps={{ margin }} />
+      <LineChart
+        data={xyData}
+        xAccessor="x"
+        yAccessor="y"
+        width={500}
+        height={300}
+        frameProps={{ margin }}
+      />
     )
 
     // Standalone SSR
@@ -712,7 +767,7 @@ describe("Component SSR — Equivalence with renderToStaticSVG", () => {
       xAccessor: "x",
       yAccessor: "y",
       size: [500, 300],
-      margin,
+      margin
     })
 
     // Extract path d attributes from both
@@ -748,12 +803,16 @@ describe("Component SSR — Equivalence with renderToStaticSVG", () => {
       data: categoryData,
       oAccessor: "category",
       rAccessor: "value",
-      size: [500, 400],
+      size: [500, 400]
     })
 
     // Count data rects (exclude axis/background rects by checking for fill color)
-    const componentDataRects = (componentHTML.match(/<rect[^>]*fill="#[0-9a-f]{6}"/gi) || []).length
-    const standaloneDataRects = (standaloneSVG.match(/<rect[^>]*fill="#[0-9a-f]{6}"/gi) || []).length
+    const componentDataRects = (
+      componentHTML.match(/<rect[^>]*fill="#[0-9a-f]{6}"/gi) || []
+    ).length
+    const standaloneDataRects = (
+      standaloneSVG.match(/<rect[^>]*fill="#[0-9a-f]{6}"/gi) || []
+    ).length
 
     expect(componentDataRects).toBe(standaloneDataRects)
     expect(componentDataRects).toBe(3) // 3 categories
@@ -775,7 +834,7 @@ describe("Component SSR — Equivalence with renderToStaticSVG", () => {
       data: xyData,
       xAccessor: "x",
       yAccessor: "y",
-      size: [500, 300],
+      size: [500, 300]
     })
 
     const componentCircles = countOccurrences(componentHTML, "circle")

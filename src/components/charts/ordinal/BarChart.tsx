@@ -1,14 +1,29 @@
 "use client"
 import type { Datum } from "../shared/datumTypes"
 import { filterSparseArray } from "../shared/sparseArray"
-import { buildBaseMetadataProps, buildCustomBehaviorProps, buildTooltipProps } from "../shared/streamPropsHelpers"
+import {
+  buildBaseMetadataProps,
+  buildCustomBehaviorProps,
+  buildTooltipProps
+} from "../shared/streamPropsHelpers"
 import * as React from "react"
 import { useMemo, forwardRef, useRef } from "react"
 import StreamOrdinalFrame from "../../stream/StreamOrdinalFrame"
-import type { StreamOrdinalFrameProps, StreamOrdinalFrameHandle } from "../../stream/ordinalTypes"
-import { useSortedData, useChartMode, useThemeCategorical } from "../shared/hooks"
+import type {
+  StreamOrdinalFrameProps,
+  StreamOrdinalFrameHandle
+} from "../../stream/ordinalTypes"
+import {
+  useSortedData,
+  useChartMode,
+  useThemeCategorical
+} from "../shared/hooks"
 import type { LegendInteractionMode } from "../shared/hooks"
-import type { BaseChartProps, ChartAccessor, CategoryFormatFn } from "../shared/types"
+import type {
+  BaseChartProps,
+  ChartAccessor,
+  CategoryFormatFn
+} from "../shared/types"
 import { type TooltipProp } from "../../Tooltip/Tooltip"
 import { buildOrdinalTooltip } from "../shared/tooltipUtils"
 import ChartError from "../shared/ChartError"
@@ -20,13 +35,18 @@ import { resolveOrdinalAxisChrome } from "../../legendLayout"
 import { useOrdinalStreaming } from "../shared/useOrdinalStreaming"
 import { useOrdinalPieceStyle } from "../shared/useOrdinalPieceStyle"
 import { makeRuleValueResolver, type StyleRule } from "../shared/styleRules"
-import { buildRegressionAnnotation, type RegressionProp } from "../shared/regressionUtils"
+import {
+  buildRegressionAnnotation,
+  type RegressionProp
+} from "../shared/regressionUtils"
 import { normalizeGradient, type GradientInput } from "../shared/gradient"
 
 /**
  * BarChart component props
  */
-export interface BarChartProps<TDatum extends Datum = Datum> extends BaseChartProps {
+export interface BarChartProps<
+  TDatum extends Datum = Datum
+> extends BaseChartProps {
   /**
    * Array of data rows. Each row should have a category and a numeric value.
    * Omit when using the push API.
@@ -218,7 +238,9 @@ export interface BarChartProps<TDatum extends Datum = Datum> extends BaseChartPr
  * `frameProps` or use StreamOrdinalFrame directly. See
  * {@link https://semiotic.nteract.io/charts/bar-chart} for live demos.
  */
-export const BarChart = forwardRef(function BarChart<TDatum extends Datum = Datum>(props: BarChartProps<TDatum>, ref: React.Ref<RealtimeFrameHandle>) {
+export const BarChart = forwardRef(function BarChart<
+  TDatum extends Datum = Datum
+>(props: BarChartProps<TDatum>, ref: React.Ref<RealtimeFrameHandle>) {
   const resolved = useChartMode(props.mode, {
     width: props.width,
     height: props.height,
@@ -235,7 +257,7 @@ export const BarChart = forwardRef(function BarChart<TDatum extends Datum = Datu
     orientation: props.orientation,
     mobileInteraction: props.mobileInteraction,
     mobileSemantics: props.mobileSemantics,
-    responsiveRules: props.responsiveRules,
+    responsiveRules: props.responsiveRules
   })
 
   const frameRef = useRef<StreamOrdinalFrameHandle>(null)
@@ -251,7 +273,8 @@ export const BarChart = forwardRef(function BarChart<TDatum extends Datum = Datu
     colorBy,
     colorScheme,
     sort = false,
-    barPadding = 40, roundedTop,
+    barPadding = 40,
+    roundedTop,
     gradientFill = false,
     styleRules,
     baselinePadding = false,
@@ -277,10 +300,22 @@ export const BarChart = forwardRef(function BarChart<TDatum extends Datum = Datu
     opacity,
     showCategoryTicks,
     categoryFormat,
-    dataIdAccessor,
+    dataIdAccessor
   } = props
 
-  const { width, height, enableHover, showGrid, showLegend, title, description, summary, accessibleTable, categoryLabel, valueLabel } = resolved
+  const {
+    width,
+    height,
+    enableHover,
+    showGrid,
+    showLegend,
+    title,
+    description,
+    summary,
+    accessibleTable,
+    categoryLabel,
+    valueLabel
+  } = resolved
 
   const safeData = useMemo(() => filterSparseArray(data), [data])
 
@@ -316,14 +351,14 @@ export const BarChart = forwardRef(function BarChart<TDatum extends Datum = Datu
       showAxes: resolved.showAxes,
       projection: orientation === "horizontal" ? "horizontal" : "vertical",
       hasCategoryLabel: !!categoryLabel,
-      hasValueLabel: !!valueLabel,
-    }),
+      hasValueLabel: !!valueLabel
+    })
   })
 
   const { effectiveLegendProps, effectiveMargin } = useOrdinalStreaming({
     ref,
     frameRef,
-    setup,
+    setup
   })
 
   // ── Dev-mode warnings ─────────────────────────────────────────────────
@@ -340,32 +375,42 @@ export const BarChart = forwardRef(function BarChart<TDatum extends Datum = Datu
   // Value resolver for threshold-based style rules — reads the bar's value
   // so `{ when: { gt: 10 } }` needs no `field`. Stable for string accessors.
   const resolveRuleValue = useMemo(
-    () => makeRuleValueResolver(valueAccessor as string | ((d: Datum) => unknown)),
-    [valueAccessor],
+    () =>
+      makeRuleValueResolver(valueAccessor as string | ((d: Datum) => unknown)),
+    [valueAccessor]
   )
 
   // Consolidated piece-style — base fill, style rules, user overlay,
   // primitive props, and selection wrap all happen inside the shared hook.
   // Each ordinal HOC drops ~25 lines of recipe by calling this.
   const pieceStyle = useOrdinalPieceStyle({
-    colorBy, colorScale: setup.colorScale,
-    color, themeCategorical, colorScheme, categoryIndexMap,
+    colorBy,
+    colorScale: setup.colorScale,
+    color,
+    themeCategorical,
+    colorScheme,
+    categoryIndexMap,
     userPieceStyle: frameProps?.pieceStyle,
-    stroke, strokeWidth, opacity,
-    styleRules, resolveRuleValue,
+    stroke,
+    strokeWidth,
+    opacity,
+    styleRules,
+    resolveRuleValue,
     effectiveSelectionHook: setup.effectiveSelectionHook,
-    resolvedSelection: setup.resolvedSelection,
+    resolvedSelection: setup.resolvedSelection
   })
 
   // Default tooltip — pass valueFormat so the tooltip matches the value axis.
   const defaultTooltipContent = useMemo(
-    () => buildOrdinalTooltip({
-      categoryAccessor,
-      valueAccessor,
-      groupAccessor: colorBy && colorBy !== categoryAccessor ? colorBy : undefined,
-      groupLabel: typeof colorBy === "string" ? colorBy : "group",
-      valueFormat,
-    }),
+    () =>
+      buildOrdinalTooltip({
+        categoryAccessor,
+        valueAccessor,
+        groupAccessor:
+          colorBy && colorBy !== categoryAccessor ? colorBy : undefined,
+        groupLabel: typeof colorBy === "string" ? colorBy : "group",
+        valueFormat
+      }),
     [categoryAccessor, valueAccessor, colorBy, valueFormat]
   )
 
@@ -378,7 +423,10 @@ export const BarChart = forwardRef(function BarChart<TDatum extends Datum = Datu
   // new object for legacy inputs, and PipelineStore.updateConfig compares
   // config by reference, so a fresh identity each render would force rebuilds.
   // Declared before the early returns to satisfy rules-of-hooks.
-  const normalizedGradientFill = useMemo(() => normalizeGradient(gradientFill), [gradientFill])
+  const normalizedGradientFill = useMemo(
+    () => normalizeGradient(gradientFill),
+    [gradientFill]
+  )
 
   if (setup.earlyReturn) return setup.earlyReturn
 
@@ -386,9 +434,17 @@ export const BarChart = forwardRef(function BarChart<TDatum extends Datum = Datu
   const error = validateArrayData({
     componentName: "BarChart",
     data: data,
-    accessors: { categoryAccessor, valueAccessor },
+    accessors: { categoryAccessor, valueAccessor }
   })
-  if (error) return <ChartError componentName="BarChart" message={error} width={width} height={height} />
+  if (error)
+    return (
+      <ChartError
+        componentName="BarChart"
+        message={error}
+        width={width}
+        height={height}
+      />
+    )
 
   // Splice the `regression` sugar into annotations as a `trend`
   // annotation. Trend goes first so user-supplied annotations paint
@@ -424,24 +480,47 @@ export const BarChart = forwardRef(function BarChart<TDatum extends Datum = Datu
     showCategoryTicks,
     oSort: sort,
     ...effectiveLegendProps,
-    ...buildBaseMetadataProps({ title, description, summary, accessibleTable, className, animate: props.animate, maxDevicePixelRatio: props.maxDevicePixelRatio, axisExtent: props.axisExtent, autoPlaceAnnotations: props.autoPlaceAnnotations }),
+    ...buildBaseMetadataProps({
+      title,
+      description,
+      summary,
+      accessibleTable,
+      className,
+      animate: props.animate,
+      maxDevicePixelRatio: props.maxDevicePixelRatio,
+      axisExtent: props.axisExtent,
+      autoPlaceAnnotations: props.autoPlaceAnnotations
+    }),
     ...buildTooltipProps({ tooltip, defaultTooltipContent }),
     ...buildCustomBehaviorProps({
-      linkedHover, selection, onObservation, onClick, hoverHighlight,
+      linkedHover,
+      selection,
+      onObservation,
+      onClick,
+      hoverHighlight,
       mobileInteraction: setup.mobileInteraction,
       customHoverBehavior: setup.customHoverBehavior,
-      customClickBehavior: setup.customClickBehavior,
+      customClickBehavior: setup.customClickBehavior
     }),
-    ...(resolvedAnnotations && resolvedAnnotations.length > 0 && { annotations: resolvedAnnotations }),
+    ...(resolvedAnnotations &&
+      resolvedAnnotations.length > 0 && { annotations: resolvedAnnotations }),
     ...(valueExtent && { rExtent: valueExtent }),
     // frameProps spread last for escape hatch, but pieceStyle is excluded
     // to prevent clobbering the HOC's color-resolved, selection-wrapped style.
-    ...Object.fromEntries(Object.entries(frameProps).filter(([k]) => k !== "pieceStyle")),
+    ...Object.fromEntries(
+      Object.entries(frameProps).filter(([k]) => k !== "pieceStyle")
+    )
   }
 
-  return <SafeRender componentName="BarChart" width={width} height={height}><StreamOrdinalFrame ref={frameRef} {...streamProps} /></SafeRender>
+  return (
+    <SafeRender componentName="BarChart" width={width} height={height}>
+      <StreamOrdinalFrame ref={frameRef} {...streamProps} />
+    </SafeRender>
+  )
 }) as unknown as {
-  <TDatum extends Datum = Datum>(props: BarChartProps<TDatum> & React.RefAttributes<RealtimeFrameHandle>): React.ReactElement | null
+  <TDatum extends Datum = Datum>(
+    props: BarChartProps<TDatum> & React.RefAttributes<RealtimeFrameHandle>
+  ): React.ReactElement | null
   displayName?: string
 }
 BarChart.displayName = "BarChart"

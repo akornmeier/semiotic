@@ -93,7 +93,12 @@ function defaultRowId(
     const value = (datum as Record<string, unknown>)[idAccessor]
     if (value != null) return String(value)
   }
-  if (datum != null && typeof datum === "object" && "id" in datum && datum.id != null) {
+  if (
+    datum != null &&
+    typeof datum === "object" &&
+    "id" in datum &&
+    datum.id != null
+  ) {
     return String(datum.id)
   }
   return `physics-row-${index}`
@@ -150,139 +155,134 @@ export function usePhysicsHocHandle(
     }
   }
 
-  useImperativeHandle(
-    ref,
-    (): PhysicsFrameHandle => {
-      const knownRows = knownRowsRef.current
-      const bodyIdsByDatum = bodyIdsByDatumRef.current
+  useImperativeHandle(ref, (): PhysicsFrameHandle => {
+    const knownRows = knownRowsRef.current
+    const bodyIdsByDatum = bodyIdsByDatumRef.current
 
-      function resolveOne(datum: Datum, index: number): PhysicsDatumSpawnResult {
-        const result = spawnDatum(datum, index)
-        const datumId =
-          result.datumId || defaultRowId(datum, index, idAccessor)
-        return {
-          datumId,
-          spawns: result.spawns.map((spawn) => ({
-            ...spawn,
-            // Drop deferred spawnAt so push lands immediately
-            spawnAt: undefined
-          }))
-        }
-      }
-
-      function pushResolved(
-        results: Array<{ datum: Datum; result: PhysicsDatumSpawnResult }>
-      ): void {
-        const spawns: PhysicsQueuedSpawn[] = []
-        for (const { datum, result } of results) {
-          knownRows.set(result.datumId, datum)
-          bodyIdsByDatum.set(
-            result.datumId,
-            result.spawns.map((spawn) => spawn.id)
-          )
-          spawns.push(...result.spawns)
-        }
-        if (!spawns.length) return
-        const frame = frameRef.current
-        if (!frame) {
-          if (process.env.NODE_ENV !== "production") {
-            console.warn(
-              "[semiotic/physics] push() called before the physics frame mounted (loading/empty early-return). Omit data for push mode and ensure the chart is mounted."
-            )
-          }
-          return
-        }
-        frame.pushMany(spawns)
-        frame.step(0)
-      }
-
-      function resolveKnownDatum(rowId: string): Datum | undefined {
-        const known = knownRows.get(rowId)
-        if (known) return known
-        const bodyIds = bodyIdsByDatum.get(rowId) ?? [rowId]
-        for (const bodyId of bodyIds) {
-          const fromBody = readBodyDatum(frameRef.current, bodyId)
-          if (fromBody) {
-            knownRows.set(rowId, fromBody)
-            if (!bodyIdsByDatum.has(rowId)) bodyIdsByDatum.set(rowId, [bodyId])
-            return fromBody
-          }
-        }
-        return undefined
-      }
-
+    function resolveOne(datum: Datum, index: number): PhysicsDatumSpawnResult {
+      const result = spawnDatum(datum, index)
+      const datumId = result.datumId || defaultRowId(datum, index, idAccessor)
       return {
-        push: (datum) => {
-          pushResolved([{ datum, result: resolveOne(datum, knownRows.size) }])
-        },
-        pushMany: (rows) => {
-          const baseIndex = knownRows.size
-          pushResolved(
-            rows.map((datum, index) => ({
-              datum,
-              result: resolveOne(datum, baseIndex + index)
-            }))
-          )
-        },
-        remove: (id) => {
-          const ids = Array.isArray(id) ? id : [id]
-          const removed: Datum[] = []
-          const bodyIds: string[] = []
-          for (const rowId of ids) {
-            const datum = resolveKnownDatum(rowId)
-            if (datum) removed.push(datum)
-            knownRows.delete(rowId)
-            bodyIds.push(...(bodyIdsByDatum.get(rowId) ?? [rowId]))
-            bodyIdsByDatum.delete(rowId)
-          }
-          if (bodyIds.length) frameRef.current?.remove(bodyIds)
-          return removed
-        },
-        update: (id, updater) => {
-          const ids = Array.isArray(id) ? id : [id]
-          const previous: Datum[] = []
-          for (const rowId of ids) {
-            const old = resolveKnownDatum(rowId)
-            if (!old) continue
-            previous.push(old)
-            const bodyIds = bodyIdsByDatum.get(rowId) ?? [rowId]
-            frameRef.current?.remove(bodyIds)
-            knownRows.delete(rowId)
-            bodyIdsByDatum.delete(rowId)
-            const next = updater(old)
-            pushResolved([
-              { datum: next, result: resolveOne(next, knownRows.size) }
-            ])
-          }
-          return previous
-        },
-        clear: () => {
-          knownRows.clear()
-          bodyIdsByDatum.clear()
-          seedSignatureRef.current = ""
-          frameRef.current?.clear()
-        },
-        getData: () => {
-          const frame = frameRef.current
-          if (!frame) return Array.from(knownRows.values())
-          // Prefer live body datums (initial + push); fall back to known rows.
-          const fromBodies = frame
-            .getData()
-            .map((body) => body.datum)
-            .filter(
-              (datum): datum is Datum => !!datum && typeof datum === "object"
-            )
-          if (fromBodies.length) return fromBodies
-          return Array.from(knownRows.values())
-        },
-        // Physics has no continuous scales — omit-style null like network/geo.
-        getScales: () => null,
-        getCustomLayout: () => frameRef.current?.snapshot() ?? null,
-        // Exit-emphasis burst on body removal — the physics sibling of `pulse`.
-        popBodies: (ids, popOptions) =>
-          frameRef.current?.popBodies(ids, popOptions) ?? []
+        datumId,
+        spawns: result.spawns.map((spawn) => ({
+          ...spawn,
+          // Drop deferred spawnAt so push lands immediately
+          spawnAt: undefined
+        }))
       }
-    },
-    [frameRef, idAccessor, spawnDatum]
-  )
+    }
+
+    function pushResolved(
+      results: Array<{ datum: Datum; result: PhysicsDatumSpawnResult }>
+    ): void {
+      const spawns: PhysicsQueuedSpawn[] = []
+      for (const { datum, result } of results) {
+        knownRows.set(result.datumId, datum)
+        bodyIdsByDatum.set(
+          result.datumId,
+          result.spawns.map((spawn) => spawn.id)
+        )
+        spawns.push(...result.spawns)
+      }
+      if (!spawns.length) return
+      const frame = frameRef.current
+      if (!frame) {
+        if (process.env.NODE_ENV !== "production") {
+          console.warn(
+            "[semiotic/physics] push() called before the physics frame mounted (loading/empty early-return). Omit data for push mode and ensure the chart is mounted."
+          )
+        }
+        return
+      }
+      frame.pushMany(spawns)
+      frame.step(0)
+    }
+
+    function resolveKnownDatum(rowId: string): Datum | undefined {
+      const known = knownRows.get(rowId)
+      if (known) return known
+      const bodyIds = bodyIdsByDatum.get(rowId) ?? [rowId]
+      for (const bodyId of bodyIds) {
+        const fromBody = readBodyDatum(frameRef.current, bodyId)
+        if (fromBody) {
+          knownRows.set(rowId, fromBody)
+          if (!bodyIdsByDatum.has(rowId)) bodyIdsByDatum.set(rowId, [bodyId])
+          return fromBody
+        }
+      }
+      return undefined
+    }
+
+    return {
+      push: (datum) => {
+        pushResolved([{ datum, result: resolveOne(datum, knownRows.size) }])
+      },
+      pushMany: (rows) => {
+        const baseIndex = knownRows.size
+        pushResolved(
+          rows.map((datum, index) => ({
+            datum,
+            result: resolveOne(datum, baseIndex + index)
+          }))
+        )
+      },
+      remove: (id) => {
+        const ids = Array.isArray(id) ? id : [id]
+        const removed: Datum[] = []
+        const bodyIds: string[] = []
+        for (const rowId of ids) {
+          const datum = resolveKnownDatum(rowId)
+          if (datum) removed.push(datum)
+          knownRows.delete(rowId)
+          bodyIds.push(...(bodyIdsByDatum.get(rowId) ?? [rowId]))
+          bodyIdsByDatum.delete(rowId)
+        }
+        if (bodyIds.length) frameRef.current?.remove(bodyIds)
+        return removed
+      },
+      update: (id, updater) => {
+        const ids = Array.isArray(id) ? id : [id]
+        const previous: Datum[] = []
+        for (const rowId of ids) {
+          const old = resolveKnownDatum(rowId)
+          if (!old) continue
+          previous.push(old)
+          const bodyIds = bodyIdsByDatum.get(rowId) ?? [rowId]
+          frameRef.current?.remove(bodyIds)
+          knownRows.delete(rowId)
+          bodyIdsByDatum.delete(rowId)
+          const next = updater(old)
+          pushResolved([
+            { datum: next, result: resolveOne(next, knownRows.size) }
+          ])
+        }
+        return previous
+      },
+      clear: () => {
+        knownRows.clear()
+        bodyIdsByDatum.clear()
+        seedSignatureRef.current = ""
+        frameRef.current?.clear()
+      },
+      getData: () => {
+        const frame = frameRef.current
+        if (!frame) return Array.from(knownRows.values())
+        // Prefer live body datums (initial + push); fall back to known rows.
+        const fromBodies = frame
+          .getData()
+          .map((body) => body.datum)
+          .filter(
+            (datum): datum is Datum => !!datum && typeof datum === "object"
+          )
+        if (fromBodies.length) return fromBodies
+        return Array.from(knownRows.values())
+      },
+      // Physics has no continuous scales — omit-style null like network/geo.
+      getScales: () => null,
+      getCustomLayout: () => frameRef.current?.snapshot() ?? null,
+      // Exit-emphasis burst on body removal — the physics sibling of `pulse`.
+      popBodies: (ids, popOptions) =>
+        frameRef.current?.popBodies(ids, popOptions) ?? []
+    }
+  }, [frameRef, idAccessor, spawnDatum])
 }

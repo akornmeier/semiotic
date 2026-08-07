@@ -12,26 +12,34 @@ export const FunnelChartCapability: ChartCapability = {
 
   fits: (profile) => {
     if (!profile.primary.y) return "needs a numeric value field"
-    const stepField = Object.keys(profile.fields).find((f) => STAGE_HINT.test(f))
+    const stepField = Object.keys(profile.fields).find((f) =>
+      STAGE_HINT.test(f)
+    )
     if (!stepField) return "needs a stage/step/funnel-named field"
     return null
   },
 
   intentScores: {
-    "flow": 4,
-    "rank": 3,
-    "part-to-whole": 2,
+    flow: 4,
+    rank: 3,
+    "part-to-whole": 2
   },
 
-  caveats: () => ["readers infer conversion drop-off — make sure rows actually represent sequential stages"],
+  caveats: () => [
+    "readers infer conversion drop-off — make sure rows actually represent sequential stages"
+  ],
 
   buildProps: (profile) => {
-    const stepField = Object.keys(profile.fields).find((f) => STAGE_HINT.test(f))
+    const stepField = Object.keys(profile.fields).find((f) =>
+      STAGE_HINT.test(f)
+    )
     return {
       data: profile.data,
       stepAccessor: stepField,
       valueAccessor: profile.primary.y,
-      ...(profile.primary.category && profile.primary.category !== stepField ? { categoryAccessor: profile.primary.category } : {}),
+      ...(profile.primary.category && profile.primary.category !== stepField
+        ? { categoryAccessor: profile.primary.category }
+        : {})
     }
-  },
+  }
 }

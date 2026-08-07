@@ -78,7 +78,8 @@ const effect = {
   oneOf: [
     {
       type: "object",
-      description: "Change the explicit semantic state of selected source components.",
+      description:
+        "Change the explicit semantic state of selected source components.",
       properties: {
         type: { const: "set-state" },
         select: selector,
@@ -156,7 +157,8 @@ const effect = {
     },
     {
       type: "object",
-      description: "Complete a forming product and optionally route it to a declared outlet.",
+      description:
+        "Complete a forming product and optionally route it to a declared outlet.",
       properties: {
         type: { const: "complete-product" },
         productId: { type: "string" },
@@ -180,7 +182,8 @@ const effect = {
     },
     {
       type: "object",
-      description: "Route selected source components to a declared outlet with a reason.",
+      description:
+        "Route selected source components to a declared outlet with a reason.",
       properties: {
         type: { const: "eject" },
         select: selector,
@@ -196,7 +199,8 @@ const effect = {
     },
     {
       type: "object",
-      description: "Apply an explicit numeric metric delta to the run, sources, or products.",
+      description:
+        "Apply an explicit numeric metric delta to the run, sources, or products.",
       properties: {
         type: { const: "set-metric" },
         target: {
@@ -267,7 +271,16 @@ export const CRUCIBLE_PHASES_SCHEMA: Readonly<Record<string, unknown>> = {
       intensity: { type: "number" },
       motion: {
         type: "string",
-        enum: ["charge", "mix", "hold", "press", "bind", "separate", "pour", "quench"]
+        enum: [
+          "charge",
+          "mix",
+          "hold",
+          "press",
+          "bind",
+          "separate",
+          "pour",
+          "quench"
+        ]
       },
       color: { type: "string" },
       metrics: { type: "object" }

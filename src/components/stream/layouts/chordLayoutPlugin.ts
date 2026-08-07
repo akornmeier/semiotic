@@ -80,9 +80,7 @@ export const chordLayoutPlugin: NetworkLayoutPlugin = {
     const groups = chords.groups
 
     // ── Arc generator for centroid calculation ────────────────────────
-    const arcGenerator = arc()
-      .innerRadius(innerRadius)
-      .outerRadius(radius)
+    const arcGenerator = arc().innerRadius(innerRadius).outerRadius(radius)
 
     // ── Set node positions from arc centroids ────────────────────────
     for (const group of groups) {
@@ -94,7 +92,7 @@ export const chordLayoutPlugin: NetworkLayoutPlugin = {
         innerRadius,
         outerRadius: radius,
         startAngle: group.startAngle,
-        endAngle: group.endAngle,
+        endAngle: group.endAngle
       }
       const centroid = arcGenerator.centroid(arcArg)
 
@@ -107,7 +105,7 @@ export const chordLayoutPlugin: NetworkLayoutPlugin = {
       // `__hierarchyNode` whose shape varies per layout).
       node.__arcData = {
         startAngle: group.startAngle,
-        endAngle: group.endAngle,
+        endAngle: group.endAngle
       }
     }
 
@@ -179,9 +177,9 @@ export const chordLayoutPlugin: NetworkLayoutPlugin = {
     // from the modulo lookup below.
     const palette = Array.isArray(config.colorScheme)
       ? config.colorScheme
-      : (config.themeCategorical && config.themeCategorical.length > 0
-          ? config.themeCategorical
-          : DEFAULT_PALETTE)
+      : config.themeCategorical && config.themeCategorical.length > 0
+        ? config.themeCategorical
+        : DEFAULT_PALETTE
     // Build a node-id → color map for consistent coloring
     const nodeColorMap = new Map<string, string>()
     nodes.forEach((n, i) => {
@@ -203,12 +201,17 @@ export const chordLayoutPlugin: NetworkLayoutPlugin = {
       let fill: string
       if (nodeStyleFn) {
         const userStyle = nodeStyleFn(wrapWithDataHint(node, "nodeStyle"))
-        fill = userStyle.fill || nodeColorMap.get(node.id) || palette[i % palette.length]
+        fill =
+          userStyle.fill ||
+          nodeColorMap.get(node.id) ||
+          palette[i % palette.length]
       } else {
         fill = nodeColorMap.get(node.id) || palette[i % palette.length]
       }
 
-      const userStyle = nodeStyleFn ? nodeStyleFn(wrapWithDataHint(node, "nodeStyle")) : {}
+      const userStyle = nodeStyleFn
+        ? nodeStyleFn(wrapWithDataHint(node, "nodeStyle"))
+        : {}
       const style: Style = {
         fill,
         stroke: userStyle.stroke || "black",
@@ -253,7 +256,9 @@ export const chordLayoutPlugin: NetworkLayoutPlugin = {
       // is configured with `.radius(innerRadius)` as a constant, so the
       // per-`Ribbon` `radius` field is never read — `Chord` is
       // structurally sufficient.
-      const rawPath = ribbonGenerator(chordData as unknown as Parameters<typeof ribbonGenerator>[0]) as string | undefined
+      const rawPath = ribbonGenerator(
+        chordData as unknown as Parameters<typeof ribbonGenerator>[0]
+      ) as string | undefined
       if (!rawPath) continue
 
       const pathD = translateSvgPath(rawPath, cx, cy)
@@ -263,7 +268,10 @@ export const chordLayoutPlugin: NetworkLayoutPlugin = {
       // Fallback order matches other Network edge defaults (tree / force /
       // sankey / connector): theme border first, then secondary, then
       // hardcoded #999.
-      let fill = config.themeSemantic?.border || config.themeSemantic?.secondary || "#999"
+      let fill =
+        config.themeSemantic?.border ||
+        config.themeSemantic?.secondary ||
+        "#999"
       if (edgeStyleFn) {
         const userStyle = edgeStyleFn(wrapWithDataHint(edge, "edgeStyle"))
         fill = userStyle.fill || fill
@@ -278,7 +286,9 @@ export const chordLayoutPlugin: NetworkLayoutPlugin = {
         }
       }
 
-      const userStyle = edgeStyleFn ? edgeStyleFn(wrapWithDataHint(edge, "edgeStyle")) : {}
+      const userStyle = edgeStyleFn
+        ? edgeStyleFn(wrapWithDataHint(edge, "edgeStyle"))
+        : {}
       const style: Style = {
         fill,
         fillOpacity: userStyle.fillOpacity ?? edgeOpacity,
@@ -307,8 +317,7 @@ export const chordLayoutPlugin: NetworkLayoutPlugin = {
         const text = labelFn ? labelFn(node) : node.id
         if (!text) continue
 
-        const midAngle =
-          (arcData.startAngle + arcData.endAngle) / 2
+        const midAngle = (arcData.startAngle + arcData.endAngle) / 2
         // Angles in d3-chord start from 12 o'clock (top), going clockwise.
         // Convert to standard x/y: subtract PI/2.
         const angle = midAngle - Math.PI / 2

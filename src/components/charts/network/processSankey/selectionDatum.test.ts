@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest"
-import { emitProcessSankeyScenes, type ProcessSankeyBandSpec } from "./streamingLayout"
+import {
+  emitProcessSankeyScenes,
+  type ProcessSankeyBandSpec
+} from "./streamingLayout"
 
 function band(id: string, category: string): ProcessSankeyBandSpec {
   return {
@@ -9,7 +12,7 @@ function band(id: string, category: string): ProcessSankeyBandSpec {
     rawDatum: { id, category },
     labelX: 0,
     labelY: 0,
-    labelText: id,
+    labelText: id
   }
 }
 
@@ -18,7 +21,7 @@ const dims = {
   edges: [],
   dimensions: { plot: { x: 0, y: 0, width: 200, height: 200 } },
   theme: {} as never,
-  resolveColor: (k: string) => k,
+  resolveColor: (k: string) => k
 }
 
 describe("ProcessSankey selectionDatum (M7)", () => {
@@ -29,19 +32,22 @@ describe("ProcessSankey selectionDatum (M7)", () => {
         bands: [band("A", "core"), band("B", "noise")],
         ribbons: [],
         showLabels: true,
-        selectionDatum: "raw",
+        selectionDatum: "raw"
       },
       selection: {
         isActive: true,
-        predicate: (d: unknown) => (d as { category?: string }).category === "core",
-      },
+        predicate: (d: unknown) =>
+          (d as { category?: string }).category === "core"
+      }
     } as never)
 
     const edges = scenes.sceneEdges ?? []
     const a = edges.find((e) => (e.datum as { id?: string })?.id === "A")!
     const b = edges.find((e) => (e.datum as { id?: string })?.id === "B")!
     // Selected band stays opaque; unselected is dimmed.
-    expect((a.style as { fillOpacity?: number }).fillOpacity ?? 1).toBeGreaterThan(0.5)
+    expect(
+      (a.style as { fillOpacity?: number }).fillOpacity ?? 1
+    ).toBeGreaterThan(0.5)
     expect((b.style as { fillOpacity?: number }).fillOpacity).toBeLessThan(0.3)
   })
 
@@ -52,7 +58,7 @@ describe("ProcessSankey selectionDatum (M7)", () => {
         bands: [band("A", "core"), band("B", "noise")],
         ribbons: [],
         showLabels: true,
-        selectionDatum: "scene",
+        selectionDatum: "scene"
       },
       selection: {
         isActive: true,
@@ -60,14 +66,16 @@ describe("ProcessSankey selectionDatum (M7)", () => {
           typeof d === "object" &&
           d != null &&
           (d as { __kind?: string }).__kind === "band" &&
-          (d as { id?: string }).id === "A",
-      },
+          (d as { id?: string }).id === "A"
+      }
     } as never)
 
     const edges = scenes.sceneEdges ?? []
     const a = edges.find((e) => (e.datum as { id?: string })?.id === "A")!
     const b = edges.find((e) => (e.datum as { id?: string })?.id === "B")!
-    expect((a.style as { fillOpacity?: number }).fillOpacity ?? 1).toBeGreaterThan(0.5)
+    expect(
+      (a.style as { fillOpacity?: number }).fillOpacity ?? 1
+    ).toBeGreaterThan(0.5)
     expect((b.style as { fillOpacity?: number }).fillOpacity).toBeLessThan(0.3)
   })
 })

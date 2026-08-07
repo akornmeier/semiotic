@@ -4,25 +4,27 @@ import { renderHook } from "@testing-library/react"
 import { useXYPointStyle } from "./useXYPointStyle"
 import { TooltipProvider } from "../../store/TooltipStore"
 
-const wrapper = ({ children }: { children: React.ReactNode }) =>
+const wrapper = ({ children }: { children: React.ReactNode }) => (
   <TooltipProvider>{children}</TooltipProvider>
+)
 
 const baseInput = {
   colorScale: undefined as ((v: string) => string) | undefined,
   effectiveSelectionHook: null,
-  resolvedSelection: undefined,
+  resolvedSelection: undefined
 }
 
 describe("useXYPointStyle", () => {
   it("resolves fill from colorBy + colorScale", () => {
-    const colorScale = (v: string) => ({ A: "#aaa", B: "#bbb" }[v] || "#000")
+    const colorScale = (v: string) => ({ A: "#aaa", B: "#bbb" })[v] || "#000"
     const { result } = renderHook(
-      () => useXYPointStyle({
-        ...baseInput,
-        colorBy: "cat",
-        colorScale,
-      }),
-      { wrapper },
+      () =>
+        useXYPointStyle({
+          ...baseInput,
+          colorBy: "cat",
+          colorScale
+        }),
+      { wrapper }
     )
     const style = result.current({ cat: "A" })
     expect(style.fill).toBe("#aaa")
@@ -30,11 +32,12 @@ describe("useXYPointStyle", () => {
 
   it("falls back to color || DEFAULT_COLOR when colorBy unset", () => {
     const { result } = renderHook(
-      () => useXYPointStyle({
-        ...baseInput,
-        color: "tomato",
-      }),
-      { wrapper },
+      () =>
+        useXYPointStyle({
+          ...baseInput,
+          color: "tomato"
+        }),
+      { wrapper }
     )
     const style = result.current({})
     expect(style.fill).toBe("tomato")
@@ -42,12 +45,13 @@ describe("useXYPointStyle", () => {
 
   it("returns no fill when colorBy set but colorScale undefined (push mode)", () => {
     const { result } = renderHook(
-      () => useXYPointStyle({
-        ...baseInput,
-        colorBy: "cat",
-        colorScale: undefined,
-      }),
-      { wrapper },
+      () =>
+        useXYPointStyle({
+          ...baseInput,
+          colorBy: "cat",
+          colorScale: undefined
+        }),
+      { wrapper }
     )
     const style = result.current({ cat: "A" })
     expect(style.fill).toBeUndefined()
@@ -55,11 +59,12 @@ describe("useXYPointStyle", () => {
 
   it("uses fallbackFill when colorBy unset and fallback provided", () => {
     const { result } = renderHook(
-      () => useXYPointStyle({
-        ...baseInput,
-        fallbackFill: (d) => `#q-${d.q}`,
-      }),
-      { wrapper },
+      () =>
+        useXYPointStyle({
+          ...baseInput,
+          fallbackFill: (d) => `#q-${d.q}`
+        }),
+      { wrapper }
     )
     const style = result.current({ q: "TR" })
     expect(style.fill).toBe("#q-TR")
@@ -67,11 +72,12 @@ describe("useXYPointStyle", () => {
 
   it("uses fixed pointRadius when no radiusFn", () => {
     const { result } = renderHook(
-      () => useXYPointStyle({
-        ...baseInput,
-        pointRadius: 8,
-      }),
-      { wrapper },
+      () =>
+        useXYPointStyle({
+          ...baseInput,
+          pointRadius: 8
+        }),
+      { wrapper }
     )
     const style = result.current({})
     expect(style.r).toBe(8)
@@ -79,12 +85,13 @@ describe("useXYPointStyle", () => {
 
   it("radiusFn wins over fixed pointRadius (sizeBy path)", () => {
     const { result } = renderHook(
-      () => useXYPointStyle({
-        ...baseInput,
-        pointRadius: 5,
-        radiusFn: (d) => d.size as number,
-      }),
-      { wrapper },
+      () =>
+        useXYPointStyle({
+          ...baseInput,
+          pointRadius: 5,
+          radiusFn: (d) => d.size as number
+        }),
+      { wrapper }
     )
     const style = result.current({ size: 25 })
     expect(style.r).toBe(25)
@@ -92,11 +99,12 @@ describe("useXYPointStyle", () => {
 
   it("applies fillOpacity default", () => {
     const { result } = renderHook(
-      () => useXYPointStyle({
-        ...baseInput,
-        fillOpacity: 0.4,
-      }),
-      { wrapper },
+      () =>
+        useXYPointStyle({
+          ...baseInput,
+          fillOpacity: 0.4
+        }),
+      { wrapper }
     )
     const style = result.current({})
     expect(style.fillOpacity).toBe(0.4)
@@ -104,11 +112,12 @@ describe("useXYPointStyle", () => {
 
   it("baseStyleExtras supplies static defaults like BubbleChart's stroke", () => {
     const { result } = renderHook(
-      () => useXYPointStyle({
-        ...baseInput,
-        baseStyleExtras: { stroke: "#fff", strokeWidth: 1.5 },
-      }),
-      { wrapper },
+      () =>
+        useXYPointStyle({
+          ...baseInput,
+          baseStyleExtras: { stroke: "#fff", strokeWidth: 1.5 }
+        }),
+      { wrapper }
     )
     const style = result.current({})
     expect(style.stroke).toBe("#fff")
@@ -117,13 +126,14 @@ describe("useXYPointStyle", () => {
 
   it("baseStyleExtras supplying fill bypasses standard color resolution (ConnectedScatterplot)", () => {
     const { result } = renderHook(
-      () => useXYPointStyle({
-        ...baseInput,
-        colorBy: "cat",
-        colorScale: () => "#never",
-        baseStyleExtras: () => ({ fill: "#viridis-7" }),
-      }),
-      { wrapper },
+      () =>
+        useXYPointStyle({
+          ...baseInput,
+          colorBy: "cat",
+          colorScale: () => "#never",
+          baseStyleExtras: () => ({ fill: "#viridis-7" })
+        }),
+      { wrapper }
     )
     const style = result.current({ cat: "A" })
     expect(style.fill).toBe("#viridis-7")
@@ -131,14 +141,15 @@ describe("useXYPointStyle", () => {
 
   it("primitive props win over base + extras", () => {
     const { result } = renderHook(
-      () => useXYPointStyle({
-        ...baseInput,
-        baseStyleExtras: { stroke: "#fff", strokeWidth: 1 },
-        stroke: "purple",
-        strokeWidth: 4,
-        opacity: 0.2,
-      }),
-      { wrapper },
+      () =>
+        useXYPointStyle({
+          ...baseInput,
+          baseStyleExtras: { stroke: "#fff", strokeWidth: 1 },
+          stroke: "purple",
+          strokeWidth: 4,
+          opacity: 0.2
+        }),
+      { wrapper }
     )
     const style = result.current({})
     expect(style.stroke).toBe("purple")
@@ -149,13 +160,14 @@ describe("useXYPointStyle", () => {
   it("colorDatumAccessor lets stacked-area-style points read parentLine", () => {
     const colorScale = (v: string) => `c-${v}`
     const { result } = renderHook(
-      () => useXYPointStyle({
-        ...baseInput,
-        colorBy: "cat",
-        colorScale,
-        colorDatumAccessor: (d) => d.parentLine || d,
-      }),
-      { wrapper },
+      () =>
+        useXYPointStyle({
+          ...baseInput,
+          colorBy: "cat",
+          colorScale,
+          colorDatumAccessor: (d) => d.parentLine || d
+        }),
+      { wrapper }
     )
     const style = result.current({ x: 1, y: 2, parentLine: { cat: "A" } })
     expect(style.fill).toBe("c-A")

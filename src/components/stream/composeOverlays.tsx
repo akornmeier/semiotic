@@ -13,7 +13,9 @@ import * as React from "react"
  * (avoids an unnecessary fragment); returns `null` when every source is
  * absent so callers can skip the overlay subtree entirely.
  */
-export function composeOverlays(...sources: Array<React.ReactNode | null | undefined>): React.ReactNode {
+export function composeOverlays(
+  ...sources: Array<React.ReactNode | null | undefined>
+): React.ReactNode {
   const present = sources.filter((s): s is React.ReactNode => s != null)
   if (present.length === 0) return null
   if (present.length === 1) return present[0]

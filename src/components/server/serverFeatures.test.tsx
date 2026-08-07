@@ -24,7 +24,7 @@ import {
   renderXYToStaticSVG,
   renderOrdinalToStaticSVG,
   renderNetworkToStaticSVG,
-  renderChart,
+  renderChart
 } from "./renderToStaticSVG"
 
 // ── Helpers ──────────────────────────────────────────────────────────
@@ -39,7 +39,7 @@ type StaticNetworkProps = Parameters<typeof renderNetworkToStaticSVG>[0]
 const barData = [
   { category: "A", value: 10, group: "X" },
   { category: "B", value: 20, group: "Y" },
-  { category: "C", value: 15, group: "X" },
+  { category: "C", value: 15, group: "X" }
 ]
 
 const lineData = [
@@ -48,25 +48,25 @@ const lineData = [
   { x: 2, y: 15, series: "alpha" },
   { x: 0, y: 5, series: "beta" },
   { x: 1, y: 25, series: "beta" },
-  { x: 2, y: 10, series: "beta" },
+  { x: 2, y: 10, series: "beta" }
 ]
 
 const scatterData = [
   { x: 10, y: 20, size: 5, color: "A" },
   { x: 30, y: 40, size: 10, color: "B" },
-  { x: 50, y: 60, size: 15, color: "A" },
+  { x: 50, y: 60, size: 15, color: "A" }
 ]
 
 const pieData = [
   { category: "A", value: 30 },
   { category: "B", value: 50 },
-  { category: "C", value: 20 },
+  { category: "C", value: 20 }
 ]
 
 describe("DifferenceChart server layout", () => {
   const data = [
     { x: 0, a: 10, b: 12 },
-    { x: 1, a: 16, b: 14 },
+    { x: 1, a: 16, b: 14 }
   ]
 
   it("reserves the client legend gutter when no margin side was supplied", () => {
@@ -76,10 +76,12 @@ describe("DifferenceChart server layout", () => {
       seriesAAccessor: "a",
       seriesBAccessor: "b",
       width: 420,
-      height: 240,
+      height: 240
     })
 
-    expect(svg).toContain('class="semiotic-legend" transform="translate(320,50)"')
+    expect(svg).toContain(
+      'class="semiotic-legend" transform="translate(320,50)"'
+    )
   })
 
   it("does not overwrite an explicit legend-side margin", () => {
@@ -90,10 +92,12 @@ describe("DifferenceChart server layout", () => {
       seriesBAccessor: "b",
       width: 420,
       height: 240,
-      margin: { right: 64 },
+      margin: { right: 64 }
     })
 
-    expect(svg).toContain('class="semiotic-legend" transform="translate(366,50)"')
+    expect(svg).toContain(
+      'class="semiotic-legend" transform="translate(366,50)"'
+    )
   })
 })
 
@@ -102,38 +106,54 @@ describe("Shared HOC rendering contracts", () => {
     const dotPlot = renderChart("DotPlot", {
       data: [
         { category: "A", value: 1, group: "X" },
-        { category: "B", value: 2, group: "Y" },
+        { category: "B", value: 2, group: "Y" }
       ],
       categoryAccessor: "category",
       valueAccessor: "value",
       colorBy: "group",
       width: 420,
-      height: 260,
+      height: 260
     })
     const funnel = renderChart("FunnelChart", {
-      data: [{ step: "Visited", value: 100 }, { step: "Signed up", value: 60 }],
+      data: [
+        { step: "Visited", value: 100 },
+        { step: "Signed up", value: 60 }
+      ],
       stepAccessor: "step",
       valueAccessor: "value",
       width: 420,
-      height: 240,
+      height: 240
     })
     const flowMap = renderChart("FlowMap", {
-      nodes: [{ city: "A", lon: 0, lat: 0 }, { city: "B", lon: 10, lat: 10 }],
+      nodes: [
+        { city: "A", lon: 0, lat: 0 },
+        { city: "B", lon: 10, lat: 10 }
+      ],
       flows: [{ source: "A", target: "B", value: 1 }],
       nodeIdAccessor: "city",
       xAccessor: "lon",
       yAccessor: "lat",
-      areas: [{
-        type: "Feature",
-        properties: {},
-        geometry: {
-          type: "Polygon",
-          coordinates: [[[-20, -20], [20, -20], [20, 20], [-20, 20], [-20, -20]]],
-        },
-      }],
+      areas: [
+        {
+          type: "Feature",
+          properties: {},
+          geometry: {
+            type: "Polygon",
+            coordinates: [
+              [
+                [-20, -20],
+                [20, -20],
+                [20, 20],
+                [-20, 20],
+                [-20, -20]
+              ]
+            ]
+          }
+        }
+      ],
       areaStyle: { fill: "#fedcba", stroke: "#123456" },
       width: 460,
-      height: 300,
+      height: 300
     })
 
     expect(dotPlot).toContain("semiotic-legend")
@@ -151,17 +171,19 @@ describe("Shared HOC rendering contracts", () => {
     const svg = renderChart("LikertChart", {
       data: [
         { question: "Support", level: "Disagree", value: 2 },
-        { question: "Support", level: "Agree", value: 3 },
+        { question: "Support", level: "Agree", value: 3 }
       ],
       categoryAccessor: "question",
       levelAccessor: "level",
       countAccessor: "value",
       levels: ["Disagree", "Agree"],
       width: 460,
-      height: 260,
+      height: 260
     })
 
-    expect(svg).toContain('class="semiotic-legend" transform="translate(360,50)"')
+    expect(svg).toContain(
+      'class="semiotic-legend" transform="translate(360,50)"'
+    )
   })
 })
 
@@ -179,7 +201,7 @@ describe("Custom axes SSR (generateAxesSVG)", () => {
       data: [
         { x: 0, y: 10 },
         { x: 1, y: 40 },
-        { x: 2, y: 25 },
+        { x: 2, y: 25 }
       ],
       xAccessor: "x",
       yAccessor: "y",
@@ -192,15 +214,15 @@ describe("Custom axes SSR (generateAxesSVG)", () => {
             tickValues: [0, 25, 50],
             tickFormat: (v: number) => `${v}%`,
             label: "Utilization",
-            baseline: false,
+            baseline: false
           },
           {
             orient: "bottom",
             tickValues: [0, 1, 2],
-            tickFormat: (v: number) => `T${v}`,
-          },
-        ],
-      },
+            tickFormat: (v: number) => `T${v}`
+          }
+        ]
+      }
     })
 
     // Custom tickFormat reached the SSR axis ticks on both axes.
@@ -217,7 +239,11 @@ describe("Custom axes SSR (generateAxesSVG)", () => {
 
   it("uses top/right axis config when bottom/left axes are absent", () => {
     const svg = renderChart("LineChart", {
-      data: [{ x: 0, y: 10 }, { x: 1, y: 40 }, { x: 2, y: 25 }],
+      data: [
+        { x: 0, y: 10 },
+        { x: 1, y: 40 },
+        { x: 2, y: 25 }
+      ],
       xAccessor: "x",
       yAccessor: "y",
       width: 400,
@@ -225,17 +251,30 @@ describe("Custom axes SSR (generateAxesSVG)", () => {
       showGrid: true,
       frameProps: {
         axes: [
-          { orient: "top", tickValues: [0, 2], tickFormat: (v: number) => `top-${v}`, label: "Top axis", grid: false },
-          { orient: "right", tickValues: [10, 40], tickFormat: (v: number) => `right-${v}`, label: "Right axis", gridStyle: "dashed" },
-        ],
-      },
+          {
+            orient: "top",
+            tickValues: [0, 2],
+            tickFormat: (v: number) => `top-${v}`,
+            label: "Top axis",
+            grid: false
+          },
+          {
+            orient: "right",
+            tickValues: [10, 40],
+            tickFormat: (v: number) => `right-${v}`,
+            label: "Right axis",
+            gridStyle: "dashed"
+          }
+        ]
+      }
     })
 
     expect(svg).toContain(">top-0<")
     expect(svg).toContain(">right-40<")
     expect(svg).toContain(">Top axis<")
     expect(svg).toContain(">Right axis<")
-    const grid = svg.match(/<g[^>]*class="semiotic-grid"[\s\S]*?<\/g>/)?.[0] ?? ""
+    const grid =
+      svg.match(/<g[^>]*class="semiotic-grid"[\s\S]*?<\/g>/)?.[0] ?? ""
     expect(grid).not.toMatch(/<line[^>]*x1="(?!0")/)
     expect(grid).toContain('stroke-dasharray="6,4"')
   })
@@ -252,7 +291,7 @@ describe("Theme inlining", () => {
       data: barData,
       oAccessor: "category",
       rAccessor: "value",
-      size: [400, 300],
+      size: [400, 300]
     })
     // Default LIGHT_THEME uses #666 for tick labels
     expect(svg).toContain("#666")
@@ -265,7 +304,7 @@ describe("Theme inlining", () => {
       oAccessor: "category",
       rAccessor: "value",
       size: [400, 300],
-      theme: "dark",
+      theme: "dark"
     } as StaticOrdinalProps)
     // DARK_THEME uses #aaa for textSecondary
     expect(svg).toContain("#aaa")
@@ -273,7 +312,9 @@ describe("Theme inlining", () => {
     expect(svg).toContain("#555")
     // The client canvas paints the active theme background when no explicit
     // background prop overrides it; standalone SVG must do the same.
-    expect(svg).toMatch(/<rect[^>]*width="400"[^>]*height="300"[^>]*fill="#1a1a2e"/)
+    expect(svg).toMatch(
+      /<rect[^>]*width="400"[^>]*height="300"[^>]*fill="#1a1a2e"/
+    )
   })
 
   it("applies tufte theme with serif font", () => {
@@ -283,7 +324,7 @@ describe("Theme inlining", () => {
       oAccessor: "category",
       rAccessor: "value",
       size: [400, 300],
-      theme: "tufte",
+      theme: "tufte"
     } as StaticOrdinalProps)
     expect(svg).toContain("Georgia")
   })
@@ -295,7 +336,7 @@ describe("Theme inlining", () => {
       oAccessor: "category",
       rAccessor: "value",
       size: [400, 300],
-      theme: "carbon",
+      theme: "carbon"
     } as StaticOrdinalProps)
     expect(svg).toContain("IBM Plex Sans")
   })
@@ -307,7 +348,7 @@ describe("Theme inlining", () => {
       oAccessor: "category",
       rAccessor: "value",
       size: [400, 300],
-      theme: { colors: { primary: "#ff00ff" } },
+      theme: { colors: { primary: "#ff00ff" } }
     } as StaticOrdinalProps)
     // Custom theme should still render with inherited light theme defaults
     expect(svg).toContain("<svg")
@@ -316,11 +357,14 @@ describe("Theme inlining", () => {
   it("applies theme to XY charts", () => {
     const svg = renderXYToStaticSVG({
       chartType: "line",
-      data: [{ x: 0, y: 10 }, { x: 1, y: 20 }],
+      data: [
+        { x: 0, y: 10 },
+        { x: 1, y: 20 }
+      ],
       xAccessor: "x",
       yAccessor: "y",
       size: [400, 300],
-      theme: "journalist",
+      theme: "journalist"
     } as StaticXYProps)
     expect(svg).toContain("Franklin Gothic")
   })
@@ -331,41 +375,49 @@ describe("Theme inlining", () => {
       nodes: [{ id: "A" }, { id: "B" }],
       edges: [{ source: "A", target: "B" }],
       size: [400, 400],
-      theme: "dark",
+      theme: "dark"
     } as StaticNetworkProps)
     expect(svg).toContain("sans-serif")
   })
 
   it("filters sparse frame-level inputs before SSR pipeline ingestion", () => {
-    expect(() => renderToStaticSVG("xy", {
-      chartType: "line",
-      data: [null, { x: 0, y: 10 }, undefined, { x: 1, y: 20 }],
-      xAccessor: "x",
-      yAccessor: "y",
-      size: [300, 200],
-    } as StaticFrameProps)).not.toThrow()
+    expect(() =>
+      renderToStaticSVG("xy", {
+        chartType: "line",
+        data: [null, { x: 0, y: 10 }, undefined, { x: 1, y: 20 }],
+        xAccessor: "x",
+        yAccessor: "y",
+        size: [300, 200]
+      } as StaticFrameProps)
+    ).not.toThrow()
 
-    expect(() => renderToStaticSVG("ordinal", {
-      chartType: "bar",
-      data: [null, { category: "A", value: 10 }, undefined],
-      oAccessor: "category",
-      rAccessor: "value",
-      size: [300, 200],
-    } as StaticFrameProps)).not.toThrow()
+    expect(() =>
+      renderToStaticSVG("ordinal", {
+        chartType: "bar",
+        data: [null, { category: "A", value: 10 }, undefined],
+        oAccessor: "category",
+        rAccessor: "value",
+        size: [300, 200]
+      } as StaticFrameProps)
+    ).not.toThrow()
 
-    expect(() => renderToStaticSVG("network", {
-      chartType: "force",
-      nodes: [null, { id: "A" }, undefined, { id: "B" }],
-      edges: [null, { source: "A", target: "B" }, undefined],
-      size: [300, 200],
-    } as StaticFrameProps)).not.toThrow()
+    expect(() =>
+      renderToStaticSVG("network", {
+        chartType: "force",
+        nodes: [null, { id: "A" }, undefined, { id: "B" }],
+        edges: [null, { source: "A", target: "B" }, undefined],
+        size: [300, 200]
+      } as StaticFrameProps)
+    ).not.toThrow()
 
-    expect(() => renderToStaticSVG("geo", {
-      points: [null, { x: -122.4, y: 37.8 }, undefined],
-      xAccessor: "x",
-      yAccessor: "y",
-      size: [300, 200],
-    } as unknown as StaticFrameProps)).not.toThrow()
+    expect(() =>
+      renderToStaticSVG("geo", {
+        points: [null, { x: -122.4, y: 37.8 }, undefined],
+        xAccessor: "x",
+        yAccessor: "y",
+        size: [300, 200]
+      } as unknown as StaticFrameProps)
+    ).not.toThrow()
   })
 })
 
@@ -379,7 +431,7 @@ describe("Accessibility", () => {
       chartType: "bar",
       data: barData,
       oAccessor: "category",
-      rAccessor: "value",
+      rAccessor: "value"
     })
     expect(svg).toContain('role="img"')
   })
@@ -390,7 +442,7 @@ describe("Accessibility", () => {
       data: barData,
       oAccessor: "category",
       rAccessor: "value",
-      title: "Revenue by Region",
+      title: "Revenue by Region"
     })
     expect(svg).toContain("<title")
     expect(svg).toContain("Revenue by Region")
@@ -403,11 +455,11 @@ describe("Accessibility", () => {
       data: barData,
       oAccessor: "category",
       rAccessor: "value",
-      description: "A bar chart showing revenue",
+      description: "A bar chart showing revenue"
     } as StaticOrdinalProps)
     expect(svg).toContain("<desc")
     expect(svg).toContain("A bar chart showing revenue")
-    expect(svg).toContain('aria-labelledby')
+    expect(svg).toContain("aria-labelledby")
     expect(svg).toContain("semiotic-desc")
   })
 
@@ -418,7 +470,7 @@ describe("Accessibility", () => {
       oAccessor: "category",
       rAccessor: "value",
       title: "Chart Title",
-      description: "Chart description",
+      description: "Chart description"
     } as StaticOrdinalProps)
     expect(svg).toContain('aria-labelledby="semiotic-title semiotic-desc"')
   })
@@ -428,7 +480,7 @@ describe("Accessibility", () => {
       chartType: "bar",
       data: [],
       oAccessor: "category",
-      rAccessor: "value",
+      rAccessor: "value"
     })
     expect(svg).toContain('role="img"')
   })
@@ -438,7 +490,7 @@ describe("Accessibility", () => {
       chartType: "line",
       data: [{ x: 0, y: 10 }],
       xAccessor: "x",
-      yAccessor: "y",
+      yAccessor: "y"
     } as StaticXYProps)
     expect(svg).toContain('role="img"')
   })
@@ -448,7 +500,7 @@ describe("Accessibility", () => {
       chartType: "force",
       nodes: [{ id: "A" }],
       edges: [],
-      size: [200, 200],
+      size: [200, 200]
     } as StaticNetworkProps)
     expect(svg).toContain('role="img"')
   })
@@ -462,11 +514,15 @@ describe("Grid lines", () => {
   it("renders grid when showGrid is true (XY)", () => {
     const svg = renderXYToStaticSVG({
       chartType: "line",
-      data: [{ x: 0, y: 10 }, { x: 1, y: 20 }, { x: 2, y: 15 }],
+      data: [
+        { x: 0, y: 10 },
+        { x: 1, y: 20 },
+        { x: 2, y: 15 }
+      ],
       xAccessor: "x",
       yAccessor: "y",
       size: [400, 300],
-      showGrid: true,
+      showGrid: true
     } as StaticXYProps)
     expect(svg).toContain("semiotic-grid")
   })
@@ -474,10 +530,13 @@ describe("Grid lines", () => {
   it("does not render grid by default (XY)", () => {
     const svg = renderXYToStaticSVG({
       chartType: "line",
-      data: [{ x: 0, y: 10 }, { x: 1, y: 20 }],
+      data: [
+        { x: 0, y: 10 },
+        { x: 1, y: 20 }
+      ],
       xAccessor: "x",
       yAccessor: "y",
-      size: [400, 300],
+      size: [400, 300]
     } as StaticXYProps)
     expect(svg).not.toContain("semiotic-grid")
   })
@@ -485,18 +544,23 @@ describe("Grid lines", () => {
   it("can render horizontal-only XY grid lines", () => {
     const svg = renderXYToStaticSVG({
       chartType: "line",
-      data: [{ x: 0, y: 10 }, { x: 1, y: 20 }, { x: 2, y: 15 }],
+      data: [
+        { x: 0, y: 10 },
+        { x: 1, y: 20 },
+        { x: 2, y: 15 }
+      ],
       xAccessor: "x",
       yAccessor: "y",
       size: [400, 300],
       showGrid: true,
       axes: [
         { orient: "bottom", grid: false },
-        { orient: "left", gridStyle: "dashed" },
-      ],
+        { orient: "left", gridStyle: "dashed" }
+      ]
     } as StaticXYProps)
 
-    const grid = svg.match(/<g[^>]*class="semiotic-grid"[\s\S]*?<\/g>/)?.[0] ?? ""
+    const grid =
+      svg.match(/<g[^>]*class="semiotic-grid"[\s\S]*?<\/g>/)?.[0] ?? ""
     expect(grid).toContain("<line")
     // Horizontal lines start at the y axis. A vertical x-grid line would
     // instead have a non-zero x1 tick coordinate.
@@ -511,7 +575,7 @@ describe("Grid lines", () => {
       oAccessor: "category",
       rAccessor: "value",
       size: [400, 300],
-      showGrid: true,
+      showGrid: true
     } as StaticOrdinalProps)
     expect(svg).toContain("semiotic-grid")
   })
@@ -524,7 +588,7 @@ describe("Grid lines", () => {
       rAccessor: "value",
       projection: "horizontal",
       size: [400, 300],
-      showGrid: true,
+      showGrid: true
     } as StaticOrdinalProps)
     expect(svg).toContain("semiotic-grid")
   })
@@ -537,7 +601,7 @@ describe("Grid lines", () => {
       rAccessor: "value",
       projection: "radial",
       size: [400, 400],
-      showGrid: true,
+      showGrid: true
     } as StaticOrdinalProps)
     expect(svg).not.toContain("semiotic-grid")
   })
@@ -556,7 +620,7 @@ describe("Legend rendering", () => {
       rAccessor: "value",
       colorAccessor: "group",
       size: [500, 300],
-      showLegend: true,
+      showLegend: true
     } as StaticOrdinalProps)
     expect(svg).toContain("semiotic-legend")
     expect(svg).toContain(">X<")
@@ -570,7 +634,7 @@ describe("Legend rendering", () => {
       oAccessor: "category",
       rAccessor: "value",
       colorAccessor: "group",
-      size: [500, 300],
+      size: [500, 300]
     })
     expect(svg).not.toContain("semiotic-legend")
   })
@@ -583,7 +647,7 @@ describe("Legend rendering", () => {
       yAccessor: "y",
       colorAccessor: "color",
       size: [500, 300],
-      showLegend: true,
+      showLegend: true
     } as StaticXYProps)
     expect(svg).toContain("semiotic-legend")
     expect(svg).toContain(">A<")
@@ -597,7 +661,7 @@ describe("Legend rendering", () => {
       oAccessor: "category",
       rAccessor: "value",
       size: [500, 300],
-      showLegend: true,
+      showLegend: true
     } as StaticOrdinalProps)
     // No color accessor = no categories = no legend
     expect(svg).not.toContain("semiotic-legend")
@@ -614,7 +678,7 @@ describe("Legend rendering", () => {
       size: [500, 300],
       showLegend: true,
       legendPosition: "top",
-      legendLayout: { align: "start", swatchSize: 8 },
+      legendLayout: { align: "start", swatchSize: 8 }
     } as StaticXYProps)
     const end = renderXYToStaticSVG({
       chartType: "line",
@@ -626,11 +690,15 @@ describe("Legend rendering", () => {
       size: [500, 300],
       showLegend: true,
       legendPosition: "top",
-      legendLayout: { align: "end", swatchSize: 8 },
+      legendLayout: { align: "end", swatchSize: 8 }
     } as StaticXYProps)
 
     const firstItemX = (svg: string) =>
-      Number(svg.match(/class="semiotic-legend" transform="translate\([^)]*\)"><g transform="translate\(([\d.]+),/)?.[1])
+      Number(
+        svg.match(
+          /class="semiotic-legend" transform="translate\([^)]*\)"><g transform="translate\(([\d.]+),/
+        )?.[1]
+      )
 
     expect(start).toContain('width="8" height="8"')
     expect(firstItemX(end)).toBeGreaterThan(firstItemX(start))
@@ -646,22 +714,28 @@ describe("Legend rendering", () => {
       legendPosition: "top",
       legendLayout: { swatchSize: 8, align: "end" },
       legend: {
-        legendGroups: [{
-          label: "Series",
-          type: "fill",
-          styleFn: (item: { color?: string }) => ({ fill: item.color || "#999" }),
-          items: [
-            { label: "Kafka", color: "#e41a1c" },
-            { label: "Flink", color: "#377eb8" },
-          ],
-        }],
-      },
+        legendGroups: [
+          {
+            label: "Series",
+            type: "fill",
+            styleFn: (item: { color?: string }) => ({
+              fill: item.color || "#999"
+            }),
+            items: [
+              { label: "Kafka", color: "#e41a1c" },
+              { label: "Flink", color: "#377eb8" }
+            ]
+          }
+        ]
+      }
     })
 
     expect(svg).toContain(">Kafka<")
     expect(svg).toContain(">Flink<")
     expect(svg).toContain('width="8" height="8"')
-    expect(svg.match(/id="data-area" transform="translate\([\d.]+,([\d.]+)\)"/)?.[1]).not.toBe("20")
+    expect(
+      svg.match(/id="data-area" transform="translate\([\d.]+,([\d.]+)\)"/)?.[1]
+    ).not.toBe("20")
   })
 
   it("composes caller legendGroups after an inferred series legend in SSR", () => {
@@ -674,13 +748,15 @@ describe("Legend rendering", () => {
       width: 420,
       height: 280,
       legend: {
-        legendGroups: [{
-          label: "Context",
-          type: "line",
-          styleFn: () => ({ stroke: "#111" }),
-          items: [{ label: "Target" }],
-        }],
-      },
+        legendGroups: [
+          {
+            label: "Context",
+            type: "line",
+            styleFn: () => ({ stroke: "#111" }),
+            items: [{ label: "Target" }]
+          }
+        ]
+      }
     })
 
     expect(svg).toContain(">alpha<")
@@ -695,12 +771,12 @@ describe("Legend rendering", () => {
       data: [
         { time: 100, value: 5, kind: "Errors" },
         { time: 900, value: 7, kind: "Warnings" },
-        { time: 2100, value: 4, kind: "Errors" },
+        { time: 2100, value: 4, kind: "Errors" }
       ],
       categoryAccessor: "kind",
       colors: { Errors: "#d62728", Warnings: "#f59e0b" },
       width: 420,
-      height: 240,
+      height: 240
     })
 
     expect(svg).toContain("stream-xy-frame")
@@ -708,8 +784,12 @@ describe("Legend rendering", () => {
     expect(svg).toContain("#f59e0b")
     expect(svg).toContain(">Errors<")
     expect(svg).toContain(">Warnings<")
-    expect(svg).toMatch(/<rect[^>]*fill="#d62728"[^>]*><\/rect><text[^>]*>Errors<\/text>/)
-    expect(svg).toMatch(/<rect[^>]*fill="#f59e0b"[^>]*><\/rect><text[^>]*>Warnings<\/text>/)
+    expect(svg).toMatch(
+      /<rect[^>]*fill="#d62728"[^>]*><\/rect><text[^>]*>Errors<\/text>/
+    )
+    expect(svg).toMatch(
+      /<rect[^>]*fill="#f59e0b"[^>]*><\/rect><text[^>]*>Warnings<\/text>/
+    )
   })
 
   it("renders caller-supplied gradient legends in SSR", () => {
@@ -724,9 +804,9 @@ describe("Legend rendering", () => {
         gradient: {
           label: "Revenue",
           domain: [0, 100],
-          colorFn: (value: number) => value > 50 ? "#08519c" : "#deebf7",
-        },
-      },
+          colorFn: (value: number) => (value > 50 ? "#08519c" : "#deebf7")
+        }
+      }
     })
 
     expect(svg).toContain(">Revenue<")
@@ -740,10 +820,10 @@ describe("Legend rendering", () => {
       "Expansion Revenue",
       "Retention Risk",
       "Support Load",
-      "Platform Health",
+      "Platform Health"
     ].flatMap((series, i) => [
       { x: 0, y: 10 + i, series },
-      { x: 1, y: 12 + i, series },
+      { x: 1, y: 12 + i, series }
     ])
     const svg = renderXYToStaticSVG({
       chartType: "line",
@@ -755,10 +835,12 @@ describe("Legend rendering", () => {
       size: [360, 260],
       showLegend: true,
       legendPosition: "top",
-      legendLayout: { maxWidth: 180, align: "start" },
+      legendLayout: { maxWidth: 180, align: "start" }
     } as StaticXYProps)
 
-    const dataAreaTop = Number(svg.match(/id="data-area" transform="translate\([\d.]+,([\d.]+)\)"/)?.[1])
+    const dataAreaTop = Number(
+      svg.match(/id="data-area" transform="translate\([\d.]+,([\d.]+)\)"/)?.[1]
+    )
     expect(svg).toContain('transform="translate(40,0)"')
     expect(dataAreaTop).toBeGreaterThan(40)
   })
@@ -772,11 +854,17 @@ describe("Annotations in server SVG", () => {
   it("renders y-threshold annotation on XY chart", () => {
     const svg = renderXYToStaticSVG({
       chartType: "line",
-      data: [{ x: 0, y: 10 }, { x: 1, y: 20 }, { x: 2, y: 15 }],
+      data: [
+        { x: 0, y: 10 },
+        { x: 1, y: 20 },
+        { x: 2, y: 15 }
+      ],
       xAccessor: "x",
       yAccessor: "y",
       size: [400, 300],
-      annotations: [{ type: "y-threshold", value: 15, label: "Target", color: "#e45050" }],
+      annotations: [
+        { type: "y-threshold", value: 15, label: "Target", color: "#e45050" }
+      ]
     } as StaticXYProps)
     expect(svg).toContain("semiotic-annotations")
     expect(svg).toContain("Target")
@@ -790,7 +878,7 @@ describe("Annotations in server SVG", () => {
       oAccessor: "category",
       rAccessor: "value",
       size: [400, 300],
-      annotations: [{ type: "y-threshold", value: 15, label: "Goal" }],
+      annotations: [{ type: "y-threshold", value: 15, label: "Goal" }]
     } as StaticOrdinalProps)
     expect(svg).toContain("Goal")
   })
@@ -809,7 +897,7 @@ describe("Annotations in server SVG", () => {
       rAccessor: "value",
       projection: "horizontal",
       size: [400, 300],
-      annotations: [{ type: "x-threshold", value: 15, label: "Goal" }],
+      annotations: [{ type: "x-threshold", value: 15, label: "Goal" }]
     } as StaticOrdinalProps)
     expect(svg).toContain("semiotic-annotations")
     expect(svg).toContain("Goal")
@@ -819,14 +907,18 @@ describe("Annotations in server SVG", () => {
   it("renders multiple annotations", () => {
     const svg = renderXYToStaticSVG({
       chartType: "line",
-      data: [{ x: 0, y: 10 }, { x: 1, y: 20 }, { x: 2, y: 15 }],
+      data: [
+        { x: 0, y: 10 },
+        { x: 1, y: 20 },
+        { x: 2, y: 15 }
+      ],
       xAccessor: "x",
       yAccessor: "y",
       size: [400, 300],
       annotations: [
         { type: "y-threshold", value: 15, label: "Target" },
-        { type: "x-threshold", value: 1, label: "Midpoint" },
-      ],
+        { type: "x-threshold", value: 1, label: "Midpoint" }
+      ]
     } as StaticXYProps)
     expect(svg).toContain("Target")
     expect(svg).toContain("Midpoint")

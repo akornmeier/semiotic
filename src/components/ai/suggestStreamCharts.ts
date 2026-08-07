@@ -2,7 +2,7 @@ import type {
   StreamChartCapability,
   StreamIntentScorer,
   StreamSchema,
-  StreamSuggestion,
+  StreamSuggestion
 } from "./streamingTypes"
 import type { ChartRubric } from "./chartCapabilityTypes"
 import type { IntentId } from "./intents"
@@ -19,12 +19,14 @@ const BUILT_IN_STREAM_CAPABILITIES: ReadonlyArray<StreamChartCapability> = [
   RealtimeSwarmChartCapability,
   RealtimeWaterfallChartCapability,
   RealtimeHeatmapCapability,
-  TemporalHistogramCapability,
+  TemporalHistogramCapability
 ]
 
 const userStreamCapabilities = new Map<string, StreamChartCapability>()
 
-export function registerStreamChartCapability(capability: StreamChartCapability): void {
+export function registerStreamChartCapability(
+  capability: StreamChartCapability
+): void {
   userStreamCapabilities.set(capability.component, capability)
 }
 
@@ -40,19 +42,27 @@ export function getStreamCapabilities(): ReadonlyArray<StreamChartCapability> {
   return Array.from(merged.values())
 }
 
-function scoreValue(scorer: StreamIntentScorer | undefined, schema: StreamSchema): number {
+function scoreValue(
+  scorer: StreamIntentScorer | undefined,
+  schema: StreamSchema
+): number {
   if (scorer === undefined) return 0
-  const raw = typeof scorer === "function" ? (scorer as (s: StreamSchema) => number)(schema) : scorer
+  const raw =
+    typeof scorer === "function"
+      ? (scorer as (s: StreamSchema) => number)(schema)
+      : scorer
   if (!Number.isFinite(raw)) return 0
   return Math.max(0, Math.min(5, raw))
 }
 
 function compositeScore(
   intentScores: Partial<Record<IntentId, number>>,
-  rankingIntents: IntentId[],
+  rankingIntents: IntentId[]
 ): number {
   if (rankingIntents.length === 0) {
-    const nonZero = Object.values(intentScores).filter((n): n is number => typeof n === "number" && n > 0)
+    const nonZero = Object.values(intentScores).filter(
+      (n): n is number => typeof n === "number" && n > 0
+    )
     if (nonZero.length === 0) return 0
     return nonZero.reduce((a, b) => a + b, 0) / nonZero.length
   }
@@ -64,7 +74,7 @@ function compositeScore(
 function buildReasons(
   schema: StreamSchema,
   intentScores: Partial<Record<IntentId, number>>,
-  rankingIntents: IntentId[],
+  rankingIntents: IntentId[]
 ): string[] {
   const reasons: string[] = []
   const top = rankingIntents
@@ -75,7 +85,8 @@ function buildReasons(
   for (const { intent, score } of top) {
     reasons.push(`Strong fit for ${intent} (${score}/5)`)
   }
-  if (schema.throughput) reasons.push(`tuned for ${schema.throughput} throughput`)
+  if (schema.throughput)
+    reasons.push(`tuned for ${schema.throughput} throughput`)
   return reasons
 }
 
@@ -110,11 +121,13 @@ export interface SuggestStreamChartsOptions {
  */
 export function suggestStreamCharts(
   schema: StreamSchema,
-  options: SuggestStreamChartsOptions = {},
+  options: SuggestStreamChartsOptions = {}
 ): StreamSuggestion[] {
   const capabilities = options.capabilities ?? getStreamCapabilities()
   const rankingIntents: IntentId[] = options.intent
-    ? Array.isArray(options.intent) ? options.intent : [options.intent]
+    ? Array.isArray(options.intent)
+      ? options.intent
+      : [options.intent]
     : []
   const minScore = options.minScore ?? 0
   const maxResults = options.maxResults ?? 10
@@ -132,7 +145,9 @@ export function suggestStreamCharts(
     if (fitReason !== null) continue
 
     const intentScores: Partial<Record<IntentId, number>> = {}
-    for (const [intent, scorer] of Object.entries(capability.intentScores) as Array<[IntentId, StreamIntentScorer]>) {
+    for (const [intent, scorer] of Object.entries(
+      capability.intentScores
+    ) as Array<[IntentId, StreamIntentScorer]>) {
       intentScores[intent] = scoreValue(scorer, schema)
     }
 
@@ -140,7 +155,9 @@ export function suggestStreamCharts(
     if (composite < minScore) continue
 
     const rubric: ChartRubric = { ...capability.rubric }
-    const caveats = capability.caveats ? Array.from(capability.caveats(schema)) : []
+    const caveats = capability.caveats
+      ? Array.from(capability.caveats(schema))
+      : []
     const reasons = buildReasons(schema, intentScores, rankingIntents)
     const props = capability.buildProps(schema)
 
@@ -153,13 +170,14 @@ export function suggestStreamCharts(
       rubric,
       reasons,
       caveats,
-      props,
+      props
     })
   }
 
   out.sort((a, b) => {
     if (b.score !== a.score) return b.score - a.score
-    if (b.rubric.accuracy !== a.rubric.accuracy) return b.rubric.accuracy - a.rubric.accuracy
+    if (b.rubric.accuracy !== a.rubric.accuracy)
+      return b.rubric.accuracy - a.rubric.accuracy
     return b.rubric.familiarity - a.rubric.familiarity
   })
 

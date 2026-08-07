@@ -5,7 +5,7 @@ import {
   SafeRender,
   warnMissingField,
   renderEmptyState,
-  renderLoadingState,
+  renderLoadingState
 } from "./withChartWrapper"
 import type { Datum } from "./datumTypes"
 
@@ -179,11 +179,13 @@ describe("renderLoadingState", () => {
       true,
       600,
       400,
-      <div data-testid="custom-loading">Fetching analytics…</div>,
+      <div data-testid="custom-loading">Fetching analytics…</div>
     )
     expect(result).not.toBeNull()
     const { container } = render(result!)
-    expect(container.querySelector("[data-testid='custom-loading']")).toBeTruthy()
+    expect(
+      container.querySelector("[data-testid='custom-loading']")
+    ).toBeTruthy()
     // Default skeleton bars must be absent — custom content replaces them.
     expect(container.querySelectorAll(".semiotic-loading-bar").length).toBe(0)
   })
@@ -192,7 +194,9 @@ describe("renderLoadingState", () => {
     const result = renderLoadingState(true, 600, 400, undefined)
     expect(result).not.toBeNull()
     const { container } = render(result!)
-    expect(container.querySelectorAll(".semiotic-loading-bar").length).toBeGreaterThan(0)
+    expect(
+      container.querySelectorAll(".semiotic-loading-bar").length
+    ).toBeGreaterThan(0)
   })
 
   it("returns null when loadingContent is false (caller wants no loading UI)", () => {
@@ -200,12 +204,7 @@ describe("renderLoadingState", () => {
   })
 
   it("wraps custom loadingContent in a sized container so the chart slot stays reserved", () => {
-    const result = renderLoadingState(
-      true,
-      640,
-      320,
-      <span>Loading…</span>,
-    )
+    const result = renderLoadingState(true, 640, 320, <span>Loading…</span>)
     const { container } = render(result!)
     const wrapper = container.firstChild as HTMLElement
     expect(wrapper.style.width).toBe("640px")

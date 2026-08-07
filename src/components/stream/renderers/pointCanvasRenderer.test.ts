@@ -1,7 +1,11 @@
-
 import { pointCanvasRenderer } from "./pointCanvasRenderer"
 import { scaleLinear } from "d3-scale"
-import type { PointSceneNode, SceneNode, StreamScales, StreamLayout } from "../types"
+import type {
+  PointSceneNode,
+  SceneNode,
+  StreamScales,
+  StreamLayout
+} from "../types"
 import { createMockCanvasContext as _createCtx } from "../../../test-utils/canvasMock"
 
 function createMockCanvasContext() {
@@ -19,7 +23,9 @@ function makeLayout(): StreamLayout {
   return { width: 500, height: 300 }
 }
 
-function makePointNode(overrides: Partial<PointSceneNode> = {}): PointSceneNode {
+function makePointNode(
+  overrides: Partial<PointSceneNode> = {}
+): PointSceneNode {
   return {
     type: "point",
     x: 100,
@@ -91,7 +97,13 @@ describe("pointCanvasRenderer", () => {
     const ctx = createMockCanvasContext()
     const alphaValues: number[] = []
     let _alpha = 1
-    Object.defineProperty(ctx, "globalAlpha", { get: () => _alpha, set: (v: number) => { _alpha = v; alphaValues.push(v) } })
+    Object.defineProperty(ctx, "globalAlpha", {
+      get: () => _alpha,
+      set: (v: number) => {
+        _alpha = v
+        alphaValues.push(v)
+      }
+    })
     const node = makePointNode({ style: { fill: "#4e79a7", opacity: 0.5 } })
 
     pointCanvasRenderer(ctx, [node], makeScales(), makeLayout())
@@ -103,7 +115,13 @@ describe("pointCanvasRenderer", () => {
     const ctx = createMockCanvasContext()
     const alphaValues: number[] = []
     let _alpha = 1
-    Object.defineProperty(ctx, "globalAlpha", { get: () => _alpha, set: (v: number) => { _alpha = v; alphaValues.push(v) } })
+    Object.defineProperty(ctx, "globalAlpha", {
+      get: () => _alpha,
+      set: (v: number) => {
+        _alpha = v
+        alphaValues.push(v)
+      }
+    })
     const node = makePointNode({ style: { fill: "#4e79a7", fillOpacity: 0.3 } })
 
     pointCanvasRenderer(ctx, [node], makeScales(), makeLayout())
@@ -166,7 +184,10 @@ describe("pointCanvasRenderer", () => {
     const ctx = createMockCanvasContext()
     const rectNode: SceneNode = {
       type: "rect",
-      x: 0, y: 0, w: 10, h: 10,
+      x: 0,
+      y: 0,
+      w: 10,
+      h: 10,
       style: { fill: "#ccc" },
       datum: {}
     }
@@ -231,7 +252,10 @@ describe("pointCanvasRenderer", () => {
       }
     })
 
-    const nodes = [makePointNode({ style: { fill: "#f00" } }), makePointNode({ style: { fill: "#0f0" } })]
+    const nodes = [
+      makePointNode({ style: { fill: "#f00" } }),
+      makePointNode({ style: { fill: "#0f0" } })
+    ]
     pointCanvasRenderer(ctx, nodes, makeScales(), makeLayout())
 
     // Every node honors the 0.5 base — not just the first (the bug was the

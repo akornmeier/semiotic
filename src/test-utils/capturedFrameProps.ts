@@ -69,11 +69,7 @@ export type CapturedOrdinalFrameProps = Omit<
 
 export type CapturedNetworkFrameProps = Omit<
   Required<StreamNetworkFrameProps>,
-  | "nodeStyle"
-  | "edgeStyle"
-  | "hierarchySum"
-  | "nodeLabel"
-  | "layoutConfig"
+  "nodeStyle" | "edgeStyle" | "hierarchySum" | "nodeLabel" | "layoutConfig"
 > & {
   nodeStyle: CapturedStyle
   edgeStyle: CapturedStyle

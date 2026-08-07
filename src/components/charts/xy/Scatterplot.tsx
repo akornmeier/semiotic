@@ -1,11 +1,19 @@
 "use client"
 import type { Datum } from "../shared/datumTypes"
 import { filterSparseArray } from "../shared/sparseArray"
-import { buildBaseMetadataProps, buildCustomBehaviorProps, buildTooltipProps } from "../shared/streamPropsHelpers"
+import {
+  buildBaseMetadataProps,
+  buildCustomBehaviorProps,
+  buildTooltipProps
+} from "../shared/streamPropsHelpers"
 import * as React from "react"
 import { useMemo, useCallback, forwardRef, useRef } from "react"
 import StreamXYFrame from "../../stream/StreamXYFrame"
-import type { StreamXYFrameProps, StreamXYFrameHandle, MarginalGraphicsConfig } from "../../stream/types"
+import type {
+  StreamXYFrameProps,
+  StreamXYFrameHandle,
+  MarginalGraphicsConfig
+} from "../../stream/types"
 import type { SymbolName } from "../../stream/symbolPath"
 import type { RealtimeFrameHandle } from "../../realtime/types"
 import { getSize } from "../shared/colorUtils"
@@ -25,14 +33,21 @@ import { useFrameImperativeHandle } from "../shared/useFrameImperativeHandle"
 import { useXYPointStyle } from "../shared/useXYPointStyle"
 import { makeXYRuleContext, type StyleRule } from "../shared/styleRules"
 import { useEncodingDomain } from "../shared/useEncodingDomain"
-import { buildRegressionAnnotation, type RegressionProp } from "../shared/regressionUtils"
+import {
+  buildRegressionAnnotation,
+  type RegressionProp
+} from "../shared/regressionUtils"
 import { useSeriesFeatures } from "../shared/useSeriesFeatures"
-import type { ForecastConfig, AnomalyConfig } from "../shared/statisticalOverlays"
+import type {
+  ForecastConfig,
+  AnomalyConfig
+} from "../shared/statisticalOverlays"
 
 /**
  * Scatterplot component props
  */
-export interface ScatterplotProps<TDatum extends Datum = Datum> extends BaseChartProps, AxisConfig {
+export interface ScatterplotProps<TDatum extends Datum = Datum>
+  extends BaseChartProps, AxisConfig {
   /** Array of data points. Each point should have x and y properties. */
   data?: TDatum[]
   /** Field name or function to access x values @default "x" */
@@ -174,7 +189,9 @@ export interface ScatterplotProps<TDatum extends Datum = Datum> extends BaseChar
  * />
  * ```
  */
-export const Scatterplot = forwardRef(function Scatterplot<TDatum extends Datum = Datum>(props: ScatterplotProps<TDatum>, ref: React.Ref<RealtimeFrameHandle>) {
+export const Scatterplot = forwardRef(function Scatterplot<
+  TDatum extends Datum = Datum
+>(props: ScatterplotProps<TDatum>, ref: React.Ref<RealtimeFrameHandle>) {
   const frameRef = useRef<StreamXYFrameHandle>(null)
 
   const resolved = useChartMode(props.mode, {
@@ -186,10 +203,10 @@ export const Scatterplot = forwardRef(function Scatterplot<TDatum extends Datum 
     title: props.title,
     xLabel: props.xLabel,
     yLabel: props.yLabel,
-      mobileInteraction: props.mobileInteraction,
+    mobileInteraction: props.mobileInteraction,
     mobileSemantics: props.mobileSemantics,
-    responsiveRules: props.responsiveRules,
-})
+    responsiveRules: props.responsiveRules
+  })
 
   const {
     data,
@@ -235,10 +252,22 @@ export const Scatterplot = forwardRef(function Scatterplot<TDatum extends Datum 
     color,
     stroke,
     strokeWidth,
-    opacity,
+    opacity
   } = props
 
-  const { width, height, enableHover, showGrid, showLegend, title, description, summary, accessibleTable, xLabel, yLabel } = resolved
+  const {
+    width,
+    height,
+    enableHover,
+    showGrid,
+    showLegend,
+    title,
+    description,
+    summary,
+    accessibleTable,
+    xLabel,
+    yLabel
+  } = resolved
 
   const safeData = useMemo(() => filterSparseArray(data), [data])
   const isPushMode = data === undefined
@@ -252,11 +281,11 @@ export const Scatterplot = forwardRef(function Scatterplot<TDatum extends Datum 
   const {
     domain: sizeDomain,
     trackPushed: trackSizeDomain,
-    reset: resetSizeDomain,
+    reset: resetSizeDomain
   } = useEncodingDomain<Datum>({
     accessor: sizeBy,
     data: safeData,
-    isPushMode,
+    isPushMode
   })
 
   // Wrap push/pushMany/clear so sizeBy-driven radii stay in sync
@@ -286,8 +315,8 @@ export const Scatterplot = forwardRef(function Scatterplot<TDatum extends Datum 
       clear: () => {
         resetSizeDomain()
         frameRef.current?.clear()
-      },
-    },
+      }
+    }
   })
 
   // ── Shared setup (color, legend, selection, loading/empty) ────────────
@@ -318,7 +347,7 @@ export const Scatterplot = forwardRef(function Scatterplot<TDatum extends Datum 
     width,
     height,
     hasTitle: !!title,
-    axisChrome: resolveXYAxisChrome({ showAxes: resolved.showAxes, xLabel }),
+    axisChrome: resolveXYAxisChrome({ showAxes: resolved.showAxes, xLabel })
   })
 
   // ── Brush (Scatterplot-specific) ───────────────────────────────────────
@@ -326,13 +355,21 @@ export const Scatterplot = forwardRef(function Scatterplot<TDatum extends Datum 
 
   const brushHook = useBrushSelection({
     name: brushConfig?.name || "__unused_brush__",
-    xField: brushConfig?.xField || (typeof xAccessor === "string" ? xAccessor : undefined),
-    yField: brushConfig?.yField || (typeof yAccessor === "string" ? yAccessor : undefined)
+    xField:
+      brushConfig?.xField ||
+      (typeof xAccessor === "string" ? xAccessor : undefined),
+    yField:
+      brushConfig?.yField ||
+      (typeof yAccessor === "string" ? yAccessor : undefined)
   })
 
   // Translate StreamXYFrame onBrush format to useBrushSelection format
   const brushDimension = brushConfig
-    ? (brushHook.brushInteraction.brush === "xyBrush" ? "xy" : brushHook.brushInteraction.brush === "xBrush" ? "x" : "y")
+    ? brushHook.brushInteraction.brush === "xyBrush"
+      ? "xy"
+      : brushHook.brushInteraction.brush === "xBrush"
+        ? "x"
+        : "y"
     : undefined
 
   // Stabilize with ref so the callback identity never changes —
@@ -348,7 +385,10 @@ export const Scatterplot = forwardRef(function Scatterplot<TDatum extends Datum 
         return
       }
       if (bi.brush === "xyBrush") {
-        bi.end([[extent.x[0], extent.y[0]], [extent.x[1], extent.y[1]]])
+        bi.end([
+          [extent.x[0], extent.y[0]],
+          [extent.x[1], extent.y[1]]
+        ])
       } else if (bi.brush === "xBrush") {
         bi.end(extent.x)
       } else {
@@ -375,56 +415,96 @@ export const Scatterplot = forwardRef(function Scatterplot<TDatum extends Datum 
   // above 1, then clamps to maxSize. Harmless in bounded mode
   // because `sizeDomain` is non-null whenever data is non-empty.
   const effectiveSizeDomain = useMemo<[number, number] | undefined>(
-    () => sizeBy ? (sizeDomain ?? [0, 1]) : undefined,
-    [sizeBy, sizeDomain],
+    () => (sizeBy ? (sizeDomain ?? [0, 1]) : undefined),
+    [sizeBy, sizeDomain]
   )
 
   // useMemo'd because `radiusFn` is a dep of useXYPointStyle's
   // internal memo — passing an inline literal would re-allocate the
   // returned `pointStyle` on every render.
   const sizedRadiusFn = useMemo(
-    () => sizeBy ? (d: Datum) => getSize(d, sizeBy, sizeRange, effectiveSizeDomain) : undefined,
-    [sizeBy, sizeRange, effectiveSizeDomain],
+    () =>
+      sizeBy
+        ? (d: Datum) => getSize(d, sizeBy, sizeRange, effectiveSizeDomain)
+        : undefined,
+    [sizeBy, sizeRange, effectiveSizeDomain]
   )
 
   const ruleContext = useMemo(
-    () => makeXYRuleContext(
-      xAccessor as string | ((d: Datum) => unknown),
-      yAccessor as string | ((d: Datum) => unknown),
-    ),
-    [xAccessor, yAccessor],
+    () =>
+      makeXYRuleContext(
+        xAccessor as string | ((d: Datum) => unknown),
+        yAccessor as string | ((d: Datum) => unknown)
+      ),
+    [xAccessor, yAccessor]
   )
 
   const pointStyle = useXYPointStyle({
-    colorBy, colorScale: setup.colorScale, color,
-    pointRadius, fillOpacity: pointOpacity,
+    colorBy,
+    colorScale: setup.colorScale,
+    color,
+    pointRadius,
+    fillOpacity: pointOpacity,
     radiusFn: sizedRadiusFn,
-    stroke, strokeWidth, opacity,
-    styleRules, ruleContext,
+    stroke,
+    strokeWidth,
+    opacity,
+    styleRules,
+    ruleContext,
     effectiveSelectionHook: setup.effectiveSelectionHook,
-    resolvedSelection: setup.resolvedSelection,
+    resolvedSelection: setup.resolvedSelection
   })
 
   // Default tooltip showing all configured fields. `xFormat`/`yFormat`
   // cascade from the HOC so the tooltip values read the same way as the axis.
-  const defaultTooltipContent = useMemo(() => buildDefaultTooltip([
-    { label: xLabel || accessorName(xAccessor), accessor: xAccessor, role: "x", format: xFormat },
-    { label: yLabel || accessorName(yAccessor), accessor: yAccessor, role: "y", format: yFormat },
-    ...(colorBy ? [{ label: accessorName(colorBy), accessor: colorBy, role: "color" as const }] : []),
-    ...(sizeBy ? [{ label: accessorName(sizeBy), accessor: sizeBy, role: "size" as const }] : []),
-  ]), [xAccessor, yAccessor, xLabel, yLabel, colorBy, sizeBy, xFormat, yFormat])
+  const defaultTooltipContent = useMemo(
+    () =>
+      buildDefaultTooltip([
+        {
+          label: xLabel || accessorName(xAccessor),
+          accessor: xAccessor,
+          role: "x",
+          format: xFormat
+        },
+        {
+          label: yLabel || accessorName(yAccessor),
+          accessor: yAccessor,
+          role: "y",
+          format: yFormat
+        },
+        ...(colorBy
+          ? [
+              {
+                label: accessorName(colorBy),
+                accessor: colorBy,
+                role: "color" as const
+              }
+            ]
+          : []),
+        ...(sizeBy
+          ? [
+              {
+                label: accessorName(sizeBy),
+                accessor: sizeBy,
+                role: "size" as const
+              }
+            ]
+          : [])
+      ]),
+    [xAccessor, yAccessor, xLabel, yLabel, colorBy, sizeBy, xFormat, yFormat]
+  )
 
   // ── Statistical features (forecast + anomaly overlays) ────────────────
   // Shared hook with LineChart/AreaChart — produces post-forecast
   // data (tagged future points) + envelope/anomaly annotations.
-  const {
-    effectiveData: featureEffectiveData,
-    statisticalAnnotations,
-  } = useSeriesFeatures({
-    data: safeData as Datum[],
-    xAccessor, yAccessor,
-    forecast, anomaly,
-  })
+  const { effectiveData: featureEffectiveData, statisticalAnnotations } =
+    useSeriesFeatures({
+      data: safeData as Datum[],
+      xAccessor,
+      yAccessor,
+      forecast,
+      anomaly
+    })
 
   // Splice the `regression` sugar + statistical overlays into the
   // annotations array. Order: trend regression first (paints under),
@@ -438,7 +518,7 @@ export const Scatterplot = forwardRef(function Scatterplot<TDatum extends Datum 
     return [
       ...(trendAnn ? [trendAnn] : []),
       ...userAnns,
-      ...statisticalAnnotations,
+      ...statisticalAnnotations
     ]
   }, [regression, annotations, statisticalAnnotations])
 
@@ -455,10 +535,18 @@ export const Scatterplot = forwardRef(function Scatterplot<TDatum extends Datum 
     data: data,
     accessors: {
       xAccessor,
-      yAccessor,
-    },
+      yAccessor
+    }
   })
-  if (error) return <ChartError componentName="Scatterplot" message={error} width={width} height={height} />
+  if (error)
+    return (
+      <ChartError
+        componentName="Scatterplot"
+        message={error}
+        width={width}
+        height={height}
+      />
+    )
 
   const streamProps: StreamXYFrameProps = {
     chartType: "scatter",
@@ -489,17 +577,32 @@ export const Scatterplot = forwardRef(function Scatterplot<TDatum extends Datum 
     enableHover,
     showGrid,
     ...setup.legendBehaviorProps,
-    ...buildBaseMetadataProps({ title, description, summary, accessibleTable, className, animate: props.animate, maxDevicePixelRatio: props.maxDevicePixelRatio, axisExtent: props.axisExtent, autoPlaceAnnotations: props.autoPlaceAnnotations }),
+    ...buildBaseMetadataProps({
+      title,
+      description,
+      summary,
+      accessibleTable,
+      className,
+      animate: props.animate,
+      maxDevicePixelRatio: props.maxDevicePixelRatio,
+      axisExtent: props.axisExtent,
+      autoPlaceAnnotations: props.autoPlaceAnnotations
+    }),
     ...buildTooltipProps({ tooltip, defaultTooltipContent }),
     ...buildCustomBehaviorProps({
-      linkedHover, selection, onObservation, onClick, hoverHighlight,
+      linkedHover,
+      selection,
+      onObservation,
+      onClick,
+      hoverHighlight,
       mobileInteraction: setup.mobileInteraction,
       customHoverBehavior: setup.customHoverBehavior,
-      customClickBehavior: setup.customClickBehavior,
+      customClickBehavior: setup.customClickBehavior
     }),
     ...(marginalGraphics && { marginalGraphics }),
     ...(pointIdAccessor && { pointIdAccessor }),
-    ...(resolvedAnnotations && resolvedAnnotations.length > 0 && { annotations: resolvedAnnotations }),
+    ...(resolvedAnnotations &&
+      resolvedAnnotations.length > 0 && { annotations: resolvedAnnotations }),
     ...(xExtent && { xExtent }),
     ...(yExtent && { yExtent }),
     ...(brushConfig && { brush: { dimension: brushDimension }, onBrush }),
@@ -507,9 +610,15 @@ export const Scatterplot = forwardRef(function Scatterplot<TDatum extends Datum 
     ...frameProps
   }
 
-  return <SafeRender componentName="Scatterplot" width={width} height={height}><StreamXYFrame ref={frameRef} {...streamProps} /></SafeRender>
+  return (
+    <SafeRender componentName="Scatterplot" width={width} height={height}>
+      <StreamXYFrame ref={frameRef} {...streamProps} />
+    </SafeRender>
+  )
 }) as unknown as {
-  <TDatum extends Datum = Datum>(props: ScatterplotProps<TDatum> & React.RefAttributes<RealtimeFrameHandle>): React.ReactElement | null
+  <TDatum extends Datum = Datum>(
+    props: ScatterplotProps<TDatum> & React.RefAttributes<RealtimeFrameHandle>
+  ): React.ReactElement | null
   displayName?: string
 }
 Scatterplot.displayName = "Scatterplot"

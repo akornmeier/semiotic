@@ -14,10 +14,18 @@ import type { RealtimeFrameHandle } from "../../realtime/types"
 import type { ReactNode } from "react"
 import { useChartSelection, useChartMode } from "../shared/hooks"
 import type { LegendInteractionMode, LegendPosition } from "../shared/hooks"
-import type { ChartMode, ChartAccessor, SelectionConfig, MobileInteractionProp } from "../shared/types"
+import type {
+  ChartMode,
+  ChartAccessor,
+  SelectionConfig,
+  MobileInteractionProp
+} from "../shared/types"
 import type { OnObservationCallback } from "../../store/ObservationStore"
 import { buildWaterfallTooltip } from "./defaultRealtimeTooltip"
-import { renderLoadingState, renderEmptyState } from "../shared/withChartWrapper"
+import {
+  renderLoadingState,
+  renderEmptyState
+} from "../shared/withChartWrapper"
 import { resolveRealtimeWindowSize } from "./resolveWindowSize"
 import type { Datum } from "../shared/datumTypes"
 import type { AutoPlaceAnnotations } from "../../recipes/annotationLayout"
@@ -98,7 +106,11 @@ export interface RealtimeWaterfallChartProps<TDatum extends Datum = Datum> {
   /** Opt into automatic placement for note-like annotations without manual offsets. */
   autoPlaceAnnotations?: AutoPlaceAnnotations
   /** SVG annotation render function */
-  svgAnnotationRules?: (annotation: Datum, index: number, context: AnnotationContext) => ReactNode
+  svgAnnotationRules?: (
+    annotation: Datum,
+    index: number,
+    context: AnnotationContext
+  ) => ReactNode
   /** Custom formatter for time axis ticks */
   tickFormatTime?: (value: number) => string
   /** Custom formatter for value axis ticks */
@@ -160,15 +172,18 @@ export interface RealtimeWaterfallChartProps<TDatum extends Datum = Datum> {
  * ```
  */
 export const RealtimeWaterfallChart = forwardRef(
-  function RealtimeWaterfallChart<TDatum extends Datum = Datum>(props: RealtimeWaterfallChartProps<TDatum>, ref: React.Ref<RealtimeFrameHandle>) {
+  function RealtimeWaterfallChart<TDatum extends Datum = Datum>(
+    props: RealtimeWaterfallChartProps<TDatum>,
+    ref: React.Ref<RealtimeFrameHandle>
+  ) {
     const resolved = useChartMode(props.mode, {
       width: props.size?.[0] ?? props.width,
       height: props.size?.[1] ?? props.height,
       enableHover: props.enableHover != null ? !!props.enableHover : undefined,
-          mobileInteraction: props.mobileInteraction,
+      mobileInteraction: props.mobileInteraction,
       mobileSemantics: props.mobileSemantics,
-      responsiveRules: props.responsiveRules,
-})
+      responsiveRules: props.responsiveRules
+    })
 
     const {
       size,
@@ -208,13 +223,16 @@ export const RealtimeWaterfallChart = forwardRef(
       loadingContent,
       emptyContent,
       emphasis,
-      legendPosition: legendPositionProp,
+      legendPosition: legendPositionProp
     } = props
 
     const showAxes = resolved.showAxes
     const enableHover = resolved.enableHover
     const margin = userMargin ?? resolved.marginDefaults
-    const resolvedSize: [number, number] = size ?? [resolved.width, resolved.height]
+    const resolvedSize: [number, number] = size ?? [
+      resolved.width,
+      resolved.height
+    ]
     // Waterfall-aware default tooltip. Each bar's height represents
     // the per-tick `delta`, but its TOP ends at the running
     // cumulative total — the value the bar's projection on the
@@ -222,17 +240,26 @@ export const RealtimeWaterfallChart = forwardRef(
     // enriches each rect's datum with `baseline`, `cumEnd`, and
     // `delta`; surface those so a hovered bar reads "x: <time>",
     // "Δ: +5.2", "total: 87.4" instead of just "y: 5.2".
-    const resolvedTooltip = tooltipContent ?? resolveTooltipContent({
-      tooltip,
-      defaultTooltipContent: buildWaterfallTooltip({ timeAccessor, valueAccessor }),
-    }).tooltipContent
+    const resolvedTooltip =
+      tooltipContent ??
+      resolveTooltipContent({
+        tooltip,
+        defaultTooltipContent: buildWaterfallTooltip({
+          timeAccessor,
+          valueAccessor
+        })
+      }).tooltipContent
 
     const frameRef = useRef<StreamXYFrameHandle>(null)
 
     // ── Linked hover via shared hook ──
     const { customHoverBehavior: linkedHoverBehavior } = useChartSelection({
-      selection, linkedHover, unwrapData: true,
-      onObservation, chartType: "RealtimeWaterfallChart", chartId
+      selection,
+      linkedHover,
+      unwrapData: true,
+      onObservation,
+      chartType: "RealtimeWaterfallChart",
+      chartId
     })
 
     const combinedHoverBehavior = useCallback(
@@ -244,24 +271,36 @@ export const RealtimeWaterfallChart = forwardRef(
     )
 
     // `[]` deps so the handle stays stable — see useFrameImperativeHandle.
-    useImperativeHandle(ref, () => ({
-      push: (point) => frameRef.current?.push(point),
-      pushMany: (points) => frameRef.current?.pushMany(points),
-      remove: (id) => frameRef.current?.remove(id) ?? [],
-      update: (id, updater) => frameRef.current?.update(id, updater) ?? [],
-      clear: () => frameRef.current?.clear(),
-      getData: () => frameRef.current?.getData() ?? [],
-      getScales: () => frameRef.current?.getScales() ?? null
-    }), [])
+    useImperativeHandle(
+      ref,
+      () => ({
+        push: (point) => frameRef.current?.push(point),
+        pushMany: (points) => frameRef.current?.pushMany(points),
+        remove: (id) => frameRef.current?.remove(id) ?? [],
+        update: (id, updater) => frameRef.current?.update(id, updater) ?? [],
+        clear: () => frameRef.current?.clear(),
+        getData: () => frameRef.current?.getData() ?? [],
+        getScales: () => frameRef.current?.getScales() ?? null
+      }),
+      []
+    )
 
     // ── Loading / empty states (computed early, returned after all hooks) ───
-    const loadingEl = renderLoadingState(loading, resolvedSize[0], resolvedSize[1], loadingContent)
-    const emptyEl = !loadingEl ? renderEmptyState(data, resolvedSize[0], resolvedSize[1], emptyContent) : null
+    const loadingEl = renderLoadingState(
+      loading,
+      resolvedSize[0],
+      resolvedSize[1],
+      loadingContent
+    )
+    const emptyEl = !loadingEl
+      ? renderEmptyState(data, resolvedSize[0], resolvedSize[1], emptyContent)
+      : null
 
     const waterfallStyle: WaterfallStyle = {}
     if (positiveColor != null) waterfallStyle.positiveColor = positiveColor
     if (negativeColor != null) waterfallStyle.negativeColor = negativeColor
-    if (connectorStroke != null) waterfallStyle.connectorStroke = connectorStroke
+    if (connectorStroke != null)
+      waterfallStyle.connectorStroke = connectorStroke
     if (connectorWidth != null) waterfallStyle.connectorWidth = connectorWidth
     if (gap != null) waterfallStyle.gap = gap
     if (stroke != null) waterfallStyle.stroke = stroke
@@ -307,7 +346,9 @@ export const RealtimeWaterfallChart = forwardRef(
           onObservation,
           forceHoverBehavior: true,
           mobileInteraction: resolved.mobileInteraction,
-          customHoverBehavior: combinedHoverBehavior as (d: Datum | null) => void,
+          customHoverBehavior: combinedHoverBehavior as (
+            d: Datum | null
+          ) => void
         })}
         annotations={annotations}
         autoPlaceAnnotations={autoPlaceAnnotations}
@@ -320,7 +361,10 @@ export const RealtimeWaterfallChart = forwardRef(
     )
   }
 ) as unknown as {
-  <TDatum extends Datum = Datum>(props: RealtimeWaterfallChartProps<TDatum> & React.RefAttributes<RealtimeFrameHandle>): React.ReactElement | null
+  <TDatum extends Datum = Datum>(
+    props: RealtimeWaterfallChartProps<TDatum> &
+      React.RefAttributes<RealtimeFrameHandle>
+  ): React.ReactElement | null
   displayName?: string
 }
 RealtimeWaterfallChart.displayName = "RealtimeWaterfallChart"

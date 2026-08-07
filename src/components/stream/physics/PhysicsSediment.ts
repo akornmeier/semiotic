@@ -89,7 +89,14 @@ interface MutableSedimentBin {
 
 const DEFAULT_BIN_ID = "sediment"
 const DEFAULT_RETAIN_BODY_IDS = 12
-const DEFAULT_BIN_KEYS = ["binId", "targetBin", "category", "windowIndex", "lane", "group"]
+const DEFAULT_BIN_KEYS = [
+  "binId",
+  "targetBin",
+  "category",
+  "windowIndex",
+  "lane",
+  "group"
+]
 
 function createRunningStats(): MutableRunningStats {
   return {

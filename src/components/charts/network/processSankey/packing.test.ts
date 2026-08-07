@@ -3,24 +3,24 @@ import type {
   ProcessSankeyEdge,
   ProcessSankeyLaneLifetime,
   ProcessSankeyNode,
-  ProcessSankeyNodeData,
+  ProcessSankeyNodeData
 } from "./algorithm"
 import {
   clearProcessSankeyPackingCache,
   packProcessSankeySlots,
-  rehydrateProcessSankeySlots,
+  rehydrateProcessSankeySlots
 } from "./packing"
 
 function band(start: number, end: number): ProcessSankeyNodeData {
   return {
     samples: [
       { t: start, topMass: 1, botMass: 0 },
-      { t: end, topMass: 1, botMass: 0 },
+      { t: end, topMass: 1, botMass: 0 }
     ],
     peak: 1,
     topPeak: 1,
     botPeak: 0,
-    localAttachments: new Map(),
+    localAttachments: new Map()
   }
 }
 
@@ -28,15 +28,15 @@ describe("ProcessSankey temporal row packing", () => {
   it("does not reuse a bonded row for a different node group", () => {
     const nodes: ProcessSankeyNode[] = [
       { id: "states", group: "united-states" },
-      { id: "foreign", group: "foreign-power" },
+      { id: "foreign", group: "foreign-power" }
     ]
     const nodeData: Record<string, ProcessSankeyNodeData> = {
       states: band(0, 10),
-      foreign: band(12, 20),
+      foreign: band(12, 20)
     }
     const laneLifetime: Record<string, ProcessSankeyLaneLifetime> = {
       states: { start: 0, end: 10 },
-      foreign: { start: 12, end: 20 },
+      foreign: { start: 12, end: 20 }
     }
 
     const layout = packProcessSankeySlots(nodes, [], nodeData, laneLifetime)
@@ -52,38 +52,61 @@ describe("ProcessSankey temporal row packing", () => {
       { id: "Red", group: "founding" },
       { id: "White", group: "founding" },
       { id: "Blue", group: "founding" },
-      { id: "States" },
+      { id: "States" }
     ]
     const nodeData: Record<string, ProcessSankeyNodeData> = {
       Red: band(0, 10),
       White: band(0, 10),
       Blue: band(0, 10),
-      States: band(10, 40),
+      States: band(10, 40)
     }
     const laneLifetime: Record<string, ProcessSankeyLaneLifetime> = {
       Red: { start: 0, end: 10 },
       White: { start: 0, end: 10 },
       Blue: { start: 0, end: 10 },
-      States: { start: 10, end: 40 },
+      States: { start: 10, end: 40 }
     }
     const edges: ProcessSankeyEdge[] = [
-      { id: "r", source: "Red", target: "States", value: 4, startTime: 10, endTime: 12 },
-      { id: "w", source: "White", target: "States", value: 4, startTime: 10, endTime: 12 },
-      { id: "b", source: "Blue", target: "States", value: 5, startTime: 10, endTime: 12 },
+      {
+        id: "r",
+        source: "Red",
+        target: "States",
+        value: 4,
+        startTime: 10,
+        endTime: 12
+      },
+      {
+        id: "w",
+        source: "White",
+        target: "States",
+        value: 4,
+        startTime: 10,
+        endTime: 12
+      },
+      {
+        id: "b",
+        source: "Blue",
+        target: "States",
+        value: 5,
+        startTime: 10,
+        endTime: 12
+      }
     ]
 
     const layout = packProcessSankeySlots(nodes, edges, nodeData, laneLifetime)
 
     // Simultaneous founding members still need three distinct rows.
-    expect(new Set([
-      layout.slotByNode.Red,
-      layout.slotByNode.White,
-      layout.slotByNode.Blue,
-    ]).size).toBe(3)
+    expect(
+      new Set([
+        layout.slotByNode.Red,
+        layout.slotByNode.White,
+        layout.slotByNode.Blue
+      ]).size
+    ).toBe(3)
     // At least one exclusive feeder lands on the sink row (continuity objective).
     const statesSlot = layout.slotByNode.States
     const foundingOnStates = ["Red", "White", "Blue"].filter(
-      (id) => layout.slotByNode[id] === statesSlot,
+      (id) => layout.slotByNode[id] === statesSlot
     )
     expect(foundingOnStates.length).toBe(1)
     expect(layout.slots).toHaveLength(3)
@@ -95,20 +118,27 @@ describe("ProcessSankey temporal row packing", () => {
     const nodes: ProcessSankeyNode[] = [
       { id: "Red", group: "founding" },
       { id: "States" },
-      { id: "Later" },
+      { id: "Later" }
     ]
     const nodeData: Record<string, ProcessSankeyNodeData> = {
       Red: band(0, 10),
       States: band(10, 40),
-      Later: band(50, 60),
+      Later: band(50, 60)
     }
     const laneLifetime: Record<string, ProcessSankeyLaneLifetime> = {
       Red: { start: 0, end: 10 },
       States: { start: 10, end: 40 },
-      Later: { start: 50, end: 60 },
+      Later: { start: 50, end: 60 }
     }
     const edges: ProcessSankeyEdge[] = [
-      { id: "r", source: "Red", target: "States", value: 4, startTime: 10, endTime: 12 },
+      {
+        id: "r",
+        source: "Red",
+        target: "States",
+        value: 4,
+        startTime: 10,
+        endTime: 12
+      }
     ]
 
     const layout = packProcessSankeySlots(nodes, edges, nodeData, laneLifetime)
@@ -123,32 +153,77 @@ describe("ProcessSankey temporal row packing", () => {
       { id: "Lifeboat" },
       { id: "LowPass" },
       { id: "Surface" },
-      { id: "Recovery" },
+      { id: "Recovery" }
     ]
     const nodeData: Record<string, ProcessSankeyNodeData> = {
       Orbit: band(0, 300),
       Lifeboat: band(50, 80),
       LowPass: band(100, 110),
       Surface: band(120, 200),
-      Recovery: band(140, 310),
+      Recovery: band(140, 310)
     }
     const laneLifetime = Object.fromEntries(
-      Object.entries(nodeData).map(([id, data]) => [id, {
-        start: data.samples[0].t,
-        end: data.samples.at(-1)?.t ?? null,
-      }]),
+      Object.entries(nodeData).map(([id, data]) => [
+        id,
+        {
+          start: data.samples[0].t,
+          end: data.samples.at(-1)?.t ?? null
+        }
+      ])
     ) as Record<string, ProcessSankeyLaneLifetime>
     if (overlappingRails) {
       laneLifetime.LowPass = { start: 90, end: 115 }
       laneLifetime.Surface = { start: 110, end: 210 }
     }
     const edges: ProcessSankeyEdge[] = [
-      { id: "orbit-low", source: "Orbit", target: "LowPass", value: 2, startTime: 90, endTime: 100 },
-      { id: "low-orbit", source: "LowPass", target: "Orbit", value: 2, startTime: 110, endTime: 115 },
-      { id: "orbit-surface", source: "Orbit", target: "Surface", value: 12, startTime: 110, endTime: 120 },
-      { id: "surface-orbit", source: "Surface", target: "Orbit", value: 12, startTime: 200, endTime: 210 },
-      { id: "orbit-recovery", source: "Orbit", target: "Recovery", value: 24, startTime: 130, endTime: 140 },
-      { id: "lifeboat-recovery", source: "Lifeboat", target: "Recovery", value: 3, startTime: 80, endTime: 140 },
+      {
+        id: "orbit-low",
+        source: "Orbit",
+        target: "LowPass",
+        value: 2,
+        startTime: 90,
+        endTime: 100
+      },
+      {
+        id: "low-orbit",
+        source: "LowPass",
+        target: "Orbit",
+        value: 2,
+        startTime: 110,
+        endTime: 115
+      },
+      {
+        id: "orbit-surface",
+        source: "Orbit",
+        target: "Surface",
+        value: 12,
+        startTime: 110,
+        endTime: 120
+      },
+      {
+        id: "surface-orbit",
+        source: "Surface",
+        target: "Orbit",
+        value: 12,
+        startTime: 200,
+        endTime: 210
+      },
+      {
+        id: "orbit-recovery",
+        source: "Orbit",
+        target: "Recovery",
+        value: 24,
+        startTime: 130,
+        endTime: 140
+      },
+      {
+        id: "lifeboat-recovery",
+        source: "Lifeboat",
+        target: "Recovery",
+        value: 3,
+        startTime: 80,
+        endTime: 140
+      }
     ]
 
     return packProcessSankeySlots(nodes, edges, nodeData, laneLifetime)
@@ -175,21 +250,37 @@ describe("ProcessSankey temporal row packing", () => {
 
   it("keeps sequential accumulators reusable when they only share a sink", () => {
     const nodes: ProcessSankeyNode[] = [
-      { id: "PR1" }, { id: "PR2" }, { id: "Library" },
+      { id: "PR1" },
+      { id: "PR2" },
+      { id: "Library" }
     ]
     const nodeData: Record<string, ProcessSankeyNodeData> = {
       PR1: band(0, 10),
       PR2: band(12, 20),
-      Library: band(30, 50),
+      Library: band(30, 50)
     }
     const laneLifetime: Record<string, ProcessSankeyLaneLifetime> = {
       PR1: { start: 0, end: 15 },
       PR2: { start: 8, end: 25 },
-      Library: { start: 20, end: 50 },
+      Library: { start: 20, end: 50 }
     }
     const edges: ProcessSankeyEdge[] = [
-      { id: "pr1-library", source: "PR1", target: "Library", value: 5, startTime: 10, endTime: 30 },
-      { id: "pr2-library", source: "PR2", target: "Library", value: 5, startTime: 20, endTime: 35 },
+      {
+        id: "pr1-library",
+        source: "PR1",
+        target: "Library",
+        value: 5,
+        startTime: 10,
+        endTime: 30
+      },
+      {
+        id: "pr2-library",
+        source: "PR2",
+        target: "Library",
+        value: 5,
+        startTime: 20,
+        endTime: 35
+      }
     ]
 
     const layout = packProcessSankeySlots(nodes, edges, nodeData, laneLifetime)
@@ -219,8 +310,22 @@ describe("ProcessSankey temporal row packing", () => {
       const sourceA = stage === 1 ? "B0" : `A${stage - 1}`
       const sourceB = stage === 1 ? "A0" : `B${stage - 1}`
       edges.push(
-        { id: `a${stage}`, source: sourceA, target: `A${stage}`, value: 9, startTime: stage * 2 - 1, endTime: stage * 2 },
-        { id: `b${stage}`, source: sourceB, target: `B${stage}`, value: 8, startTime: stage * 2 - 1, endTime: stage * 2 },
+        {
+          id: `a${stage}`,
+          source: sourceA,
+          target: `A${stage}`,
+          value: 9,
+          startTime: stage * 2 - 1,
+          endTime: stage * 2
+        },
+        {
+          id: `b${stage}`,
+          source: sourceB,
+          target: `B${stage}`,
+          value: 8,
+          startTime: stage * 2 - 1,
+          endTime: stage * 2
+        }
       )
     }
 
@@ -258,7 +363,7 @@ describe("ProcessSankey temporal row packing", () => {
         target: id,
         value: 5,
         startTime: stage * 2 - 1,
-        endTime: stage * 2,
+        endTime: stage * 2
       })
     }
 
@@ -272,17 +377,14 @@ describe("ProcessSankey temporal row packing", () => {
 
   it("rehydrates peaks onto a frozen packing without changing membership", () => {
     clearProcessSankeyPackingCache()
-    const nodes: ProcessSankeyNode[] = [
-      { id: "A" },
-      { id: "B" },
-    ]
+    const nodes: ProcessSankeyNode[] = [{ id: "A" }, { id: "B" }]
     const nodeData: Record<string, ProcessSankeyNodeData> = {
       A: band(0, 5),
-      B: band(6, 10),
+      B: band(6, 10)
     }
     const laneLifetime: Record<string, ProcessSankeyLaneLifetime> = {
       A: { start: 0, end: 5 },
-      B: { start: 6, end: 10 },
+      B: { start: 6, end: 10 }
     }
     const packed = packProcessSankeySlots(nodes, [], nodeData, laneLifetime)
     const hot: Record<string, ProcessSankeyNodeData> = {
@@ -290,19 +392,23 @@ describe("ProcessSankey temporal row packing", () => {
         ...band(0, 5),
         topPeak: 9,
         botPeak: 2,
-        peak: 11,
+        peak: 11
       },
       B: {
         ...band(6, 10),
         topPeak: 3,
         botPeak: 4,
-        peak: 7,
-      },
+        peak: 7
+      }
     }
-    const rehydrated = rehydrateProcessSankeySlots(packed.slots, hot, laneLifetime)
+    const rehydrated = rehydrateProcessSankeySlots(
+      packed.slots,
+      hot,
+      laneLifetime
+    )
     expect(rehydrated.slotByNode).toEqual(packed.slotByNode)
     expect(rehydrated.slots.map((s) => s.occupants.map((o) => o.id))).toEqual(
-      packed.slots.map((s) => s.occupants.map((o) => o.id)),
+      packed.slots.map((s) => s.occupants.map((o) => o.id))
     )
     for (const slot of rehydrated.slots) {
       const ids = slot.occupants.map((o) => o.id)
@@ -318,17 +424,17 @@ describe("ProcessSankey temporal row packing", () => {
     const nodes: ProcessSankeyNode[] = [{ id: "A" }, { id: "B" }]
     const nodeData: Record<string, ProcessSankeyNodeData> = {
       A: band(0, 4),
-      B: band(5, 9),
+      B: band(5, 9)
     }
     const laneLifetime: Record<string, ProcessSankeyLaneLifetime> = {
       A: { start: 0, end: 4 },
-      B: { start: 5, end: 9 },
+      B: { start: 5, end: 9 }
     }
     const first = packProcessSankeySlots(nodes, [], nodeData, laneLifetime)
     const second = packProcessSankeySlots(nodes, [], nodeData, laneLifetime)
     expect(second.slotByNode).toEqual(first.slotByNode)
     expect(second.slots.map((s) => s.occupants.map((o) => o.id))).toEqual(
-      first.slots.map((s) => s.occupants.map((o) => o.id)),
+      first.slots.map((s) => s.occupants.map((o) => o.id))
     )
   })
 })

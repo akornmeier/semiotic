@@ -3,7 +3,7 @@ import {
   ModuleWorkerSession,
   createSharedWorkerSessionHolder,
   moduleWorkerErrorFromPayload,
-  parseModuleWorkerErrorField,
+  parseModuleWorkerErrorField
 } from "./moduleWorkerSession"
 
 type FakeWorker = Worker & {
@@ -39,7 +39,7 @@ function createFakeWorker(): FakeWorker {
     },
     triggerError(message: string) {
       onerror?.({ message } as ErrorEvent)
-    },
+    }
   } as unknown as FakeWorker
 }
 
@@ -50,33 +50,38 @@ describe("ModuleWorkerSession", () => {
 
   it("assigns request ids and resolves matching responses", async () => {
     const worker = createFakeWorker()
-    const session = new ModuleWorkerSession<{ n: number }, { doubled: number }>({
-      name: "Test",
-      createWorker: () => worker,
-      parseMessage: (data) => {
-        const d = data as {
-          requestId?: number
-          doubled?: number
-          error?: { message: string }
-        }
-        if (d.error) {
+    const session = new ModuleWorkerSession<{ n: number }, { doubled: number }>(
+      {
+        name: "Test",
+        createWorker: () => worker,
+        parseMessage: (data) => {
+          const d = data as {
+            requestId?: number
+            doubled?: number
+            error?: { message: string }
+          }
+          if (d.error) {
+            return {
+              requestId: d.requestId,
+              ok: false,
+              error: moduleWorkerErrorFromPayload(d.error)
+            }
+          }
           return {
             requestId: d.requestId,
-            ok: false,
-            error: moduleWorkerErrorFromPayload(d.error),
+            ok: true,
+            payload: { doubled: d.doubled ?? 0 }
           }
         }
-        return {
-          requestId: d.requestId,
-          ok: true,
-          payload: { doubled: d.doubled ?? 0 },
-        }
-      },
-    })
+      }
+    )
 
     const promise = session.request({ n: 21 })
     expect(worker.messages).toHaveLength(1)
-    const msg = worker.messages[0] as { requestId: number; request: { n: number } }
+    const msg = worker.messages[0] as {
+      requestId: number
+      request: { n: number }
+    }
     expect(msg.requestId).toBe(1)
     expect(msg.request).toEqual({ n: 21 })
 
@@ -92,42 +97,48 @@ describe("ModuleWorkerSession", () => {
       parseMessage: (data) => {
         const { requestId, error } = parseModuleWorkerErrorField(data)
         if (error) {
-          return { requestId, ok: false, error: moduleWorkerErrorFromPayload(error) }
+          return {
+            requestId,
+            ok: false,
+            error: moduleWorkerErrorFromPayload(error)
+          }
         }
         return { requestId, ok: true, payload: data }
-      },
+      }
     })
 
     const promise = session.request({})
     worker.triggerMessage({
       requestId: 1,
-      error: { message: "boom", name: "LayoutError" },
+      error: { message: "boom", name: "LayoutError" }
     })
     await expect(promise).rejects.toMatchObject({
       message: "boom",
-      name: "LayoutError",
+      name: "LayoutError"
     })
   })
 
   it("rejects unmatched concurrent requests when a response has no request id", async () => {
     const worker = createFakeWorker()
-    const session = new ModuleWorkerSession<{ n: number }, { doubled: number }>({
-      name: "Test",
-      createWorker: () => worker,
-      parseMessage: (data) => {
-        const response = data as { requestId?: number; doubled: number }
-        return {
-          requestId: response.requestId,
-          ok: true,
-          payload: { doubled: response.doubled },
+    const session = new ModuleWorkerSession<{ n: number }, { doubled: number }>(
+      {
+        name: "Test",
+        createWorker: () => worker,
+        parseMessage: (data) => {
+          const response = data as { requestId?: number; doubled: number }
+          return {
+            requestId: response.requestId,
+            ok: true,
+            payload: { doubled: response.doubled }
+          }
         }
-      },
-    })
+      }
+    )
 
     const first = session.request({ n: 1 })
     const second = session.request({ n: 2 })
     const secondRejection = expect(second).rejects.toThrow(
-      "Test worker response missing requestId",
+      "Test worker response missing requestId"
     )
 
     worker.triggerMessage({ doubled: 2 })
@@ -143,7 +154,7 @@ describe("ModuleWorkerSession", () => {
       return {
         isDead: false,
         terminate: vi.fn(),
-        id: created,
+        id: created
       }
     })
     const a = holder.get()

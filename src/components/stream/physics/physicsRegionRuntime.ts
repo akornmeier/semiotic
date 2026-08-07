@@ -392,7 +392,9 @@ export const REDUCED_MOTION_SETTLE_PASSES = 4
  */
 export function runPhysicsReducedMotionPasses(
   store: PhysicsPipelineStore,
-  postTick: (result: PhysicsPipelineTickResult) => Omit<PhysicsPostTickOutcome, "result">,
+  postTick: (
+    result: PhysicsPipelineTickResult
+  ) => Omit<PhysicsPostTickOutcome, "result">,
   maxPasses = REDUCED_MOTION_SETTLE_PASSES
 ): PhysicsPostTickOutcome {
   let outcome: PhysicsPostTickOutcome

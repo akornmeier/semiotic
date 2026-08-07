@@ -5,11 +5,11 @@ describe("buildBumpRibbonGeometry", () => {
   it("keeps thickness perpendicular to a steep rank change", () => {
     const points = [
       { x: 0, y: 0, radius: 10 },
-      { x: 100, y: 100, radius: 10 },
+      { x: 100, y: 100, radius: 10 }
     ]
     const geometry = buildBumpRibbonGeometry(points, {
       curve: "linear",
-      samplesPerSegment: 2,
+      samplesPerSegment: 2
     })
 
     const top = geometry.topPath[1]
@@ -20,11 +20,14 @@ describe("buildBumpRibbonGeometry", () => {
   })
 
   it("preserves the requested radius at smooth ranking columns", () => {
-    const geometry = buildBumpRibbonGeometry([
-      { x: 0, y: 80, radius: 4 },
-      { x: 100, y: 10, radius: 12 },
-      { x: 200, y: 50, radius: 7 },
-    ], { curve: "smooth", samplesPerSegment: 4 })
+    const geometry = buildBumpRibbonGeometry(
+      [
+        { x: 0, y: 80, radius: 4 },
+        { x: 100, y: 10, radius: 12 },
+        { x: 200, y: 50, radius: 7 }
+      ],
+      { curve: "smooth", samplesPerSegment: 4 }
+    )
 
     expect(geometry.topPath[0]).toEqual([0, 84])
     expect(geometry.bottomPath[0]).toEqual([0, 76])
@@ -33,11 +36,14 @@ describe("buildBumpRibbonGeometry", () => {
   })
 
   it("emits a stable sample count and aligned datum indices", () => {
-    const geometry = buildBumpRibbonGeometry([
-      { x: 0, y: 10, radius: 2 },
-      { x: 100, y: 20, radius: 3 },
-      { x: 200, y: 30, radius: 4 },
-    ], { samplesPerSegment: 6 })
+    const geometry = buildBumpRibbonGeometry(
+      [
+        { x: 0, y: 10, radius: 2 },
+        { x: 100, y: 20, radius: 3 },
+        { x: 200, y: 30, radius: 4 }
+      ],
+      { samplesPerSegment: 6 }
+    )
 
     expect(geometry.topPath).toHaveLength(13)
     expect(geometry.bottomPath).toHaveLength(13)

@@ -12,24 +12,26 @@ import { describe, it, expect } from "vitest"
 import { enrichDatumWithBand, type ResolvedRibbon } from "./ribbonScene"
 import type { Datum } from "../../charts/shared/datumTypes"
 
-function makeBandRibbon(overrides: Partial<ResolvedRibbon> = {}): ResolvedRibbon {
+function makeBandRibbon(
+  overrides: Partial<ResolvedRibbon> = {}
+): ResolvedRibbon {
   return {
     kind: "band",
-      getTop: (d: Datum) => d.hi,
-      getBottom: (d: Datum) => d.lo,
+    getTop: (d: Datum) => d.hi,
+    getBottom: (d: Datum) => d.lo,
     perSeries: true,
     interactive: false,
-    ...overrides,
+    ...overrides
   }
 }
 
 function makeBoundsRibbon(): ResolvedRibbon {
   return {
     kind: "bounds",
-      getTop: (d: Datum) => Number(d.y) + 5,
-      getBottom: (d: Datum) => Number(d.y) - 5,
+    getTop: (d: Datum) => Number(d.y) + 5,
+    getBottom: (d: Datum) => Number(d.y) - 5,
     perSeries: true,
-    interactive: false,
+    interactive: false
   }
 }
 
@@ -73,16 +75,16 @@ describe("enrichDatumWithBand", () => {
     const enriched = enrichDatumWithBand(datum, [
       makeBandRibbon({
         getTop: (d: Datum) => d.p90,
-        getBottom: (d: Datum) => d.p10,
+        getBottom: (d: Datum) => d.p10
       }),
       makeBandRibbon({
         getTop: (d: Datum) => d.p75,
-        getBottom: (d: Datum) => d.p25,
-      }),
+        getBottom: (d: Datum) => d.p25
+      })
     ])
     expect(enriched.bands).toEqual([
       { y0: 0, y1: 20 },
-      { y0: 5, y1: 15 },
+      { y0: 5, y1: 15 }
     ])
     // `band` is the first band for the single-band shorthand
     expect(enriched.band).toEqual({ y0: 0, y1: 20 })
@@ -94,8 +96,8 @@ describe("enrichDatumWithBand", () => {
       makeBandRibbon(), // valid
       makeBandRibbon({
         getTop: () => Number.NaN,
-        getBottom: () => Number.NaN,
-      }),
+        getBottom: () => Number.NaN
+      })
     ])
     // Only the valid band makes it through
     expect(enriched.bands).toEqual([{ y0: 5, y1: 15 }])
@@ -106,8 +108,8 @@ describe("enrichDatumWithBand", () => {
     const enriched = enrichDatumWithBand(datum, [
       makeBandRibbon({
         getTop: () => Number.NaN,
-        getBottom: () => Number.NaN,
-      }),
+        getBottom: () => Number.NaN
+      })
     ])
     expect(enriched).toBe(datum)
   })
@@ -116,7 +118,7 @@ describe("enrichDatumWithBand", () => {
     const datum = { x: 1, y: 10, lo: 5, hi: 15 }
     const enriched = enrichDatumWithBand(datum, [
       makeBoundsRibbon(),
-      makeBandRibbon(),
+      makeBandRibbon()
     ])
     // Bounds is decorative; only band-kind ribbons populate the array.
     expect(enriched.bands).toEqual([{ y0: 5, y1: 15 }])

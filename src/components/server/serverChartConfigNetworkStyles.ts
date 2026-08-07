@@ -1,7 +1,7 @@
 import type { Datum } from "../charts/shared/datumTypes"
 import {
   mergeShapeStyle,
-  type PrimitiveStyleOverrides,
+  type PrimitiveStyleOverrides
 } from "../charts/shared/mergeShapeStyle"
 
 /**
@@ -15,7 +15,7 @@ export function composeHierarchyNodeStyle(
     | Record<string, unknown>
     | undefined
     | null,
-  primitives: PrimitiveStyleOverrides = {},
+  primitives: PrimitiveStyleOverrides = {}
 ): (d: Datum) => Record<string, unknown> {
   const composed = !userNodeStyle
     ? baseNodeStyle
@@ -23,7 +23,7 @@ export function composeHierarchyNodeStyle(
       ? (d: Datum) => ({ ...baseNodeStyle(d), ...(userNodeStyle(d) ?? {}) })
       : (d: Datum) => ({ ...baseNodeStyle(d), ...userNodeStyle })
   return mergeShapeStyle(composed, primitives) as (
-    d: Datum,
+    d: Datum
   ) => Record<string, unknown>
 }
 
@@ -35,8 +35,7 @@ export function resolveForceEdgeStyle(rest: Datum) {
   if (rest.edgeStyle !== undefined) return rest.edgeStyle
 
   const { edgeWidth, edgeColor, edgeOpacity } = rest
-  const fallbackWidth =
-    (rest.strokeWidth as number | undefined) ?? 1
+  const fallbackWidth = (rest.strokeWidth as number | undefined) ?? 1
   const hasPrimitives =
     edgeWidth !== undefined ||
     edgeColor !== undefined ||
@@ -56,13 +55,12 @@ export function resolveForceEdgeStyle(rest: Datum) {
     } else if (typeof edgeWidth === "string") {
       const raw = edge?.[edgeWidth]
       const width = typeof raw === "number" ? raw : Number(raw)
-      strokeWidth =
-        Number.isFinite(width) && width > 0 ? width : fallbackWidth
+      strokeWidth = Number.isFinite(width) && width > 0 ? width : fallbackWidth
     }
     return {
       stroke: edgeColor ?? rest.stroke ?? "#999",
       strokeWidth,
-      opacity: edgeOpacity ?? rest.opacity ?? 0.6,
+      opacity: edgeOpacity ?? rest.opacity ?? 0.6
     }
   }
 }

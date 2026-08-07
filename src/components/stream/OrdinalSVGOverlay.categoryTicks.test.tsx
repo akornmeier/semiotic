@@ -15,7 +15,7 @@ function renderVerticalCategoryAxis(categories: string[]) {
       .range([0, width])
       .padding(40 / width),
     r: scaleLinear().domain([0, 100]).range([130, 0]),
-    projection: "vertical" as const,
+    projection: "vertical" as const
   }
 
   return render(
@@ -38,7 +38,7 @@ describe("OrdinalSVGOverlay category tick thinning", () => {
 
     const labels = Array.from(
       container.querySelectorAll(".semiotic-axis-bottom .semiotic-axis-tick")
-    ).map(node => node.textContent)
+    ).map((node) => node.textContent)
 
     // Regression: the former longest-label heuristic treated every gap as
     // Epsilon-to-Epsilon and incorrectly removed Beta and Delta.

@@ -5,9 +5,15 @@ import type { Datum } from "../../charts/shared/datumTypes"
 
 function makeCtx(overrides: Partial<XYSceneContext> = {}): XYSceneContext {
   const identity = (v: number) => v
-  const identityScale = Object.assign(identity, { domain: () => [0, 100], range: () => [0, 400] })
+  const identityScale = Object.assign(identity, {
+    domain: () => [0, 100],
+    range: () => [0, 400]
+  })
   return {
-    scales: { x: identityScale, y: identityScale } as unknown as XYSceneContext["scales"],
+    scales: {
+      x: identityScale,
+      y: identityScale
+    } as unknown as XYSceneContext["scales"],
     config: {},
     getX: (d) => d.x,
     getY: (d) => d.y,
@@ -25,7 +31,7 @@ function makeCtx(overrides: Partial<XYSceneContext> = {}): XYSceneContext {
       }
       return Array.from(map, ([key, data]) => ({ key, data }))
     },
-    ...overrides,
+    ...overrides
   }
 }
 
@@ -41,7 +47,7 @@ describe("buildBarScene", () => {
     // binSize=10, data at x=5 and x=15 => bins [0,10) and [10,20)
     const data = [
       { x: 5, y: 1 },
-      { x: 15, y: 1 },
+      { x: 15, y: 1 }
     ]
     const ctx = makeCtx({ config: { binSize: 10 } })
     const result = buildBarScene(ctx, data)
@@ -53,7 +59,7 @@ describe("buildBarScene", () => {
     const data = [
       { x: 25, y: 1 },
       { x: 35, y: 1 },
-      { x: 45, y: 1 },
+      { x: 45, y: 1 }
     ]
     const ctx = makeCtx({ config: { binSize: 10 } })
     const result = buildBarScene(ctx, data)
@@ -66,7 +72,7 @@ describe("buildBarScene", () => {
     // Identity scale: bar height = |scale.y(0) - scale.y(2)| = |0 - 2| = 2
     const data = [
       { x: 10, y: 1 },
-      { x: 15, y: 1 },
+      { x: 15, y: 1 }
     ]
     const ctx = makeCtx({ config: { binSize: 10 } })
     const result = buildBarScene(ctx, data)
@@ -84,7 +90,7 @@ describe("buildBarScene", () => {
     // clampedStart >= clampedEnd (150 >= 100) => bin is skipped
     const data = [
       { x: 50, y: 1 },
-      { x: 150, y: 1 },
+      { x: 150, y: 1 }
     ]
     const ctx = makeCtx({ config: { binSize: 10 } })
     const result = buildBarScene(ctx, data)
@@ -99,11 +105,11 @@ describe("buildBarScene", () => {
   it("category stacking: multiple categories stack within same bin", () => {
     const data = [
       { x: 5, y: 3, cat: "A" },
-      { x: 7, y: 2, cat: "B" },
+      { x: 7, y: 2, cat: "B" }
     ]
     const ctx = makeCtx({
       config: { binSize: 10, barColors: { A: "red", B: "blue" } },
-      getCategory: (d) => d.cat,
+      getCategory: (d) => d.cat
     })
     const result = buildBarScene(ctx, data)
     // Same bin [0, 10), two categories => two rect nodes stacked
@@ -129,11 +135,11 @@ describe("buildBarScene", () => {
   it("category colors come from barColors config", () => {
     const data = [
       { x: 5, y: 1, cat: "X" },
-      { x: 7, y: 1, cat: "Y" },
+      { x: 7, y: 1, cat: "Y" }
     ]
     const ctx = makeCtx({
       config: { binSize: 10, barColors: { X: "#ff0000", Y: "#00ff00" } },
-      getCategory: (d) => d.cat,
+      getCategory: (d) => d.cat
     })
     const result = buildBarScene(ctx, data)
     const nodeX = result.nodes.find((n) => n.group === "X")
@@ -146,7 +152,7 @@ describe("buildBarScene", () => {
     const data = [{ x: 5, y: 1, cat: "Z" }]
     const ctx = makeCtx({
       config: { binSize: 10, barColors: { A: "red" } },
-      getCategory: (d) => d.cat,
+      getCategory: (d) => d.cat
     })
     const result = buildBarScene(ctx, data)
     expect(result.nodes).toHaveLength(1)
@@ -178,11 +184,11 @@ describe("buildBarScene", () => {
     // First call: categories A, B
     const data1 = [
       { x: 5, y: 1, cat: "A" },
-      { x: 5, y: 1, cat: "B" },
+      { x: 5, y: 1, cat: "B" }
     ]
     const ctx = makeCtx({
       config: { binSize: 10, barColors: { A: "red", B: "blue" } },
-      getCategory: (d) => d.cat,
+      getCategory: (d) => d.cat
     }) as XYSceneContext
 
     buildBarScene(ctx, data1)
@@ -192,7 +198,7 @@ describe("buildBarScene", () => {
     // Second call with same categories — cache key matches, same order returned
     const data2 = [
       { x: 15, y: 1, cat: "B" },
-      { x: 15, y: 1, cat: "A" },
+      { x: 15, y: 1, cat: "A" }
     ]
     const firstCache = ctx.barCategoryCache
     buildBarScene(ctx, data2)
@@ -204,7 +210,7 @@ describe("buildBarScene", () => {
     const data1 = [{ x: 5, y: 1, cat: "A" }]
     const ctx = makeCtx({
       config: { binSize: 10, barColors: { A: "red" } },
-      getCategory: (d) => d.cat,
+      getCategory: (d) => d.cat
     }) as XYSceneContext
 
     buildBarScene(ctx, data1)
@@ -212,7 +218,7 @@ describe("buildBarScene", () => {
     // New category C appears
     const data2 = [
       { x: 5, y: 1, cat: "A" },
-      { x: 5, y: 1, cat: "C" },
+      { x: 5, y: 1, cat: "C" }
     ]
     buildBarScene(ctx, data2)
     // A stays first (from barColors), C is appended (unlisted, sorted)
@@ -222,7 +228,7 @@ describe("buildBarScene", () => {
   it("without getCategory, single bar per bin with default fill", () => {
     const data = [
       { x: 5, y: 3 },
-      { x: 7, y: 4 },
+      { x: 7, y: 4 }
     ]
     const ctx = makeCtx({ config: { binSize: 10 } })
     const result = buildBarScene(ctx, data)
@@ -238,12 +244,14 @@ describe("buildBarScene", () => {
     // x=20 => bin [20, 30)
     const data = [
       { x: 10, y: 1 },
-      { x: 20, y: 1 },
+      { x: 20, y: 1 }
     ]
     const ctx = makeCtx({ config: { binSize: 10 } })
     const result = buildBarScene(ctx, data)
     expect(result.nodes).toHaveLength(2)
-    const starts = result.nodes.map((n) => n.datum!.binStart).sort((a: number, b: number) => a - b)
+    const starts = result.nodes
+      .map((n) => n.datum!.binStart)
+      .sort((a: number, b: number) => a - b)
     expect(starts).toEqual([10, 20])
   })
 
@@ -259,7 +267,7 @@ describe("buildBarScene", () => {
   it("unstacked bars use themeSemantic.primary when no barStyle.fill", () => {
     const data = [{ x: 5, y: 2 }]
     const ctx = makeCtx({
-      config: { binSize: 10, themeSemantic: { primary: "#0f62fe" } },
+      config: { binSize: 10, themeSemantic: { primary: "#0f62fe" } }
     })
     const result = buildBarScene(ctx, data)
     expect(result.nodes[0]!.style.fill).toBe("#0f62fe")
@@ -268,8 +276,12 @@ describe("buildBarScene", () => {
   it("stacked bars use themeSemantic.primary when category not in barColors", () => {
     const data = [{ x: 5, y: 1, cat: "Z" }]
     const ctx = makeCtx({
-      config: { binSize: 10, barColors: { A: "red" }, themeSemantic: { primary: "#0f62fe" } },
-      getCategory: (d) => d.cat,
+      config: {
+        binSize: 10,
+        barColors: { A: "red" },
+        themeSemantic: { primary: "#0f62fe" }
+      },
+      getCategory: (d) => d.cat
     })
     const result = buildBarScene(ctx, data)
     // Z isn't in barColors, so falls through to themeSemantic.primary
@@ -279,8 +291,12 @@ describe("buildBarScene", () => {
   it("barColors wins over themeSemantic.primary for listed categories", () => {
     const data = [{ x: 5, y: 1, cat: "A" }]
     const ctx = makeCtx({
-      config: { binSize: 10, barColors: { A: "#ff00aa" }, themeSemantic: { primary: "#0f62fe" } },
-      getCategory: (d) => d.cat,
+      config: {
+        binSize: 10,
+        barColors: { A: "#ff00aa" },
+        themeSemantic: { primary: "#0f62fe" }
+      },
+      getCategory: (d) => d.cat
     })
     const result = buildBarScene(ctx, data)
     expect(result.nodes[0]!.style.fill).toBe("#ff00aa")
@@ -292,8 +308,8 @@ describe("buildBarScene", () => {
       config: {
         binSize: 10,
         barStyle: { fill: "#ff00aa" },
-        themeSemantic: { primary: "#0f62fe" },
-      },
+        themeSemantic: { primary: "#0f62fe" }
+      }
     })
     const result = buildBarScene(ctx, data)
     expect(result.nodes[0]!.style.fill).toBe("#ff00aa")
@@ -309,9 +325,9 @@ describe("buildBarScene", () => {
         binSize: 10,
         barColors: { A: "red" },
         barStyle: { fill: "#ff00aa" },
-        themeSemantic: { primary: "#0f62fe" },
+        themeSemantic: { primary: "#0f62fe" }
       },
-      getCategory: (d) => d.cat,
+      getCategory: (d) => d.cat
     })
     const result = buildBarScene(ctx, data)
     // Z is not in barColors → next in precedence is barStyle.fill
@@ -330,8 +346,8 @@ describe("buildBarScene", () => {
     const ctx = makeCtx({
       config: {
         binSize: 10,
-        barStyle: { stroke: "var(--semiotic-border)", strokeWidth: 2 },
-      },
+        barStyle: { stroke: "var(--semiotic-border)", strokeWidth: 2 }
+      }
     })
     const result = buildBarScene(ctx, data)
     const node = result.nodes[0]!
@@ -342,15 +358,15 @@ describe("buildBarScene", () => {
   it("barStyle.stroke applies to stacked category bars as well", () => {
     const data = [
       { x: 5, y: 3, cat: "A" },
-      { x: 5, y: 2, cat: "B" },
+      { x: 5, y: 2, cat: "B" }
     ]
     const ctx = makeCtx({
       config: {
         binSize: 10,
         barColors: { A: "red", B: "blue" },
-        barStyle: { stroke: "#111", strokeWidth: 1 },
+        barStyle: { stroke: "#111", strokeWidth: 1 }
       },
-      getCategory: (d) => d.cat,
+      getCategory: (d) => d.cat
     })
     const result = buildBarScene(ctx, data)
     expect(result.nodes).toHaveLength(2)
@@ -364,7 +380,7 @@ describe("buildBarScene", () => {
     // gap=3 instead of default 1
     const data = [{ x: 5, y: 1 }]
     const ctx = makeCtx({
-      config: { binSize: 10, barStyle: { gap: 3 } },
+      config: { binSize: 10, barStyle: { gap: 3 } }
     })
     const result = buildBarScene(ctx, data)
     const node = result.nodes[0]!
@@ -376,7 +392,7 @@ describe("buildBarScene", () => {
   it("barStyle.gap=0 removes inter-bar gap", () => {
     const data = [{ x: 5, y: 1 }]
     const ctx = makeCtx({
-      config: { binSize: 10, barStyle: { gap: 0 } },
+      config: { binSize: 10, barStyle: { gap: 0 } }
     })
     const result = buildBarScene(ctx, data)
     const node = result.nodes[0]!

@@ -6,7 +6,7 @@ import {
   resolveHorizontalLegendHeight,
   resolveLegendDistance,
   resolveSideLegendMargin,
-  resolveSideLegendWidth,
+  resolveSideLegendWidth
 } from "./legendLayout"
 
 describe("side legend measurement", () => {
@@ -69,7 +69,7 @@ describe("side legend measurement", () => {
   it("includes an overridden legend distance in automatic side reservation", () => {
     const legend = {
       legendGroups: [{ label: "", styleFn, items: [{ label: "A" }] }],
-      legendDistance: 24,
+      legendDistance: 24
     }
 
     expect(resolveSideLegendMargin(legend)).toBe(124)
@@ -77,7 +77,7 @@ describe("side legend measurement", () => {
 
   it("reserves plot-adjacent chrome before a side legend", () => {
     const legend = {
-      legendGroups: [{ label: "", styleFn, items: [{ label: "A" }] }],
+      legendGroups: [{ label: "", styleFn, items: [{ label: "A" }] }]
     }
 
     expect(resolveSideLegendMargin(legend, { sideGutter: 70 })).toBe(180)
@@ -85,14 +85,15 @@ describe("side legend measurement", () => {
 
   it("uses the same custom swatch and label metrics as the renderer", () => {
     const legend = {
-      legendGroups: [{ label: "", styleFn, items: [{ label: "A" }] }],
+      legendGroups: [{ label: "", styleFn, items: [{ label: "A" }] }]
     }
 
-    expect(resolveSideLegendWidth(legend, { swatchSize: 80, labelGap: 30 })).toBe(117)
-    expect(resolveSideLegendMargin(
-      legend,
-      { swatchSize: 80, labelGap: 30 },
-    )).toBe(127)
+    expect(
+      resolveSideLegendWidth(legend, { swatchSize: 80, labelGap: 30 })
+    ).toBe(117)
+    expect(
+      resolveSideLegendMargin(legend, { swatchSize: 80, labelGap: 30 })
+    ).toBe(127)
   })
 })
 
@@ -102,7 +103,7 @@ describe("resolveLegendDistance", () => {
   it("falls back to the default when legendDistance is not finite", () => {
     const legend = {
       legendGroups: [{ label: "", styleFn, items: [{ label: "A" }] }],
-      legendDistance: NaN,
+      legendDistance: NaN
     }
 
     expect(resolveLegendDistance(legend)).toBe(10)
@@ -111,7 +112,7 @@ describe("resolveLegendDistance", () => {
   it("still honors a valid finite legendDistance", () => {
     const legend = {
       legendGroups: [{ label: "", styleFn, items: [{ label: "A" }] }],
-      legendDistance: 24,
+      legendDistance: 24
     }
 
     expect(resolveLegendDistance(legend)).toBe(24)
@@ -123,13 +124,13 @@ describe("resolveHorizontalLegendHeight", () => {
 
   it("reserves extra height for the multi-group separator overflow", () => {
     const singleGroup = {
-      legendGroups: [{ label: "", styleFn, items: [{ label: "A" }] }],
+      legendGroups: [{ label: "", styleFn, items: [{ label: "A" }] }]
     }
     const multiGroup = {
       legendGroups: [
         { label: "", styleFn, items: [{ label: "A" }] },
-        { label: "", styleFn, items: [{ label: "B" }] },
-      ],
+        { label: "", styleFn, items: [{ label: "B" }] }
+      ]
     }
 
     expect(resolveHorizontalLegendHeight(multiGroup, 500)).toBe(
@@ -143,19 +144,27 @@ describe("resolveAxisChromeGutter", () => {
     expect(resolveAxisChromeGutter(undefined)).toBe(0)
     expect(resolveAxisChromeGutter({ hasAxis: false })).toBe(0)
     // Pie/donut pass hasAxis:false, so their legends keep the old placement.
-    expect(resolveAxisChromeGutter({ hasAxis: false, hasAxisLabel: true })).toBe(0)
+    expect(
+      resolveAxisChromeGutter({ hasAxis: false, hasAxisLabel: true })
+    ).toBe(0)
   })
 
   it("reserves the tick band, and the title band when a title is present", () => {
     expect(resolveAxisChromeGutter({ hasAxis: true })).toBe(AXIS_TICK_CHROME)
-    expect(resolveAxisChromeGutter({ hasAxis: true, hasAxisLabel: true })).toBe(AXIS_TITLE_CHROME)
+    expect(resolveAxisChromeGutter({ hasAxis: true, hasAxisLabel: true })).toBe(
+      AXIS_TITLE_CHROME
+    )
   })
 
   it("widens for rotated ticks, which push the axis title further out", () => {
     // autoRotate moves the title baseline from +40 to +58; without this the
     // gutter caps at the un-rotated band and a bottom legend still overlaps.
     expect(
-      resolveAxisChromeGutter({ hasAxis: true, hasAxisLabel: true, rotatedTicks: true })
+      resolveAxisChromeGutter({
+        hasAxis: true,
+        hasAxisLabel: true,
+        rotatedTicks: true
+      })
     ).toBe(ROTATED_AXIS_TITLE_CHROME)
     expect(ROTATED_AXIS_TITLE_CHROME).toBeGreaterThan(AXIS_TITLE_CHROME)
   })

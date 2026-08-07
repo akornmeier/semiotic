@@ -40,7 +40,10 @@ describe("StreamNetworkFrame", () => {
       const particleStyle = { radius: 4, fill: "__PARTICLE_STYLE__" }
 
       const StoreModule = await import("./NetworkPipelineStore")
-      const updateSpy = vi.spyOn(StoreModule.NetworkPipelineStore.prototype, "updateConfig")
+      const updateSpy = vi.spyOn(
+        StoreModule.NetworkPipelineStore.prototype,
+        "updateConfig"
+      )
 
       try {
         // Use `sankey` (non-iterative layout) to avoid force layout's
@@ -58,8 +61,12 @@ describe("StreamNetworkFrame", () => {
           />
         )
 
-        const lastConfig = updateSpy.mock.calls[updateSpy.mock.calls.length - 1]?.[0]
-        expect(lastConfig, "updateConfig should be invoked with the initial merged config").toBeDefined()
+        const lastConfig =
+          updateSpy.mock.calls[updateSpy.mock.calls.length - 1]?.[0]
+        expect(
+          lastConfig,
+          "updateConfig should be invoked with the initial merged config"
+        ).toBeDefined()
 
         expect(lastConfig.nodeStyle).toBe(nodeStyle)
         expect(lastConfig.edgeStyle).toBe(edgeStyle)
@@ -91,8 +98,14 @@ describe("StreamNetworkFrame", () => {
       const data = { name: "root", children: [{ name: "a" }, { name: "b" }] }
 
       const StoreModule = await import("./NetworkPipelineStore")
-      const ingestSpy = vi.spyOn(StoreModule.NetworkPipelineStore.prototype, "ingestHierarchy")
-      const updateSpy = vi.spyOn(StoreModule.NetworkPipelineStore.prototype, "updateConfig")
+      const ingestSpy = vi.spyOn(
+        StoreModule.NetworkPipelineStore.prototype,
+        "ingestHierarchy"
+      )
+      const updateSpy = vi.spyOn(
+        StoreModule.NetworkPipelineStore.prototype,
+        "updateConfig"
+      )
 
       try {
         const { rerender } = render(
@@ -131,10 +144,16 @@ describe("StreamNetworkFrame", () => {
     })
 
     it("DOES re-ingest when a layout-affecting prop (orbitMode) changes", async () => {
-      const data = { name: "root", children: [{ name: "a" }, { name: "b" }, { name: "c" }] }
+      const data = {
+        name: "root",
+        children: [{ name: "a" }, { name: "b" }, { name: "c" }]
+      }
 
       const StoreModule = await import("./NetworkPipelineStore")
-      const ingestSpy = vi.spyOn(StoreModule.NetworkPipelineStore.prototype, "ingestHierarchy")
+      const ingestSpy = vi.spyOn(
+        StoreModule.NetworkPipelineStore.prototype,
+        "ingestHierarchy"
+      )
 
       try {
         const { rerender } = render(
@@ -171,7 +190,7 @@ describe("StreamNetworkFrame", () => {
     const customLayout = (context: { config: { labelX?: number } }) => ({
       sceneNodes: [],
       sceneEdges: [],
-      labels: [{ x: context.config.labelX ?? 0, y: 20, text: "metric label" }],
+      labels: [{ x: context.config.labelX ?? 0, y: 20, text: "metric label" }]
     })
     const nodes = [{ id: "a" }]
 
@@ -183,10 +202,12 @@ describe("StreamNetworkFrame", () => {
         nodes={nodes}
         edges={[]}
         animate={false}
-      />,
+      />
     )
-    const label = () => [...container.querySelectorAll("svg text")]
-      .find((element) => element.textContent === "metric label")
+    const label = () =>
+      [...container.querySelectorAll("svg text")].find(
+        (element) => element.textContent === "metric label"
+      )
 
     expect(label()?.getAttribute("x")).toBe("10")
 
@@ -198,7 +219,7 @@ describe("StreamNetworkFrame", () => {
         nodes={nodes}
         edges={[]}
         animate={false}
-      />,
+      />
     )
 
     expect(label()?.getAttribute("x")).toBe("80")
@@ -212,7 +233,10 @@ describe("StreamNetworkFrame", () => {
       const scheduler = createFrameScheduler(0)
       const ref = React.createRef<StreamNetworkFrameHandle>()
       const StoreModule = await import("./NetworkPipelineStore")
-      const layoutSpy = vi.spyOn(StoreModule.NetworkPipelineStore.prototype, "runLayout")
+      const layoutSpy = vi.spyOn(
+        StoreModule.NetworkPipelineStore.prototype,
+        "runLayout"
+      )
 
       try {
         render(
@@ -222,19 +246,27 @@ describe("StreamNetworkFrame", () => {
             frameScheduler={scheduler.scheduler}
           />
         )
-        await act(async () => { scheduler.flush() })
+        await act(async () => {
+          scheduler.flush()
+        })
         layoutSpy.mockClear()
 
         await act(async () => {
           for (let i = 0; i < 50; i++) {
-            ref.current!.push({ source: `n${i}`, target: `n${i + 1}`, value: 1 })
+            ref.current!.push({
+              source: `n${i}`,
+              target: `n${i + 1}`,
+              value: 1
+            })
           }
         })
 
         expect(layoutSpy).not.toHaveBeenCalled()
         expect(scheduler.pendingCount).toBe(1)
 
-        await act(async () => { scheduler.flush() })
+        await act(async () => {
+          scheduler.flush()
+        })
 
         expect(layoutSpy).toHaveBeenCalledTimes(1)
         expect(ref.current!.getTopology().edges).toHaveLength(50)
@@ -247,8 +279,14 @@ describe("StreamNetworkFrame", () => {
       const scheduler = createFrameScheduler(0)
       const ref = React.createRef<StreamNetworkFrameHandle>()
       const StoreModule = await import("./NetworkPipelineStore")
-      const ingestSpy = vi.spyOn(StoreModule.NetworkPipelineStore.prototype, "ingestEdge")
-      const layoutSpy = vi.spyOn(StoreModule.NetworkPipelineStore.prototype, "runLayout")
+      const ingestSpy = vi.spyOn(
+        StoreModule.NetworkPipelineStore.prototype,
+        "ingestEdge"
+      )
+      const layoutSpy = vi.spyOn(
+        StoreModule.NetworkPipelineStore.prototype,
+        "runLayout"
+      )
 
       try {
         render(
@@ -258,7 +296,9 @@ describe("StreamNetworkFrame", () => {
             frameScheduler={scheduler.scheduler}
           />
         )
-        await act(async () => { scheduler.flush() })
+        await act(async () => {
+          scheduler.flush()
+        })
         ingestSpy.mockClear()
         layoutSpy.mockClear()
 
@@ -285,7 +325,9 @@ describe("StreamNetworkFrame", () => {
         expect(topology!.edges).toHaveLength(1)
         expect(layoutSpy).toHaveBeenCalledTimes(2)
 
-        await act(async () => { scheduler.flush() })
+        await act(async () => {
+          scheduler.flush()
+        })
         expect(ingestSpy).toHaveBeenCalledTimes(2)
         expect(layoutSpy).toHaveBeenCalledTimes(2)
       } finally {
@@ -298,7 +340,10 @@ describe("StreamNetworkFrame", () => {
       const scheduler = createFrameScheduler(0)
       const ref = React.createRef<StreamNetworkFrameHandle>()
       const StoreModule = await import("./NetworkPipelineStore")
-      const layoutSpy = vi.spyOn(StoreModule.NetworkPipelineStore.prototype, "runLayout")
+      const layoutSpy = vi.spyOn(
+        StoreModule.NetworkPipelineStore.prototype,
+        "runLayout"
+      )
 
       try {
         render(
@@ -308,7 +353,9 @@ describe("StreamNetworkFrame", () => {
             frameScheduler={scheduler.scheduler}
           />
         )
-        await act(async () => { scheduler.flush() })
+        await act(async () => {
+          scheduler.flush()
+        })
         layoutSpy.mockClear()
 
         let topology: ReturnType<StreamNetworkFrameHandle["getTopology"]>
@@ -321,7 +368,9 @@ describe("StreamNetworkFrame", () => {
         expect(layoutSpy).toHaveBeenCalledTimes(1)
         expect(topology!.edges).toHaveLength(2)
 
-        await act(async () => { scheduler.flush() })
+        await act(async () => {
+          scheduler.flush()
+        })
         expect(layoutSpy).toHaveBeenCalledTimes(1)
       } finally {
         layoutSpy.mockRestore()
@@ -332,7 +381,10 @@ describe("StreamNetworkFrame", () => {
       const scheduler = createFrameScheduler(0)
       const ref = React.createRef<StreamNetworkFrameHandle>()
       const StoreModule = await import("./NetworkPipelineStore")
-      const layoutSpy = vi.spyOn(StoreModule.NetworkPipelineStore.prototype, "runLayout")
+      const layoutSpy = vi.spyOn(
+        StoreModule.NetworkPipelineStore.prototype,
+        "runLayout"
+      )
 
       try {
         render(
@@ -342,7 +394,9 @@ describe("StreamNetworkFrame", () => {
             frameScheduler={scheduler.scheduler}
           />
         )
-        await act(async () => { scheduler.flush() })
+        await act(async () => {
+          scheduler.flush()
+        })
         layoutSpy.mockClear()
 
         // Assert the flush happens from pushMany([]) itself — before any
@@ -354,11 +408,15 @@ describe("StreamNetworkFrame", () => {
         expect(layoutSpy).toHaveBeenCalledTimes(1)
 
         let topology: ReturnType<StreamNetworkFrameHandle["getTopology"]>
-        await act(async () => { topology = ref.current!.getTopology() })
+        await act(async () => {
+          topology = ref.current!.getTopology()
+        })
         expect(topology!.edges).toHaveLength(1)
         expect(layoutSpy).toHaveBeenCalledTimes(1)
 
-        await act(async () => { scheduler.flush() })
+        await act(async () => {
+          scheduler.flush()
+        })
         expect(layoutSpy).toHaveBeenCalledTimes(1)
       } finally {
         layoutSpy.mockRestore()
@@ -369,7 +427,10 @@ describe("StreamNetworkFrame", () => {
       const scheduler = createFrameScheduler(0)
       const ref = React.createRef<StreamNetworkFrameHandle>()
       const StoreModule = await import("./NetworkPipelineStore")
-      const layoutSpy = vi.spyOn(StoreModule.NetworkPipelineStore.prototype, "runLayout")
+      const layoutSpy = vi.spyOn(
+        StoreModule.NetworkPipelineStore.prototype,
+        "runLayout"
+      )
 
       try {
         render(
@@ -379,7 +440,9 @@ describe("StreamNetworkFrame", () => {
             frameScheduler={scheduler.scheduler}
           />
         )
-        await act(async () => { scheduler.flush() })
+        await act(async () => {
+          scheduler.flush()
+        })
         layoutSpy.mockClear()
 
         await act(async () => {
@@ -395,7 +458,10 @@ describe("StreamNetworkFrame", () => {
       const scheduler = createFrameScheduler(0)
       const ref = React.createRef<StreamNetworkFrameHandle>()
       const StoreModule = await import("./NetworkPipelineStore")
-      const layoutSpy = vi.spyOn(StoreModule.NetworkPipelineStore.prototype, "runLayout")
+      const layoutSpy = vi.spyOn(
+        StoreModule.NetworkPipelineStore.prototype,
+        "runLayout"
+      )
 
       try {
         render(
@@ -405,7 +471,9 @@ describe("StreamNetworkFrame", () => {
             frameScheduler={scheduler.scheduler}
           />
         )
-        await act(async () => { scheduler.flush() })
+        await act(async () => {
+          scheduler.flush()
+        })
         layoutSpy.mockClear()
 
         let topology: ReturnType<StreamNetworkFrameHandle["getTopology"]>
@@ -417,7 +485,9 @@ describe("StreamNetworkFrame", () => {
         expect(topology!).toEqual({ nodes: [], edges: [] })
         expect(layoutSpy).not.toHaveBeenCalled()
 
-        await act(async () => { scheduler.flush() })
+        await act(async () => {
+          scheduler.flush()
+        })
         await act(async () => {
           topology = ref.current!.getTopology()
         })
@@ -438,7 +508,9 @@ describe("StreamNetworkFrame", () => {
           frameScheduler={scheduler.scheduler}
         />
       )
-      await act(async () => { scheduler.flush() })
+      await act(async () => {
+        scheduler.flush()
+      })
 
       const edge = { source: "A", target: "B", value: 1 }
       await act(async () => {
@@ -454,9 +526,9 @@ describe("StreamNetworkFrame", () => {
       expect(
         topology.edges
           .map((item) =>
-            typeof item.target === "object" ? item.target.id : item.target,
+            typeof item.target === "object" ? item.target.id : item.target
           )
-          .sort(),
+          .sort()
       ).toEqual(["B", "C"])
     })
 
@@ -464,16 +536,21 @@ describe("StreamNetworkFrame", () => {
       const scheduler = createFrameScheduler(0)
       const ref = React.createRef<StreamNetworkFrameHandle>()
       const StoreModule = await import("./NetworkPipelineStore")
-      const layoutSpy = vi.spyOn(StoreModule.NetworkPipelineStore.prototype, "runLayout")
+      const layoutSpy = vi.spyOn(
+        StoreModule.NetworkPipelineStore.prototype,
+        "runLayout"
+      )
 
       try {
         const props = {
           ref,
           chartType: "sankey" as const,
-          frameScheduler: scheduler.scheduler,
+          frameScheduler: scheduler.scheduler
         }
         const { rerender } = render(<StreamNetworkFrame {...props} />)
-        await act(async () => { scheduler.flush() })
+        await act(async () => {
+          scheduler.flush()
+        })
         layoutSpy.mockClear()
 
         await act(async () => {
@@ -495,10 +572,12 @@ describe("StreamNetworkFrame", () => {
       const base = {
         ref,
         chartType: "sankey" as const,
-        frameScheduler: scheduler.scheduler,
+        frameScheduler: scheduler.scheduler
       }
       const { rerender } = render(<StreamNetworkFrame {...base} />)
-      await act(async () => { scheduler.flush() })
+      await act(async () => {
+        scheduler.flush()
+      })
 
       await act(async () => {
         ref.current!.push({ source: "stale", target: "push", value: 1 })
@@ -510,7 +589,9 @@ describe("StreamNetworkFrame", () => {
           />
         )
       })
-      await act(async () => { scheduler.flush() })
+      await act(async () => {
+        scheduler.flush()
+      })
 
       let topology = ref.current!.getTopology()
       expect(topology.edges).toHaveLength(1)
@@ -521,7 +602,9 @@ describe("StreamNetworkFrame", () => {
         ref.current!.push({ source: "queued", target: "gone", value: 1 })
         rerender(<StreamNetworkFrame {...base} nodes={[]} edges={[]} />)
       })
-      await act(async () => { scheduler.flush() })
+      await act(async () => {
+        scheduler.flush()
+      })
       topology = ref.current!.getTopology()
       expect(topology).toEqual({ nodes: [], edges: [] })
     })
@@ -531,7 +614,10 @@ describe("StreamNetworkFrame", () => {
       const ref = React.createRef<StreamNetworkFrameHandle>()
       const onTopologyChange = vi.fn()
       const StoreModule = await import("./NetworkPipelineStore")
-      const layoutSpy = vi.spyOn(StoreModule.NetworkPipelineStore.prototype, "runLayout")
+      const layoutSpy = vi.spyOn(
+        StoreModule.NetworkPipelineStore.prototype,
+        "runLayout"
+      )
 
       try {
         render(
@@ -542,7 +628,9 @@ describe("StreamNetworkFrame", () => {
             onTopologyChange={onTopologyChange}
           />
         )
-        await act(async () => { scheduler.flush() })
+        await act(async () => {
+          scheduler.flush()
+        })
         layoutSpy.mockClear()
         onTopologyChange.mockClear()
 
@@ -556,7 +644,9 @@ describe("StreamNetworkFrame", () => {
         expect(layoutSpy).toHaveBeenCalledTimes(1)
         expect(onTopologyChange).toHaveBeenCalledTimes(1)
         expect(onTopologyChange.mock.calls[0][1]).toEqual([])
-        await act(async () => { scheduler.flush() })
+        await act(async () => {
+          scheduler.flush()
+        })
         expect(layoutSpy).toHaveBeenCalledTimes(1)
       } finally {
         layoutSpy.mockRestore()
@@ -567,7 +657,10 @@ describe("StreamNetworkFrame", () => {
       const scheduler = createFrameScheduler(0)
       const ref = React.createRef<StreamNetworkFrameHandle>()
       const StoreModule = await import("./NetworkPipelineStore")
-      const layoutSpy = vi.spyOn(StoreModule.NetworkPipelineStore.prototype, "runLayout")
+      const layoutSpy = vi.spyOn(
+        StoreModule.NetworkPipelineStore.prototype,
+        "runLayout"
+      )
 
       try {
         const { unmount } = render(
@@ -577,7 +670,9 @@ describe("StreamNetworkFrame", () => {
             frameScheduler={scheduler.scheduler}
           />
         )
-        await act(async () => { scheduler.flush() })
+        await act(async () => {
+          scheduler.flush()
+        })
         layoutSpy.mockClear()
 
         await act(async () => {
@@ -606,21 +701,25 @@ describe("StreamNetworkFrame", () => {
       await act(async () => {
         ref.current!.pushMany([
           { source: "A", target: "B", value: 5 },
-          { source: "B", target: "C", value: 3 },
+          { source: "B", target: "C", value: 3 }
         ])
       })
       const loaded = ref.current!.getTopology()
       expect(loaded.edges.length).toBeGreaterThan(0)
       expect(loaded.nodes.length).toBeGreaterThan(0)
 
-      await act(async () => { ref.current!.clear() })
+      await act(async () => {
+        ref.current!.clear()
+      })
       const cleared = ref.current!.getTopology()
       expect(cleared.edges.length).toBe(0)
       expect(cleared.nodes.length).toBe(0)
 
       // Reload after clear behaves fresh (frame-level boundary for the
       // NetworkPipelineStore.clear() topology-diff reset).
-      await act(async () => { ref.current!.pushMany([{ source: "X", target: "Y", value: 2 }]) })
+      await act(async () => {
+        ref.current!.pushMany([{ source: "X", target: "Y", value: 2 }])
+      })
       expect(ref.current!.getTopology().edges.length).toBeGreaterThan(0)
     })
   })
@@ -638,7 +737,7 @@ describe("StreamNetworkFrame", () => {
         nodeIDAccessor: "id",
         sourceAccessor: "source",
         targetAccessor: "target",
-        valueAccessor: "value",
+        valueAccessor: "value"
       }
       const { rerender } = render(
         <StreamNetworkFrame
@@ -651,7 +750,9 @@ describe("StreamNetworkFrame", () => {
       expect(ref.current!.getTopology().nodes.length).toBeGreaterThan(0)
 
       await act(async () => {
-        rerender(<StreamNetworkFrame ref={ref} {...props} nodes={[]} edges={[]} />)
+        rerender(
+          <StreamNetworkFrame ref={ref} {...props} nodes={[]} edges={[]} />
+        )
       })
       const cleared = ref.current!.getTopology()
       expect(cleared.nodes.length).toBe(0)
@@ -665,7 +766,7 @@ describe("StreamNetworkFrame", () => {
         nodeIDAccessor: "id",
         sourceAccessor: "source",
         targetAccessor: "target",
-        valueAccessor: "value",
+        valueAccessor: "value"
       }
       const { rerender } = render(
         <StreamNetworkFrame ref={ref} {...props} size={[500, 400]} />
@@ -697,25 +798,39 @@ describe("StreamNetworkFrame", () => {
           onObservation={onObservation}
         />
       )
-      const frame = container.querySelector<HTMLElement>(".stream-network-frame")!
+      const frame = container.querySelector<HTMLElement>(
+        ".stream-network-frame"
+      )!
 
       fireEvent.keyDown(frame, { key: "ArrowRight" })
       onObservation.mockClear()
       fireEvent.keyDown(frame, { key: "Enter" })
 
-      expect(onObservation.mock.calls.map(([event]) => event.type)).toEqual(["hover", "focus"])
+      expect(onObservation.mock.calls.map(([event]) => event.type)).toEqual([
+        "hover",
+        "focus"
+      ])
       expect(onObservation.mock.calls.at(-1)?.[0]).toEqual(
-        expect.objectContaining({ type: "focus", datum: expect.objectContaining({ id: "b" }) }),
+        expect.objectContaining({
+          type: "focus",
+          datum: expect.objectContaining({ id: "b" })
+        })
       )
       expect(onObservation).not.toHaveBeenCalledWith(
-        expect.objectContaining({ type: "activate" }),
+        expect.objectContaining({ type: "activate" })
       )
 
       onObservation.mockClear()
       fireEvent.keyDown(frame, { key: " " })
-      expect(onObservation.mock.calls.map(([event]) => event.type)).toEqual(["click", "activate"])
+      expect(onObservation.mock.calls.map(([event]) => event.type)).toEqual([
+        "click",
+        "activate"
+      ])
       expect(onObservation.mock.calls.at(-1)?.[0]).toEqual(
-        expect.objectContaining({ type: "activate", datum: expect.objectContaining({ id: "b" }) }),
+        expect.objectContaining({
+          type: "activate",
+          datum: expect.objectContaining({ id: "b" })
+        })
       )
 
       rerender(
@@ -729,7 +844,7 @@ describe("StreamNetworkFrame", () => {
       onObservation.mockClear()
       fireEvent.keyDown(frame, { key: " " })
       expect(onObservation).not.toHaveBeenCalledWith(
-        expect.objectContaining({ type: "activate" }),
+        expect.objectContaining({ type: "activate" })
       )
     })
   })
@@ -740,7 +855,10 @@ describe("StreamNetworkFrame", () => {
       let wallTime = 0
       const clock = () => wallTime
       const StoreModule = await import("./NetworkPipelineStore")
-      const advanceSpy = vi.spyOn(StoreModule.NetworkPipelineStore.prototype, "advanceTransition")
+      const advanceSpy = vi.spyOn(
+        StoreModule.NetworkPipelineStore.prototype,
+        "advanceTransition"
+      )
 
       try {
         const props = {
@@ -748,7 +866,7 @@ describe("StreamNetworkFrame", () => {
           nodes: [{ id: "a" }, { id: "b" }],
           edges: [{ source: "a", target: "b", value: 1 }],
           frameScheduler: scheduler.scheduler,
-          clock,
+          clock
         }
         const { rerender } = render(<StreamNetworkFrame {...props} paused />)
 
@@ -782,7 +900,10 @@ describe("StreamNetworkFrame", () => {
     it("forwards an injected random source to the force pipeline config", async () => {
       const random = () => 0.25
       const StoreModule = await import("./NetworkPipelineStore")
-      const updateSpy = vi.spyOn(StoreModule.NetworkPipelineStore.prototype, "updateConfig")
+      const updateSpy = vi.spyOn(
+        StoreModule.NetworkPipelineStore.prototype,
+        "updateConfig"
+      )
       try {
         render(
           <StreamNetworkFrame
@@ -801,7 +922,10 @@ describe("StreamNetworkFrame", () => {
 
     it("preserves d3-force's default random source when no override is supplied", async () => {
       const StoreModule = await import("./NetworkPipelineStore")
-      const updateSpy = vi.spyOn(StoreModule.NetworkPipelineStore.prototype, "updateConfig")
+      const updateSpy = vi.spyOn(
+        StoreModule.NetworkPipelineStore.prototype,
+        "updateConfig"
+      )
       try {
         render(
           <StreamNetworkFrame

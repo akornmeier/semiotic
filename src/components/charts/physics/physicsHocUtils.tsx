@@ -181,12 +181,7 @@ export function usePhysicsSelection(
         data: datum
       } as unknown as Datum)
     }
-  }, [
-    customHoverBehavior,
-    frameOnBodyHover,
-    linkedHover,
-    unwrapSourceDatum
-  ])
+  }, [customHoverBehavior, frameOnBodyHover, linkedHover, unwrapSourceDatum])
 
   return useMemo(
     () => ({ selection: resolvedSelection, onBodyHover }),
@@ -202,7 +197,9 @@ export type PhysicsRerunMS = number | null
 
 const SIM_MODES = new Set<string>(["sample", "mechanical"])
 
-function normalizedRerunDelay(rerunMS: PhysicsRerunMS | undefined): number | null {
+function normalizedRerunDelay(
+  rerunMS: PhysicsRerunMS | undefined
+): number | null {
   return typeof rerunMS === "number" && Number.isFinite(rerunMS) && rerunMS >= 0
     ? rerunMS
     : null
@@ -457,7 +454,8 @@ export function usePhysicsChartMode(
     modes.chartMode && modes.chartMode !== "primary"
       ? `semiotic-physics--${modes.chartMode}`
       : null
-  const className = [props.className, modeClass].filter(Boolean).join(" ") || undefined
+  const className =
+    [props.className, modeClass].filter(Boolean).join(" ") || undefined
 
   return {
     chartMode: modes.chartMode,
@@ -540,22 +538,23 @@ export function resolvePhysicsTooltipProps(
       ? "multi"
       : tooltip
   const normalized = normalizeTooltip(normalizedInput)
-  const tooltipContent = typeof normalized === "function"
-    ? options.unwrapSourceDatum
-      ? ((hover) => {
-          const frameDatum = hover.data as Datum | undefined
-          const sourceDatum = frameDatum?.sourceDatum
-          return normalized({
-            ...hover,
-            data:
-              sourceDatum && typeof sourceDatum === "object"
-                ? sourceDatum
-                : hover.data,
-            __semioticHoverData: true
-          })
-        }) satisfies NonNullable<StreamPhysicsFrameProps["tooltipContent"]>
-      : normalized as StreamPhysicsFrameProps["tooltipContent"]
-    : frameProps?.tooltipContent
+  const tooltipContent =
+    typeof normalized === "function"
+      ? options.unwrapSourceDatum
+        ? (((hover) => {
+            const frameDatum = hover.data as Datum | undefined
+            const sourceDatum = frameDatum?.sourceDatum
+            return normalized({
+              ...hover,
+              data:
+                sourceDatum && typeof sourceDatum === "object"
+                  ? sourceDatum
+                  : hover.data,
+              __semioticHoverData: true
+            })
+          }) satisfies NonNullable<StreamPhysicsFrameProps["tooltipContent"]>)
+        : (normalized as StreamPhysicsFrameProps["tooltipContent"])
+      : frameProps?.tooltipContent
   return {
     enableHover: frameProps?.enableHover,
     tooltipContent
@@ -620,12 +619,11 @@ export function resolvePhysicsFrameSharedProps(
     background: props.background ?? frameProps?.background,
     chartId: props.chartId ?? frameProps?.chartId,
     chartMode: modeExtras?.chartMode ?? frameProps?.chartMode,
-    className: modeExtras?.className ?? props.className ?? frameProps?.className,
+    className:
+      modeExtras?.className ?? props.className ?? frameProps?.className,
     color: props.color ?? frameProps?.color,
     description:
-      modeExtras?.description ??
-      props.description ??
-      frameProps?.description,
+      modeExtras?.description ?? props.description ?? frameProps?.description,
     emphasis: props.emphasis ?? frameProps?.emphasis,
     enableHover: modeExtras?.enableHover ?? frameProps?.enableHover,
     hoverRadius: props.hoverRadius ?? frameProps?.hoverRadius,

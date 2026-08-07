@@ -254,6 +254,7 @@ export type ConversationArcEvent =
  */
 export type ConversationArcEventInput = ConversationArcEvent extends infer E
   ? E extends ConversationArcEvent
-    ? Omit<E, "timestamp" | "sessionId"> & Partial<Pick<E, "timestamp" | "sessionId">>
+    ? Omit<E, "timestamp" | "sessionId"> &
+        Partial<Pick<E, "timestamp" | "sessionId">>
     : never
   : never

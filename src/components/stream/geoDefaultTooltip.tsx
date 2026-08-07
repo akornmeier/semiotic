@@ -15,7 +15,11 @@ function DefaultGeoTooltip({ data }: { data: GeoTooltipData }) {
   if (!data) return null
   // GeoJSON features: show properties (lifted to top-level on the hover wrapper)
   if (data.properties) {
-    const name = data.properties.name || data.properties.NAME || data.properties.id || "Feature"
+    const name =
+      data.properties.name ||
+      data.properties.NAME ||
+      data.properties.id ||
+      "Feature"
     return (
       <div className="semiotic-tooltip" style={defaultTooltipStyle}>
         <div style={{ fontWeight: 600 }}>{name}</div>
@@ -35,7 +39,14 @@ function DefaultGeoTooltip({ data }: { data: GeoTooltipData }) {
   return (
     <div className="semiotic-tooltip" style={defaultTooltipStyle}>
       {title != null && (
-        <div style={{ fontWeight: 600, marginBottom: smart.entries.length ? 2 : 0 }}>{title}</div>
+        <div
+          style={{
+            fontWeight: 600,
+            marginBottom: smart.entries.length ? 2 : 0
+          }}
+        >
+          {title}
+        </div>
       )}
       {smart.entries.map((e) => (
         <div key={e.key}>

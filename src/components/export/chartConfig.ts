@@ -1,13 +1,10 @@
 import {
   KNOWN_CHART_COMPONENTS,
-  isKnownChartComponent,
+  isKnownChartComponent
 } from "../charts/shared/knownChartComponents"
 import type { SerializedSelections } from "./selectionSerializer"
 import type { Datum } from "../charts/shared/datumTypes"
-import {
-  getChartRecipe,
-  resolveChartRecipe,
-} from "../ai/chartRecipeRegistry"
+import { getChartRecipe, resolveChartRecipe } from "../ai/chartRecipeRegistry"
 import { isJsonSafe } from "../ai/chartRecipes"
 import { recipeIntentId } from "../ai/recipeSemantics"
 
@@ -52,14 +49,38 @@ export type CopyFormat = "json" | "jsx"
 
 /** Props always excluded (callbacks, React nodes, non-serializable) */
 const ALWAYS_EXCLUDE = new Set([
-  "tooltip", "onObservation", "xFormat", "yFormat", "valueFormat",
-  "svgAnnotationRules", "tooltipContent", "onHover", "tickFormatTime",
-  "tickFormatValue", "edgeSort", "sortGroups", "centerContent",
-  "frameProps", "controls", "oFormat", "rFormat", "oSort",
-  "pieceStyle", "summaryStyle", "nodeStyle", "edgeStyle",
-  "customHoverBehavior", "customClickBehavior", "customDoubleClickBehavior",
-  "onBrush", "onTopologyChange", "backgroundGraphics", "foregroundGraphics",
-  "legend", "recipe", "layout"
+  "tooltip",
+  "onObservation",
+  "xFormat",
+  "yFormat",
+  "valueFormat",
+  "svgAnnotationRules",
+  "tooltipContent",
+  "onHover",
+  "tickFormatTime",
+  "tickFormatValue",
+  "edgeSort",
+  "sortGroups",
+  "centerContent",
+  "frameProps",
+  "controls",
+  "oFormat",
+  "rFormat",
+  "oSort",
+  "pieceStyle",
+  "summaryStyle",
+  "nodeStyle",
+  "edgeStyle",
+  "customHoverBehavior",
+  "customClickBehavior",
+  "customDoubleClickBehavior",
+  "onBrush",
+  "onTopologyChange",
+  "backgroundGraphics",
+  "foregroundGraphics",
+  "legend",
+  "recipe",
+  "layout"
 ])
 
 /** Public row/feature collections excluded when includeData is false. */
@@ -70,7 +91,7 @@ const DATA_PROPS = new Set([
   "points",
   "areas",
   "lines",
-  "flows",
+  "flows"
 ])
 
 /**
@@ -84,15 +105,14 @@ function stripNonSerializable(value: unknown): unknown {
   // React element
   if ((value as { $$typeof?: unknown }).$$typeof) return undefined
   if (Array.isArray(value)) {
-    return value
-      .map(stripNonSerializable)
-      .filter((v) => v !== undefined)
+    return value.map(stripNonSerializable).filter((v) => v !== undefined)
   }
   if (value instanceof Date) return value
   const out: Record<string, unknown> = {}
   for (const [k, v] of Object.entries(value as Record<string, unknown>)) {
     if (typeof v === "function") continue
-    if (v && typeof v === "object" && (v as { $$typeof?: unknown }).$$typeof) continue
+    if (v && typeof v === "object" && (v as { $$typeof?: unknown }).$$typeof)
+      continue
     const stripped = stripNonSerializable(v)
     if (stripped !== undefined) out[k] = stripped
   }
@@ -107,9 +127,10 @@ function shouldExcludeDataProp(key: string, value: unknown): boolean {
   return true
 }
 
-const deepClone: <T>(obj: T) => T = typeof structuredClone === "function"
-  ? structuredClone
-  : <T>(obj: T): T => JSON.parse(JSON.stringify(obj)) as T
+const deepClone: <T>(obj: T) => T =
+  typeof structuredClone === "function"
+    ? structuredClone
+    : <T>(obj: T): T => JSON.parse(JSON.stringify(obj)) as T
 
 // ── toConfig ────────────────────────────────────────────────────────────
 
@@ -127,7 +148,9 @@ export function toConfig(
   }
 
   if (!isKnownChartComponent(componentName)) {
-    throw new Error(`Unknown component "${componentName}". Known components: ${KNOWN_CHART_COMPONENTS.join(", ")}`)
+    throw new Error(
+      `Unknown component "${componentName}". Known components: ${KNOWN_CHART_COMPONENTS.join(", ")}`
+    )
   }
 
   const includeData = options?.includeData !== false
@@ -161,7 +184,7 @@ export function toConfig(
 function serializableProps(
   props: Datum,
   includeData: boolean,
-  strict: boolean,
+  strict: boolean
 ): Datum {
   const serialized: Datum = {}
   for (const [key, value] of Object.entries(props)) {
@@ -188,13 +211,13 @@ function serializableProps(
 function recipeToConfig(
   recipe: NonNullable<ReturnType<typeof resolveChartRecipe>>,
   props: Datum,
-  options?: ToConfigOptions,
+  options?: ToConfigOptions
 ): ChartConfig {
   const includeData = options?.includeData !== false
   const serializedProps = serializableProps(
     props,
     includeData,
-    recipe.portability === "portable",
+    recipe.portability === "portable"
   )
   const intents = recipe.intents
     .map(recipeIntentId)
@@ -205,13 +228,13 @@ function recipeToConfig(
     ...(recipe.audience?.primary
       ? { audience: [recipe.audience.primary] }
       : {}),
-    frameFamily: recipe.frameFamily,
+    frameFamily: recipe.frameFamily
   }
 
   if (recipe.portability === "portable") {
     if (!isJsonSafe(serializedProps)) {
       throw new Error(
-        `Portable recipe "${recipe.id}" contains non-JSON-safe props or layoutConfig.`,
+        `Portable recipe "${recipe.id}" contains non-JSON-safe props or layoutConfig.`
       )
     }
     return {
@@ -222,7 +245,7 @@ function recipeToConfig(
       manifest,
       version: CONFIG_VERSION,
       createdAt: new Date().toISOString(),
-      ...(options?.selections ? { selections: options.selections } : {}),
+      ...(options?.selections ? { selections: options.selections } : {})
     }
   }
 
@@ -230,15 +253,16 @@ function recipeToConfig(
     component: "ChartRecipe",
     recipeId: recipe.id,
     portable: false,
-    reason: "Recipe contains or may depend on non-serializable local layout callbacks.",
+    reason:
+      "Recipe contains or may depend on non-serializable local layout callbacks.",
     warnings: [
-      "This config is inspectable but cannot be rendered remotely by CLI or MCP.",
+      "This config is inspectable but cannot be rendered remotely by CLI or MCP."
     ],
     props: serializedProps,
     manifest,
     version: CONFIG_VERSION,
     createdAt: new Date().toISOString(),
-    ...(options?.selections ? { selections: options.selections } : {}),
+    ...(options?.selections ? { selections: options.selections } : {})
   }
 }
 
@@ -252,27 +276,33 @@ export function fromConfig(config: ChartConfig): {
     throw new Error("Invalid chart config: missing component or props")
   }
 
-  if (config.component === "ChartRecipe" || config.component === "LocalChartRecipe") {
+  if (
+    config.component === "ChartRecipe" ||
+    config.component === "LocalChartRecipe"
+  ) {
     if (!config.recipeId) {
       throw new Error("Invalid chart recipe config: missing recipeId")
     }
     const recipe = getChartRecipe(config.recipeId)
     if (!recipe) {
       throw new Error(
-        `Unknown chart recipe "${config.recipeId}". Register it before deserializing this config.`,
+        `Unknown chart recipe "${config.recipeId}". Register it before deserializing this config.`
       )
     }
     const legacyLocalRecipe = config.component === "LocalChartRecipe"
-    const expectsPortableRecipe = !legacyLocalRecipe && config.portable !== false
+    const expectsPortableRecipe =
+      !legacyLocalRecipe && config.portable !== false
     if (expectsPortableRecipe && recipe.portability !== "portable") {
-      throw new Error(`Chart recipe "${config.recipeId}" is registered as local, not portable.`)
+      throw new Error(
+        `Chart recipe "${config.recipeId}" is registered as local, not portable.`
+      )
     }
     return {
       componentName: "ChartRecipe",
       props: {
         ...deepClone(config.props),
-        recipeId: config.recipeId,
-      },
+        recipeId: config.recipeId
+      }
     }
   }
 
@@ -318,12 +348,15 @@ export async function copyConfig(
   config: ChartConfig,
   format: CopyFormat = "json"
 ): Promise<void> {
-  const text = format === "jsx" ? configToJSX(config) : JSON.stringify(config, null, 2)
+  const text =
+    format === "jsx" ? configToJSX(config) : JSON.stringify(config, null, 2)
 
   if (typeof navigator !== "undefined" && navigator.clipboard) {
     await navigator.clipboard.writeText(text)
   } else {
-    throw new Error("Clipboard API not available. copyConfig requires a browser environment.")
+    throw new Error(
+      "Clipboard API not available. copyConfig requires a browser environment."
+    )
   }
 }
 
@@ -331,9 +364,8 @@ export async function copyConfig(
 
 export function configToJSX(config: ChartConfig): string {
   const { props } = config
-  const component = config.component === "LocalChartRecipe"
-    ? "ChartRecipe"
-    : config.component
+  const component =
+    config.component === "LocalChartRecipe" ? "ChartRecipe" : config.component
   const lines: string[] = [`<${component}`]
 
   if (config.recipeId) {

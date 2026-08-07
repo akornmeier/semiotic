@@ -1,6 +1,9 @@
 import { ReorderBuffer } from "./ReorderBuffer"
 
-interface Pt { t: number; v: number }
+interface Pt {
+  t: number
+  v: number
+}
 const getTime = (p: Pt) => p.t
 
 describe("ReorderBuffer", () => {
@@ -10,7 +13,7 @@ describe("ReorderBuffer", () => {
     expect(rb.push({ t: 0, v: 1 }).released).toEqual([])
     // t=10 advances watermark to 10, threshold 5 → t=0 released
     const r = rb.push({ t: 10, v: 2 })
-    expect(r.released.map(p => p.t)).toEqual([0])
+    expect(r.released.map((p) => p.t)).toEqual([0])
     expect(rb.heldCount).toBe(1) // t=10 still held
   })
 
@@ -22,7 +25,7 @@ describe("ReorderBuffer", () => {
     rb.push({ t: 8, v: 3 })
     // Push far ahead to flush the grace window: watermark 30, threshold 20.
     const r = rb.push({ t: 30, v: 4 })
-    expect(r.released.map(p => p.t)).toEqual([2, 5, 8]) // sorted by event time
+    expect(r.released.map((p) => p.t)).toEqual([2, 5, 8]) // sorted by event time
   })
 
   it("counts and drops late events by default", () => {
@@ -30,16 +33,20 @@ describe("ReorderBuffer", () => {
     rb.push({ t: 100, v: 1 }) // watermark 100, threshold 95
     const r = rb.push({ t: 50, v: 2 }) // 50 < 95 → late
     expect(r.released).toEqual([]) // dropped
-    expect(r.late.map(p => p.t)).toEqual([50])
+    expect(r.late.map((p) => p.t)).toEqual([50])
     expect(rb.lateCount).toBe(1)
   })
 
   it("keeps late events when policy is keep", () => {
-    const rb = new ReorderBuffer<Pt>({ lateness: 5, getTime, latePolicy: "keep" })
+    const rb = new ReorderBuffer<Pt>({
+      lateness: 5,
+      getTime,
+      latePolicy: "keep"
+    })
     rb.push({ t: 100, v: 1 })
     const r = rb.push({ t: 50, v: 2 }) // late
-    expect(r.released.map(p => p.t)).toEqual([50]) // emitted out of order
-    expect(r.late.map(p => p.t)).toEqual([50])
+    expect(r.released.map((p) => p.t)).toEqual([50]) // emitted out of order
+    expect(r.late.map((p) => p.t)).toEqual([50])
     expect(rb.lateCount).toBe(1)
   })
 
@@ -63,7 +70,7 @@ describe("ReorderBuffer", () => {
     rb.push({ t: 1, v: 2 })
     rb.push({ t: 3, v: 3 })
     expect(rb.heldCount).toBe(3)
-    expect(rb.flush().map(p => p.t)).toEqual([1, 3, 5])
+    expect(rb.flush().map((p) => p.t)).toEqual([1, 3, 5])
     expect(rb.heldCount).toBe(0)
   })
 
@@ -84,9 +91,9 @@ describe("ReorderBuffer", () => {
     const arrivals = [0, 2, 1, 4, 3, 6, 5, 9, 8, 7, 20]
     const released: number[] = []
     arrivals.forEach((t, i) => {
-      released.push(...rb.push({ t, v: i }).released.map(p => p.t))
+      released.push(...rb.push({ t, v: i }).released.map((p) => p.t))
     })
-    released.push(...rb.flush().map(p => p.t))
+    released.push(...rb.flush().map((p) => p.t))
     // Nothing was late (all within 3ms jitter), everything emitted, sorted.
     expect(released).toEqual([...arrivals].sort((a, b) => a - b))
     expect(rb.lateCount).toBe(0)

@@ -1,4 +1,9 @@
-import type { Particle, RealtimeEdge, BezierCache, BezierPoint } from "./networkTypes"
+import type {
+  Particle,
+  RealtimeEdge,
+  BezierCache,
+  BezierPoint
+} from "./networkTypes"
 
 /**
  * Object-pool particle manager for high-performance canvas rendering.
@@ -36,7 +41,10 @@ export class ParticlePool {
    * Spawn a new particle on the given edge.
    * Returns the particle if a free slot was found, null otherwise.
    */
-  spawn(edgeIndex: number, random: () => number = Math.random): Particle | null {
+  spawn(
+    edgeIndex: number,
+    random: () => number = Math.random
+  ): Particle | null {
     const idx = this._freeIndices.pop()
     if (idx === undefined) return null
     const p = this.particles[idx]
@@ -54,7 +62,12 @@ export class ParticlePool {
    * Recycles particles that have completed their journey (t >= 1).
    * @param edgeSpeedMultipliers - optional per-edge speed scaling (for proportional flow rate)
    */
-  step(deltaTime: number, speed: number, edges: RealtimeEdge[], edgeSpeedMultipliers?: number[]): void {
+  step(
+    deltaTime: number,
+    speed: number,
+    edges: RealtimeEdge[],
+    edgeSpeedMultipliers?: number[]
+  ): void {
     for (let i = 0; i < this.capacity; i++) {
       const p = this.particles[i]
       if (!p.active) continue
@@ -67,7 +80,9 @@ export class ParticlePool {
       }
 
       // Advance t — speed is normalized so 1.0 = traverse full path in 1 second
-      const edgeSpeed = edgeSpeedMultipliers ? (edgeSpeedMultipliers[p.edgeIndex] ?? 1) : 1
+      const edgeSpeed = edgeSpeedMultipliers
+        ? (edgeSpeedMultipliers[p.edgeIndex] ?? 1)
+        : 1
       // Circular paths are much longer — slow particles proportionally
       const circularFactor = edge.bezier.circular ? 0.3 : 1
       p.t += deltaTime * speed * edgeSpeed * circularFactor
@@ -87,7 +102,10 @@ export class ParticlePool {
   countForEdge(edgeIndex: number): number {
     let count = 0
     for (let i = 0; i < this.capacity; i++) {
-      if (this.particles[i].active && this.particles[i].edgeIndex === edgeIndex) {
+      if (
+        this.particles[i].active &&
+        this.particles[i].edgeIndex === edgeIndex
+      ) {
         count++
       }
     }

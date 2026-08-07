@@ -6,12 +6,8 @@
  * brushing remains in `semiotic/xy` and `semiotic/ordinal` because it depends
  * on frame scales, streaming state, and selection stores.
  */
-export {
-  DirectManipulationControl,
-} from "./DirectManipulationControl"
-export type {
-  DirectManipulationControlProps,
-} from "./DirectManipulationControl"
+export { DirectManipulationControl } from "./DirectManipulationControl"
+export type { DirectManipulationControlProps } from "./DirectManipulationControl"
 
 export { SentenceFilter } from "./controls/SentenceFilter"
 export type {
@@ -28,12 +24,12 @@ export type {
   SentenceFilterSelectDefinition,
   SentenceFilterTextDefinition,
   SentenceFilterToggleDefinition,
-  SentenceFilterValue,
+  SentenceFilterValue
 } from "./controls/SentenceFilter"
 
 export {
   createControlObservationAdapter,
-  VISUALIZATION_CONTROL_TYPES,
+  VISUALIZATION_CONTROL_TYPES
 } from "./controls/controlContract"
 export type {
   ControlInputSource,
@@ -43,14 +39,14 @@ export type {
   ControlObservationPhase,
   VisualizationControlDefinition,
   VisualizationControlType,
-  VisualizationControlValue,
+  VisualizationControlValue
 } from "./controls/controlContract"
 export { auditVisualizationControls } from "./controls/controlAudit"
 export type {
   AuditVisualizationControlsOptions,
   ControlAuditFinding,
   ControlAuditResult,
-  ControlAuditStatus,
+  ControlAuditStatus
 } from "./controls/controlAudit"
 
 export { CircularBrush } from "./CircularBrush"
@@ -60,7 +56,7 @@ export {
   MobileStandardControls,
   clampMobileRange,
   useMobileRangeControls,
-  zoomMobileRange,
+  zoomMobileRange
 } from "./MobileStandardControls"
 export type {
   MobileStandardControlLegendItem,
@@ -70,5 +66,5 @@ export type {
   MobileStandardControlsProps,
   MobileStandardControlRequest,
   UseMobileRangeControlsOptions,
-  UseMobileRangeControlsResult,
+  UseMobileRangeControlsResult
 } from "./MobileStandardControls"

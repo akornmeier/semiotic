@@ -87,24 +87,35 @@ export interface IntervalLanesConfig<T = Datum> {
 }
 
 function fn<T>(a: string | ((d: T) => unknown)): (d: T) => unknown {
-  return typeof a === "function" ? a : (d: T) => (d as Record<string, unknown>)[a]
+  return typeof a === "function"
+    ? a
+    : (d: T) => (d as Record<string, unknown>)[a]
 }
 
 /** Horizontal gap (px) inserted between adjacent bars on the same sub-track so
  *  back-to-back intervals read as two rects, not one. */
 const BAR_HGAP = 1
 
-export const intervalLanesLayout: OrdinalCustomLayout<IntervalLanesConfig> = (ctx) => {
+export const intervalLanesLayout: OrdinalCustomLayout<IntervalLanesConfig> = (
+  ctx
+) => {
   const cfg = ctx.config
   const { plot } = ctx.dimensions
-  if (plot.width <= 0 || plot.height <= 0 || ctx.data.length === 0 || !cfg?.domain) {
+  if (
+    plot.width <= 0 ||
+    plot.height <= 0 ||
+    ctx.data.length === 0 ||
+    !cfg?.domain
+  ) {
     return { nodes: [] }
   }
 
   const getLane = fn(cfg.laneAccessor) as (d: Datum) => string
   const getStart = fn(cfg.startAccessor) as (d: Datum) => number
   const getEnd = fn(cfg.endAccessor) as (d: Datum) => number
-  const getId = cfg.idAccessor ? (fn(cfg.idAccessor) as (d: Datum) => unknown) : null
+  const getId = cfg.idAccessor
+    ? (fn(cfg.idAccessor) as (d: Datum) => unknown)
+    : null
   const unit = cfg.unit ?? 0
   const barGap = cfg.barGap ?? 1.5
   const minBarWidth = Math.max(0, cfg.minBarWidth ?? 2)
@@ -113,7 +124,8 @@ export const intervalLanesLayout: OrdinalCustomLayout<IntervalLanesConfig> = (ct
   const lanePad = cfg.lanePadding ?? 7
   const corner = cfg.cornerRadius ?? 2
   const bottomInset = cfg.bottomInset ?? 0
-  const colorFor = cfg.color ?? ((_: Datum, lane: string) => ctx.resolveColor(lane))
+  const colorFor =
+    cfg.color ?? ((_: Datum, lane: string) => ctx.resolveColor(lane))
 
   // Single linear time scale shared by bars + bands + axis (the example used two
   // mismatched scales; one scale keeps bars and ticks aligned).
@@ -143,7 +155,8 @@ export const intervalLanesLayout: OrdinalCustomLayout<IntervalLanesConfig> = (ct
   // track — the predecessor's right edge is shaved by `BAR_HGAP` below so the
   // two rects read as a sequence, not one fused bar.
   const startPx = (d: Datum) => xPx(getStart(d))
-  const drawEndPx = (d: Datum) => Math.max(startPx(d) + minBarWidth, xPx(getEnd(d) + unit))
+  const drawEndPx = (d: Datum) =>
+    Math.max(startPx(d) + minBarWidth, xPx(getEnd(d) + unit))
 
   const nodes: RectSceneNode[] = []
   lanes.forEach((lane, laneIndex) => {
@@ -152,7 +165,7 @@ export const intervalLanesLayout: OrdinalCustomLayout<IntervalLanesConfig> = (ct
     if (rows.length === 0) return
     const { packed, trackCount } = packIntervals(rows, {
       start: startPx,
-      end: drawEndPx,
+      end: drawEndPx
     })
     // Where the next bar on the same sub-track abuts this one's drawn end,
     // shave this bar's right edge so back-to-back intervals keep a visible
@@ -175,7 +188,10 @@ export const intervalLanesLayout: OrdinalCustomLayout<IntervalLanesConfig> = (ct
     // high enough that the `minBarHeight` floor would otherwise force bars taller
     // than their slot. `barHeight` is clamped to the slot and capped at `maxBar`.
     const trackPitch = (laneHeight - 2 * lanePad) / trackCount
-    const barHeight = Math.min(maxBar, Math.max(Math.min(minBar, trackPitch), trackPitch - barGap))
+    const barHeight = Math.min(
+      maxBar,
+      Math.max(Math.min(minBar, trackPitch), trackPitch - barGap)
+    )
     for (const { item, track } of packed) {
       const x = startPx(item)
       const nextStart = nextStartOnTrack.get(item)
@@ -191,11 +207,14 @@ export const intervalLanesLayout: OrdinalCustomLayout<IntervalLanesConfig> = (ct
         y,
         w,
         h: barHeight,
-        cornerRadii: corner > 0 ? { tl: corner, tr: corner, br: corner, bl: corner } : undefined,
+        cornerRadii:
+          corner > 0
+            ? { tl: corner, tr: corner, br: corner, bl: corner }
+            : undefined,
         style: { fill: colorFor(item, lane), stroke: "none" },
         datum: item,
         group: lane,
-        _transitionKey: getId ? String(getId(item)) : undefined,
+        _transitionKey: getId ? String(getId(item)) : undefined
       })
     }
   })
@@ -219,8 +238,8 @@ export const intervalLanesLayout: OrdinalCustomLayout<IntervalLanesConfig> = (ct
         height: plot.height,
         fill: bandColor,
         opacity: i % 2 === 0 ? 0.06 : 0.025,
-        pointerEvents: "none",
-      }),
+        pointerEvents: "none"
+      })
     )
     if (period.name) {
       children.push(
@@ -233,8 +252,8 @@ export const intervalLanesLayout: OrdinalCustomLayout<IntervalLanesConfig> = (ct
           baseline: "hanging",
           fontSize: 13,
           fontWeight: 700,
-          color: subtle,
-        }),
+          color: subtle
+        })
       )
     }
   })
@@ -252,8 +271,8 @@ export const intervalLanesLayout: OrdinalCustomLayout<IntervalLanesConfig> = (ct
         y1: laneTop,
         y2: laneTop,
         stroke: bandColor,
-        opacity: 0.45,
-      }),
+        opacity: 0.45
+      })
     )
     if (showLaneLabels) {
       children.push(
@@ -266,8 +285,8 @@ export const intervalLanesLayout: OrdinalCustomLayout<IntervalLanesConfig> = (ct
           baseline: "middle",
           fontSize: 12,
           fontWeight: 600,
-          color: labelColor,
-        }),
+          color: labelColor
+        })
       )
     }
   })
@@ -275,7 +294,8 @@ export const intervalLanesLayout: OrdinalCustomLayout<IntervalLanesConfig> = (ct
   // Top time axis with gridlines spanning the full plot height.
   if (cfg.showAxis !== false) {
     const ticks =
-      cfg.axisTicks ?? Array.from({ length: 8 }, (_, i) => Math.round(d0 + (i / 7) * span))
+      cfg.axisTicks ??
+      Array.from({ length: 8 }, (_, i) => Math.round(d0 + (i / 7) * span))
     children.push(
       linearAxis({
         keyId: "interval-axis",
@@ -288,10 +308,13 @@ export const intervalLanesLayout: OrdinalCustomLayout<IntervalLanesConfig> = (ct
         gridDasharray: "3 5",
         edgeAnchor: true,
         format: cfg.tickFormat,
-        color: subtle,
-      }),
+        color: subtle
+      })
     )
   }
 
-  return { nodes, overlays: React.createElement(React.Fragment, null, ...children) }
+  return {
+    nodes,
+    overlays: React.createElement(React.Fragment, null, ...children)
+  }
 }

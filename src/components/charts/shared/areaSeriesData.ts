@@ -18,7 +18,7 @@ export function prepareAreaSeriesData<TDatum extends Datum = Datum>({
   data,
   safeData,
   areaBy,
-  lineDataAccessor,
+  lineDataAccessor
 }: PrepareAreaSeriesDataOptions<TDatum>): TDatum[] {
   if (data == null) return []
   const isAreaObjectFormat = safeData[0]?.[lineDataAccessor] !== undefined
@@ -29,7 +29,8 @@ export function prepareAreaSeriesData<TDatum extends Datum = Datum>({
     groupedAreas = safeData
   } else {
     const grouped = safeData.reduce<Record<string, Datum>>((acc, datum) => {
-      const rawKey = typeof areaBy === "function" ? areaBy(datum) : datum[areaBy as string]
+      const rawKey =
+        typeof areaBy === "function" ? areaBy(datum) : datum[areaBy as string]
       const key = String(rawKey)
       if (!acc[key]) {
         const area: Datum = { [lineDataAccessor]: [] }
@@ -49,7 +50,7 @@ export function prepareAreaSeriesData<TDatum extends Datum = Datum>({
     if (typeof areaBy === "string") {
       return coordinates.map((coordinate) => ({
         ...coordinate,
-        [areaBy]: coordinate[areaBy] ?? area[areaBy],
+        [areaBy]: coordinate[areaBy] ?? area[areaBy]
       })) as TDatum[]
     }
     return coordinates

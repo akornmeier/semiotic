@@ -3,7 +3,7 @@ import type { Diagnosis } from "../charts/shared/diagnoseTypes"
 import { parseDateLikeString } from "../charts/shared/temporalStrings"
 import {
   explicitEmptyNumericSources,
-  rowsForNumericField,
+  rowsForNumericField
 } from "./dataAuditSources"
 import {
   getNumericContracts,
@@ -11,7 +11,7 @@ import {
   type NumericContracts,
   type NumericFieldContract,
   type NumericFieldRole,
-  type NumericRequirement,
+  type NumericRequirement
 } from "./numericContracts"
 import { quantile } from "./numericFieldProfiler"
 
@@ -102,20 +102,25 @@ const INFERRED_ACCESSOR_ROLES: Readonly<Record<string, NumericFieldRole>> = {
   progressAccessor: "value",
   confidenceAccessor: "value",
   costAccessor: "value",
-  throughputAccessor: "value",
+  throughputAccessor: "value"
 }
 
 function inferredContracts(props: Datum): NumericContracts | undefined {
   const fields: NumericFieldContract[] = []
   for (const [accessor, role] of Object.entries(INFERRED_ACCESSOR_ROLES)) {
-    if (typeof props[accessor] !== "string" && typeof props[accessor] !== "function") {
+    if (
+      typeof props[accessor] !== "string" &&
+      typeof props[accessor] !== "function"
+    ) {
       continue
     }
     fields.push({
       role,
       accessor,
-      ...(role === "size" ? { requirements: ["finite", "non-negative"] as const } : {}),
-      ...(role === "x" || role === "y" ? { domain: true } : {}),
+      ...(role === "size"
+        ? { requirements: ["finite", "non-negative"] as const }
+        : {}),
+      ...(role === "x" || role === "y" ? { domain: true } : {})
     })
   }
   return fields.length > 0 ? { fields } : undefined
@@ -124,14 +129,16 @@ function inferredContracts(props: Datum): NumericContracts | undefined {
 function accessorValue(
   accessor: Accessor,
   datum: Datum,
-  index: number,
+  index: number
 ): unknown {
-  return typeof accessor === "function" ? accessor(datum, index) : datum[accessor]
+  return typeof accessor === "function"
+    ? accessor(datum, index)
+    : datum[accessor]
 }
 
 function numericValue(
   value: unknown,
-  temporalValues: "date" | "date-like" | undefined,
+  temporalValues: "date" | "date-like" | undefined
 ): number | null {
   if (typeof value === "number") return Number.isFinite(value) ? value : null
   if (value instanceof Date) {
@@ -159,7 +166,7 @@ function observe(
   accessor: Accessor,
   field: string,
   temporalValues: "date" | "date-like" | undefined,
-  missingValue?: number,
+  missingValue?: number
 ): NumericObservation {
   const observation: NumericObservation = {
     field,
@@ -171,7 +178,7 @@ function observe(
     accessorErrorRows: [],
     zeroRows: [],
     negativeRows: [],
-    fractionalRows: [],
+    fractionalRows: []
   }
 
   for (let index = 0; index < rows.length; index++) {
@@ -189,7 +196,8 @@ function observe(
         observation.finiteRows.push(index)
         if (missingValue === 0) observation.zeroRows.push(index)
         if (missingValue < 0) observation.negativeRows.push(index)
-        if (!Number.isInteger(missingValue)) observation.fractionalRows.push(index)
+        if (!Number.isInteger(missingValue))
+          observation.fractionalRows.push(index)
         continue
       }
       observation.missingRows.push(index)
@@ -215,9 +223,11 @@ function observe(
 
 function requirementSet(
   field: NumericFieldContract,
-  props: Datum,
+  props: Datum
 ): ReadonlyArray<NumericRequirement> {
-  const requirements = new Set<NumericRequirement>(field.requirements ?? ["finite"])
+  const requirements = new Set<NumericRequirement>(
+    field.requirements ?? ["finite"]
+  )
   requirements.add("finite")
   if (
     (field.role === "x" && props.xScaleType === "log") ||
@@ -241,7 +251,7 @@ function numericExtent(values: ReadonlyArray<number>): [number, number] {
 function resolveFields(
   contracts: NumericContracts,
   props: Datum,
-  data: ReadonlyArray<Datum> | undefined,
+  data: ReadonlyArray<Datum> | undefined
 ): ResolvedField[] {
   const out: ResolvedField[] = []
   const seen = new Set<string>()
@@ -284,8 +294,8 @@ function resolveFields(
         accessor,
         accessorLabel,
         temporalValues,
-        contract.missingValue,
-      ),
+        contract.missingValue
+      )
     })
   }
   return out
@@ -296,14 +306,17 @@ function bounded(rows: ReadonlyArray<number>): number[] {
 }
 
 function diagnosis(
-  value: Omit<DataAuditDiagnosis, "domain">,
+  value: Omit<DataAuditDiagnosis, "domain">
 ): DataAuditDiagnosis {
   return { domain: "data", ...value }
 }
 
 function outlierRows(field: ResolvedField): number[] {
   const pairs = field.observation.numbers
-    .map((value, index) => ({ value, row: field.observation.finiteRows[index] }))
+    .map((value, index) => ({
+      value,
+      row: field.observation.finiteRows[index]
+    }))
     .sort((a, b) => a.value - b.value)
   if (pairs.length < 8) return []
   const values = pairs.map((pair) => pair.value)
@@ -328,7 +341,7 @@ function outlierRows(field: ResolvedField): number[] {
 
 function fieldDiagnoses(
   field: ResolvedField,
-  checkOutliers: boolean,
+  checkOutliers: boolean
 ): DataAuditDiagnosis[] {
   const out: DataAuditDiagnosis[] = []
   const { observation, contract, accessorLabel, requirements } = field
@@ -336,7 +349,7 @@ function fieldDiagnoses(
   const invalidRows = [
     ...observation.nonFiniteRows,
     ...observation.nonNumericRows,
-    ...observation.accessorErrorRows,
+    ...observation.accessorErrorRows
   ].sort((a, b) => a - b)
 
   if (observation.numbers.length === 0) {
@@ -347,8 +360,10 @@ function fieldDiagnoses(
         message: `${contract.accessor}="${accessorLabel}" produces no finite numeric values; the chart cannot resolve its ${contract.role} input.`,
         fix: `Ensure ${accessorLabel} contains finite numbers${contract.role === "x" ? " (or valid dates for a time scale)" : ""}.`,
         ...base,
-        ...(invalidRows.length > 0 ? { rows: bounded(invalidRows), count: invalidRows.length } : {}),
-      }),
+        ...(invalidRows.length > 0
+          ? { rows: bounded(invalidRows), count: invalidRows.length }
+          : {})
+      })
     )
     return out
   }
@@ -362,8 +377,8 @@ function fieldDiagnoses(
         fix: `Filter or replace NaN/Infinity in ${accessorLabel} before rendering.`,
         ...base,
         rows: bounded(observation.nonFiniteRows),
-        count: observation.nonFiniteRows.length,
-      }),
+        count: observation.nonFiniteRows.length
+      })
     )
   }
 
@@ -376,14 +391,14 @@ function fieldDiagnoses(
         fix: `Fill or filter missing ${accessorLabel} values before rendering.`,
         ...base,
         rows: bounded(observation.missingRows),
-        count: observation.missingRows.length,
-      }),
+        count: observation.missingRows.length
+      })
     )
   }
 
   const nonNumericRows = [
     ...observation.nonNumericRows,
-    ...observation.accessorErrorRows,
+    ...observation.accessorErrorRows
   ].sort((a, b) => a - b)
   if (nonNumericRows.length > 0) {
     out.push(
@@ -394,8 +409,8 @@ function fieldDiagnoses(
         fix: `Bind ${contract.accessor} to a numeric field or return finite numbers from the accessor.`,
         ...base,
         rows: bounded(nonNumericRows),
-        count: nonNumericRows.length,
-      }),
+        count: nonNumericRows.length
+      })
     )
   }
 
@@ -410,8 +425,8 @@ function fieldDiagnoses(
           fix: `Provide varying ${contract.role} values, set an explicit extent around ${min}, or use a single-value display.`,
           ...base,
           rows: bounded(observation.finiteRows),
-          count: observation.finiteRows.length,
-        }),
+          count: observation.finiteRows.length
+        })
       )
     }
   }
@@ -433,13 +448,16 @@ function fieldDiagnoses(
             : `Provide values greater than zero.`,
           ...base,
           rows: bounded(rows),
-          count: rows.length,
-        }),
+          count: rows.length
+        })
       )
     }
   }
 
-  if (requirements.includes("non-negative") && observation.negativeRows.length > 0) {
+  if (
+    requirements.includes("non-negative") &&
+    observation.negativeRows.length > 0
+  ) {
     out.push(
       diagnosis({
         severity: "error",
@@ -448,17 +466,19 @@ function fieldDiagnoses(
         fix: `Use a non-negative measure, clamp intentionally, or encode sign with position/color instead.`,
         ...base,
         rows: bounded(observation.negativeRows),
-        count: observation.negativeRows.length,
-      }),
+        count: observation.negativeRows.length
+      })
     )
   }
 
   if (requirements.includes("integer")) {
-    const invalid = [...new Set([
-      ...observation.negativeRows,
-      ...observation.zeroRows,
-      ...observation.fractionalRows,
-    ])].sort((a, b) => a - b)
+    const invalid = [
+      ...new Set([
+        ...observation.negativeRows,
+        ...observation.zeroRows,
+        ...observation.fractionalRows
+      ])
+    ].sort((a, b) => a - b)
     if (invalid.length > 0) {
       out.push(
         diagnosis({
@@ -468,8 +488,8 @@ function fieldDiagnoses(
           fix: `Counts must be integers ≥ 1; aggregate, round intentionally, or use a continuous-value encoding.`,
           ...base,
           rows: bounded(invalid),
-          count: invalid.length,
-        }),
+          count: invalid.length
+        })
       )
     }
   }
@@ -488,8 +508,8 @@ function fieldDiagnoses(
           fix: `Normalize ${accessorLabel} to [0, 1] before using it as ${contract.role}.`,
           ...base,
           rows: bounded(rows),
-          count: rows.length,
-        }),
+          count: rows.length
+        })
       )
     }
   }
@@ -505,8 +525,8 @@ function fieldDiagnoses(
           fix: `Verify the extreme values, then consider a log scale, robust extent, inset, or explicit annotation rather than silently clipping them.`,
           ...base,
           rows: bounded(rows),
-          count: rows.length,
-        }),
+          count: rows.length
+        })
       )
     }
   }
@@ -517,7 +537,7 @@ function fieldDiagnoses(
 function groupKey(
   accessor: Accessor | undefined,
   row: Datum,
-  index: number,
+  index: number
 ): string {
   if (!accessor) return "__all__"
   try {
@@ -530,10 +550,12 @@ function groupKey(
 function aggregateDiagnoses(
   aggregate: NumericAggregateContract,
   fields: ReadonlyArray<ResolvedField>,
-  props: Datum,
+  props: Datum
 ): DataAuditDiagnosis[] {
   if (aggregate.whenProp && props[aggregate.whenProp] !== true) return []
-  const field = fields.find((candidate) => candidate.contract.role === aggregate.role)
+  const field = fields.find(
+    (candidate) => candidate.contract.role === aggregate.role
+  )
   if (!field || field.observation.numbers.length === 0) return []
 
   const configuredGroup = aggregate.groupAccessor
@@ -571,7 +593,7 @@ function aggregateDiagnoses(
       positive: false,
       negative: false,
       rows: [],
-      negativeRows: [],
+      negativeRows: []
     }
     current.sum += value
     current.magnitude += Math.abs(value)
@@ -598,7 +620,11 @@ function aggregateDiagnoses(
       zeroGroups.push(key)
       zeroRows.push(...group.rows)
     }
-    if (aggregate.kind === "normalized-total" && group.positive && group.negative) {
+    if (
+      aggregate.kind === "normalized-total" &&
+      group.positive &&
+      group.negative
+    ) {
       mixedGroups.push(key)
       mixedRows.push(...group.rows)
     }
@@ -628,8 +654,8 @@ function aggregateDiagnoses(
         field: field.accessorLabel,
         role: aggregate.role,
         rows: bounded([...new Set(zeroRows)].sort((a, b) => a - b)),
-        count: zeroGroups.length,
-      }),
+        count: zeroGroups.length
+      })
     )
   }
   if (negativeGroups.length > 0) {
@@ -642,8 +668,8 @@ function aggregateDiagnoses(
         field: field.accessorLabel,
         role: aggregate.role,
         rows: bounded([...new Set(negativeRows)].sort((a, b) => a - b)),
-        count: negativeRows.length,
-      }),
+        count: negativeRows.length
+      })
     )
   }
   if (mixedGroups.length > 0) {
@@ -656,8 +682,8 @@ function aggregateDiagnoses(
         field: field.accessorLabel,
         role: aggregate.role,
         rows: bounded([...new Set(mixedRows)].sort((a, b) => a - b)),
-        count: mixedGroups.length,
-      }),
+        count: mixedGroups.length
+      })
     )
   }
   return out
@@ -675,18 +701,21 @@ export function auditData(
   component: string,
   props: Datum,
   data?: ReadonlyArray<Datum>,
-  options: AuditDataOptions = {},
+  options: AuditDataOptions = {}
 ): DataAuditResult {
   const contracts =
-    options.contracts ?? getNumericContracts(component) ?? inferredContracts(props)
+    options.contracts ??
+    getNumericContracts(component) ??
+    inferredContracts(props)
   if (!contracts) {
     return {
       component,
       ok: true,
-      rowCount: data?.length ?? (Array.isArray(props.data) ? props.data.length : 0),
+      rowCount:
+        data?.length ?? (Array.isArray(props.data) ? props.data.length : 0),
       summary: { fieldsChecked: 0, errors: 0, warnings: 0 },
       contracts: [],
-      diagnoses: [],
+      diagnoses: []
     }
   }
 
@@ -702,8 +731,8 @@ export function auditData(
         message: `${dataProp} is an explicitly empty array; there are no numeric inputs to render.`,
         fix: `Provide at least one valid row, render an intentional empty state, or omit ${dataProp} when using the ref push API.`,
         count: 0,
-        rows: [],
-      }),
+        rows: []
+      })
     )
   }
 
@@ -712,7 +741,7 @@ export function auditData(
   const singleRowSources = new Set(
     fields
       .filter((field) => field.contract.domain && field.rows.length === 1)
-      .map((field) => field.dataProp),
+      .map((field) => field.dataProp)
   )
   for (const dataProp of singleRowSources) {
     diagnoses.push(
@@ -722,8 +751,8 @@ export function auditData(
         message: `${dataProp} has one row; a quantitative scale cannot establish variation from a single observation.`,
         fix: `Provide at least two observations or use a single-value display such as BigNumber.`,
         count: 1,
-        rows: [0],
-      }),
+        rows: [0]
+      })
     )
   }
 
@@ -738,7 +767,7 @@ export function auditData(
   const warnings = diagnoses.length - errors
   const rowCount = fields.reduce(
     (max, field) => Math.max(max, field.rows.length),
-    data?.length ?? (Array.isArray(props.data) ? props.data.length : 0),
+    data?.length ?? (Array.isArray(props.data) ? props.data.length : 0)
   )
 
   return {
@@ -755,13 +784,22 @@ export function auditData(
       ...(field.contract.missingValue !== undefined
         ? { missingValue: field.contract.missingValue }
         : {}),
-      domain: field.contract.domain === true,
+      domain: field.contract.domain === true
     })),
-    diagnoses,
+    diagnoses
   }
 }
 
 export { profileNumericFields } from "./numericFieldProfiler"
-export type { NumericFieldProfile, ProfileNumericFieldsOptions } from "./numericFieldProfiler"
-export { formatDataAudit, toDataAuditNotifications } from "./dataAuditPresentation"
-export type { DataAuditChartNotification, DataAuditNotificationOptions } from "./dataAuditPresentation"
+export type {
+  NumericFieldProfile,
+  ProfileNumericFieldsOptions
+} from "./numericFieldProfiler"
+export {
+  formatDataAudit,
+  toDataAuditNotifications
+} from "./dataAuditPresentation"
+export type {
+  DataAuditChartNotification,
+  DataAuditNotificationOptions
+} from "./dataAuditPresentation"

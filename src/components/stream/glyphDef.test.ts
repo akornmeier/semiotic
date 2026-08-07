@@ -3,7 +3,7 @@ import {
   glyphExtent,
   glyphFractionClipRect,
   glyphPlacement,
-  resolveGlyphPaint,
+  resolveGlyphPaint
 } from "./glyphDef"
 import type { GlyphDef } from "./glyphDef"
 
@@ -11,7 +11,7 @@ const SQUARE: GlyphDef = { parts: [{ d: "M0 0h40v40H0z" }] }
 const WIDE: GlyphDef = {
   viewBox: [80, 40],
   anchor: [0.5, 1],
-  parts: [{ d: "M0 0h80v40H0z" }],
+  parts: [{ d: "M0 0h80v40H0z" }]
 }
 
 describe("glyphPlacement", () => {
@@ -57,7 +57,9 @@ describe("resolveGlyphPaint", () => {
   })
 
   it("falls back when the node has no color", () => {
-    expect(resolveGlyphPaint("color", undefined, undefined, "#000")).toBe("#000")
+    expect(resolveGlyphPaint("color", undefined, undefined, "#000")).toBe(
+      "#000"
+    )
   })
 })
 
@@ -72,7 +74,7 @@ describe("glyphFractionClipRect", () => {
       x: 0,
       y: 0,
       width: 40 * 0.56,
-      height: 40,
+      height: 40
     })
   })
 
@@ -91,7 +93,7 @@ describe("glyphFractionClipRect", () => {
       x: 0,
       y: 0,
       width: 0,
-      height: 0,
+      height: 0
     })
   })
 })

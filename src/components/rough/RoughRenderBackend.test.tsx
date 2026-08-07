@@ -10,7 +10,11 @@ import {
   renderSceneWithBackend,
   resetRenderBackendWarningsForTests
 } from "../stream/renderBackend"
-import type { PointSceneNode, RectSceneNode, SceneRenderBackend } from "../stream/types"
+import type {
+  PointSceneNode,
+  RectSceneNode,
+  SceneRenderBackend
+} from "../stream/types"
 import { createRoughRenderMode, stableRoughSeed } from "./createRoughRenderMode"
 
 const rect: RectSceneNode = {
@@ -24,7 +28,10 @@ const rect: RectSceneNode = {
   _transitionKey: "bar-a"
 }
 
-function svgFor(mode: ReturnType<typeof createRoughRenderMode>, node = rect): string {
+function svgFor(
+  mode: ReturnType<typeof createRoughRenderMode>,
+  node = rect
+): string {
   return ReactDOMServer.renderToStaticMarkup(
     <svg>{mode.renderStaticSVG({ node, style: node.style, key: "mark" })}</svg>
   )
@@ -32,12 +39,24 @@ function svgFor(mode: ReturnType<typeof createRoughRenderMode>, node = rect): st
 
 describe("createRoughRenderMode", () => {
   it("produces stable SVG for the same seed across cache clears and instances", () => {
-    const first = createRoughRenderMode({ seed: 1984, roughness: 1.35, fillStyle: "cross-hatch" })
+    const first = createRoughRenderMode({
+      seed: 1984,
+      roughness: 1.35,
+      fillStyle: "cross-hatch"
+    })
     const firstMarkup = svgFor(first)
     first.clearCache()
 
     expect(svgFor(first)).toBe(firstMarkup)
-    expect(svgFor(createRoughRenderMode({ seed: 1984, roughness: 1.35, fillStyle: "cross-hatch" }))).toBe(firstMarkup)
+    expect(
+      svgFor(
+        createRoughRenderMode({
+          seed: 1984,
+          roughness: 1.35,
+          fillStyle: "cross-hatch"
+        })
+      )
+    ).toBe(firstMarkup)
     expect(firstMarkup).toContain('data-semiotic-render-backend="roughjs"')
   })
 
@@ -65,13 +84,19 @@ describe("createRoughRenderMode", () => {
 
   it("reuses a drawable during Canvas repaints without mutating exact geometry", () => {
     const mode = createRoughRenderMode({ seed: 1984 })
-    const context = createMockCanvasContext() as unknown as CanvasRenderingContext2D
-    ;(context as unknown as { rotate: ReturnType<typeof vi.fn> }).rotate = vi.fn()
+    const context =
+      createMockCanvasContext() as unknown as CanvasRenderingContext2D
+    ;(context as unknown as { rotate: ReturnType<typeof vi.fn> }).rotate =
+      vi.fn()
     const before = structuredClone(rect)
 
-    expect(mode.drawCanvas({ context, node: rect, style: rect.style, pixelRatio: 2 })).toBe(true)
+    expect(
+      mode.drawCanvas({ context, node: rect, style: rect.style, pixelRatio: 2 })
+    ).toBe(true)
     expect(mode.cacheEntries).toBe(1)
-    expect(mode.drawCanvas({ context, node: rect, style: rect.style, pixelRatio: 1 })).toBe(true)
+    expect(
+      mode.drawCanvas({ context, node: rect, style: rect.style, pixelRatio: 1 })
+    ).toBe(true)
     expect(mode.cacheEntries).toBe(1)
     expect(rect).toEqual(before)
     expect(context.bezierCurveTo).toHaveBeenCalled()
@@ -81,7 +106,10 @@ describe("createRoughRenderMode", () => {
     const mode = createRoughRenderMode({ seed: 1984, disableMultiStroke: true })
     const props = {
       chartType: "bar" as const,
-      data: [{ category: "A", value: 4 }, { category: "B", value: 7 }],
+      data: [
+        { category: "A", value: 4 },
+        { category: "B", value: 7 }
+      ],
       categoryAccessor: "category",
       valueAccessor: "value",
       size: [320, 180] as [number, number],
@@ -107,13 +135,29 @@ describe("renderer backend fallback contract", () => {
       datum: { id: "point" }
     }
     const fallback = <circle cx={4} cy={8} r={3} />
-    expect(renderSceneWithBackend({ node, index: 0, renderMode: undefined, fallback: () => fallback })).toBe(fallback)
-    expect(renderSceneWithBackend({ node, index: 0, renderMode: "sketchy", fallback: () => fallback })).toBe(fallback)
+    expect(
+      renderSceneWithBackend({
+        node,
+        index: 0,
+        renderMode: undefined,
+        fallback: () => fallback
+      })
+    ).toBe(fallback)
+    expect(
+      renderSceneWithBackend({
+        node,
+        index: 0,
+        renderMode: "sketchy",
+        fallback: () => fallback
+      })
+    ).toBe(fallback)
   })
 
   it("falls back safely and warns once for unsupported scene nodes", () => {
     resetRenderBackendWarningsForTests()
-    const warning = vi.spyOn(console, "warn").mockImplementation(() => undefined)
+    const warning = vi
+      .spyOn(console, "warn")
+      .mockImplementation(() => undefined)
     const unsupported = { type: "glyph", datum: { id: "g" }, style: {} }
     const backend: SceneRenderBackend<typeof unsupported> = {
       id: "test-backend",
@@ -121,11 +165,24 @@ describe("renderer backend fallback contract", () => {
       drawCanvas: () => false,
       renderStaticSVG: () => null
     }
-    const context = createMockCanvasContext() as unknown as CanvasRenderingContext2D
+    const context =
+      createMockCanvasContext() as unknown as CanvasRenderingContext2D
     const paintBuiltIn = vi.fn()
 
-    paintSceneWithBackend({ context, nodes: [unsupported], renderMode: backend, pixelRatio: 1, paintBuiltIn })
-    paintSceneWithBackend({ context, nodes: [unsupported], renderMode: backend, pixelRatio: 1, paintBuiltIn })
+    paintSceneWithBackend({
+      context,
+      nodes: [unsupported],
+      renderMode: backend,
+      pixelRatio: 1,
+      paintBuiltIn
+    })
+    paintSceneWithBackend({
+      context,
+      nodes: [unsupported],
+      renderMode: backend,
+      pixelRatio: 1,
+      paintBuiltIn
+    })
     expect(paintBuiltIn).toHaveBeenNthCalledWith(1, [unsupported])
     expect(paintBuiltIn).toHaveBeenNthCalledWith(2, [unsupported])
     expect(warning).toHaveBeenCalledTimes(1)
@@ -134,12 +191,13 @@ describe("renderer backend fallback contract", () => {
 
   it("preserves scene order across backend and built-in renderer runs", () => {
     const order: string[] = []
-    const context = createMockCanvasContext() as unknown as CanvasRenderingContext2D
+    const context =
+      createMockCanvasContext() as unknown as CanvasRenderingContext2D
     const nodes = ["a", "b", "c"].map((id) => ({
       type: "rect",
       id,
       datum: { id },
-      style: {},
+      style: {}
     }))
     const backend: SceneRenderBackend<(typeof nodes)[number]> = {
       id: "ordered-backend",
@@ -148,15 +206,15 @@ describe("renderer backend fallback contract", () => {
         order.push(node.id)
         return true
       },
-      renderStaticSVG: () => null,
+      renderStaticSVG: () => null
     }
 
     paintSceneWithBackend({
       context,
       nodes,
-      renderMode: (datum) => datum?.id === "b" ? undefined : backend,
+      renderMode: (datum) => (datum?.id === "b" ? undefined : backend),
       pixelRatio: 1,
-      paintBuiltIn: (fallback) => order.push(...fallback.map((node) => node.id)),
+      paintBuiltIn: (fallback) => order.push(...fallback.map((node) => node.id))
     })
 
     expect(order).toEqual(["a", "b", "c"])
@@ -171,19 +229,27 @@ describe("rough package isolation", () => {
       for (const entry of readdirSync(directory, { withFileTypes: true })) {
         const path = join(directory, entry.name)
         if (entry.isDirectory()) visit(path)
-        else if (/\.(ts|tsx)$/.test(entry.name) && !entry.name.endsWith(".test.tsx")) files.push(path)
+        else if (
+          /\.(ts|tsx)$/.test(entry.name) &&
+          !entry.name.endsWith(".test.tsx")
+        )
+          files.push(path)
       }
     }
     visit(componentsRoot)
-    const importers = files.filter((file) => /from\s+["']roughjs(?:\/[^"']*)?["']/.test(readFileSync(file, "utf8")))
+    const importers = files.filter((file) =>
+      /from\s+["']roughjs(?:\/[^"']*)?["']/.test(readFileSync(file, "utf8"))
+    )
 
-    expect(importers.map((file) => file.replace(`${componentsRoot}/`, ""))).toEqual([
-      "rough/createRoughRenderMode.tsx"
-    ])
+    expect(
+      importers.map((file) => file.replace(`${componentsRoot}/`, ""))
+    ).toEqual(["rough/createRoughRenderMode.tsx"])
   })
 
   it("publishes only the optional subpath as the Rough.js boundary", () => {
-    const pkg = JSON.parse(readFileSync(join(process.cwd(), "package.json"), "utf8"))
+    const pkg = JSON.parse(
+      readFileSync(join(process.cwd(), "package.json"), "utf8")
+    )
     expect(pkg.exports["./rough"].import).toBe("./dist/rough.module.min.js")
     expect(pkg.devDependencies.roughjs).toBe("^4.6.6")
     expect(pkg.peerDependencies.roughjs).toBe("^4.6.6")

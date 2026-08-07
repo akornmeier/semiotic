@@ -2,12 +2,9 @@ import * as React from "react"
 import type { Datum } from "../charts/shared/datumTypes"
 import type {
   GeoCustomLayout,
-  GeoLayoutContext,
+  GeoLayoutContext
 } from "../stream/geoCustomLayout"
-import type {
-  GeoAreaSceneNode,
-  GeoSceneNode,
-} from "../stream/geoTypes"
+import type { GeoAreaSceneNode, GeoSceneNode } from "../stream/geoTypes"
 import type { PointSceneNode, Style } from "../stream/types"
 import { useCustomLayoutSelection } from "../stream/customLayoutSelection"
 
@@ -22,8 +19,9 @@ export interface GeographicGridInput<T = Datum> {
   y: number
 }
 
-export interface GridifiedGeographicPoint<T = Datum>
-  extends GeographicGridInput<T> {
+export interface GridifiedGeographicPoint<
+  T = Datum
+> extends GeographicGridInput<T> {
   row: number
   column: number
 }
@@ -165,10 +163,12 @@ export function gridifyGeographicPoints<T>(
     Number.isFinite(options.aspectRatio) && Number(options.aspectRatio) > 0
       ? Number(options.aspectRatio)
       : DEFAULT_ASPECT_RATIO
-  let columns = finitePositiveInteger(options.columns)
-    ?? Math.max(1, Math.ceil(Math.sqrt((points.length * aspectRatio) / occupancy)))
-  let rows = finitePositiveInteger(options.rows)
-    ?? Math.max(1, Math.ceil(points.length / (columns * occupancy)))
+  let columns =
+    finitePositiveInteger(options.columns) ??
+    Math.max(1, Math.ceil(Math.sqrt((points.length * aspectRatio) / occupancy)))
+  let rows =
+    finitePositiveInteger(options.rows) ??
+    Math.max(1, Math.ceil(points.length / (columns * occupancy)))
 
   // Explicit dimensions should never silently drop data.
   if (columns * rows < points.length) {
@@ -186,23 +186,21 @@ export function gridifyGeographicPoints<T>(
   const desired = points.map((point) => ({
     ...point,
     desiredColumn: normalize(point.x, xExtent) * Math.max(0, columns - 1),
-    desiredRow: normalize(point.y, yExtent) * Math.max(0, rows - 1),
+    desiredRow: normalize(point.y, yExtent) * Math.max(0, rows - 1)
   }))
   const centerColumn = (columns - 1) / 2
   const centerRow = (rows - 1) / 2
 
   desired.sort((a, b) => {
     const aEdge =
-      (a.desiredColumn - centerColumn) ** 2
-      + (a.desiredRow - centerRow) ** 2
+      (a.desiredColumn - centerColumn) ** 2 + (a.desiredRow - centerRow) ** 2
     const bEdge =
-      (b.desiredColumn - centerColumn) ** 2
-      + (b.desiredRow - centerRow) ** 2
+      (b.desiredColumn - centerColumn) ** 2 + (b.desiredRow - centerRow) ** 2
     return (
-      bEdge - aEdge
-      || a.desiredRow - b.desiredRow
-      || a.desiredColumn - b.desiredColumn
-      || a.index - b.index
+      bEdge - aEdge ||
+      a.desiredRow - b.desiredRow ||
+      a.desiredColumn - b.desiredColumn ||
+      a.index - b.index
     )
   })
 
@@ -221,11 +219,10 @@ export function gridifyGeographicPoints<T>(
       const row = Math.floor(cell / columns)
       const column = cell % columns
       const distance =
-        (column - point.desiredColumn) ** 2
-        + (row - point.desiredRow) ** 2
+        (column - point.desiredColumn) ** 2 + (row - point.desiredRow) ** 2
       if (
-        distance < bestDistance
-        || (distance === bestDistance && cell < bestCell)
+        distance < bestDistance ||
+        (distance === bestDistance && cell < bestCell)
       ) {
         bestCell = cell
         bestDistance = distance
@@ -239,7 +236,7 @@ export function gridifyGeographicPoints<T>(
       y: point.y,
       row: Math.floor(bestCell / columns),
       column: bestCell % columns,
-      index: point.index,
+      index: point.index
     })
   }
 
@@ -280,7 +277,7 @@ function squarePath(x: number, y: number, radius: number): string {
     [x - radius, y - radius],
     [x + radius, y - radius],
     [x + radius, y + radius],
-    [x - radius, y + radius],
+    [x - radius, y + radius]
   ])
 }
 
@@ -288,10 +285,7 @@ function hexagonPath(x: number, y: number, radius: number): string {
   const points: Array<[number, number]> = []
   for (let index = 0; index < 6; index += 1) {
     const angle = -Math.PI / 2 + index * (Math.PI / 3)
-    points.push([
-      x + Math.cos(angle) * radius,
-      y + Math.sin(angle) * radius,
-    ])
+    points.push([x + Math.cos(angle) * radius, y + Math.sin(angle) * radius])
   }
   return polygonPath(points)
 }
@@ -303,17 +297,18 @@ function featureGridPoints(
     .map((feature, index) => {
       const datum = areaDatum(feature, index)
       const centroid = ctx.scales.geoPath.centroid(feature)
-      const inverted = Number.isFinite(centroid[0]) && Number.isFinite(centroid[1])
-        ? ctx.scales.invertedPoint(centroid[0], centroid[1])
-        : null
+      const inverted =
+        Number.isFinite(centroid[0]) && Number.isFinite(centroid[1])
+          ? ctx.scales.invertedPoint(centroid[0], centroid[1])
+          : null
       return {
         datum: {
           ...datum,
           gridLongitude: inverted?.[0],
-          gridLatitude: inverted?.[1],
+          gridLatitude: inverted?.[1]
         },
         x: centroid[0],
-        y: centroid[1],
+        y: centroid[1]
       }
     })
     .filter((point) => Number.isFinite(point.x) && Number.isFinite(point.y))
@@ -337,7 +332,7 @@ function pointGridPoints(
       return {
         datum,
         x: projected?.[0] ?? NaN,
-        y: projected?.[1] ?? NaN,
+        y: projected?.[1] ?? NaN
       }
     })
     .filter((point) => Number.isFinite(point.x) && Number.isFinite(point.y))
@@ -352,14 +347,14 @@ function explicitGridPoints(
     .map((datum) => ({
       datum,
       x: Number(readAccessor(datum, config.columnAccessor)),
-      y: Number(readAccessor(datum, config.rowAccessor)),
+      y: Number(readAccessor(datum, config.rowAccessor))
     }))
     .filter((point) => Number.isFinite(point.x) && Number.isFinite(point.y))
   if (positioned.length !== data.length) return null
   return positioned.map((point) => ({
     ...point,
     row: point.y,
-    column: point.x,
+    column: point.x
   }))
 }
 
@@ -377,8 +372,7 @@ export const geographicGridLayout: GeoCustomLayout<GeographicGridConfig> = (
   const config = ctx.config
   const source = config.source ?? "auto"
   const useAreas =
-    source === "areas"
-    || (source === "auto" && ctx.areas.length > 0)
+    source === "areas" || (source === "auto" && ctx.areas.length > 0)
   const rawData = useAreas
     ? featureGridPoints(ctx)
     : ctx.points.map((datum, index) => ({ datum, x: index, y: index }))
@@ -389,17 +383,20 @@ export const geographicGridLayout: GeoCustomLayout<GeographicGridConfig> = (
     filtered.map((point) => point.datum),
     config
   )
-  const sourcePoints = useAreas ? filtered : pointGridPoints({
-    ...ctx,
-    points: filtered.map((point) => point.datum),
-  })
-  const gridified = explicit ?? gridifyGeographicPoints(sourcePoints, {
-    columns: config.columns,
-    rows: config.rows,
-    occupancy: config.occupancy,
-    aspectRatio:
-      ctx.dimensions.width / Math.max(1, ctx.dimensions.height),
-  })
+  const sourcePoints = useAreas
+    ? filtered
+    : pointGridPoints({
+        ...ctx,
+        points: filtered.map((point) => point.datum)
+      })
+  const gridified =
+    explicit ??
+    gridifyGeographicPoints(sourcePoints, {
+      columns: config.columns,
+      rows: config.rows,
+      occupancy: config.occupancy,
+      aspectRatio: ctx.dimensions.width / Math.max(1, ctx.dimensions.height)
+    })
   if (gridified.length === 0) return { nodes: [] }
 
   const rowExtent = finiteExtent(gridified.map((point) => point.row))
@@ -437,11 +434,11 @@ export const geographicGridLayout: GeoCustomLayout<GeographicGridConfig> = (
     const datum = {
       ...point.datum,
       gridRow: point.row,
-      gridColumn: point.column,
+      gridColumn: point.column
     }
     const id = String(
-      readAccessor(datum, config.idAccessor, ["id", "key", "name"])
-      ?? `grid-${index}`
+      readAccessor(datum, config.idAccessor, ["id", "key", "name"]) ??
+        `grid-${index}`
     )
     const rawLabel = String(
       readAccessor(datum, config.labelAccessor, [
@@ -449,7 +446,7 @@ export const geographicGridLayout: GeoCustomLayout<GeographicGridConfig> = (
         "code",
         "label",
         "name",
-        "id",
+        "id"
       ]) ?? id
     )
     const maxLabelLength = Math.max(1, config.maxLabelLength ?? 4)
@@ -458,15 +455,14 @@ export const geographicGridLayout: GeoCustomLayout<GeographicGridConfig> = (
         ? rawLabel.slice(0, maxLabelLength)
         : rawLabel
     const categoryValue = readAccessor(datum, config.categoryAccessor)
-    const category =
-      categoryValue == null ? undefined : String(categoryValue)
+    const category = categoryValue == null ? undefined : String(categoryValue)
     const directFill = readAccessor(datum, config.fillAccessor)
     const baseFill =
       directFill != null
         ? String(directFill)
         : category
           ? ctx.resolveColor(category)
-          : ctx.theme.categorical[0] ?? "#4f86c6"
+          : (ctx.theme.categorical[0] ?? "#4f86c6")
     const sizeValue = config.sizeAccessor
       ? Number(readAccessor(datum, config.sizeAccessor))
       : NaN
@@ -486,20 +482,16 @@ export const geographicGridLayout: GeoCustomLayout<GeographicGridConfig> = (
       category,
       row: point.row,
       column: point.column,
-      x:
-        originX
-        + (point.column - columnExtent[0] + 0.5) * cellWidth,
-      y:
-        originY
-        + (point.row - rowExtent[0] + 0.5) * cellHeight,
+      x: originX + (point.column - columnExtent[0] + 0.5) * cellWidth,
+      y: originY + (point.row - rowExtent[0] + 0.5) * cellHeight,
       radius,
       style: {
         fill: baseFill,
         fillOpacity: 0.94,
         stroke: "rgba(255,255,255,0.9)",
         strokeWidth: 1,
-        ...customStyle,
-      },
+        ...customStyle
+      }
     }
   })
 
@@ -521,11 +513,11 @@ export const geographicGridLayout: GeoCustomLayout<GeographicGridConfig> = (
             label: mark.label,
             row: mark.row,
             column: mark.column,
-            ...(mark.category ? { category: mark.category } : {}),
-          },
+            ...(mark.category ? { category: mark.category } : {})
+          }
         },
         pointId: mark.id,
-        _transitionKey: mark.id,
+        _transitionKey: mark.id
       }
       return node
     }
@@ -540,7 +532,7 @@ export const geographicGridLayout: GeoCustomLayout<GeographicGridConfig> = (
       centroid: [mark.x, mark.y],
       bounds: [
         [mark.x - mark.radius, mark.y - mark.radius],
-        [mark.x + mark.radius, mark.y + mark.radius],
+        [mark.x + mark.radius, mark.y + mark.radius]
       ],
       screenArea:
         shape === "hexagon"
@@ -556,11 +548,11 @@ export const geographicGridLayout: GeoCustomLayout<GeographicGridConfig> = (
           label: mark.label,
           row: mark.row,
           column: mark.column,
-          ...(mark.category ? { category: mark.category } : {}),
-        },
+          ...(mark.category ? { category: mark.category } : {})
+        }
       },
       group: mark.category,
-      interactive: true,
+      interactive: true
     }
     return areaNode
   })
@@ -568,26 +560,24 @@ export const geographicGridLayout: GeoCustomLayout<GeographicGridConfig> = (
   return {
     nodes,
     overlays:
-      config.showLabels === false
-        ? null
-        : (
-            <GeographicGridLabels
-              marks={positioned}
-              color={config.labelColor ?? "#ffffff"}
-              fontSize={
-                config.labelFontSize
-                ?? clamp(Math.min(cellWidth, cellHeight) * 0.23, 7, 14)
-              }
-              fontFamily={config.labelFontFamily}
-              fontWeight={config.labelFontWeight ?? 700}
-            />
-          ),
+      config.showLabels === false ? null : (
+        <GeographicGridLabels
+          marks={positioned}
+          color={config.labelColor ?? "#ffffff"}
+          fontSize={
+            config.labelFontSize ??
+            clamp(Math.min(cellWidth, cellHeight) * 0.23, 7, 14)
+          }
+          fontFamily={config.labelFontFamily}
+          fontWeight={config.labelFontWeight ?? 700}
+        />
+      ),
     restyle: (node, selection) => {
       if (!selection?.isActive || !node.datum) return { opacity: 1 }
       return {
-        opacity: selection.predicate(node.datum) ? 1 : 0.18,
+        opacity: selection.predicate(node.datum) ? 1 : 0.18
       }
-    },
+    }
   }
 }
 
@@ -596,7 +586,7 @@ function GeographicGridLabels({
   color,
   fontSize,
   fontFamily,
-  fontWeight,
+  fontWeight
 }: {
   marks: PositionedGridDatum[]
   color: string
@@ -608,8 +598,7 @@ function GeographicGridLabels({
   return (
     <g aria-hidden="true" pointerEvents="none">
       {marks.map((mark) => {
-        const visible =
-          !selection.isActive || selection.predicate(mark.datum)
+        const visible = !selection.isActive || selection.predicate(mark.datum)
         return (
           <text
             key={mark.id}

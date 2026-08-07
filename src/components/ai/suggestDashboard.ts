@@ -1,7 +1,10 @@
 import type { Datum } from "../charts/shared/datumTypes"
 import { profileData } from "./profileData"
 import { suggestCharts } from "./suggestCharts"
-import { suggestStretchCharts, type StretchSuggestion } from "./suggestStretchCharts"
+import {
+  suggestStretchCharts,
+  type StretchSuggestion
+} from "./suggestStretchCharts"
 import type { ChartDataProfile, Suggestion } from "./chartCapabilityTypes"
 import type { IntentId } from "./intents"
 import type { AudienceProfile } from "./audienceProfile"
@@ -95,7 +98,7 @@ function defaultIntents(profile: ChartDataProfile): IntentId[] {
 
   // Correlation if there are 2+ numerics
   const numericFieldCount = Object.values(profile.fields).filter(
-    (f) => f.type === "numeric",
+    (f) => f.type === "numeric"
   ).length
   if (numericFieldCount >= 2) {
     intents.push("correlation", "outlier-detection")
@@ -138,9 +141,10 @@ function defaultIntents(profile: ChartDataProfile): IntentId[] {
  */
 export function suggestDashboard(
   data: ReadonlyArray<Datum> | null | undefined,
-  options: SuggestDashboardOptions = {},
+  options: SuggestDashboardOptions = {}
 ): DashboardSuggestion {
-  const profile = options.profile ?? profileData(data ?? [], { rawInput: options.rawInput })
+  const profile =
+    options.profile ?? profileData(data ?? [], { rawInput: options.rawInput })
   const maxPanels = options.maxPanels ?? 6
   const diversify = options.diversifyByFamily !== false
   const intents = options.intents ?? defaultIntents(profile)
@@ -171,7 +175,7 @@ export function suggestDashboard(
       maxResults: 20,
       includeVariants: true,
       minScore: 1.5,
-      audience: options.audience,
+      audience: options.audience
     })
 
     // Find the highest-ranked candidate not already used (component+variant),
@@ -215,7 +219,7 @@ export function suggestDashboard(
           profile,
           audience: options.audience,
           deny: Array.from(usedKeys).map((k) => k.split("/")[0]),
-          maxResults: options.maxStretchPanels ?? Math.min(3, maxPanels),
+          maxResults: options.maxStretchPanels ?? Math.min(3, maxPanels)
         })
       : []
 

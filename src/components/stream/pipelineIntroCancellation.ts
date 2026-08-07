@@ -6,7 +6,10 @@ export function snapXYIntroTargets(scene: SceneNode[]): void {
   for (const node of scene) {
     if (node._targetOpacity !== undefined) {
       const finalOpacity = node._targetOpacity
-      node.style = { ...(node.style || {}), opacity: finalOpacity === 0 ? 0 : finalOpacity }
+      node.style = {
+        ...(node.style || {}),
+        opacity: finalOpacity === 0 ? 0 : finalOpacity
+      }
       node._targetOpacity = undefined
     }
     if (node.type === "point") {
@@ -54,16 +57,19 @@ export function snapXYIntroTargets(scene: SceneNode[]): void {
     } else if (node.type === "line" || node.type === "area") {
       node._introClipFraction = undefined
       if (node.type === "line" && node._targetPath) {
-        for (let j = 0; j < node.path.length; j++) node.path[j] = node._targetPath[j]
+        for (let j = 0; j < node.path.length; j++)
+          node.path[j] = node._targetPath[j]
         node._prevPath = undefined
         node._targetPath = undefined
       }
       if (node.type === "area") {
         if (node._targetTopPath) {
-          for (let j = 0; j < node.topPath.length; j++) node.topPath[j] = node._targetTopPath[j]
+          for (let j = 0; j < node.topPath.length; j++)
+            node.topPath[j] = node._targetTopPath[j]
         }
         if (node._targetBottomPath) {
-          for (let j = 0; j < node.bottomPath.length; j++) node.bottomPath[j] = node._targetBottomPath[j]
+          for (let j = 0; j < node.bottomPath.length; j++)
+            node.bottomPath[j] = node._targetBottomPath[j]
         }
         node._prevTopPath = undefined
         node._prevBottomPath = undefined
@@ -79,7 +85,10 @@ export function snapOrdinalIntroTargets(scene: OrdinalSceneNode[]): void {
   for (const node of scene) {
     if (node._targetOpacity !== undefined) {
       const finalOpacity = node._targetOpacity
-      node.style = { ...(node.style || {}), opacity: finalOpacity === 0 ? 0 : finalOpacity }
+      node.style = {
+        ...(node.style || {}),
+        opacity: finalOpacity === 0 ? 0 : finalOpacity
+      }
       node._targetOpacity = undefined
     }
     if (node.type === "point") {

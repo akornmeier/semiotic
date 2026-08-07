@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest"
 import * as React from "react"
-import { applyAnnotationEmphasis, renderAnnotationPass, type AnnotationRenderPair } from "./annotationRules"
+import {
+  applyAnnotationEmphasis,
+  renderAnnotationPass,
+  type AnnotationRenderPair
+} from "./annotationRules"
 import type { Datum } from "./datumTypes"
 import type { AnnotationContext } from "../../realtime/types"
 
@@ -25,13 +29,17 @@ function innerId(n: React.ReactNode): string | undefined {
   return undefined
 }
 
-const pair = (id: string, emphasis?: string, confidence?: number): AnnotationRenderPair => ({
+const pair = (
+  id: string,
+  emphasis?: string,
+  confidence?: number
+): AnnotationRenderPair => ({
   node: <g key={id} data-id={id} />,
   annotation: {
     type: "label",
     ...(emphasis ? { emphasis } : {}),
-    ...(confidence != null ? { provenance: { confidence } } : {}),
-  } as Datum,
+    ...(confidence != null ? { provenance: { confidence } } : {})
+  } as Datum
 })
 
 describe("applyAnnotationEmphasis", () => {
@@ -40,7 +48,11 @@ describe("applyAnnotationEmphasis", () => {
     const out = applyAnnotationEmphasis(nodes)
     // Same nodes, same order, no wrapping — existing charts render identically.
     expect(out.map(propsOf).map((p) => p["data-id"])).toEqual(["a", "b", "c"])
-    expect(out.map((n) => propsOf(n).className)).toEqual([undefined, undefined, undefined])
+    expect(out.map((n) => propsOf(n).className)).toEqual([
+      undefined,
+      undefined,
+      undefined
+    ])
   })
 
   it("orders secondary → unspecified → primary, stable within a band", () => {
@@ -49,14 +61,17 @@ describe("applyAnnotationEmphasis", () => {
       pair("s1", "secondary"),
       pair("d1"),
       pair("p2", "primary"),
-      pair("s2", "secondary"),
+      pair("s2", "secondary")
     ]
     const out = applyAnnotationEmphasis(nodes)
     expect(out.map(innerId)).toEqual(["s1", "s2", "d1", "p1", "p2"])
   })
 
   it("dims secondary and tags both emphasis levels with a class", () => {
-    const out = applyAnnotationEmphasis([pair("s", "secondary"), pair("p", "primary")])
+    const out = applyAnnotationEmphasis([
+      pair("s", "secondary"),
+      pair("p", "primary")
+    ])
     const sec = out.find((n) => propsOf(n).className?.includes("secondary"))
     const pri = out.find((n) => propsOf(n).className?.includes("primary"))
     expect(propsOf(sec).opacity).toBe(0.6)
@@ -81,7 +96,7 @@ describe("applyAnnotationEmphasis", () => {
       pair("high", undefined, 0.9),
       pair("tie-a", undefined, 0.7),
       pair("tie-b", undefined, 0.7),
-      pair("none"),
+      pair("none")
     ])
 
     // SVG paint order is low priority first, so the highest-confidence
@@ -93,7 +108,9 @@ describe("applyAnnotationEmphasis", () => {
     expect(byId.get("tie-a")?.["data-annotation-reading-order"]).toBe(1)
     expect(byId.get("tie-b")?.["data-annotation-reading-order"]).toBe(2)
     expect(byId.get("low")?.["data-annotation-reading-order"]).toBe(3)
-    expect(byId.get("high")?.opacity).toBeGreaterThan(byId.get("low")?.opacity ?? 0)
+    expect(byId.get("high")?.opacity).toBeGreaterThan(
+      byId.get("low")?.opacity ?? 0
+    )
     expect(byId.get("none")?.className).toBeUndefined()
   })
 
@@ -101,26 +118,37 @@ describe("applyAnnotationEmphasis", () => {
     const out = applyAnnotationEmphasis([
       pair("confident-secondary", "secondary", 1),
       pair("low-primary", "primary", 0.1),
-      pair("inferred", undefined, 0.8),
+      pair("inferred", undefined, 0.8)
     ])
-    expect(out.map(innerId)).toEqual(["confident-secondary", "inferred", "low-primary"])
-    expect(propsOf(out[0]).className).toContain("annotation-emphasis--secondary")
+    expect(out.map(innerId)).toEqual([
+      "confident-secondary",
+      "inferred",
+      "low-primary"
+    ])
+    expect(propsOf(out[0]).className).toContain(
+      "annotation-emphasis--secondary"
+    )
     expect(propsOf(out[2]).className).toContain("annotation-emphasis--primary")
   })
 
   describe("progressive disclosure (M3 density-deferred)", () => {
     const deferredPair = (id: string): AnnotationRenderPair => ({
       node: <g key={id} data-id={id} />,
-      annotation: { type: "label", _annotationDeferred: true } as Datum,
+      annotation: { type: "label", _annotationDeferred: true } as Datum
     })
 
     it("wraps deferred notes in a hidden, revealable group and injects reveal CSS", () => {
-      const out = applyAnnotationEmphasis([pair("keep"), deferredPair("hidden")])
+      const out = applyAnnotationEmphasis([
+        pair("keep"),
+        deferredPair("hidden")
+      ])
 
       // A <style> tag is prepended once when anything is deferred.
-      const style = out.find((n) => React.isValidElement(n) && n.type === "style")
+      const style = out.find(
+        (n) => React.isValidElement(n) && n.type === "style"
+      )
       expect(style).toBeDefined()
-      const css = String((propsOf(style).children) ?? "")
+      const css = String(propsOf(style).children ?? "")
       expect(css).toContain(".annotation-deferred")
       expect(css).toContain("pointer-events:none")
       expect(css).toContain("pointer-events:auto")
@@ -130,7 +158,9 @@ describe("applyAnnotationEmphasis", () => {
       expect(css).toContain("prefers-reduced-motion")
 
       // The deferred node is wrapped with the reveal class + disclosure attr.
-      const wrapped = out.find((n) => propsOf(n).className === "annotation-deferred")
+      const wrapped = out.find(
+        (n) => propsOf(n).className === "annotation-deferred"
+      )
       expect(wrapped).toBeDefined()
       expect(innerId(wrapped)).toBe("hidden")
 
@@ -142,35 +172,52 @@ describe("applyAnnotationEmphasis", () => {
     it("composes emphasis and deferral on the same note", () => {
       const both: AnnotationRenderPair = {
         node: <g key="x" data-id="x" />,
-        annotation: { type: "label", emphasis: "secondary", _annotationDeferred: true } as Datum,
+        annotation: {
+          type: "label",
+          emphasis: "secondary",
+          _annotationDeferred: true
+        } as Datum
       }
       const out = applyAnnotationEmphasis([both])
-      const wrapped = out.find((n) => propsOf(n).className === "annotation-deferred")
+      const wrapped = out.find(
+        (n) => propsOf(n).className === "annotation-deferred"
+      )
       expect(wrapped).toBeDefined()
       // The inner child carries the emphasis wrapper (dimmed secondary).
       const inner = propsOf(wrapped).children
-      expect(propsOf(inner).className).toContain("annotation-emphasis--secondary")
+      expect(propsOf(inner).className).toContain(
+        "annotation-emphasis--secondary"
+      )
     })
 
     it("stays zero-overhead when nothing is deferred or emphasised", () => {
       const out = applyAnnotationEmphasis([pair("a"), pair("b")])
-      expect(out.some((n) => React.isValidElement(n) && n.type === "style")).toBe(false)
+      expect(
+        out.some((n) => React.isValidElement(n) && n.type === "style")
+      ).toBe(false)
       expect(out.map((n) => propsOf(n)["data-id"])).toEqual(["a", "b"])
     })
   })
 
   describe("cohesion modes (M5)", () => {
-    const cohesionPair = (id: string, cohesion: string): AnnotationRenderPair => ({
+    const cohesionPair = (
+      id: string,
+      cohesion: string
+    ): AnnotationRenderPair => ({
       node: <g key={id} data-id={id} />,
-      annotation: { type: "label", cohesion } as Datum,
+      annotation: { type: "label", cohesion } as Datum
     })
 
     it("wraps a layer note with its class and injects the layer CSS", () => {
       const out = applyAnnotationEmphasis([cohesionPair("ed", "layer")])
-      const wrapped = out.find((n) => propsOf(n).className === "annotation-cohesion--layer")
+      const wrapped = out.find(
+        (n) => propsOf(n).className === "annotation-cohesion--layer"
+      )
       expect(wrapped).toBeDefined()
       expect(innerId(wrapped)).toBe("ed")
-      const style = out.find((n) => React.isValidElement(n) && n.type === "style")
+      const style = out.find(
+        (n) => React.isValidElement(n) && n.type === "style"
+      )
       const css = String(propsOf(style).children ?? "")
       expect(css).toContain(".annotation-cohesion--layer")
       expect(css).toContain("font-style:italic")
@@ -178,15 +225,23 @@ describe("applyAnnotationEmphasis", () => {
 
     it("wraps a blended note with its class but injects no CSS (default look)", () => {
       const out = applyAnnotationEmphasis([cohesionPair("b", "blended")])
-      const wrapped = out.find((n) => propsOf(n).className === "annotation-cohesion--blended")
+      const wrapped = out.find(
+        (n) => propsOf(n).className === "annotation-cohesion--blended"
+      )
       expect(wrapped).toBeDefined()
       // blended is the default look — no layer recolor stylesheet.
-      expect(out.some((n) => React.isValidElement(n) && n.type === "style")).toBe(false)
+      expect(
+        out.some((n) => React.isValidElement(n) && n.type === "style")
+      ).toBe(false)
     })
 
     it("stays zero-overhead when no cohesion mode is set", () => {
       const out = applyAnnotationEmphasis([pair("a"), pair("b")])
-      expect(out.every((n) => !String(propsOf(n).className ?? "").includes("cohesion"))).toBe(true)
+      expect(
+        out.every(
+          (n) => !String(propsOf(n).className ?? "").includes("cohesion")
+        )
+      ).toBe(true)
     })
   })
 })
@@ -200,7 +255,7 @@ describe("renderAnnotationPass", () => {
       { type: "a", id: "keep" },
       { type: "b", id: "skip-null" },
       { type: "c", id: "skip-zero" },
-      { type: "d", id: "skip-false" },
+      { type: "d", id: "skip-false" }
     ]
     // A rule may legally return a falsy ReactNode (null/undefined to skip, or
     // 0/false). The pass drops all of them — the exact set the prior
@@ -217,16 +272,28 @@ describe("renderAnnotationPass", () => {
   })
 
   it("falls through to the default rule when the user rule returns null/undefined", () => {
-    const anns: Datum[] = [{ type: "x", id: "a" }, { type: "y", id: "b" }]
-    const userRule = (a: Datum): React.ReactNode | null => (a.id === "a" ? el("user-a") : null)
+    const anns: Datum[] = [
+      { type: "x", id: "a" },
+      { type: "y", id: "b" }
+    ]
+    const userRule = (a: Datum): React.ReactNode | null =>
+      a.id === "a" ? el("user-a") : null
     const defaultRule = (a: Datum) => el(`default-${a.id}`)
     const out = renderAnnotationPass(anns, defaultRule, userRule, ctx)
-    expect(out.map((n) => propsOf(n)["data-id"])).toEqual(["user-a", "default-b"])
+    expect(out.map((n) => propsOf(n)["data-id"])).toEqual([
+      "user-a",
+      "default-b"
+    ])
   })
 
   it("keeps a user rule's truthy result over the default", () => {
     const anns: Datum[] = [{ type: "x", id: "a" }]
-    const out = renderAnnotationPass(anns, () => el("default"), () => el("user"), ctx)
+    const out = renderAnnotationPass(
+      anns,
+      () => el("default"),
+      () => el("user"),
+      ctx
+    )
     expect(propsOf(out[0])["data-id"]).toBe("user")
   })
 
@@ -234,9 +301,14 @@ describe("renderAnnotationPass", () => {
     const anns: Datum[] = [
       { type: "x", id: "p", emphasis: "primary" },
       { type: "x", id: "s", emphasis: "secondary" },
-      { type: "x", id: "d" },
+      { type: "x", id: "d" }
     ]
-    const out = renderAnnotationPass(anns, (a) => el(String(a.id)), undefined, ctx)
+    const out = renderAnnotationPass(
+      anns,
+      (a) => el(String(a.id)),
+      undefined,
+      ctx
+    )
     // secondary → unspecified → primary (innerId reads through the wrapper).
     expect(out.map(innerId)).toEqual(["s", "d", "p"])
   })
@@ -244,9 +316,14 @@ describe("renderAnnotationPass", () => {
   it("applies inferred hierarchy across the rendered nodes", () => {
     const anns: Datum[] = [
       { type: "x", id: "low", provenance: { confidence: 0.3 } },
-      { type: "x", id: "high", provenance: { confidence: 0.9 } },
+      { type: "x", id: "high", provenance: { confidence: 0.9 } }
     ]
-    const out = renderAnnotationPass(anns, (a) => el(String(a.id)), undefined, ctx)
+    const out = renderAnnotationPass(
+      anns,
+      (a) => el(String(a.id)),
+      undefined,
+      ctx
+    )
     expect(out.map(innerId)).toEqual(["low", "high"])
     expect(propsOf(out[1])["data-annotation-reading-order"]).toBe(0)
   })

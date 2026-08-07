@@ -20,10 +20,15 @@ import type {
   CandlestickSceneNode,
   GlyphSceneNode,
   TransitionConfig,
-  Style,
+  Style
 } from "./types"
 import type { GlyphDef } from "./glyphDef"
-import { computeEasing, computeRawProgress, lerp, now as getTimestamp } from "./pipelineTransitionUtils"
+import {
+  computeEasing,
+  computeRawProgress,
+  lerp,
+  now as getTimestamp
+} from "./pipelineTransitionUtils"
 import type { ActiveTransition } from "./pipelineTransitionUtils"
 import type { Datum } from "../charts/shared/datumTypes"
 
@@ -32,17 +37,27 @@ import type { Datum } from "../charts/shared/datumTypes"
 export type PrevPosition = {
   x: number
   y: number
-  w?: number; h?: number; r?: number
+  w?: number
+  h?: number
+  r?: number
   opacity?: number
   // Candlestick-only: the four y-coords of an OHLC bar. Stored separately
   // so geometry interpolates (body top/bottom, wick top/bottom) during a
   // transition instead of snapping.
-  openY?: number; closeY?: number; highY?: number; lowY?: number
+  openY?: number
+  closeY?: number
+  highY?: number
+  lowY?: number
   // Glyph-only: the pictogram definition + paint, carried so an exiting
   // glyph can fade out as itself (in a neutral ink) rather than vanish.
   glyph?: GlyphDef
 }
-export type PrevPath = { topPath?: [number, number][]; bottomPath?: [number, number][]; path?: [number, number][]; opacity?: number }
+export type PrevPath = {
+  topPath?: [number, number][]
+  bottomPath?: [number, number][]
+  path?: [number, number][]
+  opacity?: number
+}
 
 /** Context needed from PipelineStore for identity resolution */
 export interface TransitionContext {
@@ -64,7 +79,11 @@ export interface TransitionContext {
  * which exit matches which key on the next snapshot. Preferring the stored
  * `_transitionKey` keeps exits stable across overlapping transitions.
  */
-export function getNodeIdentity(ctx: TransitionContext, node: SceneNode, index: number): string | null {
+export function getNodeIdentity(
+  ctx: TransitionContext,
+  node: SceneNode,
+  index: number
+): string | null {
   if (node._transitionKey) return node._transitionKey
   switch (node.type) {
     case "point": {
@@ -114,9 +133,7 @@ export function getNodeIdentity(ctx: TransitionContext, node: SceneNode, index: 
  * Line/area marks keep stroke alpha on `style.opacity` alone; their under-
  * path fill uses `fillOpacity` independently and is not covered here.
  */
-export function resolveMarkOpacity(
-  style?: Style | null
-): number {
+export function resolveMarkOpacity(style?: Style | null): number {
   if (!style) return 1
   if (style.opacity != null) return style.opacity
   if (style.fillOpacity != null) return style.fillOpacity
@@ -145,7 +162,7 @@ export function snapshotPositions(
         x: node.x,
         y: node.y,
         r: node.r,
-        opacity: resolveMarkOpacity(node.style),
+        opacity: resolveMarkOpacity(node.style)
       })
     } else if (node.type === "glyph") {
       // `r` carries the glyph's size so position AND scale interpolate.
@@ -154,7 +171,7 @@ export function snapshotPositions(
         y: node.y,
         r: node.size,
         opacity: resolveMarkOpacity(node.style),
-        glyph: node.glyph,
+        glyph: node.glyph
       })
     } else if (node.type === "rect") {
       prevPositionMap.set(key, {
@@ -162,7 +179,7 @@ export function snapshotPositions(
         y: node.y,
         w: node.w,
         h: node.h,
-        opacity: resolveMarkOpacity(node.style),
+        opacity: resolveMarkOpacity(node.style)
       })
     } else if (node.type === "heatcell") {
       prevPositionMap.set(key, {
@@ -170,7 +187,7 @@ export function snapshotPositions(
         y: node.y,
         w: node.w,
         h: node.h,
-        opacity: resolveMarkOpacity(node.style),
+        opacity: resolveMarkOpacity(node.style)
       })
     } else if (node.type === "candlestick") {
       // `w` carries bodyWidth so the exit stub can render at the same width
@@ -184,14 +201,19 @@ export function snapshotPositions(
         closeY: node.closeY,
         highY: node.highY,
         lowY: node.lowY,
-        opacity: resolveMarkOpacity(node.style),
+        opacity: resolveMarkOpacity(node.style)
       })
     } else if (node.type === "line") {
-      prevPathMap.set(key, { path: node.path.map(p => [p[0], p[1]] as [number, number]), opacity: node.style?.opacity })
+      prevPathMap.set(key, {
+        path: node.path.map((p) => [p[0], p[1]] as [number, number]),
+        opacity: node.style?.opacity
+      })
     } else if (node.type === "area") {
       prevPathMap.set(key, {
-        topPath: node.topPath.map(p => [p[0], p[1]] as [number, number]),
-        bottomPath: node.bottomPath.map(p => [p[0], p[1]] as [number, number]),
+        topPath: node.topPath.map((p) => [p[0], p[1]] as [number, number]),
+        bottomPath: node.bottomPath.map(
+          (p) => [p[0], p[1]] as [number, number]
+        ),
         opacity: node.style?.opacity
       })
     }
@@ -225,7 +247,7 @@ export function startTransition(
   // Clear any previously-appended exit nodes from the scene before processing
   if (state.exitNodes.length > 0) {
     const exitSet = new Set(state.exitNodes)
-    state.scene = state.scene.filter(n => !exitSet.has(n))
+    state.scene = state.scene.filter((n) => !exitSet.has(n))
     state.exitNodes = []
   }
 
@@ -245,25 +267,42 @@ export function startTransition(
       const prevPath = prevPathMap.get(key)
       if (prevPath) {
         matchedPrevPathKeys.add(key)
-        if (node.type === "line" && prevPath.path && prevPath.path.length === node.path.length) {
-          node._targetPath = node.path.map(p => [p[0], p[1]] as [number, number])
+        if (
+          node.type === "line" &&
+          prevPath.path &&
+          prevPath.path.length === node.path.length
+        ) {
+          node._targetPath = node.path.map(
+            (p) => [p[0], p[1]] as [number, number]
+          )
           node._prevPath = prevPath.path
           for (let j = 0; j < node.path.length; j++) {
             node.path[j] = [prevPath.path[j][0], prevPath.path[j][1]]
           }
           hasChanges = true
-        } else if (node.type === "area" && prevPath.topPath && prevPath.bottomPath
-          && prevPath.topPath.length === node.topPath.length
-          && prevPath.bottomPath.length === node.bottomPath.length) {
-          node._targetTopPath = node.topPath.map(p => [p[0], p[1]] as [number, number])
-          node._targetBottomPath = node.bottomPath.map(p => [p[0], p[1]] as [number, number])
+        } else if (
+          node.type === "area" &&
+          prevPath.topPath &&
+          prevPath.bottomPath &&
+          prevPath.topPath.length === node.topPath.length &&
+          prevPath.bottomPath.length === node.bottomPath.length
+        ) {
+          node._targetTopPath = node.topPath.map(
+            (p) => [p[0], p[1]] as [number, number]
+          )
+          node._targetBottomPath = node.bottomPath.map(
+            (p) => [p[0], p[1]] as [number, number]
+          )
           node._prevTopPath = prevPath.topPath
           node._prevBottomPath = prevPath.bottomPath
           for (let j = 0; j < node.topPath.length; j++) {
             node.topPath[j] = [prevPath.topPath[j][0], prevPath.topPath[j][1]]
           }
           for (let j = 0; j < node.bottomPath.length; j++) {
-            node.bottomPath[j] = [prevPath.bottomPath[j][0], prevPath.bottomPath[j][1]]
+            node.bottomPath[j] = [
+              prevPath.bottomPath[j][0],
+              prevPath.bottomPath[j][1]
+            ]
           }
           hasChanges = true
         }
@@ -305,7 +344,11 @@ export function startTransition(
         matchedPrevKeys.add(key)
         const target = { x: node.x, y: node.y, size: node.size }
         node._targetOpacity = resolveMarkOpacity(node.style)
-        if (prev.x !== target.x || prev.y !== target.y || prev.r !== target.size) {
+        if (
+          prev.x !== target.x ||
+          prev.y !== target.y ||
+          prev.r !== target.size
+        ) {
           node._targetX = target.x
           node._targetY = target.y
           node._targetR = target.size
@@ -324,7 +367,12 @@ export function startTransition(
         matchedPrevKeys.add(key)
         const target = { x: node.x, y: node.y, w: node.w, h: node.h }
         node._targetOpacity = resolveMarkOpacity(node.style)
-        if (prev.x !== target.x || prev.y !== target.y || prev.w !== target.w || prev.h !== target.h) {
+        if (
+          prev.x !== target.x ||
+          prev.y !== target.y ||
+          prev.w !== target.w ||
+          prev.h !== target.h
+        ) {
           node._targetX = target.x
           node._targetY = target.y
           node._targetW = target.w
@@ -345,7 +393,12 @@ export function startTransition(
         matchedPrevKeys.add(key)
         const target = { x: node.x, y: node.y, w: node.w, h: node.h }
         node._targetOpacity = resolveMarkOpacity(node.style)
-        if (prev.x !== target.x || prev.y !== target.y || prev.w !== target.w || prev.h !== target.h) {
+        if (
+          prev.x !== target.x ||
+          prev.y !== target.y ||
+          prev.w !== target.w ||
+          prev.h !== target.h
+        ) {
           node._targetX = target.x
           node._targetY = target.y
           node._targetW = target.w
@@ -365,15 +418,19 @@ export function startTransition(
       if (prev && prev.openY != null) {
         matchedPrevKeys.add(key)
         const target = {
-          x: node.x, openY: node.openY, closeY: node.closeY,
-          highY: node.highY, lowY: node.lowY,
+          x: node.x,
+          openY: node.openY,
+          closeY: node.closeY,
+          highY: node.highY,
+          lowY: node.lowY
         }
         node._targetOpacity = resolveMarkOpacity(node.style)
-        const moved = prev.x !== target.x
-          || prev.openY !== target.openY
-          || prev.closeY !== target.closeY
-          || prev.highY !== target.highY
-          || prev.lowY !== target.lowY
+        const moved =
+          prev.x !== target.x ||
+          prev.openY !== target.openY ||
+          prev.closeY !== target.closeY ||
+          prev.highY !== target.highY ||
+          prev.lowY !== target.lowY
         if (moved) {
           node._targetX = target.x
           node._targetOpenY = target.openY
@@ -401,19 +458,36 @@ export function startTransition(
     if (matchedPrevPathKeys.has(key)) continue
     if (key.startsWith("l:") && prevPath.path) {
       const exitNode: LineSceneNode = {
-        type: "line", path: prevPath.path.map(p => [p[0], p[1]] as [number, number]),
-        group: key.slice(2), style: { stroke: "#999", strokeWidth: 1, opacity: prevPath.opacity ?? 1 },
-        _targetOpacity: 0, _transitionKey: key, datum: null
+        type: "line",
+        path: prevPath.path.map((p) => [p[0], p[1]] as [number, number]),
+        group: key.slice(2),
+        style: {
+          stroke: "#999",
+          strokeWidth: 1,
+          opacity: prevPath.opacity ?? 1
+        },
+        _targetOpacity: 0,
+        _transitionKey: key,
+        datum: null
       }
       state.exitNodes.push(exitNode)
       hasChanges = true
-    } else if (key.startsWith("a:") && prevPath.topPath && prevPath.bottomPath) {
+    } else if (
+      key.startsWith("a:") &&
+      prevPath.topPath &&
+      prevPath.bottomPath
+    ) {
       const exitNode: AreaSceneNode = {
         type: "area",
-        topPath: prevPath.topPath.map(p => [p[0], p[1]] as [number, number]),
-        bottomPath: prevPath.bottomPath.map(p => [p[0], p[1]] as [number, number]),
-        group: key.slice(2), style: { fill: "#999", opacity: prevPath.opacity ?? 1 },
-        _targetOpacity: 0, _transitionKey: key, datum: null
+        topPath: prevPath.topPath.map((p) => [p[0], p[1]] as [number, number]),
+        bottomPath: prevPath.bottomPath.map(
+          (p) => [p[0], p[1]] as [number, number]
+        ),
+        group: key.slice(2),
+        style: { fill: "#999", opacity: prevPath.opacity ?? 1 },
+        _targetOpacity: 0,
+        _transitionKey: key,
+        datum: null
       }
       state.exitNodes.push(exitNode)
       hasChanges = true
@@ -425,35 +499,60 @@ export function startTransition(
     if (matchedPrevKeys.has(key)) continue
     if (key.startsWith("p:")) {
       const exitNode: PointSceneNode = {
-        type: "point", x: prev.x, y: prev.y, r: prev.r ?? 3,
-        style: { opacity: prev.opacity ?? 1 }, datum: null,
-        _targetOpacity: 0, _transitionKey: key
+        type: "point",
+        x: prev.x,
+        y: prev.y,
+        r: prev.r ?? 3,
+        style: { opacity: prev.opacity ?? 1 },
+        datum: null,
+        _targetOpacity: 0,
+        _transitionKey: key
       }
       state.exitNodes.push(exitNode)
     } else if (key.startsWith("g:") && prev.glyph) {
       // Exiting glyph fades out as itself, in the neutral exit ink the
       // other mark types use.
       const exitNode: GlyphSceneNode = {
-        type: "glyph", x: prev.x, y: prev.y, size: prev.r ?? 12,
+        type: "glyph",
+        x: prev.x,
+        y: prev.y,
+        size: prev.r ?? 12,
         // Neutral ink for both role paints so accent parts fade out too rather
         // than vanishing (an undefined accent resolves to transparent).
-        glyph: prev.glyph, color: "#999", accent: "#999",
-        style: { opacity: prev.opacity ?? 1 }, datum: null,
-        _targetOpacity: 0, _transitionKey: key
+        glyph: prev.glyph,
+        color: "#999",
+        accent: "#999",
+        style: { opacity: prev.opacity ?? 1 },
+        datum: null,
+        _targetOpacity: 0,
+        _transitionKey: key
       }
       state.exitNodes.push(exitNode)
     } else if (key.startsWith("r:")) {
       const exitNode: RectSceneNode = {
-        type: "rect", x: prev.x, y: prev.y, w: prev.w ?? 0, h: prev.h ?? 0,
-        style: { opacity: prev.opacity ?? 1, fill: "#999" }, datum: null,
-        _targetOpacity: 0, _transitionKey: key
+        type: "rect",
+        x: prev.x,
+        y: prev.y,
+        w: prev.w ?? 0,
+        h: prev.h ?? 0,
+        style: { opacity: prev.opacity ?? 1, fill: "#999" },
+        datum: null,
+        _targetOpacity: 0,
+        _transitionKey: key
       }
       state.exitNodes.push(exitNode)
     } else if (key.startsWith("h:")) {
       const exitNode: HeatcellSceneNode = {
-        type: "heatcell", x: prev.x, y: prev.y, w: prev.w ?? 0, h: prev.h ?? 0,
-        fill: "#999", datum: null, style: { opacity: prev.opacity ?? 1 },
-        _targetOpacity: 0, _transitionKey: key
+        type: "heatcell",
+        x: prev.x,
+        y: prev.y,
+        w: prev.w ?? 0,
+        h: prev.h ?? 0,
+        fill: "#999",
+        datum: null,
+        style: { opacity: prev.opacity ?? 1 },
+        _targetOpacity: 0,
+        _transitionKey: key
       }
       state.exitNodes.push(exitNode)
     } else if (key.startsWith("c:")) {
@@ -467,10 +566,15 @@ export function startTransition(
         highY: prev.highY ?? openY,
         lowY: prev.lowY ?? openY,
         bodyWidth: prev.w ?? 6,
-        upColor: "#999", downColor: "#999", wickColor: "#999",
-        wickWidth: 1, isUp: true, datum: null,
+        upColor: "#999",
+        downColor: "#999",
+        wickColor: "#999",
+        wickWidth: 1,
+        isUp: true,
+        datum: null,
         style: { opacity: prev.opacity ?? 1 },
-        _targetOpacity: 0, _transitionKey: key,
+        _targetOpacity: 0,
+        _transitionKey: key
       }
       state.exitNodes.push(exitNode)
     }
@@ -561,7 +665,10 @@ export function advanceTransition(
       if (node._targetOpacity !== undefined) {
         const prev = key ? prevPositionMap.get(key) : undefined
         const startOpacity = prev ? (prev.opacity ?? 1) : 0
-        node.style = { ...(node.style || {}), opacity: lerp(startOpacity, node._targetOpacity, t) }
+        node.style = {
+          ...(node.style || {}),
+          opacity: lerp(startOpacity, node._targetOpacity, t)
+        }
       }
       if (node._targetX === undefined) continue
       if (!key) continue
@@ -575,21 +682,31 @@ export function advanceTransition(
       if (node._targetOpacity !== undefined) {
         const prev = key ? prevPositionMap.get(key) : undefined
         const startOpacity = prev ? (prev.opacity ?? 1) : 0
-        node.style = { ...(node.style || {}), opacity: lerp(startOpacity, node._targetOpacity, t) }
+        node.style = {
+          ...(node.style || {}),
+          opacity: lerp(startOpacity, node._targetOpacity, t)
+        }
       }
       if (node._targetX === undefined) continue
       if (!key) continue
       const prev = prevPositionMap.get(key)
       if (!prev) continue
       node.x = lerp(prev.x, node._targetX, t)
-      if (prev.openY !== undefined) node.openY = lerp(prev.openY, node._targetOpenY!, t)
-      if (prev.closeY !== undefined) node.closeY = lerp(prev.closeY, node._targetCloseY!, t)
-      if (prev.highY !== undefined) node.highY = lerp(prev.highY, node._targetHighY!, t)
-      if (prev.lowY !== undefined) node.lowY = lerp(prev.lowY, node._targetLowY!, t)
+      if (prev.openY !== undefined)
+        node.openY = lerp(prev.openY, node._targetOpenY!, t)
+      if (prev.closeY !== undefined)
+        node.closeY = lerp(prev.closeY, node._targetCloseY!, t)
+      if (prev.highY !== undefined)
+        node.highY = lerp(prev.highY, node._targetHighY!, t)
+      if (prev.lowY !== undefined)
+        node.lowY = lerp(prev.lowY, node._targetLowY!, t)
     } else if (node.type === "line") {
       if (node._targetOpacity !== undefined) {
         const startOpacity = node._startOpacity ?? 0
-        node.style = { ...node.style, opacity: lerp(startOpacity, node._targetOpacity, t) }
+        node.style = {
+          ...node.style,
+          opacity: lerp(startOpacity, node._targetOpacity, t)
+        }
       }
       // Intro clip: reveal line from left to right
       if (node._introClipFraction !== undefined) {
@@ -606,7 +723,10 @@ export function advanceTransition(
     } else if (node.type === "area") {
       if (node._targetOpacity !== undefined) {
         const startOpacity = node._startOpacity ?? 0
-        node.style = { ...node.style, opacity: lerp(startOpacity, node._targetOpacity, t) }
+        node.style = {
+          ...node.style,
+          opacity: lerp(startOpacity, node._targetOpacity, t)
+        }
       }
       // Intro clip: reveal area from left to right
       if (node._introClipFraction !== undefined) {
@@ -622,7 +742,11 @@ export function advanceTransition(
           node.topPath[j][1] = lerp(prevTop[j][1], targetTop[j][1], t)
         }
       }
-      if (prevBottom && targetBottom && prevBottom.length === node.bottomPath.length) {
+      if (
+        prevBottom &&
+        targetBottom &&
+        prevBottom.length === node.bottomPath.length
+      ) {
         for (let j = 0; j < node.bottomPath.length; j++) {
           node.bottomPath[j][0] = lerp(prevBottom[j][0], targetBottom[j][0], t)
           node.bottomPath[j][1] = lerp(prevBottom[j][1], targetBottom[j][1], t)
@@ -637,9 +761,15 @@ export function advanceTransition(
       if (node._targetOpacity !== undefined) {
         const finalOpacity = node._targetOpacity
         if (node.type === "line" || node.type === "area") {
-          node.style = { ...node.style, opacity: finalOpacity === 0 ? 0 : finalOpacity }
+          node.style = {
+            ...node.style,
+            opacity: finalOpacity === 0 ? 0 : finalOpacity
+          }
         } else {
-          node.style = { ...(node.style || {}), opacity: finalOpacity === 0 ? 0 : finalOpacity }
+          node.style = {
+            ...(node.style || {}),
+            opacity: finalOpacity === 0 ? 0 : finalOpacity
+          }
         }
         node._targetOpacity = undefined
       }
@@ -726,7 +856,7 @@ export function advanceTransition(
     // Remove exit nodes from scene
     if (state.exitNodes.length > 0) {
       const exitSet = new Set(state.exitNodes)
-      state.scene = state.scene.filter(n => !exitSet.has(n))
+      state.scene = state.scene.filter((n) => !exitSet.has(n))
       state.exitNodes = []
     }
     state.activeTransition = null

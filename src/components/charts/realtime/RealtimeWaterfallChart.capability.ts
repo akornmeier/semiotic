@@ -9,7 +9,9 @@ export const RealtimeWaterfallChartCapability: StreamChartCapability = {
     if (!schema.fields.some((f) => f.kind === "date" || f.role === "x")) {
       return "needs a time field"
     }
-    if (!schema.fields.some((f) => f.kind === "numeric" || f.role === "value")) {
+    if (
+      !schema.fields.some((f) => f.kind === "numeric" || f.role === "value")
+    ) {
       return "needs a numeric value field"
     }
     return null
@@ -17,18 +19,22 @@ export const RealtimeWaterfallChartCapability: StreamChartCapability = {
 
   intentScores: {
     "change-detection": 5,
-    "trend": 3,
+    trend: 3,
     "outlier-detection": 4,
     // Waterfalls work especially well at high throughput
-    "distribution": (schema) => (schema.throughput === "high" ? 4 : 2),
+    distribution: (schema) => (schema.throughput === "high" ? 4 : 2)
   },
 
   buildProps: (schema) => {
-    const timeField = schema.fields.find((f) => f.role === "x" || f.kind === "date")?.name
-    const valueField = schema.fields.find((f) => f.role === "value" || f.kind === "numeric")?.name
+    const timeField = schema.fields.find(
+      (f) => f.role === "x" || f.kind === "date"
+    )?.name
+    const valueField = schema.fields.find(
+      (f) => f.role === "value" || f.kind === "numeric"
+    )?.name
     return {
       timeAccessor: timeField,
-      valueAccessor: valueField,
+      valueAccessor: valueField
     }
-  },
+  }
 }

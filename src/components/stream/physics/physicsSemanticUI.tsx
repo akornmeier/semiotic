@@ -157,10 +157,9 @@ function physicsHoverData(body: PhysicsBodyState): PhysicsHoverData {
   }
 }
 
-function bodySemanticShape(body: PhysicsBodyState): Pick<
-  PhysicsSemanticItem,
-  "height" | "shape" | "width"
-> {
+function bodySemanticShape(
+  body: PhysicsBodyState
+): Pick<PhysicsSemanticItem, "height" | "shape" | "width"> {
   if (body.shape.type === "circle") {
     const diameter = Math.max(4, body.shape.radius * 2)
     return {
@@ -208,7 +207,11 @@ function createBodySemanticItems(
   const maxItems = Math.max(0, Math.floor(limit))
   if (!maxItems) return []
   const items: PhysicsSemanticItem[] = []
-  for (let index = 0; index < bodies.length && items.length < maxItems; index += 1) {
+  for (
+    let index = 0;
+    index < bodies.length && items.length < maxItems;
+    index += 1
+  ) {
     const body = bodies[index]
     const context = { index, simulationState }
     const override =
@@ -262,7 +265,7 @@ function physicsTooltipRows(data: unknown): Array<[string, string]> {
     .map(([key, value]) => {
       if (key.startsWith("_")) return null
       const text = primitiveValueText(value)
-      return text == null ? null : [key, text] as [string, string]
+      return text == null ? null : ([key, text] as [string, string])
     })
     .filter((entry): entry is [string, string] => entry != null)
     .slice(0, 8)
@@ -289,7 +292,6 @@ function DefaultPhysicsTooltip({
   )
 }
 ;(DefaultPhysicsTooltip as unknown as { ownsChrome: boolean }).ownsChrome = true
-
 
 function semanticItemDataText(item: PhysicsSemanticItem): string {
   if (!item.datum || typeof item.datum !== "object") return ""
@@ -388,7 +390,8 @@ function PhysicsSemanticDataTable(props: {
     if (visible && dataSummary) dataSummary.setVisible(false)
     setSrExpanded(false)
   }
-  const showMore = () => setVisibleCount((count) => count + PHYSICS_TABLE_PAGE_SIZE)
+  const showMore = () =>
+    setVisibleCount((count) => count + PHYSICS_TABLE_PAGE_SIZE)
 
   return (
     <div
@@ -480,7 +483,6 @@ function PhysicsSemanticDataTable(props: {
     </div>
   )
 }
-
 
 export {
   physicsHoverData,

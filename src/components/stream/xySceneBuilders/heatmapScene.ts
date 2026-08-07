@@ -9,10 +9,17 @@ import type { Datum } from "../../charts/shared/datumTypes"
  * Dependencies: SceneGraph (buildHeatcellNode), color palettes, accessorUtils
  * Consumed by: PipelineStore.buildSceneNodes (chartType "heatmap")
  */
-import { getSequentialInterpolator, SEQUENTIAL_INTERPOLATORS } from "../../charts/shared/colorPalettes"
+import {
+  getSequentialInterpolator,
+  SEQUENTIAL_INTERPOLATORS
+} from "../../charts/shared/colorPalettes"
 import type { HeatcellSceneNode, StreamLayout } from "../types"
 import { buildHeatcellNode } from "../SceneGraph"
-import { resolveAccessor, resolveRawAccessor, type CoercibleNumber } from "../accessorUtils"
+import {
+  resolveAccessor,
+  resolveRawAccessor,
+  type CoercibleNumber
+} from "../accessorUtils"
 import type { XYSceneContext } from "./types"
 
 // Precomputed color LUT: 256 entries per scheme, built lazily and cached.
@@ -46,7 +53,11 @@ function applyHeatcellStyle(
   return node
 }
 
-export function buildHeatmapScene(ctx: XYSceneContext, data: Datum[], layout: StreamLayout): HeatcellSceneNode[] {
+export function buildHeatmapScene(
+  ctx: XYSceneContext,
+  data: Datum[],
+  layout: StreamLayout
+): HeatcellSceneNode[] {
   // Streaming heatmap: 2D grid binning with aggregation
   if (ctx.config.heatmapAggregation) {
     return buildStreamingHeatmapScene(ctx, data, layout)
@@ -55,8 +66,14 @@ export function buildHeatmapScene(ctx: XYSceneContext, data: Datum[], layout: St
   if (data.length === 0) return []
 
   const getVal = resolveAccessor(ctx.config.valueAccessor, "value")
-  const getRawX = resolveRawAccessor<Datum, CoercibleNumber>(ctx.config.xAccessor, "x")
-  const getRawY = resolveRawAccessor<Datum, CoercibleNumber>(ctx.config.yAccessor, "y")
+  const getRawX = resolveRawAccessor<Datum, CoercibleNumber>(
+    ctx.config.xAccessor,
+    "x"
+  )
+  const getRawY = resolveRawAccessor<Datum, CoercibleNumber>(
+    ctx.config.yAccessor,
+    "y"
+  )
 
   // Build index maps: raw value → integer index (avoids string key allocation)
   // Cache raw values so non-stable accessors (e.g. returning new Date) work correctly
@@ -81,8 +98,8 @@ export function buildHeatmapScene(ctx: XYSceneContext, data: Datum[], layout: St
   // For numeric axes, sort and rebuild indices
   const xKeys = Array.from(xIndex.keys())
   const yKeys = Array.from(yIndex.keys())
-  const xNumeric = xKeys.every(v => typeof v === "number" && !isNaN(v))
-  const yNumeric = yKeys.every(v => typeof v === "number" && !isNaN(v))
+  const xNumeric = xKeys.every((v) => typeof v === "number" && !isNaN(v))
+  const yNumeric = yKeys.every((v) => typeof v === "number" && !isNaN(v))
 
   if (xNumeric) {
     xKeys.sort((a, b) => Number(a) - Number(b))
@@ -141,9 +158,10 @@ export function buildHeatmapScene(ctx: XYSceneContext, data: Datum[], layout: St
   // Scheme priority: explicit string colorScheme > theme sequential > "blues".
   // d3-scale-chromatic scheme names (e.g. "blues", "viridis") are what the LUT
   // expects, and SemioticTheme.colors.sequential is already a scheme name.
-  const schemeName = typeof ctx.config.colorScheme === "string"
-    ? ctx.config.colorScheme
-    : ctx.config.themeSequential || "blues"
+  const schemeName =
+    typeof ctx.config.colorScheme === "string"
+      ? ctx.config.colorScheme
+      : ctx.config.themeSequential || "blues"
   const customColorScale = ctx.config.heatmapColorScale
   const lut = customColorScale ? undefined : getColorLut(schemeName)
   const valRange = maxVal - minVal || 1
@@ -162,23 +180,40 @@ export function buildHeatmapScene(ctx: XYSceneContext, data: Datum[], layout: St
     const xi = key % xCount
     const yi = (key - xi) / xCount
 
-    const lutIdx = Math.min((val - minVal) * lutScale + 0.5 | 0, COLOR_LUT_SIZE - 1)
+    const lutIdx = Math.min(
+      ((val - minVal) * lutScale + 0.5) | 0,
+      COLOR_LUT_SIZE - 1
+    )
     const fill = customColorScale ? customColorScale(val) : lut![lutIdx]
     const labelOpts = showValues
       ? { value: val, showValues: true as const, valueFormat }
       : undefined
     const datum = cellDatums[i]
-    nodes.push(applyHeatcellStyle(buildHeatcellNode(
-      xi * cellW,
-      (yCount - 1 - yi) * cellH,
-      cellW, cellH, fill, datum, labelOpts
-    ), datum, ctx))
+    nodes.push(
+      applyHeatcellStyle(
+        buildHeatcellNode(
+          xi * cellW,
+          (yCount - 1 - yi) * cellH,
+          cellW,
+          cellH,
+          fill,
+          datum,
+          labelOpts
+        ),
+        datum,
+        ctx
+      )
+    )
   }
 
   return nodes
 }
 
-function buildStreamingHeatmapScene(ctx: XYSceneContext, data: Datum[], layout: StreamLayout): HeatcellSceneNode[] {
+function buildStreamingHeatmapScene(
+  ctx: XYSceneContext,
+  data: Datum[],
+  layout: StreamLayout
+): HeatcellSceneNode[] {
   const xBins = Math.max(1, Math.floor(ctx.config.heatmapXBins ?? 20))
   const yBins = Math.max(1, Math.floor(ctx.config.heatmapYBins ?? 20))
   const agg = ctx.config.heatmapAggregation ?? "count"
@@ -225,9 +260,15 @@ function buildStreamingHeatmapScene(ctx: XYSceneContext, data: Datum[], layout: 
     if (counts[i] === 0) continue
     let val: number
     switch (agg) {
-      case "sum": val = sums[i]; break
-      case "mean": val = sums[i] / counts[i]; break
-      default: val = counts[i]; break
+      case "sum":
+        val = sums[i]
+        break
+      case "mean":
+        val = sums[i] / counts[i]
+        break
+      default:
+        val = counts[i]
+        break
     }
     if (val < minVal) minVal = val
     if (val > maxVal) maxVal = val
@@ -236,9 +277,10 @@ function buildStreamingHeatmapScene(ctx: XYSceneContext, data: Datum[], layout: 
 
   const valRange = maxVal - minVal || 1
   const customColorScale = ctx.config.heatmapColorScale
-  const schemeName = typeof ctx.config.colorScheme === "string"
-    ? ctx.config.colorScheme
-    : ctx.config.themeSequential || "blues"
+  const schemeName =
+    typeof ctx.config.colorScheme === "string"
+      ? ctx.config.colorScheme
+      : ctx.config.themeSequential || "blues"
   const lut = customColorScale ? undefined : getColorLut(schemeName)
   const lutScale = (COLOR_LUT_SIZE - 1) / valRange
   const cellW = layout.width / xBins
@@ -256,12 +298,21 @@ function buildStreamingHeatmapScene(ctx: XYSceneContext, data: Datum[], layout: 
       // Recompute aggregated value (not stored to preserve raw sums)
       let val: number
       switch (agg) {
-        case "sum": val = sums[idx]; break
-        case "mean": val = sums[idx] / counts[idx]; break
-        default: val = counts[idx]; break
+        case "sum":
+          val = sums[idx]
+          break
+        case "mean":
+          val = sums[idx] / counts[idx]
+          break
+        default:
+          val = counts[idx]
+          break
       }
 
-      const lutIdx = Math.min((val - minVal) * lutScale + 0.5 | 0, COLOR_LUT_SIZE - 1)
+      const lutIdx = Math.min(
+        ((val - minVal) * lutScale + 0.5) | 0,
+        COLOR_LUT_SIZE - 1
+      )
       const fill = customColorScale ? customColorScale(val) : lut![lutIdx]
 
       const labelOpts = showValues
@@ -281,14 +332,23 @@ function buildStreamingHeatmapScene(ctx: XYSceneContext, data: Datum[], layout: 
         sum: sums[idx],
         xCenter,
         yCenter,
-        agg,
+        agg
       }
-      nodes.push(applyHeatcellStyle(buildHeatcellNode(
-        xi * cellW, (yBins - 1 - yi) * cellH,
-        cellW, cellH, fill,
-        datum,
-        labelOpts
-      ), datum, ctx))
+      nodes.push(
+        applyHeatcellStyle(
+          buildHeatcellNode(
+            xi * cellW,
+            (yBins - 1 - yi) * cellH,
+            cellW,
+            cellH,
+            fill,
+            datum,
+            labelOpts
+          ),
+          datum,
+          ctx
+        )
+      )
     }
   }
 

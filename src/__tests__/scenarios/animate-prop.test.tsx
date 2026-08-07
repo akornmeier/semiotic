@@ -15,7 +15,10 @@ describe("animate prop wiring", () => {
     expect(() =>
       render(
         <LineChart
-          data={[{ x: 1, y: 10 }, { x: 2, y: 20 }]}
+          data={[
+            { x: 1, y: 10 },
+            { x: 2, y: 20 }
+          ]}
           xAccessor="x"
           yAccessor="y"
           animate
@@ -45,7 +48,10 @@ describe("animate prop wiring", () => {
     expect(() =>
       render(
         <Scatterplot
-          data={[{ x: 1, y: 10 }, { x: 2, y: 20 }]}
+          data={[
+            { x: 1, y: 10 },
+            { x: 2, y: 20 }
+          ]}
           xAccessor="x"
           yAccessor="y"
           animate

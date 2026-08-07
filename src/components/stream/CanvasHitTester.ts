@@ -1,4 +1,15 @@
-import type { SceneNode, SceneDatum, PointSceneNode, SymbolSceneNode, GlyphSceneNode, RectSceneNode, LineSceneNode, AreaSceneNode, HeatcellSceneNode, CandlestickSceneNode } from "./types"
+import type {
+  SceneNode,
+  SceneDatum,
+  PointSceneNode,
+  SymbolSceneNode,
+  GlyphSceneNode,
+  RectSceneNode,
+  LineSceneNode,
+  AreaSceneNode,
+  HeatcellSceneNode,
+  CandlestickSceneNode
+} from "./types"
 import type { Datum } from "../charts/shared/datumTypes"
 import type { RingBuffer } from "../realtime/RingBuffer"
 import type { Quadtree } from "d3-quadtree"
@@ -16,11 +27,14 @@ import { sampleCurvePath } from "./sampleCurvePath"
  * O(N · samplesPerSegment); the cache means the work happens once
  * per data change rather than once per hover frame.
  */
-const curveSampleCache = new WeakMap<ReadonlyArray<readonly [number, number]>, [number, number][]>()
+const curveSampleCache = new WeakMap<
+  ReadonlyArray<readonly [number, number]>,
+  [number, number][]
+>()
 
 function getCurveSampledPath(
   rawPath: ReadonlyArray<readonly [number, number]>,
-  curve: LineSceneNode["curve"] | AreaSceneNode["curve"] | undefined,
+  curve: LineSceneNode["curve"] | AreaSceneNode["curve"] | undefined
 ): [number, number][] {
   const factory = resolveCurveFactory(curve)
   if (!factory) return rawPath as [number, number][]
@@ -79,9 +93,21 @@ export function findNearestNode(
   // would with quadtree.find(). The visit is authoritative — if it returns
   // null, no point hit exists and the linear point scan below is skipped.
   if (pointQuadtree) {
-    const hit = findHitPointInQuadtree(pointQuadtree, px, py, maxDistance, maxPointRadius)
+    const hit = findHitPointInQuadtree(
+      pointQuadtree,
+      px,
+      py,
+      maxDistance,
+      maxPointRadius
+    )
     if (hit) {
-      best = { node: hit.node, datum: hit.node.datum, x: hit.node.x, y: hit.node.y, distance: hit.distance }
+      best = {
+        node: hit.node,
+        datum: hit.node.datum,
+        x: hit.node.x,
+        y: hit.node.y,
+        distance: hit.distance
+      }
     }
   }
 
@@ -138,7 +164,11 @@ export function findNearestNode(
  * Interpolate Y at a given X pixel by finding the bracketing segment.
  * Returns null if px is outside the path range or beyond maxXDistance.
  */
-function interpolatePathAtX(path: [number, number][], px: number, maxXDistance: number): number | null {
+function interpolatePathAtX(
+  path: [number, number][],
+  px: number,
+  maxXDistance: number
+): number | null {
   if (path.length === 0) return null
   const firstX = path[0][0]
   const lastX = path[path.length - 1][0]
@@ -196,8 +226,18 @@ export function findAllNodesAtX(
       // curve polyline doesn't carry datum indices, only pixel
       // coordinates.
       const idx = binarySearchPath(lineNode.path, px)
-      const datum = Array.isArray(lineNode.datum) && lineNode.datum[idx] ? lineNode.datum[idx] : lineNode.datum
-      results.push({ node, datum, x: lineNode.path[idx][0], y: interpY, group: lineNode.group, color: lineNode.style.stroke })
+      const datum =
+        Array.isArray(lineNode.datum) && lineNode.datum[idx]
+          ? lineNode.datum[idx]
+          : lineNode.datum
+      results.push({
+        node,
+        datum,
+        x: lineNode.path[idx][0],
+        y: interpY,
+        group: lineNode.group,
+        color: lineNode.style.stroke
+      })
     } else if (node.type === "area") {
       const areaNode = node as AreaSceneNode
       if (areaNode.interactive === false) continue
@@ -207,21 +247,45 @@ export function findAllNodesAtX(
       // stacked-area family in particular relies on the bottom edge
       // tracking the layer below it.
       const topLookup = getCurveSampledPath(areaNode.topPath, areaNode.curve)
-      const bottomLookup = getCurveSampledPath(areaNode.bottomPath, areaNode.curve)
+      const bottomLookup = getCurveSampledPath(
+        areaNode.bottomPath,
+        areaNode.curve
+      )
       const interpY = interpolatePathAtX(topLookup, px, maxXDistance)
       if (interpY === null) continue
       const interpY0 = interpolatePathAtX(bottomLookup, px, maxXDistance)
       const idx = binarySearchPath(areaNode.topPath, px)
-      const datum = Array.isArray(areaNode.datum) && areaNode.datum[idx] ? areaNode.datum[idx] : areaNode.datum
-      const areaColor = typeof areaNode.style.stroke === "string" ? areaNode.style.stroke : typeof areaNode.style.fill === "string" ? areaNode.style.fill : undefined
-      results.push({ node, datum, x: areaNode.topPath[idx][0], y: interpY, y0: interpY0 ?? undefined, group: areaNode.group, color: areaColor })
+      const datum =
+        Array.isArray(areaNode.datum) && areaNode.datum[idx]
+          ? areaNode.datum[idx]
+          : areaNode.datum
+      const areaColor =
+        typeof areaNode.style.stroke === "string"
+          ? areaNode.style.stroke
+          : typeof areaNode.style.fill === "string"
+            ? areaNode.style.fill
+            : undefined
+      results.push({
+        node,
+        datum,
+        x: areaNode.topPath[idx][0],
+        y: interpY,
+        y0: interpY0 ?? undefined,
+        group: areaNode.group,
+        color: areaColor
+      })
     }
   }
 
   return results
 }
 
-function hitTestPoint(node: PointSceneNode, px: number, py: number, maxDistance: number = 30): HitResult | null {
+function hitTestPoint(
+  node: PointSceneNode,
+  px: number,
+  py: number,
+  maxDistance: number = 30
+): HitResult | null {
   const dx = px - node.x
   const dy = py - node.y
   const dist = Math.sqrt(dx * dx + dy * dy)
@@ -232,7 +296,12 @@ function hitTestPoint(node: PointSceneNode, px: number, py: number, maxDistance:
 
 /** Treat a glyph as a circle of its effective radius — the nearest mark within
  *  tolerance wins, the natural read for a dense beeswarm. */
-function hitTestSymbol(node: SymbolSceneNode, px: number, py: number, maxDistance: number = 30): HitResult | null {
+function hitTestSymbol(
+  node: SymbolSceneNode,
+  px: number,
+  py: number,
+  maxDistance: number = 30
+): HitResult | null {
   const dx = px - node.x
   const dy = py - node.y
   const dist = Math.sqrt(dx * dx + dy * dy)
@@ -244,7 +313,12 @@ function hitTestSymbol(node: SymbolSceneNode, px: number, py: number, maxDistanc
 /** A composite glyph hit-tests as a circle over its drawn bounds — centered on
  *  the visual box (which the anchor may offset from the node's x/y), so a
  *  feet-anchored pictogram is grabbable across its whole body. */
-function hitTestGlyph(node: GlyphSceneNode, px: number, py: number, maxDistance: number = 30): HitResult | null {
+function hitTestGlyph(
+  node: GlyphSceneNode,
+  px: number,
+  py: number,
+  maxDistance: number = 30
+): HitResult | null {
   if (node.datum == null) return null
   const geometry = glyphHitGeometry(node.glyph, node.size)
   const cx = node.x + geometry.centerDx
@@ -257,7 +331,12 @@ function hitTestGlyph(node: GlyphSceneNode, px: number, py: number, maxDistance:
   return { node, datum: node.datum, x: cx, y: cy, distance: dist }
 }
 
-function hitTestLine(node: LineSceneNode, px: number, py: number, maxDistance: number = 30): HitResult | null {
+function hitTestLine(
+  node: LineSceneNode,
+  px: number,
+  py: number,
+  maxDistance: number = 30
+): HitResult | null {
   if (node.path.length === 0) return null
 
   // Binary search for nearest x in the path
@@ -294,18 +373,20 @@ function hitTestLine(node: LineSceneNode, px: number, py: number, maxDistance: n
   if (dist > tolerance) return null
 
   // For line data, the datum is the array; return the index as well
-  const datum = Array.isArray(node.datum) && node.datum[idx]
-    ? node.datum[idx]
-    : node.datum
+  const datum =
+    Array.isArray(node.datum) && node.datum[idx] ? node.datum[idx] : node.datum
 
   return { node, datum, x: nx, y: ny, distance: dist }
 }
 
 /** Distance from point (px, py) to line segment (ax,ay)-(bx,by) */
 function pointToSegmentDist(
-  px: number, py: number,
-  ax: number, ay: number,
-  bx: number, by: number
+  px: number,
+  py: number,
+  ax: number,
+  ay: number,
+  bx: number,
+  by: number
 ): number {
   const dx = bx - ax
   const dy = by - ay
@@ -318,7 +399,11 @@ function pointToSegmentDist(
   return Math.sqrt((px - projX) ** 2 + (py - projY) ** 2)
 }
 
-function hitTestRect(node: RectSceneNode, px: number, py: number): HitResult | null {
+function hitTestRect(
+  node: RectSceneNode,
+  px: number,
+  py: number
+): HitResult | null {
   const r = sharedHitTestRect(px, py, node)
   if (r.hit) {
     return { node, datum: node.datum, x: r.cx, y: r.cy, distance: 0 }
@@ -326,7 +411,11 @@ function hitTestRect(node: RectSceneNode, px: number, py: number): HitResult | n
   return null
 }
 
-function hitTestHeatcell(node: HeatcellSceneNode, px: number, py: number): HitResult | null {
+function hitTestHeatcell(
+  node: HeatcellSceneNode,
+  px: number,
+  py: number
+): HitResult | null {
   const r = sharedHitTestRect(px, py, node)
   if (r.hit) {
     return { node, datum: node.datum, x: r.cx, y: r.cy, distance: 0 }
@@ -334,25 +423,43 @@ function hitTestHeatcell(node: HeatcellSceneNode, px: number, py: number): HitRe
   return null
 }
 
-function hitTestCandlestick(node: CandlestickSceneNode, px: number, py: number): HitResult | null {
+function hitTestCandlestick(
+  node: CandlestickSceneNode,
+  px: number,
+  py: number
+): HitResult | null {
   const halfBody = node.bodyWidth / 2
   // Hit the body area (wider target)
   const bodyTop = Math.min(node.openY, node.closeY)
   const bodyBottom = Math.max(node.openY, node.closeY)
   const bodyHeight = Math.max(bodyBottom - bodyTop, 1)
 
-  if (px >= node.x - halfBody - 3 && px <= node.x + halfBody + 3 &&
-      py >= node.highY - 3 && py <= node.lowY + 3) {
+  if (
+    px >= node.x - halfBody - 3 &&
+    px <= node.x + halfBody + 3 &&
+    py >= node.highY - 3 &&
+    py <= node.lowY + 3
+  ) {
     // Hover target: center of the body
     const cy = bodyTop + bodyHeight / 2
     const dx = px - node.x
     const dy = py - cy
-    return { node, datum: node.datum, x: node.x, y: cy, distance: Math.sqrt(dx * dx + dy * dy) }
+    return {
+      node,
+      datum: node.datum,
+      x: node.x,
+      y: cy,
+      distance: Math.sqrt(dx * dx + dy * dy)
+    }
   }
   return null
 }
 
-function hitTestAreaPath(node: { type: "area"; topPath: [number, number][]; datum: SceneDatum }, px: number, py: number): HitResult | null {
+function hitTestAreaPath(
+  node: { type: "area"; topPath: [number, number][]; datum: SceneDatum },
+  px: number,
+  py: number
+): HitResult | null {
   if (node.topPath.length === 0) return null
   const idx = binarySearchPath(node.topPath, px)
   if (idx < 0) return null
@@ -363,9 +470,8 @@ function hitTestAreaPath(node: { type: "area"; topPath: [number, number][]; datu
   const dist = Math.sqrt(dx * dx + dy * dy)
 
   // Extract the specific data point at the hit index (like hitTestLine does)
-  const datum = Array.isArray(node.datum) && node.datum[idx]
-    ? node.datum[idx]
-    : node.datum
+  const datum =
+    Array.isArray(node.datum) && node.datum[idx] ? node.datum[idx] : node.datum
 
   return { node: node as SceneNode, datum, x: nx, y: ny, distance: dist }
 }

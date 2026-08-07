@@ -9,7 +9,9 @@ import type { OrdinalSceneContext } from "./types"
  * symbol accessor is set. Mirrors the XY point scene builder (both call the
  * shared `makeSymbolResolver`) so swarm/dot glyphs match Scatterplot's.
  */
-function makeShapeResolver(ctx: OrdinalSceneContext): ((d: Datum) => SymbolName) | null {
+function makeShapeResolver(
+  ctx: OrdinalSceneContext
+): ((d: Datum) => SymbolName) | null {
   const getSymbol = ctx.getSymbol
   if (!getSymbol) return null
   return makeSymbolResolver(getSymbol, ctx.config.symbolMap)
@@ -26,13 +28,24 @@ function pushMark(
   style: Style
 ): void {
   if (shapeFor) {
-    nodes.push({ type: "symbol", x: px, y: py, size: Math.PI * r * r, symbolType: shapeFor(d), style, datum: d })
+    nodes.push({
+      type: "symbol",
+      x: px,
+      y: py,
+      size: Math.PI * r * r,
+      symbolType: shapeFor(d),
+      style,
+      datum: d
+    })
   } else {
     nodes.push({ type: "point", x: px, y: py, r, style, datum: d })
   }
 }
 
-export function buildPointScene(ctx: OrdinalSceneContext, _layout: OrdinalLayout): OrdinalSceneNode[] {
+export function buildPointScene(
+  ctx: OrdinalSceneContext,
+  _layout: OrdinalLayout
+): OrdinalSceneNode[] {
   const { scales, columns, getR, multiScales, resolvePieceStyle } = ctx
   const { r: rScale, projection } = scales
   const nodes: OrdinalSceneNode[] = []
@@ -48,7 +61,7 @@ export function buildPointScene(ctx: OrdinalSceneContext, _layout: OrdinalLayout
     for (const d of col.pieceData) {
       const rIndex = d.__rIndex ?? 0
       const val = d.__rValue ?? getR(d)
-      const scale = hasMultiAxis ? (multiScales[rIndex] || rScale) : rScale
+      const scale = hasMultiAxis ? multiScales[rIndex] || rScale : rScale
       const style = resolvePieceStyle(d, col.name)
       const r = style.r || 5
 
@@ -75,7 +88,10 @@ export function buildPointScene(ctx: OrdinalSceneContext, _layout: OrdinalLayout
   return nodes
 }
 
-export function buildSwarmScene(ctx: OrdinalSceneContext, _layout: OrdinalLayout): OrdinalSceneNode[] {
+export function buildSwarmScene(
+  ctx: OrdinalSceneContext,
+  _layout: OrdinalLayout
+): OrdinalSceneNode[] {
   const { scales, columns, getR, resolvePieceStyle } = ctx
   const { r: rScale, projection } = scales
   const nodes: OrdinalSceneNode[] = []

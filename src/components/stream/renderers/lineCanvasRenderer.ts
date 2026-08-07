@@ -2,7 +2,11 @@ import type { LineSceneNode } from "../types"
 import { resolveCSSColor } from "./resolveCSSColor"
 import type { StreamRendererFn } from "./types"
 import { line as d3Line } from "d3-shape"
-import { buildLinearFillGradient, resolveCanvasFill, resolveCurveFactory } from "./canvasRenderHelpers"
+import {
+  buildLinearFillGradient,
+  resolveCanvasFill,
+  resolveCurveFactory
+} from "./canvasRenderHelpers"
 import { buildThresholdLineSegments } from "./thresholdLineSegments"
 
 /**
@@ -67,7 +71,12 @@ function renderEdgeFadeLine(
  * are present on the node.
  * Supports d3-shape curve interpolation when node.curve is set.
  */
-export const lineCanvasRenderer: StreamRendererFn = (ctx, nodes, scales, layout) => {
+export const lineCanvasRenderer: StreamRendererFn = (
+  ctx,
+  nodes,
+  scales,
+  layout
+) => {
   const lineNodes = nodes.filter((n): n is LineSceneNode => n.type === "line")
 
   for (const node of lineNodes) {
@@ -122,41 +131,53 @@ export const lineCanvasRenderer: StreamRendererFn = (ctx, nodes, scales, layout)
     }
 
     const curveFactory = resolveCurveFactory(node.curve)
-    const hasThresholds = thresholds && thresholds.length > 0 && rawValues && rawValues.length === node.path.length
+    const hasThresholds =
+      thresholds &&
+      thresholds.length > 0 &&
+      rawValues &&
+      rawValues.length === node.path.length
     const decayOpacities = node._decayOpacities
 
     // Decay path: per-segment rendering with varying globalAlpha
-    if (decayOpacities && decayOpacities.length === node.path.length && !hasThresholds) {
+    if (
+      decayOpacities &&
+      decayOpacities.length === node.path.length &&
+      !hasThresholds
+    ) {
       ctx.strokeStyle = baseColor
       const baseOpacity = node.style.opacity ?? 1
       for (let i = 0; i < node.path.length - 1; i++) {
-        const segAlpha = (decayOpacities[i] + decayOpacities[i + 1]) * 0.5 * baseOpacity
+        const segAlpha =
+          (decayOpacities[i] + decayOpacities[i + 1]) * 0.5 * baseOpacity
         ctx.globalAlpha = segAlpha
         ctx.beginPath()
         ctx.moveTo(node.path[i][0], node.path[i][1])
         ctx.lineTo(node.path[i + 1][0], node.path[i + 1][1])
         ctx.stroke()
       }
-    // Fast path: no color thresholds — single-path draw
+      // Fast path: no color thresholds — single-path draw
     } else if (!hasThresholds) {
       ctx.beginPath()
 
-      const strokeGrad = node.strokeGradient && node.path.length >= 2
-        ? buildLinearFillGradient(
-            ctx,
-            node.strokeGradient,
-            baseColor,
-            node.path[0][0], 0,
-            node.path[node.path.length - 1][0], 0,
-          )
-        : null
+      const strokeGrad =
+        node.strokeGradient && node.path.length >= 2
+          ? buildLinearFillGradient(
+              ctx,
+              node.strokeGradient,
+              baseColor,
+              node.path[0][0],
+              0,
+              node.path[node.path.length - 1][0],
+              0
+            )
+          : null
       ctx.strokeStyle = strokeGrad || baseColor
 
       if (curveFactory) {
         // Use d3-shape line generator with curve interpolation
         const lineGenerator = d3Line<[number, number]>()
-          .x(d => d[0])
-          .y(d => d[1])
+          .x((d) => d[0])
+          .y((d) => d[1])
           .curve(curveFactory)
           .context(ctx)
         lineGenerator(node.path)
@@ -171,7 +192,12 @@ export const lineCanvasRenderer: StreamRendererFn = (ctx, nodes, scales, layout)
     } else {
       // Threshold mode: segment-based drawing with interpolated crossings
       // Curves are not applied in threshold mode — fall back to linear segments
-      const segments = buildThresholdLineSegments(node.path, rawValues!, thresholds!, baseColor)
+      const segments = buildThresholdLineSegments(
+        node.path,
+        rawValues!,
+        thresholds!,
+        baseColor
+      )
       for (const segment of segments) {
         ctx.beginPath()
         ctx.strokeStyle = resolveCSSColor(ctx, segment.color) || segment.color
@@ -184,7 +210,11 @@ export const lineCanvasRenderer: StreamRendererFn = (ctx, nodes, scales, layout)
     }
 
     // Fill area under line if fillOpacity is set
-    if (node.style.fill && node.style.fillOpacity && node.style.fillOpacity > 0) {
+    if (
+      node.style.fill &&
+      node.style.fillOpacity &&
+      node.style.fillOpacity > 0
+    ) {
       ctx.beginPath()
       ctx.globalAlpha = node.style.fillOpacity
       // `LineSceneNode.style.fill` is `string | CanvasPattern`, so the
@@ -193,13 +223,17 @@ export const lineCanvasRenderer: StreamRendererFn = (ctx, nodes, scales, layout)
       // `node.style.fill &&` guard above filters them), and a
       // CanvasPattern resolved by `resolveCanvasFill` won't trigger
       // this fallback path either, so the cast is safe in practice.
-      ctx.fillStyle = resolveCanvasFill(ctx, node.style.fill, node.style.fill as string)
+      ctx.fillStyle = resolveCanvasFill(
+        ctx,
+        node.style.fill,
+        node.style.fill as string
+      )
 
       if (curveFactory && !hasThresholds) {
         // Use d3-shape line generator for the curved top edge, then close with straight bottom
         const lineGenerator = d3Line<[number, number]>()
-          .x(d => d[0])
-          .y(d => d[1])
+          .x((d) => d[0])
+          .y((d) => d[1])
           .curve(curveFactory)
           .context(ctx)
         lineGenerator(node.path)

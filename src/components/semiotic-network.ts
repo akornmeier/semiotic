@@ -7,7 +7,12 @@ import StreamNetworkFrame from "./stream/StreamNetworkFrame"
 
 export { StreamNetworkFrame }
 
-export { Tooltip, TooltipRoot, MultiLineTooltip, markTooltipChrome } from "./Tooltip/Tooltip"
+export {
+  Tooltip,
+  TooltipRoot,
+  MultiLineTooltip,
+  markTooltipChrome
+} from "./Tooltip/Tooltip"
 export type {
   TooltipProp,
   TooltipConfig,
@@ -15,7 +20,7 @@ export type {
   MultiLineTooltipConfig,
   MultiTooltipConfig,
   TooltipRootProps,
-  TooltipChromeMode,
+  TooltipChromeMode
 } from "./Tooltip/Tooltip"
 
 // Chart HOCs
@@ -33,14 +38,17 @@ export { CirclePack } from "./charts/network/CirclePack"
 export { OrbitDiagram } from "./charts/network/OrbitDiagram"
 export { ProcessSankey } from "./charts/network/ProcessSankey"
 export { NetworkCustomChart } from "./charts/custom/NetworkCustomChart"
-export { responsiveRuleMatches, resolveResponsiveRules } from "./charts/shared/responsiveRules"
+export {
+  responsiveRuleMatches,
+  resolveResponsiveRules
+} from "./charts/shared/responsiveRules"
 export type {
   ResponsiveOrientation,
   ResponsiveRuleCondition,
   ResponsiveRuleContext,
   ResponsiveRule,
   ResponsiveRuleMatch,
-  ResponsiveRuleResult,
+  ResponsiveRuleResult
 } from "./charts/shared/responsiveRules"
 export { useCustomLayoutSelection } from "./stream/customLayoutSelection"
 export type { CustomLayoutSelection } from "./stream/customLayoutSelection"
@@ -55,14 +63,14 @@ export type {
 export {
   networkEdgeHitTarget,
   networkHitTarget,
-  DEFAULT_HIT_RADIUS,
+  DEFAULT_HIT_RADIUS
 } from "./stream/hitTarget"
 export type {
   NetworkEdgeHitTargetBaseProps,
   NetworkHitTargetCircleProps,
   NetworkHitTargetRectProps,
   NetworkLineEdgeHitTargetProps,
-  NetworkPathEdgeHitTargetProps,
+  NetworkPathEdgeHitTargetProps
 } from "./stream/hitTarget"
 // glyph — the composite-pictogram scene node for custom network layouts.
 export { glyphPlacement, glyphExtent } from "./stream/glyphDef"
@@ -76,7 +84,7 @@ export type {
   LegendGroup,
   LegendItem,
   LegendLayout,
-  LegendValue,
+  LegendValue
 } from "./types/legendTypes"
 
 // Stream Frame types
@@ -93,7 +101,10 @@ export type {
 // Chart prop types
 export type { ForceDirectedGraphProps } from "./charts/network/ForceDirectedGraph"
 export type { SankeyDiagramProps } from "./charts/network/SankeyDiagram"
-export type { ProcessSankeyProps, ProcessSankeyTick } from "./charts/network/ProcessSankey"
+export type {
+  ProcessSankeyProps,
+  ProcessSankeyTick
+} from "./charts/network/ProcessSankey"
 export type { ChordDiagramProps } from "./charts/network/ChordDiagram"
 export type { TreeDiagramProps } from "./charts/network/TreeDiagram"
 export type { TreemapProps } from "./charts/network/Treemap"
@@ -106,7 +117,7 @@ export type {
   NetworkCustomLayout,
   NetworkLayoutContext,
   NetworkLayoutResult,
-  NetworkHtmlMark,
+  NetworkHtmlMark
 } from "./stream/networkCustomLayout"
 
 // ProcessSankey temporal-validation primitives. External code
@@ -121,7 +132,7 @@ export {
   diagnoseProcessSankeyProps,
   explainProcessSankeyLayout,
   inventoryAtTime,
-  toProcessSankeyTime,
+  toProcessSankeyTime
 } from "./charts/network/processSankey/algorithm"
 export type {
   ProcessSankeyNode as ProcessSankeyValidatorNode,
@@ -129,11 +140,29 @@ export type {
   ProcessSankeyIssue,
   InventoryEdge,
   InventoryAtTimeOptions,
-  ProcessSankeyTimeLike,
+  ProcessSankeyTimeLike
 } from "./charts/network/processSankey/algorithm"
 
 // Declarative threshold-aware node style rules (ForceDirectedGraph/Sankey/Chord `styleRules`) + hatch fills.
-export { resolveStyleRules, matchesThreshold, ruleMatches, makeRuleValueResolver, makeNodeRuleContext, composeStyleRules } from "./charts/shared/styleRules"
-export type { StyleRule, StyleRuleStyle, StyleRuleThreshold, StyleRuleContext, StyleRulePredicate } from "./charts/shared/styleRules"
-export { isHatchFill, hatchPatternDef, resolveSvgFill, hatchFillId } from "./charts/shared/hatchFill"
+export {
+  resolveStyleRules,
+  matchesThreshold,
+  ruleMatches,
+  makeRuleValueResolver,
+  makeNodeRuleContext,
+  composeStyleRules
+} from "./charts/shared/styleRules"
+export type {
+  StyleRule,
+  StyleRuleStyle,
+  StyleRuleThreshold,
+  StyleRuleContext,
+  StyleRulePredicate
+} from "./charts/shared/styleRules"
+export {
+  isHatchFill,
+  hatchPatternDef,
+  resolveSvgFill,
+  hatchFillId
+} from "./charts/shared/hatchFill"
 export type { HatchFill } from "./charts/shared/hatchFill"

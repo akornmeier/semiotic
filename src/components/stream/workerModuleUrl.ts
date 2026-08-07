@@ -12,7 +12,9 @@ export function commonJsWorkerModuleUrl(assetName: string): URL {
     // URL's file parser expects forward slashes, including for a Windows
     // drive path. This branch only exists in CommonJS output.
     const filename = __filename.replace(/\\/g, "/")
-    const absoluteFilename = filename.startsWith("/") ? filename : `/${filename}`
+    const absoluteFilename = filename.startsWith("/")
+      ? filename
+      : `/${filename}`
     return new URL(`./${assetName}`, `file:${absoluteFilename}`)
   }
 

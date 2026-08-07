@@ -38,10 +38,14 @@ export function useStalenessCheck(
     const interval = setInterval(() => {
       const store = storeRef.current
       if (!store || store.lastIngestTime === 0) return
-      const now = typeof performance !== "undefined" ? performance.now() : Date.now()
+      const now =
+        typeof performance !== "undefined" ? performance.now() : Date.now()
       const resolved = resolveStaleness(staleness, now - store.lastIngestTime)
 
-      if (resolved.band !== lastBandRef.current || resolved.isStale !== isStale) {
+      if (
+        resolved.band !== lastBandRef.current ||
+        resolved.isStale !== isStale
+      ) {
         lastBandRef.current = resolved.band
         if (resolved.isStale !== isStale) setIsStale(resolved.isStale)
         dirtyRef.current = true

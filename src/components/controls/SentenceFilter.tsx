@@ -31,31 +31,28 @@ export interface SentenceFilterBaseDefinition<T = SentenceFilterValue> {
   accent?: string
   formatValue?: (
     value: T,
-    filters: Record<string, SentenceFilterValue>,
+    filters: Record<string, SentenceFilterValue>
   ) => React.ReactNode
   getAccessibleValue?: (
     value: T,
-    filters: Record<string, SentenceFilterValue>,
+    filters: Record<string, SentenceFilterValue>
   ) => string
 }
 
-export interface SentenceFilterSelectDefinition
-  extends SentenceFilterBaseDefinition {
+export interface SentenceFilterSelectDefinition extends SentenceFilterBaseDefinition {
   type: "select"
   options: SentenceFilterOption[]
   searchable?: boolean
 }
 
-export interface SentenceFilterMultiSelectDefinition
-  extends SentenceFilterBaseDefinition {
+export interface SentenceFilterMultiSelectDefinition extends SentenceFilterBaseDefinition {
   type: "multiselect"
   options: SentenceFilterOption[]
   searchable?: boolean
   conjunction?: "and" | "or"
 }
 
-export interface SentenceFilterNumberDefinition
-  extends SentenceFilterBaseDefinition<number> {
+export interface SentenceFilterNumberDefinition extends SentenceFilterBaseDefinition<number> {
   type: "number"
   min?: number
   max?: number
@@ -63,23 +60,22 @@ export interface SentenceFilterNumberDefinition
   inputMode?: "input" | "slider" | "both"
 }
 
-export interface SentenceFilterRangeDefinition
-  extends SentenceFilterBaseDefinition<[number, number]> {
+export interface SentenceFilterRangeDefinition extends SentenceFilterBaseDefinition<
+  [number, number]
+> {
   type: "range"
   min: number
   max: number
   step?: number
 }
 
-export interface SentenceFilterToggleDefinition
-  extends SentenceFilterBaseDefinition<boolean> {
+export interface SentenceFilterToggleDefinition extends SentenceFilterBaseDefinition<boolean> {
   type: "toggle"
   trueLabel?: React.ReactNode
   falseLabel?: React.ReactNode
 }
 
-export interface SentenceFilterTextDefinition
-  extends SentenceFilterBaseDefinition<string> {
+export interface SentenceFilterTextDefinition extends SentenceFilterBaseDefinition<string> {
   type: "text"
   suggestions?: SentenceFilterOption<string>[]
   placeholder?: string
@@ -107,7 +103,7 @@ export interface SentenceFilterRenderContext {
   definition: SentenceFilterDefinition
   setValue: (
     value: SentenceFilterValue,
-    source?: SentenceFilterChangeMeta["source"],
+    source?: SentenceFilterChangeMeta["source"]
   ) => void
   close: () => void
 }
@@ -121,7 +117,7 @@ export interface SentenceFilterProps {
   definitions: Record<string, SentenceFilterDefinition>
   onChange?: (
     filters: Record<string, SentenceFilterValue>,
-    meta: SentenceFilterChangeMeta,
+    meta: SentenceFilterChangeMeta
   ) => void
   as?: React.ElementType
   className?: string
@@ -143,7 +139,7 @@ type SentenceFilterTemplateSegment =
 
 /** Parse placeholders while preserving whitespace, punctuation, and escaped braces. */
 function parseSentenceFilterTemplate(
-  sentence: string,
+  sentence: string
 ): SentenceFilterTemplateSegment[] {
   const segments: SentenceFilterTemplateSegment[] = []
   let text = ""
@@ -155,7 +151,7 @@ function parseSentenceFilterTemplate(
     text = ""
   }
 
-  for (let index = 0; index < sentence.length; ) {
+  for (let index = 0; index < sentence.length;) {
     if (sentence.startsWith("{{", index)) {
       text += "{"
       index += 2
@@ -194,7 +190,7 @@ const visuallyHiddenStyle: React.CSSProperties = {
   overflow: "hidden",
   clip: "rect(0, 0, 0, 0)",
   whiteSpace: "nowrap",
-  border: 0,
+  border: 0
 }
 
 const popoverStyle: React.CSSProperties = {
@@ -221,7 +217,7 @@ const popoverStyle: React.CSSProperties = {
   fontWeight: 400,
   lineHeight: 1.4,
   textAlign: "left",
-  whiteSpace: "normal",
+  whiteSpace: "normal"
 }
 
 interface SentenceFilterPopoverLayout {
@@ -235,7 +231,7 @@ const DEFAULT_POPOVER_LAYOUT: SentenceFilterPopoverLayout = {
   offsetX: 0,
   placement: "below",
   maxHeight: null,
-  maxWidth: null,
+  maxWidth: null
 }
 
 const fieldStyle: React.CSSProperties = {
@@ -247,7 +243,7 @@ const fieldStyle: React.CSSProperties = {
   backgroundColor: "var(--semiotic-bg, #fff)",
   border: "1px solid var(--semiotic-border, #94a3b8)",
   borderRadius: 4,
-  font: "inherit",
+  font: "inherit"
 }
 
 const optionStyle: React.CSSProperties = {
@@ -264,7 +260,7 @@ const optionStyle: React.CSSProperties = {
   borderRadius: 4,
   font: "inherit",
   textAlign: "left",
-  cursor: "pointer",
+  cursor: "pointer"
 }
 
 function nodeText(node: React.ReactNode): string {
@@ -283,27 +279,34 @@ function valuesEqual(a: SentenceFilterPrimitive, b: SentenceFilterPrimitive) {
 
 function optionForValue(
   options: SentenceFilterOption[],
-  value: SentenceFilterPrimitive,
+  value: SentenceFilterPrimitive
 ) {
   return options.find((option) => valuesEqual(option.value, value))
 }
 
 function isEmptyValue(value: SentenceFilterValue | undefined): boolean {
-  return value == null || value === "" || (Array.isArray(value) && value.length === 0)
+  return (
+    value == null ||
+    value === "" ||
+    (Array.isArray(value) && value.length === 0)
+  )
 }
 
 function defaultVisualValue(
   definition: SentenceFilterDefinition,
-  value: SentenceFilterValue | undefined,
+  value: SentenceFilterValue | undefined
 ): React.ReactNode {
   if (isEmptyValue(value)) return definition.emptyLabel ?? "Any"
   if (definition.type === "select") {
-    return optionForValue(definition.options, value as SentenceFilterPrimitive)?.label ?? String(value)
+    return (
+      optionForValue(definition.options, value as SentenceFilterPrimitive)
+        ?.label ?? String(value)
+    )
   }
   if (definition.type === "multiselect") {
     const values = value as SentenceFilterPrimitive[]
     const labels = values.map(
-      (item) => optionForValue(definition.options, item)?.label ?? String(item),
+      (item) => optionForValue(definition.options, item)?.label ?? String(item)
     )
     const separator = definition.conjunction === "or" ? " or " : " and "
     return labels.map((label, index) => (
@@ -314,7 +317,9 @@ function defaultVisualValue(
     ))
   }
   if (definition.type === "toggle") {
-    return value ? definition.trueLabel ?? "on" : definition.falseLabel ?? "off"
+    return value
+      ? (definition.trueLabel ?? "on")
+      : (definition.falseLabel ?? "off")
   }
   if (definition.type === "range") {
     const range = value as [number, number]
@@ -326,7 +331,7 @@ function defaultVisualValue(
 function visualValue(
   definition: SentenceFilterDefinition,
   value: SentenceFilterValue | undefined,
-  filters: Record<string, SentenceFilterValue>,
+  filters: Record<string, SentenceFilterValue>
 ): React.ReactNode {
   if (isEmptyValue(value)) return definition.emptyLabel ?? "Any"
   if (definition.formatValue) {
@@ -338,7 +343,7 @@ function visualValue(
 function accessibleValue(
   definition: SentenceFilterDefinition,
   value: SentenceFilterValue | undefined,
-  filters: Record<string, SentenceFilterValue>,
+  filters: Record<string, SentenceFilterValue>
 ): string {
   if (isEmptyValue(value)) return nodeText(definition.emptyLabel ?? "Any")
   if (definition.getAccessibleValue) {
@@ -351,7 +356,10 @@ function sourceFromClick(event: React.MouseEvent): "pointer" | "keyboard" {
   return event.detail === 0 ? "keyboard" : "pointer"
 }
 
-function filterOptions<T extends SentenceFilterOption>(options: T[], query: string): T[] {
+function filterOptions<T extends SentenceFilterOption>(
+  options: T[],
+  query: string
+): T[] {
   const normalized = query.trim().toLocaleLowerCase()
   if (!normalized) return options
   return options.filter((option) => {
@@ -363,7 +371,7 @@ function filterOptions<T extends SentenceFilterOption>(options: T[], query: stri
 function nextEnabledIndex(
   options: SentenceFilterOption[],
   from: number,
-  direction: 1 | -1,
+  direction: 1 | -1
 ): number {
   if (options.length === 0) return -1
   for (let step = 1; step <= options.length; step += 1) {
@@ -373,16 +381,25 @@ function nextEnabledIndex(
   return -1
 }
 
-function useOptionNavigation(options: SentenceFilterOption[], initialIndex = 0) {
+function useOptionNavigation(
+  options: SentenceFilterOption[],
+  initialIndex = 0
+) {
   const [activeIndex, setActiveIndex] = React.useState(() => {
-    if (options[initialIndex] && !options[initialIndex].disabled) return initialIndex
+    if (options[initialIndex] && !options[initialIndex].disabled)
+      return initialIndex
     return nextEnabledIndex(options, -1, 1)
   })
   const listRef = React.useRef<HTMLElement>(null)
   const typeaheadRef = React.useRef({ value: "", at: 0 })
 
   React.useEffect(() => {
-    if (activeIndex >= 0 && options[activeIndex] && !options[activeIndex].disabled) return
+    if (
+      activeIndex >= 0 &&
+      options[activeIndex] &&
+      !options[activeIndex].disabled
+    )
+      return
     setActiveIndex(nextEnabledIndex(options, -1, 1))
   }, [activeIndex, options])
 
@@ -390,15 +407,19 @@ function useOptionNavigation(options: SentenceFilterOption[], initialIndex = 0) 
     if (index < 0) return
     setActiveIndex(index)
     listRef.current
-      ?.querySelector<HTMLElement>(`[data-sentence-filter-option-index="${index}"]`)
+      ?.querySelector<HTMLElement>(
+        `[data-sentence-filter-option-index="${index}"]`
+      )
       ?.focus()
   }, [])
 
   const onKeyDown = React.useCallback(
     (event: React.KeyboardEvent) => {
       let next = -1
-      if (event.key === "ArrowDown") next = nextEnabledIndex(options, activeIndex, 1)
-      else if (event.key === "ArrowUp") next = nextEnabledIndex(options, activeIndex, -1)
+      if (event.key === "ArrowDown")
+        next = nextEnabledIndex(options, activeIndex, 1)
+      else if (event.key === "ArrowUp")
+        next = nextEnabledIndex(options, activeIndex, -1)
       else if (event.key === "Home") next = nextEnabledIndex(options, -1, 1)
       else if (event.key === "End") next = nextEnabledIndex(options, 0, -1)
       else if (
@@ -409,13 +430,17 @@ function useOptionNavigation(options: SentenceFilterOption[], initialIndex = 0) 
       ) {
         const now = Date.now()
         const previous = typeaheadRef.current
-        const query = `${now - previous.at > 600 ? "" : previous.value}${event.key}`.toLocaleLowerCase()
+        const query =
+          `${now - previous.at > 600 ? "" : previous.value}${event.key}`.toLocaleLowerCase()
         typeaheadRef.current = { value: query, at: now }
         for (let offset = 1; offset <= options.length; offset += 1) {
           const index = (Math.max(activeIndex, -1) + offset) % options.length
           const option = options[index]
           const terms = [nodeText(option.label), ...(option.keywords ?? [])]
-          if (!option.disabled && terms.some((term) => term.toLocaleLowerCase().startsWith(query))) {
+          if (
+            !option.disabled &&
+            terms.some((term) => term.toLocaleLowerCase().startsWith(query))
+          ) {
             next = index
             break
           }
@@ -425,7 +450,7 @@ function useOptionNavigation(options: SentenceFilterOption[], initialIndex = 0) 
       event.preventDefault()
       focusIndex(next)
     },
-    [activeIndex, focusIndex, options],
+    [activeIndex, focusIndex, options]
   )
 
   return { activeIndex, focusIndex, listRef, onKeyDown }
@@ -436,7 +461,7 @@ interface ControlProps {
   definition: SentenceFilterDefinition
   setValue: (
     value: SentenceFilterValue,
-    source: SentenceFilterChangeMeta["source"],
+    source: SentenceFilterChangeMeta["source"]
   ) => void
   close: () => void
 }
@@ -462,11 +487,13 @@ function SelectControl({ value, definition, setValue, close }: ControlProps) {
   const [query, setQuery] = React.useState("")
   const options = React.useMemo(
     () => filterOptions(select.options, query),
-    [query, select.options],
+    [query, select.options]
   )
   const selectedIndex = Math.max(
     0,
-    options.findIndex((option) => valuesEqual(option.value, value as SentenceFilterPrimitive)),
+    options.findIndex((option) =>
+      valuesEqual(option.value, value as SentenceFilterPrimitive)
+    )
   )
   const navigation = useOptionNavigation(options, selectedIndex)
   return (
@@ -497,10 +524,17 @@ function SelectControl({ value, definition, setValue, close }: ControlProps) {
           <button
             key={`${String(option.value)}-${index}`}
             data-sentence-filter-option-index={index}
-            data-sentence-filter-autofocus={!select.searchable && index === navigation.activeIndex ? "" : undefined}
+            data-sentence-filter-autofocus={
+              !select.searchable && index === navigation.activeIndex
+                ? ""
+                : undefined
+            }
             type="button"
             role="option"
-            aria-selected={valuesEqual(option.value, value as SentenceFilterPrimitive)}
+            aria-selected={valuesEqual(
+              option.value,
+              value as SentenceFilterPrimitive
+            )}
             tabIndex={index === navigation.activeIndex ? 0 : -1}
             disabled={option.disabled}
             onKeyDown={navigation.onKeyDown}
@@ -510,16 +544,21 @@ function SelectControl({ value, definition, setValue, close }: ControlProps) {
             }}
             style={{
               ...optionStyle,
-              backgroundColor: valuesEqual(option.value, value as SentenceFilterPrimitive)
+              backgroundColor: valuesEqual(
+                option.value,
+                value as SentenceFilterPrimitive
+              )
                 ? "var(--sentence-filter-hover-background, rgba(78, 121, 167, 0.12))"
                 : "transparent",
-              opacity: option.disabled ? 0.5 : 1,
+              opacity: option.disabled ? 0.5 : 1
             }}
           >
             <OptionDetails option={option} />
           </button>
         ))}
-        {options.length === 0 ? <span role="status">No options found.</span> : null}
+        {options.length === 0 ? (
+          <span role="status">No options found.</span>
+        ) : null}
       </span>
     </>
   )
@@ -530,9 +569,11 @@ function MultiSelectControl({ value, definition, setValue }: ControlProps) {
   const [query, setQuery] = React.useState("")
   const options = React.useMemo(
     () => filterOptions(multiselect.options, query),
-    [multiselect.options, query],
+    [multiselect.options, query]
   )
-  const selected = Array.isArray(value) ? (value as SentenceFilterPrimitive[]) : []
+  const selected = Array.isArray(value)
+    ? (value as SentenceFilterPrimitive[])
+    : []
   const navigation = useOptionNavigation(options)
   return (
     <>
@@ -559,19 +600,25 @@ function MultiSelectControl({ value, definition, setValue }: ControlProps) {
         style={{ display: "flex", flexDirection: "column", gap: 2 }}
       >
         {options.map((option, index) => {
-          const checked = selected.some((item) => valuesEqual(item, option.value))
+          const checked = selected.some((item) =>
+            valuesEqual(item, option.value)
+          )
           return (
             <label
               key={`${String(option.value)}-${index}`}
               style={{
                 ...optionStyle,
                 justifyContent: "flex-start",
-                opacity: option.disabled ? 0.5 : 1,
+                opacity: option.disabled ? 0.5 : 1
               }}
             >
               <input
                 data-sentence-filter-option-index={index}
-                data-sentence-filter-autofocus={!multiselect.searchable && index === navigation.activeIndex ? "" : undefined}
+                data-sentence-filter-autofocus={
+                  !multiselect.searchable && index === navigation.activeIndex
+                    ? ""
+                    : undefined
+                }
                 type="checkbox"
                 checked={checked}
                 disabled={option.disabled}
@@ -580,15 +627,21 @@ function MultiSelectControl({ value, definition, setValue }: ControlProps) {
                 onChange={(event) => {
                   const next = event.currentTarget.checked
                     ? [...selected, option.value]
-                    : selected.filter((item) => !valuesEqual(item, option.value))
+                    : selected.filter(
+                        (item) => !valuesEqual(item, option.value)
+                      )
                   setValue(next as string[] | number[], "input")
                 }}
               />
-              <span style={{ flex: 1 }}><OptionDetails option={option} /></span>
+              <span style={{ flex: 1 }}>
+                <OptionDetails option={option} />
+              </span>
             </label>
           )
         })}
-        {options.length === 0 ? <span role="status">No options found.</span> : null}
+        {options.length === 0 ? (
+          <span role="status">No options found.</span>
+        ) : null}
       </span>
     </>
   )
@@ -597,7 +650,7 @@ function MultiSelectControl({ value, definition, setValue }: ControlProps) {
 function NumberControl({ value, definition, setValue }: ControlProps) {
   const number = definition as SentenceFilterNumberDefinition
   const mode = number.inputMode ?? "input"
-  const numericValue = typeof value === "number" ? value : number.min ?? 0
+  const numericValue = typeof value === "number" ? value : (number.min ?? 0)
   const shared = {
     min: number.min,
     max: number.max,
@@ -606,7 +659,7 @@ function NumberControl({ value, definition, setValue }: ControlProps) {
     onChange: (event: React.ChangeEvent<HTMLInputElement>) => {
       const next = event.currentTarget.valueAsNumber
       if (Number.isFinite(next)) setValue(next, "input")
-    },
+    }
   }
   return (
     <>
@@ -634,9 +687,10 @@ function NumberControl({ value, definition, setValue }: ControlProps) {
 
 function RangeControl({ value, definition, setValue }: ControlProps) {
   const range = definition as SentenceFilterRangeDefinition
-  const current = Array.isArray(value) && value.length >= 2
-    ? [Number(value[0]), Number(value[1])] as [number, number]
-    : [range.min, range.max] as [number, number]
+  const current =
+    Array.isArray(value) && value.length >= 2
+      ? ([Number(value[0]), Number(value[1])] as [number, number])
+      : ([range.min, range.max] as [number, number])
   const update = (part: 0 | 1, next: number) => {
     if (!Number.isFinite(next)) return
     const bounded = Math.min(range.max, Math.max(range.min, next))
@@ -644,7 +698,7 @@ function RangeControl({ value, definition, setValue }: ControlProps) {
       part === 0
         ? [Math.min(bounded, current[1]), current[1]]
         : [current[0], Math.max(bounded, current[0])],
-      "input",
+      "input"
     )
   }
   const inputProps = { min: range.min, max: range.max, step: range.step ?? 1 }
@@ -701,7 +755,7 @@ function ToggleControl({ value, definition, setValue, close }: ControlProps) {
   const toggle = definition as SentenceFilterToggleDefinition
   const choices = [
     { value: true, label: toggle.trueLabel ?? "On" },
-    { value: false, label: toggle.falseLabel ?? "Off" },
+    { value: false, label: toggle.falseLabel ?? "Off" }
   ]
   const options = choices.map((choice) => ({ ...choice }))
   const selectedIndex = value === false ? 1 : 0
@@ -717,7 +771,9 @@ function ToggleControl({ value, definition, setValue, close }: ControlProps) {
         <button
           key={String(choice.value)}
           data-sentence-filter-option-index={index}
-          data-sentence-filter-autofocus={index === navigation.activeIndex ? "" : undefined}
+          data-sentence-filter-autofocus={
+            index === navigation.activeIndex ? "" : undefined
+          }
           type="button"
           role="option"
           aria-selected={value === choice.value}
@@ -730,9 +786,10 @@ function ToggleControl({ value, definition, setValue, close }: ControlProps) {
           style={{
             ...optionStyle,
             justifyContent: "center",
-            backgroundColor: value === choice.value
-              ? "var(--sentence-filter-hover-background, rgba(78, 121, 167, 0.12))"
-              : "transparent",
+            backgroundColor:
+              value === choice.value
+                ? "var(--sentence-filter-hover-background, rgba(78, 121, 167, 0.12))"
+                : "transparent"
           }}
         >
           {choice.label}
@@ -748,7 +805,7 @@ function TextControl({ value, definition, setValue, close }: ControlProps) {
   const [query, setQuery] = React.useState("")
   const suggestions = React.useMemo(
     () => filterOptions(text.suggestions ?? [], query),
-    [query, text.suggestions],
+    [query, text.suggestions]
   )
   const navigation = useOptionNavigation(suggestions)
   return (
@@ -805,12 +862,18 @@ function TextControl({ value, definition, setValue, close }: ControlProps) {
 
 function DefaultControl(props: ControlProps) {
   switch (props.definition.type) {
-    case "select": return <SelectControl {...props} />
-    case "multiselect": return <MultiSelectControl {...props} />
-    case "number": return <NumberControl {...props} />
-    case "range": return <RangeControl {...props} />
-    case "toggle": return <ToggleControl {...props} />
-    case "text": return <TextControl {...props} />
+    case "select":
+      return <SelectControl {...props} />
+    case "multiselect":
+      return <MultiSelectControl {...props} />
+    case "number":
+      return <NumberControl {...props} />
+    case "range":
+      return <RangeControl {...props} />
+    case "toggle":
+      return <ToggleControl {...props} />
+    case "text":
+      return <TextControl {...props} />
   }
 }
 
@@ -835,7 +898,7 @@ export function SentenceFilter({
   ariaLabel,
   id,
   renderControl,
-  onOpenChange,
+  onOpenChange
 }: SentenceFilterProps): React.ReactElement {
   const [uncontrolledFilters, setUncontrolledFilters] = React.useState<
     Record<string, SentenceFilterValue>
@@ -846,12 +909,14 @@ export function SentenceFilter({
   const controlled = controlledFilters !== undefined
   const segments = React.useMemo(
     () => parseSentenceFilterTemplate(sentence),
-    [sentence],
+    [sentence]
   )
-  const [open, setOpen] = React.useState<{ key: string; occurrence: number } | null>(null)
-  const [popoverLayout, setPopoverLayout] = React.useState<SentenceFilterPopoverLayout>(
-    DEFAULT_POPOVER_LAYOUT,
-  )
+  const [open, setOpen] = React.useState<{
+    key: string
+    occurrence: number
+  } | null>(null)
+  const [popoverLayout, setPopoverLayout] =
+    React.useState<SentenceFilterPopoverLayout>(DEFAULT_POPOVER_LAYOUT)
   const openRef = React.useRef(open)
   openRef.current = open
   const rootRef = React.useRef<HTMLElement | null>(null)
@@ -864,7 +929,11 @@ export function SentenceFilter({
   const baseId = id ?? `sentence-filter-${reactId}`
 
   React.useEffect(() => {
-    if (typeof process !== "undefined" && process.env?.NODE_ENV === "production") return
+    if (
+      typeof process !== "undefined" &&
+      process.env?.NODE_ENV === "production"
+    )
+      return
     for (const segment of segments) {
       if (segment.type !== "filter") continue
       let warning: string | null = null
@@ -915,7 +984,7 @@ export function SentenceFilter({
   useIsomorphicLayoutEffect(() => {
     if (!open || typeof window === "undefined") return
     const popover = rootRef.current?.querySelector<HTMLElement>(
-      `[data-sentence-filter-popover="${open.occurrence}"]`,
+      `[data-sentence-filter-popover="${open.occurrence}"]`
     )
     if (!popover) return
 
@@ -933,13 +1002,25 @@ export function SentenceFilter({
       const viewportBottom = viewportTop + viewportHeight
       const computedPopoverStyle = window.getComputedStyle(popover)
       const configuredTopInset = Number.parseFloat(
-        computedPopoverStyle.getPropertyValue("--sentence-filter-popover-viewport-inset-top"),
+        computedPopoverStyle.getPropertyValue(
+          "--sentence-filter-popover-viewport-inset-top"
+        )
       )
       const configuredBottomInset = Number.parseFloat(
-        computedPopoverStyle.getPropertyValue("--sentence-filter-popover-viewport-inset-bottom"),
+        computedPopoverStyle.getPropertyValue(
+          "--sentence-filter-popover-viewport-inset-bottom"
+        )
       )
-      let usableTop = viewportTop + (Number.isFinite(configuredTopInset) ? Math.max(0, configuredTopInset) : 0)
-      let usableBottom = viewportBottom - (Number.isFinite(configuredBottomInset) ? Math.max(0, configuredBottomInset) : 0)
+      let usableTop =
+        viewportTop +
+        (Number.isFinite(configuredTopInset)
+          ? Math.max(0, configuredTopInset)
+          : 0)
+      let usableBottom =
+        viewportBottom -
+        (Number.isFinite(configuredBottomInset)
+          ? Math.max(0, configuredBottomInset)
+          : 0)
 
       // A control inside a currently pinned sticky bar cannot use the bar (or
       // anything it covers) as open space. Detect that boundary automatically;
@@ -959,7 +1040,8 @@ export function SentenceFilter({
           }
           if (
             Number.isFinite(stickyBottom) &&
-            Math.abs(ancestorBounds.bottom - (viewportBottom - stickyBottom)) <= 1
+            Math.abs(ancestorBounds.bottom - (viewportBottom - stickyBottom)) <=
+              1
           ) {
             usableBottom = Math.min(usableBottom, ancestorBounds.top)
           }
@@ -987,9 +1069,10 @@ export function SentenceFilter({
         ? triggerBounds.top - usableTop - gap - gutter
         : 0
       const naturalHeight = Math.max(bounds.height, popover.scrollHeight)
-      const placement = spaceBelow < Math.min(naturalHeight, 160) && spaceAbove > spaceBelow
-        ? "above"
-        : "below"
+      const placement =
+        spaceBelow < Math.min(naturalHeight, 160) && spaceAbove > spaceBelow
+          ? "above"
+          : "below"
       const availableHeight = placement === "above" ? spaceAbove : spaceBelow
       const maxHeight = Math.max(0, Math.min(384, Math.floor(availableHeight)))
       const maxWidth = Math.max(0, Math.floor(viewportWidth - gutter * 2))
@@ -1023,23 +1106,24 @@ export function SentenceFilter({
   React.useEffect(() => {
     if (!open) return
     const popover = rootRef.current?.querySelector<HTMLElement>(
-      `[data-sentence-filter-popover="${open.occurrence}"]`,
+      `[data-sentence-filter-popover="${open.occurrence}"]`
     )
-    const focusTarget = popover?.querySelector<HTMLElement>(
-      "[data-sentence-filter-autofocus]",
-    ) ?? popover
+    const focusTarget =
+      popover?.querySelector<HTMLElement>("[data-sentence-filter-autofocus]") ??
+      popover
     focusTarget?.focus()
   }, [open])
 
   React.useEffect(() => {
-    if (open && (disabled || readOnly || definitions[open.key]?.disabled)) close()
+    if (open && (disabled || readOnly || definitions[open.key]?.disabled))
+      close()
   }, [close, definitions, disabled, open, readOnly])
 
   const setValue = React.useCallback(
     (
       key: string,
       value: SentenceFilterValue,
-      source: SentenceFilterChangeMeta["source"],
+      source: SentenceFilterChangeMeta["source"]
     ) => {
       const previousFilters = filtersRef.current
       const previousValue = previousFilters[key] ?? null
@@ -1048,32 +1132,49 @@ export function SentenceFilter({
         filtersRef.current = nextFilters
         setUncontrolledFilters(nextFilters)
       }
-      const meta: SentenceFilterChangeMeta = { key, previousValue, value, source }
+      const meta: SentenceFilterChangeMeta = {
+        key,
+        previousValue,
+        value,
+        source
+      }
       onChange?.(nextFilters, meta)
       const definition = definitions[key]
       if (definition) {
-        const before = accessibleValue(definition, previousValue, previousFilters)
+        const before = accessibleValue(
+          definition,
+          previousValue,
+          previousFilters
+        )
         const after = accessibleValue(definition, value, nextFilters)
-        setAnnouncement(`${definition.label} changed from ${before} to ${after}.`)
+        setAnnouncement(
+          `${definition.label} changed from ${before} to ${after}.`
+        )
       }
     },
-    [controlled, definitions, onChange],
+    [controlled, definitions, onChange]
   )
 
   const fullSentence = React.useMemo(
-    () => segments.map((segment) => {
-      if (segment.type === "text") return segment.value
-      const definition = definitions[segment.key]
-      if (!definition) return `{${segment.key}}`
-      return accessibleValue(definition, filters[segment.key], filters)
-    }).join(""),
-    [definitions, filters, segments],
+    () =>
+      segments
+        .map((segment) => {
+          if (segment.type === "text") return segment.value
+          const definition = definitions[segment.key]
+          if (!definition) return `{${segment.key}}`
+          return accessibleValue(definition, filters[segment.key], filters)
+        })
+        .join(""),
+    [definitions, filters, segments]
   )
 
   const sizeStyle: React.CSSProperties["fontSize"] =
-    size === "small" ? "0.875rem"
-      : size === "medium" ? "1rem"
-        : size === "large" ? "1.5rem"
+    size === "small"
+      ? "0.875rem"
+      : size === "medium"
+        ? "1rem"
+        : size === "large"
+          ? "1.5rem"
           : "inherit"
   const rootStyle: React.CSSProperties = {
     position: "relative",
@@ -1084,14 +1185,18 @@ export function SentenceFilter({
     lineHeight: "inherit",
     textAlign: align === "start" ? "start" : align === "end" ? "end" : "center",
     whiteSpace: wrap ? "normal" : "nowrap",
-    ...style,
+    ...style
   }
-  const classes = ["semiotic-sentence-filter", className].filter(Boolean).join(" ")
+  const classes = ["semiotic-sentence-filter", className]
+    .filter(Boolean)
+    .join(" ")
   let occurrence = 0
 
   return (
     <As
-      ref={(node: HTMLElement | null) => { rootRef.current = node }}
+      ref={(node: HTMLElement | null) => {
+        rootRef.current = node
+      }}
       id={baseId}
       className={classes}
       style={rootStyle}
@@ -1102,22 +1207,31 @@ export function SentenceFilter({
     >
       {segments.map((segment, index) => {
         if (segment.type === "text") {
-          return <span key={index} aria-hidden="true">{segment.value}</span>
+          return (
+            <span key={index} aria-hidden="true">
+              {segment.value}
+            </span>
+          )
         }
         const definition = definitions[segment.key]
         if (!definition) {
-          return <span key={index} aria-hidden="true">{`{${segment.key}}`}</span>
+          return (
+            <span key={index} aria-hidden="true">{`{${segment.key}}`}</span>
+          )
         }
         const currentOccurrence = occurrence
         occurrence += 1
         const value = filters[segment.key] ?? null
         const shown = visualValue(definition, value, filters)
         const spoken = accessibleValue(definition, value, filters)
-        const isOpen = open?.key === segment.key && open.occurrence === currentOccurrence
+        const isOpen =
+          open?.key === segment.key && open.occurrence === currentOccurrence
         const unavailable = disabled || readOnly || Boolean(definition.disabled)
         const safeKey = segment.key.replace(/[^a-zA-Z0-9_-]/g, "-")
         const popoverId = `${baseId}-${safeKey}-${currentOccurrence}-popover`
-        const accent = definition.accent ?? "var(--sentence-filter-accent, var(--semiotic-primary, #4e79a7))"
+        const accent =
+          definition.accent ??
+          "var(--sentence-filter-accent, var(--semiotic-primary, #4e79a7))"
         return (
           <span
             key={`${segment.key}-${currentOccurrence}`}
@@ -1135,9 +1249,17 @@ export function SentenceFilter({
               data-sentence-filter-type={definition.type}
               data-sentence-filter-open={isOpen || undefined}
               onMouseEnter={() => setHovered(currentOccurrence)}
-              onMouseLeave={() => setHovered((value) => value === currentOccurrence ? null : value)}
+              onMouseLeave={() =>
+                setHovered((value) =>
+                  value === currentOccurrence ? null : value
+                )
+              }
               onFocus={() => setFocused(currentOccurrence)}
-              onBlur={() => setFocused((value) => value === currentOccurrence ? null : value)}
+              onBlur={() =>
+                setFocused((value) =>
+                  value === currentOccurrence ? null : value
+                )
+              }
               onClick={(event) => {
                 if (unavailable) return
                 if (isOpen) {
@@ -1145,7 +1267,10 @@ export function SentenceFilter({
                   return
                 }
                 triggerRef.current = event.currentTarget
-                const nextOpen = { key: segment.key, occurrence: currentOccurrence }
+                const nextOpen = {
+                  key: segment.key,
+                  occurrence: currentOccurrence
+                }
                 openRef.current = nextOpen
                 setPopoverLayout(DEFAULT_POPOVER_LAYOUT)
                 setOpen(nextOpen)
@@ -1159,22 +1284,25 @@ export function SentenceFilter({
                 padding: "0.35em 0.12em",
                 margin: "-0.35em 0",
                 color: accent,
-                backgroundColor: hovered === currentOccurrence || isOpen
-                  ? "var(--sentence-filter-hover-background, rgba(78, 121, 167, 0.12))"
-                  : "transparent",
+                backgroundColor:
+                  hovered === currentOccurrence || isOpen
+                    ? "var(--sentence-filter-hover-background, rgba(78, 121, 167, 0.12))"
+                    : "transparent",
                 border: 0,
-                borderBottom: "var(--sentence-filter-underline-thickness, 0.09em) solid currentColor",
+                borderBottom:
+                  "var(--sentence-filter-underline-thickness, 0.09em) solid currentColor",
                 borderRadius: 2,
-                outline: focused === currentOccurrence
-                  ? "2px solid var(--sentence-filter-focus-color, currentColor)"
-                  : "2px solid transparent",
+                outline:
+                  focused === currentOccurrence
+                    ? "2px solid var(--sentence-filter-focus-color, currentColor)"
+                    : "2px solid transparent",
                 outlineOffset: 2,
                 font: "inherit",
                 fontWeight: 600,
                 lineHeight: "inherit",
                 textAlign: "inherit",
                 cursor: unavailable ? "default" : "pointer",
-                opacity: unavailable ? 0.6 : 1,
+                opacity: unavailable ? 0.6 : 1
               }}
             >
               {shown}
@@ -1184,37 +1312,55 @@ export function SentenceFilter({
                 id={popoverId}
                 role="dialog"
                 aria-label={definition.label}
-                aria-describedby={definition.description ? `${popoverId}-description` : undefined}
+                aria-describedby={
+                  definition.description
+                    ? `${popoverId}-description`
+                    : undefined
+                }
                 tabIndex={-1}
                 data-sentence-filter-popover={currentOccurrence}
                 data-sentence-filter-key={segment.key}
                 style={{
                   ...popoverStyle,
-                  top: popoverLayout.placement === "below" ? "calc(100% + 0.5rem)" : "auto",
-                  bottom: popoverLayout.placement === "above" ? "calc(100% + 0.5rem)" : "auto",
+                  top:
+                    popoverLayout.placement === "below"
+                      ? "calc(100% + 0.5rem)"
+                      : "auto",
+                  bottom:
+                    popoverLayout.placement === "above"
+                      ? "calc(100% + 0.5rem)"
+                      : "auto",
                   left: popoverLayout.offsetX,
                   maxHeight: popoverLayout.maxHeight ?? popoverStyle.maxHeight,
-                  maxWidth: popoverLayout.maxWidth ?? popoverStyle.maxWidth,
+                  maxWidth: popoverLayout.maxWidth ?? popoverStyle.maxWidth
                 }}
               >
                 <span style={{ fontWeight: 650 }}>{definition.label}</span>
                 {definition.description ? (
-                  <span id={`${popoverId}-description`} style={{ fontSize: "0.88em", opacity: 0.78 }}>
+                  <span
+                    id={`${popoverId}-description`}
+                    style={{ fontSize: "0.88em", opacity: 0.78 }}
+                  >
                     {definition.description}
                   </span>
                 ) : null}
-                {renderControl ? renderControl({
-                  key: segment.key,
-                  value,
-                  filters,
-                  definition,
-                  setValue: (next, source = "programmatic") => setValue(segment.key, next, source),
-                  close,
-                }) : (
+                {renderControl ? (
+                  renderControl({
+                    key: segment.key,
+                    value,
+                    filters,
+                    definition,
+                    setValue: (next, source = "programmatic") =>
+                      setValue(segment.key, next, source),
+                    close
+                  })
+                ) : (
                   <DefaultControl
                     value={value}
                     definition={definition}
-                    setValue={(next, source) => setValue(segment.key, next, source)}
+                    setValue={(next, source) =>
+                      setValue(segment.key, next, source)
+                    }
                     close={close}
                   />
                 )}
@@ -1222,11 +1368,16 @@ export function SentenceFilter({
                   <button
                     type="button"
                     onClick={() => {
-                      const empty = definition.type === "multiselect" ? [] : null
+                      const empty =
+                        definition.type === "multiselect" ? [] : null
                       setValue(segment.key, empty, "clear")
                       close()
                     }}
-                    style={{ ...optionStyle, justifyContent: "center", border: "1px solid var(--semiotic-border, #cbd5e1)" }}
+                    style={{
+                      ...optionStyle,
+                      justifyContent: "center",
+                      border: "1px solid var(--semiotic-border, #cbd5e1)"
+                    }}
                   >
                     Clear {definition.label}
                   </button>

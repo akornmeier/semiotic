@@ -5,7 +5,7 @@ import type { AudienceProfile } from "./audienceProfile"
 import type { NavTreeNode } from "./navigationTree"
 import type {
   ChartReaderGrounding,
-  ChartReaderGroundingOptions,
+  ChartReaderGroundingOptions
 } from "./readerGrounding"
 import type {
   VacpActionDescriptor,
@@ -17,7 +17,7 @@ import type {
   VacpStateRequest,
   VacpStateSnapshot,
   VacpStateUpdate,
-  VacpWindowBridge,
+  VacpWindowBridge
 } from "./vacpTypes"
 
 export const SEMIOTIC_VACP_SET_POINT_SELECTION_ACTION =
@@ -109,9 +109,7 @@ export interface CreateSemioticVACPBridgeOptions {
   viewId?: string
   title?: string
   /** Static charts or a live getter used on every protocol read/action. */
-  charts:
-    | readonly SemioticVACPChart[]
-    | (() => readonly SemioticVACPChart[])
+  charts: readonly SemioticVACPChart[] | (() => readonly SemioticVACPChart[])
   /** JSON-safe snapshot of named LinkedCharts selections. */
   getSelections?: () => SerializedSelections
   /** Live observation buffer; the latest event per chart becomes VACP state. */

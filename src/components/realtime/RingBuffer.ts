@@ -48,13 +48,19 @@ export class RingBuffer<T> {
 
   peekOldest(): T | undefined {
     if (this._size === 0) return undefined
-    return this.buffer[(this.head - this._size + this._capacity) % this._capacity]
+    return this.buffer[
+      (this.head - this._size + this._capacity) % this._capacity
+    ]
   }
 
   [Symbol.iterator](): Iterator<T> {
     let i = 0
     const next = (): IteratorResult<T> => {
-      if (i >= this._size) return { done: true, value: undefined } as IteratorReturnResult<undefined>
+      if (i >= this._size)
+        return {
+          done: true,
+          value: undefined
+        } as IteratorReturnResult<undefined>
       return { done: false, value: this.get(i++)! }
     }
     return { next }
@@ -134,7 +140,7 @@ export class RingBuffer<T> {
   remove(predicate: (item: T) => boolean): T[] {
     const kept: T[] = []
     const removed: T[] = []
-    this.forEach(item => {
+    this.forEach((item) => {
       if (predicate(item)) {
         removed.push(item)
       } else {

@@ -18,14 +18,14 @@ describe("scalePadding", () => {
       windowMode: "sliding",
       arrowOfTime: "right",
       extentPadding: 0,
-      scalePadding,
+      scalePadding
     })
     store.ingest({
       inserts: [
         { x: 0, y: 0 },
-        { x: 100, y: 100 },
+        { x: 100, y: 100 }
       ],
-      bounded: true,
+      bounded: true
     })
     store.computeScene({ width: 400, height: 300 })
     return store

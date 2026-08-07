@@ -28,7 +28,11 @@ import {
   type GauntletProjectState,
   type GauntletPropertyDefinition
 } from "./gauntletPhysics"
-import { expandIds, resolvePopNegativeEntries, resolvePopPositiveIds } from "./gauntletEffects"
+import {
+  expandIds,
+  resolvePopNegativeEntries,
+  resolvePopPositiveIds
+} from "./gauntletEffects"
 
 function isProjectNegativeBody<TDatum extends Datum>(
   body: PhysicsBodyState,
@@ -37,8 +41,8 @@ function isProjectNegativeBody<TDatum extends Datum>(
   const datum = body.datum as GauntletBodyDatum<TDatum> | undefined
   return Boolean(
     datum?.__gauntlet &&
-      datum.projectId === projectId &&
-      datum.kind === NEGATIVE_KIND
+    datum.projectId === projectId &&
+    datum.kind === NEGATIVE_KIND
   )
 }
 
@@ -67,7 +71,11 @@ function resolveNegativeBodyIdsForPop<TDatum extends Datum>(
 ): string[] {
   const candidates = bodies
     .filter((body) => isProjectNegativeBody<TDatum>(body, project.id))
-    .sort((a, b) => negativeBodyOrdinal(a) - negativeBodyOrdinal(b) || a.id.localeCompare(b.id))
+    .sort(
+      (a, b) =>
+        negativeBodyOrdinal(a) - negativeBodyOrdinal(b) ||
+        a.id.localeCompare(b.id)
+    )
   const used = new Set<string>()
 
   return entries.map((entry) => {
@@ -75,7 +83,8 @@ function resolveNegativeBodyIdsForPop<TDatum extends Datum>(
       if (used.has(candidate.id)) return false
       return candidate.datum.property?.id === entry.propertyId
     })
-    if (!body) return projectNegativeId(project.id, entry.propertyId, entry.index)
+    if (!body)
+      return projectNegativeId(project.id, entry.propertyId, entry.index)
     used.add(body.id)
     return body.id
   })
@@ -101,7 +110,9 @@ export function computeGauntletBodyForce<TDatum extends Datum>(options: {
   projectPlacement: GauntletProjectPlacementFn<TDatum> | undefined
   positiveById: Map<string, GauntletPropertyDefinition>
   negativeById: Map<string, GauntletPropertyDefinition>
-  projectEvents: (project: GauntletProjectState<TDatum>) => readonly GauntletEvent[]
+  projectEvents: (
+    project: GauntletProjectState<TDatum>
+  ) => readonly GauntletEvent[]
   gateById: Map<string, GauntletLayout["gates"][number]>
   coreForceMode: "route" | "net"
   terminalBehavior: "outcome" | "hold-last"
@@ -126,8 +137,15 @@ export function computeGauntletBodyForce<TDatum extends Datum>(options: {
   const projectIndex = states.findIndex((state) => state.id === datum.projectId)
   const project = projectIndex >= 0 ? states[projectIndex] : undefined
   if (!project) return null
-  const placement = resolvePlacement(project, projectIndex, layout, projectPlacement)
-  const core = bodies.find((candidate) => candidate.id === projectCoreId(project.id))
+  const placement = resolvePlacement(
+    project,
+    projectIndex,
+    layout,
+    projectPlacement
+  )
+  const core = bodies.find(
+    (candidate) => candidate.id === projectCoreId(project.id)
+  )
   const spatialScale = gauntletSpatialScale(layout)
   const negativeLoad = project.negativeIds.reduce(
     (sum, id) => sum + (negativeById.get(id)?.load ?? 1),
@@ -141,7 +159,9 @@ export function computeGauntletBodyForce<TDatum extends Datum>(options: {
     if (property?.target) {
       const matchingBodies = bodies
         .filter((candidate) => {
-          const candidateDatum = candidate.datum as GauntletBodyDatum | undefined
+          const candidateDatum = candidate.datum as
+            | GauntletBodyDatum
+            | undefined
           return (
             candidateDatum?.__gauntlet &&
             candidateDatum.projectId === project.id &&
@@ -217,7 +237,11 @@ export function computeGauntletBodyForce<TDatum extends Datum>(options: {
           }
         : { x: 0, y: 0 }
     return settleAwareForce(body, {
-      x: (target.x - body.x) * 28 - (body.vx - core.vx) * 3 + pull.x + forward * 0.01,
+      x:
+        (target.x - body.x) * 28 -
+        (body.vx - core.vx) * 3 +
+        pull.x +
+        forward * 0.01,
       y: (target.y - body.y) * 28 - (body.vy - core.vy) * 3 + pull.y - lift
     })
   }
@@ -269,7 +293,12 @@ export function spawnBodiesForGauntletEffect<TDatum extends Datum>(options: {
   coreBody?: GauntletCoreBodyFn<TDatum>
   popBodies: (
     ids: string[],
-    options?: { color?: string; durationMs?: number; radius?: number; scale?: number }
+    options?: {
+      color?: string
+      durationMs?: number
+      radius?: number
+      scale?: number
+    }
   ) => unknown
   /** Uniform pop-burst scale (see StreamPhysicsPopOptions.scale). */
   popScale?: number
@@ -369,7 +398,11 @@ export function projectRouteTarget<TDatum extends Datum>(
   terminalBehavior: "outcome" | "hold-last"
 ): { x: number; y: number } {
   const spatialScale = gauntletSpatialScale(layout)
-  if (project.killed) return { x: project.metrics.lastX ?? placement.graveyardX, y: placement.graveyardY }
+  if (project.killed)
+    return {
+      x: project.metrics.lastX ?? placement.graveyardX,
+      y: placement.graveyardY
+    }
   const finalEvent = events[events.length - 1]
   if (!finalEvent) return { x: placement.socketX, y: placement.routeY }
   const waitingForCapacity = events.find((event) => {
@@ -381,10 +414,13 @@ export function projectRouteTarget<TDatum extends Datum>(
   const routeElapsed = waitingForCapacity
     ? Math.min(elapsed, waitingForCapacity.time)
     : elapsed
-  const successful = project.outcome === "built" || project.outcome === "built_diminished"
+  const successful =
+    project.outcome === "built" || project.outcome === "built_diminished"
   if (routeElapsed > finalEvent.time + 0.85) {
     if (terminalBehavior === "hold-last") {
-      const gate = finalEvent.gateId ? gateById.get(finalEvent.gateId) : undefined
+      const gate = finalEvent.gateId
+        ? gateById.get(finalEvent.gateId)
+        : undefined
       return {
         x: finalEvent.routeX ?? gate?.x ?? placement.socketX,
         y: finalEvent.routeY ?? placement.routeY
@@ -405,7 +441,9 @@ export function projectRouteTarget<TDatum extends Datum>(
       return {
         time: event.time,
         x: event.routeX ?? gate?.x ?? placement.startX,
-        y: event.routeY ?? placement.routeY + Math.min(180, burden) * 0.28 * spatialScale
+        y:
+          event.routeY ??
+          placement.routeY + Math.min(180, burden) * 0.28 * spatialScale
       }
     })
   ].sort((a, b) => a.time - b.time)

@@ -64,7 +64,8 @@ export const waffleLayout: CustomLayout<WaffleConfig> = (ctx) => {
   if (cellW <= 0 || cellH <= 0) return { nodes: [] }
 
   // Build per-category cell allocations.
-  const getCategory = resolveStringOrFn(cfg.categoryAccessor) ?? (() => "_default")
+  const getCategory =
+    resolveStringOrFn(cfg.categoryAccessor) ?? (() => "_default")
   const getValue = resolveNumberOrFn(cfg.valueAccessor) ?? (() => 1)
 
   const totals = new Map<string, number>()
@@ -103,7 +104,10 @@ export const waffleLayout: CustomLayout<WaffleConfig> = (ctx) => {
 
   // Allocate integer cell counts proportional to category share.
   // Use largest-remainder method to avoid drift from rounding each independently.
-  const exactCounts = finalOrder.map((c) => ({ cat: c, exact: ((totals.get(c) ?? 0) / grandTotal) * totalCells }))
+  const exactCounts = finalOrder.map((c) => ({
+    cat: c,
+    exact: ((totals.get(c) ?? 0) / grandTotal) * totalCells
+  }))
   const floored = exactCounts.map((r) => ({ ...r, count: Math.floor(r.exact) }))
   const assigned = floored.reduce((s, r) => s + r.count, 0)
   // Distribute leftover cells to categories with the highest remainder.
@@ -122,9 +126,15 @@ export const waffleLayout: CustomLayout<WaffleConfig> = (ctx) => {
   // therefore filtered out as "internal" by the default tooltip's key
   // scanner, producing empty tooltips. Mirrors the marimekko recipe's
   // datum-shaping pattern.
-  const categoryKey = typeof cfg.categoryAccessor === "string" ? cfg.categoryAccessor : "category"
-  const valueKey = typeof cfg.valueAccessor === "string" ? cfg.valueAccessor : "value"
-  const buildCellDatum = (cat: string, cellIndex: number, count: number): Datum =>
+  const categoryKey =
+    typeof cfg.categoryAccessor === "string" ? cfg.categoryAccessor : "category"
+  const valueKey =
+    typeof cfg.valueAccessor === "string" ? cfg.valueAccessor : "value"
+  const buildCellDatum = (
+    cat: string,
+    cellIndex: number,
+    count: number
+  ): Datum =>
     createSafeDatum((set) => {
       // Canonical keys so consumers writing portable tooltips can rely
       // on `data.category` / `data.value` regardless of accessor names.
@@ -166,7 +176,7 @@ export const waffleLayout: CustomLayout<WaffleConfig> = (ctx) => {
         style: { fill: color, stroke: "none" },
         datum: buildCellDatum(slot.cat, cellIndex, slot.count),
         group: slot.cat,
-        _transitionKey: `waffle-${slot.cat}-${n}`,
+        _transitionKey: `waffle-${slot.cat}-${n}`
       })
       cellIndex++
     }
@@ -224,19 +234,26 @@ export interface AllocateCellsOptions {
 export function allocateCells<T extends CellWeight>(
   weights: readonly T[],
   totalCells: number,
-  opts?: AllocateCellsOptions,
+  opts?: AllocateCellsOptions
 ): AllocatedCells<T>[] {
-  const cellBudget = Number.isFinite(totalCells) ? Math.max(0, Math.floor(totalCells)) : 0
-  const safeWeight = (weight: number) => Number.isFinite(weight) ? Math.max(0, weight) : 0
+  const cellBudget = Number.isFinite(totalCells)
+    ? Math.max(0, Math.floor(totalCells))
+    : 0
+  const safeWeight = (weight: number) =>
+    Number.isFinite(weight) ? Math.max(0, weight) : 0
   const positiveCategoryCount = weights.reduce(
     (count, weight) => count + (safeWeight(weight.weight) > 0 ? 1 : 0),
-    0,
+    0
   )
   const requestedMin = Math.max(0, Math.floor(opts?.minPerCategory ?? 0))
-  const minPer = positiveCategoryCount > 0
-    ? Math.min(requestedMin, Math.floor(cellBudget / positiveCategoryCount))
-    : 0
-  const total = weights.reduce((sum, weight) => sum + safeWeight(weight.weight), 0)
+  const minPer =
+    positiveCategoryCount > 0
+      ? Math.min(requestedMin, Math.floor(cellBudget / positiveCategoryCount))
+      : 0
+  const total = weights.reduce(
+    (sum, weight) => sum + safeWeight(weight.weight),
+    0
+  )
   if (cellBudget <= 0 || total <= 0) {
     return weights.map((w) => ({ ...w, exact: 0, cells: 0, remainder: 0 }))
   }
@@ -248,7 +265,7 @@ export function allocateCells<T extends CellWeight>(
       ...w,
       exact,
       cells: weight > 0 ? Math.max(minPer, Math.floor(exact)) : 0,
-      remainder: exact - Math.floor(exact),
+      remainder: exact - Math.floor(exact)
     }
   })
 
@@ -258,7 +275,12 @@ export function allocateCells<T extends CellWeight>(
   while (assigned > cellBudget) {
     const reducible = groups
       .filter((g) => g.cells > minPer)
-      .sort((a, b) => b.cells - a.cells || a.remainder - b.remainder || a.key.localeCompare(b.key))[0]
+      .sort(
+        (a, b) =>
+          b.cells - a.cells ||
+          a.remainder - b.remainder ||
+          a.key.localeCompare(b.key)
+      )[0]
     if (!reducible) break
     reducible.cells--
     assigned--
@@ -268,9 +290,10 @@ export function allocateCells<T extends CellWeight>(
   const ranked = groups
     .filter((group) => safeWeight(group.weight) > 0)
     .sort(
-      (a, b) => b.remainder - a.remainder
-        || safeWeight(b.weight) - safeWeight(a.weight)
-        || a.key.localeCompare(b.key),
+      (a, b) =>
+        b.remainder - a.remainder ||
+        safeWeight(b.weight) - safeWeight(a.weight) ||
+        a.key.localeCompare(b.key)
     )
   for (let i = 0; assigned < cellBudget; i++) {
     ranked[i % ranked.length].cells++
@@ -280,12 +303,16 @@ export function allocateCells<T extends CellWeight>(
   return groups
 }
 
-function resolveStringOrFn<T>(a: string | ((d: Datum) => T) | undefined): ((d: Datum) => T) | null {
+function resolveStringOrFn<T>(
+  a: string | ((d: Datum) => T) | undefined
+): ((d: Datum) => T) | null {
   if (a == null) return null
   if (typeof a === "function") return a
   return (d: Datum) => d[a] as T
 }
-function resolveNumberOrFn(a: string | ((d: Datum) => number) | undefined): ((d: Datum) => number) | null {
+function resolveNumberOrFn(
+  a: string | ((d: Datum) => number) | undefined
+): ((d: Datum) => number) | null {
   if (a == null) return null
   if (typeof a === "function") return a
   return (d: Datum) => Number(d[a])

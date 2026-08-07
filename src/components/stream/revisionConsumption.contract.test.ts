@@ -14,19 +14,21 @@ import { assertUnconsumedSceneRevisionSurvivesLaterUpdate } from "./test-utils/r
 function expectSceneRevisionToSurviveLaterUpdate(
   hostName: string,
   initial: UpdateResult,
-  later: UpdateResult,
+  later: UpdateResult
 ) {
   const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined)
   try {
     const probe = assertUnconsumedSceneRevisionSurvivesLaterUpdate(
       initial,
       later,
-      hostName,
+      hostName
     )
     probe.diagnostics.afterCompute(probe.later, false, false)
-    expect(warn).toHaveBeenCalledWith(expect.stringContaining(
-      "observed scene-affecting revisions without a scene rebuild",
-    ))
+    expect(warn).toHaveBeenCalledWith(
+      expect.stringContaining(
+        "observed scene-affecting revisions without a scene rebuild"
+      )
+    )
     expect(warn).toHaveBeenCalledWith(expect.stringContaining(hostName))
   } finally {
     warn.mockRestore()
@@ -35,7 +37,7 @@ function expectSceneRevisionToSurviveLaterUpdate(
 
 function expectDuplicateFullSceneComputation(
   hostName: string,
-  result: UpdateResult,
+  result: UpdateResult
 ) {
   const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined)
   try {
@@ -49,9 +51,11 @@ function expectDuplicateFullSceneComputation(
     expect(duplicate.wasUnconsumed).toBe(false)
     diagnostics.afterCompute(duplicate, true, false)
 
-    expect(warn).toHaveBeenCalledWith(expect.stringContaining(
-      "performed scene rebuild with unchanged scene revisions",
-    ))
+    expect(warn).toHaveBeenCalledWith(
+      expect.stringContaining(
+        "performed scene rebuild with unchanged scene revisions"
+      )
+    )
     expect(warn).toHaveBeenCalledWith(expect.stringContaining(hostName))
   } finally {
     warn.mockRestore()
@@ -67,7 +71,7 @@ function xyConfig(): PipelineConfig {
     arrowOfTime: "right",
     extentPadding: 0.1,
     xAccessor: "x",
-    yAccessor: "y",
+    yAccessor: "y"
   }
 }
 
@@ -81,7 +85,7 @@ function ordinalConfig(): OrdinalPipelineConfig {
     projection: "vertical",
     categoryAccessor: "category",
     valueAccessor: "value",
-    dataIdAccessor: "id",
+    dataIdAccessor: "id"
   }
 }
 
@@ -91,7 +95,7 @@ function networkConfig(): NetworkPipelineConfig {
     nodeIDAccessor: "id",
     sourceAccessor: "source",
     targetAccessor: "target",
-    valueAccessor: "value",
+    valueAccessor: "value"
   }
 }
 
@@ -99,7 +103,7 @@ function geoConfig(): GeoPipelineConfig {
   return {
     projection: "mercator",
     xAccessor: "lon",
-    yAccessor: "lat",
+    yAccessor: "lat"
   }
 }
 
@@ -108,13 +112,13 @@ describe("scene revision consumption contract", () => {
     const store = new PipelineStore(xyConfig())
     const initial = store.ingestWithResult({
       inserts: [{ x: 1, y: 2 }],
-      bounded: true,
+      bounded: true
     })
     store.restyleScene(null)
     expectSceneRevisionToSurviveLaterUpdate(
       "StreamXYFrame",
       initial,
-      store.getLastUpdateResult(),
+      store.getLastUpdateResult()
     )
     expectDuplicateFullSceneComputation("StreamXYFrame", initial)
   })
@@ -123,13 +127,13 @@ describe("scene revision consumption contract", () => {
     const store = new OrdinalPipelineStore(ordinalConfig())
     const initial = store.ingestWithResult({
       inserts: [{ id: "a", category: "A", value: 2 }],
-      bounded: true,
+      bounded: true
     })
     store.restyleScene(null)
     expectSceneRevisionToSurviveLaterUpdate(
       "StreamOrdinalFrame",
       initial,
-      store.getLastUpdateResult(),
+      store.getLastUpdateResult()
     )
     expectDuplicateFullSceneComputation("StreamOrdinalFrame", initial)
   })
@@ -139,13 +143,13 @@ describe("scene revision consumption contract", () => {
     const initial = store.ingestBoundedWithResult(
       [{ id: "a" }, { id: "b" }],
       [{ source: "a", target: "b", value: 1 }],
-      [600, 400],
+      [600, 400]
     )
     store.restyleScene(null)
     expectSceneRevisionToSurviveLaterUpdate(
       "StreamNetworkFrame",
       initial,
-      store.getLastUpdateResult(),
+      store.getLastUpdateResult()
     )
     expectDuplicateFullSceneComputation("StreamNetworkFrame", initial)
   })
@@ -157,7 +161,7 @@ describe("scene revision consumption contract", () => {
     expectSceneRevisionToSurviveLaterUpdate(
       "StreamGeoFrame",
       initial,
-      store.getLastUpdateResult(),
+      store.getLastUpdateResult()
     )
     expectDuplicateFullSceneComputation("StreamGeoFrame", initial)
   })
@@ -169,13 +173,13 @@ describe("scene revision consumption contract", () => {
       x: 20,
       y: 20,
       mass: 1,
-      shape: { type: "circle", radius: 4 },
+      shape: { type: "circle", radius: 4 }
     })
     store.setPaused(true)
     expectSceneRevisionToSurviveLaterUpdate(
       "StreamPhysicsFrame",
       initial,
-      store.getLastUpdateResult(),
+      store.getLastUpdateResult()
     )
     expectDuplicateFullSceneComputation("StreamPhysicsFrame", initial)
   })

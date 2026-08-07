@@ -29,10 +29,12 @@ export function MinimapBrushOverlay({
   scales,
   brushDirection,
   extent,
-  onBrush,
+  onBrush
 }: MinimapBrushOverlayProps) {
   const svgRef = useRef<SVGSVGElement>(null)
-  const moveBrushRef = useRef<((selection: [number, number] | null) => void) | null>(null)
+  const moveBrushRef = useRef<
+    ((selection: [number, number] | null) => void) | null
+  >(null)
   const isUpdatingRef = useRef(false)
 
   const totalWidth = width + margin.left + margin.right
@@ -43,9 +45,16 @@ export function MinimapBrushOverlay({
 
     const g = select(svgRef.current).select<SVGGElement>(".brush-group")
 
-    const brush = brushDirection === "x"
-      ? brushX().extent([[0, 0], [width, height]])
-      : brushY().extent([[0, 0], [width, height]])
+    const brush =
+      brushDirection === "x"
+        ? brushX().extent([
+            [0, 0],
+            [width, height]
+          ])
+        : brushY().extent([
+            [0, 0],
+            [width, height]
+          ])
 
     brush.on("brush end", (event: D3BrushEvent<SVGElement>) => {
       if (isUpdatingRef.current) return
@@ -61,9 +70,10 @@ export function MinimapBrushOverlay({
       const inv = scale.invert
       if (!inv) return
 
-      const domain: [number, number] = brushDirection === "x"
-        ? [inv(sel[0]), inv(sel[1])]
-        : [inv(sel[0]), inv(sel[1])]
+      const domain: [number, number] =
+        brushDirection === "x"
+          ? [inv(sel[0]), inv(sel[1])]
+          : [inv(sel[0]), inv(sel[1])]
 
       onBrush(domain)
     })
@@ -108,10 +118,13 @@ export function MinimapBrushOverlay({
         position: "absolute",
         top: 0,
         left: 0,
-        pointerEvents: "all",
+        pointerEvents: "all"
       }}
     >
-      <g className="brush-group" transform={`translate(${margin.left},${margin.top})`} />
+      <g
+        className="brush-group"
+        transform={`translate(${margin.left},${margin.top})`}
+      />
     </svg>
   )
 }

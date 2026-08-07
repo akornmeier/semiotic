@@ -114,7 +114,8 @@ export class WindowAccumulator {
     const hop = config.hop ?? config.size
     this.hop = hop > 0 && hop <= config.size ? hop : config.size
     this.gap = config.gap ?? config.size
-    this.retain = config.retain != null && config.retain > 0 ? config.retain : Infinity
+    this.retain =
+      config.retain != null && config.retain > 0 ? config.retain : Infinity
   }
 
   /** Incorporate one event. Non-finite time/value are ignored. */
@@ -225,7 +226,7 @@ export class WindowAccumulator {
   }
 
   private emitSessions(): AggregatedWindow[] {
-    return this.sessions.map(s => {
+    return this.sessions.map((s) => {
       // A session is still open if the watermark sits within `gap` of
       // its end — another close-by event could still extend it.
       const partial = this.latest - s.end < this.gap
@@ -248,7 +249,7 @@ export class WindowAccumulator {
       min: stats.min,
       max: stats.max,
       stddev: stats.stddev,
-      partial,
+      partial
     }
   }
 

@@ -1,4 +1,8 @@
-import { STREAMING_PALETTE, resolveCategoricalPalette, resolveExplicitColor } from "../charts/shared/colorUtils"
+import {
+  STREAMING_PALETTE,
+  resolveCategoricalPalette,
+  resolveExplicitColor
+} from "../charts/shared/colorUtils"
 import { schemeCategory10 } from "../charts/shared/colorPalettes"
 
 /**
@@ -48,7 +52,9 @@ export function buildResolveColor(
   colorScheme?: string | string[] | Record<string, string>
 ): (key: string) => string {
   const colorMap =
-    colorScheme && typeof colorScheme === "object" && !Array.isArray(colorScheme)
+    colorScheme &&
+    typeof colorScheme === "object" &&
+    !Array.isArray(colorScheme)
       ? (colorScheme as Record<string, string>)
       : undefined
 
@@ -68,7 +74,8 @@ export function buildResolveColor(
       if (mapped) return mapped
     }
     let hash = 0
-    for (let i = 0; i < key.length; i++) hash = (hash * 31 + key.charCodeAt(i)) | 0
+    for (let i = 0; i < key.length; i++)
+      hash = (hash * 31 + key.charCodeAt(i)) | 0
     return palette[Math.abs(hash) % palette.length] ?? "#4e79a7"
   }
 }

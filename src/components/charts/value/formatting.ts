@@ -34,7 +34,7 @@ export function buildFormatter(
       style: "currency",
       currency,
       maximumFractionDigits: precision,
-      minimumFractionDigits: precision,
+      minimumFractionDigits: precision
     })
     return (v) => nf.format(v)
   }
@@ -44,7 +44,7 @@ export function buildFormatter(
     const nf = new Intl.NumberFormat(locale, {
       style: "percent",
       maximumFractionDigits: precision,
-      minimumFractionDigits: 0,
+      minimumFractionDigits: 0
     })
     return (v) => nf.format(v)
   }
@@ -54,7 +54,7 @@ export function buildFormatter(
     const nf = new Intl.NumberFormat(locale, {
       notation: "compact",
       maximumFractionDigits: precision,
-      minimumFractionDigits: 0,
+      minimumFractionDigits: 0
     })
     return (v) => nf.format(v)
   }
@@ -68,7 +68,7 @@ export function buildFormatter(
   const nf = new Intl.NumberFormat(locale, {
     notation: ctx.notation ?? "standard",
     maximumFractionDigits: precision,
-    minimumFractionDigits: 0,
+    minimumFractionDigits: 0
   })
   return (v) => nf.format(v)
 }
@@ -153,7 +153,7 @@ export function formatDeltaPercent(
     style: "percent",
     maximumFractionDigits: precision,
     minimumFractionDigits: 0,
-    signDisplay: "exceptZero",
+    signDisplay: "exceptZero"
   })
   return nf.format(ratio)
 }

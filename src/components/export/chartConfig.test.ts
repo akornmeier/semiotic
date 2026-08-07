@@ -1,18 +1,27 @@
 import { describe, it, expect } from "vitest"
-import { toConfig, fromConfig, toURL, fromURL, configToJSX } from "./chartConfig"
+import {
+  toConfig,
+  fromConfig,
+  toURL,
+  fromURL,
+  configToJSX
+} from "./chartConfig"
 import type { ChartConfig } from "./chartConfig"
 import type { Datum } from "../charts/shared/datumTypes"
 import { defineChartRecipe } from "../ai/chartRecipes"
 import {
   registerChartRecipe,
-  unregisterChartRecipe,
+  unregisterChartRecipe
 } from "../ai/chartRecipeRegistry"
 
 // ── toConfig ───────────────────────────────────────────────────────────
 
 describe("toConfig", () => {
   it("creates a config with component name and version", () => {
-    const config = toConfig("LineChart", { xAccessor: "time", yAccessor: "value" })
+    const config = toConfig("LineChart", {
+      xAccessor: "time",
+      yAccessor: "value"
+    })
     expect(config.component).toBe("LineChart")
     expect(config.version).toBe("1")
     expect(config.createdAt).toBeTruthy()
@@ -68,38 +77,65 @@ describe("toConfig", () => {
   })
 
   it("excludes data when includeData is false", () => {
-    const config = toConfig("LineChart", {
-      data: [{ x: 1, y: 2 }],
-      xAccessor: "x"
-    }, { includeData: false })
+    const config = toConfig(
+      "LineChart",
+      {
+        data: [{ x: 1, y: 2 }],
+        xAccessor: "x"
+      },
+      { includeData: false }
+    )
     expect(config.props.data).toBeUndefined()
     expect(config.props.xAccessor).toBe("x")
   })
 
   it("excludes all public data collections when includeData is false", () => {
-    const config = toConfig("FlowMap", {
-      data: [{ id: "raw" }],
-      nodes: [{ id: "sf" }],
-      edges: [{ source: "sf", target: "nyc" }],
-      points: [{ lon: -122.4, lat: 37.8 }],
-      areas: [{ id: "west" }],
-      lines: [{ coordinates: [[-122.4, 37.8], [-74, 40.7]] }],
-      flows: [{ source: "sf", target: "nyc", value: 10 }],
-      valueAccessor: "value",
-    }, { includeData: false })
+    const config = toConfig(
+      "FlowMap",
+      {
+        data: [{ id: "raw" }],
+        nodes: [{ id: "sf" }],
+        edges: [{ source: "sf", target: "nyc" }],
+        points: [{ lon: -122.4, lat: 37.8 }],
+        areas: [{ id: "west" }],
+        lines: [
+          {
+            coordinates: [
+              [-122.4, 37.8],
+              [-74, 40.7]
+            ]
+          }
+        ],
+        flows: [{ source: "sf", target: "nyc", value: 10 }],
+        valueAccessor: "value"
+      },
+      { includeData: false }
+    )
 
     expect(config.props).toMatchObject({ valueAccessor: "value" })
-    for (const key of ["data", "nodes", "edges", "points", "areas", "lines", "flows"]) {
+    for (const key of [
+      "data",
+      "nodes",
+      "edges",
+      "points",
+      "areas",
+      "lines",
+      "flows"
+    ]) {
       expect(config.props[key]).toBeUndefined()
     }
   })
 
   it("keeps configuration arrays when includeData is false", () => {
-    const config = toConfig("ScatterplotMatrix", {
-      data: [{ a: 1, b: 2 }],
-      fields: ["a", "b"],
-      size: [600, 400],
-    }, { includeData: false })
+    const config = toConfig(
+      "ScatterplotMatrix",
+      {
+        data: [{ a: 1, b: 2 }],
+        fields: ["a", "b"],
+        size: [600, 400]
+      },
+      { includeData: false }
+    )
 
     expect(config.props.data).toBeUndefined()
     expect(config.props.fields).toEqual(["a", "b"])
@@ -107,19 +143,30 @@ describe("toConfig", () => {
   })
 
   it("keeps non-row geo and series configuration when includeData is false", () => {
-    const choropleth = toConfig("ChoroplethMap", {
-      areas: "world-110m",
-      valueAccessor: "population",
-    }, { includeData: false })
-    const multiAxis = toConfig("MultiAxisLineChart", {
-      data: [{ x: 1, a: 2, b: 3 }],
-      xAccessor: "x",
-      series: [{ yAccessor: "a" }, { yAccessor: "b" }],
-    }, { includeData: false })
+    const choropleth = toConfig(
+      "ChoroplethMap",
+      {
+        areas: "world-110m",
+        valueAccessor: "population"
+      },
+      { includeData: false }
+    )
+    const multiAxis = toConfig(
+      "MultiAxisLineChart",
+      {
+        data: [{ x: 1, a: 2, b: 3 }],
+        xAccessor: "x",
+        series: [{ yAccessor: "a" }, { yAccessor: "b" }]
+      },
+      { includeData: false }
+    )
 
     expect(choropleth.props.areas).toBe("world-110m")
     expect(multiAxis.props.data).toBeUndefined()
-    expect(multiAxis.props.series).toEqual([{ yAccessor: "a" }, { yAccessor: "b" }])
+    expect(multiAxis.props.series).toEqual([
+      { yAccessor: "a" },
+      { yAccessor: "b" }
+    ])
   })
 
   it("includes data by default", () => {
@@ -144,7 +191,7 @@ describe("toConfig", () => {
   it("throws for unknown component", () => {
     expect(() => toConfig("FakeChart", {})).toThrow("Unknown component")
     expect(() =>
-      toConfig("XYCustomChart", { layout: () => ({ nodes: [] }) }),
+      toConfig("XYCustomChart", { layout: () => ({ nodes: [] }) })
     ).toThrow("Unknown component")
   })
 
@@ -156,16 +203,18 @@ describe("toConfig", () => {
       portability: "portable",
       layout: { id: "semiotic.layout.portable" },
       layoutConfigSchema: { type: "object", properties: {} },
-      dataRoles: [{ role: "value", field: "value", semanticType: "quantitative" }],
+      dataRoles: [
+        { role: "value", field: "value", semanticType: "quantitative" }
+      ],
       intents: ["explanation"],
       designContract: { whyCustom: "Portable fixture." },
-      accessibility: {},
+      accessibility: {}
     })
     registerChartRecipe(recipe)
     try {
       const config = toConfig(recipe.id, {
         data: [{ value: 4 }],
-        layoutConfig: { columns: 10 },
+        layoutConfig: { columns: 10 }
       })
       expect(config).toMatchObject({
         component: "ChartRecipe",
@@ -173,8 +222,8 @@ describe("toConfig", () => {
         portable: true,
         props: {
           data: [{ value: 4 }],
-          layoutConfig: { columns: 10 },
-        },
+          layoutConfig: { columns: 10 }
+        }
       })
       const roundTrip = fromConfig(config)
       expect(roundTrip.componentName).toBe("ChartRecipe")
@@ -182,8 +231,8 @@ describe("toConfig", () => {
       expect(roundTrip.props.layoutConfig).toEqual({ columns: 10 })
       expect(() =>
         toConfig(recipe.id, {
-          layoutConfig: { columns: 10, label: () => "A" },
-        }),
+          layoutConfig: { columns: 10, label: () => "A" }
+        })
       ).toThrow(/not JSON-safe/)
     } finally {
       unregisterChartRecipe(recipe.id)
@@ -196,23 +245,25 @@ describe("toConfig", () => {
       name: "Local swarm",
       frameFamily: "XYCustomChart",
       portability: "local",
-      dataRoles: [{ role: "value", field: "value", semanticType: "quantitative" }],
+      dataRoles: [
+        { role: "value", field: "value", semanticType: "quantitative" }
+      ],
       intents: ["monitoring"],
       designContract: { whyCustom: "Event identity matters." },
-      accessibility: {},
+      accessibility: {}
     })
     registerChartRecipe(recipe)
     try {
       const config = toConfig(recipe.id, {
         data: [{ value: 4 }],
-        layout: () => ({ nodes: [] }),
+        layout: () => ({ nodes: [] })
       })
       expect(config.component).toBe("ChartRecipe")
       expect(config.portable).toBe(false)
       expect(config.reason).toMatch(/non-serializable/)
       expect(config.manifest).toMatchObject({
         name: "Local swarm",
-        intents: ["monitoring"],
+        intents: ["monitoring"]
       })
       expect(config.props.layout).toBeUndefined()
       const roundTrip = fromConfig(config)
@@ -234,17 +285,21 @@ describe("toConfig", () => {
       dataRoles: [{ role: "location", field: "id", semanticType: "nominal" }],
       intents: ["explanation"],
       designContract: { whyCustom: "Portable fixture." },
-      accessibility: {},
+      accessibility: {}
     })
     registerChartRecipe(recipe)
     try {
-      const config = toConfig(recipe.id, {
-        points: [{ id: "sf" }],
-        areas: [{ id: "west" }],
-        lines: [{ id: "route" }],
-        flows: [{ source: "sf", target: "nyc" }],
-        layoutConfig: { projection: "mercator" },
-      }, { includeData: false })
+      const config = toConfig(
+        recipe.id,
+        {
+          points: [{ id: "sf" }],
+          areas: [{ id: "west" }],
+          lines: [{ id: "route" }],
+          flows: [{ source: "sf", target: "nyc" }],
+          layoutConfig: { projection: "mercator" }
+        },
+        { includeData: false }
+      )
 
       expect(config.props.layoutConfig).toEqual({ projection: "mercator" })
       for (const key of ["points", "areas", "lines", "flows"]) {
@@ -260,7 +315,10 @@ describe("toConfig", () => {
 
 describe("fromConfig", () => {
   it("extracts component name and props", () => {
-    const config = toConfig("BarChart", { categoryAccessor: "month", valueAccessor: "sales" })
+    const config = toConfig("BarChart", {
+      categoryAccessor: "month",
+      valueAccessor: "sales"
+    })
     const { componentName, props } = fromConfig(config)
     expect(componentName).toBe("BarChart")
     expect(props.categoryAccessor).toBe("month")
@@ -274,20 +332,30 @@ describe("fromConfig", () => {
   })
 
   it("throws for missing component", () => {
-    expect(() => fromConfig({ props: {}, version: "1", createdAt: "" } as ChartConfig)).toThrow("missing component")
+    expect(() =>
+      fromConfig({ props: {}, version: "1", createdAt: "" } as ChartConfig)
+    ).toThrow("missing component")
   })
 
   it("throws for missing props", () => {
-    expect(() => fromConfig({ component: "LineChart", version: "1", createdAt: "" } as ChartConfig)).toThrow("missing component or props")
+    expect(() =>
+      fromConfig({
+        component: "LineChart",
+        version: "1",
+        createdAt: ""
+      } as ChartConfig)
+    ).toThrow("missing component or props")
   })
 
   it("throws for unknown component", () => {
-    expect(() => fromConfig({
-      component: "UnknownWidget",
-      props: {},
-      version: "1",
-      createdAt: ""
-    })).toThrow("Unknown component")
+    expect(() =>
+      fromConfig({
+        component: "UnknownWidget",
+        props: {},
+        version: "1",
+        createdAt: ""
+      })
+    ).toThrow("Unknown component")
   })
 })
 
@@ -348,16 +416,17 @@ describe("configToJSX", () => {
       createdAt: ""
     }
     const jsx = configToJSX(config)
-    expect(jsx).toContain('<LineChart')
+    expect(jsx).toContain("<LineChart")
     expect(jsx).toContain('xAccessor="time"')
-    expect(jsx).toContain('/>')
+    expect(jsx).toContain("/>")
   })
 
   it("renders boolean true as shorthand", () => {
     const jsx = configToJSX({
       component: "LineChart",
       props: { showPoints: true },
-      version: "1", createdAt: ""
+      version: "1",
+      createdAt: ""
     })
     expect(jsx).toContain("  showPoints")
     expect(jsx).not.toContain("showPoints={true}")
@@ -367,7 +436,8 @@ describe("configToJSX", () => {
     const jsx = configToJSX({
       component: "LineChart",
       props: { showGrid: false },
-      version: "1", createdAt: ""
+      version: "1",
+      createdAt: ""
     })
     expect(jsx).toContain("showGrid={false}")
   })
@@ -376,7 +446,8 @@ describe("configToJSX", () => {
     const jsx = configToJSX({
       component: "Scatterplot",
       props: { pointRadius: 5 },
-      version: "1", createdAt: ""
+      version: "1",
+      createdAt: ""
     })
     expect(jsx).toContain("pointRadius={5}")
   })
@@ -385,7 +456,8 @@ describe("configToJSX", () => {
     const jsx = configToJSX({
       component: "LineChart",
       props: { margin: { top: 10, right: 20 } },
-      version: "1", createdAt: ""
+      version: "1",
+      createdAt: ""
     })
     expect(jsx).toContain("margin={")
     expect(jsx).toContain('"top"')
@@ -395,7 +467,8 @@ describe("configToJSX", () => {
     const jsx = configToJSX({
       component: "LineChart",
       props: { size: [600, 400] },
-      version: "1", createdAt: ""
+      version: "1",
+      createdAt: ""
     })
     expect(jsx).toContain("size={[600,400]}")
   })
@@ -407,7 +480,7 @@ describe("configToJSX", () => {
       portable: false,
       props: { layoutConfig: { columns: 10 } },
       version: "1",
-      createdAt: "",
+      createdAt: ""
     })
 
     expect(jsx).toContain("<ChartRecipe")

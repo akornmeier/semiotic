@@ -32,10 +32,13 @@ import { ProcessSankey } from "./ProcessSankey"
 import { TooltipProvider } from "../../store/TooltipStore"
 import type {
   ProcessSankeyBandSpec,
-  ProcessSankeyLayoutConfig,
+  ProcessSankeyLayoutConfig
 } from "./processSankey/streamingLayout"
 import type { NetworkLayoutContext } from "../../stream/networkCustomLayout"
-import type { NetworkSceneEdge, NetworkSceneNode } from "../../stream/networkTypes"
+import type {
+  NetworkSceneEdge,
+  NetworkSceneNode
+} from "../../stream/networkTypes"
 
 // ── Real-geometry Path2D + ctx ──────────────────────────────────────────
 
@@ -47,7 +50,10 @@ function parsePath(d: string): Cmd[] {
   let m: RegExpExecArray | null
   while ((m = re.exec(d)) !== null) {
     const kind = m[1].toUpperCase() as "M" | "L" | "C"
-    const nums = m[2].split(/[\s,]+/).map(parseFloat).filter((n) => !isNaN(n))
+    const nums = m[2]
+      .split(/[\s,]+/)
+      .map(parseFloat)
+      .filter((n) => !isNaN(n))
     if (kind === "C" && nums.length >= 6) {
       points.push({ kind, x: nums[4], y: nums[5] })
     } else if ((kind === "M" || kind === "L") && nums.length >= 2) {
@@ -63,17 +69,27 @@ function pointInPolygon(pts: Cmd[], x: number, y: number): boolean {
   if (pts.length < 3) return false
   let inside = false
   for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
-    const xi = pts[i].x, yi = pts[i].y
-    const xj = pts[j].x, yj = pts[j].y
-    const intersect = ((yi > y) !== (yj > y)) &&
-      (x < ((xj - xi) * (y - yi)) / ((yj - yi) || 1e-12) + xi)
+    const xi = pts[i].x,
+      yi = pts[i].y
+    const xj = pts[j].x,
+      yj = pts[j].y
+    const intersect =
+      yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi || 1e-12) + xi
     if (intersect) inside = !inside
   }
   return inside
 }
 
-function pointToSegmentDist(px: number, py: number, ax: number, ay: number, bx: number, by: number): number {
-  const dx = bx - ax, dy = by - ay
+function pointToSegmentDist(
+  px: number,
+  py: number,
+  ax: number,
+  ay: number,
+  bx: number,
+  by: number
+): number {
+  const dx = bx - ax,
+    dy = by - ay
   const l2 = dx * dx + dy * dy
   if (l2 === 0) return Math.hypot(px - ax, py - ay)
   let t = ((px - ax) * dx + (py - ay) * dy) / l2
@@ -90,13 +106,20 @@ function minDistanceToPerimeter(pts: Cmd[], x: number, y: number): number {
   return min
 }
 
-function pointNearStroke(pts: Cmd[], x: number, y: number, lineWidth: number): boolean {
+function pointNearStroke(
+  pts: Cmd[],
+  x: number,
+  y: number,
+  lineWidth: number
+): boolean {
   return minDistanceToPerimeter(pts, x, y) <= lineWidth / 2
 }
 
 class FakePath2D {
   _pts: Cmd[]
-  constructor(d: string) { this._pts = parsePath(d) }
+  constructor(d: string) {
+    this._pts = parsePath(d)
+  }
 }
 
 function installFakes() {
@@ -107,24 +130,64 @@ function installFakes() {
   const noop = () => {}
   HTMLCanvasElement.prototype.getContext = vi.fn(() => {
     const ctx = {
-      lineWidth: 1, fillStyle: "", strokeStyle: "", font: "", textAlign: "", textBaseline: "",
-      globalAlpha: 1, globalCompositeOperation: "source-over",
-      lineCap: "butt", lineJoin: "miter",
-      shadowBlur: 0, shadowColor: "rgba(0,0,0,0)", shadowOffsetX: 0, shadowOffsetY: 0,
-      isPointInPath(path: FakePath2D, x: number, y: number) { return pointInPolygon(path._pts, x, y) },
-      isPointInStroke(this: { lineWidth: number }, path: FakePath2D, x: number, y: number) { return pointNearStroke(path._pts, x, y, this.lineWidth) },
-      setTransform: noop, translate: noop, scale: noop, transform: noop, resetTransform: noop,
-      clearRect: noop, fillRect: noop, strokeRect: noop, fill: noop, stroke: noop,
-      beginPath: noop, closePath: noop, moveTo: noop, lineTo: noop, arc: noop, arcTo: noop,
-      quadraticCurveTo: noop, bezierCurveTo: noop, rect: noop, clip: noop,
-      save: noop, restore: noop, fillText: noop, strokeText: noop,
+      lineWidth: 1,
+      fillStyle: "",
+      strokeStyle: "",
+      font: "",
+      textAlign: "",
+      textBaseline: "",
+      globalAlpha: 1,
+      globalCompositeOperation: "source-over",
+      lineCap: "butt",
+      lineJoin: "miter",
+      shadowBlur: 0,
+      shadowColor: "rgba(0,0,0,0)",
+      shadowOffsetX: 0,
+      shadowOffsetY: 0,
+      isPointInPath(path: FakePath2D, x: number, y: number) {
+        return pointInPolygon(path._pts, x, y)
+      },
+      isPointInStroke(
+        this: { lineWidth: number },
+        path: FakePath2D,
+        x: number,
+        y: number
+      ) {
+        return pointNearStroke(path._pts, x, y, this.lineWidth)
+      },
+      setTransform: noop,
+      translate: noop,
+      scale: noop,
+      transform: noop,
+      resetTransform: noop,
+      clearRect: noop,
+      fillRect: noop,
+      strokeRect: noop,
+      fill: noop,
+      stroke: noop,
+      beginPath: noop,
+      closePath: noop,
+      moveTo: noop,
+      lineTo: noop,
+      arc: noop,
+      arcTo: noop,
+      quadraticCurveTo: noop,
+      bezierCurveTo: noop,
+      rect: noop,
+      clip: noop,
+      save: noop,
+      restore: noop,
+      fillText: noop,
+      strokeText: noop,
       measureText: () => ({ width: 0 }),
-      drawImage: noop, putImageData: noop,
+      drawImage: noop,
+      putImageData: noop,
       getImageData: () => ({ data: new Uint8ClampedArray(0) }),
       createLinearGradient: () => ({ addColorStop: noop }),
       createRadialGradient: () => ({ addColorStop: noop }),
       createPattern: noop,
-      setLineDash: noop, getLineDash: () => [],
+      setLineDash: noop,
+      getLineDash: () => []
     } as unknown as CanvasRenderingContext2D
     return ctx
   }) as unknown as HTMLCanvasElement["getContext"]
@@ -141,20 +204,27 @@ let capturedEdges: NetworkSceneEdge[] = []
 let capturedNodes: NetworkSceneNode[] = []
 
 vi.mock("./processSankey/streamingLayout", async (importOriginal) => {
-  const mod: typeof import("./processSankey/streamingLayout") = await importOriginal()
+  const mod: typeof import("./processSankey/streamingLayout") =
+    await importOriginal()
   return {
     ...mod,
     // Cast widens `NetworkLayoutContext` to the generic Record-config
     // form NetworkPipelineStore passes in at runtime; the real
     // implementation re-narrows via the `ProcessSankeyLayoutConfig`
     // destructure inside `emitProcessSankeyScenes`.
-    emitProcessSankeyScenes: (ctx: NetworkLayoutContext<Record<string, unknown>>) => {
+    emitProcessSankeyScenes: (
+      ctx: NetworkLayoutContext<Record<string, unknown>>
+    ) => {
       capturedConfig = ctx.config as unknown as ProcessSankeyLayoutConfig
-      const result = (mod.emitProcessSankeyScenes as unknown as (c: NetworkLayoutContext<Record<string, unknown>>) => ReturnType<typeof mod.emitProcessSankeyScenes>)(ctx)
+      const result = (
+        mod.emitProcessSankeyScenes as unknown as (
+          c: NetworkLayoutContext<Record<string, unknown>>
+        ) => ReturnType<typeof mod.emitProcessSankeyScenes>
+      )(ctx)
       capturedEdges = result.sceneEdges ?? []
       capturedNodes = result.sceneNodes ?? []
       return result
-    },
+    }
   }
 })
 
@@ -177,14 +247,42 @@ describe("ProcessSankey body-hover (integration)", () => {
     // mirrors what the docs Quick Start renders.
     const nodes = [
       { id: "Alice", category: "Person", xExtent: [5, 95] },
-      { id: "Bob",   category: "Person", xExtent: [5, 95] },
-      { id: "Eng",   category: "Team",   xExtent: [5, 95] },
+      { id: "Bob", category: "Person", xExtent: [5, 95] },
+      { id: "Eng", category: "Team", xExtent: [5, 95] }
     ]
     const edges = [
-      { id: "alice-eng-a", source: "Alice", target: "Eng", value: 20, startTime: 15, endTime: 45 },
-      { id: "alice-eng-b", source: "Alice", target: "Eng", value: 12, startTime: 30, endTime: 65 },
-      { id: "bob-eng",     source: "Bob",   target: "Eng", value: 18, startTime: 25, endTime: 70 },
-      { id: "bob-eng-2",   source: "Bob",   target: "Eng", value: 10, startTime: 50, endTime: 85 },
+      {
+        id: "alice-eng-a",
+        source: "Alice",
+        target: "Eng",
+        value: 20,
+        startTime: 15,
+        endTime: 45
+      },
+      {
+        id: "alice-eng-b",
+        source: "Alice",
+        target: "Eng",
+        value: 12,
+        startTime: 30,
+        endTime: 65
+      },
+      {
+        id: "bob-eng",
+        source: "Bob",
+        target: "Eng",
+        value: 18,
+        startTime: 25,
+        endTime: 70
+      },
+      {
+        id: "bob-eng-2",
+        source: "Bob",
+        target: "Eng",
+        value: 10,
+        startTime: 50,
+        endTime: 85
+      }
     ]
 
     render(
@@ -197,7 +295,7 @@ describe("ProcessSankey body-hover (integration)", () => {
           height={500}
           margin={{ top: 20, right: 20, bottom: 20, left: 60 }}
         />
-      </TooltipProvider>,
+      </TooltipProvider>
     )
 
     // The HOC always emits at least one band per node; if this fails
@@ -211,7 +309,10 @@ describe("ProcessSankey body-hover (integration)", () => {
     // — too far for the stroke fallback (lineWidth 10 → 5 px tolerance)
     // to fire, so a hit there must come from `isPointInPath`.
     const interior = findInteriorPoint(capturedConfig!.bands, 8)
-    expect(interior, "couldn't find an interior point ≥ 8px from any band edge — the fixture may produce degenerate bands; widen the time range or add more edges").not.toBeNull()
+    expect(
+      interior,
+      "couldn't find an interior point ≥ 8px from any band edge — the fixture may produce degenerate bands; widen the time range or add more edges"
+    ).not.toBeNull()
     const { band, x, y } = interior!
 
     // Sanity: confirm the chosen point really is inside the band
@@ -225,7 +326,8 @@ describe("ProcessSankey body-hover (integration)", () => {
     // Production hit test against the captured scene. Must return the
     // band (not null, not a ribbon), with finite coordinates and
     // distance 0 — the body-hit signature `FlippingTooltip` needs.
-    const { findNearestNetworkNode } = await import("../../stream/NetworkCanvasHitTester")
+    const { findNearestNetworkNode } =
+      await import("../../stream/NetworkCanvasHitTester")
     const hit = findNearestNetworkNode(capturedNodes, capturedEdges, x, y)
     expect(hit, "no hit returned for an interior body point").not.toBeNull()
     expect(hit!.type).toBe("edge")
@@ -245,14 +347,42 @@ describe("ProcessSankey body-hover (integration)", () => {
     restore = installFakes()
     const nodes = [
       { id: "Alice", category: "Person", xExtent: [5, 95] },
-      { id: "Bob",   category: "Person", xExtent: [5, 95] },
-      { id: "Eng",   category: "Team",   xExtent: [5, 95] },
+      { id: "Bob", category: "Person", xExtent: [5, 95] },
+      { id: "Eng", category: "Team", xExtent: [5, 95] }
     ]
     const edges = [
-      { id: "alice-eng-a", source: "Alice", target: "Eng", value: 20, startTime: 15, endTime: 45 },
-      { id: "alice-eng-b", source: "Alice", target: "Eng", value: 12, startTime: 30, endTime: 65 },
-      { id: "bob-eng",     source: "Bob",   target: "Eng", value: 18, startTime: 25, endTime: 70 },
-      { id: "bob-eng-2",   source: "Bob",   target: "Eng", value: 10, startTime: 50, endTime: 85 },
+      {
+        id: "alice-eng-a",
+        source: "Alice",
+        target: "Eng",
+        value: 20,
+        startTime: 15,
+        endTime: 45
+      },
+      {
+        id: "alice-eng-b",
+        source: "Alice",
+        target: "Eng",
+        value: 12,
+        startTime: 30,
+        endTime: 65
+      },
+      {
+        id: "bob-eng",
+        source: "Bob",
+        target: "Eng",
+        value: 18,
+        startTime: 25,
+        endTime: 70
+      },
+      {
+        id: "bob-eng-2",
+        source: "Bob",
+        target: "Eng",
+        value: 10,
+        startTime: 50,
+        endTime: 85
+      }
     ]
     render(
       <TooltipProvider>
@@ -264,7 +394,7 @@ describe("ProcessSankey body-hover (integration)", () => {
           height={500}
           margin={{ top: 20, right: 20, bottom: 20, left: 60 }}
         />
-      </TooltipProvider>,
+      </TooltipProvider>
     )
 
     expect(capturedConfig).not.toBeNull()
@@ -279,20 +409,37 @@ describe("ProcessSankey body-hover (integration)", () => {
     for (const r of ribbons) {
       const pts = parsePath(r.pathD)
       if (pts.length < 4) continue
-      const xs = pts.map(p => p.x), ys = pts.map(p => p.y)
-      const xMin = Math.min(...xs), xMax = Math.max(...xs)
-      const yMin = Math.min(...ys), yMax = Math.max(...ys)
+      const xs = pts.map((p) => p.x),
+        ys = pts.map((p) => p.y)
+      const xMin = Math.min(...xs),
+        xMax = Math.max(...xs)
+      const yMin = Math.min(...ys),
+        yMax = Math.max(...ys)
       const steps = 30
       outer: for (let i = 1; i < steps; i++) {
         for (let j = 1; j < steps; j++) {
           const x = xMin + ((xMax - xMin) * i) / steps
           const y = yMin + ((yMax - yMin) * j) / steps
-          if (pointInPolygon(pts, x, y) && minDistanceToPerimeter(pts, x, y) >= 8) {
-            const { findNearestNetworkNode } = await import("../../stream/NetworkCanvasHitTester")
-            const hit = findNearestNetworkNode(capturedNodes, capturedEdges, x, y)
+          if (
+            pointInPolygon(pts, x, y) &&
+            minDistanceToPerimeter(pts, x, y) >= 8
+          ) {
+            const { findNearestNetworkNode } =
+              await import("../../stream/NetworkCanvasHitTester")
+            const hit = findNearestNetworkNode(
+              capturedNodes,
+              capturedEdges,
+              x,
+              y
+            )
             // The hit might be on a band that overlaps the ribbon body;
             // accept either, but require finite coords + distance 0.
-            if (hit && hit.distance === 0 && Number.isFinite(hit.x) && Number.isFinite(hit.y)) {
+            if (
+              hit &&
+              hit.distance === 0 &&
+              Number.isFinite(hit.x) &&
+              Number.isFinite(hit.y)
+            ) {
               hitFound = true
               break outer
             }
@@ -301,7 +448,9 @@ describe("ProcessSankey body-hover (integration)", () => {
       }
       if (hitFound) break
     }
-    expect(hitFound, "no body hit registered on any ribbon's interior").toBe(true)
+    expect(hitFound, "no body hit registered on any ribbon's interior").toBe(
+      true
+    )
   })
 })
 
@@ -310,14 +459,17 @@ describe("ProcessSankey body-hover (integration)", () => {
 // from any perimeter segment.
 function findInteriorPoint(
   bands: ProcessSankeyBandSpec[],
-  tolerance: number,
+  tolerance: number
 ): { band: ProcessSankeyBandSpec; x: number; y: number } | null {
   for (const band of bands) {
     const pts = parsePath(band.pathD)
     if (pts.length < 3) continue
-    const xs = pts.map((p) => p.x), ys = pts.map((p) => p.y)
-    const xMin = Math.min(...xs), xMax = Math.max(...xs)
-    const yMin = Math.min(...ys), yMax = Math.max(...ys)
+    const xs = pts.map((p) => p.x),
+      ys = pts.map((p) => p.y)
+    const xMin = Math.min(...xs),
+      xMax = Math.max(...xs)
+    const yMin = Math.min(...ys),
+      yMax = Math.max(...ys)
     const steps = 25
     for (let i = 1; i < steps; i++) {
       for (let j = 1; j < steps; j++) {

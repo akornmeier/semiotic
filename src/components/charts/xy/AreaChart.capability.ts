@@ -32,20 +32,21 @@ export const AreaChartCapability: ChartCapability = {
     // more visually arresting than a thin line. Yield to LineChart when
     // the data is genuinely multi-series; the subselected single series we
     // emit is a partial picture, so it should not outrank a full multi-line.
-    "trend": (p) => {
+    trend: (p) => {
       if (p.xProvenance === "scatter" && !p.monotonicX) return 1
       const singleSeries = !p.seriesCount || p.seriesCount < 2
       if (!singleSeries) return 3
       return p.uniqueXCount && p.uniqueXCount >= 4 ? 5 : 3
     },
-    "change-detection": (p) => (p.xProvenance === "scatter" && !p.monotonicX ? 1 : 3),
+    "change-detection": (p) =>
+      p.xProvenance === "scatter" && !p.monotonicX ? 1 : 3
   },
 
   caveats: (p) => {
     const out: string[] = []
     if (p.seriesCount && p.seriesCount >= 2 && p.primary.series) {
       out.push(
-        `showing only the leading "${p.primary.series}" series — for multi-series comparison use LineChart or DifferenceChart`,
+        `showing only the leading "${p.primary.series}" series — for multi-series comparison use LineChart or DifferenceChart`
       )
     }
     return out
@@ -56,30 +57,30 @@ export const AreaChartCapability: ChartCapability = {
       key: "smooth",
       label: "Smooth gradient",
       props: { curve: "monotoneX" },
-      tags: ["smooth", "gradient", "narrative"],
+      tags: ["smooth", "gradient", "narrative"]
     },
     {
       key: "linear",
       label: "Linear",
       props: { curve: "linear", gradientFill: false, areaOpacity: 0.5 },
-      tags: ["linear"],
+      tags: ["linear"]
     },
     {
       key: "stepped",
       label: "Stepped",
       props: { curve: "stepAfter" },
       tags: ["step"],
-      intentDeltas: { "change-detection": +1 },
+      intentDeltas: { "change-detection": +1 }
     },
     {
       key: "annotated-threshold",
       label: "With alert threshold",
       description:
-        "A reference threshold or expected band turns the area into an alert — read for breaches. Pair with a provenanced annotation (e.g. from the data-quality bridge) and the communicative act becomes \"alerting\".",
+        'A reference threshold or expected band turns the area into an alert — read for breaches. Pair with a provenanced annotation (e.g. from the data-quality bridge) and the communicative act becomes "alerting".',
       props: { showGrid: true },
       tags: ["alert", "annotated-threshold", "monitoring"],
-      intentDeltas: { "outlier-detection": +2, "change-detection": +1 },
-    },
+      intentDeltas: { "outlier-detection": +2, "change-detection": +1 }
+    }
   ],
 
   buildProps: (profile, variant) => {
@@ -89,7 +90,11 @@ export const AreaChartCapability: ChartCapability = {
     // and show just that one. Same "narrow the dataset to make the chart
     // honest" pattern DifferenceChart uses when the input has more series than
     // its native two.
-    if (profile.seriesCount && profile.seriesCount >= 2 && profile.primary.series) {
+    if (
+      profile.seriesCount &&
+      profile.seriesCount >= 2 &&
+      profile.primary.series
+    ) {
       const seriesKey = profile.primary.series
       const yKey = profile.primary.y as string
       const totals = new Map<unknown, number>()
@@ -126,10 +131,10 @@ export const AreaChartCapability: ChartCapability = {
       gradientFill: {
         stops: [
           { offset: 0, opacity: 0.8 },
-          { offset: 1, opacity: 0.05 },
-        ],
+          { offset: 1, opacity: 0.05 }
+        ]
       },
-      areaOpacity: 0.55,
+      areaOpacity: 0.55
     }
     if (profile.hasTimeAxis && profile.primary.x === profile.primary.time) {
       base.xScaleType = "time"
@@ -142,6 +147,6 @@ export const AreaChartCapability: ChartCapability = {
   // edge over a thin LineChart; past ~2k rows the fill becomes a colored slab
   // and a denser representation reads better. Below 3 rows fits() rejects.
   scaleFit: scaleHints({
-    rows: { sweetSpot: [6, 200], caveatAbove: 2000 },
-  }),
+    rows: { sweetSpot: [6, 200], caveatAbove: 2000 }
+  })
 }

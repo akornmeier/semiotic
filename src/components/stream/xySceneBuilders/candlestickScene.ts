@@ -9,7 +9,11 @@ import type { Datum } from "../../charts/shared/datumTypes"
 import type { CandlestickSceneNode, StreamLayout } from "../types"
 import type { XYSceneContext } from "./types"
 
-export function buildCandlestickScene(ctx: XYSceneContext, data: Datum[], layout: StreamLayout): CandlestickSceneNode[] {
+export function buildCandlestickScene(
+  ctx: XYSceneContext,
+  data: Datum[],
+  layout: StreamLayout
+): CandlestickSceneNode[] {
   if (!ctx.getHigh || !ctx.getLow || !ctx.scales) return []
 
   // Range mode: detected by PipelineStore when both open/close accessors are missing.
@@ -20,14 +24,14 @@ export function buildCandlestickScene(ctx: XYSceneContext, data: Datum[], layout
   const nodes: CandlestickSceneNode[] = []
   const cs = ctx.config.candlestickStyle || {}
   const rangeColor = cs.rangeColor || "#6366f1"
-  const upColor = isRangeMode ? rangeColor : (cs.upColor || "#28a745")
-  const downColor = isRangeMode ? rangeColor : (cs.downColor || "#dc3545")
-  const wickColor = isRangeMode ? rangeColor : (cs.wickColor || "#333")
+  const upColor = isRangeMode ? rangeColor : cs.upColor || "#28a745"
+  const downColor = isRangeMode ? rangeColor : cs.downColor || "#dc3545"
+  const wickColor = isRangeMode ? rangeColor : cs.wickColor || "#333"
   const wickWidth = cs.wickWidth || (isRangeMode ? 2 : 1)
 
   const sortedX = data
-    .map(d => ctx.getX(d))
-    .filter(x => x != null && !Number.isNaN(x))
+    .map((d) => ctx.getX(d))
+    .filter((x) => x != null && !Number.isNaN(x))
     .sort((a, b) => a - b)
 
   // Compute the gap-derived default width once. OHLC uses it as bodyWidth
@@ -38,10 +42,13 @@ export function buildCandlestickScene(ctx: XYSceneContext, data: Datum[], layout
     if (sortedX.length > 1) {
       let minGap = Infinity
       for (let i = 1; i < sortedX.length; i++) {
-        const gap = Math.abs(ctx.scales.x(sortedX[i]) - ctx.scales.x(sortedX[i - 1]))
+        const gap = Math.abs(
+          ctx.scales.x(sortedX[i]) - ctx.scales.x(sortedX[i - 1])
+        )
         if (gap > 0 && gap < minGap) minGap = gap
       }
-      bodyWidth = minGap !== Infinity ? Math.max(2, Math.min(minGap * 0.6, 20)) : 6
+      bodyWidth =
+        minGap !== Infinity ? Math.max(2, Math.min(minGap * 0.6, 20)) : 6
     } else {
       bodyWidth = 6
     }
@@ -53,12 +60,14 @@ export function buildCandlestickScene(ctx: XYSceneContext, data: Datum[], layout
 
     const high = ctx.getHigh(d)
     const low = ctx.getLow(d)
-    if (high == null || Number.isNaN(high) || low == null || Number.isNaN(low)) continue
+    if (high == null || Number.isNaN(high) || low == null || Number.isNaN(low))
+      continue
 
     // In range mode: open/close mirror high/low (no body distinction)
     const open = isRangeMode ? high : ctx.getOpen!(d)
     const close = isRangeMode ? low : ctx.getClose!(d)
-    if (!isRangeMode && [open, close].some(v => v == null || Number.isNaN(v))) continue
+    if (!isRangeMode && [open, close].some((v) => v == null || Number.isNaN(v)))
+      continue
 
     const isUp = close >= open
 
@@ -75,14 +84,17 @@ export function buildCandlestickScene(ctx: XYSceneContext, data: Datum[], layout
       wickColor,
       wickWidth,
       isUp,
-      datum: d,
+      datum: d
     }
     if (isRangeMode) {
       node.isRange = true
       // Endpoint bulb radius: scales with the gap-derived bodyWidth, capped by
       // canvas height so short (sparkline) rows don't get marble-sized dots,
       // floored at 2px. Computing it here keeps Canvas and SVG geometry equal.
-      node.dotRadius = Math.max(2, Math.min(bodyWidth / 2, layout.height * 0.12))
+      node.dotRadius = Math.max(
+        2,
+        Math.min(bodyWidth / 2, layout.height * 0.12)
+      )
     }
     nodes.push(node as CandlestickSceneNode)
   }

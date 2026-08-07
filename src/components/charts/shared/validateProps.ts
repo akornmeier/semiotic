@@ -11,7 +11,7 @@ import type { Datum } from "./datumTypes"
 import {
   validateArrayData,
   validateObjectData,
-  validateNetworkData,
+  validateNetworkData
 } from "./validateChartData"
 import { VALIDATION_MAP } from "./validationMap"
 import type { PropType, DataShape } from "./chartSpecCore"
@@ -56,11 +56,13 @@ function checkType(value: unknown, expected: PropType | PropType[]): boolean {
   return types.includes(actual as PropType)
 }
 
-function allowsGeneratedArrayData(componentName: string, props: Datum): boolean {
+function allowsGeneratedArrayData(
+  componentName: string,
+  props: Datum
+): boolean {
   return (
     props.mode === "mechanical" &&
-    (componentName === "GaltonBoardChart" ||
-      componentName === "UnitPileChart")
+    (componentName === "GaltonBoardChart" || componentName === "UnitPileChart")
   )
 }
 
@@ -73,7 +75,11 @@ function validateGaugeThresholds(props: Datum): string[] {
     )
   }
   props.thresholds.forEach((threshold, index) => {
-    if (!threshold || typeof threshold !== "object" || Array.isArray(threshold)) {
+    if (
+      !threshold ||
+      typeof threshold !== "object" ||
+      Array.isArray(threshold)
+    ) {
       errors.push(
         `"thresholds[${index}]" for GaugeChart should be an object with numeric "value" and string "color".`
       )
@@ -138,8 +144,8 @@ export function validateProps(
     return {
       valid: false,
       errors: [
-        `Unknown component "${componentName}". Valid components: ${Object.keys(VALIDATION_MAP).join(", ")}`,
-      ],
+        `Unknown component "${componentName}". Valid components: ${Object.keys(VALIDATION_MAP).join(", ")}`
+      ]
     }
   }
 
@@ -223,13 +229,13 @@ export function validateProps(
     const dataError = validateArrayData({
       componentName,
       data,
-      accessors: Object.keys(accessors).length > 0 ? accessors : undefined,
+      accessors: Object.keys(accessors).length > 0 ? accessors : undefined
     })
     if (dataError) errors.push(dataError)
   } else if (spec.dataShape === "object") {
     const dataError = validateObjectData({
       componentName,
-      data: props.data,
+      data: props.data
     })
     if (dataError) errors.push(dataError)
   } else if (spec.dataShape === "network") {
@@ -238,16 +244,15 @@ export function validateProps(
     // ForceDirectedGraph accepts its old nodeIDAccessor spelling through the
     // 3.x line, but nodeIdAccessor is canonical and wins when both exist.
     const nodeIdAccessor = props.nodeIdAccessor ?? props.nodeIDAccessor ?? "id"
-    const nodeAccessors = typeof nodeIdAccessor === "string"
-      ? { nodeIdAccessor }
-      : undefined
+    const nodeAccessors =
+      typeof nodeIdAccessor === "string" ? { nodeIdAccessor } : undefined
     const dataError = validateNetworkData({
       componentName,
       nodes: props.nodes,
       edges: props.edges,
       nodesRequired: spec.required.includes("nodes"),
       edgesRequired: spec.required.includes("edges"),
-      accessors: nodeAccessors,
+      accessors: nodeAccessors
     })
     if (dataError) errors.push(dataError)
   }

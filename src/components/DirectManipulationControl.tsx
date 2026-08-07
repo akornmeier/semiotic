@@ -3,7 +3,7 @@ import { useRef } from "react"
 import { createControlObservationAdapter } from "./controls/controlContract"
 import type {
   ControlObservationCallback,
-  VisualizationControlType,
+  VisualizationControlType
 } from "./controls/controlContract"
 
 export { VISUALIZATION_CONTROL_TYPES } from "./controls/controlContract"
@@ -13,7 +13,7 @@ export type {
   ControlObservationPhase,
   VisualizationControlDefinition,
   VisualizationControlType,
-  VisualizationControlValue,
+  VisualizationControlValue
 } from "./controls/controlContract"
 
 export interface DirectManipulationControlProps {
@@ -22,7 +22,9 @@ export interface DirectManipulationControlProps {
   /** Called on pointer drag or keyboard nudge. */
   onChange: (value: number) => void
   /** Convert a pointer event in the control's frame coordinate space to a value. */
-  pointerToValue: (event: React.PointerEvent<SVGGElement>) => number | null | undefined
+  pointerToValue: (
+    event: React.PointerEvent<SVGGElement>
+  ) => number | null | undefined
   /** Inclusive value domain. */
   min: number
   max: number
@@ -65,7 +67,12 @@ export interface DirectManipulationControlProps {
   chartType?: string
 }
 
-function clampAndSnap(value: number, min: number, max: number, step: number): number {
+function clampAndSnap(
+  value: number,
+  min: number,
+  max: number,
+  step: number
+): number {
   const clamped = Math.min(max, Math.max(min, value))
   const snapped = min + Math.round((clamped - min) / step) * step
   return Math.min(max, Math.max(min, Number(snapped.toFixed(12))))
@@ -109,20 +116,21 @@ export function DirectManipulationControl({
   onChangeEnd,
   onObservation,
   chartId,
-  chartType,
+  chartType
 }: DirectManipulationControlProps): React.ReactElement {
   const activePointer = useRef<number | null>(null)
   const currentValue = useRef(value)
   currentValue.current = value
   const emitObservation = React.useMemo(
-    () => createControlObservationAdapter({
-      controlType,
-      controlId,
-      chartId,
-      chartType,
-      onObservation,
-    }),
-    [chartId, chartType, controlId, controlType, onObservation],
+    () =>
+      createControlObservationAdapter({
+        controlType,
+        controlId,
+        chartId,
+        chartType,
+        onObservation
+      }),
+    [chartId, chartType, controlId, controlType, onObservation]
   )
 
   const updateFromPointer = (event: React.PointerEvent<SVGGElement>) => {
@@ -171,8 +179,10 @@ export function DirectManipulationControl({
     const increment = event.shiftKey ? largeStep : step
     const base = currentValue.current
     let next: number | null = null
-    if (event.key === "ArrowLeft" || event.key === "ArrowDown") next = base - increment
-    if (event.key === "ArrowRight" || event.key === "ArrowUp") next = base + increment
+    if (event.key === "ArrowLeft" || event.key === "ArrowDown")
+      next = base - increment
+    if (event.key === "ArrowRight" || event.key === "ArrowUp")
+      next = base + increment
     if (event.key === "Home") next = min
     if (event.key === "End") next = max
     if (next === null) return
@@ -183,7 +193,9 @@ export function DirectManipulationControl({
     emitObservation("control-change", snapped, "keyboard")
   }
 
-  const classes = ["semiotic-direct-manipulation-control", className].filter(Boolean).join(" ")
+  const classes = ["semiotic-direct-manipulation-control", className]
+    .filter(Boolean)
+    .join(" ")
 
   return (
     <g
@@ -209,10 +221,29 @@ export function DirectManipulationControl({
       onKeyDown={onKeyDown}
       style={{ cursor: disabled ? "default" : "grab", touchAction: "none" }}
     >
-      <circle className="semiotic-direct-manipulation-control__hit" cx={x} cy={y} r={radius + 10} fill="transparent" />
-      <circle className="semiotic-direct-manipulation-control__handle" cx={x} cy={y} r={radius} fill={fill} stroke={stroke} strokeWidth={strokeWidth} />
+      <circle
+        className="semiotic-direct-manipulation-control__hit"
+        cx={x}
+        cy={y}
+        r={radius + 10}
+        fill="transparent"
+      />
+      <circle
+        className="semiotic-direct-manipulation-control__handle"
+        cx={x}
+        cy={y}
+        r={radius}
+        fill={fill}
+        stroke={stroke}
+        strokeWidth={strokeWidth}
+      />
       {labelText ? (
-        <text className={labelClassName} x={x + labelDx} y={y + labelDy} fill={stroke}>
+        <text
+          className={labelClassName}
+          x={x + labelDx}
+          y={y + labelDy}
+          fill={stroke}
+        >
           {labelText}
         </text>
       ) : null}

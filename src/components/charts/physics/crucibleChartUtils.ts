@@ -1,13 +1,7 @@
 import type { Datum } from "../shared/datumTypes"
 import type { ChartAccessor } from "../shared/types"
-import type {
-  CrucibleColorBy,
-  CrucibleControls
-} from "./crucibleChartProps"
-import type {
-  CrucibleComponentState,
-  CrucibleRunState
-} from "./crucibleTypes"
+import type { CrucibleColorBy, CrucibleControls } from "./crucibleChartProps"
+import type { CrucibleComponentState, CrucibleRunState } from "./crucibleTypes"
 
 const PALETTE = [
   "#356b63",

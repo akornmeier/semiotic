@@ -1,7 +1,4 @@
-import {
-  forceLayout,
-  type ForceLayoutOptions
-} from "./forceLayout"
+import { forceLayout, type ForceLayoutOptions } from "./forceLayout"
 import type { GraphEdge, GraphNode, Point } from "./networkAnalysis"
 import {
   canUseForceWorker,
@@ -59,9 +56,7 @@ export async function forceLayoutAsync(
     options: layoutOptions,
     nodeRadii:
       typeof nodeRadius === "function"
-        ? Object.fromEntries(
-            nodes.map((node) => [node.id, nodeRadius(node)])
-          )
+        ? Object.fromEntries(nodes.map((node) => [node.id, nodeRadius(node)]))
         : nodeRadius == null
           ? undefined
           : Object.fromEntries(nodes.map((node) => [node.id, nodeRadius]))
@@ -75,4 +70,3 @@ export async function forceLayoutAsync(
     return forceLayout(nodes, edges, { ...layoutOptions, nodeRadius })
   }
 }
-

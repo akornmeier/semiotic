@@ -1,7 +1,10 @@
 import { createElement, Fragment } from "react"
 import type { ReactNode } from "react"
 import type { Datum } from "../charts/shared/datumTypes"
-import type { NetworkCustomLayout, NetworkLayoutResult } from "../stream/networkCustomLayout"
+import type {
+  NetworkCustomLayout,
+  NetworkLayoutResult
+} from "../stream/networkCustomLayout"
 import type { NetworkSceneNode } from "../stream/networkTypes"
 import type { Style } from "../stream/types"
 
@@ -44,7 +47,8 @@ import type { Style } from "../stream/types"
  * `semiotic/experimental`; it is not a release API commitment.
  */
 
-export const EXPERIMENTAL_GOFISH_ADAPTER_NAME = "unstable-gofish-displaylist-adapter"
+export const EXPERIMENTAL_GOFISH_ADAPTER_NAME =
+  "unstable-gofish-displaylist-adapter"
 
 // ── DisplayList IR types (a local, structural mirror of gofish-ir's
 //    display-list schema v0, so consumers of `semiotic/experimental` don't
@@ -66,7 +70,9 @@ export interface GofishDisplayStyle {
 }
 
 /** One source row, or the rows of an aggregate mark. Provenance, not a binding. */
-export type GofishDisplayDatum = Record<string, unknown> | Array<Record<string, unknown>>
+export type GofishDisplayDatum =
+  | Record<string, unknown>
+  | Array<Record<string, unknown>>
 
 export interface GofishDisplayItemBase {
   style?: GofishDisplayStyle
@@ -167,7 +173,9 @@ export interface GofishChartConfig {
   /** Always `"network"`: absolute-pixel primitives have no data scales. */
   family: "network"
   /** Pass as `layout` on `NetworkCustomChart`. */
-  networkLayout: NetworkCustomLayout<{ displayList?: GofishDisplayListDocument }>
+  networkLayout: NetworkCustomLayout<{
+    displayList?: GofishDisplayListDocument
+  }>
   /**
    * Pass as `layoutConfig`. Carries the document so a host can swap the baked
    * list through `layoutConfig` (the cheap re-render path) without re-ingesting
@@ -192,17 +200,21 @@ export interface GofishChartConfig {
 
 /** GoFish resolved style → React SVG presentation props. Mirrors the field set
  *  of the reference `displayListToSVG` `styleAttrs`. */
-function styleProps(style: GofishDisplayStyle | undefined): Record<string, unknown> {
+function styleProps(
+  style: GofishDisplayStyle | undefined
+): Record<string, unknown> {
   if (!style) return {}
   const props: Record<string, unknown> = {}
   if (style.fill !== undefined) props.fill = style.fill
   if (style.stroke !== undefined) props.stroke = style.stroke
   if (style.strokeWidth !== undefined) props.strokeWidth = style.strokeWidth
-  if (style.strokeDasharray !== undefined) props.strokeDasharray = style.strokeDasharray
+  if (style.strokeDasharray !== undefined)
+    props.strokeDasharray = style.strokeDasharray
   if (style.opacity !== undefined) props.opacity = style.opacity
   if (style.fillOpacity !== undefined) props.fillOpacity = style.fillOpacity
   if (style.filter !== undefined) props.filter = style.filter
-  if (style.mixBlendMode !== undefined) props.style = { mixBlendMode: style.mixBlendMode }
+  if (style.mixBlendMode !== undefined)
+    props.style = { mixBlendMode: style.mixBlendMode }
   return props
 }
 
@@ -246,7 +258,12 @@ function textBox(item: GofishTextItem): Box {
   const fs = item.fontSize ?? 12
   const w = Math.max(1, String(item.text).length * fs * 0.6)
   const anchor = item.textAnchor ?? "start"
-  const x = anchor === "middle" ? item.x - w / 2 : anchor === "end" ? item.x - w : item.x
+  const x =
+    anchor === "middle"
+      ? item.x - w / 2
+      : anchor === "end"
+        ? item.x - w
+        : item.x
   return { x, y: item.y - fs, w, h: fs * 1.2 }
 }
 
@@ -257,7 +274,12 @@ function boxOf(item: GofishDisplayItem): Box | null {
     case "image":
       return { x: item.x, y: item.y, w: item.w, h: item.h }
     case "ellipse":
-      return { x: item.cx - item.rx, y: item.cy - item.ry, w: item.rx * 2, h: item.ry * 2 }
+      return {
+        x: item.cx - item.rx,
+        y: item.cy - item.ry,
+        w: item.rx * 2,
+        h: item.ry * 2
+      }
     case "path":
       return pathBox(item.d)
     case "text":
@@ -280,10 +302,18 @@ interface Transform {
 const IDENTITY: Transform = { tx: 0, ty: 0, sx: 1, sy: 1 }
 
 function applyTransform(box: Box, t: Transform): Box {
-  return { x: box.x * t.sx + t.tx, y: box.y * t.sy + t.ty, w: box.w * t.sx, h: box.h * t.sy }
+  return {
+    x: box.x * t.sx + t.tx,
+    y: box.y * t.sy + t.ty,
+    w: box.w * t.sx,
+    h: box.h * t.sy
+  }
 }
 
-function composeTransform(parent: Transform, g: GofishGroupItem["transform"]): Transform {
+function composeTransform(
+  parent: Transform,
+  g: GofishGroupItem["transform"]
+): Transform {
   const [tx = 0, ty = 0] = g.translate ?? []
   const [sx = 1, sy = 1] = g.scale ?? []
   // child-local → parent: scale then translate, then fold into the parent frame.
@@ -291,7 +321,7 @@ function composeTransform(parent: Transform, g: GofishGroupItem["transform"]): T
     tx: parent.tx + tx * parent.sx,
     ty: parent.ty + ty * parent.sy,
     sx: parent.sx * sx,
-    sy: parent.sy * sy,
+    sy: parent.sy * sy
   }
 }
 
@@ -301,7 +331,9 @@ function composeTransform(parent: Transform, g: GofishGroupItem["transform"]): T
  *  (the fill rect, the silhouette image) are nested in `source`/`dest` and each
  *  carry the row. We treat the composite as one glyph and surface a single
  *  representative datum so the whole silhouette stays one hit target. */
-function firstDatumWithin(item: GofishDisplayItem): GofishDisplayDatum | undefined {
+function firstDatumWithin(
+  item: GofishDisplayItem
+): GofishDisplayDatum | undefined {
   if (item.datum != null) return item.datum
   let children: GofishDisplayItem[] | undefined
   if (item.kind === "group") children = item.children
@@ -333,7 +365,11 @@ interface RenderState {
   compositeId: number
 }
 
-function renderItem(item: GofishDisplayItem, key: string, state: RenderState): ReactNode {
+function renderItem(
+  item: GofishDisplayItem,
+  key: string,
+  state: RenderState
+): ReactNode {
   const s = styleProps(item.style)
   switch (item.kind) {
     case "rect":
@@ -345,10 +381,17 @@ function renderItem(item: GofishDisplayItem, key: string, state: RenderState): R
         height: item.h,
         ...(item.rx !== undefined ? { rx: item.rx } : {}),
         ...(item.ry !== undefined ? { ry: item.ry } : {}),
-        ...s,
+        ...s
       })
     case "ellipse":
-      return createElement("ellipse", { key, cx: item.cx, cy: item.cy, rx: item.rx, ry: item.ry, ...s })
+      return createElement("ellipse", {
+        key,
+        cx: item.cx,
+        cy: item.cy,
+        rx: item.rx,
+        ry: item.ry,
+        ...s
+      })
     case "path":
       return createElement("path", { key, d: item.d, ...s })
     case "text":
@@ -359,13 +402,21 @@ function renderItem(item: GofishDisplayItem, key: string, state: RenderState): R
           x: item.x,
           y: item.y,
           ...(item.fontSize !== undefined ? { fontSize: item.fontSize } : {}),
-          ...(item.fontFamily !== undefined ? { fontFamily: item.fontFamily } : {}),
-          ...(item.textAnchor !== undefined ? { textAnchor: item.textAnchor } : {}),
-          ...(item.dominantBaseline !== undefined ? { dominantBaseline: item.dominantBaseline } : {}),
-          ...(item.rotate !== undefined ? { transform: `rotate(${item.rotate} ${item.x} ${item.y})` } : {}),
-          ...s,
+          ...(item.fontFamily !== undefined
+            ? { fontFamily: item.fontFamily }
+            : {}),
+          ...(item.textAnchor !== undefined
+            ? { textAnchor: item.textAnchor }
+            : {}),
+          ...(item.dominantBaseline !== undefined
+            ? { dominantBaseline: item.dominantBaseline }
+            : {}),
+          ...(item.rotate !== undefined
+            ? { transform: `rotate(${item.rotate} ${item.x} ${item.y})` }
+            : {}),
+          ...s
         },
-        item.text,
+        item.text
       )
     case "image":
       return createElement("image", {
@@ -375,17 +426,25 @@ function renderItem(item: GofishDisplayItem, key: string, state: RenderState): R
         width: item.w,
         height: item.h,
         href: item.href,
-        ...(item.preserveAspectRatio !== undefined ? { preserveAspectRatio: item.preserveAspectRatio } : {}),
-        ...s,
+        ...(item.preserveAspectRatio !== undefined
+          ? { preserveAspectRatio: item.preserveAspectRatio }
+          : {}),
+        ...s
       })
     case "group": {
       const parts: string[] = []
-      if (item.transform.translate) parts.push(`translate(${item.transform.translate[0]} ${item.transform.translate[1]})`)
-      if (item.transform.scale) parts.push(`scale(${item.transform.scale[0]} ${item.transform.scale[1]})`)
+      if (item.transform.translate)
+        parts.push(
+          `translate(${item.transform.translate[0]} ${item.transform.translate[1]})`
+        )
+      if (item.transform.scale)
+        parts.push(
+          `scale(${item.transform.scale[0]} ${item.transform.scale[1]})`
+        )
       return createElement(
         "g",
         { key, ...(parts.length ? { transform: parts.join(" ") } : {}), ...s },
-        item.children.map((child, i) => renderItem(child, `${key}-${i}`, state)),
+        item.children.map((child, i) => renderItem(child, `${key}-${i}`, state))
       )
     }
     case "composite":
@@ -398,7 +457,11 @@ function renderItem(item: GofishDisplayItem, key: string, state: RenderState): R
  *  reference backend's `compositeToSVG`, with deterministic ids so SSR is
  *  stable. Rarely hit by typical specs, but kept faithful so a composite never
  *  silently drops. */
-function renderComposite(item: GofishCompositeItem | GofishMaskItem, key: string, state: RenderState): ReactNode {
+function renderComposite(
+  item: GofishCompositeItem | GofishMaskItem,
+  key: string,
+  state: RenderState
+): ReactNode {
   const uid = `gf-comp-${state.compositeId++}`
   const sourceId = `${uid}-source`
   const destId = `${uid}-destination`
@@ -411,15 +474,27 @@ function renderComposite(item: GofishCompositeItem | GofishMaskItem, key: string
       createElement(
         "defs",
         null,
-        createElement("g", { id: sourceId }, item.mask.map((c, i) => renderItem(c, `${maskId}-m-${i}`, state))),
-        createElement("g", { id: destId }, item.content.map((c, i) => renderItem(c, `${maskId}-c-${i}`, state))),
+        createElement(
+          "g",
+          { id: sourceId },
+          item.mask.map((c, i) => renderItem(c, `${maskId}-m-${i}`, state))
+        ),
+        createElement(
+          "g",
+          { id: destId },
+          item.content.map((c, i) => renderItem(c, `${maskId}-c-${i}`, state))
+        ),
         createElement(
           "mask",
-          { id: maskId, maskUnits: "userSpaceOnUse", maskContentUnits: "userSpaceOnUse" },
-          createElement("use", { href: `#${sourceId}` }),
-        ),
+          {
+            id: maskId,
+            maskUnits: "userSpaceOnUse",
+            maskContentUnits: "userSpaceOnUse"
+          },
+          createElement("use", { href: `#${sourceId}` })
+        )
       ),
-      createElement("use", { href: `#${destId}`, mask: `url(#${maskId})` }),
+      createElement("use", { href: `#${destId}`, mask: `url(#${maskId})` })
     )
   }
 
@@ -443,21 +518,40 @@ function renderComposite(item: GofishCompositeItem | GofishMaskItem, key: string
   const clip = item.operator === "atop" || item.operator === "in"
   const desatId = `${uid}-desat`
   const maskId = `${uid}-cov`
-  const sourceBackdrop = item.source.map((c, i) => renderItem(c, `${uid}-s-${i}`, state))
+  const sourceBackdrop = item.source.map((c, i) =>
+    renderItem(c, `${uid}-s-${i}`, state)
+  )
   const destFg = item.dest.map((c, i) => renderItem(c, `${uid}-d-${i}`, state))
   const defs: ReactNode[] = []
   if (blendMode) {
     defs.push(
-      createElement("filter", { key: "desat", id: desatId }, createElement("feColorMatrix", { type: "saturate", values: "0" })),
+      createElement(
+        "filter",
+        { key: "desat", id: desatId },
+        createElement("feColorMatrix", { type: "saturate", values: "0" })
+      )
     )
   }
   if (clip) {
     defs.push(
       createElement(
         "mask",
-        { key: "cov", id: maskId, maskUnits: "userSpaceOnUse", x, y, width: w, height: h, style: { maskType: "alpha" } },
-        createElement("g", { transform: translate }, item.source.map((c, i) => renderItem(c, `${uid}-m-${i}`, state))),
-      ),
+        {
+          key: "cov",
+          id: maskId,
+          maskUnits: "userSpaceOnUse",
+          x,
+          y,
+          width: w,
+          height: h,
+          style: { maskType: "alpha" }
+        },
+        createElement(
+          "g",
+          { transform: translate },
+          item.source.map((c, i) => renderItem(c, `${uid}-m-${i}`, state))
+        )
+      )
     )
   }
   return createElement(
@@ -470,10 +564,18 @@ function renderComposite(item: GofishCompositeItem | GofishMaskItem, key: string
       createElement(
         "g",
         { transform: translate, style: { isolation: "isolate" } },
-        createElement("g", blendMode ? { filter: `url(#${desatId})` } : null, sourceBackdrop),
-        createElement("g", blendMode ? { style: { mixBlendMode: blendMode } } : null, destFg),
-      ),
-    ),
+        createElement(
+          "g",
+          blendMode ? { filter: `url(#${desatId})` } : null,
+          sourceBackdrop
+        ),
+        createElement(
+          "g",
+          blendMode ? { style: { mixBlendMode: blendMode } } : null,
+          destFg
+        )
+      )
+    )
   )
 }
 
@@ -483,11 +585,16 @@ function collectHitNodes(
   items: GofishDisplayItem[],
   transform: Transform,
   out: NetworkSceneNode[],
-  counter: { n: number },
+  counter: { n: number }
 ): void {
   for (const item of items) {
     if (item.kind === "group") {
-      collectHitNodes(item.children, composeTransform(transform, item.transform), out, counter)
+      collectHitNodes(
+        item.children,
+        composeTransform(transform, item.transform),
+        out,
+        counter
+      )
       continue
     }
     const role = item.role ?? "node"
@@ -514,7 +621,7 @@ function collectHitNodes(
       h: box.h,
       style: hitStyle,
       datum,
-      id: item.id ?? `gofish-node-${counter.n}`,
+      id: item.id ?? `gofish-node-${counter.n}`
     })
     counter.n += 1
   }
@@ -543,7 +650,7 @@ function collectNodeRows(items: GofishDisplayItem[], out: Datum[]): void {
  * `layoutConfig.displayList` (the cheap re-layout path — no node re-ingest).
  */
 function makeDisplayListLayout(
-  defaultDoc: GofishDisplayListDocument,
+  defaultDoc: GofishDisplayListDocument
 ): NetworkCustomLayout<{ displayList?: GofishDisplayListDocument }> {
   return (ctx) => {
     const doc = ctx.config?.displayList ?? defaultDoc
@@ -554,7 +661,7 @@ function makeDisplayListLayout(
     const overlays = createElement(
       "g",
       { className: "semiotic-gofish-displaylist", "data-gofish-ir": doc.ir },
-      doc.items.map((item, i) => renderItem(item, `gf-${i}`, state)),
+      doc.items.map((item, i) => renderItem(item, `gf-${i}`, state))
     )
 
     const result: NetworkLayoutResult = { sceneNodes, overlays }
@@ -597,18 +704,18 @@ export interface FromGofishIROptions {
  */
 export function unstable_fromGofishIR(
   doc: GofishDisplayListDocument,
-  options: FromGofishIROptions = {},
+  options: FromGofishIROptions = {}
 ): GofishChartConfig {
   const warnings: string[] = []
   if (!doc || doc.ir !== "gofish-display-list") {
     warnings.push(
       `Expected a "gofish-display-list" document (the output of GoFish's toDisplayList) but got ir="${doc?.ir}". ` +
-        `This adapter consumes the baked render IR, not the source-level Frontend IR. Attempting best-effort translation.`,
+        `This adapter consumes the baked render IR, not the source-level Frontend IR. Attempting best-effort translation.`
     )
   }
   if (doc?.irVersion !== 0) {
     warnings.push(
-      `This adapter targets GoFish DisplayList IR v0; document declares irVersion=${doc?.irVersion}. Newer fields are ignored.`,
+      `This adapter targets GoFish DisplayList IR v0; document declares irVersion=${doc?.irVersion}. Newer fields are ignored.`
     )
   }
 
@@ -632,7 +739,7 @@ export function unstable_fromGofishIR(
     width: viewport.w,
     height: viewport.h,
     irVersion: resolved?.irVersion ?? 0,
-    warnings: warnings.length ? warnings : undefined,
+    warnings: warnings.length ? warnings : undefined
   }
 }
 

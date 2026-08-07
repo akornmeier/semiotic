@@ -31,16 +31,26 @@ let lastXYFrameProps: {
 vi.mock("../../stream/StreamXYFrame", () => {
   return {
     __esModule: true,
-    default: React.forwardRef((props: {
-      customLayout?: CustomLayout
-      layoutConfig?: Record<string, unknown>
-      onLayoutError?: unknown
-      chartType?: string
-      colorAccessor?: unknown
-    }, _ref: unknown) => {
-      lastXYFrameProps = props
-      return <div className="stream-xy-frame"><canvas /><svg /></div>
-    })
+    default: React.forwardRef(
+      (
+        props: {
+          customLayout?: CustomLayout
+          layoutConfig?: Record<string, unknown>
+          onLayoutError?: unknown
+          chartType?: string
+          colorAccessor?: unknown
+        },
+        _ref: unknown
+      ) => {
+        lastXYFrameProps = props
+        return (
+          <div className="stream-xy-frame">
+            <canvas />
+            <svg />
+          </div>
+        )
+      }
+    )
   }
 })
 
@@ -50,7 +60,9 @@ describe("XYCustomChart", () => {
     lastXYFrameProps = null
     cleanup = setupCanvasMock()
   })
-  afterEach(() => { cleanup() })
+  afterEach(() => {
+    cleanup()
+  })
 
   const trivialLayout: CustomLayout = (ctx) => {
     const node: RectSceneNode = {
@@ -60,7 +72,7 @@ describe("XYCustomChart", () => {
       w: ctx.dimensions.plot.width,
       h: ctx.dimensions.plot.height,
       style: { fill: ctx.resolveColor("__test__") },
-      datum: null,
+      datum: null
     }
     return { nodes: [node] }
   }
@@ -97,7 +109,11 @@ describe("XYCustomChart", () => {
     const onLayoutError = vi.fn()
     render(
       <TooltipProvider>
-        <XYCustomChart data={[{ value: 1 }]} layout={trivialLayout} onLayoutError={onLayoutError} />
+        <XYCustomChart
+          data={[{ value: 1 }]}
+          layout={trivialLayout}
+          onLayoutError={onLayoutError}
+        />
       </TooltipProvider>
     )
     expect(lastXYFrameProps?.onLayoutError).toBe(onLayoutError)
@@ -119,10 +135,16 @@ describe("XYCustomChart", () => {
   it("normalizes false, config, and custom tooltip props before forwarding", () => {
     const { rerender } = render(
       <TooltipProvider>
-        <XYCustomChart data={[{ value: 1 }]} layout={trivialLayout} tooltip={false} />
+        <XYCustomChart
+          data={[{ value: 1 }]}
+          layout={trivialLayout}
+          tooltip={false}
+        />
       </TooltipProvider>
     )
-    expect(lastXYFrameProps?.tooltipContent?.({ data: { value: 1 } })).toBeNull()
+    expect(
+      lastXYFrameProps?.tooltipContent?.({ data: { value: 1 } })
+    ).toBeNull()
 
     rerender(
       <TooltipProvider>
@@ -133,10 +155,14 @@ describe("XYCustomChart", () => {
         />
       </TooltipProvider>
     )
-    const configured = render(<>{lastXYFrameProps?.tooltipContent?.({
-      __semioticHoverData: true,
-      data: { value: 1, label: "Configured" },
-    })}</>)
+    const configured = render(
+      <>
+        {lastXYFrameProps?.tooltipContent?.({
+          __semioticHoverData: true,
+          data: { value: 1, label: "Configured" }
+        })}
+      </>
+    )
     expect(configured.container.textContent).toContain("Configured")
     expect(configured.container.textContent).toContain("1")
 
@@ -145,14 +171,18 @@ describe("XYCustomChart", () => {
         <XYCustomChart
           data={[{ value: 1, label: "Custom" }]}
           layout={trivialLayout}
-          tooltip={datum => <div>{String(datum.label)}</div>}
+          tooltip={(datum) => <div>{String(datum.label)}</div>}
         />
       </TooltipProvider>
     )
-    const custom = render(<>{lastXYFrameProps?.tooltipContent?.({
-      __semioticHoverData: true,
-      data: { value: 1, label: "Custom" },
-    })}</>)
+    const custom = render(
+      <>
+        {lastXYFrameProps?.tooltipContent?.({
+          __semioticHoverData: true,
+          data: { value: 1, label: "Custom" }
+        })}
+      </>
+    )
     expect(custom.container.textContent).toBe("Custom")
     expect(custom.container.querySelector(".semiotic-tooltip")).toBeTruthy()
   })
@@ -181,21 +211,25 @@ describe("XYCustomChart", () => {
           colorBy="category"
           frameProps={{
             legend: {
-              legendGroups: [{
-                label: "Frame",
-                type: "line",
-                styleFn: () => ({ stroke: "#555" }),
-                items: [{ label: "Frame guide" }],
-              }],
-            },
+              legendGroups: [
+                {
+                  label: "Frame",
+                  type: "line",
+                  styleFn: () => ({ stroke: "#555" }),
+                  items: [{ label: "Frame guide" }]
+                }
+              ]
+            }
           }}
           legend={{
-            legendGroups: [{
-              label: "Context",
-              type: "fill",
-              styleFn: () => ({ fill: "#111" }),
-              items: [{ label: "Top-level guide" }],
-            }],
+            legendGroups: [
+              {
+                label: "Context",
+                type: "fill",
+                styleFn: () => ({ fill: "#111" }),
+                items: [{ label: "Top-level guide" }]
+              }
+            ]
           }}
         />
       </TooltipProvider>
@@ -203,7 +237,10 @@ describe("XYCustomChart", () => {
 
     const groups = lastXYFrameProps?.legend?.legendGroups
     expect(groups).toHaveLength(3)
-    expect(groups?.[0].items.map(item => item.label)).toEqual(["Alpha", "Beta"])
+    expect(groups?.[0].items.map((item) => item.label)).toEqual([
+      "Alpha",
+      "Beta"
+    ])
     expect(groups?.[1].items[0].label).toBe("Frame guide")
     expect(groups?.[2].items[0].label).toBe("Top-level guide")
   })
@@ -227,7 +264,7 @@ describe("XYCustomChart", () => {
       description: "XY description",
       summary: "XY summary",
       accessibleTable: false,
-      animate: false,
+      animate: false
     })
   })
 
@@ -246,13 +283,19 @@ describe("XYCustomChart", () => {
     expect(lastXYFrameProps?.customHoverBehavior).toBeTypeOf("function")
     act(() => {
       lastXYFrameProps?.customHoverBehavior?.({
-        data: { category: "Alpha" },
+        data: { category: "Alpha" }
       })
     })
 
-    await waitFor(() => expect(lastXYFrameProps?.layoutSelection?.isActive).toBe(true))
-    expect(lastXYFrameProps?.layoutSelection?.predicate({ category: "Alpha" })).toBe(true)
-    expect(lastXYFrameProps?.layoutSelection?.predicate({ category: "Beta" })).toBe(false)
+    await waitFor(() =>
+      expect(lastXYFrameProps?.layoutSelection?.isActive).toBe(true)
+    )
+    expect(
+      lastXYFrameProps?.layoutSelection?.predicate({ category: "Alpha" })
+    ).toBe(true)
+    expect(
+      lastXYFrameProps?.layoutSelection?.predicate({ category: "Beta" })
+    ).toBe(false)
   })
 
   it("resolves responsive metadata before explicit frame overrides", () => {
@@ -264,17 +307,22 @@ describe("XYCustomChart", () => {
           width={320}
           description="Base description"
           summary="Base summary"
-          responsiveRules={[{
-            when: { maxWidth: 400 },
-            transform: { description: "Responsive description", summary: "Responsive summary" },
-          }]}
+          responsiveRules={[
+            {
+              when: { maxWidth: 400 },
+              transform: {
+                description: "Responsive description",
+                summary: "Responsive summary"
+              }
+            }
+          ]}
           frameProps={{ description: "Frame description" }}
         />
       </TooltipProvider>
     )
     expect(lastXYFrameProps).toMatchObject({
       description: "Frame description",
-      summary: "Responsive summary",
+      summary: "Responsive summary"
     })
   })
 })

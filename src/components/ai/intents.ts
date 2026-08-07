@@ -35,88 +35,100 @@ export interface IntentDescriptor {
   label: string
   description: string
   /** Soft hint of which chart family typically serves this intent. */
-  familyHint?: "time-series" | "categorical" | "distribution" | "relationship" | "flow" | "network" | "hierarchy" | "geo"
+  familyHint?:
+    | "time-series"
+    | "categorical"
+    | "distribution"
+    | "relationship"
+    | "flow"
+    | "network"
+    | "hierarchy"
+    | "geo"
 }
 
 const BUILT_IN_INTENTS: IntentDescriptor[] = [
   {
     id: "trend",
     label: "Trend over time",
-    description: "How a single metric changes over an ordered sequence (typically time).",
-    familyHint: "time-series",
+    description:
+      "How a single metric changes over an ordered sequence (typically time).",
+    familyHint: "time-series"
   },
   {
     id: "compare-series",
     label: "Compare series",
     description: "Compare multiple measured series across a shared x domain.",
-    familyHint: "time-series",
+    familyHint: "time-series"
   },
   {
     id: "compare-categories",
     label: "Compare categories",
     description: "Compare a single measure across discrete categories.",
-    familyHint: "categorical",
+    familyHint: "categorical"
   },
   {
     id: "rank",
     label: "Rank",
     description: "Show category ordering by a measure (largest to smallest).",
-    familyHint: "categorical",
+    familyHint: "categorical"
   },
   {
     id: "part-to-whole",
     label: "Part to whole",
     description: "Show how individual categories share a total.",
-    familyHint: "categorical",
+    familyHint: "categorical"
   },
   {
     id: "distribution",
     label: "Distribution",
-    description: "Show the shape, spread, and central tendency of a numeric variable.",
-    familyHint: "distribution",
+    description:
+      "Show the shape, spread, and central tendency of a numeric variable.",
+    familyHint: "distribution"
   },
   {
     id: "correlation",
     label: "Correlation",
-    description: "Show the relationship between two (or more) numeric variables.",
-    familyHint: "relationship",
+    description:
+      "Show the relationship between two (or more) numeric variables.",
+    familyHint: "relationship"
   },
   {
     id: "flow",
     label: "Flow",
     description: "Show movement, transitions, or transfers between states.",
-    familyHint: "flow",
+    familyHint: "flow"
   },
   {
     id: "hierarchy",
     label: "Hierarchy",
     description: "Show parent/child structure or nested totals.",
-    familyHint: "hierarchy",
+    familyHint: "hierarchy"
   },
   {
     id: "geo",
     label: "Geography",
     description: "Show values bound to geographic locations or regions.",
-    familyHint: "geo",
+    familyHint: "geo"
   },
   {
     id: "outlier-detection",
     label: "Outlier detection",
     description: "Surface individual data points that diverge from the rest.",
-    familyHint: "distribution",
+    familyHint: "distribution"
   },
   {
     id: "composition-over-time",
     label: "Composition over time",
-    description: "Show how the share of categories changes across an ordered sequence.",
-    familyHint: "time-series",
+    description:
+      "Show how the share of categories changes across an ordered sequence.",
+    familyHint: "time-series"
   },
   {
     id: "change-detection",
     label: "Change detection",
     description: "Surface where or when a metric shifted meaningfully.",
-    familyHint: "time-series",
-  },
+    familyHint: "time-series"
+  }
 ]
 
 const intentRegistry = new Map<IntentId, IntentDescriptor>(

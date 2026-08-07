@@ -3,22 +3,28 @@ import { diagnoseConfig } from "../../shared/diagnoseConfig"
 import {
   diagnoseProcessSankeyLayout,
   diagnoseProcessSankeyProps,
-  explainProcessSankeyLayout,
+  explainProcessSankeyLayout
 } from "./layoutQualityProduct"
 import type { ProcessSankeyLayout } from "./processSankeyTypes"
 
 describe("ProcessSankey layout quality product (M10)", () => {
   it("flags missing domain on props", () => {
-    const findings = diagnoseProcessSankeyProps({ edges: [{ source: "A", target: "B" }] })
-    expect(findings.some((f) => f.code === "PROCESS_SANKEY_MISSING_DOMAIN")).toBe(true)
+    const findings = diagnoseProcessSankeyProps({
+      edges: [{ source: "A", target: "B" }]
+    })
+    expect(
+      findings.some((f) => f.code === "PROCESS_SANKEY_MISSING_DOMAIN")
+    ).toBe(true)
   })
 
   it("wires into diagnoseConfig for ProcessSankey", () => {
     const result = diagnoseConfig("ProcessSankey", {
-      edges: [{ source: "A", target: "B", value: 1 }],
+      edges: [{ source: "A", target: "B", value: 1 }]
       // no domain
     })
-    expect(result.diagnoses.some((d) => d.code === "PROCESS_SANKEY_MISSING_DOMAIN")).toBe(true)
+    expect(
+      result.diagnoses.some((d) => d.code === "PROCESS_SANKEY_MISSING_DOMAIN")
+    ).toBe(true)
   })
 
   it("diagnoses high transit / compressed padding from a layout snapshot", () => {
@@ -31,7 +37,7 @@ describe("ProcessSankey layout quality product (M10)", () => {
         pixelLength: 1000,
         transitOcclusion: 12,
         verticalUtilization: 0.95,
-        cost: 0,
+        cost: 0
       },
       layoutQuality: {
         crossings: 5,
@@ -39,9 +45,9 @@ describe("ProcessSankey layout quality product (M10)", () => {
         pixelLength: 800,
         transitOcclusion: 10,
         verticalUtilization: 0.95,
-        cost: 0,
+        cost: 0
       },
-      slots: [{}, {}, {}],
+      slots: [{}, {}, {}]
     } as unknown as ProcessSankeyLayout
 
     const findings = diagnoseProcessSankeyLayout(layout)
@@ -50,8 +56,8 @@ describe("ProcessSankey layout quality product (M10)", () => {
         "PROCESS_SANKEY_COMPRESSED_PADDING",
         "PROCESS_SANKEY_HIGH_TRANSIT",
         "PROCESS_SANKEY_HIGH_UTILIZATION",
-        "PROCESS_SANKEY_RESIDUAL_CROSSINGS",
-      ]),
+        "PROCESS_SANKEY_RESIDUAL_CROSSINGS"
+      ])
     )
 
     const text = explainProcessSankeyLayout(layout)

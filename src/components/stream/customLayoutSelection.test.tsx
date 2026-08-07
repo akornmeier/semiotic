@@ -3,7 +3,7 @@ import { render } from "@testing-library/react"
 import {
   CustomLayoutSelectionProvider,
   useCustomLayoutSelection,
-  wrapWithCustomLayoutSelection,
+  wrapWithCustomLayoutSelection
 } from "./customLayoutSelection"
 import type { Datum } from "../charts/shared/datumTypes"
 
@@ -28,7 +28,9 @@ describe("useCustomLayoutSelection", () => {
 
   it("reflects the provided selection inside the provider", () => {
     const { getByTestId } = render(
-      <CustomLayoutSelectionProvider value={{ isActive: true, predicate: (d) => d.id === "a" }}>
+      <CustomLayoutSelectionProvider
+        value={{ isActive: true, predicate: (d) => d.id === "a" }}
+      >
         <Probe />
       </CustomLayoutSelectionProvider>
     )
@@ -47,8 +49,16 @@ describe("useCustomLayoutSelection", () => {
   })
 
   it("wrapWithCustomLayoutSelection wraps a node but passes null through", () => {
-    expect(wrapWithCustomLayoutSelection(null, { isActive: true, predicate: () => true })).toBeNull()
-    const wrapped = wrapWithCustomLayoutSelection(<Probe />, { isActive: true, predicate: () => true })
+    expect(
+      wrapWithCustomLayoutSelection(null, {
+        isActive: true,
+        predicate: () => true
+      })
+    ).toBeNull()
+    const wrapped = wrapWithCustomLayoutSelection(<Probe />, {
+      isActive: true,
+      predicate: () => true
+    })
     const { getByTestId } = render(<>{wrapped}</>)
     expect(getByTestId("probe").getAttribute("data-active")).toBe("true")
   })

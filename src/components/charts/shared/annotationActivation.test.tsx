@@ -42,12 +42,14 @@ describe("widget annotation activation", () => {
       chartId: "server",
       inputType: "pointer"
     })
-    expect(onObservation).toHaveBeenCalledWith(expect.objectContaining({
-      type: "annotation-activate",
-      annotationId: "daemon-console",
-      inputType: "pointer",
-      chartId: "server"
-    }))
+    expect(onObservation).toHaveBeenCalledWith(
+      expect.objectContaining({
+        type: "annotation-activate",
+        annotationId: "daemon-console",
+        inputType: "pointer",
+        chartId: "server"
+      })
+    )
     expect(
       container.querySelector("[data-semiotic-annotation-id='daemon-console']")
     ).toBeTruthy()
@@ -67,11 +69,13 @@ describe("widget annotation activation", () => {
 
     fireEvent.click(getByRole("button"), { detail: 0 })
 
-    expect(onObservation).toHaveBeenCalledWith(expect.objectContaining({
-      type: "annotation-activate",
-      annotationId: "agent-note",
-      inputType: "keyboard"
-    }))
+    expect(onObservation).toHaveBeenCalledWith(
+      expect.objectContaining({
+        type: "annotation-activate",
+        annotationId: "agent-note",
+        inputType: "keyboard"
+      })
+    )
   })
 
   it("calls the frame callback but omits normalized observation when no stable id exists", () => {
@@ -91,10 +95,12 @@ describe("widget annotation activation", () => {
 
     fireEvent.click(getByRole("button"), { detail: 1 })
 
-    expect(onAnnotationActivate).toHaveBeenCalledWith(expect.objectContaining({
-      annotation,
-      annotationId: undefined
-    }))
+    expect(onAnnotationActivate).toHaveBeenCalledWith(
+      expect.objectContaining({
+        annotation,
+        annotationId: undefined
+      })
+    )
     expect(onObservation).not.toHaveBeenCalled()
   })
 })

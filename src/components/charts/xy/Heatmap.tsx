@@ -1,23 +1,44 @@
 "use client"
 import type { Datum } from "../shared/datumTypes"
 import { filterSparseArray } from "../shared/sparseArray"
-import { buildBaseMetadataProps, buildCustomBehaviorProps, buildTooltipProps } from "../shared/streamPropsHelpers"
+import {
+  buildBaseMetadataProps,
+  buildCustomBehaviorProps,
+  buildTooltipProps
+} from "../shared/streamPropsHelpers"
 import { useFrameImperativeHandle } from "../shared/useFrameImperativeHandle"
 import * as React from "react"
 import { useMemo, forwardRef, useRef } from "react"
 import { scaleSequential } from "d3-scale"
 import { getSequentialInterpolator } from "../shared/colorPalettes"
 import StreamXYFrame from "../../stream/StreamXYFrame"
-import type { StreamXYFrameProps, StreamXYFrameHandle } from "../../stream/types"
+import type {
+  StreamXYFrameProps,
+  StreamXYFrameHandle
+} from "../../stream/types"
 import type { RealtimeFrameHandle } from "../../realtime/types"
-import { useChartSelection, useChartLegendAndMargin, useChartMode, useLegendInteraction, useThemeSequential, getCrosshairProps } from "../shared/hooks"
-import type { GradientLegendConfig, GradientLegendValue } from "../../types/legendTypes"
+import {
+  useChartSelection,
+  useChartLegendAndMargin,
+  useChartMode,
+  useLegendInteraction,
+  useThemeSequential,
+  getCrosshairProps
+} from "../shared/hooks"
+import type {
+  GradientLegendConfig,
+  GradientLegendValue
+} from "../../types/legendTypes"
 import type { LegendInteractionMode } from "../shared/hooks"
 import type { BaseChartProps, ChartAccessor } from "../shared/types"
 import { type TooltipProp } from "../../Tooltip/Tooltip"
 import { buildDefaultTooltip, accessorName } from "../shared/tooltipUtils"
 import ChartError from "../shared/ChartError"
-import { SafeRender, renderEmptyState, renderLoadingState } from "../shared/withChartWrapper"
+import {
+  SafeRender,
+  renderEmptyState,
+  renderLoadingState
+} from "../shared/withChartWrapper"
 import { validateArrayData } from "../shared/validateChartData"
 import { useResolvedSelection } from "../shared/useResolvedSelection"
 import { getMinMax } from "../shared/minMax"
@@ -25,7 +46,9 @@ import { getMinMax } from "../shared/minMax"
 /**
  * Heatmap component props
  */
-export interface HeatmapProps<TDatum extends Datum = Datum> extends BaseChartProps {
+export interface HeatmapProps<
+  TDatum extends Datum = Datum
+> extends BaseChartProps {
   /**
    * Array of data points with x, y, and value properties.
    * @example
@@ -66,7 +89,11 @@ export interface HeatmapProps<TDatum extends Datum = Datum> extends BaseChartPro
   /**
    * Format function for x-axis tick labels
    */
-  xFormat?: (d: string | number | Date, index?: number, allTicks?: number[]) => string
+  xFormat?: (
+    d: string | number | Date,
+    index?: number,
+    allTicks?: number[]
+  ) => string
 
   /**
    * Format function for y-axis tick labels
@@ -81,7 +108,21 @@ export interface HeatmapProps<TDatum extends Datum = Datum> extends BaseChartPro
    *
    * @default `theme.colors.sequential` (or `"blues"` when no ThemeProvider)
    */
-  colorScheme?: "blues" | "reds" | "greens" | "viridis" | "oranges" | "purples" | "greys" | "plasma" | "inferno" | "magma" | "cividis" | "turbo" | "custom" | (string & {})
+  colorScheme?:
+    | "blues"
+    | "reds"
+    | "greens"
+    | "viridis"
+    | "oranges"
+    | "purples"
+    | "greys"
+    | "plasma"
+    | "inferno"
+    | "magma"
+    | "cividis"
+    | "turbo"
+    | "custom"
+    | (string & {})
 
   /**
    * Custom color scale (used when colorScheme is "custom")
@@ -224,7 +265,9 @@ export interface HeatmapProps<TDatum extends Datum = Datum> extends BaseChartPro
  * @param props - Heatmap configuration
  * @returns Rendered heatmap
  */
-export const Heatmap = forwardRef(function Heatmap<TDatum extends Datum = Datum>(props: HeatmapProps<TDatum>, ref: React.Ref<RealtimeFrameHandle>) {
+export const Heatmap = forwardRef(function Heatmap<
+  TDatum extends Datum = Datum
+>(props: HeatmapProps<TDatum>, ref: React.Ref<RealtimeFrameHandle>) {
   const frameRef = useRef<StreamXYFrameHandle>(null)
 
   useFrameImperativeHandle(ref, { variant: "xy", frameRef })
@@ -240,7 +283,7 @@ export const Heatmap = forwardRef(function Heatmap<TDatum extends Datum = Datum>
     yLabel: props.yLabel,
     mobileInteraction: props.mobileInteraction,
     mobileSemantics: props.mobileSemantics,
-    responsiveRules: props.responsiveRules,
+    responsiveRules: props.responsiveRules
   })
 
   const {
@@ -281,14 +324,26 @@ export const Heatmap = forwardRef(function Heatmap<TDatum extends Datum = Datum>
     // cellBorderColor/cellBorderWidth control the HOC's default stroke.
     stroke: _stroke,
     strokeWidth: _strokeWidth,
-    opacity: _opacity,
+    opacity: _opacity
   } = props
 
-  const { width, height, enableHover, title, description, summary, accessibleTable, xLabel, yLabel } = resolved
+  const {
+    width,
+    height,
+    enableHover,
+    title,
+    description,
+    summary,
+    accessibleTable,
+    xLabel,
+    yLabel
+  } = resolved
 
   // ── Loading / empty states (computed early, returned after all hooks) ───
   const loadingEl = renderLoadingState(loading, width, height, loadingContent)
-  const emptyEl = !loadingEl ? renderEmptyState(data, width, height, emptyContent) : null
+  const emptyEl = !loadingEl
+    ? renderEmptyState(data, width, height, emptyContent)
+    : null
 
   const safeData = useMemo(() => filterSparseArray(data), [data])
 
@@ -297,34 +352,41 @@ export const Heatmap = forwardRef(function Heatmap<TDatum extends Datum = Datum>
   // Matches ChoroplethMap's pattern for theme-driven magnitude encoding.
   const themeSequential = useThemeSequential()
   const colorScheme = colorSchemeProp ?? themeSequential ?? "blues"
-  const frameColorScheme = typeof frameProps.colorScheme === "string"
-    ? frameProps.colorScheme
-    : undefined
+  const frameColorScheme =
+    typeof frameProps.colorScheme === "string"
+      ? frameProps.colorScheme
+      : undefined
   const effectiveColorScheme = frameColorScheme ?? colorScheme
   // Both scales are gated on callability: the scene builder invokes them per
   // cell, so a non-callable value would throw inside the render loop rather
   // than degrade. Falling through to the named-scheme LUT matches what the
   // server path does, and dev-mode validateProps reports the bad prop.
-  const effectiveHeatmapColorScale = typeof frameProps.heatmapColorScale === "function"
-    ? frameProps.heatmapColorScale
-    : effectiveColorScheme === "custom" && typeof customColorScale === "function"
-      ? customColorScale
-      : undefined
+  const effectiveHeatmapColorScale =
+    typeof frameProps.heatmapColorScale === "function"
+      ? frameProps.heatmapColorScale
+      : effectiveColorScheme === "custom" &&
+          typeof customColorScale === "function"
+        ? customColorScale
+        : undefined
 
   const showLegend = showLegendProp ?? false
   const legendPosition = legendPositionProp ?? "right"
 
   // ── Selection hooks (always called, conditional logic inside) ──────────
 
-  const { customHoverBehavior, customClickBehavior, crosshairSourceId } = useChartSelection({
-    selection,
-    linkedHover,
-    fallbackFields: [],
-    onObservation, onClick, chartType: "Heatmap", chartId,
-    hoverHighlight,
-    colorByField: undefined,
-    mobileInteraction: resolved.mobileInteraction,
-  })
+  const { customHoverBehavior, customClickBehavior, crosshairSourceId } =
+    useChartSelection({
+      selection,
+      linkedHover,
+      fallbackFields: [],
+      onObservation,
+      onClick,
+      chartType: "Heatmap",
+      chartId,
+      hoverHighlight,
+      colorByField: undefined,
+      mobileInteraction: resolved.mobileInteraction
+    })
 
   // `useResolvedSelection` is still called so the selection store subscribes
   // to Heatmap — consumers can read the active selection from `selection` even
@@ -368,7 +430,7 @@ export const Heatmap = forwardRef(function Heatmap<TDatum extends Datum = Datum>
       : 1
     return () => ({
       stroke: cellBorderColor,
-      strokeWidth: borderWidth,
+      strokeWidth: borderWidth
     })
   }, [cellBorderColor, cellBorderWidth])
 
@@ -379,11 +441,39 @@ export const Heatmap = forwardRef(function Heatmap<TDatum extends Datum = Datum>
 
   // Default tooltip showing x, y, and value. `xFormat`/`yFormat`/`valueFormat`
   // cascade from the HOC so the tooltip reads the same way as the axis / cell labels.
-  const defaultTooltipContent = useMemo(() => buildDefaultTooltip([
-    { label: xLabel || accessorName(xAccessor), accessor: xAccessor, role: "x", format: xFormat },
-    { label: yLabel || accessorName(yAccessor), accessor: yAccessor, role: "y", format: yFormat },
-    { label: accessorName(valueAccessor), accessor: valueAccessor, role: "value", format: valueFormat },
-  ]), [xAccessor, yAccessor, xLabel, yLabel, valueAccessor, xFormat, yFormat, valueFormat])
+  const defaultTooltipContent = useMemo(
+    () =>
+      buildDefaultTooltip([
+        {
+          label: xLabel || accessorName(xAccessor),
+          accessor: xAccessor,
+          role: "x",
+          format: xFormat
+        },
+        {
+          label: yLabel || accessorName(yAccessor),
+          accessor: yAccessor,
+          role: "y",
+          format: yFormat
+        },
+        {
+          label: accessorName(valueAccessor),
+          accessor: valueAccessor,
+          role: "value",
+          format: valueFormat
+        }
+      ]),
+    [
+      xAccessor,
+      yAccessor,
+      xLabel,
+      yLabel,
+      valueAccessor,
+      xFormat,
+      yFormat,
+      valueFormat
+    ]
+  )
 
   // Validate data (after all hooks)
   const validationError = validateArrayData({
@@ -392,8 +482,8 @@ export const Heatmap = forwardRef(function Heatmap<TDatum extends Datum = Datum>
     accessors: {
       xAccessor,
       yAccessor,
-      valueAccessor,
-    },
+      valueAccessor
+    }
   })
 
   // Build gradient legend
@@ -403,13 +493,20 @@ export const Heatmap = forwardRef(function Heatmap<TDatum extends Datum = Datum>
       colorFn: (v: number) => colorScale(v),
       domain: valueDomain,
       label: typeof valueAccessor === "string" ? valueAccessor : "value",
-      format: valueFormat,
+      format: valueFormat
     }
     return {
       gradient: gradientConfig,
-      legendDistance: legendProp?.legendDistance,
+      legendDistance: legendProp?.legendDistance
     }
-  }, [showLegend, colorScale, valueDomain, valueAccessor, valueFormat, legendProp?.legendDistance])
+  }, [
+    showLegend,
+    colorScale,
+    valueDomain,
+    valueAccessor,
+    valueFormat,
+    legendProp?.legendDistance
+  ])
 
   // Reserve against the legend that is actually rendered. The previous
   // synthetic categorical legend measured the heatmap's raw values instead
@@ -427,7 +524,7 @@ export const Heatmap = forwardRef(function Heatmap<TDatum extends Datum = Datum>
     legendLayout: frameProps.legendLayout,
     hasTitle: !!title,
     // Reserve the bottom-axis band a bottom legend is placed beyond.
-    axisChrome: { hasAxis: resolved.showAxes !== false, hasAxisLabel: !!xLabel },
+    axisChrome: { hasAxis: resolved.showAxes !== false, hasAxisLabel: !!xLabel }
   })
 
   // Build StreamXYFrame props
@@ -437,8 +534,11 @@ export const Heatmap = forwardRef(function Heatmap<TDatum extends Datum = Datum>
     xAccessor,
     yAccessor,
     valueAccessor,
-    colorScheme: effectiveColorScheme !== "custom" ? effectiveColorScheme : undefined,
-    ...(effectiveHeatmapColorScale && { heatmapColorScale: effectiveHeatmapColorScale }),
+    colorScheme:
+      effectiveColorScheme !== "custom" ? effectiveColorScheme : undefined,
+    ...(effectiveHeatmapColorScale && {
+      heatmapColorScale: effectiveHeatmapColorScale
+    }),
     areaStyle: cellStyle,
     showValues,
     heatmapValueFormat: valueFormat,
@@ -454,12 +554,27 @@ export const Heatmap = forwardRef(function Heatmap<TDatum extends Datum = Datum>
     enableHover,
     ...(props.pointIdAccessor && { pointIdAccessor: props.pointIdAccessor }),
     ...(gradientLegend && { legend: gradientLegend, legendPosition }),
-    ...buildBaseMetadataProps({ title, description, summary, accessibleTable, className, animate: props.animate, maxDevicePixelRatio: props.maxDevicePixelRatio, axisExtent: props.axisExtent, autoPlaceAnnotations: props.autoPlaceAnnotations }),
+    ...buildBaseMetadataProps({
+      title,
+      description,
+      summary,
+      accessibleTable,
+      className,
+      animate: props.animate,
+      maxDevicePixelRatio: props.maxDevicePixelRatio,
+      axisExtent: props.axisExtent,
+      autoPlaceAnnotations: props.autoPlaceAnnotations
+    }),
     ...buildTooltipProps({ tooltip, defaultTooltipContent }),
     ...buildCustomBehaviorProps({
-      linkedHover, selection, onObservation, onClick, hoverHighlight,
+      linkedHover,
+      selection,
+      onObservation,
+      onClick,
+      hoverHighlight,
       mobileInteraction: resolved.mobileInteraction,
-      customHoverBehavior, customClickBehavior,
+      customHoverBehavior,
+      customClickBehavior
     }),
     ...(annotations && annotations.length > 0 && { annotations }),
     ...(xExtent && { xExtent }),
@@ -471,11 +586,25 @@ export const Heatmap = forwardRef(function Heatmap<TDatum extends Datum = Datum>
   // ── Loading / empty guards (deferred to after all hooks) ───────────────
   if (loadingEl) return loadingEl
   if (emptyEl) return emptyEl
-  if (validationError) return <ChartError componentName="Heatmap" message={validationError} width={width} height={height} />
+  if (validationError)
+    return (
+      <ChartError
+        componentName="Heatmap"
+        message={validationError}
+        width={width}
+        height={height}
+      />
+    )
 
-  return <SafeRender componentName="Heatmap" width={width} height={height}><StreamXYFrame ref={frameRef} {...streamProps} /></SafeRender>
+  return (
+    <SafeRender componentName="Heatmap" width={width} height={height}>
+      <StreamXYFrame ref={frameRef} {...streamProps} />
+    </SafeRender>
+  )
 }) as unknown as {
-  <TDatum extends Datum = Datum>(props: HeatmapProps<TDatum> & React.RefAttributes<RealtimeFrameHandle>): React.ReactElement | null
+  <TDatum extends Datum = Datum>(
+    props: HeatmapProps<TDatum> & React.RefAttributes<RealtimeFrameHandle>
+  ): React.ReactElement | null
   displayName?: string
 }
 Heatmap.displayName = "Heatmap"

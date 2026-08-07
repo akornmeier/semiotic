@@ -1,6 +1,9 @@
 import type { Datum } from "../charts/shared/datumTypes"
 import type { ChartMode } from "../charts/shared/types"
-import type { ChartModeInput, ChartModeResult } from "../charts/shared/chartMode"
+import type {
+  ChartModeInput,
+  ChartModeResult
+} from "../charts/shared/chartMode"
 import type { SemioticTheme } from "../store/ThemeStore"
 import type { ReactNode } from "react"
 /**
@@ -10,11 +13,26 @@ import { interpolateViridis } from "../charts/shared/colorPalettes"
 import type { PrimitiveStyleOverrides } from "../charts/shared/mergeShapeStyle"
 
 export type FrameType = "xy" | "ordinal" | "network" | "geo" | "physics"
-export type ServerAccessorValue = string | number | boolean | Date | null | undefined
+export type ServerAccessorValue =
+  | string
+  | number
+  | boolean
+  | Date
+  | null
+  | undefined
 export type ServerAccessor = string | ((datum: Datum) => ServerAccessorValue)
-export type ServerColorScheme = string | string[] | Record<string, string> | undefined
+export type ServerColorScheme =
+  | string
+  | string[]
+  | Record<string, string>
+  | undefined
 export type ServerChartData = Datum | Datum[] | null | undefined
-export type ServerMargin = { top: number; right: number; bottom: number; left: number }
+export type ServerMargin = {
+  top: number
+  right: number
+  bottom: number
+  left: number
+}
 
 export interface ServerChartLayoutDefaults {
   /** Force a semantic mode for aliases such as the server-only Sparkline. */
@@ -22,7 +40,9 @@ export interface ServerChartLayoutDefaults {
   /** HOC-specific primary dimensions. Compact/mobile modes retain shared defaults. */
   primarySize?: { width: number; height: number }
   /** Chart-specific margin contract when the HOC does not use mode margins. */
-  margin?: ServerMargin | ((props: Datum, resolved: ChartModeResult) => ServerMargin)
+  margin?:
+    | ServerMargin
+    | ((props: Datum, resolved: ChartModeResult) => ServerMargin)
   /** HOC defaults applied before explicit props and semantic mode resolution. */
   modeDefaults?: Partial<ChartModeInput>
 }
@@ -35,12 +55,25 @@ export interface ChartConfig {
   frameType: FrameType
   layout?: ServerChartLayoutDefaults
   /** Build frame props from HOC-level props */
-  buildProps: (data: ServerChartData, colorBy: ServerAccessor | undefined, colorScheme: ServerColorScheme, common: Datum, rest: Datum) => Datum
+  buildProps: (
+    data: ServerChartData,
+    colorBy: ServerAccessor | undefined,
+    colorScheme: ServerColorScheme,
+    common: Datum,
+    rest: Datum
+  ) => Datum
   /** Optional chart-owned SVG overlay rendered after the shared frame. */
-  renderOverlay?: (frameProps: Datum, context: ServerChartOverlayContext) => ReactNode
+  renderOverlay?: (
+    frameProps: Datum,
+    context: ServerChartOverlayContext
+  ) => ReactNode
 }
 
-export function accessorValue(accessor: ServerAccessor | undefined, fallback: string, d: Datum): ServerAccessorValue {
+export function accessorValue(
+  accessor: ServerAccessor | undefined,
+  fallback: string,
+  d: Datum
+): ServerAccessorValue {
   if (typeof accessor === "function") return accessor(d)
   return d[accessor || fallback]
 }
@@ -70,15 +103,19 @@ export function viridisColor(i: number, n: number): string {
 export function primitiveStyleOverrides(rest: Datum): PrimitiveStyleOverrides {
   const overrides: PrimitiveStyleOverrides = {}
   if (rest.stroke !== undefined) overrides.stroke = rest.stroke as string
-  if (rest.strokeWidth !== undefined) overrides.strokeWidth = rest.strokeWidth as number
+  if (rest.strokeWidth !== undefined)
+    overrides.strokeWidth = rest.strokeWidth as number
   if (rest.opacity !== undefined) overrides.opacity = rest.opacity as number
   return overrides
 }
 
 export function prepareConnectedScatterplotData(
   data: ServerChartData,
-  rest: Datum,
-): { data: ServerChartData; orderMap: WeakMap<Datum, { idx: number; total: number }> } {
+  rest: Datum
+): {
+  data: ServerChartData
+  orderMap: WeakMap<Datum, { idx: number; total: number }>
+} {
   if (!Array.isArray(data)) {
     return { data, orderMap: new WeakMap() }
   }
@@ -88,8 +125,10 @@ export function prepareConnectedScatterplotData(
     ? [...data].sort((a, b) => {
         if (a == null || typeof a !== "object") return 1
         if (b == null || typeof b !== "object") return -1
-        return numericValue(accessorValue(rest.orderAccessor, "order", a))
-          - numericValue(accessorValue(rest.orderAccessor, "order", b))
+        return (
+          numericValue(accessorValue(rest.orderAccessor, "order", a)) -
+          numericValue(accessorValue(rest.orderAccessor, "order", b))
+        )
       })
     : data
 

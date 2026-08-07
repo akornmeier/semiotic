@@ -5,8 +5,16 @@ import { bin, rollup, groupBy, pivot } from "./transforms"
 
 describe("bin", () => {
   const data = [
-    { v: 1 }, { v: 2 }, { v: 3 }, { v: 4 }, { v: 5 },
-    { v: 6 }, { v: 7 }, { v: 8 }, { v: 9 }, { v: 10 }
+    { v: 1 },
+    { v: 2 },
+    { v: 3 },
+    { v: 4 },
+    { v: 5 },
+    { v: 6 },
+    { v: 7 },
+    { v: 8 },
+    { v: 9 },
+    { v: 10 }
   ]
 
   it("bins numeric data into specified number of bins", () => {
@@ -77,33 +85,49 @@ describe("rollup", () => {
   it("sums values by group (default)", () => {
     const result = rollup(data, { groupBy: "region", value: "sales" })
     expect(result).toHaveLength(3)
-    const north = result.find(d => d.region === "North")
+    const north = result.find((d) => d.region === "North")
     expect(north?.value).toBe(30)
-    const south = result.find(d => d.region === "South")
+    const south = result.find((d) => d.region === "South")
     expect(south?.value).toBe(35)
   })
 
   it("counts values by group", () => {
-    const result = rollup(data, { groupBy: "region", value: "sales", agg: "count" })
-    const north = result.find(d => d.region === "North")
+    const result = rollup(data, {
+      groupBy: "region",
+      value: "sales",
+      agg: "count"
+    })
+    const north = result.find((d) => d.region === "North")
     expect(north?.value).toBe(2)
   })
 
   it("computes mean by group", () => {
-    const result = rollup(data, { groupBy: "region", value: "sales", agg: "mean" })
-    const north = result.find(d => d.region === "North")
+    const result = rollup(data, {
+      groupBy: "region",
+      value: "sales",
+      agg: "mean"
+    })
+    const north = result.find((d) => d.region === "North")
     expect(north?.value).toBe(15)
   })
 
   it("computes min by group", () => {
-    const result = rollup(data, { groupBy: "region", value: "sales", agg: "min" })
-    const south = result.find(d => d.region === "South")
+    const result = rollup(data, {
+      groupBy: "region",
+      value: "sales",
+      agg: "min"
+    })
+    const south = result.find((d) => d.region === "South")
     expect(south?.value).toBe(5)
   })
 
   it("computes max by group", () => {
-    const result = rollup(data, { groupBy: "region", value: "sales", agg: "max" })
-    const south = result.find(d => d.region === "South")
+    const result = rollup(data, {
+      groupBy: "region",
+      value: "sales",
+      agg: "max"
+    })
+    const south = result.find((d) => d.region === "South")
     expect(south?.value).toBe(30)
   })
 
@@ -129,14 +153,14 @@ describe("groupBy", () => {
   it("groups rows by key into line-chart format", () => {
     const result = groupBy(data, { key: "region" })
     expect(result).toHaveLength(2)
-    const north = result.find(g => g.id === "North")!
+    const north = result.find((g) => g.id === "North")!
     expect(north.coordinates).toHaveLength(2)
     expect(north.coordinates[0].x).toBe(1)
   })
 
   it("filters to specified fields when provided", () => {
     const result = groupBy(data, { key: "region", fields: ["x", "y"] })
-    const north = result.find(g => g.id === "North")!
+    const north = result.find((g) => g.id === "North")!
     // Should have x and y but NOT region
     expect(north.coordinates[0]).toHaveProperty("x")
     expect(north.coordinates[0]).toHaveProperty("y")
@@ -145,7 +169,7 @@ describe("groupBy", () => {
 
   it("includes all fields when fields option is omitted", () => {
     const result = groupBy(data, { key: "region" })
-    const south = result.find(g => g.id === "South")!
+    const south = result.find((g) => g.id === "South")!
     // Should include region in the coordinate data (shallow copy)
     expect(south.coordinates[0]).toHaveProperty("region")
   })
@@ -185,9 +209,11 @@ describe("pivot", () => {
 
   it("creates name and value fields by default", () => {
     const result = pivot(wide, { columns: ["revenue", "cost"] })
-    const janRevenue = result.find(d => d.month === "Jan" && d.name === "revenue")
+    const janRevenue = result.find(
+      (d) => d.month === "Jan" && d.name === "revenue"
+    )
     expect(janRevenue?.value).toBe(100)
-    const febCost = result.find(d => d.month === "Feb" && d.name === "cost")
+    const febCost = result.find((d) => d.month === "Feb" && d.name === "cost")
     expect(febCost?.value).toBe(70)
   })
 
@@ -197,7 +223,9 @@ describe("pivot", () => {
       nameField: "metric",
       valueField: "amount"
     })
-    const janRevenue = result.find(d => d.month === "Jan" && d.metric === "revenue")
+    const janRevenue = result.find(
+      (d) => d.month === "Jan" && d.metric === "revenue"
+    )
     expect(janRevenue?.amount).toBe(100)
   })
 
@@ -211,7 +239,7 @@ describe("pivot", () => {
   it("handles missing column values as undefined", () => {
     const sparse = [{ month: "Jan", revenue: 100 }]
     const result = pivot(sparse, { columns: ["revenue", "cost"] })
-    const cost = result.find(d => d.name === "cost")
+    const cost = result.find((d) => d.name === "cost")
     expect(cost?.value).toBeUndefined()
   })
 })

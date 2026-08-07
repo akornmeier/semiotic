@@ -3,12 +3,9 @@ import * as React from "react"
 import { ChartContainer } from "./ChartContainer"
 import type {
   ChartContainerMobileOptions,
-  ChartContainerProps,
+  ChartContainerProps
 } from "./ChartContainer"
-import type {
-  ChartMode,
-  MobileInteractionProp,
-} from "./charts/shared/types"
+import type { ChartMode, MobileInteractionProp } from "./charts/shared/types"
 import type { MobileVisualizationContract } from "./charts/shared/auditMobileVisualization"
 
 export interface MobileChartChip {
@@ -20,8 +17,10 @@ export interface MobileChartChip {
 
 export type MobileChartDetailMode = "sheet" | "inline" | "none"
 
-export interface MobileChartContainerProps
-  extends Omit<ChartContainerProps, "mobile"> {
+export interface MobileChartContainerProps extends Omit<
+  ChartContainerProps,
+  "mobile"
+> {
   /** Overrides for the underlying ChartContainer mobile contract. */
   mobile?: ChartContainerMobileOptions
   /** Width at or below which the mobile affordances should activate. Default 480. */
@@ -124,7 +123,11 @@ export function MobileChartContainer({
             aria-pressed={selected}
             disabled={chip.disabled}
             onClick={() => onSelectChip(chip)}
-            title={typeof chip.description === "string" ? chip.description : undefined}
+            title={
+              typeof chip.description === "string"
+                ? chip.description
+                : undefined
+            }
           >
             <span>{chip.label}</span>
             {chip.description && (
@@ -138,14 +141,17 @@ export function MobileChartContainer({
     </div>
   ) : null
 
-  const summaryCard = mobileSummary || chipControls ? (
-    <div className="semiotic-mobile-summary-card">
-      {mobileSummary && (
-        <div className="semiotic-mobile-summary-copy">{mobileSummary}</div>
-      )}
-      {chipControls}
-    </div>
-  ) : mobile?.summary
+  const summaryCard =
+    mobileSummary || chipControls ? (
+      <div className="semiotic-mobile-summary-card">
+        {mobileSummary && (
+          <div className="semiotic-mobile-summary-copy">{mobileSummary}</div>
+        )}
+        {chipControls}
+      </div>
+    ) : (
+      mobile?.summary
+    )
 
   const mergedMobile: ChartContainerMobileOptions = {
     breakpoint,
@@ -155,7 +161,7 @@ export function MobileChartContainer({
     allowHorizontalScroll,
     hideToolbar,
     ...mobile,
-    summary: summaryCard,
+    summary: summaryCard
   }
 
   const childrenWithDefaults = React.useMemo(() => {
@@ -188,12 +194,13 @@ export function MobileChartContainer({
     </button>
   ) : null
 
-  const mergedControls = controls || detailToggle ? (
-    <div className="semiotic-mobile-control-stack">
-      {controls}
-      {detailToggle}
-    </div>
-  ) : undefined
+  const mergedControls =
+    controls || detailToggle ? (
+      <div className="semiotic-mobile-control-stack">
+        {controls}
+        {detailToggle}
+      </div>
+    ) : undefined
 
   return (
     <div className="semiotic-mobile-chart-shell">
@@ -315,7 +322,9 @@ export function MobileChartContainer({
         <section
           className="semiotic-mobile-detail-panel"
           data-mode={detailMode}
-          aria-label={typeof detailTitle === "string" ? detailTitle : "Chart details"}
+          aria-label={
+            typeof detailTitle === "string" ? detailTitle : "Chart details"
+          }
         >
           <div className="semiotic-mobile-detail-header">
             <span>{detailTitle}</span>

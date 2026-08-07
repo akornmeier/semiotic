@@ -13,7 +13,7 @@ export {
   BUILTIN_INTENT_IDS,
   validatePortableCapability,
   validatePortableAudienceProfile,
-  validatePortableAnnotation,
+  validatePortableAnnotation
 } from "./spec"
 export type {
   BuiltInIntentId,
@@ -37,12 +37,12 @@ export type {
   PortableAnnotationAnchor,
   PortableAnnotationLifecycle,
   PortableAnnotated,
-  ValidationResult,
+  ValidationResult
 } from "./spec"
 export { bindPortableCapability } from "./capabilityBinding"
 export type {
   BoundPortableChartCapability,
-  PortableCapabilityBindingResult,
+  PortableCapabilityBindingResult
 } from "./capabilityBinding"
 export {
   toVegaLite,
@@ -50,21 +50,18 @@ export {
   attachIDID,
   readIDID,
   attachIDIDAnnotations,
-  readIDIDAnnotations,
+  readIDIDAnnotations
 } from "./vegaLite"
 export type {
   IDIDVegaLiteMeta,
   ToVegaLiteOptions,
-  VegaLiteExportResult,
+  VegaLiteExportResult
 } from "./vegaLite"
 export {
   fromVegaLiteResult,
-  unwrapIDIDEnrichedVegaLiteSpec,
+  unwrapIDIDEnrichedVegaLiteSpec
 } from "../fromVegaLite"
-export type {
-  FromVegaLiteOptions,
-  VegaLiteImportResult,
-} from "../fromVegaLite"
+export type { FromVegaLiteOptions, VegaLiteImportResult } from "../fromVegaLite"
 export type {
   PortabilityStatus,
   PortabilityDiagnosticSeverity,
@@ -73,5 +70,5 @@ export type {
   PortabilityProvenance,
   PortabilityResult,
   PortabilityImportResult,
-  PortabilityExportResult,
+  PortabilityExportResult
 } from "./result"

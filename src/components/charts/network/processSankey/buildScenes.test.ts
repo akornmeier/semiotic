@@ -3,10 +3,13 @@ import { buildProcessSankeyScenes } from "./buildScenes"
 import { resolveProcessSankeyMarginDefaults } from "./frameMargins"
 
 function verticalPathEnd(pathD: string): number {
-  const pairs = [...pathD.matchAll(
-    /(-?(?:\d+\.?\d*|\.\d+)(?:e[-+]?\d+)?),(-?(?:\d+\.?\d*|\.\d+)(?:e[-+]?\d+)?)/gi,
-  )]
-  if (pairs.length === 0) throw new Error(`Expected path coordinates in: ${pathD}`)
+  const pairs = [
+    ...pathD.matchAll(
+      /(-?(?:\d+\.?\d*|\.\d+)(?:e[-+]?\d+)?),(-?(?:\d+\.?\d*|\.\d+)(?:e[-+]?\d+)?)/gi
+    )
+  ]
+  if (pairs.length === 0)
+    throw new Error(`Expected path coordinates in: ${pathD}`)
   return Math.max(...pairs.map((pair) => Number(pair[2])))
 }
 
@@ -14,21 +17,23 @@ describe("buildProcessSankeyScenes validation policy", () => {
   it("allows zero-duration edges and only fatals block layout", () => {
     const ok = buildProcessSankeyScenes({
       nodes: [{ id: "A" }, { id: "B" }],
-      edges: [{
-        id: "instant",
-        source: "A",
-        target: "B",
-        value: 1,
-        startTime: 50,
-        endTime: 50,
-      }],
+      edges: [
+        {
+          id: "instant",
+          source: "A",
+          target: "B",
+          value: 1,
+          startTime: 50,
+          endTime: 50
+        }
+      ],
       domain: [0, 100],
       plotW: 400,
       plotH: 300,
       ribbonLane: "both",
       edgeOpacity: 0.4,
       colorOf: () => "#111",
-      layoutOpts: { packing: "off", laneOrder: "insertion" },
+      layoutOpts: { packing: "off", laneOrder: "insertion" }
     })
     expect(ok.issues).toEqual([])
     expect(ok.layout).not.toBeNull()
@@ -36,21 +41,23 @@ describe("buildProcessSankeyScenes validation policy", () => {
 
     const bad = buildProcessSankeyScenes({
       nodes: [{ id: "A" }],
-      edges: [{
-        id: "orphan",
-        source: "A",
-        target: "Missing",
-        value: 1,
-        startTime: 10,
-        endTime: 20,
-      }],
+      edges: [
+        {
+          id: "orphan",
+          source: "A",
+          target: "Missing",
+          value: 1,
+          startTime: 10,
+          endTime: 20
+        }
+      ],
       domain: [0, 100],
       plotW: 400,
       plotH: 300,
       ribbonLane: "both",
       edgeOpacity: 0.4,
       colorOf: () => "#111",
-      layoutOpts: {},
+      layoutOpts: {}
     })
     expect(bad.layout).toBeNull()
     expect(bad.issues.some((i) => i.kind === "missing-node")).toBe(true)
@@ -60,23 +67,46 @@ describe("buildProcessSankeyScenes validation policy", () => {
     const scene = buildProcessSankeyScenes({
       nodes: [{ id: "A" }, { id: "B" }, { id: "C" }],
       edges: [
-        { id: "high", source: "A", target: "B", value: 1, startTime: 10, endTime: 20, confidence: "high" },
-        { id: "low", source: "A", target: "C", value: 1, startTime: 10, endTime: 20, confidence: "low" },
+        {
+          id: "high",
+          source: "A",
+          target: "B",
+          value: 1,
+          startTime: 10,
+          endTime: 20,
+          confidence: "high"
+        },
+        {
+          id: "low",
+          source: "A",
+          target: "C",
+          value: 1,
+          startTime: 10,
+          endTime: 20,
+          confidence: "low"
+        }
       ],
       domain: [0, 30],
       plotW: 400,
       plotH: 300,
       ribbonLane: "both",
-      edgeOpacity: (edge) => edge.confidence === "high" ? 0.8 : 1.4,
+      edgeOpacity: (edge) => (edge.confidence === "high" ? 0.8 : 1.4),
       colorOf: () => "#111",
-      layoutOpts: { packing: "off", laneOrder: "insertion" },
+      layoutOpts: { packing: "off", laneOrder: "insertion" }
     })
 
-    expect(scene.layoutConfig.ribbons.map((ribbon) => ribbon.opacity)).toEqual([0.8, 1])
+    expect(scene.layoutConfig.ribbons.map((ribbon) => ribbon.opacity)).toEqual([
+      0.8, 1
+    ])
   })
 
   it("CSR/SSR margin defaults stay aligned on horizontal gutters", () => {
-    const margin = resolveProcessSankeyMarginDefaults(true, true, true, "horizontal")
+    const margin = resolveProcessSankeyMarginDefaults(
+      true,
+      true,
+      true,
+      "horizontal"
+    )
     expect(margin.left).toBe(80)
     expect(margin.right).toBe(80)
     expect(margin.top).toBe(30)
@@ -89,16 +119,18 @@ describe("buildProcessSankeyScenes feeder runway", () => {
     const common = {
       nodes: [
         { id: "Feeder", xExtent: [0, 100] as [number, number] },
-        { id: "Main", xExtent: [0, 100] as [number, number] },
+        { id: "Main", xExtent: [0, 100] as [number, number] }
       ],
-      edges: [{
-        id: "feeder-main",
-        source: "Feeder",
-        target: "Main",
-        value: 1,
-        startTime: 96,
-        endTime: 100,
-      }],
+      edges: [
+        {
+          id: "feeder-main",
+          source: "Feeder",
+          target: "Main",
+          value: 1,
+          startTime: 96,
+          endTime: 100
+        }
+      ],
       domain: [0, 100] as [number, number],
       plotW: 600,
       plotH: 600,
@@ -110,12 +142,15 @@ describe("buildProcessSankeyScenes feeder runway", () => {
         pairing: "temporal" as const,
         packing: "off" as const,
         laneOrder: "insertion" as const,
-        lifetimeMode: "full" as const,
-      },
+        lifetimeMode: "full" as const
+      }
     }
 
     const exact = buildProcessSankeyScenes(common)
-    const smoothed = buildProcessSankeyScenes({ ...common, ribbonMinRun: "auto" })
+    const smoothed = buildProcessSankeyScenes({
+      ...common,
+      ribbonMinRun: "auto"
+    })
     const exactPoints = exact.layoutConfig.ribbons[0].bezier?.points
     const smoothedPoints = smoothed.layoutConfig.ribbons[0].bezier?.points
 
@@ -123,7 +158,7 @@ describe("buildProcessSankeyScenes feeder runway", () => {
     expect(smoothedPoints?.[3].y).toBe(exactPoints?.[3].y)
     expect(smoothed.layoutConfig.ribbons[0].rawDatum).toMatchObject({
       startTime: 96,
-      endTime: 100,
+      endTime: 100
     })
   })
 
@@ -134,12 +169,12 @@ describe("buildProcessSankeyScenes feeder runway", () => {
       target: "Main",
       value: 1,
       startTime: 96,
-      endTime: 100,
+      endTime: 100
     }
     const input = {
       nodes: [
         { id: "Feeder", xExtent: [0, 96] as [number, number] },
-        { id: "Main", xExtent: [0, 100] as [number, number] },
+        { id: "Main", xExtent: [0, 100] as [number, number] }
       ],
       edges: [edge],
       domain: [0, 100] as [number, number],
@@ -154,13 +189,17 @@ describe("buildProcessSankeyScenes feeder runway", () => {
         pairing: "temporal" as const,
         packing: "off" as const,
         laneOrder: "insertion" as const,
-        lifetimeMode: "full" as const,
-      },
+        lifetimeMode: "full" as const
+      }
     }
 
     const scene = buildProcessSankeyScenes(input)
-    const feederBand = scene.layoutConfig.bands.find((band) => band.id === "Feeder")
-    const ribbon = scene.layoutConfig.ribbons.find((candidate) => candidate.id === edge.id)
+    const feederBand = scene.layoutConfig.bands.find(
+      (band) => band.id === "Feeder"
+    )
+    const ribbon = scene.layoutConfig.ribbons.find(
+      (candidate) => candidate.id === edge.id
+    )
     const visualRibbonStart = ribbon?.bezier?.points?.[0].y
 
     expect(visualRibbonStart).toBe(520)
@@ -173,14 +212,28 @@ describe("buildProcessSankeyScenes feeder runway", () => {
 
   it("moves a same-time feeder batch as one contiguous rendered event", () => {
     const edges = [
-      { id: "feeder-near", source: "Feeder", target: "Near", value: 1, startTime: 96, endTime: 100 },
-      { id: "feeder-far", source: "Feeder", target: "Far", value: 1, startTime: 96, endTime: 100 },
+      {
+        id: "feeder-near",
+        source: "Feeder",
+        target: "Near",
+        value: 1,
+        startTime: 96,
+        endTime: 100
+      },
+      {
+        id: "feeder-far",
+        source: "Feeder",
+        target: "Far",
+        value: 1,
+        startTime: 96,
+        endTime: 100
+      }
     ]
     const scene = buildProcessSankeyScenes({
       nodes: [
         { id: "Feeder", xExtent: [0, 96] },
         { id: "Near", xExtent: [0, 100] },
-        { id: "Far", xExtent: [0, 100] },
+        { id: "Far", xExtent: [0, 100] }
       ],
       edges,
       domain: [0, 100],
@@ -195,16 +248,22 @@ describe("buildProcessSankeyScenes feeder runway", () => {
         pairing: "temporal",
         packing: "off",
         laneOrder: "insertion",
-        lifetimeMode: "full",
-      },
+        lifetimeMode: "full"
+      }
     })
-    const starts = scene.layoutConfig.ribbons.map((ribbon) => ribbon.bezier?.points?.[0].y)
-    const feederBand = scene.layoutConfig.bands.find((band) => band.id === "Feeder")
+    const starts = scene.layoutConfig.ribbons.map(
+      (ribbon) => ribbon.bezier?.points?.[0].y
+    )
+    const feederBand = scene.layoutConfig.bands.find(
+      (band) => band.id === "Feeder"
+    )
 
     expect(new Set(starts).size).toBe(1)
     expect(starts[0]).toBeLessThan(576)
     expect(verticalPathEnd(feederBand?.pathD ?? "")).toBe(starts[0])
-    expect(scene.layout?.nodeData.Feeder.samples.some((sample) => sample.t === 96)).toBe(true)
+    expect(
+      scene.layout?.nodeData.Feeder.samples.some((sample) => sample.t === 96)
+    ).toBe(true)
     expect(edges.every((edge) => edge.startTime === 96)).toBe(true)
   })
 
@@ -214,12 +273,33 @@ describe("buildProcessSankeyScenes feeder runway", () => {
         { id: "Red", group: "founding", xExtent: [0, 96] },
         { id: "White", group: "founding", xExtent: [0, 96] },
         { id: "Blue", group: "founding", xExtent: [0, 96] },
-        { id: "Main", xExtent: [0, 100] },
+        { id: "Main", xExtent: [0, 100] }
       ],
       edges: [
-        { id: "red-main", source: "Red", target: "Main", value: 1, startTime: 96, endTime: 100 },
-        { id: "white-main", source: "White", target: "Main", value: 1, startTime: 96, endTime: 100 },
-        { id: "blue-main", source: "Blue", target: "Main", value: 1, startTime: 96, endTime: 100 },
+        {
+          id: "red-main",
+          source: "Red",
+          target: "Main",
+          value: 1,
+          startTime: 96,
+          endTime: 100
+        },
+        {
+          id: "white-main",
+          source: "White",
+          target: "Main",
+          value: 1,
+          startTime: 96,
+          endTime: 100
+        },
+        {
+          id: "blue-main",
+          source: "Blue",
+          target: "Main",
+          value: 1,
+          startTime: 96,
+          endTime: 100
+        }
       ],
       domain: [0, 100],
       plotW: 600,
@@ -234,15 +314,22 @@ describe("buildProcessSankeyScenes feeder runway", () => {
         packing: "reuse",
         laneOrder: "crossing-min",
         lifetimeMode: "full",
-        groupPadding: 0,
-      },
+        groupPadding: 0
+      }
     })
-    const starts = scene.layoutConfig.ribbons.map((ribbon) => ribbon.bezier?.points?.[0].y)
-    const feederBands = scene.layoutConfig.bands.filter((band) => band.id !== "Main")
+    const starts = scene.layoutConfig.ribbons.map(
+      (ribbon) => ribbon.bezier?.points?.[0].y
+    )
+    const feederBands = scene.layoutConfig.bands.filter(
+      (band) => band.id !== "Main"
+    )
 
     expect(new Set(starts).size).toBe(1)
-    expect(feederBands.map((band) => verticalPathEnd(band.pathD)))
-      .toEqual([starts[0], starts[0], starts[0]])
+    expect(feederBands.map((band) => verticalPathEnd(band.pathD))).toEqual([
+      starts[0],
+      starts[0],
+      starts[0]
+    ])
     const orderedBands = feederBands
       .map((band) => band.pathD.match(/^M([^,]+)/)?.[1])
       .map(Number)

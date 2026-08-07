@@ -34,7 +34,10 @@
 import { useMemo } from "react"
 import type { Datum } from "./datumTypes"
 import type { Accessor, ChartAccessor } from "./types"
-import type { SelectionHookResult, SelectionStyleConfig } from "./selectionUtils"
+import type {
+  SelectionHookResult,
+  SelectionStyleConfig
+} from "./selectionUtils"
 import { wrapStyleWithSelection } from "./selectionUtils"
 import { mergeShapeStyle } from "./mergeShapeStyle"
 import { buildXYLineBaseStyle } from "./xyLineStyle"
@@ -59,7 +62,7 @@ export interface XYLineStyleOptions extends XYLineBaseStyleOptions {
   /** Color accessor (string field name or function). */
   colorBy?: Accessor<string> | ChartAccessor<Datum, string>
   /** Resolved categorical color scale (typically from useChartSetup). */
-  colorScale?: ((v: string) => string)
+  colorScale?: (v: string) => string
   /** Static color used as the fallback stroke when `colorBy` is unset. */
   color?: string
   /** Custom stroke resolver. Wins over `colorBy`/`colorScale`/`color`.
@@ -133,7 +136,7 @@ export interface XYLineStyleOptions extends XYLineBaseStyleOptions {
  * ```
  */
 export function useXYLineStyle(
-  options: XYLineStyleOptions,
+  options: XYLineStyleOptions
 ): (d: Datum, group?: string) => Datum {
   const {
     lineWidth = 2,
@@ -149,7 +152,7 @@ export function useXYLineStyle(
     effectiveSelectionHook,
     resolvedSelection,
     styleRules,
-    ruleContext,
+    ruleContext
   } = options
 
   // Step 1+2+3 — base style with resolved stroke (and optional fill).
@@ -163,7 +166,19 @@ export function useXYLineStyle(
   // it — the original LineChart code had this branch intentionally
   // bare for that reason.
   const baseLineStyle = useMemo(
-    () => buildXYLineBaseStyle({
+    () =>
+      buildXYLineBaseStyle({
+        lineWidth,
+        colorBy,
+        colorScale,
+        color,
+        resolveStroke,
+        fillArea,
+        areaOpacity,
+        styleRules,
+        ruleContext
+      }),
+    [
       lineWidth,
       colorBy,
       colorScale,
@@ -172,9 +187,8 @@ export function useXYLineStyle(
       fillArea,
       areaOpacity,
       styleRules,
-      ruleContext,
-    }),
-    [lineWidth, colorBy, colorScale, color, resolveStroke, fillArea, areaOpacity, styleRules, ruleContext],
+      ruleContext
+    ]
   )
 
   // Step 4 — top-level primitive overlay. `mergeShapeStyle` no-ops
@@ -183,18 +197,19 @@ export function useXYLineStyle(
   // referentially unchanged.
   const lineStyleWithPrimitives = useMemo(
     () => mergeShapeStyle(baseLineStyle, { stroke, strokeWidth, opacity }),
-    [baseLineStyle, stroke, strokeWidth, opacity],
+    [baseLineStyle, stroke, strokeWidth, opacity]
   )
 
   // Step 5 — selection wrap. `wrapStyleWithSelection` no-ops when the
   // hook is null, so passing nothing leaves the function unchanged.
   const lineStyle = useMemo(
-    () => wrapStyleWithSelection(
-      lineStyleWithPrimitives,
-      effectiveSelectionHook ?? null,
-      resolvedSelection,
-    ),
-    [lineStyleWithPrimitives, effectiveSelectionHook, resolvedSelection],
+    () =>
+      wrapStyleWithSelection(
+        lineStyleWithPrimitives,
+        effectiveSelectionHook ?? null,
+        resolvedSelection
+      ),
+    [lineStyleWithPrimitives, effectiveSelectionHook, resolvedSelection]
   )
 
   return lineStyle

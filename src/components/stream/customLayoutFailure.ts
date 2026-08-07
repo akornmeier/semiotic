@@ -35,9 +35,15 @@ export interface CustomLayoutFailureDiagnostic {
   affectedRevision: number
 }
 
-function summarizeThrownValue(error: unknown): { name: string; message: string } {
+function summarizeThrownValue(error: unknown): {
+  name: string
+  message: string
+} {
   if (error instanceof Error) {
-    return { name: error.name || "Error", message: error.message || "Custom layout threw." }
+    return {
+      name: error.name || "Error",
+      message: error.message || "Custom layout threw."
+    }
   }
   if (typeof error === "string") {
     return { name: "Error", message: error }
@@ -48,7 +54,10 @@ function summarizeThrownValue(error: unknown): { name: string; message: string }
   try {
     return { name: "Error", message: String(error) }
   } catch {
-    return { name: "Error", message: "Custom layout threw a non-stringifiable value." }
+    return {
+      name: "Error",
+      message: "Custom layout threw a non-stringifiable value."
+    }
   }
 }
 
@@ -59,7 +68,8 @@ export function createCustomLayoutFailureDiagnostic(
   affectedRevision: number
 ): CustomLayoutFailureDiagnostic {
   const summary = summarizeThrownValue(error)
-  const source = component === "network" ? "customNetworkLayout" : "customLayout"
+  const source =
+    component === "network" ? "customNetworkLayout" : "customLayout"
   return {
     code: "CUSTOM_LAYOUT_ERROR",
     severity: "error",

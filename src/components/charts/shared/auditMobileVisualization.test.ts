@@ -10,7 +10,7 @@ describe("auditMobileVisualization", () => {
         width: 390,
         height: 300,
         xAccessor: "x",
-        yAccessor: "y",
+        yAccessor: "y"
       },
       { viewportWidth: 390, targetSize: 44 }
     )
@@ -26,11 +26,13 @@ describe("auditMobileVisualization", () => {
     const result = auditMobileVisualization("TreeDiagram", {
       nodes: [{ id: "a" }],
       edges: [],
-      layout: "tree",
+      layout: "tree"
     })
 
     expect(
-      result.findings.some((finding) => finding.id === "semantics.custom-mobile-contract")
+      result.findings.some(
+        (finding) => finding.id === "semantics.custom-mobile-contract"
+      )
     ).toBe(false)
   })
 
@@ -44,7 +46,7 @@ describe("auditMobileVisualization", () => {
         xAccessor: "x",
         yAccessor: "y",
         colorBy: "series",
-        directLabel: true,
+        directLabel: true
       },
       { viewportWidth: 390 }
     )

@@ -6,11 +6,14 @@ import type { RealtimeFrameHandle } from "../../realtime/types"
 
 // Suppress ResizeObserver warning in test environment
 beforeEach(() => {
-  vi.stubGlobal("ResizeObserver", class {
-    observe() {}
-    unobserve() {}
-    disconnect() {}
-  })
+  vi.stubGlobal(
+    "ResizeObserver",
+    class {
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+    }
+  )
 })
 
 const sampleData = [
@@ -18,7 +21,7 @@ const sampleData = [
   { time: 1, temperature: 72, humidity: 0.45 },
   { time: 2, temperature: 85, humidity: 0.6 },
   { time: 3, temperature: 90, humidity: 0.8 },
-  { time: 4, temperature: 78, humidity: 0.5 },
+  { time: 4, temperature: 78, humidity: 0.5 }
 ]
 
 describe("MultiAxisLineChart", () => {
@@ -29,7 +32,7 @@ describe("MultiAxisLineChart", () => {
         xAccessor="time"
         series={[
           { yAccessor: "temperature", label: "Temperature" },
-          { yAccessor: "humidity", label: "Humidity" },
+          { yAccessor: "humidity", label: "Humidity" }
         ]}
         width={600}
         height={400}
@@ -45,9 +48,7 @@ describe("MultiAxisLineChart", () => {
       <MultiAxisLineChart
         data={sampleData}
         xAccessor="time"
-        series={[
-          { yAccessor: "temperature", label: "Temperature" },
-        ]}
+        series={[{ yAccessor: "temperature", label: "Temperature" }]}
         width={600}
         height={400}
       />
@@ -65,13 +66,13 @@ describe("MultiAxisLineChart", () => {
       <MultiAxisLineChart
         data={[
           { time: 0, a: 1, b: 2, c: 3 },
-          { time: 1, a: 4, b: 5, c: 6 },
+          { time: 1, a: 4, b: 5, c: 6 }
         ]}
         xAccessor="time"
         series={[
           { yAccessor: "a", label: "A" },
           { yAccessor: "b", label: "B" },
-          { yAccessor: "c", label: "C" },
+          { yAccessor: "c", label: "C" }
         ]}
         width={600}
         height={400}
@@ -90,7 +91,7 @@ describe("MultiAxisLineChart", () => {
         xAccessor="time"
         series={[
           { yAccessor: "temperature", label: "Temperature" },
-          { yAccessor: "humidity", label: "Humidity" },
+          { yAccessor: "humidity", label: "Humidity" }
         ]}
         loading={true}
         width={600}
@@ -108,7 +109,7 @@ describe("MultiAxisLineChart", () => {
         xAccessor="time"
         series={[
           { yAccessor: "temperature", label: "Temperature" },
-          { yAccessor: "humidity", label: "Humidity" },
+          { yAccessor: "humidity", label: "Humidity" }
         ]}
         width={600}
         height={400}
@@ -124,7 +125,7 @@ describe("MultiAxisLineChart", () => {
         xAccessor="time"
         series={[
           { yAccessor: "temperature", label: "Temp", color: "#ff0000" },
-          { yAccessor: "humidity", label: "Humidity", color: "#0000ff" },
+          { yAccessor: "humidity", label: "Humidity", color: "#0000ff" }
         ]}
         width={600}
         height={400}
@@ -140,7 +141,7 @@ describe("MultiAxisLineChart", () => {
         xAccessor="time"
         series={[
           { yAccessor: "temperature", label: "Temp", extent: [0, 100] },
-          { yAccessor: "humidity", label: "Humidity", extent: [0, 1] },
+          { yAccessor: "humidity", label: "Humidity", extent: [0, 1] }
         ]}
         width={600}
         height={400}
@@ -156,7 +157,7 @@ describe("MultiAxisLineChart", () => {
         xAccessor="time"
         series={[
           { yAccessor: "temperature", label: "Temperature" },
-          { yAccessor: "humidity", label: "Humidity" },
+          { yAccessor: "humidity", label: "Humidity" }
         ]}
         responsiveWidth={true}
         height={400}
@@ -173,7 +174,7 @@ describe("MultiAxisLineChart", () => {
         xAccessor="time"
         series={[
           { yAccessor: "temperature", label: "Temperature", extent: [0, 100] },
-          { yAccessor: "humidity", label: "Humidity", extent: [0, 1] },
+          { yAccessor: "humidity", label: "Humidity", extent: [0, 1] }
         ]}
         width={600}
         height={400}
@@ -182,7 +183,8 @@ describe("MultiAxisLineChart", () => {
     // Ref should expose push API
     expect(ref.current).toBeTruthy()
     const handle = ref.current
-    if (!handle) throw new Error("Expected MultiAxisLineChart to provide a ref handle")
+    if (!handle)
+      throw new Error("Expected MultiAxisLineChart to provide a ref handle")
     expect(typeof handle.push).toBe("function")
     expect(typeof handle.pushMany).toBe("function")
     expect(typeof handle.clear).toBe("function")
@@ -202,23 +204,39 @@ describe("MultiAxisLineChart", () => {
       // renders so TDatum is inferred consistently. `loading` still drives the
       // loading→data transition regardless of data presence.
       const { rerender } = render(
-        <MultiAxisLineChart ref={ref} data={sampleData} xAccessor="time" series={[
-          { yAccessor: "temperature", label: "Temperature" },
-          { yAccessor: "humidity", label: "Humidity" },
-        ]} loading width={600} height={400} />
+        <MultiAxisLineChart
+          ref={ref}
+          data={sampleData}
+          xAccessor="time"
+          series={[
+            { yAccessor: "temperature", label: "Temperature" },
+            { yAccessor: "humidity", label: "Humidity" }
+          ]}
+          loading
+          width={600}
+          height={400}
+        />
       )
       expect(() =>
         rerender(
-          <MultiAxisLineChart ref={ref} data={sampleData} xAccessor="time" series={[
-            { yAccessor: "temperature", label: "Temperature" },
-            { yAccessor: "humidity", label: "Humidity" },
-          ]} width={600} height={400} />
+          <MultiAxisLineChart
+            ref={ref}
+            data={sampleData}
+            xAccessor="time"
+            series={[
+              { yAccessor: "temperature", label: "Temperature" },
+              { yAccessor: "humidity", label: "Humidity" }
+            ]}
+            width={600}
+            height={400}
+          />
         )
       ).not.toThrow()
       expect(ref.current?.getData()).toHaveLength(sampleData.length * 2)
-      const hookErr = errSpy.mock.calls.some((c) =>
-        String(c[0]).includes("Rendered more hooks") ||
-        String(c[0]).includes("change in the order of Hooks")
+      const hookErr = errSpy.mock.calls.some(
+        (c) =>
+          String(c[0]).includes("Rendered more hooks") ||
+          String(c[0]).includes("change in the order of Hooks")
       )
       expect(hookErr).toBe(false)
     } finally {

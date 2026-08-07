@@ -2,7 +2,7 @@ import type {
   PointSceneNode,
   RectSceneNode,
   SceneAccessibilityMetadata,
-  SceneDatum,
+  SceneDatum
 } from "./types"
 import type { GeoAreaSceneNode } from "./geoTypes"
 import type {
@@ -11,7 +11,7 @@ import type {
   NetworkCurvedEdge,
   NetworkLineEdge,
   NetworkRectNode,
-  NetworkRibbonEdge,
+  NetworkRibbonEdge
 } from "./networkTypes"
 
 /**
@@ -47,7 +47,11 @@ import type {
  * pointer/keyboard target, independent of however large the visible glyph is.
  */
 
-const TRANSPARENT_STYLE = { fill: "rgba(0,0,0,0)", stroke: "rgba(0,0,0,0)", opacity: 0 } as const
+const TRANSPARENT_STYLE = {
+  fill: "rgba(0,0,0,0)",
+  stroke: "rgba(0,0,0,0)",
+  opacity: 0
+} as const
 
 /** Default hit/keyboard-focus radius (px) — larger than a typical glyph so the
  *  target is easy to hit by pointer and to land on by keyboard (Fitts's law). */
@@ -97,7 +101,7 @@ export function hitTargetPoint(props: HitTargetPointProps): PointSceneNode {
     style: { ...TRANSPARENT_STYLE },
     datum: props.datum,
     pointId: id,
-    _transitionKey: id,
+    _transitionKey: id
   }
 }
 
@@ -157,7 +161,9 @@ export interface GeoAreaHitTargetProps {
  * })
  * ```
  */
-export function geoAreaHitTarget(props: GeoAreaHitTargetProps): GeoAreaSceneNode {
+export function geoAreaHitTarget(
+  props: GeoAreaHitTargetProps
+): GeoAreaSceneNode {
   const [[x0, y0], [x1, y1]] = props.bounds
   return {
     type: "geoarea",
@@ -168,7 +174,7 @@ export function geoAreaHitTarget(props: GeoAreaHitTargetProps): GeoAreaSceneNode
     style: { ...TRANSPARENT_STYLE },
     datum: props.datum,
     group: props.group,
-    interactive: true,
+    interactive: true
   }
 }
 
@@ -208,7 +214,7 @@ export function hitTargetRect(props: HitTargetRectProps): RectSceneNode {
     style: { ...TRANSPARENT_STYLE },
     datum: props.datum,
     group: props.group,
-    _transitionKey: idString(props.id),
+    _transitionKey: idString(props.id)
   }
 }
 
@@ -276,13 +282,13 @@ export interface NetworkHitTargetRectProps {
  * ```
  */
 export function networkHitTarget(
-  props: NetworkHitTargetRectProps,
+  props: NetworkHitTargetRectProps
 ): NetworkRectNode
 export function networkHitTarget(
-  props: NetworkHitTargetCircleProps,
+  props: NetworkHitTargetCircleProps
 ): NetworkCircleNode
 export function networkHitTarget(
-  props: NetworkHitTargetRectProps | NetworkHitTargetCircleProps,
+  props: NetworkHitTargetRectProps | NetworkHitTargetCircleProps
 ): NetworkRectNode | NetworkCircleNode {
   const id = idString(props.id)
   if ("width" in props && "height" in props) {
@@ -297,7 +303,7 @@ export function networkHitTarget(
       id,
       label: props.label,
       accessibleDatum: props.accessibleDatum,
-      accessibility: props.accessibility,
+      accessibility: props.accessibility
     }
   }
   return {
@@ -310,7 +316,7 @@ export function networkHitTarget(
     id,
     label: props.label,
     accessibleDatum: props.accessibleDatum,
-    accessibility: props.accessibility,
+    accessibility: props.accessibility
   }
 }
 
@@ -333,8 +339,7 @@ export interface NetworkEdgeHitTargetBaseProps {
   interactive?: boolean
 }
 
-export interface NetworkLineEdgeHitTargetProps
-  extends NetworkEdgeHitTargetBaseProps {
+export interface NetworkLineEdgeHitTargetProps extends NetworkEdgeHitTargetBaseProps {
   type?: "line"
   x1: number
   y1: number
@@ -342,8 +347,7 @@ export interface NetworkLineEdgeHitTargetProps
   y2: number
 }
 
-export interface NetworkPathEdgeHitTargetProps
-  extends NetworkEdgeHitTargetBaseProps {
+export interface NetworkPathEdgeHitTargetProps extends NetworkEdgeHitTargetBaseProps {
   /** Curved paths are the most general default; bezier/ribbon reuse the same path contract. */
   type?: "curved" | "bezier" | "ribbon"
   pathD: string
@@ -357,13 +361,13 @@ export interface NetworkPathEdgeHitTargetProps
  * an accessibility-table-only edge that should not intercept the pointer.
  */
 export function networkEdgeHitTarget(
-  props: NetworkLineEdgeHitTargetProps,
+  props: NetworkLineEdgeHitTargetProps
 ): NetworkLineEdge
 export function networkEdgeHitTarget(
-  props: NetworkPathEdgeHitTargetProps,
+  props: NetworkPathEdgeHitTargetProps
 ): NetworkBezierEdge | NetworkRibbonEdge | NetworkCurvedEdge
 export function networkEdgeHitTarget(
-  props: NetworkLineEdgeHitTargetProps | NetworkPathEdgeHitTargetProps,
+  props: NetworkLineEdgeHitTargetProps | NetworkPathEdgeHitTargetProps
 ): NetworkLineEdge | NetworkBezierEdge | NetworkRibbonEdge | NetworkCurvedEdge {
   const common = {
     style: { ...TRANSPARENT_STYLE },
@@ -372,14 +376,14 @@ export function networkEdgeHitTarget(
     label: props.label,
     accessibleDatum: props.accessibleDatum,
     accessibility: props.accessibility,
-    interactive: props.interactive ?? true,
+    interactive: props.interactive ?? true
   }
 
   if ("pathD" in props) {
     return {
       type: props.type ?? "curved",
       pathD: props.pathD,
-      ...common,
+      ...common
     }
   }
 
@@ -389,6 +393,6 @@ export function networkEdgeHitTarget(
     y1: props.y1,
     x2: props.x2,
     y2: props.y2,
-    ...common,
+    ...common
   }
 }

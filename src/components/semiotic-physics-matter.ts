@@ -31,6 +31,4 @@ export type {
   MatterVectorLike
 } from "./stream/physics/MatterPhysicsEngineAdapter"
 
-export type {
-  PhysicsOptionalEngineInstallDetails
-} from "./stream/physics/PhysicsOptionalEngineAdapters"
+export type { PhysicsOptionalEngineInstallDetails } from "./stream/physics/PhysicsOptionalEngineAdapters"

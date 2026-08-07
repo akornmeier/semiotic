@@ -1,11 +1,18 @@
 "use client"
 import type { Datum } from "../shared/datumTypes"
 import { filterSparseArray } from "../shared/sparseArray"
-import { buildBaseMetadataProps, buildCustomBehaviorProps, buildTooltipProps } from "../shared/streamPropsHelpers"
+import {
+  buildBaseMetadataProps,
+  buildCustomBehaviorProps,
+  buildTooltipProps
+} from "../shared/streamPropsHelpers"
 import * as React from "react"
 import { useMemo, forwardRef, useRef } from "react"
 import StreamOrdinalFrame from "../../stream/StreamOrdinalFrame"
-import type { StreamOrdinalFrameProps, StreamOrdinalFrameHandle } from "../../stream/ordinalTypes"
+import type {
+  StreamOrdinalFrameProps,
+  StreamOrdinalFrameHandle
+} from "../../stream/ordinalTypes"
 import { useChartMode, useThemeCategorical } from "../shared/hooks"
 import type { LegendInteractionMode, LegendPosition } from "../shared/hooks"
 import type { BaseChartProps, ChartAccessor } from "../shared/types"
@@ -22,7 +29,9 @@ import { useOrdinalPieceStyle } from "../shared/useOrdinalPieceStyle"
 /**
  * PieChart component props
  */
-export interface PieChartProps<TDatum extends Datum = Datum> extends BaseChartProps {
+export interface PieChartProps<
+  TDatum extends Datum = Datum
+> extends BaseChartProps {
   /**
    * Array of category rows. Each row should have a category and a numeric
    * value; values determine relative wedge size. Omit when using the push API.
@@ -127,7 +136,9 @@ export interface PieChartProps<TDatum extends Datum = Datum> extends BaseChartPr
  * Wraps {@link StreamOrdinalFrame} with pie-specific defaults. See
  * {@link https://semiotic.nteract.io/charts/pie-chart} for live demos.
  */
-export const PieChart = forwardRef(function PieChart<TDatum extends Datum = Datum>(props: PieChartProps<TDatum>, ref: React.Ref<RealtimeFrameHandle>) {
+export const PieChart = forwardRef(function PieChart<
+  TDatum extends Datum = Datum
+>(props: PieChartProps<TDatum>, ref: React.Ref<RealtimeFrameHandle>) {
   const resolved = useChartMode(props.mode, {
     width: props.width ?? 400,
     height: props.height ?? 400,
@@ -138,30 +149,53 @@ export const PieChart = forwardRef(function PieChart<TDatum extends Datum = Datu
     accessibleTable: props.accessibleTable,
     summary: props.summary,
     showCategoryTicks: props.showCategoryTicks,
-      mobileInteraction: props.mobileInteraction,
+    mobileInteraction: props.mobileInteraction,
     mobileSemantics: props.mobileSemantics,
-    responsiveRules: props.responsiveRules,
-})
+    responsiveRules: props.responsiveRules
+  })
 
   const frameRef = useRef<StreamOrdinalFrameHandle>(null)
 
   const {
-    data, margin: userMargin, className,
-    categoryAccessor = "category", valueAccessor = "value",
-    colorBy, colorScheme, startAngle = 0, cornerRadius,
-    tooltip, annotations, frameProps = {},
-    selection, linkedHover,
-    onObservation, onClick, hoverHighlight, chartId,
-    loading, loadingContent, emptyContent,
+    data,
+    margin: userMargin,
+    className,
+    categoryAccessor = "category",
+    valueAccessor = "value",
+    colorBy,
+    colorScheme,
+    startAngle = 0,
+    cornerRadius,
+    tooltip,
+    annotations,
+    frameProps = {},
+    selection,
+    linkedHover,
+    onObservation,
+    onClick,
+    hoverHighlight,
+    chartId,
+    loading,
+    loadingContent,
+    emptyContent,
     legendInteraction,
     legendPosition: legendPositionProp,
     color,
     stroke,
     strokeWidth,
-    opacity,
+    opacity
   } = props
 
-  const { width, height, enableHover, showLegend, title, description, summary, accessibleTable } = resolved
+  const {
+    width,
+    height,
+    enableHover,
+    showLegend,
+    title,
+    description,
+    summary,
+    accessibleTable
+  } = resolved
 
   const safeData = useMemo(() => filterSparseArray(data), [data])
   const effectiveColorBy = colorBy || categoryAccessor
@@ -175,7 +209,9 @@ export const PieChart = forwardRef(function PieChart<TDatum extends Datum = Datu
     legendPosition: legendPositionProp,
     selection,
     linkedHover,
-    fallbackFields: effectiveColorBy ? [typeof effectiveColorBy === "string" ? effectiveColorBy : ""] : [],
+    fallbackFields: effectiveColorBy
+      ? [typeof effectiveColorBy === "string" ? effectiveColorBy : ""]
+      : [],
     unwrapData: true,
     onObservation,
     onClick,
@@ -194,7 +230,7 @@ export const PieChart = forwardRef(function PieChart<TDatum extends Datum = Datu
     height,
     hasTitle: !!title,
     // Always radial — no bottom axis for a bottom legend to clear.
-    axisChrome: { hasAxis: false },
+    axisChrome: { hasAxis: false }
   })
 
   const themeCategorical = useThemeCategorical()
@@ -208,36 +244,45 @@ export const PieChart = forwardRef(function PieChart<TDatum extends Datum = Datu
   const pieceStyle = useOrdinalPieceStyle({
     colorBy: effectiveColorBy,
     colorScale: setup.colorScale,
-    color, themeCategorical, colorScheme, categoryIndexMap,
+    color,
+    themeCategorical,
+    colorScheme,
+    categoryIndexMap,
     userPieceStyle: frameProps?.pieceStyle,
-    stroke, strokeWidth, opacity,
+    stroke,
+    strokeWidth,
+    opacity,
     effectiveSelectionHook: setup.effectiveSelectionHook,
     resolvedSelection: setup.resolvedSelection,
     // Each slice gets its own scheme color when colorBy is unset —
     // PieChart's "categoryAccessor implicitly differentiates slices"
     // semantics.
-    cycleByCategory: true,
+    cycleByCategory: true
   })
 
   const defaultTooltipContent = useMemo(
-    () => buildOrdinalTooltip({
-      categoryAccessor,
-      valueAccessor,
-      groupAccessor: colorBy && colorBy !== categoryAccessor ? colorBy : undefined,
-      groupLabel: typeof colorBy === "string" ? colorBy : "group",
-      pieData: true
-    }),
+    () =>
+      buildOrdinalTooltip({
+        categoryAccessor,
+        valueAccessor,
+        groupAccessor:
+          colorBy && colorBy !== categoryAccessor ? colorBy : undefined,
+        groupLabel: typeof colorBy === "string" ? colorBy : "group",
+        pieData: true
+      }),
     [categoryAccessor, valueAccessor, colorBy]
   )
 
   const validationError = validateArrayData({
-    componentName: "PieChart", data: data,
-    accessors: { categoryAccessor, valueAccessor },
+    componentName: "PieChart",
+    data: data,
+    accessors: { categoryAccessor, valueAccessor }
   })
 
   const { effectiveLegendProps, effectiveMargin } = useOrdinalStreaming({
-    ref, frameRef,
-    setup,
+    ref,
+    frameRef,
+    setup
   })
 
   // Loading / empty state — returned only after every hook above has run, so
@@ -264,25 +309,55 @@ export const PieChart = forwardRef(function PieChart<TDatum extends Datum = Datu
     ...(props.dataIdAccessor && { dataIdAccessor: props.dataIdAccessor }),
     showAxes: false,
     ...effectiveLegendProps,
-    ...buildBaseMetadataProps({ title, description, summary, accessibleTable, className, animate: props.animate, maxDevicePixelRatio: props.maxDevicePixelRatio, axisExtent: props.axisExtent, autoPlaceAnnotations: props.autoPlaceAnnotations }),
+    ...buildBaseMetadataProps({
+      title,
+      description,
+      summary,
+      accessibleTable,
+      className,
+      animate: props.animate,
+      maxDevicePixelRatio: props.maxDevicePixelRatio,
+      axisExtent: props.axisExtent,
+      autoPlaceAnnotations: props.autoPlaceAnnotations
+    }),
     ...buildTooltipProps({ tooltip, defaultTooltipContent }),
     ...buildCustomBehaviorProps({
-      linkedHover, selection, onObservation, onClick, hoverHighlight,
+      linkedHover,
+      selection,
+      onObservation,
+      onClick,
+      hoverHighlight,
       mobileInteraction: setup.mobileInteraction,
       customHoverBehavior: setup.customHoverBehavior,
-      customClickBehavior: setup.customClickBehavior,
+      customClickBehavior: setup.customClickBehavior
     }),
     ...(annotations && annotations.length > 0 && { annotations }),
     // frameProps spread last for escape hatch, but pieceStyle excluded to prevent
     // clobbering the HOC's color-resolved, selection-wrapped style function.
-    ...Object.fromEntries(Object.entries(frameProps).filter(([k]) => k !== "pieceStyle")),
+    ...Object.fromEntries(
+      Object.entries(frameProps).filter(([k]) => k !== "pieceStyle")
+    )
   }
 
-  if (validationError) return <ChartError componentName="PieChart" message={validationError} width={width} height={height} />
+  if (validationError)
+    return (
+      <ChartError
+        componentName="PieChart"
+        message={validationError}
+        width={width}
+        height={height}
+      />
+    )
 
-  return <SafeRender componentName="PieChart" width={width} height={height}><StreamOrdinalFrame ref={frameRef} {...streamProps} /></SafeRender>
+  return (
+    <SafeRender componentName="PieChart" width={width} height={height}>
+      <StreamOrdinalFrame ref={frameRef} {...streamProps} />
+    </SafeRender>
+  )
 }) as unknown as {
-  <TDatum extends Datum = Datum>(props: PieChartProps<TDatum> & React.RefAttributes<RealtimeFrameHandle>): React.ReactElement | null
+  <TDatum extends Datum = Datum>(
+    props: PieChartProps<TDatum> & React.RefAttributes<RealtimeFrameHandle>
+  ): React.ReactElement | null
   displayName?: string
 }
 PieChart.displayName = "PieChart"

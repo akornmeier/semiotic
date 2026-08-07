@@ -29,7 +29,7 @@ const baseProps = {
   y: 50,
   containerWidth: 400,
   containerHeight: 300,
-  margin: { top: 10, right: 10, bottom: 10, left: 20 },
+  margin: { top: 10, right: 10, bottom: 10, left: 20 }
 }
 
 describe("FlippingTooltip — chrome auto-apply", () => {
@@ -60,7 +60,10 @@ describe("FlippingTooltip — chrome auto-apply", () => {
     // (often via defaultTooltipStyle). Class alone is not enough.
     const { container } = render(
       <FlippingTooltip {...baseProps}>
-        <div className="semiotic-tooltip" style={{ background: "red", padding: 99 }}>
+        <div
+          className="semiotic-tooltip"
+          style={{ background: "red", padding: 99 }}
+        >
           Pre-styled
         </div>
       </FlippingTooltip>
@@ -100,24 +103,30 @@ describe("FlippingTooltip — chrome auto-apply", () => {
   it("treats zero-alpha rgba background as missing chrome", () => {
     const { container } = render(
       <FlippingTooltip {...baseProps}>
-        <div style={{ background: "rgba(12, 24, 36, 0)" }}>Transparent rgba</div>
+        <div style={{ background: "rgba(12, 24, 36, 0)" }}>
+          Transparent rgba
+        </div>
       </FlippingTooltip>
     )
     expect((container.firstChild as HTMLElement).style.background).toBe(
-      EXPECTED_CHROME_BACKGROUND,
+      EXPECTED_CHROME_BACKGROUND
     )
   })
 
   it("respects TooltipRoot in CSS-owned mode without a second box", () => {
     const { container } = render(
       <FlippingTooltip {...baseProps}>
-        <TooltipRoot chrome="css" className="consumer-tooltip">CSS owned</TooltipRoot>
+        <TooltipRoot chrome="css" className="consumer-tooltip">
+          CSS owned
+        </TooltipRoot>
       </FlippingTooltip>
     )
     const wrapper = container.firstChild as HTMLElement
     expect(wrapper.style.background).toBe("")
     expect(container.querySelectorAll(".semiotic-tooltip")).toHaveLength(1)
-    expect(container.querySelector(".consumer-tooltip")?.textContent).toBe("CSS owned")
+    expect(container.querySelector(".consumer-tooltip")?.textContent).toBe(
+      "CSS owned"
+    )
   })
 
   it("respects an inline `background` style as chrome ownership (no double-wrap)", () => {
@@ -128,7 +137,9 @@ describe("FlippingTooltip — chrome auto-apply", () => {
     // visible as a black strip around the user's tooltip.
     const { container } = render(
       <FlippingTooltip {...baseProps}>
-        <div style={{ background: "white", padding: "8px 12px", color: "#333" }}>
+        <div
+          style={{ background: "white", padding: "8px 12px", color: "#333" }}
+        >
           Custom-styled
         </div>
       </FlippingTooltip>
@@ -216,7 +227,11 @@ describe("FlippingTooltip — chrome auto-apply", () => {
     // would double-wrap them — visible on a Carbon-light theme as
     // a white box around the tooltip.
     function ChromedTooltip() {
-      return <div className="semiotic-tooltip" style={{ background: "white" }}>chrome</div>
+      return (
+        <div className="semiotic-tooltip" style={{ background: "white" }}>
+          chrome
+        </div>
+      )
     }
     ;(ChromedTooltip as unknown as { ownsChrome: boolean }).ownsChrome = true
 
@@ -321,7 +336,9 @@ describe("FlippingTooltip — non-finite position guard", () => {
       console.error = origError
     }
     // No React hook-order or "static flag" complaints captured.
-    const reactErrors = errors.filter(e => String(e).includes("static flag") || String(e).includes("hook"))
+    const reactErrors = errors.filter(
+      (e) => String(e).includes("static flag") || String(e).includes("hook")
+    )
     expect(reactErrors).toEqual([])
   })
 })
@@ -339,21 +356,21 @@ describe("FlippingTooltip — stable measurement", () => {
         right: 184.25,
         bottom: 52.5,
         left: 0,
-        toJSON: () => ({}),
+        toJSON: () => ({})
       })
 
     try {
       const { rerender } = render(
         <FlippingTooltip {...baseProps}>
           <div data-hover-render="0">Equivalent telemetry tooltip</div>
-        </FlippingTooltip>,
+        </FlippingTooltip>
       )
 
       for (let index = 1; index <= 25; index += 1) {
         rerender(
           <FlippingTooltip {...baseProps}>
             <div data-hover-render={index}>Equivalent telemetry tooltip</div>
-          </FlippingTooltip>,
+          </FlippingTooltip>
         )
       }
 

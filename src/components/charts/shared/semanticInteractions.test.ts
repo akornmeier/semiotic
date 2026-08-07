@@ -10,13 +10,22 @@ describe("isInteractiveKeyboardTarget", () => {
     frame.append(annotation)
 
     expect(
-      isInteractiveKeyboardTarget({ target: button, currentTarget: frame } as never),
+      isInteractiveKeyboardTarget({
+        target: button,
+        currentTarget: frame
+      } as never)
     ).toBe(true)
     expect(
-      isInteractiveKeyboardTarget({ target: annotation, currentTarget: frame } as never),
+      isInteractiveKeyboardTarget({
+        target: annotation,
+        currentTarget: frame
+      } as never)
     ).toBe(false)
     expect(
-      isInteractiveKeyboardTarget({ target: frame, currentTarget: frame } as never),
+      isInteractiveKeyboardTarget({
+        target: frame,
+        currentTarget: frame
+      } as never)
     ).toBe(false)
   })
 
@@ -27,7 +36,10 @@ describe("isInteractiveKeyboardTarget", () => {
     frame.append(control)
 
     expect(
-      isInteractiveKeyboardTarget({ target: control, currentTarget: frame } as never),
+      isInteractiveKeyboardTarget({
+        target: control,
+        currentTarget: frame
+      } as never)
     ).toBe(true)
   })
 })

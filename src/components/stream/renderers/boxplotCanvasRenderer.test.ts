@@ -1,7 +1,12 @@
 import { vi, describe, it, expect } from "vitest"
 import { boxplotCanvasRenderer } from "./boxplotCanvasRenderer"
 import { scaleLinear, scaleBand } from "d3-scale"
-import type { BoxplotSceneNode, OrdinalScales, OrdinalLayout, PointSceneNode } from "../ordinalTypes"
+import type {
+  BoxplotSceneNode,
+  OrdinalScales,
+  OrdinalLayout,
+  PointSceneNode
+} from "../ordinalTypes"
 import type { Mock } from "vitest"
 
 function createMockCtx() {
@@ -36,7 +41,9 @@ function makeLayout(): OrdinalLayout {
   return { width: 400, height: 300 }
 }
 
-function makeBoxplot(overrides: Partial<BoxplotSceneNode> = {}): BoxplotSceneNode {
+function makeBoxplot(
+  overrides: Partial<BoxplotSceneNode> = {}
+): BoxplotSceneNode {
   return {
     type: "boxplot",
     x: 100,
@@ -64,7 +71,7 @@ describe("boxplotCanvasRenderer", () => {
 
     // Should draw a line from minPos to maxPos
     expect(ctx.moveTo).toHaveBeenCalledWith(100, 250) // x, minPos
-    expect(ctx.lineTo).toHaveBeenCalledWith(100, 50)  // x, maxPos
+    expect(ctx.lineTo).toHaveBeenCalledWith(100, 50) // x, maxPos
   })
 
   it("draws IQR box from q1 to q3", () => {
@@ -106,12 +113,19 @@ describe("boxplotCanvasRenderer", () => {
 
     // In horizontal mode, whisker is from (minPos, y) to (maxPos, y)
     expect(ctx.moveTo).toHaveBeenCalledWith(250, 0) // minPos, y
-    expect(ctx.lineTo).toHaveBeenCalledWith(50, 0)   // maxPos, y
+    expect(ctx.lineTo).toHaveBeenCalledWith(50, 0) // maxPos, y
   })
 
   it("skips non-boxplot nodes", () => {
     const ctx = createMockCtx()
-    const point: PointSceneNode = { type: "point", x: 50, y: 50, r: 3, style: {}, datum: {} }
+    const point: PointSceneNode = {
+      type: "point",
+      x: 50,
+      y: 50,
+      r: 3,
+      style: {},
+      datum: {}
+    }
     boxplotCanvasRenderer(ctx, [point], makeScales(), makeLayout())
 
     // No drawing calls for point nodes
@@ -120,7 +134,12 @@ describe("boxplotCanvasRenderer", () => {
 
   it("calls save/restore for each node", () => {
     const ctx = createMockCtx()
-    boxplotCanvasRenderer(ctx, [makeBoxplot(), makeBoxplot({ x: 200 })], makeScales(), makeLayout())
+    boxplotCanvasRenderer(
+      ctx,
+      [makeBoxplot(), makeBoxplot({ x: 200 })],
+      makeScales(),
+      makeLayout()
+    )
     expect(ctx.save).toHaveBeenCalledTimes(2)
     expect(ctx.restore).toHaveBeenCalledTimes(2)
   })

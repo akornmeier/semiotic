@@ -13,10 +13,12 @@ import { hullFromBoxes } from "./recipeChrome"
 
 describe("layoutSequence", () => {
   it("places items evenly between padding on a baseline", () => {
-    const positions = layoutSequence(
-      [{ id: "a" }, { id: "b" }, { id: "c" }],
-      { width: 300, y: 100, paddingLeft: 50, paddingRight: 50 }
-    )
+    const positions = layoutSequence([{ id: "a" }, { id: "b" }, { id: "c" }], {
+      width: 300,
+      y: 100,
+      paddingLeft: 50,
+      paddingRight: 50
+    })
     expect(positions.get("a")).toEqual({ id: "a", x: 50, y: 100, index: 0 })
     expect(positions.get("c")).toEqual({ id: "c", x: 250, y: 100, index: 2 })
     expect(positions.get("b")?.x).toBeCloseTo(150)
@@ -59,7 +61,8 @@ describe("packSpanLevels", () => {
       { id: "overlap", a: 0, b: 3 },
       { id: "after", a: 2, b: 4 }
     ])
-    const levelOf = (id: string) => packed.find((row) => row.span.id === id)!.level
+    const levelOf = (id: string) =>
+      packed.find((row) => row.span.id === id)!.level
     expect(levelOf("short")).toBe(0)
     expect(levelOf("overlap")).toBe(1)
     // starts at 2 after short ended at 1; can share level 0 with short
@@ -109,8 +112,9 @@ describe("partitionSharedEdges", () => {
       { id: "shared-b", source: "1", target: "2", relation: "nsubj" },
       { id: "only-b", source: "2", target: "3", relation: "nmod" }
     ]
-    const { shared, exclusive } = partitionSharedEdges([a, b], (edge) =>
-      `${edge.source}|${edge.target}|${edge.relation}`
+    const { shared, exclusive } = partitionSharedEdges(
+      [a, b],
+      (edge) => `${edge.source}|${edge.target}|${edge.relation}`
     )
     expect(shared).toHaveLength(1)
     expect(shared[0].id).toBe("shared")

@@ -49,7 +49,7 @@ export interface LifecycleBandThresholds {
 export const DEFAULT_LIFECYCLE_THRESHOLDS: Required<LifecycleBandThresholds> = {
   fresh: 1.0,
   aging: 1.5,
-  stale: 3.0,
+  stale: 3.0
 }
 
 /**

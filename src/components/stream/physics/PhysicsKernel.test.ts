@@ -31,7 +31,14 @@ describe("PhysicsKernelWorld", () => {
         },
         {
           id: "peg",
-          shape: { type: "segment", x1: 70, y1: 120, x2: 130, y2: 150, thickness: 4 }
+          shape: {
+            type: "segment",
+            x1: 70,
+            y1: 120,
+            x2: 130,
+            y2: 150,
+            thickness: 4
+          }
         }
       ])
       for (let i = 0; i < 8; i += 1) {
@@ -46,14 +53,16 @@ describe("PhysicsKernelWorld", () => {
         })
       }
       step(world, 240)
-      return world.readState().map((body) => [
-        body.id,
-        body.x,
-        body.y,
-        body.vx,
-        body.vy,
-        body.sleeping
-      ])
+      return world
+        .readState()
+        .map((body) => [
+          body.id,
+          body.x,
+          body.y,
+          body.vx,
+          body.vy,
+          body.sleeping
+        ])
     }
 
     expect(run()).toEqual(run())
@@ -67,7 +76,10 @@ describe("PhysicsKernelWorld", () => {
       sleepAfter: 10
     })
     world.setColliders([
-      { id: "wall", shape: { type: "aabb", x: 100, y: 0, width: 20, height: 160 } }
+      {
+        id: "wall",
+        shape: { type: "aabb", x: 100, y: 0, width: 20, height: 160 }
+      }
     ])
     world.spawn({
       id: "ball",
@@ -233,7 +245,10 @@ describe("PhysicsKernelWorld", () => {
   it("settles to sleep and wakes on impulse", () => {
     const world = makeWorld()
     world.setColliders([
-      { id: "floor", shape: { type: "aabb", x: 0, y: 100, width: 200, height: 20 } }
+      {
+        id: "floor",
+        shape: { type: "aabb", x: 0, y: 100, width: 200, height: 20 }
+      }
     ])
     world.spawn({
       id: "ball",
@@ -320,7 +335,10 @@ describe("PhysicsKernelWorld", () => {
   it("restores snapshots and continues deterministically", () => {
     const first = makeWorld()
     first.setColliders([
-      { id: "floor", shape: { type: "aabb", x: 0, y: 140, width: 200, height: 20 } }
+      {
+        id: "floor",
+        shape: { type: "aabb", x: 0, y: 140, width: 200, height: 20 }
+      }
     ])
     first.spawn({
       id: "ball",

@@ -106,7 +106,7 @@ interface Options {
  */
 export function useFrameImperativeHandle(
   ref: Ref<RealtimeFrameHandle> | undefined,
-  options: Options,
+  options: Options
 ): void {
   const { variant, frameRef, overrides } = options
   // Keep the latest overrides on a ref so the imperative handle can stay
@@ -133,27 +133,32 @@ export function useFrameImperativeHandle(
       return new Proxy(defaults, {
         get(target, prop, receiver) {
           if (typeof prop === "string") {
-            const latest = overridesRef.current?.[prop as keyof RealtimeFrameHandle]
+            const latest =
+              overridesRef.current?.[prop as keyof RealtimeFrameHandle]
             if (typeof latest === "function") return latest
           }
           return Reflect.get(target, prop, receiver)
         },
         has(target, prop) {
-          if (typeof prop === "string" && overridesRef.current && prop in overridesRef.current) {
+          if (
+            typeof prop === "string" &&
+            overridesRef.current &&
+            prop in overridesRef.current
+          ) {
             return true
           }
           return Reflect.has(target, prop)
-        },
+        }
       }) as RealtimeFrameHandle
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps -- intentional: stable handle; see comment above
-    [],
+    []
   )
 }
 
 function makeVariantDefaults(
   variant: FrameVariant,
-  frameRef: RefObject<unknown>,
+  frameRef: RefObject<unknown>
 ): RealtimeFrameHandle {
   if (variant === "xy") {
     const r = frameRef as RefObject<XYOrdinalFrameLike | null>
@@ -169,7 +174,7 @@ function makeVariantDefaults(
       getData: () => r.current?.getData() ?? [],
       getScales: () => r.current?.getScales() ?? null,
       getCustomLayout: () => r.current?.getCustomLayout?.() ?? null,
-      getLayoutFailure: () => r.current?.getLayoutFailure?.() ?? null,
+      getLayoutFailure: () => r.current?.getLayoutFailure?.() ?? null
     }
   }
   if (variant === "network") {
@@ -209,9 +214,11 @@ function makeVariantDefaults(
       // `Datum[]`, so we cast at the boundary to keep that type
       // contract.
       getData: () =>
-        (r.current?.getTopology()?.nodes?.map((n) => n.data) as Datum[] | undefined) ?? [],
+        (r.current?.getTopology()?.nodes?.map((n) => n.data) as
+          | Datum[]
+          | undefined) ?? [],
       getCustomLayout: () => r.current?.getCustomLayout?.() ?? null,
-      getLayoutFailure: () => r.current?.getLayoutFailure?.() ?? null,
+      getLayoutFailure: () => r.current?.getLayoutFailure?.() ?? null
     }
   }
   if (variant === "geo-points") {
@@ -232,7 +239,7 @@ function makeVariantDefaults(
       clear: () => r.current?.clear(),
       getData: () => r.current?.getData() ?? [],
       getCustomLayout: () => r.current?.getCustomLayout?.() ?? null,
-      getLayoutFailure: () => r.current?.getLayoutFailure?.() ?? null,
+      getLayoutFailure: () => r.current?.getLayoutFailure?.() ?? null
     }
   }
   // variant === "geo-lines"
@@ -258,6 +265,6 @@ function makeVariantDefaults(
     clear: () => r.current?.clear(),
     getData: () => r.current?.getLines() ?? [],
     getCustomLayout: () => r.current?.getCustomLayout?.() ?? null,
-    getLayoutFailure: () => r.current?.getLayoutFailure?.() ?? null,
+    getLayoutFailure: () => r.current?.getLayoutFailure?.() ?? null
   }
 }

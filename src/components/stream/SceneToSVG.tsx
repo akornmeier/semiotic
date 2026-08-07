@@ -40,7 +40,11 @@ import {
   symbolSceneNodeToSVG
 } from "./sceneToSVGShared"
 
-export { networkSceneNodeToSVG, networkSceneEdgeToSVG, networkLabelToSVG } from "./SceneToSVGNetwork"
+export {
+  networkSceneNodeToSVG,
+  networkSceneEdgeToSVG,
+  networkLabelToSVG
+} from "./SceneToSVGNetwork"
 export { geoSceneNodeToSVG } from "./SceneToSVGGeo"
 export { ordinalSceneNodeToSVG } from "./SceneToSVGOrdinal"
 
@@ -49,9 +53,14 @@ export { ordinalSceneNodeToSVG } from "./SceneToSVGOrdinal"
 function parseHeatcellColor(color: string): [number, number, number] {
   if (color.startsWith("#")) {
     let hex = color.slice(1)
-    if (hex.length === 3) hex = hex[0] + hex[0] + hex[1] + hex[1] + hex[2] + hex[2]
+    if (hex.length === 3)
+      hex = hex[0] + hex[0] + hex[1] + hex[1] + hex[2] + hex[2]
     if (hex.length === 6) {
-      return [parseInt(hex.slice(0, 2), 16), parseInt(hex.slice(2, 4), 16), parseInt(hex.slice(4, 6), 16)]
+      return [
+        parseInt(hex.slice(0, 2), 16),
+        parseInt(hex.slice(2, 4), 16),
+        parseInt(hex.slice(4, 6), 16)
+      ]
     }
   }
   const m = color.match(/rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/)
@@ -65,7 +74,10 @@ function parseHeatcellColor(color: string): [number, number, number] {
  * extrema rather than each datum's local segment, so the fill reads as one
  * continuous field in both SVG/SSR and canvas.
  */
-function buildAreaSVGGradient(n: AreaSceneNode, id: string): React.ReactElement | null {
+function buildAreaSVGGradient(
+  n: AreaSceneNode,
+  id: string
+): React.ReactElement | null {
   const fg = n.fillGradient
   if (!fg || typeof fg !== "object") return null
 
@@ -79,7 +91,14 @@ function buildAreaSVGGradient(n: AreaSceneNode, id: string): React.ReactElement 
   if (!stops) return null
 
   return (
-    <linearGradient id={id} gradientUnits="userSpaceOnUse" x1={0} y1={topY} x2={0} y2={bottomY}>
+    <linearGradient
+      id={id}
+      gradientUnits="userSpaceOnUse"
+      x1={0}
+      y1={topY}
+      x2={0}
+      y2={bottomY}
+    >
       {stops}
     </linearGradient>
   )
@@ -89,7 +108,7 @@ function buildStrokeSVGGradient(
   gradient: GradientConfig | undefined,
   path: Array<[number, number]>,
   id: string,
-  baseColor: string,
+  baseColor: string
 ): React.ReactElement | null {
   if (!gradient || path.length < 2) return null
   const stops = colorStopElements(gradient.stops, baseColor)
@@ -110,7 +129,11 @@ function buildStrokeSVGGradient(
 
 // ── XY Scene Nodes ───────────────────────────────────────────────────────
 
-export function xySceneNodeToSVG(node: SceneNode, i: number, idPrefix?: string): React.ReactNode {
+export function xySceneNodeToSVG(
+  node: SceneNode,
+  i: number,
+  idPrefix?: string
+): React.ReactNode {
   switch (node.type) {
     case "line": {
       const n = node as LineSceneNode
@@ -120,17 +143,19 @@ export function xySceneNodeToSVG(node: SceneNode, i: number, idPrefix?: string):
       // commands, otherwise a curved client line becomes a straight SSR line.
       const curveFactory = resolveCurveFactory(n.curve)
       const d = curveFactory
-        ? d3Line<[number, number]>()
+        ? (d3Line<[number, number]>()
             .x(([x]) => x)
             .y(([, y]) => y)
-            .curve(curveFactory)(n.path) ?? ""
+            .curve(curveFactory)(n.path) ?? "")
         : "M" + n.path.map(([x, y]) => `${x},${y}`).join("L")
-      const gradientId = safeSvgId(`${idPrefix ? `${idPrefix}-` : ""}line-${i}-stroke-gradient`)
+      const gradientId = safeSvgId(
+        `${idPrefix ? `${idPrefix}-` : ""}line-${i}-stroke-gradient`
+      )
       const strokeGradient = buildStrokeSVGGradient(
         n.strokeGradient,
         n.path,
         gradientId,
-        n.style.stroke || "#4e79a7",
+        n.style.stroke || "#4e79a7"
       )
       return (
         <React.Fragment key={`line-${i}`}>
@@ -138,7 +163,11 @@ export function xySceneNodeToSVG(node: SceneNode, i: number, idPrefix?: string):
           <path
             d={d}
             fill="none"
-            stroke={strokeGradient ? `url(#${gradientId})` : n.style.stroke || "#4e79a7"}
+            stroke={
+              strokeGradient
+                ? `url(#${gradientId})`
+                : n.style.stroke || "#4e79a7"
+            }
             strokeWidth={n.style.strokeWidth || 2}
             strokeDasharray={n.style.strokeDasharray}
             opacity={n.style.opacity}
@@ -152,55 +181,68 @@ export function xySceneNodeToSVG(node: SceneNode, i: number, idPrefix?: string):
       // Match `traceAreaPath` in the canvas renderer: d3 interpolates both
       // the top and baseline edges, then closes the filled region.
       const curveFactory = resolveCurveFactory(n.curve)
-      const d = curveFactory && n.topPath.length >= 2 && n.bottomPath.length >= 2
-        ? d3Area<[number, number]>()
-            .x(([x]) => x)
-            .y0((_point, index) => n.bottomPath[index][1])
-            .y1(([, y]) => y)
-            .curve(curveFactory)(n.topPath) ?? ""
-        : (() => {
-            const top = n.topPath.map(([x, y]) => `${x},${y}`).join("L")
-            const bottom = [...n.bottomPath].reverse().map(([x, y]) => `${x},${y}`).join("L")
-            return `M${top}L${bottom}Z`
-          })()
+      const d =
+        curveFactory && n.topPath.length >= 2 && n.bottomPath.length >= 2
+          ? (d3Area<[number, number]>()
+              .x(([x]) => x)
+              .y0((_point, index) => n.bottomPath[index][1])
+              .y1(([, y]) => y)
+              .curve(curveFactory)(n.topPath) ?? "")
+          : (() => {
+              const top = n.topPath.map(([x, y]) => `${x},${y}`).join("L")
+              const bottom = [...n.bottomPath]
+                .reverse()
+                .map(([x, y]) => `${x},${y}`)
+                .join("L")
+              return `M${top}L${bottom}Z`
+            })()
       // HatchFill → inline <pattern>, referenced instead of the flat fill.
       const areaHatchId = `${idPrefix ? `${idPrefix}-` : ""}area-${i}-hatch`
-      const areaHatch = isHatchFill(n.style.fill) ? hatchPatternDef(n.style.fill, areaHatchId) : undefined
-      const areaGradientId = safeSvgId(`${idPrefix ? `${idPrefix}-` : ""}area-${i}-gradient`)
+      const areaHatch = isHatchFill(n.style.fill)
+        ? hatchPatternDef(n.style.fill, areaHatchId)
+        : undefined
+      const areaGradientId = safeSvgId(
+        `${idPrefix ? `${idPrefix}-` : ""}area-${i}-gradient`
+      )
       const areaGradient = buildAreaSVGGradient(n, areaGradientId)
       const areaFill = areaGradient
         ? `url(#${areaGradientId})`
-        : areaHatch ? `url(#${areaHatchId})` : svgFill(n.style.fill)
+        : areaHatch
+          ? `url(#${areaHatchId})`
+          : svgFill(n.style.fill)
       // Canvas applies `style.opacity` to a gradient as a whole, while the
       // gradient's stops control its internal alpha. Do not additionally
       // apply the flat-area `fillOpacity`, which would dim stop opacities.
       const areaFillOpacity = areaGradient
         ? undefined
-        : n.style.fillOpacity ?? n.style.opacity ?? 0.7
+        : (n.style.fillOpacity ?? n.style.opacity ?? 0.7)
       // Canvas fills the closed area, then strokes only its top edge. SVG's
       // `stroke` on the closed fill path outlines the baseline and vertical
       // ends too, producing the conspicuous SSR-only border.
       const topStrokePath = curveFactory
-        ? d3Line<[number, number]>()
+        ? (d3Line<[number, number]>()
             .x(([x]) => x)
             .y(([, y]) => y)
-            .curve(curveFactory)(n.topPath) ?? ""
+            .curve(curveFactory)(n.topPath) ?? "")
         : "M" + n.topPath.map(([x, y]) => `${x},${y}`).join("L")
-      const strokeGradientId = safeSvgId(`${idPrefix ? `${idPrefix}-` : ""}area-${i}-stroke-gradient`)
+      const strokeGradientId = safeSvgId(
+        `${idPrefix ? `${idPrefix}-` : ""}area-${i}-stroke-gradient`
+      )
       const hasThresholds = Boolean(
-        n.colorThresholds?.length
-        && n.rawValues
-        && n.rawValues.length === n.topPath.length
+        n.colorThresholds?.length &&
+        n.rawValues &&
+        n.rawValues.length === n.topPath.length
       )
       const hasStrokeColorBands = Boolean(n.strokeColorBands?.length)
-      const strokeGradient = hasThresholds || hasStrokeColorBands
-        ? null
-        : buildStrokeSVGGradient(
-            n.strokeGradient,
-            n.topPath,
-            strokeGradientId,
-            n.style.stroke || "#4e79a7",
-          )
+      const strokeGradient =
+        hasThresholds || hasStrokeColorBands
+          ? null
+          : buildStrokeSVGGradient(
+              n.strokeGradient,
+              n.topPath,
+              strokeGradientId,
+              n.style.stroke || "#4e79a7"
+            )
       const strokeWidth = n.style.strokeWidth || 2
       // Loop rather than Math.min(...spread): a large area's topPath can exceed
       // the JS argument-count limit, and the canvas renderer folds the same way.
@@ -212,12 +254,17 @@ export function xySceneNodeToSVG(node: SceneNode, i: number, idPrefix?: string):
       }
       const thresholdClipIds = hasStrokeColorBands
         ? n.strokeColorBands!.map((_band, bandIndex) =>
-            safeSvgId(`${idPrefix ? `${idPrefix}-` : ""}area-${i}-stroke-band-${bandIndex}`)
+            safeSvgId(
+              `${idPrefix ? `${idPrefix}-` : ""}area-${i}-stroke-band-${bandIndex}`
+            )
           )
         : []
       const thresholdClipDefs = hasStrokeColorBands
         ? n.strokeColorBands!.map((band, bandIndex) => (
-            <clipPath id={thresholdClipIds[bandIndex]} key={thresholdClipIds[bandIndex]}>
+            <clipPath
+              id={thresholdClipIds[bandIndex]}
+              key={thresholdClipIds[bandIndex]}
+            >
               <rect
                 x={minTopX - strokeWidth}
                 y={band.y}
@@ -227,9 +274,10 @@ export function xySceneNodeToSVG(node: SceneNode, i: number, idPrefix?: string):
             </clipPath>
           ))
         : null
-      const topStroke = n.style.stroke && n.style.stroke !== "none"
-        ? hasStrokeColorBands
-          ? n.strokeColorBands!.map((band, bandIndex) => (
+      const topStroke =
+        n.style.stroke && n.style.stroke !== "none" ? (
+          hasStrokeColorBands ? (
+            n.strokeColorBands!.map((band, bandIndex) => (
               <path
                 key={`area-${i}-stroke-band-${bandIndex}`}
                 d={topStrokePath}
@@ -240,12 +288,12 @@ export function xySceneNodeToSVG(node: SceneNode, i: number, idPrefix?: string):
                 clipPath={`url(#${thresholdClipIds[bandIndex]})`}
               />
             ))
-          : hasThresholds
-          ? buildThresholdLineSegments(
+          ) : hasThresholds ? (
+            buildThresholdLineSegments(
               n.topPath,
               n.rawValues!,
               n.colorThresholds!,
-              svgFill(n.style.stroke),
+              svgFill(n.style.stroke)
             ).map((segment, segmentIndex) => (
               <path
                 key={`area-${i}-threshold-${segmentIndex}`}
@@ -256,16 +304,20 @@ export function xySceneNodeToSVG(node: SceneNode, i: number, idPrefix?: string):
                 opacity={n.style.opacity}
               />
             ))
-          : (
-              <path
-                d={topStrokePath}
-                fill="none"
-                stroke={strokeGradient ? `url(#${strokeGradientId})` : svgFill(n.style.stroke)}
-                strokeWidth={strokeWidth}
-                opacity={n.style.opacity}
-              />
-            )
-        : null
+          ) : (
+            <path
+              d={topStrokePath}
+              fill="none"
+              stroke={
+                strokeGradient
+                  ? `url(#${strokeGradientId})`
+                  : svgFill(n.style.stroke)
+              }
+              strokeWidth={strokeWidth}
+              opacity={n.style.opacity}
+            />
+          )
+        ) : null
       // User-supplied clipRect — hard-clips the area to a rect (used by
       // custom layouts for partial reveals, banding, highlight regions).
       // Inline the clipPath alongside the path so the SSR output is a
@@ -277,7 +329,10 @@ export function xySceneNodeToSVG(node: SceneNode, i: number, idPrefix?: string):
         return (
           <g key={`area-${i}`}>
             <defs>
-              {areaGradient}{!areaGradient && areaHatch}{strokeGradient}{thresholdClipDefs}
+              {areaGradient}
+              {!areaGradient && areaHatch}
+              {strokeGradient}
+              {thresholdClipDefs}
               <clipPath id={cid}>
                 <rect
                   x={n.clipRect.x}
@@ -302,8 +357,16 @@ export function xySceneNodeToSVG(node: SceneNode, i: number, idPrefix?: string):
       }
       return (
         <React.Fragment key={`area-${i}`}>
-          {(areaGradient || areaHatch || strokeGradient || thresholdClipDefs) && (
-            <defs>{areaGradient}{!areaGradient && areaHatch}{strokeGradient}{thresholdClipDefs}</defs>
+          {(areaGradient ||
+            areaHatch ||
+            strokeGradient ||
+            thresholdClipDefs) && (
+            <defs>
+              {areaGradient}
+              {!areaGradient && areaHatch}
+              {strokeGradient}
+              {thresholdClipDefs}
+            </defs>
           )}
           <path
             d={d}
@@ -320,7 +383,9 @@ export function xySceneNodeToSVG(node: SceneNode, i: number, idPrefix?: string):
       const n = node as PointSceneNode
       // A HatchFill descriptor becomes an inline <pattern> (SSR parity with canvas).
       const pointHatchId = `${idPrefix ? `${idPrefix}-` : ""}point-${i}-hatch`
-      const pointHatch = isHatchFill(n.style.fill) ? hatchPatternDef(n.style.fill, pointHatchId) : undefined
+      const pointHatch = isHatchFill(n.style.fill)
+        ? hatchPatternDef(n.style.fill, pointHatchId)
+        : undefined
       return (
         <React.Fragment key={`point-${i}`}>
           {pointHatch && <defs>{pointHatch}</defs>}
@@ -340,13 +405,20 @@ export function xySceneNodeToSVG(node: SceneNode, i: number, idPrefix?: string):
       return symbolSceneNodeToSVG(node as SymbolSceneNode, i)
     case "glyph": {
       const n = node as GlyphSceneNode
-      return glyphNodeToSVG(n, n.x, n.y, `${idPrefix ?? ""}glyph-${n.pointId ?? i}`)
+      return glyphNodeToSVG(
+        n,
+        n.x,
+        n.y,
+        `${idPrefix ?? ""}glyph-${n.pointId ?? i}`
+      )
     }
     case "rect": {
       const n = node as RectSceneNode
       // HatchFill (styleRules on physics bodies / custom XY rects) → <pattern>.
       const rectHatchId = `${idPrefix ? `${idPrefix}-` : ""}xyrect-${i}-hatch`
-      const rectHatch = isHatchFill(n.style.fill) ? hatchPatternDef(n.style.fill, rectHatchId) : undefined
+      const rectHatch = isHatchFill(n.style.fill)
+        ? hatchPatternDef(n.style.fill, rectHatchId)
+        : undefined
       return (
         <React.Fragment key={`rect-${i}`}>
           {rectHatch && <defs>{rectHatch}</defs>}
@@ -376,15 +448,18 @@ export function xySceneNodeToSVG(node: SceneNode, i: number, idPrefix?: string):
         fill: n.fill,
         stroke: n.style?.stroke,
         strokeWidth: n.style?.strokeWidth,
-        ...(n.style?.opacity != null && { opacity: n.style.opacity }),
+        ...(n.style?.opacity != null && { opacity: n.style.opacity })
       }
       if (n.showValues && n.value != null && n.w >= 20 && n.h >= 20) {
         const formatted = n.valueFormat
           ? n.valueFormat(n.value)
-          : Number.isInteger(n.value) ? String(n.value)
-            : Math.abs(n.value) >= 100 ? n.value.toFixed(0)
-            : Math.abs(n.value) >= 1 ? n.value.toFixed(1)
-            : n.value.toPrecision(3)
+          : Number.isInteger(n.value)
+            ? String(n.value)
+            : Math.abs(n.value) >= 100
+              ? n.value.toFixed(0)
+              : Math.abs(n.value) >= 1
+                ? n.value.toFixed(1)
+                : n.value.toPrecision(3)
         const [r, g, b] = parseHeatcellColor(n.fill)
         const luminance = 0.299 * r + 0.587 * g + 0.114 * b
         const textColor = luminance > 128 ? "#000" : "#fff"
@@ -415,8 +490,12 @@ export function xySceneNodeToSVG(node: SceneNode, i: number, idPrefix?: string):
         return (
           <g key={`candle-${i}`}>
             <line
-              x1={n.x} y1={n.highY} x2={n.x} y2={n.lowY}
-              stroke={n.wickColor} strokeWidth={n.wickWidth}
+              x1={n.x}
+              y1={n.highY}
+              x2={n.x}
+              y2={n.lowY}
+              stroke={n.wickColor}
+              strokeWidth={n.wickWidth}
             />
             <circle cx={n.x} cy={n.highY} r={dotRadius} fill={n.wickColor} />
             <circle cx={n.x} cy={n.lowY} r={dotRadius} fill={n.wickColor} />
@@ -429,13 +508,21 @@ export function xySceneNodeToSVG(node: SceneNode, i: number, idPrefix?: string):
       return (
         <g key={`candle-${i}`}>
           <line
-            x1={n.x} y1={n.highY} x2={n.x} y2={n.lowY}
-            stroke={n.wickColor} strokeWidth={n.wickWidth}
+            x1={n.x}
+            y1={n.highY}
+            x2={n.x}
+            y2={n.lowY}
+            stroke={n.wickColor}
+            strokeWidth={n.wickWidth}
           />
           <rect
-            x={n.x - n.bodyWidth / 2} y={bodyTop}
-            width={n.bodyWidth} height={bodyHeight}
-            fill={bodyColor} stroke={bodyColor} strokeWidth={1}
+            x={n.x - n.bodyWidth / 2}
+            y={bodyTop}
+            width={n.bodyWidth}
+            height={bodyHeight}
+            fill={bodyColor}
+            stroke={bodyColor}
+            strokeWidth={1}
           />
         </g>
       )

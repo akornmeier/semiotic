@@ -6,9 +6,15 @@ import type { PointSceneNode } from "../types"
 
 function makeCtx(overrides: Partial<XYSceneContext> = {}): XYSceneContext {
   const identity = (v: number) => v
-  const identityScale = Object.assign(identity, { domain: () => [0, 100], range: () => [0, 400] })
+  const identityScale = Object.assign(identity, {
+    domain: () => [0, 100],
+    range: () => [0, 400]
+  })
   return {
-    scales: { x: identityScale, y: identityScale } as unknown as XYSceneContext["scales"],
+    scales: {
+      x: identityScale,
+      y: identityScale
+    } as unknown as XYSceneContext["scales"],
     config: {},
     getX: (d) => d.x,
     getY: (d) => d.y,
@@ -26,7 +32,7 @@ function makeCtx(overrides: Partial<XYSceneContext> = {}): XYSceneContext {
       }
       return Array.from(map, ([key, data]) => ({ key, data }))
     },
-    ...overrides,
+    ...overrides
   }
 }
 
@@ -35,7 +41,7 @@ describe("buildPointScene", () => {
     const data = [
       { x: 10, y: 20 },
       { x: 50, y: 60 },
-      { x: 90, y: 5 },
+      { x: 90, y: 5 }
     ]
     const ctx = makeCtx()
     const nodes = buildPointScene(ctx, data)
@@ -52,7 +58,7 @@ describe("buildPointScene", () => {
   it("skips data with null X values", () => {
     const data = [
       { x: null, y: 20 },
-      { x: 10, y: 30 },
+      { x: 10, y: 30 }
     ]
     const ctx = makeCtx()
     const nodes = buildPointScene(ctx, data)
@@ -64,7 +70,7 @@ describe("buildPointScene", () => {
   it("skips data with null Y values", () => {
     const data = [
       { x: 10, y: null },
-      { x: 20, y: 40 },
+      { x: 20, y: 40 }
     ]
     const ctx = makeCtx()
     const nodes = buildPointScene(ctx, data)
@@ -77,7 +83,7 @@ describe("buildPointScene", () => {
     const data = [
       { x: NaN, y: 10 },
       { x: 10, y: NaN },
-      { x: 30, y: 40 },
+      { x: 30, y: 40 }
     ]
     const ctx = makeCtx()
     const nodes = buildPointScene(ctx, data)
@@ -108,11 +114,11 @@ describe("buildPointScene", () => {
     const data = [
       { x: 10, y: 10, size: 0 },
       { x: 20, y: 20, size: 50 },
-      { x: 30, y: 30, size: 100 },
+      { x: 30, y: 30, size: 100 }
     ]
     const ctx = makeCtx({
       config: { chartType: "scatter", sizeRange: [4, 20] as [number, number] },
-      getSize: (d) => d.size,
+      getSize: (d) => d.size
     })
     const nodes = buildPointScene(ctx, data)
 
@@ -128,11 +134,11 @@ describe("buildPointScene", () => {
   it("uses default sizeRange [3, 15] when none specified", () => {
     const data = [
       { x: 10, y: 10, size: 0 },
-      { x: 20, y: 20, size: 100 },
+      { x: 20, y: 20, size: 100 }
     ]
     const ctx = makeCtx({
       config: { chartType: "scatter" },
-      getSize: (d) => d.size,
+      getSize: (d) => d.size
     })
     const nodes = buildPointScene(ctx, data)
 
@@ -144,11 +150,11 @@ describe("buildPointScene", () => {
   it("produces midpoint radius when all size values are equal", () => {
     const data = [
       { x: 10, y: 10, size: 42 },
-      { x: 20, y: 20, size: 42 },
+      { x: 20, y: 20, size: 42 }
     ]
     const ctx = makeCtx({
       config: { chartType: "scatter", sizeRange: [4, 20] as [number, number] },
-      getSize: (d) => d.size,
+      getSize: (d) => d.size
     })
     const nodes = buildPointScene(ctx, data)
 
@@ -160,15 +166,15 @@ describe("buildPointScene", () => {
   it("does not apply sizeScale when pointStyle is set (pointStyle takes precedence)", () => {
     const data = [
       { x: 10, y: 10, size: 0 },
-      { x: 20, y: 20, size: 100 },
+      { x: 20, y: 20, size: 100 }
     ]
     const ctx = makeCtx({
       config: {
         chartType: "scatter",
         sizeRange: [4, 20] as [number, number],
-      pointStyle: (_d: Datum) => ({ fill: "red", r: 7 }),
+        pointStyle: (_d: Datum) => ({ fill: "red", r: 7 })
       },
-      getSize: (d) => d.size,
+      getSize: (d) => d.size
     })
     const nodes = buildPointScene(ctx, data)
 
@@ -180,20 +186,20 @@ describe("buildPointScene", () => {
   it("applies color accessor when pointStyle returns no fill", () => {
     const colorMap = new Map([
       ["A", "#ff0000"],
-      ["B", "#00ff00"],
+      ["B", "#00ff00"]
     ])
     const data = [
       { x: 10, y: 10, cat: "A" },
-      { x: 20, y: 20, cat: "B" },
+      { x: 20, y: 20, cat: "B" }
     ]
     const ctx = makeCtx({
       config: {
         chartType: "scatter",
         // pointStyle must return style WITHOUT fill for colorMap to kick in
-        pointStyle: () => ({ opacity: 0.9 }),
+        pointStyle: () => ({ opacity: 0.9 })
       },
       getColor: (d) => d.cat,
-      resolveColorMap: () => colorMap,
+      resolveColorMap: () => colorMap
     })
     const nodes = buildPointScene(ctx, data)
 
@@ -209,7 +215,7 @@ describe("buildPointScene", () => {
     const data = [{ x: 10, y: 10, cat: "A" }]
     const ctx = makeCtx({
       getColor: (d) => d.cat,
-      resolveColorMap: () => colorMap,
+      resolveColorMap: () => colorMap
     })
     const nodes = buildPointScene(ctx, data)
 
@@ -222,10 +228,10 @@ describe("buildPointScene", () => {
     const ctx = makeCtx({
       config: {
         chartType: "scatter",
-        pointStyle: () => ({ fill: "#purple" }),
+        pointStyle: () => ({ fill: "#purple" })
       },
       getColor: (d) => d.cat,
-      resolveColorMap: () => colorMap,
+      resolveColorMap: () => colorMap
     })
     const nodes = buildPointScene(ctx, data)
 
@@ -251,10 +257,10 @@ describe("buildPointScene", () => {
   it("sets pointId when getPointId is provided", () => {
     const data = [
       { x: 10, y: 20, id: "point-1" },
-      { x: 30, y: 40, id: "point-2" },
+      { x: 30, y: 40, id: "point-2" }
     ]
     const ctx = makeCtx({
-      getPointId: (d) => d.id,
+      getPointId: (d) => d.id
     })
     const nodes = buildPointScene(ctx, data)
 
@@ -273,7 +279,7 @@ describe("buildPointScene", () => {
   it("applies pointStyle function to each node", () => {
     const data = [
       { x: 10, y: 20, importance: "high" },
-      { x: 30, y: 40, importance: "low" },
+      { x: 30, y: 40, importance: "low" }
     ]
     const ctx = makeCtx({
       config: {
@@ -281,9 +287,9 @@ describe("buildPointScene", () => {
         pointStyle: (d: Datum) => ({
           fill: d.importance === "high" ? "red" : "gray",
           opacity: d.importance === "high" ? 1 : 0.3,
-          r: d.importance === "high" ? 8 : 4,
-        }),
-      },
+          r: d.importance === "high" ? 8 : 4
+        })
+      }
     })
     const nodes = buildPointScene(ctx, data)
 
@@ -297,10 +303,16 @@ describe("buildPointScene", () => {
 
   it("applies scale transforms to x and y coordinates", () => {
     const double = (v: number) => v * 2
-    const doubleScale = Object.assign(double, { domain: () => [0, 100], range: () => [0, 800] })
+    const doubleScale = Object.assign(double, {
+      domain: () => [0, 100],
+      range: () => [0, 800]
+    })
     const data = [{ x: 10, y: 25 }]
     const ctx = makeCtx({
-      scales: { x: doubleScale, y: doubleScale } as unknown as XYSceneContext["scales"],
+      scales: {
+        x: doubleScale,
+        y: doubleScale
+      } as unknown as XYSceneContext["scales"]
     })
     const nodes = buildPointScene(ctx, data)
 
@@ -311,11 +323,11 @@ describe("buildPointScene", () => {
   it("skips NaN size values and uses default radius instead", () => {
     const data = [
       { x: 10, y: 20, size: NaN },
-      { x: 30, y: 40, size: 50 },
+      { x: 30, y: 40, size: 50 }
     ]
     const ctx = makeCtx({
       config: { chartType: "scatter", sizeRange: [4, 20] as [number, number] },
-      getSize: (d) => d.size,
+      getSize: (d) => d.size
     })
     const nodes = buildPointScene(ctx, data)
 
@@ -331,7 +343,7 @@ describe("buildPointScene", () => {
   it("uses themeSemantic.primary as default fill when pointStyle is absent", () => {
     const data = [{ x: 10, y: 20 }]
     const ctx = makeCtx({
-      config: { chartType: "scatter", themeSemantic: { primary: "#0f62fe" } },
+      config: { chartType: "scatter", themeSemantic: { primary: "#0f62fe" } }
     })
     const nodes = buildPointScene(ctx, data)
     expect(nodes[0].style.fill).toBe("#0f62fe")
@@ -350,8 +362,8 @@ describe("buildPointScene", () => {
       config: {
         chartType: "scatter",
         pointStyle: () => ({ fill: "#ff00aa" }),
-        themeSemantic: { primary: "#0f62fe" },
-      },
+        themeSemantic: { primary: "#0f62fe" }
+      }
     })
     const nodes = buildPointScene(ctx, data)
     expect(nodes[0].style.fill).toBe("#ff00aa")
@@ -362,23 +374,36 @@ describe("buildPointScene", () => {
   it("emits SymbolSceneNodes mapped by symbolMap when a symbol accessor is set", () => {
     const data = [
       { x: 10, y: 20, cls: "Civil" },
-      { x: 30, y: 40, cls: "Defense" },
+      { x: 30, y: 40, cls: "Defense" }
     ]
     const ctx = makeCtx({
-      config: { chartType: "scatter", symbolMap: { Civil: "star", Defense: "triangle" } },
-      getSymbol: (d) => d.cls,
+      config: {
+        chartType: "scatter",
+        symbolMap: { Civil: "star", Defense: "triangle" }
+      },
+      getSymbol: (d) => d.cls
     })
     const nodes = buildPointScene(ctx, data)
     expect(nodes).toHaveLength(2)
-    expect(nodes[0]).toMatchObject({ type: "symbol", x: 10, y: 20, symbolType: "star" })
-    expect(nodes[1]).toMatchObject({ type: "symbol", x: 30, y: 40, symbolType: "triangle" })
+    expect(nodes[0]).toMatchObject({
+      type: "symbol",
+      x: 10,
+      y: 20,
+      symbolType: "star"
+    })
+    expect(nodes[1]).toMatchObject({
+      type: "symbol",
+      x: 30,
+      y: 40,
+      symbolType: "triangle"
+    })
   })
 
   it("encodes the point radius as d3-symbol area (πr²)", () => {
     const data = [{ x: 10, y: 20, cls: "A" }]
     const ctx = makeCtx({
       config: { chartType: "scatter" }, // default r = 5
-      getSymbol: (d) => d.cls,
+      getSymbol: (d) => d.cls
     })
     const nodes = buildPointScene(ctx, data)
     expect(nodes[0].type).toBe("symbol")
@@ -389,15 +414,21 @@ describe("buildPointScene", () => {
     const data = [
       { x: 1, y: 1, cls: "A" },
       { x: 2, y: 2, cls: "B" },
-      { x: 3, y: 3, cls: "A" },
+      { x: 3, y: 3, cls: "A" }
     ]
-    const ctx = makeCtx({ config: { chartType: "scatter" }, getSymbol: (d) => d.cls })
+    const ctx = makeCtx({
+      config: { chartType: "scatter" },
+      getSymbol: (d) => d.cls
+    })
     const a = buildPointScene(ctx, data) as { symbolType?: string }[]
     // Same category → same shape; different categories → different shapes.
     expect(a[0].symbolType).toBe(a[2].symbolType)
     expect(a[0].symbolType).not.toBe(a[1].symbolType)
     // Deterministic across rebuilds (cache is per-call but data order is stable).
-    const b = buildPointScene(makeCtx({ config: { chartType: "scatter" }, getSymbol: (d) => d.cls }), data) as {
+    const b = buildPointScene(
+      makeCtx({ config: { chartType: "scatter" }, getSymbol: (d) => d.cls }),
+      data
+    ) as {
       symbolType?: string
     }[]
     expect(b.map((n) => n.symbolType)).toEqual(a.map((n) => n.symbolType))
@@ -408,7 +439,7 @@ describe("buildPointScene", () => {
     const ctx = makeCtx({
       config: { chartType: "scatter", symbolMap: { A: "diamond" } },
       getSymbol: (d) => d.cls,
-      getPointId: (d) => d.id,
+      getPointId: (d) => d.id
     })
     const nodes = buildPointScene(ctx, data)
     expect(nodes[0].pointId).toBe("p1")

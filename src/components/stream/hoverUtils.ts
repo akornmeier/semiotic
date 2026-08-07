@@ -27,8 +27,13 @@ export interface HoverPointerCoords {
 
 export const TOUCH_HIT_RADIUS = 24
 
-export function getPointerHitRadius(baseRadius: number, pointerType?: string): number {
-  return pointerType === "touch" ? Math.max(baseRadius, TOUCH_HIT_RADIUS) : baseRadius
+export function getPointerHitRadius(
+  baseRadius: number,
+  pointerType?: string
+): number {
+  return pointerType === "touch"
+    ? Math.max(baseRadius, TOUCH_HIT_RADIUS)
+    : baseRadius
 }
 
 export function normalizeHoverDatum(rawDatum: RawHoverDatum): Datum | null {
@@ -53,6 +58,6 @@ export function buildHoverData(
     x,
     y,
     __semioticHoverData: true,
-    ...extra,
+    ...extra
   }
 }

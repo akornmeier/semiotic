@@ -20,7 +20,10 @@ import type {
 
 import { isHatchFill, hatchPatternDef } from "../charts/shared/hatchFill"
 import { hasAnyCornerRadius } from "./renderers/cornerRadii"
-import { annularSectorPath, buildGaugeGradientGeometry } from "./renderers/wedgePathBuilder"
+import {
+  annularSectorPath,
+  buildGaugeGradientGeometry
+} from "./renderers/wedgePathBuilder"
 
 import type {
   OrdinalSceneNode,
@@ -61,14 +64,28 @@ function funnelRectLabels(node: RectSceneNode, key: string): React.ReactNode {
   const stepX = Number(datum.__funnelStepLabelX)
   const stepY = Number(datum.__funnelStepLabelY)
   const rowWidth = Number(datum.__funnelRowWidth)
-  if (typeof step === "string" && Number.isFinite(stepX) && Number.isFinite(stepY) &&
-      (!Number.isFinite(rowWidth) || step.length * 8.4 + 16 <= rowWidth)) {
+  if (
+    typeof step === "string" &&
+    Number.isFinite(stepX) &&
+    Number.isFinite(stepY) &&
+    (!Number.isFinite(rowWidth) || step.length * 8.4 + 16 <= rowWidth)
+  ) {
     labels.push(
-      <text key={`${key}-funnel-step`} x={stepX} y={stepY + 3} textAnchor="middle"
-        dominantBaseline="hanging" fontSize={14} fontWeight="bold" fill="#fff"
-        stroke="rgba(0,0,0,0.6)" strokeWidth={3} paintOrder="stroke">
+      <text
+        key={`${key}-funnel-step`}
+        x={stepX}
+        y={stepY + 3}
+        textAnchor="middle"
+        dominantBaseline="hanging"
+        fontSize={14}
+        fontWeight="bold"
+        fill="#fff"
+        stroke="rgba(0,0,0,0.6)"
+        strokeWidth={3}
+        paintOrder="stroke"
+      >
         {step}
-      </text>,
+      </text>
     )
   }
 
@@ -76,35 +93,60 @@ function funnelRectLabels(node: RectSceneNode, key: string): React.ReactNode {
   const valueX = Number(datum.__funnelValueLabelX)
   const valueY = Number(datum.__funnelValueLabelY)
   const barWidth = Number(datum.__funnelBarW)
-  if (Number.isFinite(value) && value !== 0 && Number.isFinite(valueX) && Number.isFinite(valueY) && barWidth >= 60) {
+  if (
+    Number.isFinite(value) &&
+    value !== 0 &&
+    Number.isFinite(valueX) &&
+    Number.isFinite(valueY) &&
+    barWidth >= 60
+  ) {
     const percent = Number(datum.__funnelPercent)
     const isFirst = datum.__funnelIsFirstStep === true
-    let text = !isFirst && Number.isFinite(percent)
-      ? `${formatFunnelNumber(value)} (${Math.abs(percent - Math.round(percent)) < 0.05 ? Math.round(percent) : percent.toFixed(1)}%)`
-      : formatFunnelNumber(value)
+    let text =
+      !isFirst && Number.isFinite(percent)
+        ? `${formatFunnelNumber(value)} (${Math.abs(percent - Math.round(percent)) < 0.05 ? Math.round(percent) : percent.toFixed(1)}%)`
+        : formatFunnelNumber(value)
     if (text.length * 7.8 + 16 > barWidth) text = formatFunnelNumber(value)
     if (text.length * 7.8 + 16 <= barWidth) {
       labels.push(
-        <text key={`${key}-funnel-value`} x={valueX} y={valueY + 22} textAnchor="middle"
-          dominantBaseline="hanging" fontSize={13} fontWeight="bold" fill="#fff"
-          stroke="rgba(0,0,0,0.5)" strokeWidth={3} paintOrder="stroke">
+        <text
+          key={`${key}-funnel-value`}
+          x={valueX}
+          y={valueY + 22}
+          textAnchor="middle"
+          dominantBaseline="hanging"
+          fontSize={13}
+          fontWeight="bold"
+          fill="#fff"
+          stroke="rgba(0,0,0,0.5)"
+          strokeWidth={3}
+          paintOrder="stroke"
+        >
           {text}
-        </text>,
+        </text>
       )
     }
   }
   return labels.length ? <g key={`${key}-funnel-labels`}>{labels}</g> : null
 }
 
-export function ordinalSceneNodeToSVG(node: OrdinalSceneNode, i: number, idPrefix?: string): React.ReactNode {
+export function ordinalSceneNodeToSVG(
+  node: OrdinalSceneNode,
+  i: number,
+  idPrefix?: string
+): React.ReactNode {
   // Build a unique key combining node type, category (or group), and index
   // to avoid duplicate key warnings when multiple nodes share the same index
   // within stacked/grouped ordinal charts. `idPrefix` (when provided) is
   // also threaded into any SVG `id` attributes this node emits — required
   // for multi-chart pages where two ordinal frames could otherwise pick
   // the same `clipPath` id and produce cross-chart `url(#…)` references.
-  const category = ("category" in node ? node.category : undefined) || ("group" in node ? node.group : undefined) || ""
-  const nodeKey = (suffix: string) => `ord-${node.type}-${category}-${i}-${suffix}`
+  const category =
+    ("category" in node ? node.category : undefined) ||
+    ("group" in node ? node.group : undefined) ||
+    ""
+  const nodeKey = (suffix: string) =>
+    `ord-${node.type}-${category}-${i}-${suffix}`
   const baseKey = `ord-${node.type}-${category}-${i}`
 
   switch (node.type) {
@@ -132,7 +174,13 @@ export function ordinalSceneNodeToSVG(node: OrdinalSceneNode, i: number, idPrefi
       } else {
         fillValue = svgFill(n.style.fill)
       }
-      const rectDefs = gradientDefs || hatchDefEl ? <defs>{gradientDefs}{hatchDefEl}</defs> : null
+      const rectDefs =
+        gradientDefs || hatchDefEl ? (
+          <defs>
+            {gradientDefs}
+            {hatchDefEl}
+          </defs>
+        ) : null
       if (n.cornerRadii && hasAnyCornerRadius(n.cornerRadii)) {
         const d = perCornerSvgPath(n)
         return (
@@ -154,16 +202,16 @@ export function ordinalSceneNodeToSVG(node: OrdinalSceneNode, i: number, idPrefi
         let d: string
         switch (n.roundedEdge) {
           case "right":
-            d = `M${x},${y} L${x+w-r},${y} A${r},${r} 0 0 1 ${x+w},${y+r} L${x+w},${y+h-r} A${r},${r} 0 0 1 ${x+w-r},${y+h} L${x},${y+h} Z`
+            d = `M${x},${y} L${x + w - r},${y} A${r},${r} 0 0 1 ${x + w},${y + r} L${x + w},${y + h - r} A${r},${r} 0 0 1 ${x + w - r},${y + h} L${x},${y + h} Z`
             break
           case "left":
-            d = `M${x+w},${y} L${x+r},${y} A${r},${r} 0 0 0 ${x},${y+r} L${x},${y+h-r} A${r},${r} 0 0 0 ${x+r},${y+h} L${x+w},${y+h} Z`
+            d = `M${x + w},${y} L${x + r},${y} A${r},${r} 0 0 0 ${x},${y + r} L${x},${y + h - r} A${r},${r} 0 0 0 ${x + r},${y + h} L${x + w},${y + h} Z`
             break
           case "bottom":
-            d = `M${x},${y} L${x+w},${y} L${x+w},${y+h-r} A${r},${r} 0 0 1 ${x+w-r},${y+h} L${x+r},${y+h} A${r},${r} 0 0 1 ${x},${y+h-r} Z`
+            d = `M${x},${y} L${x + w},${y} L${x + w},${y + h - r} A${r},${r} 0 0 1 ${x + w - r},${y + h} L${x + r},${y + h} A${r},${r} 0 0 1 ${x},${y + h - r} Z`
             break
           default: // "top"
-            d = `M${x},${y+h} L${x},${y+r} A${r},${r} 0 0 1 ${x+r},${y} L${x+w-r},${y} A${r},${r} 0 0 1 ${x+w},${y+r} L${x+w},${y+h} Z`
+            d = `M${x},${y + h} L${x},${y + r} A${r},${r} 0 0 1 ${x + r},${y} L${x + w - r},${y} A${r},${r} 0 0 1 ${x + w},${y + r} L${x + w},${y + h} Z`
         }
         return (
           <React.Fragment key={baseKey}>
@@ -182,7 +230,10 @@ export function ordinalSceneNodeToSVG(node: OrdinalSceneNode, i: number, idPrefi
         <React.Fragment key={baseKey}>
           {rectDefs}
           <rect
-            x={n.x} y={n.y} width={n.w} height={n.h}
+            x={n.x}
+            y={n.y}
+            width={n.w}
+            height={n.h}
             fill={fillValue}
             opacity={n.style.opacity}
             stroke={n.style.stroke}
@@ -197,7 +248,9 @@ export function ordinalSceneNodeToSVG(node: OrdinalSceneNode, i: number, idPrefi
       return (
         <circle
           key={baseKey}
-          cx={n.x} cy={n.y} r={n.r}
+          cx={n.x}
+          cy={n.y}
+          r={n.r}
           fill={svgFill(n.style.fill)}
           opacity={n.style.opacity ?? n.style.fillOpacity ?? 0.8}
           stroke={n.style.stroke}
@@ -209,7 +262,12 @@ export function ordinalSceneNodeToSVG(node: OrdinalSceneNode, i: number, idPrefi
       return symbolSceneNodeToSVG(node as SymbolSceneNode, i, idPrefix)
     case "glyph": {
       const n = node as GlyphSceneNode
-      return glyphNodeToSVG(n, n.x, n.y, `${idPrefix ?? ""}ord-glyph-${n.pointId ?? i}`)
+      return glyphNodeToSVG(
+        n,
+        n.x,
+        n.y,
+        `${idPrefix ?? ""}ord-glyph-${n.pointId ?? i}`
+      )
     }
     case "wedge": {
       const n = node as WedgeSceneNode
@@ -225,7 +283,9 @@ export function ordinalSceneNodeToSVG(node: OrdinalSceneNode, i: number, idPrefi
         // canvas renderer via `buildGaugeGradientGeometry`. An empty
         // colors array falls through to the standard wedge fill below so
         // the node still renders something rather than disappearing.
-        const clipId = safeSvgId(`${idPrefix ? `${idPrefix}-` : ""}gauge-grad-${n.category || baseKey}-${i}`)
+        const clipId = safeSvgId(
+          `${idPrefix ? `${idPrefix}-` : ""}gauge-grad-${n.category || baseKey}-${i}`
+        )
         const { clipPath: clipD, slices } = buildGaugeGradientGeometry({
           innerRadius: n.innerRadius,
           outerRadius: n.outerRadius,
@@ -234,7 +294,7 @@ export function ordinalSceneNodeToSVG(node: OrdinalSceneNode, i: number, idPrefi
           cornerRadius: n.cornerRadius,
           roundStart: n.roundedEnds?.start ?? true,
           roundEnd: n.roundedEnds?.end ?? true,
-          colors: n._gradientBand.colors,
+          colors: n._gradientBand.colors
         })
         return (
           <g
@@ -253,18 +313,19 @@ export function ordinalSceneNodeToSVG(node: OrdinalSceneNode, i: number, idPrefi
                 <path key={idx} d={slice.d} fill={svgFill(slice.color)} />
               ))}
             </g>
-            {n.style.stroke && n.style.stroke !== "none" && (
-              // Stroke the rounded outline OUTSIDE the clipped group so
-              // the stroke isn't itself clipped (half the stroke width
-              // sits outside the band's filled region). Matches the
-              // non-gradient wedge branches and the canvas renderer.
-              <path
-                d={clipD}
-                fill="none"
-                stroke={n.style.stroke}
-                strokeWidth={n.style.strokeWidth}
-              />
-            )}
+            {n.style.stroke &&
+              n.style.stroke !== "none" && (
+                // Stroke the rounded outline OUTSIDE the clipped group so
+                // the stroke isn't itself clipped (half the stroke width
+                // sits outside the band's filled region). Matches the
+                // non-gradient wedge branches and the canvas renderer.
+                <path
+                  d={clipD}
+                  fill="none"
+                  stroke={n.style.stroke}
+                  strokeWidth={n.style.strokeWidth}
+                />
+              )}
           </g>
         )
       }
@@ -284,7 +345,7 @@ export function ordinalSceneNodeToSVG(node: OrdinalSceneNode, i: number, idPrefi
           endAngle: n.endAngle,
           cornerRadius: n.cornerRadius,
           roundStart: n.roundedEnds.start,
-          roundEnd: n.roundedEnds.end,
+          roundEnd: n.roundedEnds.end
         })
       } else {
         // Uniform all-corner rounding (regular donut) or unrounded.
@@ -314,31 +375,95 @@ export function ordinalSceneNodeToSVG(node: OrdinalSceneNode, i: number, idPrefi
       if (n.projection === "vertical") {
         return (
           <g key={baseKey}>
-            <line x1={n.x} y1={n.minPos} x2={n.x} y2={n.maxPos} stroke={n.style.stroke || "#333"} strokeWidth={1} />
-            <rect
-              x={n.x - halfW} y={Math.min(n.q1Pos, n.q3Pos)}
-              width={n.columnWidth} height={Math.abs(n.q3Pos - n.q1Pos)}
-              fill={svgFill(n.style.fill)} fillOpacity={n.style.fillOpacity ?? 0.6}
-              stroke={n.style.stroke || "#333"} strokeWidth={1}
+            <line
+              x1={n.x}
+              y1={n.minPos}
+              x2={n.x}
+              y2={n.maxPos}
+              stroke={n.style.stroke || "#333"}
+              strokeWidth={1}
             />
-            <line x1={n.x - halfW} y1={n.medianPos} x2={n.x + halfW} y2={n.medianPos} stroke={n.style.stroke || "#333"} strokeWidth={2} />
-            <line x1={n.x - halfW * 0.5} y1={n.minPos} x2={n.x + halfW * 0.5} y2={n.minPos} stroke={n.style.stroke || "#333"} strokeWidth={1} />
-            <line x1={n.x - halfW * 0.5} y1={n.maxPos} x2={n.x + halfW * 0.5} y2={n.maxPos} stroke={n.style.stroke || "#333"} strokeWidth={1} />
+            <rect
+              x={n.x - halfW}
+              y={Math.min(n.q1Pos, n.q3Pos)}
+              width={n.columnWidth}
+              height={Math.abs(n.q3Pos - n.q1Pos)}
+              fill={svgFill(n.style.fill)}
+              fillOpacity={n.style.fillOpacity ?? 0.6}
+              stroke={n.style.stroke || "#333"}
+              strokeWidth={1}
+            />
+            <line
+              x1={n.x - halfW}
+              y1={n.medianPos}
+              x2={n.x + halfW}
+              y2={n.medianPos}
+              stroke={n.style.stroke || "#333"}
+              strokeWidth={2}
+            />
+            <line
+              x1={n.x - halfW * 0.5}
+              y1={n.minPos}
+              x2={n.x + halfW * 0.5}
+              y2={n.minPos}
+              stroke={n.style.stroke || "#333"}
+              strokeWidth={1}
+            />
+            <line
+              x1={n.x - halfW * 0.5}
+              y1={n.maxPos}
+              x2={n.x + halfW * 0.5}
+              y2={n.maxPos}
+              stroke={n.style.stroke || "#333"}
+              strokeWidth={1}
+            />
           </g>
         )
       } else {
         return (
           <g key={baseKey}>
-            <line x1={n.minPos} y1={n.y} x2={n.maxPos} y2={n.y} stroke={n.style.stroke || "#333"} strokeWidth={1} />
-            <rect
-              x={Math.min(n.q1Pos, n.q3Pos)} y={n.y - halfW}
-              width={Math.abs(n.q3Pos - n.q1Pos)} height={n.columnWidth}
-              fill={svgFill(n.style.fill)} fillOpacity={n.style.fillOpacity ?? 0.6}
-              stroke={n.style.stroke || "#333"} strokeWidth={1}
+            <line
+              x1={n.minPos}
+              y1={n.y}
+              x2={n.maxPos}
+              y2={n.y}
+              stroke={n.style.stroke || "#333"}
+              strokeWidth={1}
             />
-            <line x1={n.medianPos} y1={n.y - halfW} x2={n.medianPos} y2={n.y + halfW} stroke={n.style.stroke || "#333"} strokeWidth={2} />
-            <line x1={n.minPos} y1={n.y - halfW * 0.5} x2={n.minPos} y2={n.y + halfW * 0.5} stroke={n.style.stroke || "#333"} strokeWidth={1} />
-            <line x1={n.maxPos} y1={n.y - halfW * 0.5} x2={n.maxPos} y2={n.y + halfW * 0.5} stroke={n.style.stroke || "#333"} strokeWidth={1} />
+            <rect
+              x={Math.min(n.q1Pos, n.q3Pos)}
+              y={n.y - halfW}
+              width={Math.abs(n.q3Pos - n.q1Pos)}
+              height={n.columnWidth}
+              fill={svgFill(n.style.fill)}
+              fillOpacity={n.style.fillOpacity ?? 0.6}
+              stroke={n.style.stroke || "#333"}
+              strokeWidth={1}
+            />
+            <line
+              x1={n.medianPos}
+              y1={n.y - halfW}
+              x2={n.medianPos}
+              y2={n.y + halfW}
+              stroke={n.style.stroke || "#333"}
+              strokeWidth={2}
+            />
+            <line
+              x1={n.minPos}
+              y1={n.y - halfW * 0.5}
+              x2={n.minPos}
+              y2={n.y + halfW * 0.5}
+              stroke={n.style.stroke || "#333"}
+              strokeWidth={1}
+            />
+            <line
+              x1={n.maxPos}
+              y1={n.y - halfW * 0.5}
+              x2={n.maxPos}
+              y2={n.y + halfW * 0.5}
+              stroke={n.style.stroke || "#333"}
+              strokeWidth={1}
+            />
           </g>
         )
       }
@@ -349,7 +474,11 @@ export function ordinalSceneNodeToSVG(node: OrdinalSceneNode, i: number, idPrefi
         <path
           key={nodeKey("path")}
           d={n.pathString}
-          transform={n.translateX || n.translateY ? `translate(${n.translateX},${n.translateY})` : undefined}
+          transform={
+            n.translateX || n.translateY
+              ? `translate(${n.translateX},${n.translateY})`
+              : undefined
+          }
           fill={svgFill(n.style.fill)}
           fillOpacity={n.style.fillOpacity ?? 0.6}
           stroke={n.style.stroke || "#333"}
@@ -367,24 +496,44 @@ export function ordinalSceneNodeToSVG(node: OrdinalSceneNode, i: number, idPrefi
         const isVertical = n.iqrLine.isVertical
         if (isVertical) {
           elements.push(
-            <line key={nodeKey("iqr")}
-              x1={midX} y1={n.iqrLine.q1Pos} x2={midX} y2={n.iqrLine.q3Pos}
-              stroke={n.style.stroke || "#333"} strokeWidth={2}
+            <line
+              key={nodeKey("iqr")}
+              x1={midX}
+              y1={n.iqrLine.q1Pos}
+              x2={midX}
+              y2={n.iqrLine.q3Pos}
+              stroke={n.style.stroke || "#333"}
+              strokeWidth={2}
             />,
-            <circle key={nodeKey("med")}
-              cx={midX} cy={n.iqrLine.medianPos} r={3}
-              fill="white" stroke={n.style.stroke || "#333"} strokeWidth={1}
+            <circle
+              key={nodeKey("med")}
+              cx={midX}
+              cy={n.iqrLine.medianPos}
+              r={3}
+              fill="white"
+              stroke={n.style.stroke || "#333"}
+              strokeWidth={1}
             />
           )
         } else {
           elements.push(
-            <line key={nodeKey("iqr")}
-              x1={n.iqrLine.q1Pos} y1={midY} x2={n.iqrLine.q3Pos} y2={midY}
-              stroke={n.style.stroke || "#333"} strokeWidth={2}
+            <line
+              key={nodeKey("iqr")}
+              x1={n.iqrLine.q1Pos}
+              y1={midY}
+              x2={n.iqrLine.q3Pos}
+              y2={midY}
+              stroke={n.style.stroke || "#333"}
+              strokeWidth={2}
             />,
-            <circle key={nodeKey("med")}
-              cx={n.iqrLine.medianPos} cy={midY} r={3}
-              fill="white" stroke={n.style.stroke || "#333"} strokeWidth={1}
+            <circle
+              key={nodeKey("med")}
+              cx={n.iqrLine.medianPos}
+              cy={midY}
+              r={3}
+              fill="white"
+              stroke={n.style.stroke || "#333"}
+              strokeWidth={1}
             />
           )
         }
@@ -396,7 +545,10 @@ export function ordinalSceneNodeToSVG(node: OrdinalSceneNode, i: number, idPrefi
       return (
         <line
           key={baseKey}
-          x1={n.x1} y1={n.y1} x2={n.x2} y2={n.y2}
+          x1={n.x1}
+          y1={n.y1}
+          x2={n.x2}
+          y2={n.y2}
           stroke={n.style.stroke || "#999"}
           strokeWidth={n.style.strokeWidth || 1}
           opacity={n.style.opacity ?? 0.5}
@@ -405,7 +557,7 @@ export function ordinalSceneNodeToSVG(node: OrdinalSceneNode, i: number, idPrefi
     }
     case "trapezoid": {
       const n = node as TrapezoidSceneNode
-      const pts = n.points.map(p => `${p[0]},${p[1]}`).join(" ")
+      const pts = n.points.map((p) => `${p[0]},${p[1]}`).join(" ")
       return (
         <polygon
           key={baseKey}

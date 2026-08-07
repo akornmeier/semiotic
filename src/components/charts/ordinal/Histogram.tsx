@@ -1,14 +1,25 @@
 "use client"
 import type { Datum } from "../shared/datumTypes"
 import { filterSparseArray } from "../shared/sparseArray"
-import { buildBaseMetadataProps, buildCustomBehaviorProps, buildTooltipProps } from "../shared/streamPropsHelpers"
+import {
+  buildBaseMetadataProps,
+  buildCustomBehaviorProps,
+  buildTooltipProps
+} from "../shared/streamPropsHelpers"
 import * as React from "react"
 import { useMemo, forwardRef, useRef } from "react"
 import StreamOrdinalFrame from "../../stream/StreamOrdinalFrame"
-import type { StreamOrdinalFrameProps, StreamOrdinalFrameHandle } from "../../stream/ordinalTypes"
+import type {
+  StreamOrdinalFrameProps,
+  StreamOrdinalFrameHandle
+} from "../../stream/ordinalTypes"
 import { useChartMode, useThemeCategorical } from "../shared/hooks"
 import type { LegendInteractionMode, LegendPosition } from "../shared/hooks"
-import type { BaseChartProps, ChartAccessor, CategoryFormatFn } from "../shared/types"
+import type {
+  BaseChartProps,
+  ChartAccessor,
+  CategoryFormatFn
+} from "../shared/types"
 import { defaultTooltipStyle, type TooltipProp } from "../../Tooltip/Tooltip"
 import ChartError from "../shared/ChartError"
 import { SafeRender } from "../shared/withChartWrapper"
@@ -39,7 +50,9 @@ const defaultCategoryAccessor = ((d: Datum) => {
 /**
  * Histogram component props
  */
-export interface HistogramProps<TDatum extends Datum = Datum> extends BaseChartProps {
+export interface HistogramProps<
+  TDatum extends Datum = Datum
+> extends BaseChartProps {
   /**
    * Array of rows. Either pre-binned (one row per bar with a category +
    * count) or raw observations the chart will bin via `valueAccessor`.
@@ -166,7 +179,9 @@ export interface HistogramProps<TDatum extends Datum = Datum> extends BaseChartP
  * For streaming distributions (window-based binning over a live data
  * stream), use {@link RealtimeHistogram} from `semiotic/realtime` instead.
  */
-export const Histogram = forwardRef(function Histogram<TDatum extends Datum = Datum>(props: HistogramProps<TDatum>, ref: React.Ref<RealtimeFrameHandle>) {
+export const Histogram = forwardRef(function Histogram<
+  TDatum extends Datum = Datum
+>(props: HistogramProps<TDatum>, ref: React.Ref<RealtimeFrameHandle>) {
   const resolved = useChartMode(props.mode, {
     width: props.width,
     height: props.height,
@@ -181,32 +196,46 @@ export const Histogram = forwardRef(function Histogram<TDatum extends Datum = Da
     valueLabel: props.valueLabel,
     showCategoryTicks: props.showCategoryTicks,
     orientation: "horizontal",
-      mobileInteraction: props.mobileInteraction,
+    mobileInteraction: props.mobileInteraction,
     mobileSemantics: props.mobileSemantics,
-    responsiveRules: props.responsiveRules,
-})
+    responsiveRules: props.responsiveRules
+  })
 
   const frameRef = useRef<StreamOrdinalFrameHandle>(null)
   useFrameImperativeHandle(ref, { variant: "xy", frameRef })
 
   const {
-    data, margin: userMargin, className,
+    data,
+    margin: userMargin,
+    className,
     // Function default (not the string "category") so raw-observation
     // mode works on data like [{ value: 12 }, { value: 18 }] with no
     // `category` field. See `defaultCategoryAccessor` at module scope —
     // hoisted there so the default stays referentially stable across renders.
     categoryAccessor = defaultCategoryAccessor as ChartAccessor<TDatum, string>,
     valueAccessor = "value",
-    bins = 25, relative = false,
+    bins = 25,
+    relative = false,
     valueFormat,
-    colorBy, colorScheme,
+    colorBy,
+    colorScheme,
     categoryPadding = resolved.mode === "sparkline" ? 0 : 20,
-    tooltip, annotations,
+    tooltip,
+    annotations,
     valueExtent,
-    brush: brushProp, onBrush: onBrushProp, linkedBrush,
-    frameProps = {}, selection, linkedHover,
-    onObservation, onClick, hoverHighlight, chartId,
-    loading, loadingContent, emptyContent,
+    brush: brushProp,
+    onBrush: onBrushProp,
+    linkedBrush,
+    frameProps = {},
+    selection,
+    linkedHover,
+    onObservation,
+    onClick,
+    hoverHighlight,
+    chartId,
+    loading,
+    loadingContent,
+    emptyContent,
     legendInteraction,
     legendPosition: legendPositionProp,
     color: colorProp,
@@ -217,7 +246,19 @@ export const Histogram = forwardRef(function Histogram<TDatum extends Datum = Da
     categoryFormat
   } = props
 
-  const { width, height, enableHover, showGrid, showLegend, title, description, summary, accessibleTable, categoryLabel, valueLabel } = resolved
+  const {
+    width,
+    height,
+    enableHover,
+    showGrid,
+    showLegend,
+    title,
+    description,
+    summary,
+    accessibleTable,
+    categoryLabel,
+    valueLabel
+  } = resolved
 
   const safeData = useMemo(() => filterSparseArray(data), [data])
 
@@ -230,7 +271,9 @@ export const Histogram = forwardRef(function Histogram<TDatum extends Datum = Da
     legendPosition: legendPositionProp,
     selection,
     linkedHover,
-    fallbackFields: colorBy ? [typeof colorBy === "string" ? colorBy : ""] : [typeof categoryAccessor === "string" ? categoryAccessor : ""],
+    fallbackFields: colorBy
+      ? [typeof colorBy === "string" ? colorBy : ""]
+      : [typeof categoryAccessor === "string" ? categoryAccessor : ""],
     unwrapData: true,
     onObservation,
     onClick,
@@ -253,16 +296,24 @@ export const Histogram = forwardRef(function Histogram<TDatum extends Datum = Da
       showAxes: resolved.showAxes,
       projection: "horizontal",
       hasCategoryLabel: !!categoryLabel,
-      hasValueLabel: !!valueLabel,
-    }),
+      hasValueLabel: !!valueLabel
+    })
   })
 
-  const ordinalBrush = useOrdinalBrush({ brushProp, onBrushProp, linkedBrush, valueAccessor })
+  const ordinalBrush = useOrdinalBrush({
+    brushProp,
+    onBrushProp,
+    linkedBrush,
+    valueAccessor
+  })
 
   // Compute global value extent across all categories so bins are shared
   const rExtent = useMemo(() => {
     if (safeData.length === 0) return undefined
-    const getVal = typeof valueAccessor === "function" ? valueAccessor : (d: Datum) => d[valueAccessor]
+    const getVal =
+      typeof valueAccessor === "function"
+        ? valueAccessor
+        : (d: Datum) => d[valueAccessor]
     let min = Infinity
     let max = -Infinity
     for (const d of safeData) {
@@ -272,7 +323,7 @@ export const Histogram = forwardRef(function Histogram<TDatum extends Datum = Da
         if (v > max) max = v
       }
     }
-    return min <= max ? [min, max] as [number, number] : undefined
+    return min <= max ? ([min, max] as [number, number]) : undefined
   }, [safeData, valueAccessor])
 
   const themeCategorical = useThemeCategorical()
@@ -283,13 +334,18 @@ export const Histogram = forwardRef(function Histogram<TDatum extends Datum = Da
   const summaryStyle = useOrdinalPieceStyle({
     colorBy,
     colorScale: setup.colorScale,
-    color: colorProp, themeCategorical, colorScheme, categoryIndexMap,
+    color: colorProp,
+    themeCategorical,
+    colorScheme,
+    categoryIndexMap,
     userPieceStyle: undefined,
-    stroke, strokeWidth, opacity,
+    stroke,
+    strokeWidth,
+    opacity,
     effectiveSelectionHook: setup.effectiveSelectionHook,
     resolvedSelection: setup.resolvedSelection,
     baseStyleExtras: { fillOpacity: 0.8 },
-    linkStrokeToFill: true,
+    linkStrokeToFill: true
   })
 
   const defaultTooltipContent = useMemo(() => {
@@ -300,7 +356,9 @@ export const Histogram = forwardRef(function Histogram<TDatum extends Datum = Da
       const range = datum.range
       return (
         <div className="semiotic-tooltip" style={defaultTooltipStyle}>
-          {category && <div style={{ fontWeight: "bold" }}>{String(category)}</div>}
+          {category && (
+            <div style={{ fontWeight: "bold" }}>{String(category)}</div>
+          )}
           {count != null && <div>Count: {count}</div>}
           {range && range.length === 2 && (
             <div style={{ opacity: 0.8 }}>
@@ -320,10 +378,19 @@ export const Histogram = forwardRef(function Histogram<TDatum extends Datum = Da
   if (setup.earlyReturn) return setup.earlyReturn
 
   const error = validateArrayData({
-    componentName: "Histogram", data: data,
-    accessors: { categoryAccessor, valueAccessor },
+    componentName: "Histogram",
+    data: data,
+    accessors: { categoryAccessor, valueAccessor }
   })
-  if (error) return <ChartError componentName="Histogram" message={error} width={width} height={height} />
+  if (error)
+    return (
+      <ChartError
+        componentName="Histogram"
+        message={error}
+        width={width}
+        height={height}
+      />
+    )
 
   const streamProps: StreamOrdinalFrameProps = {
     chartType: "histogram",
@@ -337,7 +404,7 @@ export const Histogram = forwardRef(function Histogram<TDatum extends Datum = Da
     // User-supplied `valueExtent` wins over the auto-computed shared bin
     // extent — useful for pinning the axis to a known range so streamed
     // updates don't shift the bins as the data's min/max drifts.
-    ...(valueExtent ? { rExtent: valueExtent } : (rExtent && { rExtent })),
+    ...(valueExtent ? { rExtent: valueExtent } : rExtent && { rExtent }),
     size: [width, height],
     responsiveWidth: props.responsiveWidth,
     responsiveHeight: props.responsiveHeight,
@@ -353,24 +420,46 @@ export const Histogram = forwardRef(function Histogram<TDatum extends Datum = Da
     showGrid,
     showCategoryTicks,
     ...setup.legendBehaviorProps,
-    ...buildBaseMetadataProps({ title, description, summary, accessibleTable, className, animate: props.animate, maxDevicePixelRatio: props.maxDevicePixelRatio, axisExtent: props.axisExtent, autoPlaceAnnotations: props.autoPlaceAnnotations }),
+    ...buildBaseMetadataProps({
+      title,
+      description,
+      summary,
+      accessibleTable,
+      className,
+      animate: props.animate,
+      maxDevicePixelRatio: props.maxDevicePixelRatio,
+      axisExtent: props.axisExtent,
+      autoPlaceAnnotations: props.autoPlaceAnnotations
+    }),
     ...buildTooltipProps({ tooltip, defaultTooltipContent }),
     ...buildCustomBehaviorProps({
-      linkedHover, selection, onObservation, onClick, hoverHighlight,
+      linkedHover,
+      selection,
+      onObservation,
+      onClick,
+      hoverHighlight,
       mobileInteraction: setup.mobileInteraction,
       customHoverBehavior: setup.customHoverBehavior,
-      customClickBehavior: setup.customClickBehavior,
+      customClickBehavior: setup.customClickBehavior
     }),
     ...(annotations && annotations.length > 0 && { annotations }),
     ...ordinalBrush.brushStreamProps,
     // frameProps spread last for escape hatch, but pieceStyle excluded to prevent
     // clobbering the HOC's color-resolved, selection-wrapped style function.
-    ...Object.fromEntries(Object.entries(frameProps).filter(([k]) => k !== "pieceStyle")),
+    ...Object.fromEntries(
+      Object.entries(frameProps).filter(([k]) => k !== "pieceStyle")
+    )
   }
 
-  return <SafeRender componentName="Histogram" width={width} height={height}><StreamOrdinalFrame ref={frameRef} {...streamProps} /></SafeRender>
+  return (
+    <SafeRender componentName="Histogram" width={width} height={height}>
+      <StreamOrdinalFrame ref={frameRef} {...streamProps} />
+    </SafeRender>
+  )
 }) as unknown as {
-  <TDatum extends Datum = Datum>(props: HistogramProps<TDatum> & React.RefAttributes<RealtimeFrameHandle>): React.ReactElement | null
+  <TDatum extends Datum = Datum>(
+    props: HistogramProps<TDatum> & React.RefAttributes<RealtimeFrameHandle>
+  ): React.ReactElement | null
   displayName?: string
 }
 Histogram.displayName = "Histogram"

@@ -14,7 +14,7 @@ function runCLI(args: string[], env: NodeJS.ProcessEnv = {}, input?: string) {
   return spawnSync(process.execPath, [CLI_PATH, ...args], {
     encoding: "utf-8",
     env: { ...process.env, ...env },
-    input,
+    input
   })
 }
 
@@ -26,16 +26,22 @@ describe("semiotic-ai CLI", () => {
     // Assert the header shape, not the exact counts — otherwise this test
     // has to be edited every time a chart is added or removed, even though
     // the CLI's output contract hasn't changed.
-    const header = result.stdout.match(/Semiotic components \((\d+) total, (\d+) renderable\)/)
+    const header = result.stdout.match(
+      /Semiotic components \((\d+) total, (\d+) renderable\)/
+    )
     expect(header).not.toBeNull()
     const [, total, renderable] = header!
     expect(Number(total)).toBeGreaterThan(Number(renderable))
     expect(Number(renderable)).toBeGreaterThan(0)
     // Sample a few representative entries across categories so a regression
     // in category wiring or renderability flagging still fails loudly.
-    expect(result.stdout).toContain("GaugeChart [renderable] import semiotic/ordinal")
+    expect(result.stdout).toContain(
+      "GaugeChart [renderable] import semiotic/ordinal"
+    )
     expect(result.stdout).toContain("FlowMap [renderable] import semiotic/geo")
-    expect(result.stdout).toContain("RealtimeLineChart [browser-only] import semiotic/realtime")
+    expect(result.stdout).toContain(
+      "RealtimeLineChart [browser-only] import semiotic/realtime"
+    )
   })
 
   it("--list --json prints a machine-readable component index", () => {
@@ -60,14 +66,16 @@ describe("semiotic-ai CLI", () => {
     expect(index.totalComponents).toBeGreaterThan(0)
     expect(index.renderableComponents).toBeGreaterThan(0)
     expect(index.browserOnlyComponents).toBeGreaterThanOrEqual(0)
-    expect(index.renderableComponents + index.browserOnlyComponents).toBe(index.totalComponents)
+    expect(index.renderableComponents + index.browserOnlyComponents).toBe(
+      index.totalComponents
+    )
     expect(index.components).toHaveLength(index.totalComponents)
     expect(index.components).toContainEqual(
       expect.objectContaining({
         name: "GaugeChart",
         category: "ordinal",
         importPath: "semiotic/ordinal",
-        renderable: true,
+        renderable: true
       })
     )
   })
@@ -83,7 +91,10 @@ describe("semiotic-ai CLI", () => {
         category: string
         importPath: string
         renderable: boolean
-        usageModes: { static: { dataRequired: boolean }; push: { dataRequired: boolean } }
+        usageModes: {
+          static: { dataRequired: boolean }
+          push: { dataRequired: boolean }
+        }
       }
       behaviorContracts: Array<{ id: string }>
     }
@@ -94,12 +105,14 @@ describe("semiotic-ai CLI", () => {
       expect.objectContaining({
         category: "ordinal",
         importPath: "semiotic/ordinal",
-        renderable: true,
+        renderable: true
       })
     )
     expect(schema.metadata.usageModes.static.dataRequired).toBe(false)
     expect(schema.metadata.usageModes.push.dataRequired).toBe(false)
-    expect(schema.behaviorContracts.map((contract) => contract.id)).toContain("rendering.renderchart-static-props")
+    expect(schema.behaviorContracts.map((contract) => contract.id)).toContain(
+      "rendering.renderchart-static-props"
+    )
   })
 
   it("--schema unknown component exits non-zero with available components", () => {
@@ -113,7 +126,10 @@ describe("semiotic-ai CLI", () => {
 
   it("--doctor falls back to schema-only validation when dist is unavailable", () => {
     const result = runCLI(
-      ["--doctor", JSON.stringify({ component: "GaugeChart", props: { value: 72 } })],
+      [
+        "--doctor",
+        JSON.stringify({ component: "GaugeChart", props: { value: 72 } })
+      ],
       { SEMIOTIC_AI_SCHEMA_ONLY: "1" }
     )
 
@@ -136,17 +152,29 @@ describe("semiotic-ai CLI", () => {
 
   it("--doctor --json emits a stable machine-readable report and exits nonzero on error", () => {
     const bad = runCLI(
-      ["--doctor", "--json", JSON.stringify({ component: "GaugeChart", props: {} })],
+      [
+        "--doctor",
+        "--json",
+        JSON.stringify({ component: "GaugeChart", props: {} })
+      ],
       { SEMIOTIC_AI_SCHEMA_ONLY: "1" }
     )
     expect(bad.status).toBe(1)
-    const report = JSON.parse(bad.stdout) as { component: string; ok: boolean; errors: string[] }
+    const report = JSON.parse(bad.stdout) as {
+      component: string
+      ok: boolean
+      errors: string[]
+    }
     expect(report.component).toBe("GaugeChart")
     expect(report.ok).toBe(false)
     expect(report.errors.some((e) => e.includes("value"))).toBe(true)
 
     const good = runCLI(
-      ["--doctor", "--json", JSON.stringify({ component: "GaugeChart", props: { value: 72 } })],
+      [
+        "--doctor",
+        "--json",
+        JSON.stringify({ component: "GaugeChart", props: { value: 72 } })
+      ],
       { SEMIOTIC_AI_SCHEMA_ONLY: "1" }
     )
     expect(good.status).toBe(0)
@@ -155,15 +183,18 @@ describe("semiotic-ai CLI", () => {
 
   it("--doctor includes behavior contracts from structured metadata", () => {
     const result = runCLI(
-      ["--doctor", JSON.stringify({
-        component: "LineChart",
-        props: {
-          data: [{ x: 1, y: 2, series: "A" }],
-          xAccessor: "x",
-          yAccessor: "y",
-          colorBy: "series",
-        },
-      })],
+      [
+        "--doctor",
+        JSON.stringify({
+          component: "LineChart",
+          props: {
+            data: [{ x: 1, y: 2, series: "A" }],
+            xAccessor: "x",
+            yAccessor: "y",
+            colorBy: "series"
+          }
+        })
+      ],
       { SEMIOTIC_AI_SCHEMA_ONLY: "1" }
     )
 
@@ -175,15 +206,18 @@ describe("semiotic-ai CLI", () => {
 
   it("--doctor usageMode=push allows HOC configs that omit data", () => {
     const result = runCLI(
-      ["--doctor", JSON.stringify({
-        component: "LineChart",
-        usageMode: "push",
-        props: {
-          xAccessor: "x",
-          yAccessor: "y",
-          colorBy: "series",
-        },
-      })],
+      [
+        "--doctor",
+        JSON.stringify({
+          component: "LineChart",
+          usageMode: "push",
+          props: {
+            xAccessor: "x",
+            yAccessor: "y",
+            colorBy: "series"
+          }
+        })
+      ],
       { SEMIOTIC_AI_SCHEMA_ONLY: "1" }
     )
 
@@ -195,13 +229,16 @@ describe("semiotic-ai CLI", () => {
 
   it("--doctor static mode still requires data for HOC configs", () => {
     const result = runCLI(
-      ["--doctor", JSON.stringify({
-        component: "LineChart",
-        props: {
-          xAccessor: "x",
-          yAccessor: "y",
-        },
-      })],
+      [
+        "--doctor",
+        JSON.stringify({
+          component: "LineChart",
+          props: {
+            xAccessor: "x",
+            yAccessor: "y"
+          }
+        })
+      ],
       { SEMIOTIC_AI_SCHEMA_ONLY: "1" }
     )
 
@@ -218,9 +255,9 @@ describe("semiotic-ai CLI", () => {
         intent: "comparison",
         data: [
           { category: "A", value: 10 },
-          { category: "B", value: 20 },
-        ],
-      }),
+          { category: "B", value: 20 }
+        ]
+      })
     ])
 
     expect(result.status).toBe(0)
@@ -237,7 +274,7 @@ describe("semiotic-ai CLI", () => {
       {},
       JSON.stringify({
         intent: "comparison",
-        data: [{ category: "A", value: 10 }],
+        data: [{ category: "A", value: 10 }]
       })
     )
 
@@ -254,13 +291,15 @@ describe("semiotic-ai CLI", () => {
         intent: "comparison",
         data: [
           { [categoryKey]: "A", [valueKey]: 10 },
-          { [categoryKey]: "B", [valueKey]: 20 },
-        ],
-      }),
+          { [categoryKey]: "B", [valueKey]: 20 }
+        ]
+      })
     ])
 
     expect(result.status).toBe(0)
-    expect(result.stdout).toContain(`categoryAccessor=${JSON.stringify(categoryKey)}`)
+    expect(result.stdout).toContain(
+      `categoryAccessor=${JSON.stringify(categoryKey)}`
+    )
     expect(result.stdout).toContain(`valueAccessor=${JSON.stringify(valueKey)}`)
   })
 
@@ -268,8 +307,11 @@ describe("semiotic-ai CLI", () => {
     const result = runCLI([
       "--suggest",
       JSON.stringify({
-        data: Array.from({ length: 6 }, (_, i) => ({ category: `C${i}`, value: i })),
-      }),
+        data: Array.from({ length: 6 }, (_, i) => ({
+          category: `C${i}`,
+          value: i
+        }))
+      })
     ])
 
     expect(result.status).toBe(1)
@@ -283,9 +325,9 @@ describe("semiotic-ai CLI", () => {
         intent: "network",
         data: [
           { source: "A", target: "B", value: 3 },
-          { source: "B", target: "C", value: 2 },
-        ],
-      }),
+          { source: "B", target: "C", value: 2 }
+        ]
+      })
     ])
 
     expect(result.status).toBe(0)
@@ -303,10 +345,10 @@ describe("semiotic-ai CLI", () => {
         data: [
           {
             name: "root",
-            children: [{ name: "leaf", value: 10 }],
-          },
-        ],
-      }),
+            children: [{ name: "leaf", value: 10 }]
+          }
+        ]
+      })
     ])
 
     expect(result.status).toBe(0)
@@ -322,9 +364,9 @@ describe("semiotic-ai CLI", () => {
         intent: "relationship",
         data: [
           { x: 1, y: 2, group: "A" },
-          { x: 2, y: 4, group: "B" },
-        ],
-      }),
+          { x: 2, y: 4, group: "B" }
+        ]
+      })
     ])
 
     expect(relationship.status).toBe(0)
@@ -337,9 +379,9 @@ describe("semiotic-ai CLI", () => {
         intent: "relationship",
         data: [
           { region: "West", quarter: "Q1", sales: 10 },
-          { region: "West", quarter: "Q2", sales: 15 },
-        ],
-      }),
+          { region: "West", quarter: "Q2", sales: 15 }
+        ]
+      })
     ])
 
     expect(heatmap.status).toBe(0)

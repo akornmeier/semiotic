@@ -10,16 +10,16 @@ describe("Swimlane extent padding", () => {
       projection: "horizontal",
       oAccessor: "lane",
       rAccessor: "value",
-      stackBy: "task",
+      stackBy: "task"
     })
     store.ingest({
       inserts: [
         { lane: "A", task: "t1", value: 30 },
         { lane: "A", task: "t2", value: 20 },
         { lane: "B", task: "t1", value: 40 },
-        { lane: "B", task: "t3", value: 10 },
+        { lane: "B", task: "t3", value: 10 }
       ],
-      bounded: true,
+      bounded: true
     })
     return store
   }
@@ -44,11 +44,11 @@ describe("Swimlane extent padding", () => {
       extentPadding: 0,
       projection: "vertical",
       oAccessor: "category",
-      rAccessor: "value",
+      rAccessor: "value"
     })
     store.ingest({
       inserts: [{ category: "A", value: 100 }],
-      bounded: true,
+      bounded: true
     })
     store.computeScene({ width: 400, height: 200 })
 
@@ -69,13 +69,11 @@ describe("Swimlane extent padding", () => {
       extentPadding: 0.1,
       projection: "vertical",
       oAccessor: "category",
-      rAccessor: "value",
+      rAccessor: "value"
     })
     store.ingest({
-      inserts: [
-        { category: "A", value: 100 },
-      ],
-      bounded: true,
+      inserts: [{ category: "A", value: 100 }],
+      bounded: true
     })
     store.computeScene({ width: 400, height: 200 })
 

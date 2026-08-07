@@ -65,11 +65,14 @@ interface Cup {
 // ── Ported geometry from the notebook ───────────────────────────────────────
 
 function frustumVolume(r1: number, r2: number, h: number): number {
-  return (Math.PI * h) / 3 * (r1 * r1 + r1 * r2 + r2 * r2)
+  return ((Math.PI * h) / 3) * (r1 * r1 + r1 * r2 + r2 * r2)
 }
 
 function radiusAtDrinkHeight(cup: Cup, h: number): number {
-  return cup.topRadius + ((h - cup.height) / cup.height) * (cup.topRadius - cup.bottomRadius)
+  return (
+    cup.topRadius +
+    ((h - cup.height) / cup.height) * (cup.topRadius - cup.bottomRadius)
+  )
 }
 
 function volumeFromDrinkHeight(cup: Cup, h: number): number {
@@ -93,14 +96,17 @@ function drinkHeightFromVolume(cup: Cup, v: number): number {
 /** Deterministic ±amount jitter from an integer index (replaces Math.random). */
 function jitter(i: number, amount: number): number {
   const f = Math.sin(i * 12.9898 + 78.233) * 43758.5453
-  return ((f - Math.floor(f)) - 0.5) * 2 * amount
+  return (f - Math.floor(f) - 0.5) * 2 * amount
 }
 
 /**
  * Pack `rSmall`-radius circles inside an `rLarge`-radius disk in concentric
  * rings. Ported from the notebook's `Circle.placeCirclesInside`.
  */
-function placeCirclesInside(rLarge: number, rSmall: number): Array<{ x: number; y: number }> {
+function placeCirclesInside(
+  rLarge: number,
+  rSmall: number
+): Array<{ x: number; y: number }> {
   if (rSmall > rLarge || rLarge < 2 * rSmall) return [{ x: 0, y: 0 }]
   const circles: Array<{ x: number; y: number }> = []
   const make = (rc: number): void => {
@@ -113,7 +119,10 @@ function placeCirclesInside(rLarge: number, rSmall: number): Array<{ x: number; 
     const dist = Math.hypot(x0 - x1, y0 - y1)
     if (dist < 2 * rSmall && no > 1) no--
     for (let i = 0; i < no; i++) {
-      circles.push({ x: rc * Math.cos((i * 2 * Math.PI) / no), y: rc * Math.sin((i * 2 * Math.PI) / no) })
+      circles.push({
+        x: rc * Math.cos((i * 2 * Math.PI) / no),
+        y: rc * Math.sin((i * 2 * Math.PI) / no)
+      })
     }
     const rcNext = rc - 2 * rSmall
     if (rcNext >= rSmall) make(rcNext)
@@ -129,7 +138,11 @@ interface Pearl {
 }
 
 /** Stack pearls in layers at the bottom of the cup. Returns positions + layer count. */
-function createBobaLayers(cup: Cup, bobaRadius: number, numBobas: number): { pearls: Pearl[]; layers: number } {
+function createBobaLayers(
+  cup: Cup,
+  bobaRadius: number,
+  numBobas: number
+): { pearls: Pearl[]; layers: number } {
   const pearls: Pearl[] = []
   let remaining = numBobas
   let layer = 0
@@ -138,10 +151,16 @@ function createBobaLayers(cup: Cup, bobaRadius: number, numBobas: number): { pea
     const drinkRadius = radiusAtDrinkHeight(cup, h)
     const ring = placeCirclesInside(drinkRadius, bobaRadius)
     const diff = ring.length - remaining
-    const chosen = diff > 1 ? ring.slice(Math.floor(diff / 2), Math.floor(diff / 2) + remaining) : ring
+    const chosen =
+      diff > 1
+        ? ring.slice(Math.floor(diff / 2), Math.floor(diff / 2) + remaining)
+        : ring
     const z = cup.height - h
     chosen.forEach((p, i) => {
-      pearls.push({ x: p.x + jitter(layer * 97 + i, 0.15), z: z + jitter(layer * 31 + i, 0.05) })
+      pearls.push({
+        x: p.x + jitter(layer * 97 + i, 0.15),
+        z: z + jitter(layer * 31 + i, 0.05)
+      })
     })
     remaining -= chosen.length
     layer++
@@ -170,7 +189,12 @@ interface IcePiece {
   rotation: number
 }
 
-function createIcePieces(cup: Cup, bobaHeight: number, teaHeight: number, numIce: number): IcePiece[] {
+function createIcePieces(
+  cup: Cup,
+  bobaHeight: number,
+  teaHeight: number,
+  numIce: number
+): IcePiece[] {
   if (numIce <= 0) return []
   const numLayers = countIceLayers(cup, bobaHeight, numIce)
   const iceHeight = numLayers * ICE_WIDTH
@@ -189,7 +213,7 @@ function createIcePieces(cup: Cup, bobaHeight: number, teaHeight: number, numIce
       pieces.push({
         cx: xLeft + ICE_WIDTH / 2,
         cy: yTop + ICE_WIDTH / 2,
-        rotation: jitter(i * 53 + j, 10),
+        rotation: jitter(i * 53 + j, 10)
       })
       placed++
     }
@@ -211,12 +235,20 @@ export const bobaLayout: OrdinalCustomLayout<BobaConfig> = (ctx) => {
 
   const getCategory = resolveAccessor<string>(cfg.categoryAccessor ?? "name")
   const getTea = resolveAccessor<number>(cfg.teaVolumeAccessor ?? "teaVolume")
-  const getBoba = resolveAccessor<number>(cfg.bobaVolumeAccessor ?? "bobaVolume")
+  const getBoba = resolveAccessor<number>(
+    cfg.bobaVolumeAccessor ?? "bobaVolume"
+  )
   const getIce = resolveAccessor<number>(cfg.iceVolumeAccessor ?? "iceVolume")
   const getCupH = resolveAccessor<number>(cfg.cupHeightAccessor ?? "cupHeight")
-  const getTopR = resolveAccessor<number>(cfg.cupTopRadiusAccessor ?? "cupTopRadius")
-  const getBotR = resolveAccessor<number>(cfg.cupBottomRadiusAccessor ?? "cupBottomRadius")
-  const getBobaR = resolveAccessor<number>(cfg.bobaRadiusAccessor ?? "bobaRadius")
+  const getTopR = resolveAccessor<number>(
+    cfg.cupTopRadiusAccessor ?? "cupTopRadius"
+  )
+  const getBotR = resolveAccessor<number>(
+    cfg.cupBottomRadiusAccessor ?? "cupBottomRadius"
+  )
+  const getBobaR = resolveAccessor<number>(
+    cfg.bobaRadiusAccessor ?? "bobaRadius"
+  )
   const widthRatio = cfg.cupWidthRatio ?? 0.82
 
   const o = ctx.scales.o
@@ -237,7 +269,7 @@ export const bobaLayout: OrdinalCustomLayout<BobaConfig> = (ctx) => {
     const cup: Cup = {
       height: num(getCupH(d), 15.5),
       topRadius: num(getTopR(d), 4.75),
-      bottomRadius: num(getBotR(d), 3.75),
+      bottomRadius: num(getBotR(d), 3.75)
     }
     const bobaRadius = num(getBobaR(d), 0.6)
     const teaVolume = Math.max(0, num(getTea(d), 450))
@@ -284,7 +316,7 @@ export const bobaLayout: OrdinalCustomLayout<BobaConfig> = (ctx) => {
       totalVolume: Math.round(totalVolume),
       numBobas,
       numIce,
-      kind: "boba cup",
+      kind: "boba cup"
     })
 
     nodes.push({
@@ -296,7 +328,7 @@ export const bobaLayout: OrdinalCustomLayout<BobaConfig> = (ctx) => {
       style: { fill: "rgba(0,0,0,0)", stroke: "none" },
       datum,
       group: category,
-      _transitionKey: `boba-${stableGlyphId(category)}`,
+      _transitionKey: `boba-${stableGlyphId(category)}`
     })
 
     const teaY = cup.height - teaHeight
@@ -313,7 +345,14 @@ export const bobaLayout: OrdinalCustomLayout<BobaConfig> = (ctx) => {
         ) : null}
         {/* pearls */}
         {pearls.map((p, i) => (
-          <circle key={`p-${i}`} cx={sx(p.x)} cy={sy(p.z)} r={bobaRadius * scale} fill={PEARL_FILL} opacity={0.5} />
+          <circle
+            key={`p-${i}`}
+            cx={sx(p.x)}
+            cy={sy(p.z)}
+            r={bobaRadius * scale}
+            fill={PEARL_FILL}
+            opacity={0.5}
+          />
         ))}
         {/* ice */}
         {ices.map((ice, i) => (
@@ -357,10 +396,23 @@ export const bobaLayout: OrdinalCustomLayout<BobaConfig> = (ctx) => {
           />
         ) : null}
         {/* name + volume */}
-        <text x={centerX} y={glyphBottom + 16} textAnchor="middle" fontSize={12} fontWeight={600} fill="var(--semiotic-text, #333)">
+        <text
+          x={centerX}
+          y={glyphBottom + 16}
+          textAnchor="middle"
+          fontSize={12}
+          fontWeight={600}
+          fill="var(--semiotic-text, #333)"
+        >
           {category}
         </text>
-        <text x={centerX} y={glyphBottom + 30} textAnchor="middle" fontSize={10} fill={accent}>
+        <text
+          x={centerX}
+          y={glyphBottom + 30}
+          textAnchor="middle"
+          fontSize={10}
+          fill={accent}
+        >
           {`${numBobas} pearls · ${Math.round(totalVolume)} cm³`}
         </text>
       </g>
@@ -373,6 +425,6 @@ export const bobaLayout: OrdinalCustomLayout<BobaConfig> = (ctx) => {
       <g className="semiotic-boba" style={{ pointerEvents: "none" }}>
         {overlays}
       </g>
-    ),
+    )
   }
 }

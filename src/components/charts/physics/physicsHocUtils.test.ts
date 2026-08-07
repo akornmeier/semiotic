@@ -73,12 +73,12 @@ describe("resolvePhysicsChartSize", () => {
   })
 
   it("falls through width/height then fallback", () => {
-    expect(resolvePhysicsChartSize(undefined, 320, undefined, [700, 400])).toEqual([
-      320, 400
-    ])
-    expect(resolvePhysicsChartSize(undefined, undefined, undefined, [700, 400])).toEqual([
-      700, 400
-    ])
+    expect(
+      resolvePhysicsChartSize(undefined, 320, undefined, [700, 400])
+    ).toEqual([320, 400])
+    expect(
+      resolvePhysicsChartSize(undefined, undefined, undefined, [700, 400])
+    ).toEqual([700, 400])
   })
 })
 
@@ -90,7 +90,9 @@ describe("resolvePhysicsTooltipProps", () => {
   })
 
   it("passes through frame enableHover when tooltip is undefined", () => {
-    expect(resolvePhysicsTooltipProps(undefined, { enableHover: true })).toEqual({
+    expect(
+      resolvePhysicsTooltipProps(undefined, { enableHover: true })
+    ).toEqual({
       enableHover: true,
       tooltipContent: undefined
     })

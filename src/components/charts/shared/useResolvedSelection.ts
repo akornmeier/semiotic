@@ -21,20 +21,21 @@ import type { SemioticTheme } from "../../store/ThemeStore"
 import type { SelectionConfig } from "./types"
 
 export function useResolvedSelection(
-  selection: SelectionConfig | undefined,
+  selection: SelectionConfig | undefined
 ): SelectionConfig | undefined {
   const themeSelectionOpacity = useThemeSelector(
-    (state: { theme: SemioticTheme }) => state.theme.colors.selectionOpacity,
+    (state: { theme: SemioticTheme }) => state.theme.colors.selectionOpacity
   )
   return useMemo<SelectionConfig | undefined>(() => {
-    if (selection === undefined && themeSelectionOpacity === undefined) return undefined
+    if (selection === undefined && themeSelectionOpacity === undefined)
+      return undefined
     return {
       // `name` is required on SelectionConfig; preserve or supply empty string
       // (this config is only ever consumed by wrapStyleWithSelection, which
       // ignores `name`).
       name: selection?.name ?? "",
       ...selection,
-      unselectedOpacity: selection?.unselectedOpacity ?? themeSelectionOpacity,
+      unselectedOpacity: selection?.unselectedOpacity ?? themeSelectionOpacity
     }
   }, [selection, themeSelectionOpacity])
 }

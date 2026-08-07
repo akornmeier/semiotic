@@ -31,7 +31,9 @@ export interface AnnotationActivationOptions {
 export function useAnnotationActivationOptions(
   options: AnnotationActivationOptions
 ): AnnotationActivationOptions {
-  const pushObservation = useObservationSelector((state) => state.pushObservation)
+  const pushObservation = useObservationSelector(
+    (state) => state.pushObservation
+  )
   const onObservation = React.useCallback(
     (observation: ChartObservation) => {
       options.onObservation?.(observation)
@@ -49,8 +51,12 @@ export function useAnnotationActivationOptions(
  * Resolve a durable annotation identity without ever falling back to array
  * position. Provenance stable IDs are accepted for agent-authored notes.
  */
-export function annotationStableId(annotation: ChartAnnotation): string | undefined {
-  const provenance = annotation.provenance as Record<string, unknown> | undefined
+export function annotationStableId(
+  annotation: ChartAnnotation
+): string | undefined {
+  const provenance = annotation.provenance as
+    | Record<string, unknown>
+    | undefined
   const candidate = annotation.id ?? annotation.stableId ?? provenance?.stableId
   return candidate == null || candidate === "" ? undefined : String(candidate)
 }
@@ -81,9 +87,7 @@ export function annotationActivationProps(
   const annotationId = annotationStableId(annotation)
   return {
     "data-semiotic-annotation-widget": "",
-    ...(annotationId
-      ? { "data-semiotic-annotation-id": annotationId }
-      : {}),
+    ...(annotationId ? { "data-semiotic-annotation-id": annotationId } : {}),
     onClickCapture(event) {
       const inputType = activationInputType(event)
       options.onAnnotationActivate?.({
@@ -106,7 +110,11 @@ export function annotationActivationProps(
 }
 
 /** True when a bubbled frame click originated inside a widget annotation. */
-export function isAnnotationActivationTarget(target: EventTarget | null): boolean {
-  return target instanceof Element &&
+export function isAnnotationActivationTarget(
+  target: EventTarget | null
+): boolean {
+  return (
+    target instanceof Element &&
     target.closest("[data-semiotic-annotation-widget]") != null
+  )
 }

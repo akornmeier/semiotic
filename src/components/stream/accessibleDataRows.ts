@@ -71,7 +71,7 @@ function accessibleDatumFor(node: AccessibleSceneNode): unknown {
  */
 export function extractNetworkDataRow(
   element: AccessibleSceneNode,
-  fallbackLabel: string,
+  fallbackLabel: string
 ): DataRow {
   const accessibility = nodeRecord(element.accessibility)
   const authoredLabel =
@@ -83,7 +83,7 @@ export function extractNetworkDataRow(
 
   return {
     label: authoredLabel,
-    values: datumToValues(accessibleDatumFor(element)),
+    values: datumToValues(accessibleDatumFor(element))
   }
 }
 
@@ -96,7 +96,7 @@ export function extractAllRows(scene: AccessibleSceneNode[]): DataRow[] {
   if (!Array.isArray(scene)) return rows
 
   const hasSeriesNodes = scene.some(
-    (node) => node && (node.type === "line" || node.type === "area"),
+    (node) => node && (node.type === "line" || node.type === "area")
   )
 
   for (const node of scene) {
@@ -106,7 +106,10 @@ export function extractAllRows(scene: AccessibleSceneNode[]): DataRow[] {
       switch (node.type) {
         case "point": {
           if (hasSeriesNodes) break
-          rows.push({ label: "Point", values: datumToValues(accessibleDatumFor(node)) })
+          rows.push({
+            label: "Point",
+            values: datumToValues(accessibleDatumFor(node))
+          })
           break
         }
         case "line":
@@ -128,7 +131,8 @@ export function extractAllRows(scene: AccessibleSceneNode[]): DataRow[] {
           const category = datum.category ?? node.group ?? ""
           const rawValue = datum.value ?? datum.__aggregateValue ?? datum.total
           const values = datumToValues(datum)
-          if (values.category == null && category !== "") values.category = String(category)
+          if (values.category == null && category !== "")
+            values.category = String(category)
           if (values.value == null && rawValue != null) {
             values.value =
               typeof rawValue === "number" || typeof rawValue === "string"
@@ -162,13 +166,22 @@ export function extractAllRows(scene: AccessibleSceneNode[]): DataRow[] {
           break
         }
         case "circle":
-          rows.push({ label: "Node", values: datumToValues(accessibleDatumFor(node)) })
+          rows.push({
+            label: "Node",
+            values: datumToValues(accessibleDatumFor(node))
+          })
           break
         case "arc":
-          rows.push({ label: "Arc", values: datumToValues(accessibleDatumFor(node)) })
+          rows.push({
+            label: "Arc",
+            values: datumToValues(accessibleDatumFor(node))
+          })
           break
         case "candlestick":
-          rows.push({ label: "Candlestick", values: datumToValues(accessibleDatumFor(node)) })
+          rows.push({
+            label: "Candlestick",
+            values: datumToValues(accessibleDatumFor(node))
+          })
           break
         case "geoarea": {
           const datum = nodeRecord(accessibleDatumFor(node))

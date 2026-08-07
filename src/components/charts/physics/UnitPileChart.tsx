@@ -18,7 +18,10 @@ import {
   styleFromColorAccessor
 } from "./physicsChartUtils"
 import type { StyleRule } from "../shared/styleRules"
-import { usePhysicsHocHandle, type PhysicsFrameHandle } from "./physicsHocHandle"
+import {
+  usePhysicsHocHandle,
+  type PhysicsFrameHandle
+} from "./physicsHocHandle"
 import {
   composePhysicsFrameGraphics,
   renderPhysicsChartState,
@@ -41,7 +44,8 @@ type ProjectionRow = {
 }
 
 export interface UnitPileChartProps<TDatum extends Datum = Datum>
-  extends Omit<BaseChartProps, "margin" | "mode" | "selection">,
+  extends
+    Omit<BaseChartProps, "margin" | "mode" | "selection">,
     PhysicsSharedChartProps {
   data?: TDatum[]
   size?: [number, number]
@@ -121,7 +125,10 @@ function pileProjectionOverlay(
           // The bar is the exact fill target: its height is the same
           // count→height mapping the tube uses, so the settling units rise to
           // meet it. It reads as the "truth" the pile assembles.
-          const barHeight = Math.min(area.plot.height, geom.pileHeight(row.value))
+          const barHeight = Math.min(
+            area.plot.height,
+            geom.pileHeight(row.value)
+          )
           const barWidth = geom.tubeWidth
           const x = geom.centerX(index)
           const y = yBottom - barHeight
@@ -271,7 +278,7 @@ export const UnitPileChart = forwardRef(function UnitPileChart<
       chartData,
       resolvedValueAccessor,
       seed,
-      unitValue,
+      unitValue
     ]
   )
   const rerun = usePhysicsRerun(layout.config, rerunMS, paused)
@@ -281,7 +288,9 @@ export const UnitPileChart = forwardRef(function UnitPileChart<
       const single = buildPhysicsPile({
         data: [datum],
         categoryAccessor: categoryAccessor as ChartAccessor<Datum, string>,
-        valueAccessor: resolvedValueAccessor as ChartAccessor<Datum, number> | undefined,
+        valueAccessor: resolvedValueAccessor as
+          | ChartAccessor<Datum, number>
+          | undefined,
         unitValue,
         ballRadius,
         seed: seed + index + 1,
@@ -323,10 +332,14 @@ export const UnitPileChart = forwardRef(function UnitPileChart<
       ? ("category" as ChartAccessor<Datum, string>)
       : (colorBy as ChartAccessor<Datum, string> | undefined)
   const bodyStyle = useMemo(
-    () => styleFromColorAccessor(resolvedColorBy, "#4e79a7", {
-      styleRules,
-      valueAccessor: valueAccessor as string | ((d: Datum) => unknown) | undefined,
-    }),
+    () =>
+      styleFromColorAccessor(resolvedColorBy, "#4e79a7", {
+        styleRules,
+        valueAccessor: valueAccessor as
+          | string
+          | ((d: Datum) => unknown)
+          | undefined
+      }),
     [resolvedColorBy, styleRules, valueAccessor]
   )
   const semanticItems = useMemo(

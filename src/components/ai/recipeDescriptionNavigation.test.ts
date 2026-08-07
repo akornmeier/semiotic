@@ -15,42 +15,42 @@ const recipe = defineChartRecipe({
       role: "category",
       accessor: "categoryAccessor",
       semanticType: "nominal",
-      required: true,
+      required: true
     },
     {
       role: "value",
       accessor: "valueAccessor",
       semanticType: "quantitative",
-      required: true,
-    },
+      required: true
+    }
   ],
   encodings: [
     {
       channel: "count",
       role: "value",
-      meaning: "Repeated cells correspond to value",
+      meaning: "Repeated cells correspond to value"
     },
     {
       channel: "color",
       role: "category",
       meaning: "Color distinguishes categories",
-      redundantWith: ["grouping", "labels"],
-    },
+      redundantWith: ["grouping", "labels"]
+    }
   ],
   intents: [{ id: "part-to-whole", strength: "primary" }],
   audience: { primary: "general technical" },
   reception: {
     channels: ["visual", "screen-reader"],
-    risks: ["Limited precision"],
+    risks: ["Limited precision"]
   },
   designContract: {
     whyCustom: "Repeated units make composition memorable and concrete.",
-    misuse: ["Too many categories"],
+    misuse: ["Too many categories"]
   },
   accessibility: {
     navigationGranularity: "category",
-    fallbackTable: true,
-  },
+    fallbackTable: true
+  }
 })
 
 const props = {
@@ -58,12 +58,12 @@ const props = {
   data: [
     { category: "A", value: 42, id: "a" },
     { category: "B", value: 31, id: "b" },
-    { category: "C", value: 27, id: "c" },
+    { category: "C", value: 27, id: "c" }
   ],
   layoutConfig: {
     categoryAccessor: "category",
-    valueAccessor: "value",
-  },
+    valueAccessor: "value"
+  }
 }
 
 describe("recipe-aware description", () => {
@@ -80,8 +80,13 @@ describe("recipe-aware description", () => {
   it("returns recipe caveats only when requested", () => {
     expect(describeChart("XYCustomChart", props).caveats).toBeUndefined()
     expect(
-      describeChart("XYCustomChart", props, { includeCaveats: true }).caveats,
-    ).toEqual(expect.arrayContaining(["Limited precision", "Misuse: Too many categories"]))
+      describeChart("XYCustomChart", props, { includeCaveats: true }).caveats
+    ).toEqual(
+      expect.arrayContaining([
+        "Limited precision",
+        "Misuse: Too many categories"
+      ])
+    )
   })
 })
 
@@ -101,10 +106,13 @@ describe("recipe navigation fallback", () => {
       navigation: {
         groupByRole: "category",
         itemLabelTemplate: "{category}: {value}",
-        summaryTemplate: "{count} categories represented as unit groups.",
-      },
+        summaryTemplate: "{count} categories represented as unit groups."
+      }
     })
-    const tree = buildNavigationTree("XYCustomChart", { ...props, recipe: portable })
+    const tree = buildNavigationTree("XYCustomChart", {
+      ...props,
+      recipe: portable
+    })
     expect(tree.label).toBe("3 categories represented as unit groups.")
     expect(tree.children?.[0].children?.[0].label).toBe("A: 42")
   })

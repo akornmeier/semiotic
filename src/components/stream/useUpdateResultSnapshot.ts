@@ -6,7 +6,9 @@ import type { UpdateResult, UpdateResultStore } from "./pipelineUpdateContract"
  * contract. Store mutation and frame scheduling remain imperative; consumers
  * can use this only for React-owned inspection or diagnostics.
  */
-export function useUpdateResultSnapshot(store: UpdateResultStore): UpdateResult {
+export function useUpdateResultSnapshot(
+  store: UpdateResultStore
+): UpdateResult {
   const subscribe = useCallback(
     (onStoreChange: () => void) => store.subscribeUpdateResult(onStoreChange),
     [store]

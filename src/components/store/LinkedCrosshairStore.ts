@@ -29,12 +29,19 @@ function emit() {
   for (const l of listeners) l()
 }
 
-export function setCrosshairPosition(name: string, xValue: number, sourceId: string) {
+export function setCrosshairPosition(
+  name: string,
+  xValue: number,
+  sourceId: string
+) {
   const current = state.positions.get(name)
   // Ignore hover updates when locked
   if (current?.locked) return
-  if (current && current.xValue === xValue && current.sourceId === sourceId) return
-  state = { positions: new Map(state.positions).set(name, { xValue, sourceId }) }
+  if (current && current.xValue === xValue && current.sourceId === sourceId)
+    return
+  state = {
+    positions: new Map(state.positions).set(name, { xValue, sourceId })
+  }
   emit()
 }
 
@@ -50,7 +57,11 @@ export function clearCrosshairPosition(name: string, sourceId: string) {
 }
 
 /** Toggle lock: if unlocked, lock at xValue; if locked, unlock and clear. Returns new locked state. */
-export function toggleCrosshairLock(name: string, xValue: number, sourceId: string): boolean {
+export function toggleCrosshairLock(
+  name: string,
+  xValue: number,
+  sourceId: string
+): boolean {
   const current = state.positions.get(name)
   if (current?.locked) {
     // Unlock — remove the crosshair
@@ -61,7 +72,13 @@ export function toggleCrosshairLock(name: string, xValue: number, sourceId: stri
     return false
   }
   // Lock at this position
-  state = { positions: new Map(state.positions).set(name, { xValue, sourceId, locked: true }) }
+  state = {
+    positions: new Map(state.positions).set(name, {
+      xValue,
+      sourceId,
+      locked: true
+    })
+  }
   emit()
   return true
 }
@@ -88,14 +105,20 @@ function subscribe(listener: Listener): () => void {
 
 // No-op subscribe/snapshot for components that don't need crosshair updates.
 const EMPTY_STATE: CrosshairState = { positions: new Map() }
-function subscribeNoop(): () => void { return () => {} }
-function getSnapshotNoop(): CrosshairState { return EMPTY_STATE }
+function subscribeNoop(): () => void {
+  return () => {}
+}
+function getSnapshotNoop(): CrosshairState {
+  return EMPTY_STATE
+}
 
 /**
  * Hook to read a specific crosshair position by name.
  * Returns the X value, sourceId, and locked state, or null if no crosshair is active.
  */
-export function useCrosshairPosition(name: string | undefined): { xValue: number; sourceId: string; locked?: boolean } | null {
+export function useCrosshairPosition(
+  name: string | undefined
+): { xValue: number; sourceId: string; locked?: boolean } | null {
   const snap = useSyncExternalStore(
     name ? subscribe : subscribeNoop,
     name ? getSnapshot : getSnapshotNoop,

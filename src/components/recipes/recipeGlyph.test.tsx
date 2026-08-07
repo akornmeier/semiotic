@@ -10,8 +10,8 @@ const SIGN: GlyphDef = {
   parts: [
     { d: "M8 3h24v34H8z", fill: "color" },
     { d: "M12 9h16v5H12z", fill: "accent" },
-    { d: "M4 12h22", fill: "none", stroke: "color", strokeWidth: 3 },
-  ],
+    { d: "M4 12h22", fill: "none", stroke: "color", strokeWidth: 3 }
+  ]
 }
 
 function markup(el: React.ReactElement): string {
@@ -20,7 +20,16 @@ function markup(el: React.ReactElement): string {
 
 describe("Glyph (React face of GlyphDef)", () => {
   it("renders parts with role paints at top-left position and height-based scale", () => {
-    const html = markup(<Glyph def={SIGN} size={20} x={5} y={7} color="#d72f3f" accent="#fffdf4" />)
+    const html = markup(
+      <Glyph
+        def={SIGN}
+        size={20}
+        x={5}
+        y={7}
+        color="#d72f3f"
+        accent="#fffdf4"
+      />
+    )
     expect(html).toContain("translate(5 7) scale(0.5)")
     expect(html).toContain('fill="#d72f3f"')
     expect(html).toContain('fill="#fffdf4"')
@@ -36,7 +45,13 @@ describe("Glyph (React face of GlyphDef)", () => {
 
   it("clips a partial fill and paints the ghost silhouette underneath", () => {
     const html = markup(
-      <Glyph def={SIGN} size={40} color="#4f8999" ghostColor="#e6dfca" fraction={0.56} />,
+      <Glyph
+        def={SIGN}
+        size={40}
+        color="#4f8999"
+        ghostColor="#e6dfca"
+        fraction={0.56}
+      />
     )
     expect(html).toContain("<clipPath")
     expect(html).toContain('fill="#e6dfca"')
@@ -45,6 +60,12 @@ describe("Glyph (React face of GlyphDef)", () => {
   })
 
   it("returns null for empty definitions", () => {
-    expect(renderToStaticMarkup(<svg><Glyph def={{ parts: [] }} /></svg>)).not.toContain("<g")
+    expect(
+      renderToStaticMarkup(
+        <svg>
+          <Glyph def={{ parts: [] }} />
+        </svg>
+      )
+    ).not.toContain("<g")
   })
 })

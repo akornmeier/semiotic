@@ -1,4 +1,3 @@
-
 import React from "react"
 import { render, act, waitFor } from "@testing-library/react"
 import { RealtimeHistogram, TemporalHistogram } from "./RealtimeHistogram"
@@ -12,12 +11,18 @@ interface RealtimeHistogramTestHandle extends RealtimeFrameHandle {
 
 describe("RealtimeHistogram", () => {
   let cleanup: () => void
-  beforeEach(() => { cleanup = setupCanvasMock() })
-  afterEach(() => { cleanup() })
+  beforeEach(() => {
+    cleanup = setupCanvasMock()
+  })
+  afterEach(() => {
+    cleanup()
+  })
 
   it("renders a canvas-based frame with required binSize", () => {
     const { container } = render(
-      <TooltipProvider><RealtimeHistogram binSize={1000} /></TooltipProvider>
+      <TooltipProvider>
+        <RealtimeHistogram binSize={1000} />
+      </TooltipProvider>
     )
     const frame = container.querySelector(".stream-xy-frame")
     expect(frame).toBeTruthy()
@@ -26,7 +31,11 @@ describe("RealtimeHistogram", () => {
 
   it("ref exposes push, pushMany, getData, and clear", () => {
     const ref = React.createRef<RealtimeHistogramTestHandle>()
-    render(<TooltipProvider><RealtimeHistogram ref={ref} binSize={100} /></TooltipProvider>)
+    render(
+      <TooltipProvider>
+        <RealtimeHistogram ref={ref} binSize={100} />
+      </TooltipProvider>
+    )
     expect(typeof ref.current!.push).toBe("function")
     expect(typeof ref.current!.pushMany).toBe("function")
     expect(typeof ref.current!.getData).toBe("function")
@@ -35,10 +44,21 @@ describe("RealtimeHistogram", () => {
 
   it("push and getData track data", () => {
     const ref = React.createRef<RealtimeHistogramTestHandle>()
-    render(<TooltipProvider><RealtimeHistogram ref={ref} binSize={100} /></TooltipProvider>)
-    act(() => { ref.current!.pushMany([{ time: 1, value: 10 }, { time: 2, value: 20 }]) })
+    render(
+      <TooltipProvider>
+        <RealtimeHistogram ref={ref} binSize={100} />
+      </TooltipProvider>
+    )
+    act(() => {
+      ref.current!.pushMany([
+        { time: 1, value: 10 },
+        { time: 2, value: 20 }
+      ])
+    })
     expect(ref.current!.getData().length).toBe(2)
-    act(() => { ref.current!.clear() })
+    act(() => {
+      ref.current!.clear()
+    })
     expect(ref.current!.getData().length).toBe(0)
   })
 
@@ -68,7 +88,10 @@ describe("RealtimeHistogram", () => {
       <TooltipProvider>
         <RealtimeHistogram
           binSize={100}
-          data={[{ time: 1, value: 5 }, { time: 2, value: 10 }]}
+          data={[
+            { time: 1, value: 5 },
+            { time: 2, value: 10 }
+          ]}
           timeAccessor="time"
           valueAccessor="value"
         />
@@ -90,7 +113,7 @@ describe("RealtimeHistogram", () => {
             { time: 100, value: null, type: "a" },
             { time: 100, value: 5, type: "a" },
             { time: 900, value: 7, type: "b" },
-            { time: 2100, value: 4, type: "a" },
+            { time: 2100, value: 4, type: "a" }
           ]}
           timeAccessor="time"
           valueAccessor="value"
@@ -118,7 +141,7 @@ describe("RealtimeHistogram", () => {
           data={[
             { time: 100, value: 5, type: "a" },
             { time: 200, value: 7, type: "b" }, // same bin → stacks to 12
-            { time: 2100, value: 4, type: "a" },
+            { time: 2100, value: 4, type: "a" }
           ]}
           timeAccessor="time"
           valueAccessor="value"
@@ -139,7 +162,7 @@ describe("RealtimeHistogram", () => {
           binSize={1000}
           data={[
             { time: 100, value: 5 },
-            { time: 900, value: 7 },
+            { time: 900, value: 7 }
           ]}
           timeAccessor="time"
           valueAccessor="value"
@@ -162,17 +185,19 @@ describe("RealtimeHistogram", () => {
           binSize={1000}
           data={[
             { time: 100, value: 5, kind: "Errors" },
-            { time: 900, value: 7, kind: "Warnings" },
+            { time: 900, value: 7, kind: "Warnings" }
           ]}
           categoryAccessor="kind"
           colors={{ Errors: "#d62728", Warnings: "#f59e0b" }}
           legend={{
-            legendGroups: [{
-              label: "Context",
-              type: "line",
-              styleFn: () => ({ stroke: "#111" }),
-              items: [{ label: "Budget" }],
-            }],
+            legendGroups: [
+              {
+                label: "Context",
+                type: "line",
+                styleFn: () => ({ stroke: "#111" }),
+                items: [{ label: "Budget" }]
+              }
+            ]
           }}
         />
       </TooltipProvider>

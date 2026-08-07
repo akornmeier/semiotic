@@ -5,14 +5,14 @@ import type { Datum } from "../charts/shared/datumTypes"
 import {
   buildFormatter,
   decorate,
-  formatSignedDelta,
+  formatSignedDelta
 } from "../charts/value/formatting"
 import { resolveThreshold } from "../charts/value/thresholdSparkline"
 import type {
   BigNumberFormat,
   BigNumberLevel,
   BigNumberMode,
-  BigNumberThreshold,
+  BigNumberThreshold
 } from "../charts/value/types"
 import { buildEvidence, type EvidenceSink } from "./renderEvidence"
 import { resolveTheme, type ThemeInput } from "./themeResolver"
@@ -43,7 +43,7 @@ const VALUE_MODE_DEFAULTS: Record<BigNumberMode, ValueModeDefaults> = {
     align: "start",
     border: true,
     showHeader: true,
-    showDetail: true,
+    showDetail: true
   },
   presentation: {
     width: 540,
@@ -56,7 +56,7 @@ const VALUE_MODE_DEFAULTS: Record<BigNumberMode, ValueModeDefaults> = {
     align: "center",
     border: true,
     showHeader: true,
-    showDetail: true,
+    showDetail: true
   },
   inline: {
     width: 240,
@@ -69,7 +69,7 @@ const VALUE_MODE_DEFAULTS: Record<BigNumberMode, ValueModeDefaults> = {
     align: "start",
     border: false,
     showHeader: false,
-    showDetail: true,
+    showDetail: true
   },
   thumbnail: {
     width: 96,
@@ -82,8 +82,8 @@ const VALUE_MODE_DEFAULTS: Record<BigNumberMode, ValueModeDefaults> = {
     align: "center",
     border: false,
     showHeader: false,
-    showDetail: false,
-  },
+    showDetail: false
+  }
 }
 
 function finiteDimension(value: unknown, fallback: number): number {
@@ -95,7 +95,7 @@ function finiteDimension(value: unknown, fallback: number): number {
 function thresholdColor(
   level: BigNumberLevel,
   explicit: string | undefined,
-  theme: ReturnType<typeof resolveTheme>,
+  theme: ReturnType<typeof resolveTheme>
 ): string {
   if (explicit) return explicit
   if (level === "success") return theme.colors.success ?? "#2ca02c"
@@ -108,24 +108,25 @@ function thresholdColor(
 function comparisonDetail(
   props: Datum,
   value: number,
-  formatter: (value: number) => string,
+  formatter: (value: number) => string
 ): string | undefined {
   const comparison =
     props.comparison && typeof props.comparison === "object"
-      ? props.comparison as Record<string, unknown>
+      ? (props.comparison as Record<string, unknown>)
       : undefined
   const comparisonValue =
-    comparison && typeof comparison.value === "number" &&
-      Number.isFinite(comparison.value)
+    comparison &&
+    typeof comparison.value === "number" &&
+    Number.isFinite(comparison.value)
       ? comparison.value
       : undefined
   const explicitDelta =
     typeof props.delta === "number" && Number.isFinite(props.delta)
       ? props.delta
       : undefined
-  const delta = explicitDelta ?? (
-    comparisonValue === undefined ? undefined : value - comparisonValue
-  )
+  const delta =
+    explicitDelta ??
+    (comparisonValue === undefined ? undefined : value - comparisonValue)
   if (delta === undefined) return undefined
   const formatted = formatSignedDelta(delta, formatter)
   const label =
@@ -138,11 +139,11 @@ function comparisonDetail(
 function targetDetail(
   props: Datum,
   value: number,
-  formatter: (value: number) => string,
+  formatter: (value: number) => string
 ): string | undefined {
   const target =
     props.target && typeof props.target === "object"
-      ? props.target as Record<string, unknown>
+      ? (props.target as Record<string, unknown>)
       : undefined
   if (
     !target ||
@@ -155,20 +156,21 @@ function targetDetail(
   if (target.value === 0) return `target ${formatter(target.value)}${label}`
   const percent = new Intl.NumberFormat(
     typeof props.locale === "string" ? props.locale : "en-US",
-    { style: "percent", maximumFractionDigits: 0 },
+    { style: "percent", maximumFractionDigits: 0 }
   ).format(value / target.value)
   return `${percent} of ${formatter(target.value)}${label}`
 }
 
 export function renderBigNumberToStaticSVG(
   props: Datum,
-  sink?: EvidenceSink,
+  sink?: EvidenceSink
 ): string {
-  const mode: BigNumberMode = (
+  const mode: BigNumberMode =
     props.mode === "presentation" ||
     props.mode === "inline" ||
     props.mode === "thumbnail"
-  ) ? props.mode as BigNumberMode : "tile"
+      ? (props.mode as BigNumberMode)
+      : "tile"
   const defaults = VALUE_MODE_DEFAULTS[mode]
   const width = finiteDimension(props.width, defaults.width)
   const height = finiteDimension(props.height, defaults.height)
@@ -180,31 +182,39 @@ export function renderBigNumberToStaticSVG(
     props.align === "center" || props.align === "end" || props.align === "start"
       ? props.align
       : defaults.align
-  const textAnchor = align === "center" ? "middle" : align === "end" ? "end" : "start"
-  const x = align === "center" ? width / 2 : align === "end" ? width - padding : padding
+  const textAnchor =
+    align === "center" ? "middle" : align === "end" ? "end" : "start"
+  const x =
+    align === "center" ? width / 2 : align === "end" ? width - padding : padding
   const theme = resolveTheme(props.theme as ThemeInput)
-  const value = typeof props.value === "number" && Number.isFinite(props.value)
-    ? props.value
-    : undefined
+  const value =
+    typeof props.value === "number" && Number.isFinite(props.value)
+      ? props.value
+      : undefined
   const format =
     typeof props.format === "string" || typeof props.format === "function"
-      ? props.format as BigNumberFormat
+      ? (props.format as BigNumberFormat)
       : "number"
   const formatter = buildFormatter(format, {
     locale: typeof props.locale === "string" ? props.locale : undefined,
     currency: typeof props.currency === "string" ? props.currency : undefined,
-    precision: typeof props.precision === "number" ? props.precision : undefined,
+    precision: typeof props.precision === "number" ? props.precision : undefined
   })
-  const formattedValue = value === undefined
-    ? "No value"
-    : decorate(
-      formatter(value),
-      typeof props.prefix === "string" ? props.prefix : undefined,
-      typeof props.suffix === "string" ? props.suffix : undefined,
-    )
-  const matched = value === undefined
-    ? undefined
-    : resolveThreshold(value, props.thresholds as BigNumberThreshold[] | undefined)
+  const formattedValue =
+    value === undefined
+      ? "No value"
+      : decorate(
+          formatter(value),
+          typeof props.prefix === "string" ? props.prefix : undefined,
+          typeof props.suffix === "string" ? props.suffix : undefined
+        )
+  const matched =
+    value === undefined
+      ? undefined
+      : resolveThreshold(
+          value,
+          props.thresholds as BigNumberThreshold[] | undefined
+        )
   const level = matched?.level ?? "neutral"
   const valueColor =
     typeof props.color === "string"
@@ -213,37 +223,49 @@ export function renderBigNumberToStaticSVG(
   const label = typeof props.label === "string" ? props.label : undefined
   const caption = typeof props.caption === "string" ? props.caption : undefined
   const unit = typeof props.unit === "string" ? props.unit : undefined
-  const comparison = value === undefined
-    ? undefined
-    : comparisonDetail(props, value, formatter)
-  const target = value === undefined
-    ? undefined
-    : targetDetail(props, value, formatter)
-  const details = [comparison, target, matched?.label].filter(Boolean).join(" · ")
+  const comparison =
+    value === undefined ? undefined : comparisonDetail(props, value, formatter)
+  const target =
+    value === undefined ? undefined : targetDetail(props, value, formatter)
+  const details = [comparison, target, matched?.label]
+    .filter(Boolean)
+    .join(" · ")
   const accessibleName =
     (typeof props.description === "string" && props.description) ||
     [label, formattedValue, unit, details].filter(Boolean).join(", ")
   const surface =
     typeof props.background === "string"
       ? props.background
-      : theme.colors.surface ?? theme.colors.background
+      : (theme.colors.surface ?? theme.colors.background)
   const border =
-    typeof props.borderColor === "string" ? props.borderColor : theme.colors.border
+    typeof props.borderColor === "string"
+      ? props.borderColor
+      : theme.colors.border
   const labelY = padding + defaults.labelSize
   const captionY = labelY + defaults.captionSize + 4
-  const headerBottom = defaults.showHeader && (label || caption)
-    ? (caption ? captionY + 10 : labelY + 14)
-    : padding
-  const valueY = mode === "presentation"
-    ? height / 2 + defaults.valueSize * 0.32
-    : mode === "thumbnail"
-      ? height / 2 + defaults.valueSize * 0.34
-      : Math.min(height - padding - (details ? 26 : 4), headerBottom + defaults.valueSize)
-  const unitX = x + (
-    textAnchor === "start"
-      ? Math.max(defaults.valueSize, formattedValue.length * defaults.valueSize * 0.55)
-      : 0
-  )
+  const headerBottom =
+    defaults.showHeader && (label || caption)
+      ? caption
+        ? captionY + 10
+        : labelY + 14
+      : padding
+  const valueY =
+    mode === "presentation"
+      ? height / 2 + defaults.valueSize * 0.32
+      : mode === "thumbnail"
+        ? height / 2 + defaults.valueSize * 0.34
+        : Math.min(
+            height - padding - (details ? 26 : 4),
+            headerBottom + defaults.valueSize
+          )
+  const unitX =
+    x +
+    (textAnchor === "start"
+      ? Math.max(
+          defaults.valueSize,
+          formattedValue.length * defaults.valueSize * 0.55
+        )
+      : 0)
 
   const svg = ReactDOMServer.renderToStaticMarkup(
     <svg
@@ -256,7 +278,9 @@ export function renderBigNumberToStaticSVG(
       data-semiotic-component="BigNumber"
     >
       <title>{label ?? formattedValue}</title>
-      {typeof props.description === "string" && <desc>{props.description}</desc>}
+      {typeof props.description === "string" && (
+        <desc>{props.description}</desc>
+      )}
       <rect
         x={defaults.border ? 0.5 : 0}
         y={defaults.border ? 0.5 : 0}
@@ -329,7 +353,7 @@ export function renderBigNumberToStaticSVG(
           {details}
         </text>
       )}
-    </svg>,
+    </svg>
   )
 
   if (sink) {
@@ -339,14 +363,14 @@ export function renderBigNumberToStaticSVG(
       height,
       marks: value === undefined ? [] : [{ type: "value" }],
       title: label,
-      description: accessibleName,
+      description: accessibleName
     })
   }
   return svg
 }
 
 export const VALUE_RENDERERS = {
-  BigNumber: renderBigNumberToStaticSVG,
+  BigNumber: renderBigNumberToStaticSVG
 } as const
 
 export type ValueChartName = keyof typeof VALUE_RENDERERS
@@ -354,7 +378,7 @@ export type ValueChartName = keyof typeof VALUE_RENDERERS
 export function renderValueChart(
   component: ValueChartName,
   props: Datum,
-  sink?: EvidenceSink,
+  sink?: EvidenceSink
 ): string {
   return VALUE_RENDERERS[component](props, sink)
 }

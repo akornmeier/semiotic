@@ -6,17 +6,21 @@ export {
   renderGeoToStaticSVG,
   renderChart,
   renderChartWithEvidence,
-  renderDashboard,
+  renderDashboard
 } from "./server/renderToStaticSVG"
 
-export { generateFrameSVGs, generatePhysicsFrameSVGs, generateFrameSequence } from "./server/animatedGif"
+export {
+  generateFrameSVGs,
+  generatePhysicsFrameSVGs,
+  generateFrameSequence
+} from "./server/animatedGif"
 
 export type { RenderEvidence } from "./server/renderEvidence"
 
 export type {
   DashboardChart,
   DashboardLayout,
-  RenderDashboardOptions,
+  RenderDashboardOptions
 } from "./server/renderToStaticSVG"
 export type {
   CategoricalLegendConfig,
@@ -25,12 +29,12 @@ export type {
   LegendGroup,
   LegendItem,
   LegendLayout,
-  LegendValue,
+  LegendValue
 } from "./types/legendTypes"
 export type {
   AnimatedGifOptions,
   PhysicsGifFrameProps,
-  PhysicsGifOptions,
+  PhysicsGifOptions
 } from "./server/animatedGif"
 
 export { resolveTheme, themeStyles } from "./server/themeResolver"

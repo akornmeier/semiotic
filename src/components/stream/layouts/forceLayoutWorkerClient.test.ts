@@ -49,10 +49,20 @@ describe("force layout worker client", () => {
   })
 
   it("keeps a serializable frame seed in the worker request", () => {
-    const nodes: RealtimeNode[] = [{
-      id: "a", x: 0, y: 0, x0: 0, x1: 0, y0: 0, y1: 0,
-      width: 0, height: 0, value: 0
-    }]
+    const nodes: RealtimeNode[] = [
+      {
+        id: "a",
+        x: 0,
+        y: 0,
+        x0: 0,
+        x1: 0,
+        y0: 0,
+        y1: 0,
+        width: 0,
+        height: 0,
+        value: 0
+      }
+    ]
     const config: NetworkPipelineConfig = { chartType: "force", seed: 42 }
     const request = createFrameForceWorkerRequest(nodes, [], config, [100, 100])
     expect(request.config.seed).toBe(42)
@@ -71,10 +81,16 @@ describe("force layout worker client", () => {
     })
     const worker = MockWorker.instances[0]
     expect(MockWorker.instances).toHaveLength(1)
-    const firstMsg = worker.messages[0] as { requestId: number; request: ForceWorkerRequest }
+    const firstMsg = worker.messages[0] as {
+      requestId: number
+      request: ForceWorkerRequest
+    }
     expect(firstMsg.requestId).toBe(1)
     worker.onmessage?.({
-      data: { requestId: firstMsg.requestId, positions: { a: { x: 0.5, y: 0.5 } } }
+      data: {
+        requestId: firstMsg.requestId,
+        positions: { a: { x: 0.5, y: 0.5 } }
+      }
     } as MessageEvent)
 
     await expect(first).resolves.toEqual({
@@ -92,7 +108,10 @@ describe("force layout worker client", () => {
     expect(MockWorker.instances).toHaveLength(1)
     const secondMsg = worker.messages[1] as { requestId: number }
     worker.onmessage?.({
-      data: { requestId: secondMsg.requestId, positions: { b: { x: 0.1, y: 0.2 } } }
+      data: {
+        requestId: secondMsg.requestId,
+        positions: { b: { x: 0.1, y: 0.2 } }
+      }
     } as MessageEvent)
     await expect(second).resolves.toEqual({
       positions: { b: { x: 0.1, y: 0.2 } }

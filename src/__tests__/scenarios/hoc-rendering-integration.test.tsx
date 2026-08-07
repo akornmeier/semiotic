@@ -34,27 +34,27 @@ const lineData = [
   { x: 3, y: 15, series: "A" },
   { x: 1, y: 5, series: "B" },
   { x: 2, y: 15, series: "B" },
-  { x: 3, y: 25, series: "B" },
+  { x: 3, y: 25, series: "B" }
 ]
 
 const barData = [
   { category: "Q1", value: 10, region: "Americas" },
   { category: "Q1", value: 8, region: "EMEA" },
   { category: "Q2", value: 15, region: "Americas" },
-  { category: "Q2", value: 12, region: "EMEA" },
+  { category: "Q2", value: 12, region: "EMEA" }
 ]
 
 const scatterData = [
   { x: 1, y: 10, size: 5, group: "A" },
   { x: 2, y: 20, size: 10, group: "B" },
-  { x: 3, y: 15, size: 8, group: "A" },
+  { x: 3, y: 15, size: 8, group: "A" }
 ]
 
 const heatmapData = [
   { x: 0, y: 0, value: 10 },
   { x: 1, y: 0, value: 20 },
   { x: 0, y: 1, value: 30 },
-  { x: 1, y: 1, value: 40 },
+  { x: 1, y: 1, value: 40 }
 ]
 
 // Use the shared `setupCanvasMock` helper for canvas + Path2D so this file
@@ -75,7 +75,10 @@ afterEach(() => {
   restoreCanvasContext = undefined
 })
 
-async function expectCanvasSummary(container: HTMLElement, expectedParts: string[]) {
+async function expectCanvasSummary(
+  container: HTMLElement,
+  expectedParts: string[]
+) {
   await waitFor(() => {
     const canvas = container.querySelector("canvas[aria-label]")
     expect(canvas).not.toBeNull() // test-quality-gate: allow-mount-only - precondition for semantic aria-label assertions below.
@@ -105,8 +108,9 @@ describe("XY HOC rendering integration", () => {
       />
     )
     await expectCanvasSummary(container, ["line chart", "2 lines"])
-    const legendLabels = Array.from(container.querySelectorAll(".legend-item text"))
-      .map(node => node.textContent)
+    const legendLabels = Array.from(
+      container.querySelectorAll(".legend-item text")
+    ).map((node) => node.textContent)
     expect(legendLabels).toEqual(expect.arrayContaining(["A", "B"]))
   })
 
@@ -116,9 +120,7 @@ describe("XY HOC rendering integration", () => {
         data={lineData}
         xAccessor="x"
         yAccessor="y"
-        annotations={[
-          { type: "y-threshold", value: 18, label: "Target" },
-        ]}
+        annotations={[{ type: "y-threshold", value: 18, label: "Target" }]}
         width={400}
         height={300}
       />
@@ -126,7 +128,7 @@ describe("XY HOC rendering integration", () => {
     await expectCanvasSummary(container, ["line chart", "1 lines"])
     await waitFor(() => {
       const svgText = Array.from(container.querySelectorAll("svg"))
-        .map(svg => svg.textContent ?? "")
+        .map((svg) => svg.textContent ?? "")
         .join("\n")
       expect(svgText).toContain("Target")
     })
@@ -228,8 +230,9 @@ describe("Ordinal HOC rendering integration", () => {
       />
     )
     await expectCanvasSummary(container, ["bar chart", "4 bars"])
-    const legendLabels = Array.from(container.querySelectorAll(".legend-item text"))
-      .map(node => node.textContent)
+    const legendLabels = Array.from(
+      container.querySelectorAll(".legend-item text")
+    ).map((node) => node.textContent)
     expect(legendLabels).toEqual(expect.arrayContaining(["Americas", "EMEA"]))
   })
 
@@ -239,7 +242,7 @@ describe("Ordinal HOC rendering integration", () => {
         data={[
           { category: "A", value: 30 },
           { category: "B", value: 50 },
-          { category: "C", value: 20 },
+          { category: "C", value: 20 }
         ]}
         categoryAccessor="category"
         valueAccessor="value"
@@ -260,7 +263,7 @@ describe("Ordinal HOC rendering integration", () => {
         thresholds={[
           { value: 60, color: "#22c55e" },
           { value: 80, color: "#f59e0b" },
-          { value: 100, color: "#ef4444" },
+          { value: 100, color: "#ef4444" }
         ]}
         width={300}
         height={300}
@@ -277,7 +280,7 @@ describe("Network HOC rendering integration", () => {
   const nodes = [{ id: "A" }, { id: "B" }, { id: "C" }]
   const edges = [
     { source: "A", target: "B" },
-    { source: "B", target: "C" },
+    { source: "B", target: "C" }
   ]
 
   it("ForceDirectedGraph with labels", async () => {
@@ -293,7 +296,11 @@ describe("Network HOC rendering integration", () => {
         height={400}
       />
     )
-    await expectCanvasSummary(container, ["Network chart", "3 nodes", "2 edges"])
+    await expectCanvasSummary(container, [
+      "Network chart",
+      "3 nodes",
+      "2 edges"
+    ])
   })
 
   it("SankeyDiagram with value", async () => {
@@ -301,7 +308,7 @@ describe("Network HOC rendering integration", () => {
       <SankeyDiagram
         edges={[
           { source: "A", target: "B", value: 50 },
-          { source: "B", target: "C", value: 30 },
+          { source: "B", target: "C", value: 30 }
         ]}
         sourceAccessor="source"
         targetAccessor="target"
@@ -310,7 +317,11 @@ describe("Network HOC rendering integration", () => {
         height={300}
       />
     )
-    await expectCanvasSummary(container, ["Network chart", "3 nodes", "2 edges"])
+    await expectCanvasSummary(container, [
+      "Network chart",
+      "3 nodes",
+      "2 edges"
+    ])
   })
 })
 

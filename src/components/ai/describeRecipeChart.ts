@@ -1,16 +1,13 @@
 import type { Datum } from "../charts/shared/datumTypes"
 import type { AudienceProfile } from "./audienceProfile"
 import type { ChartRecipe } from "./chartRecipes"
-import type {
-  DescribeChartResult,
-  DescribeLevel,
-} from "./describeChart"
+import type { DescribeChartResult, DescribeLevel } from "./describeChart"
 import {
   fieldForRole,
   firstRole,
   recipeConfig,
   recipeData,
-  recipeIntentId,
+  recipeIntentId
 } from "./recipeSemantics"
 
 export interface DescribeRecipeChartOptions {
@@ -30,16 +27,16 @@ function formatters(locale: string) {
       number: new Intl.NumberFormat(locale, { maximumFractionDigits: 2 }),
       percent: new Intl.NumberFormat(locale, {
         style: "percent",
-        maximumFractionDigits: 1,
-      }),
+        maximumFractionDigits: 1
+      })
     }
   } catch {
     return {
       number: new Intl.NumberFormat("en", { maximumFractionDigits: 2 }),
       percent: new Intl.NumberFormat("en", {
         style: "percent",
-        maximumFractionDigits: 1,
-      }),
+        maximumFractionDigits: 1
+      })
     }
   }
 }
@@ -48,14 +45,16 @@ function generatedLevels(
   recipe: ChartRecipe,
   data: Datum[],
   config: Record<string, unknown>,
-  locale: string,
+  locale: string
 ): DescribeChartResult["levels"] {
   const categoryRole = firstRole(recipe, ["nominal", "ordinal"])
   const valueRole = firstRole(recipe, ["quantitative"])
   const categoryField = categoryRole
     ? fieldForRole(categoryRole, config, data)
     : undefined
-  const valueField = valueRole ? fieldForRole(valueRole, config, data) : undefined
+  const valueField = valueRole
+    ? fieldForRole(valueRole, config, data)
+    : undefined
   const categoryLabel = categoryRole?.role ?? categoryField ?? "category"
   const valueLabel = valueRole?.role ?? valueField ?? "value"
   const encodings = recipe.encodings ?? []
@@ -82,16 +81,16 @@ function generatedLevels(
   const top = ranked[0]
   const second = ranked[1]
   const topTwoShare =
-    total > 0
-      ? ((top?.[1] ?? 0) + (second?.[1] ?? 0)) / total
-      : 0
+    total > 0 ? ((top?.[1] ?? 0) + (second?.[1] ?? 0)) / total : 0
 
   const primaryIntent = recipe.intents
     .map((intent) => ({
       id: recipeIntentId(intent),
-      strength: typeof intent === "string" ? undefined : intent.strength,
+      strength: typeof intent === "string" ? undefined : intent.strength
     }))
-    .sort((a, b) => (a.strength === "primary" ? -1 : b.strength === "primary" ? 1 : 0))[0]?.id
+    .sort((a, b) =>
+      a.strength === "primary" ? -1 : b.strength === "primary" ? 1 : 0
+    )[0]?.id
   const audience =
     recipe.audience?.primary ??
     recipe.audienceFit?.find((fit) => fit.fit === "strong")?.audience
@@ -110,7 +109,7 @@ function generatedLevels(
         : top
           ? `${top[0]} is the only represented category.`
           : "No quantitative pattern can be derived from the available data.",
-    l4: `The chart is intended for ${primaryIntent ?? "explanation"}${audience ? ` with a ${audience} audience` : ""}: ${recipe.designContract.whyCustom}`,
+    l4: `The chart is intended for ${primaryIntent ?? "explanation"}${audience ? ` with a ${audience} audience` : ""}: ${recipe.designContract.whyCustom}`
   }
 }
 
@@ -122,7 +121,7 @@ function generatedLevels(
 export function describeRecipeChart(
   recipe: ChartRecipe,
   props: Datum,
-  options: DescribeRecipeChartOptions = {},
+  options: DescribeRecipeChartOptions = {}
 ): DescribeChartResult {
   const data = recipeData(props)
   const config = recipeConfig(props)
@@ -131,7 +130,8 @@ export function describeRecipeChart(
     typeof recipe.description === "function"
       ? recipe.description({ data, config, locale })
       : undefined
-  const allLevels = authored?.levels ?? generatedLevels(recipe, data, config, locale)
+  const allLevels =
+    authored?.levels ?? generatedLevels(recipe, data, config, locale)
   const requested = options.levels ?? ["l1", "l2", "l3", "l4"]
   const levels: DescribeChartResult["levels"] = {}
   for (const level of requested) {
@@ -145,12 +145,12 @@ export function describeRecipeChart(
     ? [
         ...(recipe.reception?.risks ?? []),
         ...(recipe.caveats ?? []),
-        ...(recipe.designContract.misuse ?? []).map((item) => `Misuse: ${item}`),
+        ...(recipe.designContract.misuse ?? []).map((item) => `Misuse: ${item}`)
       ]
     : undefined
   return {
     text,
     levels,
-    ...(caveats?.length ? { caveats } : {}),
+    ...(caveats?.length ? { caveats } : {})
   }
 }

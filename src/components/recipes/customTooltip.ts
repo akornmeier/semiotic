@@ -19,7 +19,11 @@ export interface CustomTooltipEntryOptions {
   /** Optional display labels by key. */
   labels?: Record<string, string> | ((key: string) => string)
   /** Optional value formatter. */
-  valueFormat?: (value: unknown, key: string, datum: Record<string, unknown>) => string
+  valueFormat?: (
+    value: unknown,
+    key: string,
+    datum: Record<string, unknown>
+  ) => string
 }
 
 const DEFAULT_EXCLUDED_KEYS = new Set(["rows"])
@@ -32,7 +36,9 @@ const DEFAULT_EXCLUDED_KEYS = new Set(["rows"])
  * frame family and scene node type. This helper normalizes those shapes and
  * drops internal/function fields so tooltips do not render empty chrome.
  */
-export function extractTooltipDatum(payload: unknown): Record<string, unknown> | null {
+export function extractTooltipDatum(
+  payload: unknown
+): Record<string, unknown> | null {
   const p = payload as Record<string, unknown> | null | undefined
   const candidates = [
     getPath(p, ["datum", "data"]),
@@ -41,7 +47,7 @@ export function extractTooltipDatum(payload: unknown): Record<string, unknown> |
     getPath(p, ["data"]),
     getPath(p, ["node", "datum", "data"]),
     getPath(p, ["node", "datum"]),
-    payload,
+    payload
   ]
 
   for (const candidate of candidates) {
@@ -81,7 +87,7 @@ export function buildTooltipEntries(
       value,
       formatted: options.valueFormat
         ? options.valueFormat(value, key, datum)
-        : formatTooltipValue(value),
+        : formatTooltipValue(value)
     })
     if (entries.length >= (options.maxEntries ?? 8)) break
   }
@@ -108,13 +114,19 @@ export function formatTooltipValue(value: unknown): string {
   return String(value)
 }
 
-function tooltipLabel(key: string, labels?: CustomTooltipEntryOptions["labels"]): string {
+function tooltipLabel(
+  key: string,
+  labels?: CustomTooltipEntryOptions["labels"]
+): string {
   if (typeof labels === "function") return labels(key)
   if (labels && labels[key]) return labels[key]
   return key
 }
 
-function getPath(source: Record<string, unknown> | null | undefined, path: string[]): unknown {
+function getPath(
+  source: Record<string, unknown> | null | undefined,
+  path: string[]
+): unknown {
   let current: unknown = source
   for (const key of path) {
     if (!isRecord(current)) return undefined

@@ -3,22 +3,22 @@ import {
   auditAccessibility,
   formatAccessibilityAudit,
   type AccessibilityAuditResult,
-  type AuditAccessibilityOptions,
+  type AuditAccessibilityOptions
 } from "../charts/shared/auditAccessibility"
 import {
   diagnoseConfig,
-  type DiagnosisResult,
+  type DiagnosisResult
 } from "../charts/shared/diagnoseConfig"
 import {
   configToJSX,
   toConfig,
   type ChartConfig,
-  type ToConfigOptions,
+  type ToConfigOptions
 } from "../export/chartConfig"
 import {
   buildReaderGrounding,
   type ChartReaderGrounding,
-  type ChartReaderGroundingOptions,
+  type ChartReaderGroundingOptions
 } from "./readerGrounding"
 
 export type DataPitfallsImageMediaType =
@@ -125,11 +125,7 @@ export interface DataPitfallsBridgeResult {
   accessibility?: AccessibilityAuditResult
 }
 
-export type DataPitfallsSeverity =
-  | "info"
-  | "warning"
-  | "error"
-  | (string & {})
+export type DataPitfallsSeverity = "info" | "warning" | "error" | (string & {})
 
 export type DataPitfallsInputKind =
   | "text"
@@ -173,12 +169,11 @@ export interface DataPitfallsChartNotification {
   dismissible?: boolean
 }
 
-export type DataPitfallsNotificationMessage =
-  (
-    finding: DataPitfallsFinding,
-    index: number,
-    report: DataPitfallsReport
-  ) => string
+export type DataPitfallsNotificationMessage = (
+  finding: DataPitfallsFinding,
+  index: number,
+  report: DataPitfallsReport
+) => string
 
 export interface DataPitfallsNotificationBridgeOptions {
   /** Cap emitted notifications. `meta.count` keeps the uncapped finding count. */
@@ -250,7 +245,7 @@ export interface DataPitfallsAnnotationBridge {
 export const DEFAULT_DATA_PITFALLS_ANNOTATION_PALETTE = {
   info: "#2563eb",
   warning: "#d97706",
-  error: "#dc2626",
+  error: "#dc2626"
 } as const
 
 const DEFAULT_DATA_PITFALLS_WRAP = 240
@@ -299,7 +294,9 @@ function findingTitle(finding: DataPitfallsFinding): string {
   return firstText(finding.name, finding.ruleId)
 }
 
-function notificationLevel(severity: DataPitfallsSeverity): DataPitfallsNotificationLevel {
+function notificationLevel(
+  severity: DataPitfallsSeverity
+): DataPitfallsNotificationLevel {
   if (severity === "error") return "error"
   if (severity === "warning") return "warning"
   if (severity === "info") return "info"
@@ -314,7 +311,11 @@ function paletteColor(
   severity: DataPitfallsSeverity,
   palette: Partial<Record<string, string>>
 ): string {
-  return palette[severity] ?? palette.info ?? DEFAULT_DATA_PITFALLS_ANNOTATION_PALETTE.info
+  return (
+    palette[severity] ??
+    palette.info ??
+    DEFAULT_DATA_PITFALLS_ANNOTATION_PALETTE.info
+  )
 }
 
 function findingId(finding: DataPitfallsFinding): string {
@@ -326,7 +327,9 @@ function indexedFindingId(finding: DataPitfallsFinding, index: number): string {
 }
 
 function severityClassName(severity: DataPitfallsSeverity): string {
-  return `pitfall-${String(severity).toLowerCase().replace(/[^a-z0-9_-]/g, "-")}`
+  return `pitfall-${String(severity)
+    .toLowerCase()
+    .replace(/[^a-z0-9_-]/g, "-")}`
 }
 
 export function dataPitfallsFindingToNotification(
@@ -344,7 +347,9 @@ export function dataPitfallsFindingToNotification(
       ? options.message(finding, index, report)
       : findingMessage(finding),
     source: findingSource(finding, prefix),
-    ...(options.dismissible === undefined ? {} : { dismissible: options.dismissible }),
+    ...(options.dismissible === undefined
+      ? {}
+      : { dismissible: options.dismissible })
   }
 }
 
@@ -363,7 +368,7 @@ export function buildDataPitfallsNotificationBridge(
 ): DataPitfallsNotificationBridge {
   return {
     notifications: toDataPitfallsNotifications(report, options),
-    meta: { count: report.findings.length, kind: report.kind },
+    meta: { count: report.findings.length, kind: report.kind }
   }
 }
 
@@ -375,7 +380,7 @@ export function dataPitfallsFindingToAnnotation(
 ): DataPitfallsSemioticAnnotation {
   const palette = {
     ...DEFAULT_DATA_PITFALLS_ANNOTATION_PALETTE,
-    ...options.palette,
+    ...options.palette
   }
   const anchor = options.anchorFor?.(finding, index, report)
 
@@ -393,14 +398,14 @@ export function dataPitfallsFindingToAnnotation(
       authorKind: "watcher",
       source: "computed",
       basis: "llm-inference",
-      stableId: finding.ruleId,
+      stableId: finding.ruleId
     },
     dataPitfall: {
       ruleId: finding.ruleId,
       domain: finding.domain,
       severity: finding.severity,
-      evidence: finding.evidence ?? "",
-    },
+      evidence: finding.evidence ?? ""
+    }
   }
 }
 
@@ -419,18 +424,22 @@ export function buildDataPitfallsAnnotationBridge(
 ): DataPitfallsAnnotationBridge {
   return {
     annotations: toDataPitfallsAnnotations(report, options),
-    meta: { count: report.findings.length, kind: report.kind },
+    meta: { count: report.findings.length, kind: report.kind }
   }
 }
 
-function textStage(role: string, content: string, filename?: string): DataPitfallsChainStage {
+function textStage(
+  role: string,
+  content: string,
+  filename?: string
+): DataPitfallsChainStage {
   return {
     role,
     artifact: {
       kind: "text",
       content,
-      ...(filename ? { filename } : {}),
-    },
+      ...(filename ? { filename } : {})
+    }
   }
 }
 
@@ -446,8 +455,8 @@ function codeStage(
       kind: "code",
       content,
       language,
-      ...(filename ? { filename } : {}),
-    },
+      ...(filename ? { filename } : {})
+    }
   }
 }
 
@@ -462,12 +471,14 @@ function imageStage(
 
 function formatDiagnosis(component: string, result: DiagnosisResult): string {
   const errors = result.diagnoses.filter((d) => d.severity === "error").length
-  const warnings = result.diagnoses.filter((d) => d.severity === "warning").length
+  const warnings = result.diagnoses.filter(
+    (d) => d.severity === "warning"
+  ).length
   const lines = [
     `${component}: Semiotic diagnoseConfig report`,
     `ok: ${result.ok}`,
     `errors: ${errors}`,
-    `warnings: ${warnings}`,
+    `warnings: ${warnings}`
   ]
 
   if (result.diagnoses.length === 0) {
@@ -493,7 +504,7 @@ function formatGrounding(grounding: ChartReaderGrounding): string {
     "Structured grounding JSON:",
     "```json",
     stringify(grounding),
-    "```",
+    "```"
   ].join("\n")
 }
 
@@ -523,29 +534,35 @@ export function buildDataPitfallsBridge(
   const config = toConfig(component, props, options.config)
 
   if (options.context?.trim()) {
-    stages.push(textStage(
-      "Analysis context",
-      options.context.trim(),
-      `${prefix}.context.md`
-    ))
+    stages.push(
+      textStage(
+        "Analysis context",
+        options.context.trim(),
+        `${prefix}.context.md`
+      )
+    )
   }
 
   if (includeConfig) {
-    stages.push(codeStage(
-      "Semiotic chart config",
-      stringify(config),
-      "json",
-      `${prefix}.semiotic-config.json`
-    ))
+    stages.push(
+      codeStage(
+        "Semiotic chart config",
+        stringify(config),
+        "json",
+        `${prefix}.semiotic-config.json`
+      )
+    )
   }
 
   if (includeJSX) {
-    stages.push(codeStage(
-      "Semiotic chart JSX",
-      configToJSX(config),
-      "jsx",
-      `${prefix}.semiotic.jsx`
-    ))
+    stages.push(
+      codeStage(
+        "Semiotic chart JSX",
+        configToJSX(config),
+        "jsx",
+        `${prefix}.semiotic.jsx`
+      )
+    )
   }
 
   const renderedImages = asArray(options.rendered?.image)
@@ -553,64 +570,76 @@ export function buildDataPitfallsBridge(
   if (renderedImageStage) stages.push(renderedImageStage)
 
   if (options.rendered?.svg?.trim()) {
-    stages.push(codeStage(
-      "Rendered chart SVG",
-      options.rendered.svg.trim(),
-      "svg",
-      `${prefix}.rendered.svg`
-    ))
+    stages.push(
+      codeStage(
+        "Rendered chart SVG",
+        options.rendered.svg.trim(),
+        "svg",
+        `${prefix}.rendered.svg`
+      )
+    )
   }
 
   if (options.rendered?.evidence != null) {
-    stages.push(textStage(
-      "Semiotic render evidence",
-      [
-        `${component}: Semiotic render evidence`,
-        "",
-        "```json",
-        stringify(options.rendered.evidence),
-        "```",
-      ].join("\n"),
-      `${prefix}.render-evidence.md`
-    ))
+    stages.push(
+      textStage(
+        "Semiotic render evidence",
+        [
+          `${component}: Semiotic render evidence`,
+          "",
+          "```json",
+          stringify(options.rendered.evidence),
+          "```"
+        ].join("\n"),
+        `${prefix}.render-evidence.md`
+      )
+    )
   }
 
   let grounding: ChartReaderGrounding | undefined
   if (includeGrounding) {
     grounding = buildReaderGrounding(component, props, options.grounding)
-    stages.push(textStage(
-      "Semiotic reader grounding",
-      formatGrounding(grounding),
-      `${prefix}.reader-grounding.md`
-    ))
+    stages.push(
+      textStage(
+        "Semiotic reader grounding",
+        formatGrounding(grounding),
+        `${prefix}.reader-grounding.md`
+      )
+    )
   }
 
   let diagnosis: DiagnosisResult | undefined
   if (includeDiagnostics) {
     diagnosis = diagnoseConfig(component, props)
-    stages.push(textStage(
-      "Semiotic config diagnostics",
-      formatDiagnosis(component, diagnosis),
-      `${prefix}.diagnose-config.md`
-    ))
+    stages.push(
+      textStage(
+        "Semiotic config diagnostics",
+        formatDiagnosis(component, diagnosis),
+        `${prefix}.diagnose-config.md`
+      )
+    )
   }
 
   let accessibility: AccessibilityAuditResult | undefined
   if (includeAccessibility) {
     accessibility = auditAccessibility(component, props, options.accessibility)
-    stages.push(textStage(
-      "Semiotic accessibility audit",
-      formatAccessibilityAudit(accessibility),
-      `${prefix}.accessibility.md`
-    ))
+    stages.push(
+      textStage(
+        "Semiotic accessibility audit",
+        formatAccessibilityAudit(accessibility),
+        `${prefix}.accessibility.md`
+      )
+    )
   }
 
   if (options.narrative?.trim()) {
-    stages.push(textStage(
-      "Author narrative",
-      options.narrative.trim(),
-      `${prefix}.narrative.md`
-    ))
+    stages.push(
+      textStage(
+        "Author narrative",
+        options.narrative.trim(),
+        `${prefix}.narrative.md`
+      )
+    )
   }
 
   if (options.additionalStages?.length) {
@@ -618,12 +647,14 @@ export function buildDataPitfallsBridge(
   }
 
   if (stages.length === 0) {
-    stages.push(codeStage(
-      "Semiotic chart config",
-      stringify(config),
-      "json",
-      `${prefix}.semiotic-config.json`
-    ))
+    stages.push(
+      codeStage(
+        "Semiotic chart config",
+        stringify(config),
+        "json",
+        `${prefix}.semiotic-config.json`
+      )
+    )
   }
 
   return {
@@ -631,7 +662,7 @@ export function buildDataPitfallsBridge(
     config,
     ...(grounding ? { grounding } : {}),
     ...(diagnosis ? { diagnosis } : {}),
-    ...(accessibility ? { accessibility } : {}),
+    ...(accessibility ? { accessibility } : {})
   }
 }
 

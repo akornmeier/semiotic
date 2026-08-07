@@ -1,7 +1,10 @@
 import type { WedgeSceneNode, OrdinalLayout } from "../ordinalTypes"
 import type { OrdinalSceneContext } from "./types"
 
-export function buildPieScene(ctx: OrdinalSceneContext, layout: OrdinalLayout): WedgeSceneNode[] {
+export function buildPieScene(
+  ctx: OrdinalSceneContext,
+  layout: OrdinalLayout
+): WedgeSceneNode[] {
   const { scales: _scales, columns, config, resolvePieceStyle } = ctx
   const nodes: WedgeSceneNode[] = []
   // cx/cy are 0 because StreamOrdinalFrame translates the canvas
@@ -9,14 +12,19 @@ export function buildPieScene(ctx: OrdinalSceneContext, layout: OrdinalLayout): 
   const cx = 0
   const cy = 0
   const outerRadius = Math.min(layout.width, layout.height) / 2 - 4
-  const innerRadius = config.chartType === "donut" ? (config.innerRadius || 60) : 0
+  const innerRadius =
+    config.chartType === "donut" ? config.innerRadius || 60 : 0
   // Angles are in canvas convention (0 = 3 o'clock / east).
   // Start from 12 o'clock (-π/2) plus any user offset in degrees.
   // The SVG renderer (SceneToSVG.tsx) adds π/2 back when converting to d3-shape arcs.
-  const startAngleOffset = -Math.PI / 2 + ((config.startAngle || 0) * Math.PI) / 180
+  const startAngleOffset =
+    -Math.PI / 2 + ((config.startAngle || 0) * Math.PI) / 180
 
   // sweepAngle limits the total arc (default: full circle). Used by GaugeChart for partial arcs.
-  const totalArc = config.sweepAngle != null ? (config.sweepAngle * Math.PI) / 180 : Math.PI * 2
+  const totalArc =
+    config.sweepAngle != null
+      ? (config.sweepAngle * Math.PI) / 180
+      : Math.PI * 2
 
   // Gauge mode: partial-sweep arcs (sweepAngle < 360) where multiple
   // wedges line up end-to-end and the visual contract is "round only
@@ -28,21 +36,35 @@ export function buildPieScene(ctx: OrdinalSceneContext, layout: OrdinalLayout): 
   const isGauge = config.sweepAngle != null && config.sweepAngle < 360
   const cols = Object.values(columns)
   const hasExplicitGaugeLayout = cols.some((col) => {
-    const d = col.pieceData[0] as { _pct?: unknown; _pctStart?: unknown; _roundedEnds?: unknown } | undefined
-    return d && (typeof d._pct === "number" || typeof d._pctStart === "number" || d._roundedEnds != null)
+    const d = col.pieceData[0] as
+      | { _pct?: unknown; _pctStart?: unknown; _roundedEnds?: unknown }
+      | undefined
+    return (
+      d &&
+      (typeof d._pct === "number" ||
+        typeof d._pctStart === "number" ||
+        d._roundedEnds != null)
+    )
   })
   const wedgeCount = cols.length
-  const isMultiZoneGauge = isGauge && !hasExplicitGaugeLayout && wedgeCount > 1 && (config.cornerRadius ?? 0) > 0
+  const isMultiZoneGauge =
+    isGauge &&
+    !hasExplicitGaugeLayout &&
+    wedgeCount > 1 &&
+    (config.cornerRadius ?? 0) > 0
   for (let i = 0; i < cols.length; i++) {
     const col = cols[i]
-    const datum = col.pieceData[0] as {
-      _pct?: number
-      _pctStart?: number
-      _roundedEnds?: { start?: boolean; end?: boolean }
-      _nonInteractive?: boolean
-      _gradientBand?: { colors: string[] }
-    } | undefined
-    const pctStart = typeof datum?._pctStart === "number" ? datum._pctStart : col.pctStart
+    const datum = col.pieceData[0] as
+      | {
+          _pct?: number
+          _pctStart?: number
+          _roundedEnds?: { start?: boolean; end?: boolean }
+          _nonInteractive?: boolean
+          _gradientBand?: { colors: string[] }
+        }
+      | undefined
+    const pctStart =
+      typeof datum?._pctStart === "number" ? datum._pctStart : col.pctStart
     const pct = typeof datum?._pct === "number" ? datum._pct : col.pct
     const startAngle = startAngleOffset + pctStart * totalArc
     const endAngle = startAngleOffset + (pctStart + pct) * totalArc
@@ -52,7 +74,8 @@ export function buildPieScene(ctx: OrdinalSceneContext, layout: OrdinalLayout): 
 
     const node: WedgeSceneNode = {
       type: "wedge",
-      cx, cy,
+      cx,
+      cy,
       innerRadius,
       outerRadius,
       startAngle,
@@ -60,7 +83,7 @@ export function buildPieScene(ctx: OrdinalSceneContext, layout: OrdinalLayout): 
       ...(config.cornerRadius && { cornerRadius: config.cornerRadius }),
       style,
       datum: datum?._nonInteractive ? null : col.pieceData,
-      category: col.name,
+      category: col.name
     }
     if (datum?._roundedEnds) {
       node.roundedEnds = datum._roundedEnds

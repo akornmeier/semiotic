@@ -19,7 +19,10 @@ import {
   type EventDropWindowOptions
 } from "./physicsChartUtils"
 import type { StyleRule } from "../shared/styleRules"
-import { usePhysicsHocHandle, type PhysicsFrameHandle } from "./physicsHocHandle"
+import {
+  usePhysicsHocHandle,
+  type PhysicsFrameHandle
+} from "./physicsHocHandle"
 import {
   composePhysicsFrameGraphics,
   renderPhysicsChartState,
@@ -42,14 +45,17 @@ type ProjectionRow = {
 }
 
 export interface EventDropChartProps<TDatum extends Datum = Datum>
-  extends Omit<BaseChartProps, "margin" | "selection">,
+  extends
+    Omit<BaseChartProps, "margin" | "selection">,
     PhysicsSharedChartProps {
   data?: TDatum[]
   size?: [number, number]
   timeAccessor?: ChartAccessor<TDatum, number>
   arrivalAccessor?: ChartAccessor<TDatum, number>
   windows?: EventDropWindowOptions
-  watermark?: { delay?: number; value?: number } | ((latestEventTime: number) => number)
+  watermark?:
+    | { delay?: number; value?: number }
+    | ((latestEventTime: number) => number)
   ballRadius?: number
   colorBy?: ChartAccessor<TDatum, string>
   /**
@@ -176,23 +182,23 @@ function eventDropOverlay(
                 strokeOpacity={0.68}
                 strokeWidth={1}
               />
-              {closed ? (
-                metadata.lidSegments
-                  .filter((segment) => segment.windowIndex === index)
-                  .map((segment) => (
-                    <line
-                      key={segment.id}
-                      x1={segment.x1}
-                      x2={segment.x2}
-                      y1={segment.y1}
-                      y2={segment.y2}
-                      stroke="var(--semiotic-danger, #e15759)"
-                      strokeOpacity={0.78}
-                      strokeWidth={2}
-                      strokeLinecap="round"
-                    />
-                  ))
-              ) : null}
+              {closed
+                ? metadata.lidSegments
+                    .filter((segment) => segment.windowIndex === index)
+                    .map((segment) => (
+                      <line
+                        key={segment.id}
+                        x1={segment.x1}
+                        x2={segment.x2}
+                        y1={segment.y1}
+                        y2={segment.y2}
+                        stroke="var(--semiotic-danger, #e15759)"
+                        strokeOpacity={0.78}
+                        strokeWidth={2}
+                        strokeLinecap="round"
+                      />
+                    ))
+                : null}
               <text
                 x={x + laneWidth / 2}
                 y={windowTop - 8}
@@ -282,7 +288,10 @@ function eventDropSemanticItems(
 ) {
   if (!metadata) return projectionRowsToSemanticItems(rows, chartSize, "window")
   const laneWidth = metadata.windowPlot.width / Math.max(1, rows.length)
-  const maxValue = Math.max(1, ...rows.map((row) => row.value + (row.secondary ?? 0)))
+  const maxValue = Math.max(
+    1,
+    ...rows.map((row) => row.value + (row.secondary ?? 0))
+  )
   const maxHeight = metadata.windowPlot.height * 0.62
   const yBottom = metadata.windowPlot.y + metadata.windowPlot.height
 
@@ -441,7 +450,10 @@ export const EventDropChart = forwardRef(function EventDropChart<
       styleFromColorAccessor(
         colorBy as ChartAccessor<Datum, string> | undefined,
         "#4e79a7",
-        { styleRules, valueAccessor: timeAccessor as string | ((d: Datum) => unknown) }
+        {
+          styleRules,
+          valueAccessor: timeAccessor as string | ((d: Datum) => unknown)
+        }
       ),
     [colorBy, styleRules, timeAccessor]
   )

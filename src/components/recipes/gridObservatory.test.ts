@@ -12,7 +12,7 @@ import {
   summarizeOperatingPoint,
   thresholdBandsForReserve,
   tightestHours,
-  type GridHour,
+  type GridHour
 } from "./gridObservatory"
 import { isHatchFill } from "../charts/shared/hatchFill"
 import { resolveStyleRules } from "../charts/shared/styleRules"
@@ -32,8 +32,8 @@ const SAMPLE: GridHour[] = [
       nuclear: 5_000,
       solar: 3_000,
       hydro: 500,
-      other: 500,
-    },
+      other: 500
+    }
   },
   {
     t: 1_700_003_600_000,
@@ -48,8 +48,8 @@ const SAMPLE: GridHour[] = [
       coal: 10_000,
       nuclear: 5_000,
       solar: 2_000,
-      other: 1_000,
-    },
+      other: 1_000
+    }
   },
   {
     t: 1_700_007_200_000,
@@ -63,24 +63,30 @@ const SAMPLE: GridHour[] = [
       nuclear: 5_000,
       wind: 6_000,
       solar: 2_500,
-      other: 1_000,
-    },
-  },
+      other: 1_000
+    }
+  }
 ]
 
 describe("stackFuelSeries", () => {
   it("emits long-form rows with stable fuel keys and omits zeros by default", () => {
     const rows = stackFuelSeries(SAMPLE)
     expect(rows.every((r) => GRID_FUEL_KEYS.includes(r.fuel))).toBe(true)
-    expect(rows.some((r) => r.fuel === "hydro" && r.t === SAMPLE[1].t)).toBe(false)
-    const firstGas = rows.find((r) => r.t === SAMPLE[0].t && r.fuel === "naturalGas")
+    expect(rows.some((r) => r.fuel === "hydro" && r.t === SAMPLE[1].t)).toBe(
+      false
+    )
+    const firstGas = rows.find(
+      (r) => r.t === SAMPLE[0].t && r.fuel === "naturalGas"
+    )
     expect(firstGas?.mw).toBe(20_000)
     expect(firstGas?.fuelLabel).toBe("Natural gas")
   })
 
   it("can include zero fuels when asked", () => {
     const rows = stackFuelSeries([SAMPLE[1]], { includeZero: true })
-    expect(rows.filter((r) => r.t === SAMPLE[1].t)).toHaveLength(GRID_FUEL_KEYS.length)
+    expect(rows.filter((r) => r.t === SAMPLE[1].t)).toHaveLength(
+      GRID_FUEL_KEYS.length
+    )
   })
 })
 
@@ -88,7 +94,7 @@ describe("demandForecastRows", () => {
   it("pairs demand (a) with forecast (b) and skips missing forecasts", () => {
     const rows = demandForecastRows([
       ...SAMPLE,
-      { ...SAMPLE[0], t: 99, forecastMw: undefined },
+      { ...SAMPLE[0], t: 99, forecastMw: undefined }
     ])
     expect(rows).toHaveLength(3)
     expect(rows[0].a).toBe(50_000)
@@ -101,15 +107,18 @@ describe("reserveMarginPct", () => {
   it("computes (supply - demand) / demand * 100 with import boost", () => {
     // gen 52k + import 500 = 52500; demand 50k → 5%
     expect(
-      reserveMarginPct({ demand: 50_000, capacityOrNetGen: 52_000, interchange: -500 }),
+      reserveMarginPct({
+        demand: 50_000,
+        capacityOrNetGen: 52_000,
+        interchange: -500
+      })
     ).toBeCloseTo(5, 5)
   })
 
   it("returns negative when demand exceeds supply", () => {
-    expect(reserveMarginPct({ demand: 60_000, capacityOrNetGen: 58_500 })).toBeCloseTo(
-      ((58_500 - 60_000) / 60_000) * 100,
-      5,
-    )
+    expect(
+      reserveMarginPct({ demand: 60_000, capacityOrNetGen: 58_500 })
+    ).toBeCloseTo(((58_500 - 60_000) / 60_000) * 100, 5)
   })
 
   it("returns 0 for non-positive demand", () => {
@@ -133,7 +142,7 @@ describe("thresholdBandsForReserve", () => {
     expect(rules.map((r) => r.id)).toEqual([
       "reserve-comfortable",
       "reserve-watch",
-      "reserve-tight",
+      "reserve-tight"
     ])
     const tightStyle = rules[2].style
     expect(typeof tightStyle).toBe("object")
@@ -141,26 +150,38 @@ describe("thresholdBandsForReserve", () => {
       expect(isHatchFill(tightStyle.fill)).toBe(true)
     }
 
-    const resolvedTight = resolveStyleRules({ reserveMarginPct: 3 }, rules, { value: 3 })
+    const resolvedTight = resolveStyleRules({ reserveMarginPct: 3 }, rules, {
+      value: 3
+    })
     expect(isHatchFill(resolvedTight.fill)).toBe(true)
 
-    const resolvedOk = resolveStyleRules({ reserveMarginPct: 25 }, rules, { value: 25 })
+    const resolvedOk = resolveStyleRules({ reserveMarginPct: 25 }, rules, {
+      value: 25
+    })
     expect(resolvedOk.fill).toBe("var(--semiotic-success, #16a34a)")
   })
 
   it("supports a named field for XY / bar contexts", () => {
     const rules = thresholdBandsForReserve({}, { field: "reserveMarginPct" })
     // 15% is in the watch band (default 12–20); ctx.value is ignored when field is set.
-    const resolved = resolveStyleRules({ reserveMarginPct: 15 }, rules, { value: 999 })
+    const resolved = resolveStyleRules({ reserveMarginPct: 15 }, rules, {
+      value: 999
+    })
     expect(resolved.fill).toBe("var(--semiotic-warning, #d97706)")
   })
 })
 
 describe("reserveAnnotationBands", () => {
   it("returns secondary y-bands for tight / watch / headroom", () => {
-    const bands = reserveAnnotationBands({ tight: 5, watch: 12, comfortable: 20 })
+    const bands = reserveAnnotationBands({
+      tight: 5,
+      watch: 12,
+      comfortable: 20
+    })
     expect(bands).toHaveLength(3)
-    expect(bands.every((b) => b.type === "band" && b.emphasis === "secondary")).toBe(true)
+    expect(
+      bands.every((b) => b.type === "band" && b.emphasis === "secondary")
+    ).toBe(true)
   })
 })
 
@@ -188,10 +209,10 @@ describe("gridEventAnnotations", () => {
           end: 1_700_100_000_000,
           label: "Heat crest",
           kind: "heat-wave",
-          note: "Demand peak window",
-        },
+          note: "Demand peak window"
+        }
       ],
-      { author: "scenario", source: "fixture" },
+      { author: "scenario", source: "fixture" }
     )
     expect(anns).toHaveLength(1)
     expect(anns[0].type).toBe("x-band")

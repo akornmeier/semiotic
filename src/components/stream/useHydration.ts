@@ -25,7 +25,13 @@
  * `await waitFor(...)`.
  */
 "use client"
-import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react"
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  useSyncExternalStore
+} from "react"
 import type { MutableRefObject, RefObject } from "react"
 
 const useIsomorphicLayoutEffect =
@@ -68,7 +74,11 @@ const ssrSnapshot = () => true
  * the browser commits a frame).
  */
 export function useWasHydratingFromSSR(): boolean {
-  const isHydrating = useSyncExternalStore(noopSubscribe, csrSnapshot, ssrSnapshot)
+  const isHydrating = useSyncExternalStore(
+    noopSubscribe,
+    csrSnapshot,
+    ssrSnapshot
+  )
   // Capture the first-render value. After hydration completes,
   // `isHydrating` flips to `false` (getSnapshot wins), but the ref
   // still holds the first-render value — which is `true` if and only

@@ -11,9 +11,16 @@ let lastOrdinalFrameProps = {} as CapturedOrdinalFrameProps
 vi.mock("../../stream/StreamOrdinalFrame", () => {
   return {
     __esModule: true,
-    default: React.forwardRef<Partial<StreamOrdinalFrameHandle>, CapturedOrdinalFrameProps>((props, _ref) => {
+    default: React.forwardRef<
+      Partial<StreamOrdinalFrameHandle>,
+      CapturedOrdinalFrameProps
+    >((props, _ref) => {
       lastOrdinalFrameProps = props
-      return <div className="stream-ordinal-frame"><svg /></div>
+      return (
+        <div className="stream-ordinal-frame">
+          <svg />
+        </div>
+      )
     })
   }
 })
@@ -158,7 +165,11 @@ describe("FunnelChart", () => {
 
     render(
       <TooltipProvider>
-        <FunnelChart data={customData} stepAccessor="stage" valueAccessor="amount" />
+        <FunnelChart
+          data={customData}
+          stepAccessor="stage"
+          valueAccessor="amount"
+        />
       </TooltipProvider>
     )
 
@@ -237,8 +248,16 @@ describe("FunnelChart", () => {
     expect(typeof pieceStyleFn).toBe("function")
 
     // The style function should use the color scale, not uniform fill
-    const styleWeb = pieceStyleFn({ step: "Awareness", value: 1000, channel: "web" })
-    const styleMobile = pieceStyleFn({ step: "Awareness", value: 800, channel: "mobile" })
+    const styleWeb = pieceStyleFn({
+      step: "Awareness",
+      value: 1000,
+      channel: "web"
+    })
+    const styleMobile = pieceStyleFn({
+      step: "Awareness",
+      value: 800,
+      channel: "mobile"
+    })
 
     expect(styleWeb.fill).toBeTruthy()
     expect(styleMobile.fill).toBeTruthy()
@@ -347,7 +366,11 @@ describe("FunnelChart", () => {
   it("auto-shows legend when categoryAccessor is present", () => {
     render(
       <TooltipProvider>
-        <FunnelChart data={multiCategoryData} categoryAccessor="channel" showLegend />
+        <FunnelChart
+          data={multiCategoryData}
+          categoryAccessor="channel"
+          showLegend
+        />
       </TooltipProvider>
     )
 
@@ -398,7 +421,9 @@ describe("FunnelChart", () => {
     )
 
     expect(typeof lastOrdinalFrameProps.tooltipContent).toBe("function")
-    expect(lastOrdinalFrameProps.tooltipContent({ step: "A", value: 10 })).toBeNull()
+    expect(
+      lastOrdinalFrameProps.tooltipContent({ step: "A", value: 10 })
+    ).toBeNull()
   })
 
   // ── Push API ──────────────────────────────────────────────────────
@@ -485,13 +510,18 @@ describe("FunnelChart", () => {
       )
       rerender(
         <TooltipProvider>
-          <FunnelChart data={sampleData} stepAccessor="step" valueAccessor="value" />
+          <FunnelChart
+            data={sampleData}
+            stepAccessor="step"
+            valueAccessor="value"
+          />
         </TooltipProvider>
       )
       expect(lastOrdinalFrameProps.data).toEqual(sampleData)
-      const hookErr = errSpy.mock.calls.some((c) =>
-        String(c[0]).includes("Rendered more hooks") ||
-        String(c[0]).includes("change in the order of Hooks")
+      const hookErr = errSpy.mock.calls.some(
+        (c) =>
+          String(c[0]).includes("Rendered more hooks") ||
+          String(c[0]).includes("change in the order of Hooks")
       )
       expect(hookErr).toBe(false)
     } finally {

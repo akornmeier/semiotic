@@ -1,6 +1,6 @@
 import {
   SceneRevisionDiagnostics,
-  type SceneRevisionCheck,
+  type SceneRevisionCheck
 } from "../sceneRevisionDiagnostics"
 import type { UpdateResult } from "../pipelineUpdateContract"
 
@@ -18,17 +18,21 @@ export interface UnconsumedSceneRevisionProbe {
 export function assertUnconsumedSceneRevisionSurvivesLaterUpdate(
   initialResult: UpdateResult,
   laterResult: UpdateResult,
-  hostName = "scene host",
+  hostName = "scene host"
 ): UnconsumedSceneRevisionProbe {
   const diagnostics = new SceneRevisionDiagnostics(hostName)
   const initial = diagnostics.beforeCompute(initialResult, false)
   if (!initial.sawSignals || !initial.wasUnconsumed) {
-    throw new Error("Expected the initial result to contain an unconsumed scene revision")
+    throw new Error(
+      "Expected the initial result to contain an unconsumed scene revision"
+    )
   }
 
   const later = diagnostics.beforeCompute(laterResult, false)
   if (later.sawSignals || !later.wasUnconsumed || !later.warnUnconsumed) {
-    throw new Error("A later non-scene update concealed an unconsumed scene revision")
+    throw new Error(
+      "A later non-scene update concealed an unconsumed scene revision"
+    )
   }
 
   return { diagnostics, initial, later }

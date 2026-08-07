@@ -29,7 +29,10 @@ import {
   physicalFlowPathD,
   physicalFlowSemanticItems
 } from "./packetFlowSemantics"
-import { usePhysicsHocHandle, type PhysicsFrameHandle } from "./physicsHocHandle"
+import {
+  usePhysicsHocHandle,
+  type PhysicsFrameHandle
+} from "./physicsHocHandle"
 import {
   composePhysicsFrameGraphics,
   renderPhysicsChartState,
@@ -48,7 +51,9 @@ import {
 export interface PacketFlowChartProps<
   TNode extends Datum = Datum,
   TLink extends Datum = Datum
-> extends Omit<BaseChartProps, "margin" | "selection">,
+>
+  extends
+    Omit<BaseChartProps, "margin" | "selection">,
     PhysicsSharedChartProps {
   nodes?: TNode[]
   links?: TLink[]
@@ -91,8 +96,10 @@ export interface PacketFlowChartProps<
 }
 
 /** @deprecated Renamed to {@link PacketFlowChartProps} in 3.9.0. */
-export type PhysicalFlowChartProps<TNode extends Datum = Datum, TLink extends Datum = Datum> =
-  PacketFlowChartProps<TNode, TLink>
+export type PhysicalFlowChartProps<
+  TNode extends Datum = Datum,
+  TLink extends Datum = Datum
+> = PacketFlowChartProps<TNode, TLink>
 
 type FlowPathPoint = { x: number; y: number }
 
@@ -186,7 +193,10 @@ function pointAtProgress(
   for (let index = 1; index < path.length; index += 1) {
     const previous = path[index - 1]
     const current = path[index]
-    const segmentLength = Math.hypot(current.x - previous.x, current.y - previous.y)
+    const segmentLength = Math.hypot(
+      current.x - previous.x,
+      current.y - previous.y
+    )
     if (segmentLength <= 0) continue
     if (traveled + segmentLength >= target) {
       const local = (target - traveled) / segmentLength
@@ -269,9 +279,8 @@ function steerPhysicalFlowBodies(
     if (!projection) continue
     const datum = body.datum as Record<string, unknown> | undefined
     const speedValue = Number(datum?.flowSpeed)
-    const speed = Number.isFinite(speedValue) && speedValue > 0
-      ? speedValue
-      : fallbackSpeed
+    const speed =
+      Number.isFinite(speedValue) && speedValue > 0 ? speedValue : fallbackSpeed
 
     if (
       projection.progress >= 0.985 ||
@@ -284,7 +293,8 @@ function steerPhysicalFlowBodies(
 
     const lookaheadProgress = Math.min(
       1,
-      projection.progress + Math.max(0.035, Math.min(0.12, speed / projection.totalLength * 0.16))
+      projection.progress +
+        Math.max(0.035, Math.min(0.12, (speed / projection.totalLength) * 0.16))
     )
     const lookahead = pointAtProgress(
       path,
@@ -500,7 +510,10 @@ export const PacketFlowChart = forwardRef(function PacketFlowChart<
     onObservation,
     particleRadius = 4,
     particleRate = 0.16,
-    pathAccessor = "path" as ChartAccessor<TLink, PhysicalFlowRawPath | undefined>,
+    pathAccessor = "path" as ChartAccessor<
+      TLink,
+      PhysicalFlowRawPath | undefined
+    >,
     pathConstraint = "path",
     paused,
     reducedMotion = false,
@@ -654,7 +667,9 @@ export const PacketFlowChart = forwardRef(function PacketFlowChart<
       styleFromColorAccessor(resolvedColorBy, "#2563eb", {
         styleRules,
         valueAccessor: throughputAccessor as
-          string | ((datum: Datum) => unknown) | undefined
+          | string
+          | ((datum: Datum) => unknown)
+          | undefined
       }),
     [resolvedColorBy, styleRules, throughputAccessor]
   )
@@ -665,7 +680,9 @@ export const PacketFlowChart = forwardRef(function PacketFlowChart<
   const rerun = usePhysicsRerun(observedConfig, rerunMS, paused)
   const userOnTickRef = useRef(frameProps?.onTick)
   userOnTickRef.current = frameProps?.onTick
-  const flowOnTick = useCallback<NonNullable<StreamPhysicsFrameProps["onTick"]>>(
+  const flowOnTick = useCallback<
+    NonNullable<StreamPhysicsFrameProps["onTick"]>
+  >(
     (result, controls) => {
       if (!reducedMotion && pathConstraint !== "none") {
         steerPhysicalFlowBodies(controls, flowSpeed)
@@ -690,9 +707,7 @@ export const PacketFlowChart = forwardRef(function PacketFlowChart<
 
   const stateEl = renderPhysicsChartState({
     data:
-      links == null && edges == null && data == null
-        ? undefined
-        : chartLinks,
+      links == null && edges == null && data == null ? undefined : chartLinks,
     emptyContent,
     loading,
     loadingContent,
@@ -747,13 +762,13 @@ export const PacketFlowChart = forwardRef(function PacketFlowChart<
       responsiveHeight={responsiveHeight}
       responsiveWidth={responsiveWidth}
       simulationExecution={
-        pathConstraint === "none"
-          ? frameProps?.simulationExecution
-          : "sync"
+        pathConstraint === "none" ? frameProps?.simulationExecution : "sync"
       }
       size={chartSize}
       bodyStyle={bodyStyle}
-      workerBodyThreshold={frameProps?.workerBodyThreshold ?? Number.POSITIVE_INFINITY}
+      workerBodyThreshold={
+        frameProps?.workerBodyThreshold ?? Number.POSITIVE_INFINITY
+      }
     />
   )
 }) as unknown as {

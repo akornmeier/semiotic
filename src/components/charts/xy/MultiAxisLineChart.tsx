@@ -2,23 +2,37 @@
 import type { Datum } from "../shared/datumTypes"
 import { filterSparseArray } from "../shared/sparseArray"
 import * as React from "react"
-import { useMemo, useCallback, forwardRef, useRef, useImperativeHandle } from "react"
+import {
+  useMemo,
+  useCallback,
+  forwardRef,
+  useRef,
+  useImperativeHandle
+} from "react"
 import StreamXYFrame from "../../stream/StreamXYFrame"
-import type { StreamXYFrameProps, StreamXYFrameHandle, CurveType } from "../../stream/types"
+import type {
+  StreamXYFrameProps,
+  StreamXYFrameHandle,
+  CurveType
+} from "../../stream/types"
 import type { RealtimeFrameHandle } from "../../realtime/types"
 import type { BaseChartProps, AxisConfig, ChartAccessor } from "../shared/types"
 import {
   MultiPointTooltip,
   isMultiTooltipConfig,
   resolveMultiCapableTooltip,
-  type TooltipProp,
+  type TooltipProp
 } from "../../Tooltip/Tooltip"
 import { useChartMode } from "../shared/hooks"
 import { useThemeCategorical } from "../shared/hooks"
 import { COLOR_SCHEMES, DEFAULT_COLORS } from "../shared/colorUtils"
 import type { LegendInteractionMode, LegendPosition } from "../shared/hooks"
 import ChartError from "../shared/ChartError"
-import { SafeRender, renderEmptyState, renderLoadingState } from "../shared/withChartWrapper"
+import {
+  SafeRender,
+  renderEmptyState,
+  renderLoadingState
+} from "../shared/withChartWrapper"
 import { validateArrayData } from "../shared/validateChartData"
 import { useChartSetup } from "../shared/useChartSetup"
 import { resolveXYAxisChrome } from "../../legendLayout"
@@ -49,7 +63,8 @@ export interface MultiAxisSeriesConfig<TDatum = Datum> {
 /**
  * MultiAxisLineChart component props
  */
-export interface MultiAxisLineChartProps<TDatum extends Datum = Datum> extends BaseChartProps, AxisConfig {
+export interface MultiAxisLineChartProps<TDatum extends Datum = Datum>
+  extends BaseChartProps, AxisConfig {
   /** Array of data points shared by both series */
   data?: TDatum[]
   /** Field name or function to access x values @default "x" */
@@ -89,7 +104,8 @@ function computeExtent(
 ): [number, number] {
   let min = Infinity
   let max = -Infinity
-  const fn = typeof accessor === "function" ? accessor : (d: Datum) => d[accessor]
+  const fn =
+    typeof accessor === "function" ? accessor : (d: Datum) => d[accessor]
   for (const d of data) {
     const v = fn(d)
     if (v != null && isFinite(v)) {
@@ -154,10 +170,9 @@ function invertUnitized(unitized: number, extent: [number, number]): number {
  * />
  * ```
  */
-export const MultiAxisLineChart = forwardRef(function MultiAxisLineChart<TDatum extends Datum = Datum>(
-  props: MultiAxisLineChartProps<TDatum>,
-  ref: React.Ref<RealtimeFrameHandle>
-) {
+export const MultiAxisLineChart = forwardRef(function MultiAxisLineChart<
+  TDatum extends Datum = Datum
+>(props: MultiAxisLineChartProps<TDatum>, ref: React.Ref<RealtimeFrameHandle>) {
   const frameRef = useRef<StreamXYFrameHandle>(null)
   const extentsRef = useRef<[number, number][]>([])
   // `seriesRef` lets the imperative handle read the LATEST series prop
@@ -173,7 +188,8 @@ export const MultiAxisLineChart = forwardRef(function MultiAxisLineChart<TDatum 
   useImperativeHandle(ref, () => {
     const getSafeSeries = () =>
       (seriesRef.current ?? []).filter(
-        (s): s is MultiAxisSeriesConfig<TDatum> => s != null && typeof s === "object",
+        (s): s is MultiAxisSeriesConfig<TDatum> =>
+          s != null && typeof s === "object"
       )
     return {
       push: (point) => {
@@ -185,7 +201,10 @@ export const MultiAxisLineChart = forwardRef(function MultiAxisLineChart<TDatum 
           const s = safeSeriesProp[i]
           const extent = s.extent || extentsRef.current[i]
           if (!extent) continue
-          const fn = typeof s.yAccessor === "function" ? s.yAccessor : (d: Datum) => d[s.yAccessor as string]
+          const fn =
+            typeof s.yAccessor === "function"
+              ? s.yAccessor
+              : (d: Datum) => d[s.yAccessor as string]
           const val = fn(raw)
           if (val == null || !isFinite(val)) continue
           frameRef.current.push({
@@ -204,7 +223,10 @@ export const MultiAxisLineChart = forwardRef(function MultiAxisLineChart<TDatum 
             const s = safeSeriesProp[i]
             const extent = s.extent || extentsRef.current[i]
             if (!extent) continue
-            const fn = typeof s.yAccessor === "function" ? s.yAccessor : (d: Datum) => d[s.yAccessor as string]
+            const fn =
+              typeof s.yAccessor === "function"
+                ? s.yAccessor
+                : (d: Datum) => d[s.yAccessor as string]
             const val = fn(raw)
             if (val == null || !isFinite(val)) continue
             transformed.push({
@@ -224,19 +246,23 @@ export const MultiAxisLineChart = forwardRef(function MultiAxisLineChart<TDatum 
     }
   }, [])
 
-  const resolved = useChartMode(props.mode, {
-    width: props.width,
-    height: props.height,
-    showGrid: props.showGrid,
-    enableHover: props.enableHover,
-    showLegend: props.showLegend,
-    title: props.title,
-    xLabel: props.xLabel,
-    accessibleTable: props.accessibleTable,
+  const resolved = useChartMode(
+    props.mode,
+    {
+      width: props.width,
+      height: props.height,
+      showGrid: props.showGrid,
+      enableHover: props.enableHover,
+      showLegend: props.showLegend,
+      title: props.title,
+      xLabel: props.xLabel,
+      accessibleTable: props.accessibleTable,
       mobileInteraction: props.mobileInteraction,
-    mobileSemantics: props.mobileSemantics,
-    responsiveRules: props.responsiveRules,
-}, { width: 800, height: 400 })
+      mobileSemantics: props.mobileSemantics,
+      responsiveRules: props.responsiveRules
+    },
+    { width: 800, height: 400 }
+  )
 
   const {
     data,
@@ -264,10 +290,21 @@ export const MultiAxisLineChart = forwardRef(function MultiAxisLineChart<TDatum 
     legendPosition: legendPositionProp,
     stroke,
     strokeWidth,
-    opacity,
+    opacity
   } = props
 
-  const { width, height, enableHover, showGrid, showLegend = true, title, description, summary, accessibleTable, xLabel } = resolved
+  const {
+    width,
+    height,
+    enableHover,
+    showGrid,
+    showLegend = true,
+    title,
+    description,
+    summary,
+    accessibleTable,
+    xLabel
+  } = resolved
 
   const safeData = useMemo(() => filterSparseArray(data), [data])
   // `series` is its own public array prop — same sparse-input crash mode
@@ -289,22 +326,27 @@ export const MultiAxisLineChart = forwardRef(function MultiAxisLineChart<TDatum 
       // Keep the legend beyond the ticks and axis title. Callers can set
       // sideGutter to 0 (or another value) through frameProps when they own
       // the surrounding layout.
-      sideGutter: frameProps.legendLayout?.sideGutter ?? 70,
+      sideGutter: frameProps.legendLayout?.sideGutter ?? 70
     }
   }, [frameProps.legendLayout, isDualAxis])
 
   // Warn in dev mode if not exactly 2 series
-  if (typeof process !== "undefined" && process.env?.NODE_ENV !== "production" && !isDualAxis) {
-
+  if (
+    typeof process !== "undefined" &&
+    process.env?.NODE_ENV !== "production" &&
+    !isDualAxis
+  ) {
     console.warn(
       `[MultiAxisLineChart] Expected exactly 2 series for dual-axis mode, got ${series.length}. ` +
-      `Rendering as a standard multi-line chart.`
+        `Rendering as a standard multi-line chart.`
     )
   }
 
   // ── Loading / empty states (computed early, returned after all hooks) ───
   const loadingEl = renderLoadingState(loading, width, height, loadingContent)
-  const emptyEl = !loadingEl ? renderEmptyState(data, width, height, emptyContent) : null
+  const emptyEl = !loadingEl
+    ? renderEmptyState(data, width, height, emptyContent)
+    : null
 
   // ── Resolve colors from theme ─────────────────────────────────────────
   const themeCategorical = useThemeCategorical()
@@ -318,7 +360,9 @@ export const MultiAxisLineChart = forwardRef(function MultiAxisLineChart<TDatum 
       palette = themeCategorical
     } else {
       const resolved = COLOR_SCHEMES[colorScheme as keyof typeof COLOR_SCHEMES]
-      palette = Array.isArray(resolved) ? resolved as string[] : DEFAULT_COLORS as unknown as string[]
+      palette = Array.isArray(resolved)
+        ? (resolved as string[])
+        : (DEFAULT_COLORS as unknown as string[])
     }
 
     return safeSeries.map((s, i) => s.color || palette[i % palette.length])
@@ -334,13 +378,19 @@ export const MultiAxisLineChart = forwardRef(function MultiAxisLineChart<TDatum 
   const { unitizedData, extents } = useMemo(() => {
     if (safeData.length === 0) {
       // Push mode: no data yet, but series[].extent provides axis ranges
-      const exts = series.map(s => s.extent || null).filter(Boolean) as [number, number][]
+      const exts = series.map((s) => s.extent || null).filter(Boolean) as [
+        number,
+        number
+      ][]
       if (exts.length === series.length) extentsRef.current = exts
-      return { unitizedData: [], extents: exts.length === series.length ? exts : [] }
+      return {
+        unitizedData: [],
+        extents: exts.length === series.length ? exts : []
+      }
     }
 
-    const exts = series.map((s) =>
-      s.extent || computeExtent(safeData, s.yAccessor)
+    const exts = series.map(
+      (s) => s.extent || computeExtent(safeData, s.yAccessor)
     )
     extentsRef.current = exts
 
@@ -350,7 +400,10 @@ export const MultiAxisLineChart = forwardRef(function MultiAxisLineChart<TDatum 
       for (const d of safeData) {
         for (let i = 0; i < series.length; i++) {
           const s = series[i]
-          const fn = typeof s.yAccessor === "function" ? s.yAccessor : (datum: Datum) => datum[s.yAccessor as string]
+          const fn =
+            typeof s.yAccessor === "function"
+              ? s.yAccessor
+              : (datum: Datum) => datum[s.yAccessor as string]
           const val = fn(d)
           if (val == null) continue
           result.push({
@@ -367,7 +420,10 @@ export const MultiAxisLineChart = forwardRef(function MultiAxisLineChart<TDatum 
     for (const d of safeData) {
       for (let i = 0; i < 2; i++) {
         const s = series[i]
-        const fn = typeof s.yAccessor === "function" ? s.yAccessor : (datum: Datum) => datum[s.yAccessor as string]
+        const fn =
+          typeof s.yAccessor === "function"
+            ? s.yAccessor
+            : (datum: Datum) => datum[s.yAccessor as string]
         const val = fn(d)
         if (val == null) continue
         result.push({
@@ -384,18 +440,26 @@ export const MultiAxisLineChart = forwardRef(function MultiAxisLineChart<TDatum 
   const axesConfig = useMemo(() => {
     if (!isDualAxis || extents.length < 2) return undefined
 
-    const leftFmt = series[0].format || ((v: number) => {
-      const orig = invertUnitized(v, extents[0])
-      return Number.isInteger(orig) ? String(orig) : orig.toFixed(1)
-    })
-    const rightFmt = series[1].format || ((v: number) => {
-      const orig = invertUnitized(v, extents[1])
-      return Number.isInteger(orig) ? String(orig) : orig.toFixed(1)
-    })
+    const leftFmt =
+      series[0].format ||
+      ((v: number) => {
+        const orig = invertUnitized(v, extents[0])
+        return Number.isInteger(orig) ? String(orig) : orig.toFixed(1)
+      })
+    const rightFmt =
+      series[1].format ||
+      ((v: number) => {
+        const orig = invertUnitized(v, extents[1])
+        return Number.isInteger(orig) ? String(orig) : orig.toFixed(1)
+      })
 
     return [
       { orient: "left" as const, label: seriesLabels[0], tickFormat: leftFmt },
-      { orient: "right" as const, label: seriesLabels[1], tickFormat: rightFmt },
+      {
+        orient: "right" as const,
+        label: seriesLabels[1],
+        tickFormat: rightFmt
+      },
       { orient: "bottom" as const }
     ]
   }, [isDualAxis, extents, series, seriesLabels])
@@ -404,7 +468,7 @@ export const MultiAxisLineChart = forwardRef(function MultiAxisLineChart<TDatum 
   const legendData = useMemo(() => {
     if (unitizedData.length > 0) return unitizedData
     // Push mode: no data yet, but we know the series labels from props
-    return seriesLabels.map(label => ({ [SERIES_FIELD]: label }))
+    return seriesLabels.map((label) => ({ [SERIES_FIELD]: label }))
   }, [unitizedData, seriesLabels])
 
   // ── Chart setup (legend, selection, margin) ───────────────────────────
@@ -438,7 +502,7 @@ export const MultiAxisLineChart = forwardRef(function MultiAxisLineChart<TDatum 
     width,
     height,
     hasTitle: !!title,
-    axisChrome: resolveXYAxisChrome({ showAxes: resolved.showAxes, xLabel }),
+    axisChrome: resolveXYAxisChrome({ showAxes: resolved.showAxes, xLabel })
   })
 
   // ── Line style ────────────────────────────────────────────────────────
@@ -458,7 +522,7 @@ export const MultiAxisLineChart = forwardRef(function MultiAxisLineChart<TDatum 
 
   const resolveStroke = useCallback(
     (d: Datum) => seriesColorMap.get(d[SERIES_FIELD]) || seriesColors[0],
-    [seriesColorMap, seriesColors],
+    [seriesColorMap, seriesColors]
   )
 
   const lineStyle = useXYLineStyle({
@@ -468,7 +532,7 @@ export const MultiAxisLineChart = forwardRef(function MultiAxisLineChart<TDatum 
     strokeWidth,
     opacity,
     effectiveSelectionHook: setup.effectiveSelectionHook,
-    resolvedSelection: setup.resolvedSelection,
+    resolvedSelection: setup.resolvedSelection
   })
 
   // ── Tooltip ───────────────────────────────────────────────────────────
@@ -479,26 +543,43 @@ export const MultiAxisLineChart = forwardRef(function MultiAxisLineChart<TDatum 
       const seriesName = datum[SERIES_FIELD]
       const seriesIdx = seriesLabels.indexOf(seriesName)
       const unitizedVal = datum[UNITIZED_FIELD]
-      const originalVal = isDualAxis && seriesIdx >= 0 && extents[seriesIdx]
-        ? invertUnitized(unitizedVal, extents[seriesIdx])
-        : unitizedVal
-      const fmt = seriesIdx >= 0 && series[seriesIdx]?.format
-        ? series[seriesIdx].format!
-        : (v: number) => (Number.isInteger(v) ? String(v) : v.toFixed(2))
+      const originalVal =
+        isDualAxis && seriesIdx >= 0 && extents[seriesIdx]
+          ? invertUnitized(unitizedVal, extents[seriesIdx])
+          : unitizedVal
+      const fmt =
+        seriesIdx >= 0 && series[seriesIdx]?.format
+          ? series[seriesIdx].format!
+          : (v: number) => (Number.isInteger(v) ? String(v) : v.toFixed(2))
 
-      const xVal = typeof xAccessor === "function" ? xAccessor(datum) : datum[xAccessor]
+      const xVal =
+        typeof xAccessor === "function" ? xAccessor(datum) : datum[xAccessor]
 
-      return React.createElement("div", {
-        style: {
-          padding: "6px 10px",
-          fontFamily: "var(--semiotic-font-family, sans-serif)",
-          fontSize: "var(--semiotic-tooltip-font-size, 13px)",
-        }
-      },
-        React.createElement("div", {
-          style: { fontWeight: 600, marginBottom: 4, color: seriesColors[seriesIdx] || "inherit" }
-        }, seriesName),
-        React.createElement("div", null, `${typeof xAccessor === "string" ? xAccessor : "x"}: ${xVal}`),
+      return React.createElement(
+        "div",
+        {
+          style: {
+            padding: "6px 10px",
+            fontFamily: "var(--semiotic-font-family, sans-serif)",
+            fontSize: "var(--semiotic-tooltip-font-size, 13px)"
+          }
+        },
+        React.createElement(
+          "div",
+          {
+            style: {
+              fontWeight: 600,
+              marginBottom: 4,
+              color: seriesColors[seriesIdx] || "inherit"
+            }
+          },
+          seriesName
+        ),
+        React.createElement(
+          "div",
+          null,
+          `${typeof xAccessor === "string" ? xAccessor : "x"}: ${xVal}`
+        ),
         React.createElement("div", null, `${seriesName}: ${fmt(originalVal)}`)
       )
     }
@@ -507,64 +588,83 @@ export const MultiAxisLineChart = forwardRef(function MultiAxisLineChart<TDatum 
   // StreamXYFrame interpolates multi-series values in the shared unitized
   // coordinate system. Translate them back to each axis's original units
   // before either the built-in or a custom multi renderer sees them.
-  const mapMultiAxisHover = useCallback((datum: Datum): Datum => {
-    const allSeries = Array.isArray(datum.allSeries)
-      ? datum.allSeries as Array<{
-          group: string
-          value: number
-          color: string
-          datum?: Datum
-        }>
-      : []
-    const mappedSeries = allSeries.map((hit) => {
-      const seriesIndex = seriesLabels.indexOf(hit.group)
-      const mappedValue = isDualAxis && seriesIndex >= 0 && extents[seriesIndex]
-        ? invertUnitized(hit.value, extents[seriesIndex])
-        : hit.value
-      let rawDatum = hit.datum
-      if (rawDatum) {
-        rawDatum = { ...rawDatum }
-        delete rawDatum[UNITIZED_FIELD]
-        delete rawDatum[SERIES_FIELD]
+  const mapMultiAxisHover = useCallback(
+    (datum: Datum): Datum => {
+      const allSeries = Array.isArray(datum.allSeries)
+        ? (datum.allSeries as Array<{
+            group: string
+            value: number
+            color: string
+            datum?: Datum
+          }>)
+        : []
+      const mappedSeries = allSeries.map((hit) => {
+        const seriesIndex = seriesLabels.indexOf(hit.group)
+        const mappedValue =
+          isDualAxis && seriesIndex >= 0 && extents[seriesIndex]
+            ? invertUnitized(hit.value, extents[seriesIndex])
+            : hit.value
+        let rawDatum = hit.datum
+        if (rawDatum) {
+          rawDatum = { ...rawDatum }
+          delete rawDatum[UNITIZED_FIELD]
+          delete rawDatum[SERIES_FIELD]
+        }
+        return { ...hit, value: mappedValue, datum: rawDatum }
+      })
+      const mappedData =
+        datum.data &&
+        typeof datum.data === "object" &&
+        !Array.isArray(datum.data)
+          ? { ...datum.data }
+          : datum.data
+      if (
+        mappedData &&
+        typeof mappedData === "object" &&
+        !Array.isArray(mappedData)
+      ) {
+        delete mappedData[UNITIZED_FIELD]
+        delete mappedData[SERIES_FIELD]
       }
-      return { ...hit, value: mappedValue, datum: rawDatum }
-    })
-    const mappedData = datum.data && typeof datum.data === "object" && !Array.isArray(datum.data)
-      ? { ...datum.data }
-      : datum.data
-    if (mappedData && typeof mappedData === "object" && !Array.isArray(mappedData)) {
-      delete mappedData[UNITIZED_FIELD]
-      delete mappedData[SERIES_FIELD]
-    }
-    const mapped: Datum = { ...datum, data: mappedData, allSeries: mappedSeries }
-    delete mapped[UNITIZED_FIELD]
-    delete mapped[SERIES_FIELD]
-    return mapped
-  }, [extents, isDualAxis, seriesLabels])
+      const mapped: Datum = {
+        ...datum,
+        data: mappedData,
+        allSeries: mappedSeries
+      }
+      delete mapped[UNITIZED_FIELD]
+      delete mapped[SERIES_FIELD]
+      return mapped
+    },
+    [extents, isDualAxis, seriesLabels]
+  )
 
   const builtInMultiTooltip = useMemo(() => MultiPointTooltip(), [])
   const multiDefaultContent = useCallback(
     (datum: Datum) => builtInMultiTooltip(mapMultiAxisHover(datum)),
-    [builtInMultiTooltip, mapMultiAxisHover],
+    [builtInMultiTooltip, mapMultiAxisHover]
   )
 
   const resolvedTooltipInput = useMemo<TooltipProp | undefined>(() => {
-    if (!isMultiTooltipConfig(tooltip) || typeof tooltip.content !== "function") {
+    if (
+      !isMultiTooltipConfig(tooltip) ||
+      typeof tooltip.content !== "function"
+    ) {
       return tooltip
     }
     return {
       mode: "multi",
-      content: (datum) => tooltip.content!(mapMultiAxisHover(datum)),
+      content: (datum) => tooltip.content!(mapMultiAxisHover(datum))
     }
   }, [mapMultiAxisHover, tooltip])
 
   const tooltipProps = useMemo(
-    () => resolveMultiCapableTooltip({
-      tooltip: resolvedTooltipInput,
-      defaultTooltipContent,
-      multiDefaultContent,
-    }),
-    [defaultTooltipContent, multiDefaultContent, resolvedTooltipInput],
+    () =>
+      resolveMultiCapableTooltip({
+        tooltip: resolvedTooltipInput,
+        defaultTooltipContent,
+        multiDefaultContent
+      }),
+    [defaultTooltipContent, multiDefaultContent, resolvedTooltipInput]
   )
 
   // Loading / empty state — returned only after every hook above has run, so
@@ -578,12 +678,12 @@ export const MultiAxisLineChart = forwardRef(function MultiAxisLineChart<TDatum 
   const validationError = validateArrayData({
     componentName: "MultiAxisLineChart",
     data: data,
-    accessors: { xAccessor },
+    accessors: { xAccessor }
   })
 
   // ── Y extent for unitized data ────────────────────────────────────────
   // Force [0, 1] when dual-axis to keep unitization stable
-  const yExtent = isDualAxis ? [0, 1] as [number, number] : undefined
+  const yExtent = isDualAxis ? ([0, 1] as [number, number]) : undefined
 
   // ── Build StreamXYFrame props ─────────────────────────────────────────
   const streamProps: StreamXYFrameProps = {
@@ -597,7 +697,9 @@ export const MultiAxisLineChart = forwardRef(function MultiAxisLineChart<TDatum 
     size: [width, height],
     responsiveWidth: props.responsiveWidth,
     responsiveHeight: props.responsiveHeight,
-    ...(props.maxDevicePixelRatio !== undefined && { maxDevicePixelRatio: props.maxDevicePixelRatio }),
+    ...(props.maxDevicePixelRatio !== undefined && {
+      maxDevicePixelRatio: props.maxDevicePixelRatio
+    }),
     margin: setup.margin,
     showAxes: resolved.showAxes,
     ...(axesConfig && { axes: axesConfig }),
@@ -618,7 +720,9 @@ export const MultiAxisLineChart = forwardRef(function MultiAxisLineChart<TDatum 
     ...(className && { className }),
     ...(props.animate != null && { animate: props.animate }),
     ...(props.axisExtent !== undefined && { axisExtent: props.axisExtent }),
-    ...(props.autoPlaceAnnotations !== undefined && { autoPlaceAnnotations: props.autoPlaceAnnotations }),
+    ...(props.autoPlaceAnnotations !== undefined && {
+      autoPlaceAnnotations: props.autoPlaceAnnotations
+    }),
     ...tooltipProps,
     ...(annotations && { annotations }),
     ...buildCustomBehaviorProps({
@@ -629,25 +733,38 @@ export const MultiAxisLineChart = forwardRef(function MultiAxisLineChart<TDatum 
       hoverHighlight,
       mobileInteraction: setup.mobileInteraction,
       customHoverBehavior: setup.customHoverBehavior,
-      customClickBehavior: setup.customClickBehavior,
+      customClickBehavior: setup.customClickBehavior
     }),
     ...setup.crosshairProps,
     ...frameProps,
-    ...(legendLayout && { legendLayout }),
+    ...(legendLayout && { legendLayout })
   }
 
   if (loadingEl) return loadingEl
   if (emptyEl) return emptyEl
-  if (validationError) return <ChartError componentName="MultiAxisLineChart" message={validationError} width={width} height={height} />
+  if (validationError)
+    return (
+      <ChartError
+        componentName="MultiAxisLineChart"
+        message={validationError}
+        width={width}
+        height={height}
+      />
+    )
 
   return (
-    <SafeRender componentName="MultiAxisLineChart" width={width} height={height}>
+    <SafeRender
+      componentName="MultiAxisLineChart"
+      width={width}
+      height={height}
+    >
       <StreamXYFrame ref={frameRef} {...streamProps} />
     </SafeRender>
   )
 }) as unknown as {
   <TDatum extends Datum = Datum>(
-    props: MultiAxisLineChartProps<TDatum> & React.RefAttributes<RealtimeFrameHandle>
+    props: MultiAxisLineChartProps<TDatum> &
+      React.RefAttributes<RealtimeFrameHandle>
   ): React.ReactElement | null
   displayName?: string
 }

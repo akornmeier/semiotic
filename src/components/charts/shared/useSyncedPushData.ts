@@ -49,7 +49,9 @@ export interface SyncedPushHandle<T = Datum> {
 }
 
 /** An id accessor: a field name, or a function of the row (and its index). */
-export type PushIdAccessor<T> = keyof T | ((datum: T, index: number) => string | number | null | undefined)
+export type PushIdAccessor<T> =
+  | keyof T
+  | ((datum: T, index: number) => string | number | null | undefined)
 
 export interface SyncedPushDataOptions<T = Datum> {
   /**
@@ -68,7 +70,7 @@ export interface SyncedPushDataOptions<T = Datum> {
 }
 
 function normalizeIdAccessor<T>(
-  id: PushIdAccessor<T> | undefined,
+  id: PushIdAccessor<T> | undefined
 ): ((datum: T, index: number) => string) | null {
   if (id == null) return null
   if (typeof id === "function") {
@@ -96,7 +98,7 @@ export function syncPushBuffer<T = Datum>(
   handle: SyncedPushHandle<T>,
   previousById: Map<string, T>,
   rows: ReadonlyArray<T>,
-  getId: ((datum: T, index: number) => string) | null,
+  getId: ((datum: T, index: number) => string) | null
 ): Map<string, T> {
   const next = new Map<string, T>()
   rows.forEach((row, index) => {
@@ -140,7 +142,7 @@ export function syncPushBuffer<T = Datum>(
 export function useSyncedPushData<T = Datum>(
   ref: React.RefObject<SyncedPushHandle<T> | null>,
   data: ReadonlyArray<T>,
-  options: SyncedPushDataOptions<T> = {},
+  options: SyncedPushDataOptions<T> = {}
 ): void {
   const { id, resetKey } = options
   const getId = useMemo(() => normalizeIdAccessor(id), [id])

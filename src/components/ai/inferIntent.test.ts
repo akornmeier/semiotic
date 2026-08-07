@@ -12,9 +12,12 @@ describe("inferIntent", () => {
     ["show conversion funnel from signup to purchase", "flow"],
     ["display the org hierarchy", "hierarchy"],
     ["what does this look like across countries?", "geo"],
-    ["how did the cohort composition change over time?", "composition-over-time"],
+    [
+      "how did the cohort composition change over time?",
+      "composition-over-time"
+    ],
     ["where did revenue suddenly shift?", "change-detection"],
-    ["compare regions side by side", "compare-series"],
+    ["compare regions side by side", "compare-series"]
   ]
 
   it.each(cases)("maps %j → %s", (query, expected) => {

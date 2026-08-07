@@ -6,13 +6,15 @@ import { GeoParticlePool } from "./GeoParticlePool"
 import { setupCanvasMock } from "../../test-utils/canvasMock"
 import { createFrameScheduler } from "./test-utils/frameScheduler"
 
-const flowLines = [{
-  id: "route",
-  coordinates: [
-    { lon: -122.4, lat: 37.8 },
-    { lon: -74, lat: 40.7 }
-  ]
-}]
+const flowLines = [
+  {
+    id: "route",
+    coordinates: [
+      { lon: -122.4, lat: 37.8 },
+      { lon: -74, lat: 40.7 }
+    ]
+  }
+]
 
 describe("StreamGeoFrame frame runtime", () => {
   let restoreCanvas: (() => void) | null = null
@@ -100,7 +102,10 @@ describe("StreamGeoFrame frame runtime", () => {
 
   it("suspends Geo continuation while hidden and schedules a resume", () => {
     const scheduler = createFrameScheduler(10)
-    const originalHiddenDescriptor = Object.getOwnPropertyDescriptor(document, "hidden")
+    const originalHiddenDescriptor = Object.getOwnPropertyDescriptor(
+      document,
+      "hidden"
+    )
     const setVisibility = (hidden: boolean) => {
       Object.defineProperty(document, "hidden", {
         configurable: true,

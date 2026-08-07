@@ -5,7 +5,7 @@ import {
   isRecord,
   jsonSafe,
   safeRecord,
-  stableHash,
+  stableHash
 } from "./vacpAdapterRuntime"
 import {
   SEMIOTIC_VACP_INSPECT_DATA_ACTION,
@@ -17,14 +17,14 @@ import {
   type SelectionModel,
   type SemioticVACPChart,
   type SemioticVACPNavigationBinding,
-  type SemioticVACPRefs,
+  type SemioticVACPRefs
 } from "./vacpAdapterTypes"
 import {
   VACP_DATA_SCHEMA_ACTION,
   VACP_SCHEMA_VERSION,
   type VacpEdge,
   type VacpNode,
-  type VacpRef,
+  type VacpRef
 } from "./vacpTypes"
 
 const DATA_COLLECTION_PROPS = [
@@ -34,7 +34,7 @@ const DATA_COLLECTION_PROPS = [
   "points",
   "areas",
   "lines",
-  "flows",
+  "flows"
 ] as const
 
 const ACCESSOR_CHANNELS = [
@@ -50,7 +50,7 @@ const ACCESSOR_CHANNELS = [
   ["rAccessor", "radial"],
   ["sourceAccessor", "source"],
   ["targetAccessor", "target"],
-  ["nodeIDAccessor", "id"],
+  ["nodeIDAccessor", "id"]
 ] as const
 
 // VACP derives a navigation tree here only to extract semantic axis labels;
@@ -69,10 +69,7 @@ function refWith(base: VacpRef, ...parts: string[]): VacpRef {
   return `${base}/${parts.map((part) => segment(part, "VACP ref segment")).join("/")}` as VacpRef
 }
 
-export function createRefs(
-  appId: string,
-  viewId: string
-): SemioticVACPRefs {
+export function createRefs(appId: string, viewId: string): SemioticVACPRefs {
   const app = `vacp://${segment(appId, "appId")}` as VacpRef
   const view = refWith(app, "view", viewId)
   const visualization = (chartId: string) =>
@@ -85,10 +82,9 @@ export function createRefs(
     data: (chartId, collection = "data") =>
       refWith(visualization(chartId), "data", collection),
     selection: (name) => refWith(view, "selection", name),
-    navigation: (chartId) =>
-      refWith(visualization(chartId), "navigation"),
+    navigation: (chartId) => refWith(visualization(chartId), "navigation"),
     observation: (chartId) =>
-      refWith(visualization(chartId), "interaction", "latest-observation"),
+      refWith(visualization(chartId), "interaction", "latest-observation")
   }
 }
 
@@ -144,7 +140,7 @@ function configWithoutTimestamp(
       warning:
         error instanceof Error
           ? error.message
-          : "Chart config could not be serialized by toConfig.",
+          : "Chart config could not be serialized by toConfig."
     }
   }
 }
@@ -154,7 +150,7 @@ function chartGrounding(chart: SemioticVACPChart) {
     ...chart.grounding,
     audience: chart.audience,
     includeStructure: true,
-    maxLeaves: VACP_GROUNDING_MAX_LEAVES,
+    maxLeaves: VACP_GROUNDING_MAX_LEAVES
   })
 }
 
@@ -170,16 +166,13 @@ function dataHandlesFor(
       ref: refs.data(chart.chartId, collection),
       chartId: chart.chartId,
       collection,
-      rows,
+      rows
     })
   }
   return handles
 }
 
-function walkTree(
-  node: NavTreeNode,
-  visit: (node: NavTreeNode) => void
-): void {
+function walkTree(node: NavTreeNode, visit: (node: NavTreeNode) => void): void {
   visit(node)
   for (const child of node.children ?? []) walkTree(child, visit)
 }
@@ -238,10 +231,11 @@ function navigationIndex(
   if (!matchFields.length) {
     return {
       valid: false,
-      diagnostic: "Navigation actions require at least one durable match field.",
+      diagnostic:
+        "Navigation actions require at least one durable match field.",
       byKey,
       matchFields,
-      targetRef: () => refWith(navigationRef, "target", "invalid"),
+      targetRef: () => refWith(navigationRef, "target", "invalid")
     }
   }
 
@@ -266,7 +260,8 @@ function navigationIndex(
   else if (missing) {
     diagnostic = `${missing} navigation leaves lack durable primitive match-field values.`
   } else if (duplicate) {
-    diagnostic = "Navigation match fields do not uniquely identify every datum leaf."
+    diagnostic =
+      "Navigation match fields do not uniquely identify every datum leaf."
   }
 
   return {
@@ -274,8 +269,7 @@ function navigationIndex(
     ...(diagnostic ? { diagnostic } : {}),
     byKey,
     matchFields,
-    targetRef: (match) =>
-      refWith(navigationRef, "target", stableHash(match)),
+    targetRef: (match) => refWith(navigationRef, "target", stableHash(match))
   }
 }
 
@@ -296,13 +290,11 @@ function selectionModels(
     for (const binding of chart.chart.selections ?? []) {
       const name = binding.name.trim()
       if (!name) throw new Error("VACP selection names must be non-empty.")
-      const existing =
-        models.get(name) ??
-        {
-          fields: new Set<string>(),
-          modes: new Set<"point" | "interval">(),
-          chartRefs: new Set<VacpRef>(),
-        }
+      const existing = models.get(name) ?? {
+        fields: new Set<string>(),
+        modes: new Set<"point" | "interval">(),
+        chartRefs: new Set<VacpRef>()
+      }
       for (const field of binding.fields.map((value) => value.trim())) {
         if (field) existing.fields.add(field)
       }
@@ -334,7 +326,7 @@ function selectionModels(
         fields: Array.from(model.fields).sort(),
         modes: model.modes,
         clientId: model.clientId ?? `__semiotic-vacp__:${name}`,
-        chartRefs: Array.from(model.chartRefs),
+        chartRefs: Array.from(model.chartRefs)
       }
     })
 }
@@ -357,10 +349,10 @@ function chartNodes(
           description: grounding.description,
           intent: grounding.intent,
           physics: grounding.physics,
-          text: grounding.text,
+          text: grounding.text
         },
-        audience: chart.audience,
-      }),
+        audience: chart.audience
+      })
     },
     {
       ref: configRef,
@@ -369,11 +361,11 @@ function chartNodes(
       title: `${chart.component} configuration`,
       description:
         "Serializable Semiotic chart configuration with raw data collections omitted.",
-      data: model.config,
-    },
+      data: model.config
+    }
   ]
   const edges: VacpEdge[] = [
-    { from: model.ref, to: configRef, kind: "contains" },
+    { from: model.ref, to: configRef, kind: "contains" }
   ]
 
   const axisLabels = (grounding.structure?.children ?? [])
@@ -389,7 +381,7 @@ function chartNodes(
       kind: "EncodingChannel",
       layer: "VisualizationLayer",
       title: `${channel} → ${field}`,
-      data: { channel, field, accessorProp: prop },
+      data: { channel, field, accessorProp: prop }
     })
     edges.push({ from: ref, to: channelRef, kind: "contains" })
     if (
@@ -406,7 +398,7 @@ function chartNodes(
         kind: "Axis",
         layer: "VisualizationLayer",
         title: axisLabels[axisIndex++] ?? `${channel} axis: ${field}`,
-        data: { channel, field },
+        data: { channel, field }
       })
       edges.push({ from: ref, to: axisRef, kind: "contains" })
       edges.push({ from: axisRef, to: channelRef, kind: "derivedFrom" })
@@ -427,8 +419,8 @@ function chartNodes(
         schemaAction: VACP_DATA_SCHEMA_ACTION,
         ...(options.dataAccess?.sample
           ? { inspectAction: SEMIOTIC_VACP_INSPECT_DATA_ACTION }
-          : {}),
-      },
+          : {})
+      }
     })
     edges.push({ from: ref, to: handle.ref, kind: "contains" })
   }
@@ -450,8 +442,8 @@ function chartNodes(
           ? navigation.binding.onActiveChange
             ? "actionable"
             : "read-only"
-          : "ambiguous",
-      },
+          : "ambiguous"
+      }
     })
     edges.push({ from: ref, to: navigation.ref, kind: "contains" })
   }
@@ -464,7 +456,7 @@ function chartNodes(
       layer: "InteractionFeedbackLayer",
       title: `${chart.title ?? chart.component} latest observation`,
       description:
-        "Latest semantic hover, focus, selection, brush, activation, or control observation.",
+        "Latest semantic hover, focus, selection, brush, activation, or control observation."
     })
     edges.push({ from: ref, to: observationRef, kind: "contains" })
   }
@@ -499,10 +491,7 @@ function chartNodes(
       kind: "InteractionTarget",
       layer: "VisualizationLayer",
       title: String(
-        annotation.label ??
-          note?.label ??
-          noteData?.label ??
-          `Annotation ${id}`
+        annotation.label ?? note?.label ?? noteData?.label ?? `Annotation ${id}`
       ),
       description:
         typeof annotation.note === "string"
@@ -513,8 +502,8 @@ function chartNodes(
       data: safeRecord({
         id,
         provenance,
-        lifecycle: annotation.lifecycle,
-      }),
+        lifecycle: annotation.lifecycle
+      })
     })
     edges.push({ from: ref, to: annotationRef, kind: "contains" })
   }
@@ -538,7 +527,7 @@ export function buildRuntimeModelBase(
           index: navigationIndex(
             chart.navigation,
             refs.navigation(chart.chartId)
-          ),
+          )
         }
       : undefined
     return {
@@ -548,7 +537,7 @@ export function buildRuntimeModelBase(
       grounding: chartGrounding(chart),
       config: configWithoutTimestamp(chart),
       dataHandles: dataHandlesFor(chart, refs),
-      ...(navigation ? { navigation } : {}),
+      ...(navigation ? { navigation } : {})
     }
   })
   const selections = selectionModels(charts, refs)
@@ -563,18 +552,18 @@ export function buildRuntimeModelBase(
         "Semiotic application state exposed through the experimental VACP 0.1.0 bridge.",
       data: {
         provider: "semiotic",
-        protocol: VACP_SCHEMA_VERSION,
-      },
+        protocol: VACP_SCHEMA_VERSION
+      }
     },
     {
       ref: refs.view,
       kind: "View",
       layer: "ViewLayer",
-      title: options.title ?? options.viewId ?? "Semiotic charts",
-    },
+      title: options.title ?? options.viewId ?? "Semiotic charts"
+    }
   ]
   const edges: VacpEdge[] = [
-    { from: refs.app, to: refs.view, kind: "contains" },
+    { from: refs.app, to: refs.view, kind: "contains" }
   ]
 
   for (const chart of charts) {
@@ -595,8 +584,8 @@ export function buildRuntimeModelBase(
       data: {
         name: selection.name,
         fields: selection.fields,
-        modes: Array.from(selection.modes).sort(),
-      },
+        modes: Array.from(selection.modes).sort()
+      }
     })
     edges.push({ from: refs.view, to: selection.ref, kind: "contains" })
     for (const chartRef of selection.chartRefs) {

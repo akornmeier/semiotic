@@ -15,7 +15,11 @@ import type { RingBuffer } from "../realtime/RingBuffer"
  * Compute pulse intensity for a datum inserted at `insertTime`.
  * Returns 0–1 (1 = just inserted, 0 = pulse expired).
  */
-export function computePulseIntensity(pulse: PulseConfig, insertTime: number, now: number): number {
+export function computePulseIntensity(
+  pulse: PulseConfig,
+  insertTime: number,
+  now: number
+): number {
   const duration = pulse.duration ?? 500
   const age = now - insertTime
   if (age >= duration) return 0
@@ -40,11 +44,13 @@ export function applyPulse(
   const glowRadius = pulse.glowRadius ?? 4
   let changed = false
 
-  const map = indexMap ?? (() => {
-    const m = new Map<DatumValue, number>()
-    for (let i = 0; i < data.length; i++) m.set(data[i], i)
-    return m
-  })()
+  const map =
+    indexMap ??
+    (() => {
+      const m = new Map<DatumValue, number>()
+      for (let i = 0; i < data.length; i++) m.set(data[i], i)
+      return m
+    })()
 
   for (const node of nodes) {
     if (node.type === "line") continue
@@ -73,9 +79,8 @@ export function applyPulse(
     const idx = map.get(node.datum)
     if (idx == null) continue
     const insertTime = timestampBuffer.get(idx)
-    const intensity = insertTime == null
-      ? 0
-      : computePulseIntensity(pulse, insertTime, now)
+    const intensity =
+      insertTime == null ? 0 : computePulseIntensity(pulse, insertTime, now)
     changed = setPulseState(node, intensity, pulseColor, glowRadius) || changed
   }
 
@@ -144,5 +149,5 @@ export function hasActivePulses(
   if (!timestampBuffer || timestampBuffer.size === 0) return false
   const duration = pulse.duration ?? 500
   const newest = timestampBuffer.peek()
-  return newest != null && (now - newest) < duration
+  return newest != null && now - newest < duration
 }

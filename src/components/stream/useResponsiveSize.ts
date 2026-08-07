@@ -1,7 +1,7 @@
 import { useRef, useState, useEffect, type RefObject } from "react"
 import {
   resolveResponsiveDimension,
-  type ResponsiveSizeOptions,
+  type ResponsiveSizeOptions
 } from "./responsiveSize"
 
 export { resolveResponsiveDimension } from "./responsiveSize"
@@ -21,10 +21,12 @@ export function useResponsiveSize(
   baseSize: [number, number],
   responsiveWidth?: boolean,
   responsiveHeight?: boolean,
-  options: ResponsiveSizeOptions = {},
+  options: ResponsiveSizeOptions = {}
 ): [RefObject<HTMLDivElement | null>, [number, number]] {
   const containerRef = useRef<HTMLDivElement | null>(null)
-  const [measured, setMeasured] = useState<{ w: number; h: number } | null>(null)
+  const [measured, setMeasured] = useState<{ w: number; h: number } | null>(
+    null
+  )
 
   useEffect(() => {
     if (!responsiveWidth && !responsiveHeight) return
@@ -36,14 +38,14 @@ export function useResponsiveSize(
         width,
         options.minWidth,
         options.maxWidth,
-        options.widthStep,
+        options.widthStep
       ),
       h: resolveResponsiveDimension(
         height,
         options.minHeight,
         options.maxHeight,
-        options.heightStep,
-      ),
+        options.heightStep
+      )
     })
 
     const observer = new ResizeObserver((entries) => {
@@ -66,12 +68,12 @@ export function useResponsiveSize(
     options.widthStep,
     options.minHeight,
     options.maxHeight,
-    options.heightStep,
+    options.heightStep
   ])
 
   const effectiveSize: [number, number] = [
     responsiveWidth && measured ? measured.w : baseSize[0],
-    responsiveHeight && measured ? measured.h : baseSize[1],
+    responsiveHeight && measured ? measured.h : baseSize[1]
   ]
 
   return [containerRef, effectiveSize]

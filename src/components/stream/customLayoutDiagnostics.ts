@@ -11,7 +11,9 @@ export interface CustomLayoutDiagnosticsOptions {
   warned: Set<string>
 }
 
-export function warnCustomLayoutDiagnostics(options: CustomLayoutDiagnosticsOptions): void {
+export function warnCustomLayoutDiagnostics(
+  options: CustomLayoutDiagnosticsOptions
+): void {
   if (process.env.NODE_ENV === "production") return
 
   const { label, nodes, overlays, warned } = options

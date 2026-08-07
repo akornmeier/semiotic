@@ -1,4 +1,7 @@
-import type { PhysicsBodyState, PhysicsColliderBodyFilter } from "./PhysicsKernel"
+import type {
+  PhysicsBodyState,
+  PhysicsColliderBodyFilter
+} from "./PhysicsKernel"
 import type { StreamPhysicsRegionVector } from "./StreamPhysicsFrame"
 
 export type ServiceLevelCaseState =

@@ -2,7 +2,7 @@ import {
   type ChangeSet,
   type Invalidation,
   type UpdateResult,
-  UpdateResultTracker,
+  UpdateResultTracker
 } from "./pipelineUpdateContract"
 
 const DATA_INVALIDATIONS: readonly Invalidation[] = [
@@ -13,14 +13,14 @@ const DATA_INVALIDATIONS: readonly Invalidation[] = [
   "data-paint",
   "overlay",
   "accessibility",
-  "evidence",
+  "evidence"
 ]
 
 const RESTYLE_INVALIDATIONS: readonly Invalidation[] = [
   "scene-style",
   "data-paint",
   "accessibility",
-  "evidence",
+  "evidence"
 ]
 
 /** Whether a config patch must re-derive its retained Geo data resources. */
@@ -33,7 +33,7 @@ export interface GeoConfigPatchDependency {
 
 const dependency = (
   retainedData: GeoRetainedDataEffect,
-  invalidations: readonly Invalidation[],
+  invalidations: readonly Invalidation[]
 ): GeoConfigPatchDependency => ({ retainedData, invalidations })
 
 const RETAINED_REBUILD: readonly Invalidation[] = [
@@ -43,7 +43,7 @@ const RETAINED_REBUILD: readonly Invalidation[] = [
   "data-paint",
   "overlay",
   "accessibility",
-  "evidence",
+  "evidence"
 ]
 
 const LAYOUT: readonly Invalidation[] = [
@@ -53,21 +53,21 @@ const LAYOUT: readonly Invalidation[] = [
   "data-paint",
   "overlay",
   "accessibility",
-  "evidence",
+  "evidence"
 ]
 
 const IDENTIFIER_REBUILD: readonly Invalidation[] = [
   "scene-geometry",
   "data-paint",
   "accessibility",
-  "evidence",
+  "evidence"
 ]
 
 const STYLE: readonly Invalidation[] = [
   "scene-style",
   "data-paint",
   "accessibility",
-  "evidence",
+  "evidence"
 ]
 
 const POINT_STYLE: readonly Invalidation[] = [
@@ -75,13 +75,13 @@ const POINT_STYLE: readonly Invalidation[] = [
   "scene-style",
   "data-paint",
   "accessibility",
-  "evidence",
+  "evidence"
 ]
 
 const OVERLAY: readonly Invalidation[] = [
   "overlay",
   "accessibility",
-  "evidence",
+  "evidence"
 ]
 
 const NOOP: readonly Invalidation[] = []
@@ -131,7 +131,7 @@ export const GEO_CONFIG_PATCH_DEPENDENCIES: Readonly<
   clock: dependency("preserve", NOOP),
   transition: dependency("preserve", NOOP),
   introAnimation: dependency("preserve", NOOP),
-  onLayoutError: dependency("preserve", NOOP),
+  onLayoutError: dependency("preserve", NOOP)
 }
 
 const DEFAULT_CONFIG_PATCH_DEPENDENCY = dependency("preserve", LAYOUT)
@@ -143,14 +143,14 @@ export interface GeoConfigPatchClassification {
 
 /** Union the declared effects for a patch after its effective keys are known. */
 export function classifyGeoConfigPatch(
-  keys: readonly string[],
+  keys: readonly string[]
 ): GeoConfigPatchClassification {
   let retainedData: GeoRetainedDataEffect = "preserve"
   const invalidations = new Set<Invalidation>()
 
   for (const key of keys) {
-    const effect = GEO_CONFIG_PATCH_DEPENDENCIES[key]
-      ?? DEFAULT_CONFIG_PATCH_DEPENDENCY
+    const effect =
+      GEO_CONFIG_PATCH_DEPENDENCIES[key] ?? DEFAULT_CONFIG_PATCH_DEPENDENCY
     if (effect.retainedData === "rebuild") retainedData = "rebuild"
     for (const invalidation of effect.invalidations) {
       invalidations.add(invalidation)
@@ -180,14 +180,14 @@ export class GeoPipelineUpdateResults {
   recordData(kind: DataChangeKind, count?: number): UpdateResult {
     return this.tracker.record(
       { kind, ...(count === undefined ? {} : { count }) },
-      DATA_INVALIDATIONS,
+      DATA_INVALIDATIONS
     )
   }
 
   recordNoop(kind: DataChangeKind | "restyle"): UpdateResult {
     return this.tracker.record(
       { kind, ...(kind === "restyle" ? {} : { count: 0 }) },
-      [],
+      []
     )
   }
 
@@ -199,7 +199,7 @@ export class GeoPipelineUpdateResults {
 
   recordConfig(
     keys: readonly string[],
-    options: { retainedDataChanged?: boolean } = {},
+    options: { retainedDataChanged?: boolean } = {}
   ): UpdateResult {
     const classification = classifyGeoConfigPatch(keys)
     const invalidations = new Set(classification.invalidations)

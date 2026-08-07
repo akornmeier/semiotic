@@ -20,27 +20,34 @@ export function estimateLegendTextWidth(label: string): number {
 /** Resolve the layout box needed by a left/right legend. */
 export function resolveSideLegendWidth(
   legend: LegendValue | null | undefined,
-  layout?: LegendLayout,
+  layout?: LegendLayout
 ): number {
   if (isLegendConfig(legend)) {
     const metrics = resolveLegendMetrics(layout)
     const widths = legend.legendGroups.flatMap((group) => [
       group.label ? estimateLegendTextWidth(group.label) : 0,
-      ...group.items.map((item) =>
-        metrics.swatchSize + metrics.labelGap + estimateLegendTextWidth(item.label)
-      ),
+      ...group.items.map(
+        (item) =>
+          metrics.swatchSize +
+          metrics.labelGap +
+          estimateLegendTextWidth(item.label)
+      )
     ])
     return Math.max(DEFAULT_SIDE_LEGEND_WIDTH, ...widths)
   }
 
   if (isGradientLegendConfig(legend)) {
     const { gradient } = legend
-    const format = gradient.format || ((value: number) => String(Math.round(value * 100) / 100))
+    const format =
+      gradient.format ||
+      ((value: number) => String(Math.round(value * 100) / 100))
     const endpointWidth = Math.max(
       estimateLegendTextWidth(format(gradient.domain[0])),
-      estimateLegendTextWidth(format(gradient.domain[1])),
+      estimateLegendTextWidth(format(gradient.domain[1]))
     )
-    const labelWidth = gradient.label ? estimateLegendTextWidth(gradient.label) : 0
+    const labelWidth = gradient.label
+      ? estimateLegendTextWidth(gradient.label)
+      : 0
     return Math.max(DEFAULT_SIDE_LEGEND_WIDTH, 19 + endpointWidth, labelWidth)
   }
 
@@ -50,7 +57,9 @@ export function resolveSideLegendWidth(
 }
 
 /** Resolve the requested gap between the legend edge and plot edge. */
-export function resolveLegendDistance(legend: LegendValue | null | undefined): number {
+export function resolveLegendDistance(
+  legend: LegendValue | null | undefined
+): number {
   if (
     (isLegendConfig(legend) || isGradientLegendConfig(legend)) &&
     Number.isFinite(legend.legendDistance)
@@ -98,7 +107,7 @@ export interface AxisChromeInput {
  */
 export function resolveAxisChromeGutter(
   input?: AxisChromeInput,
-  layout?: LegendLayout,
+  layout?: LegendLayout
 ): number {
   if (layout?.axisGutter != null) return Math.max(0, layout.axisGutter)
   if (!input?.hasAxis) return 0
@@ -138,7 +147,8 @@ export function resolveOrdinalAxisChrome(input: {
   const projection = input.projection ?? "vertical"
   return {
     hasAxis: input.showAxes !== false && projection !== "radial",
-    hasAxisLabel: projection === "horizontal" ? input.hasValueLabel : input.hasCategoryLabel,
+    hasAxisLabel:
+      projection === "horizontal" ? input.hasValueLabel : input.hasCategoryLabel
   }
 }
 
@@ -146,7 +156,7 @@ export function resolveOrdinalAxisChrome(input: {
 export function resolveHorizontalLegendHeight(
   legend: LegendValue | null | undefined,
   availableWidth: number,
-  layout?: LegendLayout,
+  layout?: LegendLayout
 ): number {
   if (isGradientLegendConfig(legend)) return legend.gradient.label ? 34 : 26
   if (!isLegendConfig(legend)) return 20
@@ -159,8 +169,12 @@ export function resolveHorizontalLegendHeight(
     let rows = 0
     let rowWidth = 0
     for (const item of group.items) {
-      const itemWidth = metrics.swatchSize + metrics.labelGap + estimateLegendTextWidth(item.label)
-      const nextWidth = rowWidth === 0 ? itemWidth : rowWidth + metrics.itemGap + itemWidth
+      const itemWidth =
+        metrics.swatchSize +
+        metrics.labelGap +
+        estimateLegendTextWidth(item.label)
+      const nextWidth =
+        rowWidth === 0 ? itemWidth : rowWidth + metrics.itemGap + itemWidth
       if (rowWidth > 0 && nextWidth > maxWidth) {
         rows += 1
         rowWidth = itemWidth
@@ -172,7 +186,7 @@ export function resolveHorizontalLegendHeight(
     height = Math.max(
       height,
       rows * metrics.rowHeight,
-      group.label ? estimateLegendTextWidth(group.label) : 0,
+      group.label ? estimateLegendTextWidth(group.label) : 0
     )
   }
 
@@ -186,7 +200,7 @@ export function resolveHorizontalLegendHeight(
 /** Margin required to fit a side legend and its plot-edge gap. */
 export function resolveSideLegendMargin(
   legend: LegendValue | null | undefined,
-  layout?: LegendLayout,
+  layout?: LegendLayout
 ): number {
   return (
     resolveSideLegendWidth(legend, layout) +
@@ -218,19 +232,26 @@ export interface VerticalLegendGroupLayout {
 
 /** Resolve the dimensions used by both the interactive and static legends. */
 export function resolveLegendMetrics(layout?: LegendLayout): LegendMetrics {
-  const swatchSize = Math.max(1, layout?.swatchSize ?? DEFAULT_LEGEND_SWATCH_SIZE)
-  const rowHeight = Math.max(swatchSize, layout?.rowHeight ?? DEFAULT_LEGEND_ROW_HEIGHT)
+  const swatchSize = Math.max(
+    1,
+    layout?.swatchSize ?? DEFAULT_LEGEND_SWATCH_SIZE
+  )
+  const rowHeight = Math.max(
+    swatchSize,
+    layout?.rowHeight ?? DEFAULT_LEGEND_ROW_HEIGHT
+  )
   return {
     swatchSize,
     labelGap: Math.max(0, layout?.labelGap ?? DEFAULT_LEGEND_LABEL_GAP),
     itemGap: Math.max(0, layout?.itemGap ?? DEFAULT_LEGEND_ITEM_GAP),
     rowHeight,
-    align: layout?.align === "left"
-      ? "start"
-      : layout?.align === "right"
-        ? "end"
-        : layout?.align ?? "start",
-    maxWidth: layout?.maxWidth,
+    align:
+      layout?.align === "left"
+        ? "start"
+        : layout?.align === "right"
+          ? "end"
+          : (layout?.align ?? "start"),
+    maxWidth: layout?.maxWidth
   }
 }
 

@@ -1,7 +1,4 @@
-import type {
-  PhysicsBodyState,
-  PhysicsKernelOptions
-} from "./PhysicsKernel"
+import type { PhysicsBodyState, PhysicsKernelOptions } from "./PhysicsKernel"
 import type { PhysicsEngineAdapter } from "./PhysicsEngineAdapter"
 
 /**
@@ -24,7 +21,9 @@ function quiescentSpeedFromKernel(
   kernel: PhysicsKernelOptions | undefined
 ): number {
   const sleepSpeed = kernel?.sleepSpeed
-  return typeof sleepSpeed === "number" && Number.isFinite(sleepSpeed) && sleepSpeed > 0
+  return typeof sleepSpeed === "number" &&
+    Number.isFinite(sleepSpeed) &&
+    sleepSpeed > 0
     ? sleepSpeed
     : DEFAULT_QUIESCENT_SPEED
 }

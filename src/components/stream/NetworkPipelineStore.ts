@@ -45,7 +45,11 @@ import {
 import { DEFAULT_TENSION_CONFIG } from "./networkTypes"
 import type { Datum } from "../charts/shared/datumTypes"
 import { NetworkPipelineUpdateResults } from "./networkPipelineUpdateResults"
-import { attachUpdateResultStore, type UpdateResult, type UpdateResultStore } from "./pipelineUpdateStore"
+import {
+  attachUpdateResultStore,
+  type UpdateResult,
+  type UpdateResultStore
+} from "./pipelineUpdateStore"
 import { runNetworkCustomLayout } from "./networkCustomLayoutRunner"
 import {
   restyleNetworkCustomScene,
@@ -244,10 +248,12 @@ export class NetworkPipelineStore implements UpdateResultStore {
     if (config.layoutSelection === undefined && prev.layoutSelection != null) {
       nextConfig.layoutSelection = prev.layoutSelection
     }
-    const changedConfigKeys = [...new Set([...Object.keys(prev), ...Object.keys(nextConfig)])].filter(
+    const changedConfigKeys = [
+      ...new Set([...Object.keys(prev), ...Object.keys(nextConfig)])
+    ].filter(
       (key) =>
         (prev as unknown as Record<string, unknown>)[key] !==
-        (nextConfig as unknown as Record<string, unknown>)[key],
+        (nextConfig as unknown as Record<string, unknown>)[key]
     )
     this.config = nextConfig
     this.tensionConfig = {
@@ -297,7 +303,8 @@ export class NetworkPipelineStore implements UpdateResultStore {
 
     this.nodes.clear()
     this.edges.clear()
-    this._decaySortedNodes = null; this._networkDecayCache = null
+    this._decaySortedNodes = null
+    this._networkDecayCache = null
 
     // Stash hierarchy root on config for the plugin to read
     this.config.__hierarchyRoot = rootData
@@ -376,7 +383,8 @@ export class NetworkPipelineStore implements UpdateResultStore {
 
     this.nodes.clear()
     this.edges.clear()
-    this._decaySortedNodes = null; this._networkDecayCache = null
+    this._decaySortedNodes = null
+    this._networkDecayCache = null
 
     // Build node map
     for (const raw of rawNodes) {
@@ -446,7 +454,7 @@ export class NetworkPipelineStore implements UpdateResultStore {
     rawNodes: Datum[],
     rawEdges: Datum[],
     size: [number, number],
-    options?: { deferLayout?: boolean },
+    options?: { deferLayout?: boolean }
   ): UpdateResult {
     this.ingestBounded(rawNodes, rawEdges, size, options)
     return this.updateResults.last
@@ -495,7 +503,8 @@ export class NetworkPipelineStore implements UpdateResultStore {
     let topologyChanged = false
     const now = this.currentTime()
     this.lastIngestTime = now
-    this._decaySortedNodes = null; this._networkDecayCache = null
+    this._decaySortedNodes = null
+    this._networkDecayCache = null
 
     if (!this.nodes.has(source)) {
       this.nodes.set(source, createNode(source))
@@ -534,12 +543,11 @@ export class NetworkPipelineStore implements UpdateResultStore {
       topologyChanged = true
     }
 
-    const needsRelayout = (
+    const needsRelayout =
       isFirst ||
       topologyChanged ||
       valueChanged ||
       this.tension >= this.tensionConfig.threshold
-    )
     this.updateResults.recordData("ingest", 1)
     return needsRelayout
   }
@@ -625,7 +633,8 @@ export class NetworkPipelineStore implements UpdateResultStore {
     if (plugin.hierarchical && nodesArr.length > 0) {
       this.nodes.clear()
       this.edges.clear()
-      this._decaySortedNodes = null; this._networkDecayCache = null
+      this._decaySortedNodes = null
+      this._networkDecayCache = null
       for (const node of nodesArr) {
         this.nodes.set(node.id, node)
       }
@@ -862,7 +871,10 @@ export class NetworkPipelineStore implements UpdateResultStore {
       this._customRestyleEdge = result.restyleEdge
       this.hasCustomRestyle = !!(result.restyle || result.restyleEdge)
       if (this.hasCustomRestyle) {
-        this._baseStyles = snapshotNetworkCustomStyles(this.sceneNodes, this.sceneEdges)
+        this._baseStyles = snapshotNetworkCustomStyles(
+          this.sceneNodes,
+          this.sceneEdges
+        )
         this.restyleScene(this.config.layoutSelection ?? null)
       }
       warnCustomLayoutDiagnostics({
@@ -1352,7 +1364,6 @@ export class NetworkPipelineStore implements UpdateResultStore {
     })
   }
 
-
   // ── Public accessors ──────────────────────────────────────────────────
 
   getLayoutData(): { nodes: RealtimeNode[]; edges: RealtimeEdge[] } {
@@ -1501,7 +1512,8 @@ export class NetworkPipelineStore implements UpdateResultStore {
   clear(): void {
     this.nodes.clear()
     this.edges.clear()
-    this._decaySortedNodes = null; this._networkDecayCache = null
+    this._decaySortedNodes = null
+    this._networkDecayCache = null
     this._decayAgeMap = null
     // Invalidate the lazily-built node spatial index AND the materialized
     // node/edge array caches. These hold references to the actual node/edge

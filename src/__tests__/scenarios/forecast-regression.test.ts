@@ -10,7 +10,7 @@ import { describe, it, expect } from "vitest"
 import {
   buildForecast,
   createSegmentLineStyle,
-  SEGMENT_FIELD,
+  SEGMENT_FIELD
 } from "../../components/charts/shared/statisticalOverlays"
 import type { ForecastConfig } from "../../components/charts/shared/statisticalOverlays"
 
@@ -20,15 +20,20 @@ import type { ForecastConfig } from "../../components/charts/shared/statisticalO
 function linearData(n: number, slope: number, intercept: number) {
   return Array.from({ length: n }, (_, i) => ({
     x: i,
-    y: slope * i + intercept,
+    y: slope * i + intercept
   }))
 }
 
 /** Create data with known noise pattern */
-function noisyLinearData(n: number, slope: number, intercept: number, noise: number[]) {
+function noisyLinearData(
+  n: number,
+  slope: number,
+  intercept: number,
+  noise: number[]
+) {
   return Array.from({ length: n }, (_, i) => ({
     x: i,
-    y: slope * i + intercept + (noise[i % noise.length] || 0),
+    y: slope * i + intercept + (noise[i % noise.length] || 0)
   }))
 }
 
@@ -40,7 +45,7 @@ describe("Forecast Regression Correctness", () => {
     const data = linearData(20, 3, 10) // y = 3x + 10
     const result = buildForecast(data, "x", "y", {
       trainEnd: 15,
-      steps: 5,
+      steps: 5
     })
 
     const forecastPoints = result.processedData.filter(
@@ -60,7 +65,7 @@ describe("Forecast Regression Correctness", () => {
     const result = buildForecast(data, "x", "y", {
       trainEnd: 20,
       steps: 10,
-      confidence: 0.95,
+      confidence: 0.95
     })
 
     const forecastWithBounds = result.processedData
@@ -92,7 +97,7 @@ describe("Forecast Regression Correctness", () => {
     const data = linearData(30, 1, 0)
     const result = buildForecast(data, "x", "y", {
       trainEnd: 15,
-      steps: 5,
+      steps: 5
     })
 
     const sorted = result.processedData.sort((a, b) => a.x - b.x)
@@ -119,12 +124,11 @@ describe("Forecast Regression Correctness", () => {
     const result = buildForecast(data, "x", "y", {
       trainEnd: 15,
       steps: 5,
-      confidence: 0.95,
+      confidence: 0.95
     })
 
     const forecastPoints = result.processedData.filter(
-      (d) =>
-        d[SEGMENT_FIELD] === "forecast" && d.__forecastUpper !== undefined
+      (d) => d[SEGMENT_FIELD] === "forecast" && d.__forecastUpper !== undefined
     )
 
     for (const fp of forecastPoints) {
@@ -166,17 +170,23 @@ describe("Forecast Regression Correctness", () => {
       { x: 4, y: 25, train: false, fc: false },
       { x: 5, y: 28, train: false, fc: true },
       { x: 6, y: 30, train: false, fc: true },
-      { x: 7, y: 33, train: false, fc: true },
+      { x: 7, y: 33, train: false, fc: true }
     ]
 
     const result = buildForecast(data, "x", "y", {
       isTraining: "train",
-      isForecast: "fc",
+      isForecast: "fc"
     })
 
-    const training = result.processedData.filter((d) => d[SEGMENT_FIELD] === "training")
-    const observed = result.processedData.filter((d) => d[SEGMENT_FIELD] === "observed")
-    const forecast = result.processedData.filter((d) => d[SEGMENT_FIELD] === "forecast")
+    const training = result.processedData.filter(
+      (d) => d[SEGMENT_FIELD] === "training"
+    )
+    const observed = result.processedData.filter(
+      (d) => d[SEGMENT_FIELD] === "observed"
+    )
+    const forecast = result.processedData.filter(
+      (d) => d[SEGMENT_FIELD] === "forecast"
+    )
 
     // All three segments should have data (including boundary duplicates)
     expect(training.length).toBeGreaterThanOrEqual(3)
@@ -191,11 +201,11 @@ describe("Forecast Regression Correctness", () => {
       { x: 1, y: 100, isAnomaly: true }, // anomaly
       { x: 2, y: 12, isAnomaly: false },
       { x: 3, y: -50, isAnomaly: true }, // anomaly
-      { x: 4, y: 11, isAnomaly: false },
+      { x: 4, y: 11, isAnomaly: false }
     ]
 
     const result = buildForecast(data, "x", "y", {
-      isAnomaly: "isAnomaly",
+      isAnomaly: "isAnomaly"
     })
 
     const highlight = result.annotations.find((a) => a.type === "highlight")
@@ -215,13 +225,13 @@ describe("Forecast Regression Correctness", () => {
       stroke: "#333",
       strokeWidth: 2,
       opacity: 0.9,
-      strokeLinecap: "round" as const,
+      strokeLinecap: "round" as const
     })
 
     const config: ForecastConfig = {
       trainDasharray: "10,5",
       forecastDasharray: "3,3",
-      color: "#0066ff",
+      color: "#0066ff"
     }
 
     const styleFn = createSegmentLineStyle(baseStyle, config)

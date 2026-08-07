@@ -7,19 +7,21 @@ import StreamPhysicsFrame from "./physics/StreamPhysicsFrame"
 import { createFrameScheduler } from "./test-utils/frameScheduler"
 import {
   setupCanvasMock,
-  type CanvasContextMock,
+  type CanvasContextMock
 } from "../../test-utils/canvasMock"
 
 interface CanvasHostFamily {
   name: string
   renderFrame: (
     backgroundGraphics: React.ReactNode | undefined,
-    scheduler: ReturnType<typeof createFrameScheduler>,
+    scheduler: ReturnType<typeof createFrameScheduler>
   ) => React.ReactElement
 }
 
 const networkNodes = [{ id: "source" }, { id: "target" }]
-const networkEdges = [{ id: "edge", source: "source", target: "target", value: 1 }]
+const networkEdges = [
+  { id: "edge", source: "source", target: "target", value: 1 }
+]
 
 const canvasHostFamilies: readonly CanvasHostFamily[] = [
   {
@@ -35,7 +37,7 @@ const canvasHostFamilies: readonly CanvasHostFamily[] = [
         size={[220, 140]}
         frameScheduler={scheduler.scheduler}
       />
-    ),
+    )
   },
   {
     name: "geo",
@@ -51,7 +53,7 @@ const canvasHostFamilies: readonly CanvasHostFamily[] = [
         size={[220, 140]}
         frameScheduler={scheduler.scheduler}
       />
-    ),
+    )
   },
   {
     name: "physics",
@@ -63,8 +65,8 @@ const canvasHostFamilies: readonly CanvasHostFamily[] = [
         size={[220, 140]}
         frameScheduler={scheduler.scheduler}
       />
-    ),
-  },
+    )
+  }
 ]
 
 describe("Canvas frame-host migration", () => {
@@ -75,7 +77,7 @@ describe("Canvas frame-host migration", () => {
     restoreCanvas = setupCanvasMock({ stubRaf: "noop" })
     context = HTMLCanvasElement.prototype.getContext.call(
       document.createElement("canvas"),
-      "2d",
+      "2d"
     ) as unknown as CanvasContextMock
   })
 
@@ -87,13 +89,13 @@ describe("Canvas frame-host migration", () => {
 
   it.each(canvasHostFamilies)(
     "$name uses the shared SVG background placement and repaints when it changes",
-    family => {
+    (family) => {
       const scheduler = createFrameScheduler(0)
       const view = render(family.renderFrame(undefined, scheduler))
       act(() => scheduler.flush(0))
       ;(context.clearRect as ReturnType<typeof vi.fn>).mockClear()
       const fillStyles: string[] = []
-      const fillRect = context.fillRect as ((...args: unknown[]) => unknown)
+      const fillRect = context.fillRect as (...args: unknown[]) => unknown
       context.fillRect = vi.fn((...args: unknown[]) => {
         fillStyles.push(String(context.fillStyle))
         return fillRect(...args)
@@ -107,15 +109,17 @@ describe("Canvas frame-host migration", () => {
             height={133}
             fill="#dbeafe"
           />,
-          scheduler,
-        ),
+          scheduler
+        )
       )
       act(() => scheduler.flush(16))
 
       const background = view.getByTestId("canvas-host-background")
-      expect(background.parentElement?.getAttribute("transform")).toBe("translate(11,7)")
+      expect(background.parentElement?.getAttribute("transform")).toBe(
+        "translate(11,7)"
+      )
       expect(context.clearRect).toHaveBeenCalled()
       expect(fillStyles).not.toContain("#ffffff")
-    },
+    }
   )
 })

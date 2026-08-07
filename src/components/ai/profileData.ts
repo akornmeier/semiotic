@@ -1,13 +1,21 @@
 import type { Datum } from "../charts/shared/datumTypes"
 import { summarizeData, type FieldSummary } from "../data/DataSummarizer"
-import type { ChartDataProfile, FieldCandidate, FieldKind } from "./chartCapabilityTypes"
+import type {
+  ChartDataProfile,
+  FieldCandidate,
+  FieldKind
+} from "./chartCapabilityTypes"
 import { profileNumericFields } from "../data/auditData"
 
-const X_FIELD_HINT = /^(x|index|rank|order|step|sequence|year|quarter|qtr|fiscal|month|week|day|date|time|timestamp)$/i
-const Y_FIELD_HINT = /^(y|value|amount|total|count|revenue|sales|price|score|rate|population|measure)$/i
+const X_FIELD_HINT =
+  /^(x|index|rank|order|step|sequence|year|quarter|qtr|fiscal|month|week|day|date|time|timestamp)$/i
+const Y_FIELD_HINT =
+  /^(y|value|amount|total|count|revenue|sales|price|score|rate|population|measure)$/i
 const SIZE_FIELD_HINT = /(size|magnitude|volume|weight|count|amount)/i
-const CATEGORY_FIELD_HINT = /^(category|label|name|type|group|region|segment|kind|class)$/i
-const SERIES_FIELD_HINT = /^(series|group|type|category|segment|cohort|product)$/i
+const CATEGORY_FIELD_HINT =
+  /^(category|label|name|type|group|region|segment|kind|class)$/i
+const SERIES_FIELD_HINT =
+  /^(series|group|type|category|segment|cohort|product)$/i
 
 const NUMERIC_LIKE_FOR_SIZE = new Set<FieldKind>(["numeric"])
 const NUMERIC_OR_TIME_FOR_X = new Set<FieldKind>(["numeric", "date"])
@@ -57,23 +65,30 @@ function rankCandidates(
     if (summary.type === "categorical") {
       distinctCount = summary.distinctCount
       // Categories with too few or too many values are less useful
-      if (distinctCount && distinctCount >= 2 && distinctCount <= 12) quality += 0.2
+      if (distinctCount && distinctCount >= 2 && distinctCount <= 12)
+        quality += 0.2
       if (distinctCount && distinctCount > 50) quality -= 0.2
     }
     if (summary.type === "numeric") {
       // Stable numerics with a real range score better
-      if (Number.isFinite(summary.min) && Number.isFinite(summary.max) && summary.max > summary.min) quality += 0.1
+      if (
+        Number.isFinite(summary.min) &&
+        Number.isFinite(summary.max) &&
+        summary.max > summary.min
+      )
+        quality += 0.1
     }
 
     const candidate: FieldCandidate = {
       field,
       kind,
       quality: Math.max(0, Math.min(1, quality)),
-      distinctCount,
+      distinctCount
     }
     if (options.computeMonotonic && (kind === "numeric" || kind === "date")) {
       candidate.monotonic = monotonic(data, field)
-      if (candidate.monotonic) candidate.quality = Math.min(1, candidate.quality + 0.2)
+      if (candidate.monotonic)
+        candidate.quality = Math.min(1, candidate.quality + 0.2)
     }
     out.push(candidate)
   }
@@ -109,7 +124,11 @@ interface InferStructure {
   hasGeo: boolean
   network?: { nodes: ReadonlyArray<Datum>; edges: ReadonlyArray<Datum> }
   hierarchy?: Datum
-  geo?: { features: ReadonlyArray<Datum>; points?: ReadonlyArray<Datum>; flows?: ReadonlyArray<Datum> }
+  geo?: {
+    features: ReadonlyArray<Datum>
+    points?: ReadonlyArray<Datum>
+    flows?: ReadonlyArray<Datum>
+  }
 }
 
 function inferStructure(rawInput: unknown): InferStructure {
@@ -122,21 +141,33 @@ function inferStructure(rawInput: unknown): InferStructure {
         hasGeo: true,
         geo: {
           features: obj.features as ReadonlyArray<Datum>,
-          points: Array.isArray(obj.points) ? (obj.points as ReadonlyArray<Datum>) : undefined,
-          flows: Array.isArray(obj.flows) ? (obj.flows as ReadonlyArray<Datum>) : undefined,
-        },
+          points: Array.isArray(obj.points)
+            ? (obj.points as ReadonlyArray<Datum>)
+            : undefined,
+          flows: Array.isArray(obj.flows)
+            ? (obj.flows as ReadonlyArray<Datum>)
+            : undefined
+        }
       }
     }
     if (Array.isArray(obj.children)) {
-      return { hasHierarchy: true, hasNetwork: false, hasGeo: false, hierarchy: obj as Datum }
+      return {
+        hasHierarchy: true,
+        hasNetwork: false,
+        hasGeo: false,
+        hierarchy: obj as Datum
+      }
     }
-    if (Array.isArray(obj.nodes) && (Array.isArray(obj.edges) || Array.isArray(obj.links))) {
+    if (
+      Array.isArray(obj.nodes) &&
+      (Array.isArray(obj.edges) || Array.isArray(obj.links))
+    ) {
       const edges = (obj.edges ?? obj.links) as ReadonlyArray<Datum>
       return {
         hasHierarchy: false,
         hasNetwork: true,
         hasGeo: false,
-        network: { nodes: obj.nodes as ReadonlyArray<Datum>, edges },
+        network: { nodes: obj.nodes as ReadonlyArray<Datum>, edges }
       }
     }
   }
@@ -148,14 +179,21 @@ function inferStructure(rawInput: unknown): InferStructure {
 // is conceptually an edge in a network — even though the rows themselves are
 // a flat array, not a {nodes, edges} object. Recognising this pattern lets
 // SankeyDiagram, ProcessSankey, ChordDiagram, and ForceDirectedGraph fit.
-const SOURCE_FIELD_PATTERNS = /^(source|from|origin|stage|currentstage|sourcestage|fromstage)$/i
+const SOURCE_FIELD_PATTERNS =
+  /^(source|from|origin|stage|currentstage|sourcestage|fromstage)$/i
 const TARGET_FIELD_PATTERNS =
   /^(target|to|destination|nextstage|next|targetstage|tostage|destinationstage|status)$/i
-const TRANSITION_START_PATTERNS = /^(starttime|startedat|enteredat|startdate|start|timestamp|date|time)$/i
-const TRANSITION_END_PATTERNS = /^(endtime|endedat|exitedat|completedat|finishtime|enddate|end)$/i
-const TRANSITION_VALUE_PATTERNS = /^(value|weight|amount|count|magnitude|volume)$/i
+const TRANSITION_START_PATTERNS =
+  /^(starttime|startedat|enteredat|startdate|start|timestamp|date|time)$/i
+const TRANSITION_END_PATTERNS =
+  /^(endtime|endedat|exitedat|completedat|finishtime|enddate|end)$/i
+const TRANSITION_VALUE_PATTERNS =
+  /^(value|weight|amount|count|magnitude|volume)$/i
 
-function findField(fieldNames: ReadonlyArray<string>, pattern: RegExp): string | undefined {
+function findField(
+  fieldNames: ReadonlyArray<string>,
+  pattern: RegExp
+): string | undefined {
   return fieldNames.find((f) => pattern.test(f))
 }
 
@@ -169,7 +207,7 @@ function findField(fieldNames: ReadonlyArray<string>, pattern: RegExp): string |
  * source and target aren't both present, or every row has source === target).
  */
 function detectTransitionNetwork(
-  rows: ReadonlyArray<Datum>,
+  rows: ReadonlyArray<Datum>
 ): { nodes: ReadonlyArray<Datum>; edges: ReadonlyArray<Datum> } | null {
   if (rows.length < 3) return null
   const firstRow = rows[0]
@@ -209,8 +247,10 @@ function detectTransitionNetwork(
   for (const row of validRows) {
     const sourceLabel = String(row[sourceField]).trim()
     const targetLabel = String(row[targetField]).trim()
-    if (!nodes.has(sourceLabel)) nodes.set(sourceLabel, { id: sourceLabel, label: sourceLabel })
-    if (!nodes.has(targetLabel)) nodes.set(targetLabel, { id: targetLabel, label: targetLabel })
+    if (!nodes.has(sourceLabel))
+      nodes.set(sourceLabel, { id: sourceLabel, label: sourceLabel })
+    if (!nodes.has(targetLabel))
+      nodes.set(targetLabel, { id: targetLabel, label: targetLabel })
 
     const edgeKey = `${sourceLabel}->${targetLabel}`
     const weight = valueField ? Number(row[valueField]) : 1
@@ -225,7 +265,7 @@ function detectTransitionNetwork(
         source: sourceLabel,
         target: targetLabel,
         ...(startTimeField ? { startTime: row[startTimeField] } : {}),
-        ...(endTimeField ? { endTime: row[endTimeField] } : {}),
+        ...(endTimeField ? { endTime: row[endTimeField] } : {})
       })
     }
   }
@@ -273,12 +313,44 @@ export function profileData(
     }
   }
 
-  const xCandidates = rankCandidates(summary.fields, rows, NUMERIC_OR_TIME_FOR_X, X_FIELD_HINT, { computeMonotonic: true })
-  const yCandidates = rankCandidates(summary.fields, rows, NUMERIC_FOR_Y, Y_FIELD_HINT)
-  const sizeCandidates = rankCandidates(summary.fields, rows, NUMERIC_LIKE_FOR_SIZE, SIZE_FIELD_HINT)
-  const categoryCandidates = rankCandidates(summary.fields, rows, CATEGORICAL_LIKE, CATEGORY_FIELD_HINT)
-  const seriesCandidates = rankCandidates(summary.fields, rows, CATEGORICAL_LIKE, SERIES_FIELD_HINT)
-  const timeCandidates = rankCandidates(summary.fields, rows, DATE_FOR_TIME, /(date|time|timestamp)/i, { computeMonotonic: true })
+  const xCandidates = rankCandidates(
+    summary.fields,
+    rows,
+    NUMERIC_OR_TIME_FOR_X,
+    X_FIELD_HINT,
+    { computeMonotonic: true }
+  )
+  const yCandidates = rankCandidates(
+    summary.fields,
+    rows,
+    NUMERIC_FOR_Y,
+    Y_FIELD_HINT
+  )
+  const sizeCandidates = rankCandidates(
+    summary.fields,
+    rows,
+    NUMERIC_LIKE_FOR_SIZE,
+    SIZE_FIELD_HINT
+  )
+  const categoryCandidates = rankCandidates(
+    summary.fields,
+    rows,
+    CATEGORICAL_LIKE,
+    CATEGORY_FIELD_HINT
+  )
+  const seriesCandidates = rankCandidates(
+    summary.fields,
+    rows,
+    CATEGORICAL_LIKE,
+    SERIES_FIELD_HINT
+  )
+  const timeCandidates = rankCandidates(
+    summary.fields,
+    rows,
+    DATE_FOR_TIME,
+    /(date|time|timestamp)/i,
+    { computeMonotonic: true }
+  )
 
   // x assignment proceeds in three tiers, each tagged so downstream logic
   // can tell *how confident* we are that x is meaningful:
@@ -289,9 +361,13 @@ export function profileData(
   // fallback, the lone categorical is more useful as `category` than `series`.
   const time = timeCandidates[0]?.field
   let x: string | undefined = time
-  let xProvenance: "time" | "named" | "scatter" | "none" = time ? "time" : "none"
+  let xProvenance: "time" | "named" | "scatter" | "none" = time
+    ? "time"
+    : "none"
   if (!x) {
-    const xNamed = xCandidates.find((c) => X_FIELD_HINT.test(c.field) && c.kind === "numeric")
+    const xNamed = xCandidates.find(
+      (c) => X_FIELD_HINT.test(c.field) && c.kind === "numeric"
+    )
     if (xNamed) {
       x = xNamed.field
       xProvenance = "named"
@@ -350,7 +426,7 @@ export function profileData(
       size: sizeCandidates,
       category: categoryCandidates,
       series: seriesCandidates,
-      time: timeCandidates,
+      time: timeCandidates
     },
     primary: { x, y, size, category, series, time },
     categoryCount,
@@ -365,6 +441,6 @@ export function profileData(
     xProvenance,
     network: structure.network,
     hierarchy: structure.hierarchy,
-    geo: structure.geo,
+    geo: structure.geo
   }
 }

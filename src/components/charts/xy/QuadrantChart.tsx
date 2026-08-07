@@ -4,7 +4,15 @@ import { filterSparseArray } from "../shared/sparseArray"
 import * as React from "react"
 import { useMemo, forwardRef, useRef } from "react"
 import StreamXYFrame from "../../stream/StreamXYFrame"
-import type { StreamXYFrameProps, StreamXYFrameHandle, CanvasRendererFn, SVGPreRendererFn, StreamScales, StreamLayout, SceneNode } from "../../stream/types"
+import type {
+  StreamXYFrameProps,
+  StreamXYFrameHandle,
+  CanvasRendererFn,
+  SVGPreRendererFn,
+  StreamScales,
+  StreamLayout,
+  SceneNode
+} from "../../stream/types"
 import type { RealtimeFrameHandle } from "../../realtime/types"
 import { getSize } from "../shared/colorUtils"
 import type { BaseChartProps, AxisConfig, ChartAccessor } from "../shared/types"
@@ -55,11 +63,14 @@ export type QuadrantsConfigOverride = {
   [TQuadrant in keyof QuadrantsConfig]?: Partial<QuadrantsConfig[TQuadrant]>
 }
 
-function mergeQuadrantConfig(defaultConfig: QuadrantConfig, override?: Partial<QuadrantConfig>): QuadrantConfig {
+function mergeQuadrantConfig(
+  defaultConfig: QuadrantConfig,
+  override?: Partial<QuadrantConfig>
+): QuadrantConfig {
   return {
     label: override?.label ?? defaultConfig.label,
     color: override?.color ?? defaultConfig.color,
-    opacity: override?.opacity ?? defaultConfig.opacity,
+    opacity: override?.opacity ?? defaultConfig.opacity
   }
 }
 
@@ -78,7 +89,8 @@ export interface CenterlineStyle {
 /**
  * QuadrantChart component props
  */
-export interface QuadrantChartProps<TDatum extends Datum = Datum> extends BaseChartProps, AxisConfig {
+export interface QuadrantChartProps<TDatum extends Datum = Datum>
+  extends BaseChartProps, AxisConfig {
   /** Array of data points */
   data?: TDatum[]
   /** Field name or function to access x values @default "x" */
@@ -177,7 +189,9 @@ export interface QuadrantChartProps<TDatum extends Datum = Datum> extends BaseCh
  * />
  * ```
  */
-export const QuadrantChart = forwardRef(function QuadrantChart<TDatum extends Datum = Datum>(props: QuadrantChartProps<TDatum>, ref: React.Ref<RealtimeFrameHandle>) {
+export const QuadrantChart = forwardRef(function QuadrantChart<
+  TDatum extends Datum = Datum
+>(props: QuadrantChartProps<TDatum>, ref: React.Ref<RealtimeFrameHandle>) {
   const frameRef = useRef<StreamXYFrameHandle>(null)
 
   useFrameImperativeHandle(ref, { variant: "xy", frameRef })
@@ -191,10 +205,10 @@ export const QuadrantChart = forwardRef(function QuadrantChart<TDatum extends Da
     title: props.title,
     xLabel: props.xLabel,
     yLabel: props.yLabel,
-      mobileInteraction: props.mobileInteraction,
+    mobileInteraction: props.mobileInteraction,
     mobileSemantics: props.mobileSemantics,
-    responsiveRules: props.responsiveRules,
-})
+    responsiveRules: props.responsiveRules
+  })
 
   const {
     data,
@@ -235,17 +249,41 @@ export const QuadrantChart = forwardRef(function QuadrantChart<TDatum extends Da
     color,
     stroke,
     strokeWidth,
-    opacity,
+    opacity
   } = props
 
-  const { width, height, enableHover, showGrid, showLegend, title, description, summary, accessibleTable, xLabel, yLabel } = resolved
+  const {
+    width,
+    height,
+    enableHover,
+    showGrid,
+    showLegend,
+    title,
+    description,
+    summary,
+    accessibleTable,
+    xLabel,
+    yLabel
+  } = resolved
 
   const quadrants = useMemo<QuadrantsConfig>(() => {
     return {
-      topLeft: mergeQuadrantConfig(DEFAULT_QUADRANTS.topLeft, quadrantsProp?.topLeft),
-      topRight: mergeQuadrantConfig(DEFAULT_QUADRANTS.topRight, quadrantsProp?.topRight),
-      bottomLeft: mergeQuadrantConfig(DEFAULT_QUADRANTS.bottomLeft, quadrantsProp?.bottomLeft),
-      bottomRight: mergeQuadrantConfig(DEFAULT_QUADRANTS.bottomRight, quadrantsProp?.bottomRight),
+      topLeft: mergeQuadrantConfig(
+        DEFAULT_QUADRANTS.topLeft,
+        quadrantsProp?.topLeft
+      ),
+      topRight: mergeQuadrantConfig(
+        DEFAULT_QUADRANTS.topRight,
+        quadrantsProp?.topRight
+      ),
+      bottomLeft: mergeQuadrantConfig(
+        DEFAULT_QUADRANTS.bottomLeft,
+        quadrantsProp?.bottomLeft
+      ),
+      bottomRight: mergeQuadrantConfig(
+        DEFAULT_QUADRANTS.bottomRight,
+        quadrantsProp?.bottomRight
+      )
     }
   }, [quadrantsProp])
 
@@ -279,7 +317,7 @@ export const QuadrantChart = forwardRef(function QuadrantChart<TDatum extends Da
     width,
     height,
     hasTitle: !!title,
-    axisChrome: resolveXYAxisChrome({ showAxes: resolved.showAxes, xLabel }),
+    axisChrome: resolveXYAxisChrome({ showAxes: resolved.showAxes, xLabel })
   })
 
   // ── Dev-mode warnings ─────────────────────────────────────────────────
@@ -296,18 +334,39 @@ export const QuadrantChart = forwardRef(function QuadrantChart<TDatum extends Da
   // We include the center point and add 10% padding.
   const dataExtents = useMemo(() => {
     if (!safeData.length) return undefined
-    const getX = typeof xAccessor === "function" ? xAccessor : (d: Datum) => +d[xAccessor as string]
-    const getY = typeof yAccessor === "function" ? yAccessor : (d: Datum) => +d[yAccessor as string]
-    let xMin = Infinity, xMax = -Infinity, yMin = Infinity, yMax = -Infinity
+    const getX =
+      typeof xAccessor === "function"
+        ? xAccessor
+        : (d: Datum) => +d[xAccessor as string]
+    const getY =
+      typeof yAccessor === "function"
+        ? yAccessor
+        : (d: Datum) => +d[yAccessor as string]
+    let xMin = Infinity,
+      xMax = -Infinity,
+      yMin = Infinity,
+      yMax = -Infinity
     for (const d of safeData) {
       const xv = getX(d as Datum)
       const yv = getY(d as Datum)
-      if (isFinite(xv)) { if (xv < xMin) xMin = xv; if (xv > xMax) xMax = xv }
-      if (isFinite(yv)) { if (yv < yMin) yMin = yv; if (yv > yMax) yMax = yv }
+      if (isFinite(xv)) {
+        if (xv < xMin) xMin = xv
+        if (xv > xMax) xMax = xv
+      }
+      if (isFinite(yv)) {
+        if (yv < yMin) yMin = yv
+        if (yv > yMax) yMax = yv
+      }
     }
     // Include center point in extents so it's always visible
-    if (xCenter != null && isFinite(xCenter)) { if (xCenter < xMin) xMin = xCenter; if (xCenter > xMax) xMax = xCenter }
-    if (yCenter != null && isFinite(yCenter)) { if (yCenter < yMin) yMin = yCenter; if (yCenter > yMax) yMax = yCenter }
+    if (xCenter != null && isFinite(xCenter)) {
+      if (xCenter < xMin) xMin = xCenter
+      if (xCenter > xMax) xMax = xCenter
+    }
+    if (yCenter != null && isFinite(yCenter)) {
+      if (yCenter < yMin) yMin = yCenter
+      if (yCenter > yMax) yMax = yCenter
+    }
     if (xMin === Infinity) return undefined
     // Add standard 10% padding so points aren't at the chart edge
     const xPad = (xMax - xMin) * 0.1 || 1
@@ -321,19 +380,25 @@ export const QuadrantChart = forwardRef(function QuadrantChart<TDatum extends Da
   const sizeDomain = useMemo(() => {
     if (!sizeBy || safeData.length === 0) return undefined
     const sizes = safeData
-      .map((d) => typeof sizeBy === "function" ? sizeBy(d) : d[sizeBy])
+      .map((d) => (typeof sizeBy === "function" ? sizeBy(d) : d[sizeBy]))
       .filter((v): v is number => typeof v === "number" && Number.isFinite(v))
     if (sizes.length === 0) return undefined
     return getMinMax(sizes)
   }, [safeData, sizeBy])
 
   // Resolve x/y accessors for quadrant coloring
-  const getXValue = useMemo(() =>
-    typeof xAccessor === "function" ? xAccessor : (d: Datum) => +d[xAccessor as string],
+  const getXValue = useMemo(
+    () =>
+      typeof xAccessor === "function"
+        ? xAccessor
+        : (d: Datum) => +d[xAccessor as string],
     [xAccessor]
   )
-  const getYValue = useMemo(() =>
-    typeof yAccessor === "function" ? yAccessor : (d: Datum) => +d[yAccessor as string],
+  const getYValue = useMemo(
+    () =>
+      typeof yAccessor === "function"
+        ? yAccessor
+        : (d: Datum) => +d[yAccessor as string],
     [yAccessor]
   )
 
@@ -341,43 +406,57 @@ export const QuadrantChart = forwardRef(function QuadrantChart<TDatum extends Da
   // `colorBy` is unset. When the centerlines aren't fully specified
   // (xCenter / yCenter is null), each point falls back to the
   // standard `color || DEFAULT_COLOR` resolution.
-  const quadrantFallbackFill = useMemo(() => (d: Datum) => {
-    const xVal = getXValue(d)
-    const yVal = getYValue(d)
-    const isRight = xCenter != null ? xVal >= xCenter : undefined
-    const isTop = yCenter != null ? yVal >= yCenter : undefined
-    if (isTop === undefined || isRight === undefined) return color || DEFAULT_COLOR
-    if (isTop && isRight) return quadrants.topRight.color
-    if (isTop && !isRight) return quadrants.topLeft.color
-    if (!isTop && isRight) return quadrants.bottomRight.color
-    return quadrants.bottomLeft.color
-  }, [getXValue, getYValue, xCenter, yCenter, quadrants, color])
+  const quadrantFallbackFill = useMemo(
+    () => (d: Datum) => {
+      const xVal = getXValue(d)
+      const yVal = getYValue(d)
+      const isRight = xCenter != null ? xVal >= xCenter : undefined
+      const isTop = yCenter != null ? yVal >= yCenter : undefined
+      if (isTop === undefined || isRight === undefined)
+        return color || DEFAULT_COLOR
+      if (isTop && isRight) return quadrants.topRight.color
+      if (isTop && !isRight) return quadrants.topLeft.color
+      if (!isTop && isRight) return quadrants.bottomRight.color
+      return quadrants.bottomLeft.color
+    },
+    [getXValue, getYValue, xCenter, yCenter, quadrants, color]
+  )
 
   // useMemo'd because `radiusFn` is a dep of useXYPointStyle's
   // internal memo — passing an inline literal would re-allocate the
   // returned `pointStyle` on every render.
   const sizedRadiusFn = useMemo(
-    () => sizeBy ? (d: Datum) => getSize(d, sizeBy, sizeRange, sizeDomain) : undefined,
-    [sizeBy, sizeRange, sizeDomain],
+    () =>
+      sizeBy
+        ? (d: Datum) => getSize(d, sizeBy, sizeRange, sizeDomain)
+        : undefined,
+    [sizeBy, sizeRange, sizeDomain]
   )
 
   const ruleContext = useMemo(
-    () => makeXYRuleContext(
-      xAccessor as string | ((d: Datum) => unknown),
-      yAccessor as string | ((d: Datum) => unknown),
-    ),
-    [xAccessor, yAccessor],
+    () =>
+      makeXYRuleContext(
+        xAccessor as string | ((d: Datum) => unknown),
+        yAccessor as string | ((d: Datum) => unknown)
+      ),
+    [xAccessor, yAccessor]
   )
 
   const pointStyle = useXYPointStyle({
-    colorBy, colorScale: setup.colorScale, color,
-    pointRadius, fillOpacity: pointOpacity,
+    colorBy,
+    colorScale: setup.colorScale,
+    color,
+    pointRadius,
+    fillOpacity: pointOpacity,
     radiusFn: sizedRadiusFn,
     fallbackFill: quadrantFallbackFill,
-    stroke, strokeWidth, opacity,
-    styleRules, ruleContext,
+    stroke,
+    strokeWidth,
+    opacity,
+    styleRules,
+    ruleContext,
     effectiveSelectionHook: setup.effectiveSelectionHook,
-    resolvedSelection: setup.resolvedSelection,
+    resolvedSelection: setup.resolvedSelection
   })
 
   // Default tooltip
@@ -398,19 +477,67 @@ export const QuadrantChart = forwardRef(function QuadrantChart<TDatum extends Da
     return undefined
   }, [safeData, xAccessor, yAccessor, colorBy, sizeBy])
 
-  const defaultTooltipContent = useMemo(() => buildDefaultTooltip([
-    ...(titleField ? [{ label: titleField, accessor: titleField, role: "title" as const }] : []),
-    { label: xLabel || accessorName(xAccessor), accessor: xAccessor, role: "x", format: xFormat },
-    { label: yLabel || accessorName(yAccessor), accessor: yAccessor, role: "y", format: yFormat },
-    ...(colorBy ? [{ label: accessorName(colorBy), accessor: colorBy, role: "color" as const }] : []),
-    ...(sizeBy ? [{ label: accessorName(sizeBy), accessor: sizeBy, role: "size" as const }] : []),
-  ]), [titleField, xAccessor, yAccessor, xLabel, yLabel, colorBy, sizeBy, xFormat, yFormat])
+  const defaultTooltipContent = useMemo(
+    () =>
+      buildDefaultTooltip([
+        ...(titleField
+          ? [
+              {
+                label: titleField,
+                accessor: titleField,
+                role: "title" as const
+              }
+            ]
+          : []),
+        {
+          label: xLabel || accessorName(xAccessor),
+          accessor: xAccessor,
+          role: "x",
+          format: xFormat
+        },
+        {
+          label: yLabel || accessorName(yAccessor),
+          accessor: yAccessor,
+          role: "y",
+          format: yFormat
+        },
+        ...(colorBy
+          ? [
+              {
+                label: accessorName(colorBy),
+                accessor: colorBy,
+                role: "color" as const
+              }
+            ]
+          : []),
+        ...(sizeBy
+          ? [
+              {
+                label: accessorName(sizeBy),
+                accessor: sizeBy,
+                role: "size" as const
+              }
+            ]
+          : [])
+      ]),
+    [
+      titleField,
+      xAccessor,
+      yAccessor,
+      xLabel,
+      yLabel,
+      colorBy,
+      sizeBy,
+      xFormat,
+      yFormat
+    ]
+  )
 
   // Validate data (after all hooks)
   const validationError = validateArrayData({
     componentName: "QuadrantChart",
     data: data,
-    accessors: { xAccessor, yAccessor },
+    accessors: { xAccessor, yAccessor }
   })
 
   // ── Quadrant canvas pre-renderer ──────────────────────────────────────
@@ -419,66 +546,79 @@ export const QuadrantChart = forwardRef(function QuadrantChart<TDatum extends Da
     const clStyle = {
       stroke: centerlineStyle.stroke || "#999",
       strokeWidth: centerlineStyle.strokeWidth ?? 1,
-      dashArray: centerlineStyle.strokeDasharray || [],
+      dashArray: centerlineStyle.strokeDasharray || []
     }
 
-    return [(ctx: CanvasRenderingContext2D, _nodes: SceneNode[], scales: StreamScales, layout: StreamLayout) => {
-      if (!scales?.x || !scales?.y) return
+    return [
+      (
+        ctx: CanvasRenderingContext2D,
+        _nodes: SceneNode[],
+        scales: StreamScales,
+        layout: StreamLayout
+      ) => {
+        if (!scales?.x || !scales?.y) return
 
-      const w = layout.width
-      const h = layout.height
-      const xC = xCenter != null ? scales.x(xCenter) : w / 2
-      const yC = yCenter != null ? scales.y(yCenter) : h / 2
+        const w = layout.width
+        const h = layout.height
+        const xC = xCenter != null ? scales.x(xCenter) : w / 2
+        const yC = yCenter != null ? scales.y(yCenter) : h / 2
 
-      // Skip drawing only if scales produce non-finite values (broken/uninitialized).
-      // When the center maps outside the chart area, we still draw — the clamp below
-      // pushes center lines to the edges so quadrant fills cover the full chart.
-      // This is important for streaming/push API where the domain evolves as data
-      // arrives and may not include the center point initially.
-      if (xCenter != null && !isFinite(xC)) return
-      if (yCenter != null && !isFinite(yC)) return
+        // Skip drawing only if scales produce non-finite values (broken/uninitialized).
+        // When the center maps outside the chart area, we still draw — the clamp below
+        // pushes center lines to the edges so quadrant fills cover the full chart.
+        // This is important for streaming/push API where the domain evolves as data
+        // arrives and may not include the center point initially.
+        if (xCenter != null && !isFinite(xC)) return
+        if (yCenter != null && !isFinite(yC)) return
 
-      // Clamp center lines to chart area
-      const cx = Math.max(0, Math.min(w, xC))
-      const cy = Math.max(0, Math.min(h, yC))
+        // Clamp center lines to chart area
+        const cx = Math.max(0, Math.min(w, xC))
+        const cy = Math.max(0, Math.min(h, yC))
 
-      // Draw quadrant fills
-      const quads: Array<{ config: QuadrantConfig; x: number; y: number; w: number; h: number }> = [
-        { config: quadrants.topLeft, x: 0, y: 0, w: cx, h: cy },
-        { config: quadrants.topRight, x: cx, y: 0, w: w - cx, h: cy },
-        { config: quadrants.bottomLeft, x: 0, y: cy, w: cx, h: h - cy },
-        { config: quadrants.bottomRight, x: cx, y: cy, w: w - cx, h: h - cy },
-      ]
+        // Draw quadrant fills
+        const quads: Array<{
+          config: QuadrantConfig
+          x: number
+          y: number
+          w: number
+          h: number
+        }> = [
+          { config: quadrants.topLeft, x: 0, y: 0, w: cx, h: cy },
+          { config: quadrants.topRight, x: cx, y: 0, w: w - cx, h: cy },
+          { config: quadrants.bottomLeft, x: 0, y: cy, w: cx, h: h - cy },
+          { config: quadrants.bottomRight, x: cx, y: cy, w: w - cx, h: h - cy }
+        ]
 
-      for (const q of quads) {
-        if (q.w <= 0 || q.h <= 0) continue
-        ctx.fillStyle = q.config.color
-        ctx.globalAlpha = q.config.opacity ?? 0.08
-        ctx.fillRect(q.x, q.y, q.w, q.h)
+        for (const q of quads) {
+          if (q.w <= 0 || q.h <= 0) continue
+          ctx.fillStyle = q.config.color
+          ctx.globalAlpha = q.config.opacity ?? 0.08
+          ctx.fillRect(q.x, q.y, q.w, q.h)
+        }
+        ctx.globalAlpha = 1
+
+        // Draw center lines
+        ctx.strokeStyle = clStyle.stroke
+        ctx.lineWidth = clStyle.strokeWidth
+        if (clStyle.dashArray.length > 0) {
+          ctx.setLineDash(clStyle.dashArray)
+        }
+
+        // Vertical center line
+        ctx.beginPath()
+        ctx.moveTo(cx, 0)
+        ctx.lineTo(cx, h)
+        ctx.stroke()
+
+        // Horizontal center line
+        ctx.beginPath()
+        ctx.moveTo(0, cy)
+        ctx.lineTo(w, cy)
+        ctx.stroke()
+
+        ctx.setLineDash([])
       }
-      ctx.globalAlpha = 1
-
-      // Draw center lines
-      ctx.strokeStyle = clStyle.stroke
-      ctx.lineWidth = clStyle.strokeWidth
-      if (clStyle.dashArray.length > 0) {
-        ctx.setLineDash(clStyle.dashArray)
-      }
-
-      // Vertical center line
-      ctx.beginPath()
-      ctx.moveTo(cx, 0)
-      ctx.lineTo(cx, h)
-      ctx.stroke()
-
-      // Horizontal center line
-      ctx.beginPath()
-      ctx.moveTo(0, cy)
-      ctx.lineTo(w, cy)
-      ctx.stroke()
-
-      ctx.setLineDash([])
-    }]
+    ]
   }, [xCenter, yCenter, quadrants, centerlineStyle])
 
   // Add label rendering to the canvas pre-renderer
@@ -533,7 +673,14 @@ export const QuadrantChart = forwardRef(function QuadrantChart<TDatum extends Da
     }
 
     return [...quadrantPreRenderers, labelRenderer]
-  }, [quadrantPreRenderers, showQuadrantLabels, quadrantLabelSize, quadrants, xCenter, yCenter])
+  }, [
+    quadrantPreRenderers,
+    showQuadrantLabels,
+    quadrantLabelSize,
+    quadrants,
+    xCenter,
+    yCenter
+  ])
 
   // Merge user canvasPreRenderers with quadrant renderers
   const mergedPreRenderers = useMemo(() => {
@@ -550,55 +697,123 @@ export const QuadrantChart = forwardRef(function QuadrantChart<TDatum extends Da
         ? Array.isArray(centerlineStyle.strokeDasharray)
           ? (centerlineStyle.strokeDasharray as number[]).join(",")
           : centerlineStyle.strokeDasharray
-        : undefined,
+        : undefined
     }
 
-    return [(_nodes: SceneNode[], scales: StreamScales, layout: StreamLayout): React.ReactNode => {
-      if (!scales?.x || !scales?.y) return null
-      const w = layout.width
-      const h = layout.height
-      const xC = xCenter != null ? scales.x(xCenter) : w / 2
-      const yC = yCenter != null ? scales.y(yCenter) : h / 2
-      if (xCenter != null && !isFinite(xC)) return null
-      if (yCenter != null && !isFinite(yC)) return null
-      const cx = Math.max(0, Math.min(w, xC))
-      const cy = Math.max(0, Math.min(h, yC))
+    return [
+      (
+        _nodes: SceneNode[],
+        scales: StreamScales,
+        layout: StreamLayout
+      ): React.ReactNode => {
+        if (!scales?.x || !scales?.y) return null
+        const w = layout.width
+        const h = layout.height
+        const xC = xCenter != null ? scales.x(xCenter) : w / 2
+        const yC = yCenter != null ? scales.y(yCenter) : h / 2
+        if (xCenter != null && !isFinite(xC)) return null
+        if (yCenter != null && !isFinite(yC)) return null
+        const cx = Math.max(0, Math.min(w, xC))
+        const cy = Math.max(0, Math.min(h, yC))
 
-      const quads = [
-        { config: quadrants.topLeft, x: 0, y: 0, w: cx, h: cy },
-        { config: quadrants.topRight, x: cx, y: 0, w: w - cx, h: cy },
-        { config: quadrants.bottomLeft, x: 0, y: cy, w: cx, h: h - cy },
-        { config: quadrants.bottomRight, x: cx, y: cy, w: w - cx, h: h - cy },
-      ]
-      const padding = 8
-      return (
-        <>
-          {quads.map((q, i) => q.w > 0 && q.h > 0 ? (
-            <rect key={`qf-${i}`} x={q.x} y={q.y} width={q.w} height={q.h}
-              fill={q.config.color} opacity={q.config.opacity ?? 0.08} />
-          ) : null)}
-          <line x1={cx} y1={0} x2={cx} y2={h}
-            stroke={clStyle.stroke} strokeWidth={clStyle.strokeWidth}
-            strokeDasharray={clStyle.dashArray} />
-          <line x1={0} y1={cy} x2={w} y2={cy}
-            stroke={clStyle.stroke} strokeWidth={clStyle.strokeWidth}
-            strokeDasharray={clStyle.dashArray} />
-          {showQuadrantLabels && (
-            <>
-              <text x={padding} y={padding + quadrantLabelSize} fill={quadrants.topLeft.color}
-                fontWeight={600} fontSize={quadrantLabelSize} opacity={0.5}>{quadrants.topLeft.label}</text>
-              <text x={w - padding} y={padding + quadrantLabelSize} fill={quadrants.topRight.color}
-                fontWeight={600} fontSize={quadrantLabelSize} opacity={0.5} textAnchor="end">{quadrants.topRight.label}</text>
-              <text x={padding} y={h - padding} fill={quadrants.bottomLeft.color}
-                fontWeight={600} fontSize={quadrantLabelSize} opacity={0.5}>{quadrants.bottomLeft.label}</text>
-              <text x={w - padding} y={h - padding} fill={quadrants.bottomRight.color}
-                fontWeight={600} fontSize={quadrantLabelSize} opacity={0.5} textAnchor="end">{quadrants.bottomRight.label}</text>
-            </>
-          )}
-        </>
-      )
-    }]
-  }, [xCenter, yCenter, quadrants, centerlineStyle, showQuadrantLabels, quadrantLabelSize])
+        const quads = [
+          { config: quadrants.topLeft, x: 0, y: 0, w: cx, h: cy },
+          { config: quadrants.topRight, x: cx, y: 0, w: w - cx, h: cy },
+          { config: quadrants.bottomLeft, x: 0, y: cy, w: cx, h: h - cy },
+          { config: quadrants.bottomRight, x: cx, y: cy, w: w - cx, h: h - cy }
+        ]
+        const padding = 8
+        return (
+          <>
+            {quads.map((q, i) =>
+              q.w > 0 && q.h > 0 ? (
+                <rect
+                  key={`qf-${i}`}
+                  x={q.x}
+                  y={q.y}
+                  width={q.w}
+                  height={q.h}
+                  fill={q.config.color}
+                  opacity={q.config.opacity ?? 0.08}
+                />
+              ) : null
+            )}
+            <line
+              x1={cx}
+              y1={0}
+              x2={cx}
+              y2={h}
+              stroke={clStyle.stroke}
+              strokeWidth={clStyle.strokeWidth}
+              strokeDasharray={clStyle.dashArray}
+            />
+            <line
+              x1={0}
+              y1={cy}
+              x2={w}
+              y2={cy}
+              stroke={clStyle.stroke}
+              strokeWidth={clStyle.strokeWidth}
+              strokeDasharray={clStyle.dashArray}
+            />
+            {showQuadrantLabels && (
+              <>
+                <text
+                  x={padding}
+                  y={padding + quadrantLabelSize}
+                  fill={quadrants.topLeft.color}
+                  fontWeight={600}
+                  fontSize={quadrantLabelSize}
+                  opacity={0.5}
+                >
+                  {quadrants.topLeft.label}
+                </text>
+                <text
+                  x={w - padding}
+                  y={padding + quadrantLabelSize}
+                  fill={quadrants.topRight.color}
+                  fontWeight={600}
+                  fontSize={quadrantLabelSize}
+                  opacity={0.5}
+                  textAnchor="end"
+                >
+                  {quadrants.topRight.label}
+                </text>
+                <text
+                  x={padding}
+                  y={h - padding}
+                  fill={quadrants.bottomLeft.color}
+                  fontWeight={600}
+                  fontSize={quadrantLabelSize}
+                  opacity={0.5}
+                >
+                  {quadrants.bottomLeft.label}
+                </text>
+                <text
+                  x={w - padding}
+                  y={h - padding}
+                  fill={quadrants.bottomRight.color}
+                  fontWeight={600}
+                  fontSize={quadrantLabelSize}
+                  opacity={0.5}
+                  textAnchor="end"
+                >
+                  {quadrants.bottomRight.label}
+                </text>
+              </>
+            )}
+          </>
+        )
+      }
+    ]
+  }, [
+    xCenter,
+    yCenter,
+    quadrants,
+    centerlineStyle,
+    showQuadrantLabels,
+    quadrantLabelSize
+  ])
 
   // Loading / empty state — returned only after every hook above has run, so
   // the hook count is identical whether or not data is present. Mounting empty
@@ -620,7 +835,9 @@ export const QuadrantChart = forwardRef(function QuadrantChart<TDatum extends Da
     size: [width, height],
     responsiveWidth: props.responsiveWidth,
     responsiveHeight: props.responsiveHeight,
-    ...(props.maxDevicePixelRatio !== undefined && { maxDevicePixelRatio: props.maxDevicePixelRatio }),
+    ...(props.maxDevicePixelRatio !== undefined && {
+      maxDevicePixelRatio: props.maxDevicePixelRatio
+    }),
     margin: setup.margin,
     showAxes: resolved.showAxes,
     xLabel,
@@ -629,7 +846,10 @@ export const QuadrantChart = forwardRef(function QuadrantChart<TDatum extends Da
     yFormat,
     enableHover,
     showGrid,
-    ...(dataExtents && { xExtent: dataExtents.xExtent, yExtent: dataExtents.yExtent }),
+    ...(dataExtents && {
+      xExtent: dataExtents.xExtent,
+      yExtent: dataExtents.yExtent
+    }),
     ...setup.legendBehaviorProps,
     ...(title && { title }),
     ...(description && { description }),
@@ -638,12 +858,15 @@ export const QuadrantChart = forwardRef(function QuadrantChart<TDatum extends Da
     ...(className && { className }),
     ...(props.animate != null && { animate: props.animate }),
     ...(props.axisExtent !== undefined && { axisExtent: props.axisExtent }),
-    ...(props.autoPlaceAnnotations !== undefined && { autoPlaceAnnotations: props.autoPlaceAnnotations }),
-    tooltipContent: tooltip === false
-      ? () => null
-      : (tooltip === true || tooltip === undefined)
-        ? defaultTooltipContent
-        : (normalizeTooltip(tooltip) || defaultTooltipContent),
+    ...(props.autoPlaceAnnotations !== undefined && {
+      autoPlaceAnnotations: props.autoPlaceAnnotations
+    }),
+    tooltipContent:
+      tooltip === false
+        ? () => null
+        : tooltip === true || tooltip === undefined
+          ? defaultTooltipContent
+          : normalizeTooltip(tooltip) || defaultTooltipContent,
     ...buildCustomBehaviorProps({
       linkedHover,
       selection,
@@ -652,7 +875,7 @@ export const QuadrantChart = forwardRef(function QuadrantChart<TDatum extends Da
       hoverHighlight,
       mobileInteraction: setup.mobileInteraction,
       customHoverBehavior: setup.customHoverBehavior,
-      customClickBehavior: setup.customClickBehavior,
+      customClickBehavior: setup.customClickBehavior
     }),
     ...(pointIdAccessor && { pointIdAccessor }),
     ...(annotations && annotations.length > 0 && { annotations }),
@@ -660,15 +883,31 @@ export const QuadrantChart = forwardRef(function QuadrantChart<TDatum extends Da
     ...setup.crosshairProps,
     ...frameProps,
     // Override pre-renderers after spread so user can't clobber quadrant renderers
-    ...(mergedPreRenderers.length > 0 && { canvasPreRenderers: mergedPreRenderers }),
-    svgPreRenderers,
+    ...(mergedPreRenderers.length > 0 && {
+      canvasPreRenderers: mergedPreRenderers
+    }),
+    svgPreRenderers
   }
 
-  if (validationError) return <ChartError componentName="QuadrantChart" message={validationError} width={width} height={height} />
+  if (validationError)
+    return (
+      <ChartError
+        componentName="QuadrantChart"
+        message={validationError}
+        width={width}
+        height={height}
+      />
+    )
 
-  return <SafeRender componentName="QuadrantChart" width={width} height={height}><StreamXYFrame ref={frameRef} {...streamProps} /></SafeRender>
+  return (
+    <SafeRender componentName="QuadrantChart" width={width} height={height}>
+      <StreamXYFrame ref={frameRef} {...streamProps} />
+    </SafeRender>
+  )
 }) as unknown as {
-  <TDatum extends Datum = Datum>(props: QuadrantChartProps<TDatum> & React.RefAttributes<RealtimeFrameHandle>): React.ReactElement | null
+  <TDatum extends Datum = Datum>(
+    props: QuadrantChartProps<TDatum> & React.RefAttributes<RealtimeFrameHandle>
+  ): React.ReactElement | null
   displayName?: string
 }
 QuadrantChart.displayName = "QuadrantChart"

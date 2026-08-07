@@ -49,13 +49,18 @@ interface VersionedSceneStore<Node> {
   version: number
 }
 
-interface GraphKeyboardParams<Node, Store extends VersionedSceneStore<Node>>
-  extends KeyboardInteractionParams<Store, Node> {
+interface GraphKeyboardParams<
+  Node,
+  Store extends VersionedSceneStore<Node>
+> extends KeyboardInteractionParams<Store, Node> {
   extractPoints: (scene: Node[]) => NavPoint[]
   toHover: (point: NavPoint, store: Store) => HoverData
 }
 
-function useGraphKeyboardNavigation<Node, Store extends VersionedSceneStore<Node>>({
+function useGraphKeyboardNavigation<
+  Node,
+  Store extends VersionedSceneStore<Node>
+>({
   storeRef,
   hoverRef,
   hoveredNodeRef,
@@ -68,101 +73,116 @@ function useGraphKeyboardNavigation<Node, Store extends VersionedSceneStore<Node
 }: GraphKeyboardParams<Node, Store>) {
   const kbFocusIndexRef = useRef(-1)
   const focusedNavPointRef = useRef<FocusedNavPoint | null>(null)
-  const navGraphCacheRef = useRef<{ version: number; graph: NavGraph } | null>(null)
+  const navGraphCacheRef = useRef<{ version: number; graph: NavGraph } | null>(
+    null
+  )
 
-  const onKeyDown = useCallback((event: KeyboardEvent) => {
-    if (isInteractiveKeyboardTarget(event)) return
-    const store = storeRef.current
-    if (!store) return
-    const clearFocus = () => {
-      kbFocusIndexRef.current = -1
-      focusedNavPointRef.current = null
-      hoverRef.current = null
-      if (hoveredNodeRef) hoveredNodeRef.current = null
-      setHoverPoint(null)
-      customHoverBehavior?.(null)
-      scheduleRender()
-    }
-    if (store.scene.length === 0) {
-      if (kbFocusIndexRef.current >= 0) clearFocus()
-      return
-    }
-
-    let graph: NavGraph
-    if (navGraphCacheRef.current?.version === store.version) {
-      graph = navGraphCacheRef.current.graph
-    } else {
-      const navPoints = extractPoints(store.scene)
-      if (navPoints.length === 0) {
+  const onKeyDown = useCallback(
+    (event: KeyboardEvent) => {
+      if (isInteractiveKeyboardTarget(event)) return
+      const store = storeRef.current
+      if (!store) return
+      const clearFocus = () => {
+        kbFocusIndexRef.current = -1
+        focusedNavPointRef.current = null
+        hoverRef.current = null
+        if (hoveredNodeRef) hoveredNodeRef.current = null
+        setHoverPoint(null)
+        customHoverBehavior?.(null)
+        scheduleRender()
+      }
+      if (store.scene.length === 0) {
         if (kbFocusIndexRef.current >= 0) clearFocus()
         return
       }
-      graph = buildNavGraph(navPoints)
-      navGraphCacheRef.current = { version: store.version, graph }
-    }
 
-    const requestedIndex = kbFocusIndexRef.current
-    let current = requestedIndex
-    if (current >= graph.flat.length) {
-      clearFocus()
-      current = -1
-    }
-    if ((event.key === "Enter" || event.key === " ") && current >= 0) {
-      event.preventDefault()
-      customClickBehavior?.(toHover(graph.flat[current], store), {
-        type: "activate",
-        inputType: "keyboard"
-      })
-      return
-    }
+      let graph: NavGraph
+      if (navGraphCacheRef.current?.version === store.version) {
+        graph = navGraphCacheRef.current.graph
+      } else {
+        const navPoints = extractPoints(store.scene)
+        if (navPoints.length === 0) {
+          if (kbFocusIndexRef.current >= 0) clearFocus()
+          return
+        }
+        graph = buildNavGraph(navPoints)
+        navGraphCacheRef.current = { version: store.version, graph }
+      }
 
-    if (current < 0) {
-      if (event.key === "Escape") return
-      const navigationKeys = [
-        "ArrowRight", "ArrowLeft", "ArrowUp", "ArrowDown",
-        "Home", "End", "PageUp", "PageDown"
-      ]
-      if (!navigationKeys.includes(event.key)) return
+      const requestedIndex = kbFocusIndexRef.current
+      let current = requestedIndex
+      if (current >= graph.flat.length) {
+        clearFocus()
+        current = -1
+      }
+      if ((event.key === "Enter" || event.key === " ") && current >= 0) {
+        event.preventDefault()
+        customClickBehavior?.(toHover(graph.flat[current], store), {
+          type: "activate",
+          inputType: "keyboard"
+        })
+        return
+      }
+
+      if (current < 0) {
+        if (event.key === "Escape") return
+        const navigationKeys = [
+          "ArrowRight",
+          "ArrowLeft",
+          "ArrowUp",
+          "ArrowDown",
+          "Home",
+          "End",
+          "PageUp",
+          "PageDown"
+        ]
+        if (!navigationKeys.includes(event.key)) return
+        event.preventDefault()
+        kbFocusIndexRef.current = 0
+        const point = graph.flat[0]
+        focusedNavPointRef.current = point
+        const hover = toHover(point, store)
+        hoverRef.current = hover
+        setHoverPoint(hover)
+        customHoverBehavior?.(hover, { type: "focus", inputType: "keyboard" })
+        scheduleRender()
+        return
+      }
+
+      const next = nextGraphIndex(
+        event.key,
+        resolvePosition(graph, current),
+        graph
+      )
+      if (next === null) return
       event.preventDefault()
-      kbFocusIndexRef.current = 0
-      const point = graph.flat[0]
+
+      if (next < 0) {
+        clearFocus()
+        return
+      }
+
+      kbFocusIndexRef.current = next
+      const point = graph.flat[next]
       focusedNavPointRef.current = point
       const hover = toHover(point, store)
       hoverRef.current = hover
       setHoverPoint(hover)
       customHoverBehavior?.(hover, { type: "focus", inputType: "keyboard" })
       scheduleRender()
-      return
-    }
-
-    const next = nextGraphIndex(event.key, resolvePosition(graph, current), graph)
-    if (next === null) return
-    event.preventDefault()
-
-    if (next < 0) {
-      clearFocus()
-      return
-    }
-
-    kbFocusIndexRef.current = next
-    const point = graph.flat[next]
-    focusedNavPointRef.current = point
-    const hover = toHover(point, store)
-    hoverRef.current = hover
-    setHoverPoint(hover)
-    customHoverBehavior?.(hover, { type: "focus", inputType: "keyboard" })
-    scheduleRender()
-  }, [
-    customClickBehavior,
-    customHoverBehavior,
-    extractPoints,
-    hoverRef,
-    hoveredNodeRef,
-    scheduleRender,
-    setHoverPoint,
-    storeRef,
-    toHover
-  ])
+    },
+    [
+      customClickBehavior,
+      customHoverBehavior,
+      extractPoints,
+      hoverRef,
+      hoveredNodeRef,
+      scheduleRender,
+      setHoverPoint,
+      storeRef,
+      toHover
+    ]
+  )
 
   return { kbFocusIndexRef, focusedNavPointRef, onKeyDown }
 }
@@ -173,15 +193,18 @@ export function useXYKeyboardNavigation(
   return useGraphKeyboardNavigation({
     ...params,
     extractPoints: extractXYNavPoints,
-    toHover: (point, store) => navPointToHover({
-      ...point,
-      datum: enrichDatumWithBand(point.datum, store.resolvedRibbons)
-    })
+    toHover: (point, store) =>
+      navPointToHover({
+        ...point,
+        datum: enrichDatumWithBand(point.datum, store.resolvedRibbons)
+      })
   })
 }
 
-interface OrdinalKeyboardParams
-  extends KeyboardInteractionParams<OrdinalPipelineStore, OrdinalSceneNode> {
+interface OrdinalKeyboardParams extends KeyboardInteractionParams<
+  OrdinalPipelineStore,
+  OrdinalSceneNode
+> {
   chartType: string
   oAccessor: unknown
   rAccessor: unknown
@@ -196,7 +219,7 @@ export function useOrdinalKeyboardNavigation({
   return useGraphKeyboardNavigation({
     ...params,
     extractPoints: extractOrdinalNavPoints,
-    toHover: point => ({
+    toHover: (point) => ({
       ...navPointToHover(point),
       __oAccessor: typeof oAccessor === "string" ? oAccessor : undefined,
       __rAccessor: typeof rAccessor === "string" ? rAccessor : undefined,
@@ -230,70 +253,77 @@ export function useGeoKeyboardNavigation({
   const kbFocusIndexRef = useRef(-1)
   const focusedNavPointRef = useRef<FocusedNavPoint | null>(null)
 
-  const onKeyDown = useCallback((event: KeyboardEvent) => {
-    if (isInteractiveKeyboardTarget(event)) return
-    const store = storeRef.current
-    if (!store) return
-    const clearFocus = () => {
-      kbFocusIndexRef.current = -1
-      focusedNavPointRef.current = null
-      hoverRef.current = null
-      if (hoveredNodeRef) hoveredNodeRef.current = null
-      setHoverPoint(null)
-      customHoverBehavior?.(null)
-      scheduleRender()
-    }
-    if (store.scene.length === 0) {
-      if (kbFocusIndexRef.current >= 0) clearFocus()
-      return
-    }
-    const navPoints = extractGeoNavPoints(store.scene)
-    if (navPoints.length === 0) {
-      if (kbFocusIndexRef.current >= 0) clearFocus()
-      return
-    }
+  const onKeyDown = useCallback(
+    (event: KeyboardEvent) => {
+      if (isInteractiveKeyboardTarget(event)) return
+      const store = storeRef.current
+      if (!store) return
+      const clearFocus = () => {
+        kbFocusIndexRef.current = -1
+        focusedNavPointRef.current = null
+        hoverRef.current = null
+        if (hoveredNodeRef) hoveredNodeRef.current = null
+        setHoverPoint(null)
+        customHoverBehavior?.(null)
+        scheduleRender()
+      }
+      if (store.scene.length === 0) {
+        if (kbFocusIndexRef.current >= 0) clearFocus()
+        return
+      }
+      const navPoints = extractGeoNavPoints(store.scene)
+      if (navPoints.length === 0) {
+        if (kbFocusIndexRef.current >= 0) clearFocus()
+        return
+      }
 
-    let current = kbFocusIndexRef.current
-    if (current >= navPoints.length) {
-      clearFocus()
-      current = -1
-    }
-    if ((event.key === "Enter" || event.key === " ") && current >= 0) {
+      let current = kbFocusIndexRef.current
+      if (current >= navPoints.length) {
+        clearFocus()
+        current = -1
+      }
+      if ((event.key === "Enter" || event.key === " ") && current >= 0) {
+        event.preventDefault()
+        customClickBehavior?.(geoPointToHover(navPoints[current]), {
+          type: "activate",
+          inputType: "keyboard"
+        })
+        return
+      }
+
+      const next = nextIndex(
+        event.key,
+        current < 0 ? -1 : current,
+        navPoints.length
+      )
+      if (next === null) return
       event.preventDefault()
-      customClickBehavior?.(geoPointToHover(navPoints[current]), {
-        type: "activate",
-        inputType: "keyboard"
-      })
-      return
-    }
 
-    const next = nextIndex(event.key, current < 0 ? -1 : current, navPoints.length)
-    if (next === null) return
-    event.preventDefault()
+      if (next < 0) {
+        clearFocus()
+        return
+      }
 
-    if (next < 0) {
-      clearFocus()
-      return
-    }
-
-    const index = current < 0 ? 0 : next
-    kbFocusIndexRef.current = index
-    const point = navPoints[index]
-    focusedNavPointRef.current = point
-    const hover = geoPointToHover(point)
-    hoverRef.current = hover
-    setHoverPoint(hover)
-    customHoverBehavior?.(hover, { type: "focus", inputType: "keyboard" })
-    scheduleRender()
-  }, [
-    customClickBehavior,
-    customHoverBehavior,
-    hoverRef,
-    hoveredNodeRef,
-    scheduleRender,
-    setHoverPoint,
-    storeRef
-  ])
+      const index = current < 0 ? 0 : next
+      kbFocusIndexRef.current = index
+      const point = navPoints[index]
+      focusedNavPointRef.current = point
+      const hover = geoPointToHover(point)
+      hoverRef.current = hover
+      setHoverPoint(hover)
+      customHoverBehavior?.(hover, { type: "focus", inputType: "keyboard" })
+      scheduleRender()
+    },
+    [
+      customClickBehavior,
+      customHoverBehavior,
+      hoverRef,
+      hoveredNodeRef,
+      scheduleRender,
+      setHoverPoint,
+      storeRef
+    ]
+  )
 
   return { kbFocusIndexRef, focusedNavPointRef, onKeyDown }
 }

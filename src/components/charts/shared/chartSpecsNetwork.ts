@@ -1,91 +1,189 @@
 import type { ChartSpec } from "./chartSpecCore"
-import {
-  ORIENTATION_ENUM
-} from "./chartSpecCore"
+import { ORIENTATION_ENUM } from "./chartSpecCore"
 
 export const NETWORK_CHART_SPECS: Record<string, ChartSpec> = {
   ForceDirectedGraph: {
     name: "ForceDirectedGraph",
     category: "network",
-    description: "Physics-based node-link diagram. Use for relationships, social networks, knowledge graphs.",
+    description:
+      "Physics-based node-link diagram. Use for relationships, social networks, knowledge graphs.",
     required: ["nodes", "edges"],
     dataShape: "network",
     dataAccessors: ["nodeIdAccessor", "sourceAccessor", "targetAccessor"],
     propBags: ["common"],
     ownProps: {
-      styleRules: { type: "array", omitFromSchema: true, description: "Declarative threshold-aware styling: ordered { when, style } rules, last-applicable rule wins. A rule's fill may be a color or a HatchFill descriptor." },
+      styleRules: {
+        type: "array",
+        omitFromSchema: true,
+        description:
+          "Declarative threshold-aware styling: ordered { when, style } rules, last-applicable rule wins. A rule's fill may be a color or a HatchFill descriptor."
+      },
       nodes: { type: "array", description: "Array of node objects" },
-      edges: { type: "array", description: "Array of edge objects with source and target" },
-      nodeIdAccessor: { type: ["string", "function"], default: "id", description: "Key for node unique identifier" },
+      edges: {
+        type: "array",
+        description: "Array of edge objects with source and target"
+      },
+      nodeIdAccessor: {
+        type: ["string", "function"],
+        default: "id",
+        description: "Key for node unique identifier"
+      },
       // Legacy casing remains accepted by the HOC through the 3.x line, but
       // schema-driven callers should use the canonical camelCase spelling.
-      nodeIDAccessor: { type: ["string", "function"], omitFromSchema: true, description: "Deprecated alias for nodeIdAccessor." },
-      sourceAccessor: { type: ["string", "function"], default: "source", description: "Key for edge source node ID" },
-      targetAccessor: { type: ["string", "function"], default: "target", description: "Key for edge target node ID" },
-      nodeLabel: { type: ["string", "function"], description: "Key or accessor for node labels" },
-      nodeSize: { type: ["number", "string", "function"], default: 8, description: "Fixed node radius or key for variable sizing" },
+      nodeIDAccessor: {
+        type: ["string", "function"],
+        omitFromSchema: true,
+        description: "Deprecated alias for nodeIdAccessor."
+      },
+      sourceAccessor: {
+        type: ["string", "function"],
+        default: "source",
+        description: "Key for edge source node ID"
+      },
+      targetAccessor: {
+        type: ["string", "function"],
+        default: "target",
+        description: "Key for edge target node ID"
+      },
+      nodeLabel: {
+        type: ["string", "function"],
+        description: "Key or accessor for node labels"
+      },
+      nodeSize: {
+        type: ["number", "string", "function"],
+        default: 8,
+        description: "Fixed node radius or key for variable sizing"
+      },
       nodeSizeRange: { type: "array", default: [5, 20] },
-      edgeWidth: { type: ["number", "string", "function"], default: 1, description: "Fixed edge width or key for variable width" },
+      edgeWidth: {
+        type: ["number", "string", "function"],
+        default: 1,
+        description: "Fixed edge width or key for variable width"
+      },
       edgeColor: { type: "string", default: "#999" },
       edgeOpacity: { type: "number", default: 0.6 },
-      nodeStroke: { type: "string", description: "Node-only outline color; overrides the generic stroke for nodes." },
-      nodeStrokeWidth: { type: "number", description: "Node-only outline width; overrides generic strokeWidth for nodes." },
-      iterations: { type: "number", default: 300, description: "Force simulation iterations" },
+      nodeStroke: {
+        type: "string",
+        description:
+          "Node-only outline color; overrides the generic stroke for nodes."
+      },
+      nodeStrokeWidth: {
+        type: "number",
+        description:
+          "Node-only outline width; overrides generic strokeWidth for nodes."
+      },
+      iterations: {
+        type: "number",
+        default: 300,
+        description: "Force simulation iterations"
+      },
       forceStrength: { type: "number", default: 0.1 },
-      layoutExecution: { type: "string", enum: ["auto", "worker", "sync"] as const, default: "auto", description: "Force layout execution: auto, worker, or sync" },
-      layoutLoadingContent: { type: ["boolean", "object"], omitFromSchema: true, description: "Content rendered while a worker layout is pending; false suppresses it." },
+      layoutExecution: {
+        type: "string",
+        enum: ["auto", "worker", "sync"] as const,
+        default: "auto",
+        description: "Force layout execution: auto, worker, or sync"
+      },
+      layoutLoadingContent: {
+        type: ["boolean", "object"],
+        omitFromSchema: true,
+        description:
+          "Content rendered while a worker layout is pending; false suppresses it."
+      },
       onLayoutStateChange: { type: "function", omitFromSchema: true },
-      showLabels: { type: "boolean", default: false },
+      showLabels: { type: "boolean", default: false }
     },
     capabilities: {
       renderModes: ["hybrid"],
-      supportsLegend: true, supportsSelection: true, supportsLinkedHover: true,
-      supportsPush: true, supportsSSR: true,
-      colorModel: "categorical", layoutMode: "plugin",
-      specialFeatures: ["force-simulation"],
-    },
+      supportsLegend: true,
+      supportsSelection: true,
+      supportsLinkedHover: true,
+      supportsPush: true,
+      supportsSSR: true,
+      colorModel: "categorical",
+      layoutMode: "plugin",
+      specialFeatures: ["force-simulation"]
+    }
   },
 
   SankeyDiagram: {
     name: "SankeyDiagram",
     category: "network",
-    description: "Flow diagram showing weighted connections between nodes. Use for flows, budgets, process mapping.",
+    description:
+      "Flow diagram showing weighted connections between nodes. Use for flows, budgets, process mapping.",
     required: ["edges"],
     dataShape: "network",
     dataAccessors: ["sourceAccessor", "targetAccessor"],
     propBags: ["common"],
     ownProps: {
-      styleRules: { type: "array", omitFromSchema: true, description: "Declarative threshold-aware styling: ordered { when, style } rules, last-applicable rule wins. A rule's fill may be a color or a HatchFill descriptor." },
-      edges: { type: "array", description: "Array of edge objects with source, target, and value" },
-      nodes: { type: "array", description: "Optional array of node objects (auto-derived from edges if omitted)" },
+      styleRules: {
+        type: "array",
+        omitFromSchema: true,
+        description:
+          "Declarative threshold-aware styling: ordered { when, style } rules, last-applicable rule wins. A rule's fill may be a color or a HatchFill descriptor."
+      },
+      edges: {
+        type: "array",
+        description: "Array of edge objects with source, target, and value"
+      },
+      nodes: {
+        type: "array",
+        description:
+          "Optional array of node objects (auto-derived from edges if omitted)"
+      },
       sourceAccessor: { type: ["string", "function"], default: "source" },
       targetAccessor: { type: ["string", "function"], default: "target" },
-      valueAccessor: { type: ["string", "function"], default: "value", description: "Key for edge flow value" },
+      valueAccessor: {
+        type: ["string", "function"],
+        default: "value",
+        description: "Key for edge flow value"
+      },
       nodeIdAccessor: { type: ["string", "function"], default: "id" },
-      edgeColorBy: { type: ["string", "function"], enum: ["source", "target", "gradient"] as const, default: "source", description: "How to color edges" },
-      orientation: { type: "string", enum: ORIENTATION_ENUM, default: "horizontal" },
-      nodeAlign: { type: "string", enum: ["justify", "left", "right", "center"] as const, default: "justify" },
+      edgeColorBy: {
+        type: ["string", "function"],
+        enum: ["source", "target", "gradient"] as const,
+        default: "source",
+        description: "How to color edges"
+      },
+      orientation: {
+        type: "string",
+        enum: ORIENTATION_ENUM,
+        default: "horizontal"
+      },
+      nodeAlign: {
+        type: "string",
+        enum: ["justify", "left", "right", "center"] as const,
+        default: "justify"
+      },
       nodePaddingRatio: { type: "number", default: 0.05 },
       nodeWidth: { type: "number", default: 15 },
-      nodeLabel: { type: ["string", "function"], description: "Key for node labels" },
+      nodeLabel: {
+        type: ["string", "function"],
+        description: "Key for node labels"
+      },
       showLabels: { type: "boolean", default: true },
       edgeOpacity: { type: "number", default: 0.5 },
       // `edgeSort` is a comparator function — runtime-only.
-      edgeSort: { type: "function", omitFromSchema: true },
+      edgeSort: { type: "function", omitFromSchema: true }
     },
     capabilities: {
       renderModes: ["hybrid"],
-      supportsLegend: true, supportsSelection: true, supportsLinkedHover: true,
-      supportsPush: true, supportsSSR: true,
-      colorModel: "categorical", layoutMode: "plugin",
-      specialFeatures: [],
-    },
+      supportsLegend: true,
+      supportsSelection: true,
+      supportsLinkedHover: true,
+      supportsPush: true,
+      supportsSSR: true,
+      colorModel: "categorical",
+      layoutMode: "plugin",
+      specialFeatures: []
+    }
   },
 
   ProcessSankey: {
     name: "ProcessSankey",
     category: "network",
-    description: "Temporal sankey with a real time axis. Edges carry startTime/endTime; nodes can declare an explicit xExtent lifetime. Use horizontal flow for operational timelines or vertical flow for history-river and lineage views.",
+    description:
+      "Temporal sankey with a real time axis. Edges carry startTime/endTime; nodes can declare an explicit xExtent lifetime. Use horizontal flow for operational timelines or vertical flow for history-river and lineage views.",
     // `edges` is intentionally NOT required: ProcessSankey supports
     // push-mode where edges arrives via the ref. Only `domain` is
     // structurally required because the time axis can't degrade
@@ -95,214 +193,479 @@ export const NETWORK_CHART_SPECS: Record<string, ChartSpec> = {
     dataAccessors: ["sourceAccessor", "targetAccessor"],
     propBags: ["common"],
     ownProps: {
-      edges: { type: "array", description: "Array of timed edge records with source, target, value, startTime, endTime. Omit for push-mode." },
-      nodes: { type: "array", description: "Optional array of node objects. Nodes may carry an `xExtent: [start, end]` to bound the lane explicitly." },
-      domain: { type: "array", description: "[tStart, tEnd] of the chart's time axis (required)." },
-      axisTicks: { type: "array", description: "Optional [{ date, label }] tick array for the time axis." },
+      edges: {
+        type: "array",
+        description:
+          "Array of timed edge records with source, target, value, startTime, endTime. Omit for push-mode."
+      },
+      nodes: {
+        type: "array",
+        description:
+          "Optional array of node objects. Nodes may carry an `xExtent: [start, end]` to bound the lane explicitly."
+      },
+      domain: {
+        type: "array",
+        description: "[tStart, tEnd] of the chart's time axis (required)."
+      },
+      axisTicks: {
+        type: "array",
+        description: "Optional [{ date, label }] tick array for the time axis."
+      },
       sourceAccessor: { type: ["string", "function"], default: "source" },
       targetAccessor: { type: ["string", "function"], default: "target" },
       valueAccessor: { type: ["string", "function"], default: "value" },
       nodeIdAccessor: { type: ["string", "function"], default: "id" },
-      nodeLabel: { type: ["string", "function"], description: "Key or accessor for visible lane labels; defaults to nodeIdAccessor." },
+      nodeLabel: {
+        type: ["string", "function"],
+        description:
+          "Key or accessor for visible lane labels; defaults to nodeIdAccessor."
+      },
       startTimeAccessor: { type: ["string", "function"], default: "startTime" },
       endTimeAccessor: { type: ["string", "function"], default: "endTime" },
-      systemInTimeAccessor: { type: ["string", "function"], description: "Optional source-side inventory arrival time, before the ribbon departs. Values before the visible domain fade inward from its opening boundary." },
-      systemOutTimeAccessor: { type: ["string", "function"], description: "Optional target-side inventory departure time, after the ribbon arrives." },
+      systemInTimeAccessor: {
+        type: ["string", "function"],
+        description:
+          "Optional source-side inventory arrival time, before the ribbon departs. Values before the visible domain fade inward from its opening boundary."
+      },
+      systemOutTimeAccessor: {
+        type: ["string", "function"],
+        description:
+          "Optional target-side inventory departure time, after the ribbon arrives."
+      },
       xExtentAccessor: { type: ["string", "function"], default: "xExtent" },
-      groupBy: { type: ["string", "function"], description: "Optional node key/accessor. Equal non-empty values form contiguous, stream-like lane blocks with a zero-pixel internal gutter by default." },
+      groupBy: {
+        type: ["string", "function"],
+        description:
+          "Optional node key/accessor. Equal non-empty values form contiguous, stream-like lane blocks with a zero-pixel internal gutter by default."
+      },
       edgeIdAccessor: { type: ["string", "function"], default: "id" },
-      orientation: { type: "string", enum: ["horizontal", "vertical"] as const, default: "horizontal", description: "Direction of time: left-to-right or top-to-bottom." },
-      legendPosition: { type: "string", enum: ["right", "left", "top", "bottom"] as const, default: "right" },
-      pairing: { type: "string", enum: ["value", "temporal"] as const, default: "temporal", description: "Edge-side pairing strategy at transit nodes." },
-      packing: { type: "string", enum: ["off", "reuse"] as const, default: "reuse", description: "Pack nodes with disjoint occupied-band windows into shared rows, favoring straight handoffs, matching process roles, and destination-coherent source feeders." },
-      laneOrder: { type: "string", enum: ["insertion", "crossing-min", "inside-out", "crossing-min+inside-out"] as const, default: "crossing-min" },
-      maxValueScale: { type: "number", description: "Optional pixels-per-value cap that prevents sparse bands from inflating to fill the plot." },
-      lanePlacement: { type: "string", enum: ["stack", "hug"] as const, default: "stack", description: "Use capped-scale slack to pull connected lanes together while preserving order and clearance. When hug (or a binding maxValueScale) is active, a bounded post-scale geometry refine re-scores adjacent lane order under rendered pixel/transit cost without raising crossings or exclusive-handoff span." },
+      orientation: {
+        type: "string",
+        enum: ["horizontal", "vertical"] as const,
+        default: "horizontal",
+        description: "Direction of time: left-to-right or top-to-bottom."
+      },
+      legendPosition: {
+        type: "string",
+        enum: ["right", "left", "top", "bottom"] as const,
+        default: "right"
+      },
+      pairing: {
+        type: "string",
+        enum: ["value", "temporal"] as const,
+        default: "temporal",
+        description: "Edge-side pairing strategy at transit nodes."
+      },
+      packing: {
+        type: "string",
+        enum: ["off", "reuse"] as const,
+        default: "reuse",
+        description:
+          "Pack nodes with disjoint occupied-band windows into shared rows, favoring straight handoffs, matching process roles, and destination-coherent source feeders."
+      },
+      laneOrder: {
+        type: "string",
+        enum: [
+          "insertion",
+          "crossing-min",
+          "inside-out",
+          "crossing-min+inside-out"
+        ] as const,
+        default: "crossing-min"
+      },
+      maxValueScale: {
+        type: "number",
+        description:
+          "Optional pixels-per-value cap that prevents sparse bands from inflating to fill the plot."
+      },
+      lanePlacement: {
+        type: "string",
+        enum: ["stack", "hug"] as const,
+        default: "stack",
+        description:
+          "Use capped-scale slack to pull connected lanes together while preserving order and clearance. When hug (or a binding maxValueScale) is active, a bounded post-scale geometry refine re-scores adjacent lane order under rendered pixel/transit cost without raising crossings or exclusive-handoff span."
+      },
       // Booleans are covered by type; enum lists the string mode only (BumpChart pattern).
-      showLabels: { type: ["boolean", "string"], enum: ["auto"] as const, default: true, description: "Node labels: true, false, or density-budgeted auto. With auto, shed labels reappear under selection." },
-      labelPriorityAccessor: { type: "string", description: "Field (or React fn) for auto-label priority — higher values survive density shedding first." },
-      maxLabels: { type: "number", description: "Optional hard cap on visible auto labels after the area budget." },
-      selectionDatum: { type: "string", enum: ["raw", "scene"] as const, default: "raw", description: "Datum shape for selection/linkedHover predicates: raw author records (default) or full scene payload with __kind." },
-      groupPadding: { type: "number", default: 0, description: "Pixel gutter between adjacent slots in the same groupBy block." },
-      ribbonLane: { type: "string", enum: ["source", "target", "both"] as const, default: "both" },
-      ribbonMinRun: { type: ["number", "string"], default: 0, description: "Minimum rendered time-axis runway in pixels for **source-only feeder** ribbons (not a general minimum ribbon length). Use `auto` to adapt to lane distance. Only source-only feeders with proven stock/runway are affected; authored times and inventory remain unchanged." },
-      lifetimeMode: { type: "string", enum: ["full", "half"] as const, default: "half" },
+      showLabels: {
+        type: ["boolean", "string"],
+        enum: ["auto"] as const,
+        default: true,
+        description:
+          "Node labels: true, false, or density-budgeted auto. With auto, shed labels reappear under selection."
+      },
+      labelPriorityAccessor: {
+        type: "string",
+        description:
+          "Field (or React fn) for auto-label priority — higher values survive density shedding first."
+      },
+      maxLabels: {
+        type: "number",
+        description:
+          "Optional hard cap on visible auto labels after the area budget."
+      },
+      selectionDatum: {
+        type: "string",
+        enum: ["raw", "scene"] as const,
+        default: "raw",
+        description:
+          "Datum shape for selection/linkedHover predicates: raw author records (default) or full scene payload with __kind."
+      },
+      groupPadding: {
+        type: "number",
+        default: 0,
+        description:
+          "Pixel gutter between adjacent slots in the same groupBy block."
+      },
+      ribbonLane: {
+        type: "string",
+        enum: ["source", "target", "both"] as const,
+        default: "both"
+      },
+      ribbonMinRun: {
+        type: ["number", "string"],
+        default: 0,
+        description:
+          "Minimum rendered time-axis runway in pixels for **source-only feeder** ribbons (not a general minimum ribbon length). Use `auto` to adapt to lane distance. Only source-only feeders with proven stock/runway are affected; authored times and inventory remain unchanged."
+      },
+      lifetimeMode: {
+        type: "string",
+        enum: ["full", "half"] as const,
+        default: "half"
+      },
       showLaneRails: { type: "boolean", default: false },
       showQualityReadout: { type: "boolean", default: false },
       edgeOpacity: { type: "number", default: 0.35 },
-      styleRules: { type: "array", description: "Declarative StyleRule[] applied to node bands (raw node datum; fill may be a solid color or HatchFill — canvas pattern + SSR SVG pattern)." },
-      layoutExecution: { type: "string", enum: ["auto", "worker", "sync"] as const, default: "auto", description: "Layout execution: auto (cost threshold), worker, or sync. SSR always sync." },
-      layoutWorkerThreshold: { type: "number", description: "Override auto worker cost threshold for ProcessSankey packing/ordering." },
-      layoutLoadingContent: { type: ["boolean", "object"], description: "Content while worker layout is pending. false suppresses." },
+      styleRules: {
+        type: "array",
+        description:
+          "Declarative StyleRule[] applied to node bands (raw node datum; fill may be a solid color or HatchFill — canvas pattern + SSR SVG pattern)."
+      },
+      layoutExecution: {
+        type: "string",
+        enum: ["auto", "worker", "sync"] as const,
+        default: "auto",
+        description:
+          "Layout execution: auto (cost threshold), worker, or sync. SSR always sync."
+      },
+      layoutWorkerThreshold: {
+        type: "number",
+        description:
+          "Override auto worker cost threshold for ProcessSankey packing/ordering."
+      },
+      layoutLoadingContent: {
+        type: ["boolean", "object"],
+        description: "Content while worker layout is pending. false suppresses."
+      },
       onLayoutStateChange: { type: "function", omitFromSchema: true },
       timeFormat: { type: "function", omitFromSchema: true },
       valueFormat: { type: "function", omitFromSchema: true },
       showParticles: { type: "boolean", default: false },
-      particleStyle: { type: "object", description: "ParticleStyle config — same shape as SankeyDiagram. Defaults from DEFAULT_PARTICLE_STYLE (radius 3, opacity 0.7, spawnRate 0.1, maxPerEdge 50)." },
+      particleStyle: {
+        type: "object",
+        description:
+          "ParticleStyle config — same shape as SankeyDiagram. Defaults from DEFAULT_PARTICLE_STYLE (radius 3, opacity 0.7, spawnRate 0.1, maxPerEdge 50)."
+      }
     },
     capabilities: {
       renderModes: ["hybrid"],
-      supportsLegend: true, supportsSelection: true, supportsLinkedHover: true,
-      supportsPush: true, supportsSSR: true,
-      colorModel: "categorical", layoutMode: "custom",
-      specialFeatures: ["temporal", "particles", "lane-reuse", "quality-metrics", "slack-aware-placement", "vertical-orientation", "style-rules", "worker-layout"],
-    },
+      supportsLegend: true,
+      supportsSelection: true,
+      supportsLinkedHover: true,
+      supportsPush: true,
+      supportsSSR: true,
+      colorModel: "categorical",
+      layoutMode: "custom",
+      specialFeatures: [
+        "temporal",
+        "particles",
+        "lane-reuse",
+        "quality-metrics",
+        "slack-aware-placement",
+        "vertical-orientation",
+        "style-rules",
+        "worker-layout"
+      ]
+    }
   },
 
   ChordDiagram: {
     name: "ChordDiagram",
     category: "network",
-    description: "Circular diagram showing inter-relationships and flow volumes between groups.",
+    description:
+      "Circular diagram showing inter-relationships and flow volumes between groups.",
     required: ["edges"],
     dataShape: "network",
     dataAccessors: ["sourceAccessor", "targetAccessor"],
     propBags: ["common"],
     ownProps: {
-      styleRules: { type: "array", omitFromSchema: true, description: "Declarative threshold-aware styling: ordered { when, style } rules, last-applicable rule wins. A rule's fill may be a color or a HatchFill descriptor." },
-      edges: { type: "array", description: "Array of edge objects with source, target, and value" },
+      styleRules: {
+        type: "array",
+        omitFromSchema: true,
+        description:
+          "Declarative threshold-aware styling: ordered { when, style } rules, last-applicable rule wins. A rule's fill may be a color or a HatchFill descriptor."
+      },
+      edges: {
+        type: "array",
+        description: "Array of edge objects with source, target, and value"
+      },
       nodes: { type: "array", description: "Optional array of node objects" },
       sourceAccessor: { type: ["string", "function"], default: "source" },
       targetAccessor: { type: ["string", "function"], default: "target" },
       valueAccessor: { type: ["string", "function"], default: "value" },
       nodeIdAccessor: { type: ["string", "function"], default: "id" },
-      edgeColorBy: { type: ["string", "function"], enum: ["source", "target"] as const, default: "source" },
+      edgeColorBy: {
+        type: ["string", "function"],
+        enum: ["source", "target"] as const,
+        default: "source"
+      },
       padAngle: { type: "number", default: 0.01 },
       groupWidth: { type: "number", default: 20 },
       // `sortGroups` is a comparator function — runtime-only.
       sortGroups: { type: "function", omitFromSchema: true },
       nodeLabel: { type: ["string", "function"] },
       showLabels: { type: "boolean", default: true },
-      edgeOpacity: { type: "number", default: 0.5 },
+      edgeOpacity: { type: "number", default: 0.5 }
     },
     capabilities: {
       renderModes: ["hybrid"],
-      supportsLegend: false, supportsSelection: true, supportsLinkedHover: true,
-      supportsPush: true, supportsSSR: true,
-      colorModel: "categorical", layoutMode: "plugin",
-      specialFeatures: [],
-    },
+      supportsLegend: false,
+      supportsSelection: true,
+      supportsLinkedHover: true,
+      supportsPush: true,
+      supportsSSR: true,
+      colorModel: "categorical",
+      layoutMode: "plugin",
+      specialFeatures: []
+    }
   },
 
   TreeDiagram: {
     name: "TreeDiagram",
     category: "network",
-    description: "Hierarchical tree layout. Supports tree, cluster, partition, and radial orientations. Data is a single root node with children.",
+    description:
+      "Hierarchical tree layout. Supports tree, cluster, partition, and radial orientations. Data is a single root node with children.",
     required: ["data"],
     dataShape: "object",
     dataAccessors: [],
     propBags: ["common"],
     ownProps: {
-      data: { type: "object", description: "Root node object with nested children" },
-      layout: { type: "string", enum: ["tree", "cluster", "partition", "treemap", "circlepack"] as const, default: "tree" },
-      orientation: { type: "string", enum: ["vertical", "horizontal", "radial"] as const, default: "vertical" },
-      childrenAccessor: { type: ["string", "function"], default: "children", description: "Key for the children array in each node" },
+      data: {
+        type: "object",
+        description: "Root node object with nested children"
+      },
+      layout: {
+        type: "string",
+        enum: [
+          "tree",
+          "cluster",
+          "partition",
+          "treemap",
+          "circlepack"
+        ] as const,
+        default: "tree"
+      },
+      orientation: {
+        type: "string",
+        enum: ["vertical", "horizontal", "radial"] as const,
+        default: "vertical"
+      },
+      childrenAccessor: {
+        type: ["string", "function"],
+        default: "children",
+        description: "Key for the children array in each node"
+      },
       valueAccessor: { type: ["string", "function"], default: "value" },
       nodeIdAccessor: { type: ["string", "function"], default: "name" },
-      colorByDepth: { type: "boolean", default: false, description: "Color nodes by their depth in the hierarchy" },
-      edgeStyle: { type: "string", enum: ["line", "curve"] as const, default: "curve" },
+      colorByDepth: {
+        type: "boolean",
+        default: false,
+        description: "Color nodes by their depth in the hierarchy"
+      },
+      edgeStyle: {
+        type: "string",
+        enum: ["line", "curve"] as const,
+        default: "curve"
+      },
       nodeLabel: { type: ["string", "function"] },
       showLabels: { type: "boolean", default: true },
-      nodeSize: { type: "number", default: 5 },
+      nodeSize: { type: "number", default: 5 }
     },
     capabilities: {
       renderModes: ["hybrid"],
-      supportsLegend: false, supportsSelection: true, supportsLinkedHover: true,
-      supportsPush: false, supportsSSR: true,
-      colorModel: "categorical", layoutMode: "plugin",
-      specialFeatures: ["hierarchy"],
-    },
+      supportsLegend: false,
+      supportsSelection: true,
+      supportsLinkedHover: true,
+      supportsPush: false,
+      supportsSSR: true,
+      colorModel: "categorical",
+      layoutMode: "plugin",
+      specialFeatures: ["hierarchy"]
+    }
   },
 
   Treemap: {
     name: "Treemap",
     category: "network",
-    description: "Space-filling rectangular hierarchy visualization. Data is a single root node with nested children.",
+    description:
+      "Space-filling rectangular hierarchy visualization. Data is a single root node with nested children.",
     required: ["data"],
     dataShape: "object",
     dataAccessors: [],
     propBags: ["common"],
     ownProps: {
-      data: { type: "object", description: "Root node object with nested children" },
+      data: {
+        type: "object",
+        description: "Root node object with nested children"
+      },
       childrenAccessor: { type: ["string", "function"], default: "children" },
       valueAccessor: { type: ["string", "function"], default: "value" },
       nodeIdAccessor: { type: ["string", "function"], default: "name" },
       colorByDepth: { type: "boolean", default: false },
       showLabels: { type: "boolean", default: true },
       nodeLabel: { type: ["string", "function"] },
-      nodeStyle: { type: "function", omitFromSchema: true, description: "Per-node style overlay merged on top of Treemap's built-in color encoding" },
+      nodeStyle: {
+        type: "function",
+        omitFromSchema: true,
+        description:
+          "Per-node style overlay merged on top of Treemap's built-in color encoding"
+      }
     },
     capabilities: {
       renderModes: ["hybrid"],
-      supportsLegend: false, supportsSelection: true, supportsLinkedHover: true,
-      supportsPush: false, supportsSSR: true,
-      colorModel: "categorical", layoutMode: "plugin",
-      specialFeatures: ["hierarchy"],
-    },
+      supportsLegend: false,
+      supportsSelection: true,
+      supportsLinkedHover: true,
+      supportsPush: false,
+      supportsSSR: true,
+      colorModel: "categorical",
+      layoutMode: "plugin",
+      specialFeatures: ["hierarchy"]
+    }
   },
 
   CirclePack: {
     name: "CirclePack",
     category: "network",
-    description: "Nested circles representing hierarchical data. Data is a single root node with nested children.",
+    description:
+      "Nested circles representing hierarchical data. Data is a single root node with nested children.",
     required: ["data"],
     dataShape: "object",
     dataAccessors: [],
     propBags: ["common"],
     ownProps: {
-      data: { type: "object", description: "Root node object with nested children" },
+      data: {
+        type: "object",
+        description: "Root node object with nested children"
+      },
       childrenAccessor: { type: ["string", "function"], default: "children" },
       valueAccessor: { type: ["string", "function"], default: "value" },
       nodeIdAccessor: { type: ["string", "function"], default: "name" },
       colorByDepth: { type: "boolean", default: false },
       showLabels: { type: "boolean", default: true },
       nodeLabel: { type: ["string", "function"] },
-      circleOpacity: { type: "number", default: 0.7 },
+      circleOpacity: { type: "number", default: 0.7 }
     },
     capabilities: {
       renderModes: ["hybrid"],
-      supportsLegend: false, supportsSelection: true, supportsLinkedHover: true,
-      supportsPush: false, supportsSSR: true,
-      colorModel: "categorical", layoutMode: "plugin",
-      specialFeatures: ["hierarchy"],
-    },
+      supportsLegend: false,
+      supportsSelection: true,
+      supportsLinkedHover: true,
+      supportsPush: false,
+      supportsSSR: true,
+      colorModel: "categorical",
+      layoutMode: "plugin",
+      specialFeatures: ["hierarchy"]
+    }
   },
 
   OrbitDiagram: {
     name: "OrbitDiagram",
     category: "network",
-    description: "Animated orbital diagram showing hierarchical data as nodes orbiting a center. Supports flat, solar, atomic, and custom ring arrangements.",
+    description:
+      "Animated orbital diagram showing hierarchical data as nodes orbiting a center. Supports flat, solar, atomic, and custom ring arrangements.",
     required: ["data"],
     dataShape: "object",
     dataAccessors: [],
     propBags: ["common"],
     ownProps: {
-      data: { type: "object", description: "Hierarchical root object with children: { name: 'root', children: [...] }" },
-      childrenAccessor: { type: ["string", "function"], default: "children", description: "Key to access children from each datum" },
-      nodeIdAccessor: { type: ["string", "function"], default: "name", description: "Key to identify each node" },
-      colorByDepth: { type: "boolean", default: false, description: "Color by hierarchy depth" },
-      orbitMode: { type: ["string", "array"], default: "flat", description: "Ring arrangement: 'flat', 'solar', 'atomic', or number[]" },
-      orbitSize: { type: ["number", "function"], default: 2.95, description: "Ring size divisor per depth" },
-      speed: { type: "number", default: 0.25, description: "Orbit speed in degrees per frame" },
-      eccentricity: { type: ["number", "function"], default: 1, description: "Vertical squash for elliptical orbits (1 = circle)" },
-      showRings: { type: "boolean", default: true, description: "Show orbital ring paths" },
-      nodeRadius: { type: ["number", "function"], default: 6, description: "Node radius" },
-      showLabels: { type: "boolean", default: false, description: "Show node labels" },
-      animated: { type: "boolean", default: true, description: "Enable animation" },
+      data: {
+        type: "object",
+        description:
+          "Hierarchical root object with children: { name: 'root', children: [...] }"
+      },
+      childrenAccessor: {
+        type: ["string", "function"],
+        default: "children",
+        description: "Key to access children from each datum"
+      },
+      nodeIdAccessor: {
+        type: ["string", "function"],
+        default: "name",
+        description: "Key to identify each node"
+      },
+      colorByDepth: {
+        type: "boolean",
+        default: false,
+        description: "Color by hierarchy depth"
+      },
+      orbitMode: {
+        type: ["string", "array"],
+        default: "flat",
+        description: "Ring arrangement: 'flat', 'solar', 'atomic', or number[]"
+      },
+      orbitSize: {
+        type: ["number", "function"],
+        default: 2.95,
+        description: "Ring size divisor per depth"
+      },
+      speed: {
+        type: "number",
+        default: 0.25,
+        description: "Orbit speed in degrees per frame"
+      },
+      eccentricity: {
+        type: ["number", "function"],
+        default: 1,
+        description: "Vertical squash for elliptical orbits (1 = circle)"
+      },
+      showRings: {
+        type: "boolean",
+        default: true,
+        description: "Show orbital ring paths"
+      },
+      nodeRadius: {
+        type: ["number", "function"],
+        default: 6,
+        description: "Node radius"
+      },
+      showLabels: {
+        type: "boolean",
+        default: false,
+        description: "Show node labels"
+      },
+      animated: {
+        type: "boolean",
+        default: true,
+        description: "Enable animation"
+      },
       // `revolution` is a per-node phase override — runtime-only.
       revolution: { type: "function", omitFromSchema: true },
       // `foregroundGraphics` is a render-on-top escape hatch (StreamFrame
       // pass-through), runtime-only.
-      foregroundGraphics: { type: "object", omitFromSchema: true },
+      foregroundGraphics: { type: "object", omitFromSchema: true }
     },
     capabilities: {
       renderModes: ["hybrid"],
-      supportsLegend: false, supportsSelection: true, supportsLinkedHover: true,
-      supportsPush: false, supportsSSR: false,
-      colorModel: "categorical", layoutMode: "plugin",
-      specialFeatures: ["hierarchy", "animated", "hoc-ssr-only"],
-    },
-  },
+      supportsLegend: false,
+      supportsSelection: true,
+      supportsLinkedHover: true,
+      supportsPush: false,
+      supportsSSR: false,
+      colorModel: "categorical",
+      layoutMode: "plugin",
+      specialFeatures: ["hierarchy", "animated", "hoc-ssr-only"]
+    }
+  }
 
   // ─── Geo family ──────────────────────────────────────────────────────
-
 }

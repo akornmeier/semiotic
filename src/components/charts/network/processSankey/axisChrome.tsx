@@ -36,7 +36,7 @@ export interface BuildProcessSankeyBackgroundGraphicsInput {
 }
 
 export function buildProcessSankeyBackgroundGraphics(
-  input: BuildProcessSankeyBackgroundGraphicsInput,
+  input: BuildProcessSankeyBackgroundGraphicsInput
 ): React.ReactElement {
   // Destructure only from `input` (never an outer `opts` alias) so HMR cannot
   // resurrect a stale ReferenceError from intermediate refactors.
@@ -55,8 +55,15 @@ export function buildProcessSankeyBackgroundGraphics(
   const toTime = input.toTime
   const xScale = input.xScale
   const {
-    centerlines, laneLifetime, nodeData, valueScale: S, compressedPadding,
-    crossingsBefore, crossingsAfter, layoutQualityBefore, layoutQuality,
+    centerlines,
+    laneLifetime,
+    nodeData,
+    valueScale: S,
+    compressedPadding,
+    crossingsBefore,
+    crossingsAfter,
+    layoutQualityBefore,
+    layoutQuality
   } = layout
 
   let dataMinTime: number | null = null
@@ -69,43 +76,58 @@ export function buildProcessSankeyBackgroundGraphics(
     if (dataMinTime === null || start < dataMinTime) dataMinTime = start
     if (dataMaxTime === null || end > dataMaxTime) dataMaxTime = end
   }
-  const clampTimeCoord = (value: number): number => Math.max(0, Math.min(timelineExtent, value))
+  const clampTimeCoord = (value: number): number =>
+    Math.max(0, Math.min(timelineExtent, value))
   const axisStart = clampTimeCoord(dataMinTime ?? 0)
-  const axisEnd = Math.max(axisStart, clampTimeCoord(dataMaxTime ?? timelineExtent))
-  const visibleTicks = axisTicks.map((tick, index) => ({
-    tick,
-    index,
-    coordinate: xScale(toTime(tick.date)),
-  })).filter(({ coordinate }) => coordinate >= axisStart - 0.5 && coordinate <= axisEnd + 0.5)
+  const axisEnd = Math.max(
+    axisStart,
+    clampTimeCoord(dataMaxTime ?? timelineExtent)
+  )
+  const visibleTicks = axisTicks
+    .map((tick, index) => ({
+      tick,
+      index,
+      coordinate: xScale(toTime(tick.date))
+    }))
+    .filter(
+      ({ coordinate }) =>
+        coordinate >= axisStart - 0.5 && coordinate <= axisEnd + 0.5
+    )
 
-  const hasMetrics = (crossingsAfter ?? null) !== null &&
-    layoutQualityBefore != null && layoutQuality != null
-  const qualityReadout = showQualityReadout && (hasMetrics || warningLines.length > 0) ? (
-    <g fill={CHROME_MUTED} fontSize={10} textAnchor="end">
-      {hasMetrics && (
-        <>
-          <text x={plotW} y={-14}>
-            crossings: {crossingsBefore} → {crossingsAfter}
-            {"   "}pixel length: {Math.round(layoutQualityBefore.pixelLength)} → {Math.round(layoutQuality.pixelLength)}
+  const hasMetrics =
+    (crossingsAfter ?? null) !== null &&
+    layoutQualityBefore != null &&
+    layoutQuality != null
+  const qualityReadout =
+    showQualityReadout && (hasMetrics || warningLines.length > 0) ? (
+      <g fill={CHROME_MUTED} fontSize={10} textAnchor="end">
+        {hasMetrics && (
+          <>
+            <text x={plotW} y={-14}>
+              crossings: {crossingsBefore} → {crossingsAfter}
+              {"   "}pixel length: {Math.round(layoutQualityBefore.pixelLength)}{" "}
+              → {Math.round(layoutQuality.pixelLength)}
+            </text>
+            <text x={plotW} y={-3}>
+              transit: {layoutQualityBefore.transitOcclusion.toFixed(1)} →{" "}
+              {layoutQuality.transitOcclusion.toFixed(1)}
+              {"   "}lane use:{" "}
+              {Math.round(layoutQuality.verticalUtilization * 100)}%
+            </text>
+          </>
+        )}
+        {warningLines.map((line, index) => (
+          <text
+            key={`warn-${index}`}
+            x={plotW}
+            y={hasMetrics ? 10 + index * 11 : -3 + index * 11}
+            fill="var(--semiotic-warning, #b45309)"
+          >
+            warn: {line}
           </text>
-          <text x={plotW} y={-3}>
-            transit: {layoutQualityBefore.transitOcclusion.toFixed(1)} → {layoutQuality.transitOcclusion.toFixed(1)}
-            {"   "}lane use: {Math.round(layoutQuality.verticalUtilization * 100)}%
-          </text>
-        </>
-      )}
-      {warningLines.map((line, index) => (
-        <text
-          key={`warn-${index}`}
-          x={plotW}
-          y={hasMetrics ? 10 + index * 11 : -3 + index * 11}
-          fill="var(--semiotic-warning, #b45309)"
-        >
-          warn: {line}
-        </text>
-      ))}
-    </g>
-  ) : null
+        ))}
+      </g>
+    ) : null
 
   const denseReadout = compressedPadding ? (
     <text
@@ -130,39 +152,86 @@ export function buildProcessSankeyBackgroundGraphics(
         {visibleTicks.map(({ index, coordinate }) => (
           <line
             key={`grid-${index}`}
-            x1={0} y1={coordinate} x2={plotW} y2={coordinate}
-            stroke={CHROME_STROKE} strokeOpacity={0.15} strokeDasharray="2 4"
+            x1={0}
+            y1={coordinate}
+            x2={plotW}
+            y2={coordinate}
+            stroke={CHROME_STROKE}
+            strokeOpacity={0.15}
+            strokeDasharray="2 4"
           />
         ))}
-        {showLaneRails && nodes.map((n, idx) => {
-          const lt = laneLifetime[n.id]
-          if (!lt || lt.start === null) return null
-          const cl = centerlines[n.id]
-          const data = nodeData[n.id]
-          const peak = data ? { topPeak: data.topPeak, botPeak: data.botPeak } : { topPeak: 0, botPeak: 0 }
-          const visualMid = cl + ((peak.botPeak - peak.topPeak) * S) / 2
-          const y0 = xScale(lt.start as number)
-          const y1 = xScale(lt.end as number)
-          const c = railColor(n.id, idx)
-          return (
-            <g key={`lane-${n.id}`}>
-              <line x1={visualMid} y1={y0} x2={visualMid} y2={y1}
-                stroke={c} strokeOpacity={0.35} strokeWidth={1} strokeDasharray="3 3" />
-              <line x1={visualMid - 4} y1={y0} x2={visualMid + 4} y2={y0} stroke={c} strokeOpacity={0.5} />
-              <line x1={visualMid - 4} y1={y1} x2={visualMid + 4} y2={y1} stroke={c} strokeOpacity={0.5} />
-            </g>
-          )
-        })}
-        <line x1={-4} y1={axisStart} x2={-4} y2={axisEnd} stroke={CHROME_STROKE} />
+        {showLaneRails &&
+          nodes.map((n, idx) => {
+            const lt = laneLifetime[n.id]
+            if (!lt || lt.start === null) return null
+            const cl = centerlines[n.id]
+            const data = nodeData[n.id]
+            const peak = data
+              ? { topPeak: data.topPeak, botPeak: data.botPeak }
+              : { topPeak: 0, botPeak: 0 }
+            const visualMid = cl + ((peak.botPeak - peak.topPeak) * S) / 2
+            const y0 = xScale(lt.start as number)
+            const y1 = xScale(lt.end as number)
+            const c = railColor(n.id, idx)
+            return (
+              <g key={`lane-${n.id}`}>
+                <line
+                  x1={visualMid}
+                  y1={y0}
+                  x2={visualMid}
+                  y2={y1}
+                  stroke={c}
+                  strokeOpacity={0.35}
+                  strokeWidth={1}
+                  strokeDasharray="3 3"
+                />
+                <line
+                  x1={visualMid - 4}
+                  y1={y0}
+                  x2={visualMid + 4}
+                  y2={y0}
+                  stroke={c}
+                  strokeOpacity={0.5}
+                />
+                <line
+                  x1={visualMid - 4}
+                  y1={y1}
+                  x2={visualMid + 4}
+                  y2={y1}
+                  stroke={c}
+                  strokeOpacity={0.5}
+                />
+              </g>
+            )
+          })}
+        <line
+          x1={-4}
+          y1={axisStart}
+          x2={-4}
+          y2={axisEnd}
+          stroke={CHROME_STROKE}
+        />
         {visibleTicks.map(({ tick, index, coordinate }) => {
           const t = toTime(tick.date)
-          const label = tick.label != null
-            ? tick.label
-            : (timeFormat ? timeFormat(new Date(t)) : "")
+          const label =
+            tick.label != null
+              ? tick.label
+              : timeFormat
+                ? timeFormat(new Date(t))
+                : ""
           return (
             <g key={index} transform={`translate(-4,${coordinate})`}>
               <line x2={-6} stroke={CHROME_STROKE} />
-              <text x={-10} y={4} textAnchor="end" fontSize={11} fill={CHROME_TEXT}>{label as React.ReactNode}</text>
+              <text
+                x={-10}
+                y={4}
+                textAnchor="end"
+                fontSize={11}
+                fill={CHROME_TEXT}
+              >
+                {label as React.ReactNode}
+              </text>
             </g>
           )
         })}
@@ -177,39 +246,80 @@ export function buildProcessSankeyBackgroundGraphics(
       {visibleTicks.map(({ index, coordinate }) => (
         <line
           key={`grid-${index}`}
-          x1={coordinate} y1={0} x2={coordinate} y2={plotH}
-          stroke={CHROME_STROKE} strokeOpacity={0.15} strokeDasharray="2 4"
+          x1={coordinate}
+          y1={0}
+          x2={coordinate}
+          y2={plotH}
+          stroke={CHROME_STROKE}
+          strokeOpacity={0.15}
+          strokeDasharray="2 4"
         />
       ))}
-      {showLaneRails && nodes.map((n, idx) => {
-        const lt = laneLifetime[n.id]
-        if (!lt || lt.start === null) return null
-        const cl = centerlines[n.id]
-        const data = nodeData[n.id]
-        const peak = data ? { topPeak: data.topPeak, botPeak: data.botPeak } : { topPeak: 0, botPeak: 0 }
-        const visualMid = cl + ((peak.botPeak - peak.topPeak) * S) / 2
-        const x0 = xScale(lt.start as number)
-        const x1 = xScale(lt.end as number)
-        const c = railColor(n.id, idx)
-        return (
-          <g key={`lane-${n.id}`}>
-            <line x1={x0} y1={visualMid} x2={x1} y2={visualMid}
-              stroke={c} strokeOpacity={0.35} strokeWidth={1} strokeDasharray="3 3" />
-            <line x1={x0} y1={visualMid - 4} x2={x0} y2={visualMid + 4} stroke={c} strokeOpacity={0.5} />
-            <line x1={x1} y1={visualMid - 4} x2={x1} y2={visualMid + 4} stroke={c} strokeOpacity={0.5} />
-          </g>
-        )
-      })}
-      <line x1={axisStart} y1={plotH + 4} x2={axisEnd} y2={plotH + 4} stroke={CHROME_STROKE} />
+      {showLaneRails &&
+        nodes.map((n, idx) => {
+          const lt = laneLifetime[n.id]
+          if (!lt || lt.start === null) return null
+          const cl = centerlines[n.id]
+          const data = nodeData[n.id]
+          const peak = data
+            ? { topPeak: data.topPeak, botPeak: data.botPeak }
+            : { topPeak: 0, botPeak: 0 }
+          const visualMid = cl + ((peak.botPeak - peak.topPeak) * S) / 2
+          const x0 = xScale(lt.start as number)
+          const x1 = xScale(lt.end as number)
+          const c = railColor(n.id, idx)
+          return (
+            <g key={`lane-${n.id}`}>
+              <line
+                x1={x0}
+                y1={visualMid}
+                x2={x1}
+                y2={visualMid}
+                stroke={c}
+                strokeOpacity={0.35}
+                strokeWidth={1}
+                strokeDasharray="3 3"
+              />
+              <line
+                x1={x0}
+                y1={visualMid - 4}
+                x2={x0}
+                y2={visualMid + 4}
+                stroke={c}
+                strokeOpacity={0.5}
+              />
+              <line
+                x1={x1}
+                y1={visualMid - 4}
+                x2={x1}
+                y2={visualMid + 4}
+                stroke={c}
+                strokeOpacity={0.5}
+              />
+            </g>
+          )
+        })}
+      <line
+        x1={axisStart}
+        y1={plotH + 4}
+        x2={axisEnd}
+        y2={plotH + 4}
+        stroke={CHROME_STROKE}
+      />
       {visibleTicks.map(({ tick, index, coordinate }) => {
         const t = toTime(tick.date)
-        const label = tick.label != null
-          ? tick.label
-          : (timeFormat ? timeFormat(new Date(t)) : "")
+        const label =
+          tick.label != null
+            ? tick.label
+            : timeFormat
+              ? timeFormat(new Date(t))
+              : ""
         return (
           <g key={index} transform={`translate(${coordinate},${plotH + 4})`}>
             <line y2={6} stroke={CHROME_STROKE} />
-            <text y={20} textAnchor="middle" fontSize={11} fill={CHROME_TEXT}>{label as React.ReactNode}</text>
+            <text y={20} textAnchor="middle" fontSize={11} fill={CHROME_TEXT}>
+              {label as React.ReactNode}
+            </text>
           </g>
         )
       })}

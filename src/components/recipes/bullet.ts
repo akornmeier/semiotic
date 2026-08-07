@@ -92,7 +92,8 @@ export interface BulletConfig {
 export const bulletLayout: OrdinalCustomLayout<BulletConfig> = (ctx) => {
   const cfg = ctx.config
   const { plot } = ctx.dimensions
-  if (plot.width <= 0 || plot.height <= 0 || ctx.data.length === 0) return { nodes: [] }
+  if (plot.width <= 0 || plot.height <= 0 || ctx.data.length === 0)
+    return { nodes: [] }
 
   const rowH = cfg.rowHeight ?? 28
   const rowGap = cfg.rowGap ?? 12
@@ -107,7 +108,9 @@ export const bulletLayout: OrdinalCustomLayout<BulletConfig> = (ctx) => {
   const bulletW = Math.max(0, plot.width - labelW)
   if (bulletW <= 0) return { nodes: [] }
 
-  const getCategory = resolveAccessor(cfg.categoryAccessor) as (d: Datum) => string
+  const getCategory = resolveAccessor(cfg.categoryAccessor) as (
+    d: Datum
+  ) => string
   // Bullet charts are inherently non-negative (they measure progress along
   // a 0-anchored axis). Clamp every numeric input at 0 so a stray negative
   // can't produce inverted rect geometry. Same for non-finite values.
@@ -116,11 +119,22 @@ export const bulletLayout: OrdinalCustomLayout<BulletConfig> = (ctx) => {
     return Number.isFinite(n) && n > 0 ? n : 0
   }
   const getValue = (d: Datum): number =>
-    clampNonNegative(typeof cfg.valueAccessor === "function" ? cfg.valueAccessor(d) : d[cfg.valueAccessor])
+    clampNonNegative(
+      typeof cfg.valueAccessor === "function"
+        ? cfg.valueAccessor(d)
+        : d[cfg.valueAccessor]
+    )
   const getTarget = (d: Datum): number =>
-    clampNonNegative(typeof cfg.targetAccessor === "function" ? cfg.targetAccessor(d) : d[cfg.targetAccessor])
+    clampNonNegative(
+      typeof cfg.targetAccessor === "function"
+        ? cfg.targetAccessor(d)
+        : d[cfg.targetAccessor]
+    )
   const getRanges = (d: Datum): number[] => {
-    const v = typeof cfg.rangesAccessor === "function" ? cfg.rangesAccessor(d) : d[cfg.rangesAccessor]
+    const v =
+      typeof cfg.rangesAccessor === "function"
+        ? cfg.rangesAccessor(d)
+        : d[cfg.rangesAccessor]
     if (!Array.isArray(v)) return []
     // Clamp at 0 and sort ascending so range bands always paint left-to-right
     // even if the user passed thresholds out of order.
@@ -129,9 +143,12 @@ export const bulletLayout: OrdinalCustomLayout<BulletConfig> = (ctx) => {
 
   // Datum keys readable by the default tooltip — prefer user-supplied
   // accessor names (when string) plus generic fallbacks.
-  const categoryKey = typeof cfg.categoryAccessor === "string" ? cfg.categoryAccessor : "metric"
-  const valueKey = typeof cfg.valueAccessor === "string" ? cfg.valueAccessor : "value"
-  const targetKey = typeof cfg.targetAccessor === "string" ? cfg.targetAccessor : "target"
+  const categoryKey =
+    typeof cfg.categoryAccessor === "string" ? cfg.categoryAccessor : "metric"
+  const valueKey =
+    typeof cfg.valueAccessor === "string" ? cfg.valueAccessor : "value"
+  const targetKey =
+    typeof cfg.targetAccessor === "string" ? cfg.targetAccessor : "target"
 
   // Compute a per-row max so every bullet is independently scaled (one
   // metric in dollars, another in counts — no shared axis).
@@ -151,7 +168,7 @@ export const bulletLayout: OrdinalCustomLayout<BulletConfig> = (ctx) => {
   const rangeColors = [
     `var(--semiotic-surface, ${themeSurface})`,
     `var(--semiotic-grid, ${themeGrid})`,
-    `var(--semiotic-border, ${themeBorder})`,
+    `var(--semiotic-border, ${themeBorder})`
   ]
   const labelColor = `var(--semiotic-text, ${themeText})`
   const subtleColor = `var(--semiotic-text-secondary, ${themeTextSecondary})`
@@ -193,7 +210,9 @@ export const bulletLayout: OrdinalCustomLayout<BulletConfig> = (ctx) => {
     // hands the recipe-fixed keys (kind/value/range/...) and any
     // user-controlled accessor (categoryKey/valueKey/targetKey) through
     // the `set` writer.
-    const makeDatum = (build: (set: (k: string, v: unknown) => void) => void): Datum =>
+    const makeDatum = (
+      build: (set: (k: string, v: unknown) => void) => void
+    ): Datum =>
       createSafeDatum((set) => {
         set("metric", cat)
         if (categoryKey !== "metric") set(categoryKey, cat)
@@ -212,13 +231,16 @@ export const bulletLayout: OrdinalCustomLayout<BulletConfig> = (ctx) => {
           y: yTop,
           w,
           h: rowH,
-          style: { fill: rangeColors[Math.min(r, rangeColors.length - 1)], stroke: "none" },
+          style: {
+            fill: rangeColors[Math.min(r, rangeColors.length - 1)],
+            stroke: "none"
+          },
           datum: makeDatum((set) => {
             set("range", r)
             set("rangeValue", ranges[r])
             set("kind", "range")
           }),
-          group: `range-${r}`,
+          group: `range-${r}`
         })
       }
       lastEnd = endPx
@@ -238,7 +260,7 @@ export const bulletLayout: OrdinalCustomLayout<BulletConfig> = (ctx) => {
         set("kind", "actual")
         if (valueKey !== "value") set(valueKey, actual)
       }),
-      group: "actual",
+      group: "actual"
     })
 
     // Target tick — narrow vertical mark spanning ~80% of row height.
@@ -256,7 +278,7 @@ export const bulletLayout: OrdinalCustomLayout<BulletConfig> = (ctx) => {
         set("kind", "target")
         if (targetKey !== "target") set(targetKey, target)
       }),
-      group: "target",
+      group: "target"
     })
   }
 
@@ -277,7 +299,7 @@ export const bulletLayout: OrdinalCustomLayout<BulletConfig> = (ctx) => {
           baseline: "middle",
           fontSize: 13,
           fontWeight: 500,
-          color: labelColor,
+          color: labelColor
         })
       )
     }
@@ -291,10 +313,12 @@ export const bulletLayout: OrdinalCustomLayout<BulletConfig> = (ctx) => {
         overlayChildren.push(
           React.createElement("line", {
             key: `bullet-tick-${i}-${t}`,
-            x1: x, x2: x,
-            y1: tickY, y2: tickY + 3,
+            x1: x,
+            x2: x,
+            y1: tickY,
+            y2: tickY + 3,
             stroke: subtleColor,
-            strokeWidth: 1,
+            strokeWidth: 1
           }),
           bandLabel({
             keyId: `bullet-ticktext-${i}-${t}`,
@@ -304,16 +328,16 @@ export const bulletLayout: OrdinalCustomLayout<BulletConfig> = (ctx) => {
             anchor: t === 0 ? "start" : t === tickCount - 1 ? "end" : "middle",
             baseline: "auto",
             fontSize: 10,
-            color: subtleColor,
+            color: subtleColor
           })
         )
       }
     }
   }
-  const overlays = overlayChildren.length > 0
-    ? React.createElement(React.Fragment, null, ...overlayChildren)
-    : null
+  const overlays =
+    overlayChildren.length > 0
+      ? React.createElement(React.Fragment, null, ...overlayChildren)
+      : null
 
   return { nodes, overlays }
 }
-

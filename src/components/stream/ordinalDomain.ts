@@ -4,7 +4,11 @@
 
 import type { ScaleBand } from "d3-scale"
 import type { Datum } from "../charts/shared/datumTypes"
-import type { OrdinalColumn, OrdinalLayout, OrdinalPipelineConfig } from "./ordinalTypes"
+import type {
+  OrdinalColumn,
+  OrdinalLayout,
+  OrdinalPipelineConfig
+} from "./ordinalTypes"
 
 export interface OrdinalValueDomainInput {
   data: Datum[]
@@ -26,7 +30,9 @@ export interface OrdinalValueDomainInput {
  * Compute the ordinal value (r) domain from data + chart type rules.
  * Pure: no store mutation; callers supply accessors and raw extent.
  */
-export function computeOrdinalValueDomain(input: OrdinalValueDomainInput): [number, number] {
+export function computeOrdinalValueDomain(
+  input: OrdinalValueDomainInput
+): [number, number] {
   const {
     data,
     chartType,
@@ -45,7 +51,10 @@ export function computeOrdinalValueDomain(input: OrdinalValueDomainInput): [numb
 
   // For radial pie/donut, the value axis represents proportions
   // But for radial point (radar), use actual data values
-  if (projection === "radial" && (chartType === "pie" || chartType === "donut")) {
+  if (
+    projection === "radial" &&
+    (chartType === "pie" || chartType === "donut")
+  ) {
     return [0, 1]
   }
 
@@ -210,7 +219,8 @@ export function buildOrdinalColumns(
       totalWidth += colValue
     }
     // Normalize to available space
-    const availableSpace = projection === "horizontal" ? layout.height : layout.width
+    const availableSpace =
+      projection === "horizontal" ? layout.height : layout.width
     const paddingTotal = oScale.padding() * oScale.step() * oExtent.length
     const usableSpace = availableSpace - paddingTotal
     if (totalWidth > 0) {

@@ -102,8 +102,8 @@ export function classifyPhysicsConfigPatch(
   const invalidations = new Set<Invalidation>()
 
   for (const key of keys) {
-    const effect = PHYSICS_CONFIG_PATCH_DEPENDENCIES[key]
-      ?? DEFAULT_CONFIG_PATCH_DEPENDENCY
+    const effect =
+      PHYSICS_CONFIG_PATCH_DEPENDENCIES[key] ?? DEFAULT_CONFIG_PATCH_DEPENDENCY
     if (effect.retainedData === "rebuild") retainedData = "rebuild"
     for (const invalidation of effect.invalidations) {
       invalidations.add(invalidation)
@@ -113,7 +113,10 @@ export function classifyPhysicsConfigPatch(
   return { retainedData, invalidations }
 }
 
-const KERNEL_OPTION_KEYS: readonly Exclude<keyof PhysicsKernelOptions, "gravity">[] = [
+const KERNEL_OPTION_KEYS: readonly Exclude<
+  keyof PhysicsKernelOptions,
+  "gravity"
+>[] = [
   "seed",
   "fixedDt",
   "cellSize",
@@ -147,7 +150,9 @@ export function changedPhysicsConfigKeys(
     if (key === "kernel") {
       return !physicsKernelOptionsEqual(config.kernel, previous.kernel)
     }
-    return (config as Record<string, unknown>)[key] !==
+    return (
+      (config as Record<string, unknown>)[key] !==
       (previous as Record<string, unknown>)[key]
+    )
   })
 }

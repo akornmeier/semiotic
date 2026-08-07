@@ -14,7 +14,7 @@ import {
   type ChartCategory,
   type ChartPropSpec,
   type ChartSpec,
-  type PropType,
+  type PropType
 } from "./chartSpecs"
 
 /** Version of the definition shape, independently from the package version. */
@@ -30,7 +30,7 @@ export const CHART_DEFINITION_PILOT_IDS = [
   "FlowMap",
   "GaltonBoardChart",
   "RealtimeLineChart",
-  "BigNumber",
+  "BigNumber"
 ] as const
 
 export type ChartDefinitionPilotId = (typeof CHART_DEFINITION_PILOT_IDS)[number]
@@ -160,7 +160,9 @@ function isWireJsonType(type: PropType): type is WireJsonType {
  * as an unconstrained JSON-schema property, because a function cannot cross a
  * persisted/MCP wire boundary.
  */
-export function createChartDefinitionWireSchema(spec: ChartSpec): ChartDefinitionWireSchema {
+export function createChartDefinitionWireSchema(
+  spec: ChartSpec
+): ChartDefinitionWireSchema {
   const properties: Record<string, ChartDefinitionWireProperty> = {}
   const runtimeOnlyProps: string[] = []
 
@@ -180,7 +182,7 @@ export function createChartDefinitionWireSchema(spec: ChartSpec): ChartDefinitio
       description?: string
       "x-semiotic-runtime-types"?: readonly PropType[]
     } = {
-      type: wireTypes.length === 1 ? wireTypes[0] : wireTypes,
+      type: wireTypes.length === 1 ? wireTypes[0] : wireTypes
     }
     if (prop.enum) wireProperty.enum = [...prop.enum]
     if (prop.default !== undefined) wireProperty.default = prop.default
@@ -196,21 +198,25 @@ export function createChartDefinitionWireSchema(spec: ChartSpec): ChartDefinitio
     type: "object",
     properties,
     required: [...spec.required],
-    "x-semiotic-runtime-only-props": runtimeOnlyProps,
+    "x-semiotic-runtime-only-props": runtimeOnlyProps
   }
 }
 
-function chartSpecFor<TChart extends ChartDefinitionPilotId>(chart: TChart): ChartSpec {
+function chartSpecFor<TChart extends ChartDefinitionPilotId>(
+  chart: TChart
+): ChartSpec {
   const spec = CHART_SPECS[chart]
   if (!spec) {
-    throw new Error(`ChartDefinition pilot references missing ChartSpec: ${chart}`)
+    throw new Error(
+      `ChartDefinition pilot references missing ChartSpec: ${chart}`
+    )
   }
   return spec
 }
 
 function createChartDefinition<TChart extends ChartDefinitionPilotId>(
   chart: TChart,
-  references: PilotDefinitionReferences,
+  references: PilotDefinitionReferences
 ): ChartDefinition<TChart> {
   const spec = chartSpecFor(chart)
   return {
@@ -220,11 +226,11 @@ function createChartDefinition<TChart extends ChartDefinitionPilotId>(
     wire: {
       chart,
       version: CHART_DEFINITION_PILOT_VERSION,
-      schema: createChartDefinitionWireSchema(spec),
+      schema: createChartDefinitionWireSchema(spec)
     },
     runtime: {
       propMetadata: composeProps(spec),
-      implementation: references.implementation,
+      implementation: references.implementation
     },
     metadata: {
       description: spec.description,
@@ -236,10 +242,10 @@ function createChartDefinition<TChart extends ChartDefinitionPilotId>(
       propDocs: references.propDocs,
       support: {
         browser: "react",
-        server: references.server,
+        server: references.server
       },
-      examples: references.examples,
-    },
+      examples: references.examples
+    }
   }
 }
 
@@ -257,13 +263,15 @@ export const CHART_DEFINITION_PILOT: Readonly<{
     propDocs: {
       componentName: "LineChart",
       route: "/charts/line-chart",
-      source: "docs/src/pages/charts/LineChartPage.jsx",
+      source: "docs/src/pages/charts/LineChartPage.jsx"
     },
     server: { mode: "render-chart", chartConfig: "LineChart" },
-    examples: [{
-      route: "/examples/distant-reading",
-      source: "docs/src/pages/examples/DistantReadingExamplePage.jsx",
-    }],
+    examples: [
+      {
+        route: "/examples/distant-reading",
+        source: "docs/src/pages/examples/DistantReadingExamplePage.jsx"
+      }
+    ]
   }),
   BarChart: createChartDefinition("BarChart", {
     implementation: { module: "semiotic/ordinal", exportName: "BarChart" },
@@ -271,27 +279,35 @@ export const CHART_DEFINITION_PILOT: Readonly<{
     propDocs: {
       componentName: "BarChart",
       route: "/charts/bar-chart",
-      source: "docs/src/pages/charts/BarChartPage.jsx",
+      source: "docs/src/pages/charts/BarChartPage.jsx"
     },
     server: { mode: "render-chart", chartConfig: "BarChart" },
-    examples: [{
-      route: "/examples/distant-reading",
-      source: "docs/src/pages/examples/DistantReadingExamplePage.jsx",
-    }],
+    examples: [
+      {
+        route: "/examples/distant-reading",
+        source: "docs/src/pages/examples/DistantReadingExamplePage.jsx"
+      }
+    ]
   }),
   ForceDirectedGraph: createChartDefinition("ForceDirectedGraph", {
-    implementation: { module: "semiotic/network", exportName: "ForceDirectedGraph" },
-    capabilityModule: "src/components/charts/network/ForceDirectedGraph.capability.ts",
+    implementation: {
+      module: "semiotic/network",
+      exportName: "ForceDirectedGraph"
+    },
+    capabilityModule:
+      "src/components/charts/network/ForceDirectedGraph.capability.ts",
     propDocs: {
       componentName: "ForceDirectedGraph",
       route: "/charts/force-directed-graph",
-      source: "docs/src/pages/charts/ForceDirectedGraphPage.jsx",
+      source: "docs/src/pages/charts/ForceDirectedGraphPage.jsx"
     },
     server: { mode: "render-chart", chartConfig: "ForceDirectedGraph" },
-    examples: [{
-      route: "/examples/local-government-explorer",
-      source: "docs/src/pages/examples/LocalGovernmentExplorerExamplePage.jsx",
-    }],
+    examples: [
+      {
+        route: "/examples/local-government-explorer",
+        source: "docs/src/pages/examples/LocalGovernmentExplorerExamplePage.jsx"
+      }
+    ]
   }),
   FlowMap: createChartDefinition("FlowMap", {
     implementation: { module: "semiotic/geo", exportName: "FlowMap" },
@@ -299,45 +315,60 @@ export const CHART_DEFINITION_PILOT: Readonly<{
     propDocs: {
       componentName: "FlowMap",
       route: "/charts/flow-map",
-      source: "docs/src/pages/charts/FlowMapPage.jsx",
+      source: "docs/src/pages/charts/FlowMapPage.jsx"
     },
     server: { mode: "render-chart", chartConfig: "FlowMap" },
-    examples: [{
-      route: "/examples/port-congestion-replay",
-      source: "docs/src/pages/examples/PortCongestionReplayExamplePage.jsx",
-    }],
+    examples: [
+      {
+        route: "/examples/port-congestion-replay",
+        source: "docs/src/pages/examples/PortCongestionReplayExamplePage.jsx"
+      }
+    ]
   }),
   GaltonBoardChart: createChartDefinition("GaltonBoardChart", {
-    implementation: { module: "semiotic/physics", exportName: "GaltonBoardChart" },
-    capabilityModule: "src/components/charts/physics/GaltonBoardChart.capability.ts",
+    implementation: {
+      module: "semiotic/physics",
+      exportName: "GaltonBoardChart"
+    },
+    capabilityModule:
+      "src/components/charts/physics/GaltonBoardChart.capability.ts",
     propDocs: {
       componentName: "GaltonBoardChart",
       route: "/charts/galton-board-chart",
-      source: "docs/src/pages/charts/GaltonBoardChartPage.jsx",
+      source: "docs/src/pages/charts/GaltonBoardChartPage.jsx"
     },
     server: { mode: "render-chart", chartConfig: "GaltonBoardChart" },
-    examples: [{
-      kind: "chart-doc",
-      route: "/charts/galton-board-chart",
-      source: "docs/src/pages/charts/GaltonBoardChartPage.jsx",
-    }],
+    examples: [
+      {
+        kind: "chart-doc",
+        route: "/charts/galton-board-chart",
+        source: "docs/src/pages/charts/GaltonBoardChartPage.jsx"
+      }
+    ]
   }),
   RealtimeLineChart: createChartDefinition("RealtimeLineChart", {
-    implementation: { module: "semiotic/realtime", exportName: "RealtimeLineChart" },
-    capabilityModule: "src/components/charts/realtime/RealtimeLineChart.capability.ts",
+    implementation: {
+      module: "semiotic/realtime",
+      exportName: "RealtimeLineChart"
+    },
+    capabilityModule:
+      "src/components/charts/realtime/RealtimeLineChart.capability.ts",
     propDocs: {
       componentName: "RealtimeLineChart",
       route: "/charts/realtime-line-chart",
-      source: "docs/src/pages/charts/RealtimeLineChartPage.jsx",
+      source: "docs/src/pages/charts/RealtimeLineChartPage.jsx"
     },
     server: {
       mode: "unavailable",
-      reason: "Realtime push frames are not renderChart/MCP static-render targets.",
+      reason:
+        "Realtime push frames are not renderChart/MCP static-render targets."
     },
-    examples: [{
-      route: "/examples/wikipedia-realtime",
-      source: "docs/src/pages/examples/WikipediaRealtimeExamplePage.jsx",
-    }],
+    examples: [
+      {
+        route: "/examples/wikipedia-realtime",
+        source: "docs/src/pages/examples/WikipediaRealtimeExamplePage.jsx"
+      }
+    ]
   }),
   BigNumber: createChartDefinition("BigNumber", {
     implementation: { module: "semiotic/value", exportName: "BigNumber" },
@@ -345,17 +376,19 @@ export const CHART_DEFINITION_PILOT: Readonly<{
     propDocs: {
       componentName: "BigNumber",
       route: "/charts/big-number",
-      source: "docs/src/pages/charts/BigNumberPage.jsx",
+      source: "docs/src/pages/charts/BigNumberPage.jsx"
     },
     server: {
       mode: "render-chart",
-      chartConfig: "BigNumber",
+      chartConfig: "BigNumber"
     },
-    examples: [{
-      route: "/examples/local-government-explorer",
-      source: "docs/src/pages/examples/LocalGovernmentExplorerExamplePage.jsx",
-    }],
-  }),
+    examples: [
+      {
+        route: "/examples/local-government-explorer",
+        source: "docs/src/pages/examples/LocalGovernmentExplorerExamplePage.jsx"
+      }
+    ]
+  })
 }
 
 export interface ChartDefinitionArtifact {
@@ -374,7 +407,7 @@ export interface ChartDefinitionArtifact {
  * JSON-serializable and intentionally has no component or server imports.
  */
 export function generateChartDefinitionArtifacts(
-  registry: Readonly<Record<string, ChartDefinition>> = CHART_DEFINITION_PILOT,
+  registry: Readonly<Record<string, ChartDefinition>> = CHART_DEFINITION_PILOT
 ): readonly ChartDefinitionArtifact[] {
   return Object.values(registry).map((definition) => ({
     chart: definition.chartKind,
@@ -382,14 +415,14 @@ export function generateChartDefinitionArtifacts(
     wire: definition.wire,
     runtime: {
       implementation: definition.runtime.implementation,
-      propNames: Object.keys(definition.runtime.propMetadata),
+      propNames: Object.keys(definition.runtime.propMetadata)
     },
-    metadata: definition.metadata,
+    metadata: definition.metadata
   }))
 }
 
 export function getChartDefinition(
-  chart: string,
+  chart: string
 ): ChartDefinition<ChartDefinitionPilotId> | undefined {
   return CHART_DEFINITION_PILOT[chart as ChartDefinitionPilotId]
 }

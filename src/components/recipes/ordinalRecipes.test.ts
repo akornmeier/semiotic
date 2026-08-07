@@ -22,11 +22,17 @@ function makeCtx<C extends object>(
       width: 600,
       height: 300,
       margin: { top: 0, right: 0, bottom: 0, left: 0 },
-      plot: { x: 0, y: 0, width: 600, height: 300 },
+      plot: { x: 0, y: 0, width: 600, height: 300 }
     },
     theme: {
-      semantic: { primary: "#4e79a7", surface: "#eee", grid: "#ccc", border: "#aaa", text: "#222" },
-      categorical: ["#4e79a7", "#f28e2c", "#e15759", "#76b7b2", "#59a14f"],
+      semantic: {
+        primary: "#4e79a7",
+        surface: "#eee",
+        grid: "#ccc",
+        border: "#aaa",
+        text: "#222"
+      },
+      categorical: ["#4e79a7", "#f28e2c", "#e15759", "#76b7b2", "#59a14f"]
     },
     resolveColor: (key) => {
       const palette = ["#4e79a7", "#f28e2c", "#e15759", "#76b7b2", "#59a14f"]
@@ -35,7 +41,7 @@ function makeCtx<C extends object>(
       return palette[Math.abs(h) % palette.length]
     },
     config,
-    ...overrides,
+    ...overrides
   }
 }
 
@@ -43,29 +49,39 @@ describe("intervalLanesLayout", () => {
   const event = { id: "short", lane: "A", start: 50, end: 50 }
 
   it("honors a custom minimum bar width for short intervals", () => {
-    const result = intervalLanesLayout(makeCtx({
-      laneAccessor: "lane",
-      startAccessor: "start",
-      endAccessor: "end",
-      idAccessor: "id",
-      domain: [0, 100],
-      lanes: ["A"],
-      minBarWidth: 5,
-      showAxis: false,
-    }, [event]))
+    const result = intervalLanesLayout(
+      makeCtx(
+        {
+          laneAccessor: "lane",
+          startAccessor: "start",
+          endAccessor: "end",
+          idAccessor: "id",
+          domain: [0, 100],
+          lanes: ["A"],
+          minBarWidth: 5,
+          showAxis: false
+        },
+        [event]
+      )
+    )
     const node = result.nodes?.[0] as RectSceneNode
     expect(node.w).toBe(5)
   })
 
   it("retains the two-pixel default", () => {
-    const result = intervalLanesLayout(makeCtx({
-      laneAccessor: "lane",
-      startAccessor: "start",
-      endAccessor: "end",
-      domain: [0, 100],
-      lanes: ["A"],
-      showAxis: false,
-    }, [event]))
+    const result = intervalLanesLayout(
+      makeCtx(
+        {
+          laneAccessor: "lane",
+          startAccessor: "start",
+          endAccessor: "end",
+          domain: [0, 100],
+          lanes: ["A"],
+          showAxis: false
+        },
+        [event]
+      )
+    )
     const node = result.nodes?.[0] as RectSceneNode
     expect(node.w).toBe(2)
   })
@@ -74,18 +90,23 @@ describe("intervalLanesLayout", () => {
     // A ends the same unit B begins. Raw-year packing (end <= start) would reuse
     // one sub-track, but `unit: 1` draws A past its end into B's start — the two
     // rects would overlap. Pixel-space packing must split them onto two tracks.
-    const result = intervalLanesLayout(makeCtx({
-      laneAccessor: "lane",
-      startAccessor: "start",
-      endAccessor: "end",
-      domain: [0, 100],
-      lanes: ["A"],
-      unit: 1,
-      showAxis: false,
-    }, [
-      { id: "a", lane: "A", start: 10, end: 20 },
-      { id: "b", lane: "A", start: 20, end: 30 },
-    ]))
+    const result = intervalLanesLayout(
+      makeCtx(
+        {
+          laneAccessor: "lane",
+          startAccessor: "start",
+          endAccessor: "end",
+          domain: [0, 100],
+          lanes: ["A"],
+          unit: 1,
+          showAxis: false
+        },
+        [
+          { id: "a", lane: "A", start: 10, end: 20 },
+          { id: "b", lane: "A", start: 20, end: 30 }
+        ]
+      )
+    )
     const [a, b] = result.nodes as RectSceneNode[]
     expect(a.y).not.toBe(b.y) // distinct sub-tracks
     // The rects overlap in x (A's unit extension reaches into B), so the only
@@ -100,18 +121,23 @@ describe("intervalLanesLayout", () => {
     // Sub-tracks encode concurrency, so a purely sequential chain must stay on
     // one track; A's right edge is shaved by 1px so the pair reads as two
     // rects, not one fused bar.
-    const result = intervalLanesLayout(makeCtx({
-      laneAccessor: "lane",
-      startAccessor: "start",
-      endAccessor: "end",
-      domain: [0, 100],
-      lanes: ["A"],
-      unit: 0,
-      showAxis: false,
-    }, [
-      { id: "a", lane: "A", start: 10, end: 20 },
-      { id: "b", lane: "A", start: 20, end: 30 },
-    ]))
+    const result = intervalLanesLayout(
+      makeCtx(
+        {
+          laneAccessor: "lane",
+          startAccessor: "start",
+          endAccessor: "end",
+          domain: [0, 100],
+          lanes: ["A"],
+          unit: 0,
+          showAxis: false
+        },
+        [
+          { id: "a", lane: "A", start: 10, end: 20 },
+          { id: "b", lane: "A", start: 20, end: 30 }
+        ]
+      )
+    )
     const [a, b] = result.nodes as RectSceneNode[]
     expect(a.y).toBe(b.y) // same sub-track: a sequence, not concurrency
     expect(b.x - (a.x + a.w)).toBe(1) // the shaved seam
@@ -121,16 +147,24 @@ describe("intervalLanesLayout", () => {
     // Many mutually-overlapping intervals force a high sub-track count; bars must
     // stay within the lane's slice rather than bleeding past `laneHeight`.
     const events = Array.from({ length: 12 }, (_, i) => ({
-      id: `e${i}`, lane: "A", start: 0, end: 100, // all overlap → 12 tracks
+      id: `e${i}`,
+      lane: "A",
+      start: 0,
+      end: 100 // all overlap → 12 tracks
     }))
-    const result = intervalLanesLayout(makeCtx({
-      laneAccessor: "lane",
-      startAccessor: "start",
-      endAccessor: "end",
-      domain: [0, 100],
-      lanes: ["A", "B"],
-      showAxis: false,
-    }, events))
+    const result = intervalLanesLayout(
+      makeCtx(
+        {
+          laneAccessor: "lane",
+          startAccessor: "start",
+          endAccessor: "end",
+          domain: [0, 100],
+          lanes: ["A", "B"],
+          showAxis: false
+        },
+        events
+      )
+    )
     const laneHeight = 300 / 2 // plot.height / lanes.length
     for (const n of result.nodes as RectSceneNode[]) {
       expect(n.y + n.h).toBeLessThanOrEqual(laneHeight + 0.001)
@@ -145,25 +179,35 @@ describe("marimekkoLayout", () => {
     { region: "EMEA", product: "Hardware", revenue: 40 },
     { region: "EMEA", product: "Software", revenue: 20 },
     { region: "APAC", product: "Hardware", revenue: 30 },
-    { region: "APAC", product: "Software", revenue: 10 },
+    { region: "APAC", product: "Software", revenue: 10 }
   ]
 
   it("emits one rect per (category, stack) cell", () => {
-    const result = marimekkoLayout(makeCtx({
-      categoryAccessor: "region",
-      stackBy: "product",
-      valueAccessor: "revenue",
-    }, data))
+    const result = marimekkoLayout(
+      makeCtx(
+        {
+          categoryAccessor: "region",
+          stackBy: "product",
+          valueAccessor: "revenue"
+        },
+        data
+      )
+    )
     expect(result.nodes).toHaveLength(6) // 3 regions × 2 products
   })
 
   it("category bar widths are proportional to category totals", () => {
-    const result = marimekkoLayout(makeCtx({
-      categoryAccessor: "region",
-      stackBy: "product",
-      valueAccessor: "revenue",
-      gutter: 0,
-    }, data))
+    const result = marimekkoLayout(
+      makeCtx(
+        {
+          categoryAccessor: "region",
+          stackBy: "product",
+          valueAccessor: "revenue",
+          gutter: 0
+        },
+        data
+      )
+    )
     // Totals: AMER=80, EMEA=60, APAC=40 → grand=180
     // Plot width 600 → AMER=266.67, EMEA=200, APAC=133.33
     const rects = result.nodes! as RectSceneNode[]
@@ -172,21 +216,26 @@ describe("marimekkoLayout", () => {
     const amerW = rects.filter((r) => r.datum?.region === "AMER")[0].w
     const emeaW = rects.filter((r) => r.datum?.region === "EMEA")[0].w
     const apacW = rects.filter((r) => r.datum?.region === "APAC")[0].w
-    expect(amerW).toBeCloseTo(80 / 180 * 600, 1)
-    expect(emeaW).toBeCloseTo(60 / 180 * 600, 1)
-    expect(apacW).toBeCloseTo(40 / 180 * 600, 1)
+    expect(amerW).toBeCloseTo((80 / 180) * 600, 1)
+    expect(emeaW).toBeCloseTo((60 / 180) * 600, 1)
+    expect(apacW).toBeCloseTo((40 / 180) * 600, 1)
   })
 
   it("inner segment heights sum to plot height per category (labels off)", () => {
     // showCategoryLabels:false keeps the bars at full plot height so we
     // can compare directly against plot.height. With labels on, the
     // recipe reserves `labelPadding` (default 22px) for the labels.
-    const result = marimekkoLayout(makeCtx({
-      categoryAccessor: "region",
-      stackBy: "product",
-      valueAccessor: "revenue",
-      showCategoryLabels: false,
-    }, data))
+    const result = marimekkoLayout(
+      makeCtx(
+        {
+          categoryAccessor: "region",
+          stackBy: "product",
+          valueAccessor: "revenue",
+          showCategoryLabels: false
+        },
+        data
+      )
+    )
     const rects = result.nodes! as RectSceneNode[]
     const sumByCat = new Map<string, number>()
     for (const rect of rects) {
@@ -201,11 +250,16 @@ describe("marimekkoLayout", () => {
   it("emits readable datum keys so the default tooltip works", () => {
     // Regression: original recipe emitted only underscore-prefixed keys
     // which the default tooltip filters out, leaving the tooltip blank.
-    const result = marimekkoLayout(makeCtx({
-      categoryAccessor: "region",
-      stackBy: "product",
-      valueAccessor: "revenue",
-    }, data))
+    const result = marimekkoLayout(
+      makeCtx(
+        {
+          categoryAccessor: "region",
+          stackBy: "product",
+          valueAccessor: "revenue"
+        },
+        data
+      )
+    )
     const rects = result.nodes! as RectSceneNode[]
     const first = rects[0]
     // User-accessor names: region, product, revenue
@@ -219,31 +273,46 @@ describe("marimekkoLayout", () => {
   })
 
   it("emits category-label overlays by default", () => {
-    const result = marimekkoLayout(makeCtx({
-      categoryAccessor: "region",
-      stackBy: "product",
-      valueAccessor: "revenue",
-    }, data))
+    const result = marimekkoLayout(
+      makeCtx(
+        {
+          categoryAccessor: "region",
+          stackBy: "product",
+          valueAccessor: "revenue"
+        },
+        data
+      )
+    )
     expect(result.overlays).toBeDefined()
   })
 
   it("does not emit overlays when showCategoryLabels is false", () => {
-    const result = marimekkoLayout(makeCtx({
-      categoryAccessor: "region",
-      stackBy: "product",
-      valueAccessor: "revenue",
-      showCategoryLabels: false,
-    }, data))
+    const result = marimekkoLayout(
+      makeCtx(
+        {
+          categoryAccessor: "region",
+          stackBy: "product",
+          valueAccessor: "revenue",
+          showCategoryLabels: false
+        },
+        data
+      )
+    )
     expect(result.overlays).toBeNull()
   })
 
   it("emits empty array when grand total is zero", () => {
     const zeroData = [{ region: "AMER", product: "X", revenue: 0 }]
-    const result = marimekkoLayout(makeCtx({
-      categoryAccessor: "region",
-      stackBy: "product",
-      valueAccessor: "revenue",
-    }, zeroData))
+    const result = marimekkoLayout(
+      makeCtx(
+        {
+          categoryAccessor: "region",
+          stackBy: "product",
+          valueAccessor: "revenue"
+        },
+        zeroData
+      )
+    )
     expect(result.nodes).toEqual([])
   })
 
@@ -256,13 +325,18 @@ describe("marimekkoLayout", () => {
     // untouched.
     const before = Object.getOwnPropertyNames(Object.prototype).length
     const adversarial = [
-      { region: "AMER", product: "Hardware", revenue: 50, polluted: "no" },
+      { region: "AMER", product: "Hardware", revenue: 50, polluted: "no" }
     ]
-    const result = marimekkoLayout(makeCtx({
-      categoryAccessor: "__proto__" as string,
-      stackBy: "constructor" as string,
-      valueAccessor: "revenue",
-    }, adversarial))
+    const result = marimekkoLayout(
+      makeCtx(
+        {
+          categoryAccessor: "__proto__" as string,
+          stackBy: "constructor" as string,
+          valueAccessor: "revenue"
+        },
+        adversarial
+      )
+    )
     const after = Object.getOwnPropertyNames(Object.prototype).length
     expect(after).toBe(before)
     expect(({} as Record<string, unknown>).polluted).toBeUndefined()
@@ -270,15 +344,19 @@ describe("marimekkoLayout", () => {
     // *own-property* on the datum — not be silently dropped by the
     // __proto__ setter on a non-null prototype intermediate.
     const rect = (result.nodes! as RectSceneNode[])[0]
-    expect(Object.prototype.hasOwnProperty.call(rect.datum, "__proto__")).toBe(true)
-    expect(Object.prototype.hasOwnProperty.call(rect.datum, "constructor")).toBe(true)
+    expect(Object.prototype.hasOwnProperty.call(rect.datum, "__proto__")).toBe(
+      true
+    )
+    expect(
+      Object.prototype.hasOwnProperty.call(rect.datum, "constructor")
+    ).toBe(true)
   })
 })
 
 describe("bulletLayout", () => {
   const data = [
     { metric: "Revenue", actual: 270, target: 250, ranges: [150, 225, 300] },
-    { metric: "Profit", actual: 23, target: 27, ranges: [20, 25, 30] },
+    { metric: "Profit", actual: 23, target: 27, ranges: [20, 25, 30] }
   ]
 
   // Bullet now reserves space for a left-side label column (default 120px)
@@ -290,7 +368,7 @@ describe("bulletLayout", () => {
     targetAccessor: "target",
     rangesAccessor: "ranges",
     showLabels: false,
-    showTicks: false,
+    showTicks: false
   } as const
 
   it("emits 5 nodes per row (3 ranges + actual + target)", () => {
@@ -299,12 +377,17 @@ describe("bulletLayout", () => {
   })
 
   it("emits row-label + tick overlays by default", () => {
-    const result = bulletLayout(makeCtx({
-      categoryAccessor: "metric",
-      valueAccessor: "actual",
-      targetAccessor: "target",
-      rangesAccessor: "ranges",
-    }, data))
+    const result = bulletLayout(
+      makeCtx(
+        {
+          categoryAccessor: "metric",
+          valueAccessor: "actual",
+          targetAccessor: "target",
+          rangesAccessor: "ranges"
+        },
+        data
+      )
+    )
     expect(result.overlays).toBeDefined()
     expect(result.overlays).not.toBeNull()
   })
@@ -319,22 +402,27 @@ describe("bulletLayout", () => {
     // below the row could fall outside the plot rect. Plot height is
     // capped here to a value where row 1 fits but row 2's ticks would
     // overflow with showTicks enabled — recipe must skip row 2.
-    const tightCtx = makeCtx({
-      categoryAccessor: "metric",
-      valueAccessor: "actual",
-      targetAccessor: "target",
-      rangesAccessor: "ranges",
-      rowHeight: 24,
-      rowGap: 8,
-      showLabels: false,
-      showTicks: true,
-    }, data, {
-      dimensions: {
-        width: 600, height: 60,
-        margin: { top: 0, right: 0, bottom: 0, left: 0 },
-        plot: { x: 0, y: 0, width: 600, height: 60 },
+    const tightCtx = makeCtx(
+      {
+        categoryAccessor: "metric",
+        valueAccessor: "actual",
+        targetAccessor: "target",
+        rangesAccessor: "ranges",
+        rowHeight: 24,
+        rowGap: 8,
+        showLabels: false,
+        showTicks: true
       },
-    })
+      data,
+      {
+        dimensions: {
+          width: 600,
+          height: 60,
+          margin: { top: 0, right: 0, bottom: 0, left: 0 },
+          plot: { x: 0, y: 0, width: 600, height: 60 }
+        }
+      }
+    )
     const result = bulletLayout(tightCtx)
     const rects = result.nodes! as RectSceneNode[]
     // Only one row of nodes should be emitted (3 ranges + actual + target = 5).
@@ -345,17 +433,24 @@ describe("bulletLayout", () => {
 
   it("reserves labelWidth on the left for row labels", () => {
     // With labelWidth=200, bars start at x = plot.x + 200 = 200.
-    const result = bulletLayout(makeCtx({
-      categoryAccessor: "metric",
-      valueAccessor: "actual",
-      targetAccessor: "target",
-      rangesAccessor: "ranges",
-      showLabels: true,
-      labelWidth: 200,
-      showTicks: false,
-    }, data))
+    const result = bulletLayout(
+      makeCtx(
+        {
+          categoryAccessor: "metric",
+          valueAccessor: "actual",
+          targetAccessor: "target",
+          rangesAccessor: "ranges",
+          showLabels: true,
+          labelWidth: 200,
+          showTicks: false
+        },
+        data
+      )
+    )
     const rects = result.nodes! as RectSceneNode[]
-    const actualBar = rects.find((r) => r.datum?.metric === "Revenue" && r.datum?.kind === "actual")!
+    const actualBar = rects.find(
+      (r) => r.datum?.metric === "Revenue" && r.datum?.kind === "actual"
+    )!
     // Actual bar always starts at the left edge of the bullet area.
     expect(actualBar.x).toBe(200)
   })
@@ -368,7 +463,7 @@ describe("bulletLayout", () => {
     const revenueActual = rects.find(
       (r) => r.datum?.metric === "Revenue" && r.datum?.kind === "actual"
     )!
-    expect(revenueActual.w).toBeCloseTo(270 / 300 * 600, 1)
+    expect(revenueActual.w).toBeCloseTo((270 / 300) * 600, 1)
   })
 
   it("target tick is narrow and centered at target value", () => {
@@ -384,7 +479,7 @@ describe("bulletLayout", () => {
 
   it("clamps negative inputs to 0 (bullet axis is non-negative)", () => {
     const negativeData = [
-      { metric: "Loss", actual: -50, target: -20, ranges: [-10, 50, 100] },
+      { metric: "Loss", actual: -50, target: -20, ranges: [-10, 50, 100] }
     ]
     const result = bulletLayout(makeCtx(bareCfg, negativeData))
     const rects = result.nodes! as RectSceneNode[]
@@ -399,20 +494,29 @@ describe("bulletLayout", () => {
     // Regression: ranges given out of order used to paint bands in the
     // wrong sequence and produce overlapping/inverted geometry.
     const unsortedData = [
-      { metric: "Mixed", actual: 50, target: 60, ranges: [100, 25, 75] },
+      { metric: "Mixed", actual: 50, target: 60, ranges: [100, 25, 75] }
     ]
-    const result = bulletLayout(makeCtx({
-      categoryAccessor: "metric",
-      valueAccessor: "actual",
-      targetAccessor: "target",
-      rangesAccessor: "ranges",
-    }, unsortedData))
+    const result = bulletLayout(
+      makeCtx(
+        {
+          categoryAccessor: "metric",
+          valueAccessor: "actual",
+          targetAccessor: "target",
+          rangesAccessor: "ranges"
+        },
+        unsortedData
+      )
+    )
     const rects = result.nodes! as RectSceneNode[]
-    const rangeRects = rects.filter((r) => String(r.group ?? "").startsWith("range-"))
+    const rangeRects = rects.filter((r) =>
+      String(r.group ?? "").startsWith("range-")
+    )
     // Each subsequent range band should start at or after the previous
     // band's right edge (no overlap, no negative width).
     for (let i = 1; i < rangeRects.length; i++) {
-      expect(rangeRects[i].x).toBeGreaterThanOrEqual(rangeRects[i - 1].x + rangeRects[i - 1].w - 1e-6)
+      expect(rangeRects[i].x).toBeGreaterThanOrEqual(
+        rangeRects[i - 1].x + rangeRects[i - 1].w - 1e-6
+      )
     }
   })
 
@@ -422,12 +526,17 @@ describe("bulletLayout", () => {
     // "__proto__" assignments as own-properties instead of routing them
     // through the prototype setter on an intermediate object.
     const before = Object.getOwnPropertyNames(Object.prototype).length
-    const result = bulletLayout(makeCtx({
-      categoryAccessor: "__proto__" as string,
-      valueAccessor: "constructor" as string,
-      targetAccessor: "prototype" as string,
-      rangesAccessor: "ranges",
-    }, [{ metric: "X", actual: 50, target: 60, ranges: [10, 50, 100] }]))
+    const result = bulletLayout(
+      makeCtx(
+        {
+          categoryAccessor: "__proto__" as string,
+          valueAccessor: "constructor" as string,
+          targetAccessor: "prototype" as string,
+          rangesAccessor: "ranges"
+        },
+        [{ metric: "X", actual: 50, target: 60, ranges: [10, 50, 100] }]
+      )
+    )
     const after = Object.getOwnPropertyNames(Object.prototype).length
     expect(after).toBe(before)
     // Each rect's datum must surface the user-supplied accessor name as
@@ -435,9 +544,15 @@ describe("bulletLayout", () => {
     const rects = result.nodes! as RectSceneNode[]
     const actualRect = rects.find((r) => r.datum?.kind === "actual")!
     const targetRect = rects.find((r) => r.datum?.kind === "target")!
-    expect(Object.prototype.hasOwnProperty.call(actualRect.datum, "__proto__")).toBe(true)
-    expect(Object.prototype.hasOwnProperty.call(actualRect.datum, "constructor")).toBe(true)
-    expect(Object.prototype.hasOwnProperty.call(targetRect.datum, "prototype")).toBe(true)
+    expect(
+      Object.prototype.hasOwnProperty.call(actualRect.datum, "__proto__")
+    ).toBe(true)
+    expect(
+      Object.prototype.hasOwnProperty.call(actualRect.datum, "constructor")
+    ).toBe(true)
+    expect(
+      Object.prototype.hasOwnProperty.call(targetRect.datum, "prototype")
+    ).toBe(true)
   })
 })
 
@@ -445,13 +560,18 @@ describe("parallelCoordinatesLayout", () => {
   const data = [
     { mpg: 30, hp: 100, weight: 2500 },
     { mpg: 18, hp: 200, weight: 4000 },
-    { mpg: 24, hp: 150, weight: 3200 },
+    { mpg: 24, hp: 150, weight: 3200 }
   ]
 
   it("emits N-1 connector segments per datum", () => {
-    const result = parallelCoordinatesLayout(makeCtx({
-      fields: ["mpg", "hp", "weight"],
-    }, data))
+    const result = parallelCoordinatesLayout(
+      makeCtx(
+        {
+          fields: ["mpg", "hp", "weight"]
+        },
+        data
+      )
+    )
     // 3 fields → 2 segments per datum × 3 datums = 6
     expect(result.nodes).toHaveLength(6)
     for (const n of result.nodes!) {
@@ -460,18 +580,28 @@ describe("parallelCoordinatesLayout", () => {
   })
 
   it("points option adds N point nodes per datum", () => {
-    const result = parallelCoordinatesLayout(makeCtx({
-      fields: ["mpg", "hp", "weight"],
-      showPoints: true,
-    }, data))
+    const result = parallelCoordinatesLayout(
+      makeCtx(
+        {
+          fields: ["mpg", "hp", "weight"],
+          showPoints: true
+        },
+        data
+      )
+    )
     // 3 datums × (2 segments + 3 points) = 15
     expect(result.nodes).toHaveLength(15)
   })
 
   it("connector x-coords land on evenly-spaced axis positions", () => {
-    const result = parallelCoordinatesLayout(makeCtx({
-      fields: ["mpg", "hp", "weight"],
-    }, data))
+    const result = parallelCoordinatesLayout(
+      makeCtx(
+        {
+          fields: ["mpg", "hp", "weight"]
+        },
+        data
+      )
+    )
     const segs = result.nodes! as ConnectorSceneNode[]
     // Plot width 600 → axes at x = 0, 300, 600
     const expectedX = [0, 300, 600]
@@ -482,38 +612,58 @@ describe("parallelCoordinatesLayout", () => {
   })
 
   it("returns empty when fewer than 2 fields configured", () => {
-    const result = parallelCoordinatesLayout(makeCtx({
-      fields: ["mpg"],
-    }, data))
+    const result = parallelCoordinatesLayout(
+      makeCtx(
+        {
+          fields: ["mpg"]
+        },
+        data
+      )
+    )
     expect(result.nodes).toEqual([])
   })
 
   it("emits axis chrome overlays by default", () => {
-    const result = parallelCoordinatesLayout(makeCtx({
-      fields: ["mpg", "hp", "weight"],
-    }, data))
+    const result = parallelCoordinatesLayout(
+      makeCtx(
+        {
+          fields: ["mpg", "hp", "weight"]
+        },
+        data
+      )
+    )
     expect(result.overlays).toBeDefined()
     expect(result.overlays).not.toBeNull()
   })
 
   it("does not emit overlays when showAxes is false", () => {
-    const result = parallelCoordinatesLayout(makeCtx({
-      fields: ["mpg", "hp", "weight"],
-      showAxes: false,
-    }, data))
+    const result = parallelCoordinatesLayout(
+      makeCtx(
+        {
+          fields: ["mpg", "hp", "weight"],
+          showAxes: false
+        },
+        data
+      )
+    )
     expect(result.overlays).toBeNull()
   })
 
   it("highlightFn dims non-matching rows and z-orders matches on top", () => {
     // 3 rows, 2 segments each = 6 connectors total. Highlight only the
     // first row → 4 dimmed connectors first, then 2 highlighted.
-    const result = parallelCoordinatesLayout(makeCtx({
-      fields: ["mpg", "hp", "weight"],
-      highlightFn: (d) => d.mpg === 30, // only first row
-      dimmedOpacity: 0.05,
-      opacity: 0.5,
-      showAxes: false,
-    }, data))
+    const result = parallelCoordinatesLayout(
+      makeCtx(
+        {
+          fields: ["mpg", "hp", "weight"],
+          highlightFn: (d) => d.mpg === 30, // only first row
+          dimmedOpacity: 0.05,
+          opacity: 0.5,
+          showAxes: false
+        },
+        data
+      )
+    )
     const segs = result.nodes! as ConnectorSceneNode[]
     expect(segs).toHaveLength(6)
     // First 4 are dimmed (rows 2 + 3); last 2 are highlighted (row 1).
@@ -527,11 +677,16 @@ describe("parallelCoordinatesLayout", () => {
   })
 
   it("highlightFn=undefined leaves all rows at uniform opacity", () => {
-    const result = parallelCoordinatesLayout(makeCtx({
-      fields: ["mpg", "hp", "weight"],
-      opacity: 0.4,
-      showAxes: false,
-    }, data))
+    const result = parallelCoordinatesLayout(
+      makeCtx(
+        {
+          fields: ["mpg", "hp", "weight"],
+          opacity: 0.4,
+          showAxes: false
+        },
+        data
+      )
+    )
     const segs = result.nodes! as ConnectorSceneNode[]
     for (const seg of segs) {
       expect(seg.style.opacity).toBeCloseTo(0.4, 3)

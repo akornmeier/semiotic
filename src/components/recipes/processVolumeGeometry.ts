@@ -41,9 +41,7 @@ export function stageTargetInVolume(
   const jitterX = options.jitterX ?? 0
   const padY = options.padY ?? 20
   const rawX =
-    stage.x0 +
-    (stage.x1 - stage.x0) * along +
-    (random() * 2 - 1) * jitterX
+    stage.x0 + (stage.x1 - stage.x0) * along + (random() * 2 - 1) * jitterX
   const xInset = Math.min(1, stage.width / 2)
   const x = clamp(rawX, stage.x0 + xInset, stage.x1 - xInset)
   const top = layout.boundaryY(x, "top") + padY

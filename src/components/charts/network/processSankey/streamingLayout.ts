@@ -16,7 +16,7 @@ import type {
   NetworkBezierEdge,
   NetworkCircleNode,
   NetworkLabel,
-  BezierCache,
+  BezierCache
 } from "../../../stream/networkTypes"
 import type { Datum } from "../../shared/datumTypes"
 import type { HatchFill } from "../../shared/hatchFill"
@@ -114,26 +114,31 @@ const DIM_OPACITY = 0.22
 
 function selectionDatumFor(
   payload: SceneDatumPayload,
-  mode: ProcessSankeySelectionDatum | undefined,
+  mode: ProcessSankeySelectionDatum | undefined
 ): Datum {
   return mode === "scene" ? (payload as unknown as Datum) : payload.data
 }
 
 function sceneDatumMatchesSelection(
   payload: SceneDatumPayload,
-  selection: { isActive: boolean; predicate: (d: Datum) => boolean } | null | undefined,
-  mode: ProcessSankeySelectionDatum | undefined,
+  selection:
+    | { isActive: boolean; predicate: (d: Datum) => boolean }
+    | null
+    | undefined,
+  mode: ProcessSankeySelectionDatum | undefined
 ): boolean {
   if (!selection?.isActive) return true
   return selection.predicate(selectionDatumFor(payload, mode))
 }
 
-export const emitProcessSankeyScenes: NetworkCustomLayout<ProcessSankeyLayoutConfig> = (ctx) => {
+export const emitProcessSankeyScenes: NetworkCustomLayout<
+  ProcessSankeyLayoutConfig
+> = (ctx) => {
   const {
     bands = [],
     ribbons = [],
     showLabels = true,
-    selectionDatum = "raw",
+    selectionDatum = "raw"
   } = ctx.config
   const selection = ctx.selection ?? null
 
@@ -144,9 +149,13 @@ export const emitProcessSankeyScenes: NetworkCustomLayout<ProcessSankeyLayoutCon
     const payload = {
       __kind: "ribbon" as const,
       data: r.rawDatum,
-      id: r.id,
+      id: r.id
     } satisfies SceneDatumPayload
-    const dimmed = !sceneDatumMatchesSelection(payload, selection, selectionDatum)
+    const dimmed = !sceneDatumMatchesSelection(
+      payload,
+      selection,
+      selectionDatum
+    )
     sceneEdges.push({
       type: "bezier",
       pathD: r.pathD,
@@ -159,9 +168,9 @@ export const emitProcessSankeyScenes: NetworkCustomLayout<ProcessSankeyLayoutCon
       style: {
         fill: r.fill,
         opacity: dimmed ? Math.min(r.opacity, DIM_OPACITY) : r.opacity,
-        stroke: "none",
+        stroke: "none"
       },
-      datum: payload as unknown as Datum,
+      datum: payload as unknown as Datum
     })
   }
 
@@ -175,9 +184,13 @@ export const emitProcessSankeyScenes: NetworkCustomLayout<ProcessSankeyLayoutCon
     const bandPayload = {
       __kind: "band" as const,
       data: b.rawDatum,
-      id: b.id,
+      id: b.id
     } satisfies SceneDatumPayload
-    const dimmed = !sceneDatumMatchesSelection(bandPayload, selection, selectionDatum)
+    const dimmed = !sceneDatumMatchesSelection(
+      bandPayload,
+      selection,
+      selectionDatum
+    )
     for (let i = 0; i < b.gradientStubs.length; i++) {
       const stub = b.gradientStubs[i]
       sceneEdges.push({
@@ -187,7 +200,7 @@ export const emitProcessSankeyScenes: NetworkCustomLayout<ProcessSankeyLayoutCon
         style: {
           fill: b.fill,
           fillOpacity: dimmed ? DIM_OPACITY : (b.fillOpacity ?? 0.86),
-          stroke: "none",
+          stroke: "none"
         },
         _gradient: {
           x0: stub.x0,
@@ -195,13 +208,13 @@ export const emitProcessSankeyScenes: NetworkCustomLayout<ProcessSankeyLayoutCon
           ...(stub.y0 != null && { y0: stub.y0 }),
           ...(stub.y1 != null && { y1: stub.y1 }),
           from: stub.from,
-          to: stub.to,
+          to: stub.to
         },
         datum: {
           __kind: "band",
           data: b.rawDatum,
-          id: `${b.id}__stub${i}`,
-        } satisfies SceneDatumPayload as unknown as Datum,
+          id: `${b.id}__stub${i}`
+        } satisfies SceneDatumPayload as unknown as Datum
       })
     }
   }
@@ -215,9 +228,13 @@ export const emitProcessSankeyScenes: NetworkCustomLayout<ProcessSankeyLayoutCon
     const payload = {
       __kind: "band" as const,
       data: b.rawDatum,
-      id: b.id,
+      id: b.id
     } satisfies SceneDatumPayload
-    const dimmed = !sceneDatumMatchesSelection(payload, selection, selectionDatum)
+    const dimmed = !sceneDatumMatchesSelection(
+      payload,
+      selection,
+      selectionDatum
+    )
     const baseFillOpacity = b.fillOpacity ?? 0.86
     const bandFill = b.hatchFill ?? b.fill
     sceneEdges.push({
@@ -226,12 +243,15 @@ export const emitProcessSankeyScenes: NetworkCustomLayout<ProcessSankeyLayoutCon
       style: {
         ...(hasStubs
           ? { fill: "none" }
-          : { fill: bandFill as string, fillOpacity: dimmed ? DIM_OPACITY : baseFillOpacity }),
+          : {
+              fill: bandFill as string,
+              fillOpacity: dimmed ? DIM_OPACITY : baseFillOpacity
+            }),
         stroke: b.stroke ?? (typeof b.fill === "string" ? b.fill : "#666"),
         strokeWidth: b.strokeWidth ?? 0.5,
-        ...(dimmed && hasStubs ? { opacity: DIM_OPACITY } : {}),
+        ...(dimmed && hasStubs ? { opacity: DIM_OPACITY } : {})
       },
-      datum: payload as unknown as Datum,
+      datum: payload as unknown as Datum
     })
   }
 
@@ -245,11 +265,13 @@ export const emitProcessSankeyScenes: NetworkCustomLayout<ProcessSankeyLayoutCon
     ? bands.flatMap((b) => {
         const deferred = b.labelDeferred && b.labelFullText?.trim()
         const visible = b.labelText.trim().length > 0
-        const revealDeferred = deferred && selection?.isActive &&
+        const revealDeferred =
+          deferred &&
+          selection?.isActive &&
           sceneDatumMatchesSelection(
             { __kind: "band", data: b.rawDatum, id: b.id },
             selection,
-            selectionDatum,
+            selectionDatum
           )
         const text = visible
           ? b.labelText
@@ -257,15 +279,17 @@ export const emitProcessSankeyScenes: NetworkCustomLayout<ProcessSankeyLayoutCon
             ? b.labelFullText!
             : ""
         if (!text.trim()) return []
-        return [{
-          x: b.labelX,
-          y: b.labelY,
-          text,
-          anchor: b.labelAnchor ?? "end",
-          baseline: b.labelBaseline ?? "middle",
-          fontSize: 11,
-          fontWeight: 600,
-        }]
+        return [
+          {
+            x: b.labelX,
+            y: b.labelY,
+            text,
+            anchor: b.labelAnchor ?? "end",
+            baseline: b.labelBaseline ?? "middle",
+            fontSize: 11,
+            fontWeight: 600
+          }
+        ]
       })
     : []
 
@@ -283,13 +307,17 @@ export const emitProcessSankeyScenes: NetworkCustomLayout<ProcessSankeyLayoutCon
     cy: -10000,
     r: 0,
     style: { fill: b.fill },
-    datum: { __kind: "band", data: b.rawDatum, id: b.id } satisfies SceneDatumPayload as unknown as Datum,
+    datum: {
+      __kind: "band",
+      data: b.rawDatum,
+      id: b.id
+    } satisfies SceneDatumPayload as unknown as Datum
   }))
 
   return {
     sceneNodes,
     sceneEdges,
-    labels,
+    labels
   }
 }
 

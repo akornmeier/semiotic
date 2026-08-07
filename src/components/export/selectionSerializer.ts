@@ -40,7 +40,10 @@ export function serializeSelections(
 
       for (const [fieldName, constraint] of Object.entries(clause.fields)) {
         if (constraint.type === "point") {
-          fields[fieldName] = { type: "point", values: Array.from(constraint.values) }
+          fields[fieldName] = {
+            type: "point",
+            values: Array.from(constraint.values)
+          }
         } else {
           fields[fieldName] = { type: "interval", range: constraint.range }
         }
@@ -74,7 +77,10 @@ export function deserializeSelections(
 
       for (const [fieldName, sConstraint] of Object.entries(sClause.fields)) {
         if (sConstraint.type === "point") {
-          fields[fieldName] = { type: "point", values: new Set(sConstraint.values) }
+          fields[fieldName] = {
+            type: "point",
+            values: new Set(sConstraint.values)
+          }
         } else {
           fields[fieldName] = { type: "interval", range: sConstraint.range }
         }

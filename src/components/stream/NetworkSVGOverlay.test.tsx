@@ -8,11 +8,18 @@ describe("nodeCenter — glyph anchoring", () => {
   const glyph = {
     viewBox: [40, 40] as [number, number],
     anchor: [0.5, 1] as [number, number], // feet-anchored → center offset from cy
-    parts: [{ d: "M0 0 H40 V40 H0 Z" }],
+    parts: [{ d: "M0 0 H40 V40 H0 Z" }]
   }
 
   it("uses the glyph's drawn-bounds center and hit radius, not symbolRadius(size)", () => {
-    const center = nodeCenter({ type: "glyph", cx: 100, cy: 200, size: 30, glyph, datum: { id: "g1" } })
+    const center = nodeCenter({
+      type: "glyph",
+      cx: 100,
+      cy: 200,
+      size: 30,
+      glyph,
+      datum: { id: "g1" }
+    })
     const geometry = glyphHitGeometry(glyph, 30)
     expect(center).not.toBeNull()
     expect(center!.x).toBe(100 + geometry.centerDx)
@@ -23,7 +30,9 @@ describe("nodeCenter — glyph anchoring", () => {
   })
 
   it("returns null when a glyph node lacks a resolvable center", () => {
-    expect(nodeCenter({ type: "glyph", size: 30, glyph, datum: null })).toBeNull()
+    expect(
+      nodeCenter({ type: "glyph", size: 30, glyph, datum: null })
+    ).toBeNull()
   })
 })
 
@@ -38,9 +47,19 @@ describe("NetworkSVGOverlay", () => {
         margin={{ top: 20, right: 20, bottom: 20, left: 20 }}
         labels={[]}
         sceneNodes={[
-          { type: "node", id: "node-a", cx: 192, cy: 60, w: 12, h: 12, datum: { id: "node-a" } },
+          {
+            type: "node",
+            id: "node-a",
+            cx: 192,
+            cy: 60,
+            w: 12,
+            h: 12,
+            datum: { id: "node-a" }
+          }
         ]}
-        annotations={[{ type: "label", nodeId: "node-a", label: "Edge label needs room" }]}
+        annotations={[
+          { type: "label", nodeId: "node-a", label: "Edge label needs room" }
+        ]}
         autoPlaceAnnotations
         svgAnnotationRules={(annotation) => (
           <g
@@ -71,16 +90,31 @@ describe("NetworkSVGOverlay", () => {
         margin={{ top: 20, right: 20, bottom: 20, left: 20 }}
         labels={[]}
         sceneNodes={[
-          { type: "circle", id: "perfecta", cx: 100, cy: 60, r: 10, datum: { id: "perfecta" } },
+          {
+            type: "circle",
+            id: "perfecta",
+            cx: 100,
+            cy: 60,
+            r: 10,
+            datum: { id: "perfecta" }
+          }
         ]}
         annotations={[
-          { type: "callout", pointId: "perfecta", label: "Healthful sign", dx: 20, dy: -18 },
+          {
+            type: "callout",
+            pointId: "perfecta",
+            label: "Healthful sign",
+            dx: 20,
+            dy: -18
+          }
         ]}
       />
     )
     expect(getByText("Healthful sign")).toBeTruthy()
     // The note is rendered into the SVG annotation layer, not just mounted as an empty shell.
-    expect(container.querySelector('[role="img"]')?.textContent).toContain("Healthful sign")
+    expect(container.querySelector('[role="img"]')?.textContent).toContain(
+      "Healthful sign"
+    )
   })
 
   it("hides density-deferred HTML widgets with the shared disclosure CSS", () => {
@@ -93,23 +127,47 @@ describe("NetworkSVGOverlay", () => {
         margin={{ top: 20, right: 20, bottom: 20, left: 20 }}
         labels={[]}
         sceneNodes={[
-          { type: "node", id: "node-a", cx: 60, cy: 60, datum: { id: "node-a" } },
-          { type: "node", id: "node-b", cx: 140, cy: 60, datum: { id: "node-b" } },
+          {
+            type: "node",
+            id: "node-a",
+            cx: 60,
+            cy: 60,
+            datum: { id: "node-a" }
+          },
+          {
+            type: "node",
+            id: "node-b",
+            cx: 140,
+            cy: 60,
+            datum: { id: "node-b" }
+          }
         ]}
         annotations={[
-          { type: "widget", nodeId: "node-a", emphasis: "primary", content: "Keep" },
-          { type: "widget", nodeId: "node-b", emphasis: "secondary", content: "Reveal" },
+          {
+            type: "widget",
+            nodeId: "node-a",
+            emphasis: "primary",
+            content: "Keep"
+          },
+          {
+            type: "widget",
+            nodeId: "node-b",
+            emphasis: "secondary",
+            content: "Reveal"
+          }
         ]}
         autoPlaceAnnotations={{
           responsive: { minWidth: 240 },
-          progressiveDisclosure: true,
+          progressiveDisclosure: true
         }}
       />
     )
 
     const deferred = container.querySelector(".annotation-deferred")
     expect(deferred).not.toBeNull()
-    expect(deferred?.getAttribute("data-annotation-disclosure")).toBe("deferred")
+    expect(deferred?.getAttribute("data-annotation-disclosure")).toBe(
+      "deferred"
+    )
     expect((deferred as HTMLElement | null)?.style.pointerEvents).toBe("")
     const css = container.querySelector("style")?.textContent ?? ""
     expect(css).toContain(".stream-network-frame")
@@ -131,14 +189,22 @@ describe("NetworkSVGOverlay", () => {
         chartId="lineage"
         chartType="StreamNetworkFrame"
         sceneNodes={[
-          { type: "node", id: "daemon", cx: 100, cy: 60, datum: { id: "daemon" } }
+          {
+            type: "node",
+            id: "daemon",
+            cx: 100,
+            cy: 60,
+            datum: { id: "daemon" }
+          }
         ]}
-        annotations={[{
-          id: "daemon-console",
-          type: "widget",
-          nodeId: "daemon",
-          content: <button>Open daemon</button>
-        }]}
+        annotations={[
+          {
+            id: "daemon-console",
+            type: "widget",
+            nodeId: "daemon",
+            content: <button>Open daemon</button>
+          }
+        ]}
         onAnnotationActivate={onAnnotationActivate}
         onObservation={onObservation}
       />
@@ -146,14 +212,18 @@ describe("NetworkSVGOverlay", () => {
 
     fireEvent.click(getByRole("button"), { detail: 1 })
 
-    expect(onAnnotationActivate).toHaveBeenCalledWith(expect.objectContaining({
-      annotationId: "daemon-console",
-      inputType: "pointer"
-    }))
-    expect(onObservation).toHaveBeenCalledWith(expect.objectContaining({
-      type: "annotation-activate",
-      annotationId: "daemon-console",
-      chartId: "lineage"
-    }))
+    expect(onAnnotationActivate).toHaveBeenCalledWith(
+      expect.objectContaining({
+        annotationId: "daemon-console",
+        inputType: "pointer"
+      })
+    )
+    expect(onObservation).toHaveBeenCalledWith(
+      expect.objectContaining({
+        type: "annotation-activate",
+        annotationId: "daemon-console",
+        chartId: "lineage"
+      })
+    )
   })
 })

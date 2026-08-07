@@ -32,7 +32,7 @@ import {
   renderXYToStaticSVG,
   renderOrdinalToStaticSVG,
   renderNetworkToStaticSVG,
-  renderGeoToStaticSVG,
+  renderGeoToStaticSVG
 } from "./renderToStaticSVG"
 
 type StaticXYProps = Parameters<typeof renderXYToStaticSVG>[0]
@@ -42,26 +42,60 @@ type StaticGeoProps = Parameters<typeof renderGeoToStaticSVG>[0]
 
 // ── Fixtures ──────────────────────────────────────────────────────────
 
-const xyData = [{ x: 0, y: 10, s: "a" }, { x: 1, y: 20, s: "a" }, { x: 0, y: 5, s: "b" }, { x: 1, y: 25, s: "b" }]
-const ordinalData = [{ c: "A", v: 10 }, { c: "B", v: 20 }, { c: "C", v: 15 }]
-const networkEdges = [{ source: "a", target: "b" }, { source: "b", target: "c" }]
+const xyData = [
+  { x: 0, y: 10, s: "a" },
+  { x: 1, y: 20, s: "a" },
+  { x: 0, y: 5, s: "b" },
+  { x: 1, y: 25, s: "b" }
+]
+const ordinalData = [
+  { c: "A", v: 10 },
+  { c: "B", v: 20 },
+  { c: "C", v: 15 }
+]
+const networkEdges = [
+  { source: "a", target: "b" },
+  { source: "b", target: "c" }
+]
 
 // ── Per-frame render helpers — keep the call shape uniform so the matrix
 //    body reads as feature-x-frame, not props-shape-x-frame.
 
 const FRAME_RENDERERS = {
-  xy: (extra: Record<string, unknown> = {}) => renderXYToStaticSVG({
-    chartType: "line", data: xyData, xAccessor: "x", yAccessor: "y", size: [400, 300], ...extra,
-  } as StaticXYProps),
-  ordinal: (extra: Record<string, unknown> = {}) => renderOrdinalToStaticSVG({
-    chartType: "bar", data: ordinalData, oAccessor: "c", rAccessor: "v", size: [400, 300], ...extra,
-  } as StaticOrdinalProps),
-  network: (extra: Record<string, unknown> = {}) => renderNetworkToStaticSVG({
-    chartType: "force", edges: networkEdges, nodeIDAccessor: "id", size: [400, 300], ...extra,
-  } as StaticNetworkProps),
-  geo: (extra: Record<string, unknown> = {}) => renderGeoToStaticSVG({
-    chartType: "geo", areas: [], projection: "equalEarth", size: [400, 300], ...extra,
-  } as StaticGeoProps),
+  xy: (extra: Record<string, unknown> = {}) =>
+    renderXYToStaticSVG({
+      chartType: "line",
+      data: xyData,
+      xAccessor: "x",
+      yAccessor: "y",
+      size: [400, 300],
+      ...extra
+    } as StaticXYProps),
+  ordinal: (extra: Record<string, unknown> = {}) =>
+    renderOrdinalToStaticSVG({
+      chartType: "bar",
+      data: ordinalData,
+      oAccessor: "c",
+      rAccessor: "v",
+      size: [400, 300],
+      ...extra
+    } as StaticOrdinalProps),
+  network: (extra: Record<string, unknown> = {}) =>
+    renderNetworkToStaticSVG({
+      chartType: "force",
+      edges: networkEdges,
+      nodeIDAccessor: "id",
+      size: [400, 300],
+      ...extra
+    } as StaticNetworkProps),
+  geo: (extra: Record<string, unknown> = {}) =>
+    renderGeoToStaticSVG({
+      chartType: "geo",
+      areas: [],
+      projection: "equalEarth",
+      size: [400, 300],
+      ...extra
+    } as StaticGeoProps)
 }
 
 // ── Title / description (accessibility) ───────────────────────────────
@@ -71,15 +105,13 @@ const FRAME_RENDERERS = {
 // any frame would be a regression visible from one place.
 
 describe("SSR feature parity: title", () => {
-  it.each([
-    ["xy"],
-    ["ordinal"],
-    ["network"],
-    ["geo"],
-  ] as const)("%s renders <title> when title prop is set", (frame) => {
-    const svg = FRAME_RENDERERS[frame]({ title: "Parity Title" })
-    expect(svg).toMatch(/<title[^>]*>Parity Title<\/title>/)
-  })
+  it.each([["xy"], ["ordinal"], ["network"], ["geo"]] as const)(
+    "%s renders <title> when title prop is set",
+    (frame) => {
+      const svg = FRAME_RENDERERS[frame]({ title: "Parity Title" })
+      expect(svg).toMatch(/<title[^>]*>Parity Title<\/title>/)
+    }
+  )
 })
 
 // ── Axes ───────────────────────────────────────────────────────────────
@@ -111,12 +143,19 @@ describe("SSR feature parity: grid", () => {
   })
 
   it("ordinal vertical renders grid lines when showGrid is true", () => {
-    const svg = FRAME_RENDERERS.ordinal({ showGrid: true, projection: "vertical" })
+    const svg = FRAME_RENDERERS.ordinal({
+      showGrid: true,
+      projection: "vertical"
+    })
     expect(svg).toContain("semiotic-grid")
   })
 
   it("ordinal radial does NOT render grid (intentional — no orthogonal axes)", () => {
-    const svg = FRAME_RENDERERS.ordinal({ showGrid: true, chartType: "donut", projection: "radial" })
+    const svg = FRAME_RENDERERS.ordinal({
+      showGrid: true,
+      chartType: "donut",
+      projection: "radial"
+    })
     expect(svg).not.toContain("semiotic-grid")
   })
 })
@@ -130,13 +169,17 @@ describe("SSR feature parity: grid", () => {
 
 describe("SSR feature parity: annotations", () => {
   it("xy renders annotation overlay group", () => {
-    const svg = FRAME_RENDERERS.xy({ annotations: [{ type: "y-threshold", value: 15, label: "Goal" }] })
+    const svg = FRAME_RENDERERS.xy({
+      annotations: [{ type: "y-threshold", value: 15, label: "Goal" }]
+    })
     expect(svg).toContain("semiotic-annotations")
     expect(svg).toContain("Goal")
   })
 
   it("ordinal renders annotation overlay group", () => {
-    const svg = FRAME_RENDERERS.ordinal({ annotations: [{ type: "y-threshold", value: 15, label: "Goal" }] })
+    const svg = FRAME_RENDERERS.ordinal({
+      annotations: [{ type: "y-threshold", value: 15, label: "Goal" }]
+    })
     expect(svg).toContain("semiotic-annotations")
     expect(svg).toContain("Goal")
   })
@@ -146,7 +189,7 @@ describe("SSR feature parity: annotations", () => {
     // coordinates which staticAnnotations passes through when no scales
     // are supplied.
     const svg = FRAME_RENDERERS.network({
-      annotations: [{ type: "label", x: 50, y: 50, label: "PROBE" }],
+      annotations: [{ type: "label", x: 50, y: 50, label: "PROBE" }]
     })
     expect(svg).toContain("semiotic-annotations")
     expect(svg).toContain("PROBE")
@@ -159,14 +202,27 @@ describe("SSR feature parity: annotations", () => {
     // hits the early-return path that doesn't render annotations.
     const svg = renderGeoToStaticSVG({
       chartType: "geo",
-      areas: [{
-        type: "Feature" as const,
-        geometry: { type: "Polygon" as const, coordinates: [[[0, 0], [10, 0], [10, 10], [0, 10], [0, 0]]] },
-        properties: {},
-      }],
+      areas: [
+        {
+          type: "Feature" as const,
+          geometry: {
+            type: "Polygon" as const,
+            coordinates: [
+              [
+                [0, 0],
+                [10, 0],
+                [10, 10],
+                [0, 10],
+                [0, 0]
+              ]
+            ]
+          },
+          properties: {}
+        }
+      ],
       projection: "equalEarth",
       size: [400, 300],
-      annotations: [{ type: "label", coordinates: [5, 5], label: "PROBE" }],
+      annotations: [{ type: "label", coordinates: [5, 5], label: "PROBE" }]
     } as StaticGeoProps)
     expect(svg).toContain("semiotic-annotations")
     expect(svg).toContain("PROBE")
@@ -183,7 +239,11 @@ describe("SSR feature parity: annotations", () => {
 // contract by using a marker only the explicit ReactNode would produce.
 
 const EXPLICIT_LEGEND_MARKER = "data-explicit-legend-marker"
-const explicitReactNodeLegend = (<g data-explicit-legend-marker="yes"><text>Custom</text></g>)
+const explicitReactNodeLegend = (
+  <g data-explicit-legend-marker="yes">
+    <text>Custom</text>
+  </g>
+)
 
 describe("SSR feature parity: legend", () => {
   it("xy: explicit ReactNode `legend` prop wins over auto-build", () => {
@@ -193,7 +253,7 @@ describe("SSR feature parity: legend", () => {
     const svg = FRAME_RENDERERS.xy({
       colorAccessor: "s",
       showLegend: true,
-      legend: explicitReactNodeLegend,
+      legend: explicitReactNodeLegend
     })
     // Wrapper provides the stable `id="legend"` slot; the user's ReactNode is
     // inside it. The auto-built `semiotic-legend` class would only appear if
@@ -221,7 +281,10 @@ describe("SSR feature parity: legend", () => {
   })
 
   it("ordinal renders legend when colorAccessor + showLegend are set", () => {
-    const svg = FRAME_RENDERERS.ordinal({ colorAccessor: "c", showLegend: true })
+    const svg = FRAME_RENDERERS.ordinal({
+      colorAccessor: "c",
+      showLegend: true
+    })
     expect(svg).toContain("semiotic-legend")
   })
 
@@ -232,7 +295,7 @@ describe("SSR feature parity: legend", () => {
     const svg = FRAME_RENDERERS.network({
       nodes: [{ id: "a" }, { id: "b" }, { id: "c" }],
       colorBy: "id",
-      showLegend: true,
+      showLegend: true
     })
     expect(svg).toContain("semiotic-legend")
   })
@@ -240,7 +303,7 @@ describe("SSR feature parity: legend", () => {
   it("network does not auto-construct a legend when colorBy is absent", () => {
     const svg = FRAME_RENDERERS.network({
       nodes: [{ id: "a" }, { id: "b" }, { id: "c" }],
-      showLegend: true,
+      showLegend: true
     })
     expect(svg).not.toContain("semiotic-legend")
   })
@@ -248,13 +311,16 @@ describe("SSR feature parity: legend", () => {
   it("geo auto-constructs legend from colorBy on points (proportional symbol map)", () => {
     const svg = renderGeoToStaticSVG({
       chartType: "geo",
-      points: [{ id: "p1", lon: 0, lat: 0, status: "high" }, { id: "p2", lon: 5, lat: 5, status: "low" }],
+      points: [
+        { id: "p1", lon: 0, lat: 0, status: "high" },
+        { id: "p2", lon: 5, lat: 5, status: "low" }
+      ],
       xAccessor: "lon",
       yAccessor: "lat",
       colorBy: "status",
       showLegend: true,
       projection: "equalEarth",
-      size: [400, 300],
+      size: [400, 300]
     } as StaticGeoProps)
     expect(svg).toContain("semiotic-legend")
   })
@@ -264,13 +330,43 @@ describe("SSR feature parity: legend", () => {
     const svg = renderGeoToStaticSVG({
       chartType: "geo",
       areas: [
-        { type: "Feature", geometry: { type: "Polygon", coordinates: [[[0,0],[10,0],[10,10],[0,10],[0,0]]] }, properties: { region: "north" } },
-        { type: "Feature", geometry: { type: "Polygon", coordinates: [[[10,0],[20,0],[20,10],[10,10],[10,0]]] }, properties: { region: "south" } },
+        {
+          type: "Feature",
+          geometry: {
+            type: "Polygon",
+            coordinates: [
+              [
+                [0, 0],
+                [10, 0],
+                [10, 10],
+                [0, 10],
+                [0, 0]
+              ]
+            ]
+          },
+          properties: { region: "north" }
+        },
+        {
+          type: "Feature",
+          geometry: {
+            type: "Polygon",
+            coordinates: [
+              [
+                [10, 0],
+                [20, 0],
+                [20, 10],
+                [10, 10],
+                [10, 0]
+              ]
+            ]
+          },
+          properties: { region: "south" }
+        }
       ],
       colorBy: "region",
       showLegend: true,
       projection: "equalEarth",
-      size: [400, 300],
+      size: [400, 300]
     } as StaticGeoProps)
     expect(svg).toContain("semiotic-legend")
   })
@@ -287,31 +383,27 @@ describe("SSR feature parity: legend", () => {
 
 const BG_MARKER = "data-bg-marker"
 const FG_MARKER = "data-fg-marker"
-const bgNode = (<rect width="10" height="10" data-bg-marker="bg" />)
-const fgNode = (<rect width="10" height="10" data-fg-marker="fg" />)
+const bgNode = <rect width="10" height="10" data-bg-marker="bg" />
+const fgNode = <rect width="10" height="10" data-fg-marker="fg" />
 
 describe("SSR feature parity: backgroundGraphics", () => {
-  it.each([
-    ["xy"],
-    ["ordinal"],
-    ["network"],
-    ["geo"],
-  ] as const)("%s emits backgroundGraphics under chart marks in SSR", (frame) => {
-    const svg = FRAME_RENDERERS[frame]({ backgroundGraphics: bgNode })
-    expect(svg).toContain(BG_MARKER)
-  })
+  it.each([["xy"], ["ordinal"], ["network"], ["geo"]] as const)(
+    "%s emits backgroundGraphics under chart marks in SSR",
+    (frame) => {
+      const svg = FRAME_RENDERERS[frame]({ backgroundGraphics: bgNode })
+      expect(svg).toContain(BG_MARKER)
+    }
+  )
 })
 
 describe("SSR feature parity: foregroundGraphics", () => {
-  it.each([
-    ["xy"],
-    ["ordinal"],
-    ["network"],
-    ["geo"],
-  ] as const)("%s emits foregroundGraphics over chart marks in SSR", (frame) => {
-    const svg = FRAME_RENDERERS[frame]({ foregroundGraphics: fgNode })
-    expect(svg).toContain(FG_MARKER)
-  })
+  it.each([["xy"], ["ordinal"], ["network"], ["geo"]] as const)(
+    "%s emits foregroundGraphics over chart marks in SSR",
+    (frame) => {
+      const svg = FRAME_RENDERERS[frame]({ foregroundGraphics: fgNode })
+      expect(svg).toContain(FG_MARKER)
+    }
+  )
 })
 
 // Regression coverage for the 3.4.2 near-miss referenced in the file header:
@@ -323,14 +415,19 @@ describe("SSR feature parity: foregroundGraphics", () => {
 describe("SSR feature parity: ordinal gradientFill", () => {
   it("emits a <linearGradient> for object-form gradientFill", () => {
     const svg = FRAME_RENDERERS.ordinal({
-      gradientFill: { topOpacity: 0.9, bottomOpacity: 0.1 },
+      gradientFill: { topOpacity: 0.9, bottomOpacity: 0.1 }
     })
     expect(svg).toContain("<linearGradient")
   })
 
   it("emits a <linearGradient> for colorStops gradientFill", () => {
     const svg = FRAME_RENDERERS.ordinal({
-      gradientFill: { colorStops: [{ offset: 0, color: "#f00" }, { offset: 1, color: "#00f" }] },
+      gradientFill: {
+        colorStops: [
+          { offset: 0, color: "#f00" },
+          { offset: 1, color: "#00f" }
+        ]
+      }
     })
     expect(svg).toContain("<linearGradient")
   })
@@ -345,17 +442,26 @@ describe("SSR feature parity: geo customLayout", () => {
       yAccessor: "lat",
       size: [400, 300],
       customLayout: (ctx) => ({
-        nodes: [{
-          type: "geoarea",
-          pathData: "M10,20L20,10L30,20L20,30Z",
-          centroid: [20, 20],
-          bounds: [[10, 10], [30, 30]],
-          screenArea: 200,
-          style: { fill: ctx.resolveColor("tile") },
-          datum: ctx.points[0],
-        }],
-        overlays: <text x="20" y="20" data-geo-custom-overlay="yes">Paris</text>,
-      }),
+        nodes: [
+          {
+            type: "geoarea",
+            pathData: "M10,20L20,10L30,20L20,30Z",
+            centroid: [20, 20],
+            bounds: [
+              [10, 10],
+              [30, 30]
+            ],
+            screenArea: 200,
+            style: { fill: ctx.resolveColor("tile") },
+            datum: ctx.points[0]
+          }
+        ],
+        overlays: (
+          <text x="20" y="20" data-geo-custom-overlay="yes">
+            Paris
+          </text>
+        )
+      })
     } as StaticGeoProps)
 
     expect(svg).toContain("M10,20L20,10L30,20L20,30Z")

@@ -17,7 +17,7 @@ export const SwimlaneChartCapability: ChartCapability = {
   intentScores: {
     "compare-categories": 4,
     "composition-over-time": (p) => (p.hasTimeAxis ? 3 : 1),
-    "compare-series": 3,
+    "compare-series": 3
   },
 
   buildProps: (profile) => ({
@@ -25,6 +25,6 @@ export const SwimlaneChartCapability: ChartCapability = {
     categoryAccessor: profile.primary.category,
     subcategoryAccessor: profile.primary.series,
     valueAccessor: profile.primary.y,
-    colorBy: profile.primary.series,
-  }),
+    colorBy: profile.primary.series
+  })
 }

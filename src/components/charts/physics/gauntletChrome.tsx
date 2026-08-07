@@ -26,7 +26,9 @@ import {
 export const GAUNTLET_SURFACE_PAINT =
   "var(--semiotic-surface, var(--semiotic-bg, #fff))"
 
-export function defaultGauntletTooltipContent(hover: PhysicsHoverData): React.ReactNode {
+export function defaultGauntletTooltipContent(
+  hover: PhysicsHoverData
+): React.ReactNode {
   const datum = hover.data as GauntletBodyDatum | undefined
   if (!datum?.__gauntlet) return null
   const sourceLabel =
@@ -41,12 +43,21 @@ export function defaultGauntletTooltipContent(hover: PhysicsHoverData): React.Re
         color: "var(--semiotic-tooltip-text, #f8fafc)",
         padding: "8px 12px",
         borderRadius: 6,
-        boxShadow: "var(--semiotic-tooltip-shadow, 0 8px 24px rgba(0,0,0,0.35))",
+        boxShadow:
+          "var(--semiotic-tooltip-shadow, 0 8px 24px rgba(0,0,0,0.35))",
         maxWidth: 280
       }}
     >
-      <strong>{datum.kind === CORE_KIND ? sourceLabel : propertyLabel(datum.property)}</strong>
-      <div>{datum.kind === POSITIVE_KIND ? "Positive property" : datum.kind === NEGATIVE_KIND ? "Negative property" : "Project core"}</div>
+      <strong>
+        {datum.kind === CORE_KIND ? sourceLabel : propertyLabel(datum.property)}
+      </strong>
+      <div>
+        {datum.kind === POSITIVE_KIND
+          ? "Positive property"
+          : datum.kind === NEGATIVE_KIND
+            ? "Negative property"
+            : "Project core"}
+      </div>
     </div>
   )
 }
@@ -62,8 +73,10 @@ export function drawGauntletBody(
   const radius = body.shape.type === "circle" ? body.shape.radius : 8
   const resolvePaint =
     paintContext?.resolvePaint ??
-    ((paint: Style["fill"] | Style["stroke"] | null | undefined, fallback: string) =>
-      resolveCanvasPaint(ctx, paint, fallback))
+    ((
+      paint: Style["fill"] | Style["stroke"] | null | undefined,
+      fallback: string
+    ) => resolveCanvasPaint(ctx, paint, fallback))
   ctx.save()
   ctx.translate(body.x, body.y)
   if (datum.kind === CORE_KIND) {
@@ -90,14 +103,15 @@ export function drawGauntletBody(
     ctx.stroke()
     // Monogram ink tracks plot paper so saturated property fills stay readable
     // in both ThemeProvider modes (light paper → light letter; dark paper → dark).
-    ctx.fillStyle = resolvePaint(
-      GAUNTLET_SURFACE_PAINT,
-      "#fff"
-    )
+    ctx.fillStyle = resolvePaint(GAUNTLET_SURFACE_PAINT, "#fff")
     ctx.font = `900 ${datum.kind === NEGATIVE_KIND ? 9 : 8}px system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`
     ctx.textAlign = "center"
     ctx.textBaseline = "middle"
-    ctx.fillText(property?.short ?? property?.id?.slice(0, 1).toUpperCase() ?? "?", 0, 0.5)
+    ctx.fillText(
+      property?.short ?? property?.id?.slice(0, 1).toUpperCase() ?? "?",
+      0,
+      0.5
+    )
   }
   ctx.restore()
 }
@@ -107,15 +121,21 @@ export function drawTethers(
   bodies: PhysicsBodyState[],
   paintContext?: PhysicsCanvasPaintContext
 ): void {
-  const cores = new Map(bodies.filter((body) => (body.datum as GauntletBodyDatum | undefined)?.kind === CORE_KIND).map((body) => [(body.datum as GauntletBodyDatum).projectId, body]))
+  const cores = new Map(
+    bodies
+      .filter(
+        (body) =>
+          (body.datum as GauntletBodyDatum | undefined)?.kind === CORE_KIND
+      )
+      .map((body) => [(body.datum as GauntletBodyDatum).projectId, body])
+  )
   const resolvePaint =
     paintContext?.resolvePaint ??
-    ((paint: Style["fill"] | Style["stroke"] | null | undefined, fallback: string) =>
-      resolveCanvasPaint(ctx, paint, fallback))
-  const danger = resolvePaint(
-    "var(--semiotic-danger, #ef4444)",
-    "#ef4444"
-  )
+    ((
+      paint: Style["fill"] | Style["stroke"] | null | undefined,
+      fallback: string
+    ) => resolveCanvasPaint(ctx, paint, fallback))
+  const danger = resolvePaint("var(--semiotic-danger, #ef4444)", "#ef4444")
   const secondaryText = resolvePaint(
     "var(--semiotic-text-secondary, #64748b)",
     "#64748b"
@@ -129,8 +149,7 @@ export function drawTethers(
     const core = cores.get(datum.projectId)
     if (!core) continue
     ctx.globalAlpha = datum.kind === NEGATIVE_KIND ? 0.24 : 0.36
-    ctx.strokeStyle =
-      datum.kind === NEGATIVE_KIND ? danger : secondaryText
+    ctx.strokeStyle = datum.kind === NEGATIVE_KIND ? danger : secondaryText
     ctx.beginPath()
     ctx.moveTo(core.x, core.y)
     ctx.lineTo(body.x, body.y)
@@ -139,11 +158,21 @@ export function drawTethers(
   ctx.restore()
 }
 
-function GauntletGates({ layout, compact, showLabels }: { layout: GauntletLayout; compact: boolean; showLabels: boolean }) {
+function GauntletGates({
+  layout,
+  compact,
+  showLabels
+}: {
+  layout: GauntletLayout
+  compact: boolean
+  showLabels: boolean
+}) {
   // In compact mode the route/crash/socket geometry is suppressed, so gates
   // span a proportional vertical band instead of the tall full-mode rect
   // (whose `layout.height - 170` height collapsed to a few pixels when small).
-  const gateY = compact ? Math.round(layout.height * 0.14) : Math.max(80, layout.routeY - 180)
+  const gateY = compact
+    ? Math.round(layout.height * 0.14)
+    : Math.max(80, layout.routeY - 180)
   const gateHeight = compact
     ? Math.max(6, Math.round(layout.height * 0.72))
     : Math.min(360, layout.height - 170)
@@ -164,7 +193,16 @@ function GauntletGates({ layout, compact, showLabels }: { layout: GauntletLayout
             strokeOpacity={0.7}
           />
           {showLabels ? (
-            <text x={gate.x} y={Math.max(64, layout.routeY - 196)} fill="var(--semiotic-text-secondary, #64748b)" fontSize={10} fontWeight={800} textAnchor="middle">{gate.label ?? gate.id}</text>
+            <text
+              x={gate.x}
+              y={Math.max(64, layout.routeY - 196)}
+              fill="var(--semiotic-text-secondary, #64748b)"
+              fontSize={10}
+              fontWeight={800}
+              textAnchor="middle"
+            >
+              {gate.label ?? gate.id}
+            </text>
           ) : null}
         </g>
       ))}
@@ -185,13 +223,21 @@ export function GauntletChrome({
   // crash line, socket, graveyard, or text labels.
   if (compact) {
     return (
-      <svg aria-hidden="true" viewBox={`0 0 ${layout.width} ${layout.height}`} style={{ position: "absolute", inset: 0, pointerEvents: "none" }}>
+      <svg
+        aria-hidden="true"
+        viewBox={`0 0 ${layout.width} ${layout.height}`}
+        style={{ position: "absolute", inset: 0, pointerEvents: "none" }}
+      >
         <GauntletGates layout={layout} compact showLabels={false} />
       </svg>
     )
   }
   return (
-    <svg aria-hidden="true" viewBox={`0 0 ${layout.width} ${layout.height}`} style={{ position: "absolute", inset: 0, pointerEvents: "none" }}>
+    <svg
+      aria-hidden="true"
+      viewBox={`0 0 ${layout.width} ${layout.height}`}
+      style={{ position: "absolute", inset: 0, pointerEvents: "none" }}
+    >
       <path
         d={`M ${layout.startX - 42} ${layout.routeY} C ${layout.width * 0.24} ${layout.routeY - 70}, ${layout.width * 0.42} ${layout.routeY + 78}, ${layout.width * 0.58} ${layout.routeY} S ${layout.width * 0.78} ${layout.routeY - 82}, ${layout.socketX + 36} ${layout.routeY}`}
         fill="none"
@@ -210,16 +256,73 @@ export function GauntletChrome({
         strokeDasharray="3 7"
         strokeOpacity={0.64}
       />
-      <text x={Math.round(layout.width * 0.07)} y={layout.crashY - 8} fill="var(--semiotic-danger, #ef4444)" fontSize={9} fontWeight={800}>CRASH LINE</text>
+      <text
+        x={Math.round(layout.width * 0.07)}
+        y={layout.crashY - 8}
+        fill="var(--semiotic-danger, #ef4444)"
+        fontSize={9}
+        fontWeight={800}
+      >
+        CRASH LINE
+      </text>
       <GauntletGates layout={layout} compact={false} showLabels />
       <g>
-        <rect x={layout.socketX - 52} y={layout.routeY - 56} width={104} height={112} rx={13} fill="var(--semiotic-success, #22c55e)" fillOpacity={0.12} stroke="var(--semiotic-success, #22c55e)" strokeWidth={1.5} />
-        <text x={layout.socketX} y={layout.routeY - 72} fill="var(--semiotic-text-secondary, #64748b)" fontSize={10} fontWeight={800} textAnchor="middle">SOCKET</text>
+        <rect
+          x={layout.socketX - 52}
+          y={layout.routeY - 56}
+          width={104}
+          height={112}
+          rx={13}
+          fill="var(--semiotic-success, #22c55e)"
+          fillOpacity={0.12}
+          stroke="var(--semiotic-success, #22c55e)"
+          strokeWidth={1.5}
+        />
+        <text
+          x={layout.socketX}
+          y={layout.routeY - 72}
+          fill="var(--semiotic-text-secondary, #64748b)"
+          fontSize={10}
+          fontWeight={800}
+          textAnchor="middle"
+        >
+          SOCKET
+        </text>
       </g>
       <g>
-        <rect x={layout.graveyardX - 82} y={layout.graveyardY - 34} width={164} height={58} rx={11} fill="var(--semiotic-danger, #ef4444)" fillOpacity={0.16} stroke="var(--semiotic-danger, #ef4444)" strokeOpacity={0.7} />
-        <text x={layout.graveyardX} y={layout.graveyardY - 8} fill="var(--semiotic-danger, #ef4444)" fontSize={10} fontWeight={800} textAnchor="middle">GRAVEYARD</text>
-        <text x={layout.graveyardX} y={layout.graveyardY + 12} fill="var(--semiotic-text-secondary, #64748b)" fontSize={9} fontWeight={700} textAnchor="middle">{states.some((state) => state.killed) ? "lift shut off" : "too heavy or too small"}</text>
+        <rect
+          x={layout.graveyardX - 82}
+          y={layout.graveyardY - 34}
+          width={164}
+          height={58}
+          rx={11}
+          fill="var(--semiotic-danger, #ef4444)"
+          fillOpacity={0.16}
+          stroke="var(--semiotic-danger, #ef4444)"
+          strokeOpacity={0.7}
+        />
+        <text
+          x={layout.graveyardX}
+          y={layout.graveyardY - 8}
+          fill="var(--semiotic-danger, #ef4444)"
+          fontSize={10}
+          fontWeight={800}
+          textAnchor="middle"
+        >
+          GRAVEYARD
+        </text>
+        <text
+          x={layout.graveyardX}
+          y={layout.graveyardY + 12}
+          fill="var(--semiotic-text-secondary, #64748b)"
+          fontSize={9}
+          fontWeight={700}
+          textAnchor="middle"
+        >
+          {states.some((state) => state.killed)
+            ? "lift shut off"
+            : "too heavy or too small"}
+        </text>
       </g>
     </svg>
   )
@@ -237,7 +340,8 @@ export function gauntletSemanticItem(body: PhysicsBodyState) {
   }
   return {
     label: `${propertyLabel(datum.property)} ${datum.kind === POSITIVE_KIND ? "positive" : "negative"} property`,
-    group: datum.kind === POSITIVE_KIND ? "positive property" : "negative property",
+    group:
+      datum.kind === POSITIVE_KIND ? "positive property" : "negative property",
     description: `${propertyLabel(datum.property)} attached to ${datum.projectId}.`
   }
 }

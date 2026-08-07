@@ -3,7 +3,7 @@ import {
   NORMALIZED_STACK_ACCESSORS,
   PART_TO_WHOLE_ACCESSORS,
   PIE_CHARTS,
-  TREND_SERIES_CHARTS,
+  TREND_SERIES_CHARTS
 } from "./chartFamilySets"
 import type { Datum } from "./datumTypes"
 import type { Diagnosis } from "./diagnoseTypes"
@@ -33,7 +33,7 @@ export function checkInvertedAxis(
         severity: "warning",
         code: "INVERTED_AXIS",
         message: `${prop}=[${lo}, ${hi}] is descending — the axis renders inverted, so "up" reads as less. Inverted axes are a classic misleading-design pattern unless the inversion is the point.`,
-        fix: `Order the extent ascending (${prop}={[${hi}, ${lo}]}). If the inversion is deliberate (e.g. rank #1 at top), say so in the title or an annotation so readers aren't misled.`,
+        fix: `Order the extent ascending (${prop}={[${hi}, ${lo}]}). If the inversion is deliberate (e.g. rank #1 at top), say so in the title or an annotation so readers aren't misled.`
       })
     }
   }
@@ -49,14 +49,18 @@ export function checkDualAxisUnlabeled(
   // Dual-axis mode is exactly two series; ≠2 falls back to multi-line.
   if (!Array.isArray(series) || series.length !== 2) return
   const unlabeled = series.filter(
-    (s: Datum) => !s || typeof s !== "object" || typeof s.label !== "string" || s.label.trim().length === 0
+    (s: Datum) =>
+      !s ||
+      typeof s !== "object" ||
+      typeof s.label !== "string" ||
+      s.label.trim().length === 0
   )
   if (unlabeled.length > 0) {
     out.push({
       severity: "warning",
       code: "DUAL_AXIS_UNLABELED",
       message: `Dual-axis chart with ${unlabeled.length} unlabeled series. Two y-scales invite false equivalence between the lines; without per-series labels a reader can't tell which scale is whose.`,
-      fix: `Give every series a label: series={[{ yAccessor: "a", label: "Revenue ($)" }, { yAccessor: "b", label: "Users" }]} — and consider whether two separate charts read more honestly.`,
+      fix: `Give every series a label: series={[{ yAccessor: "a", label: "Revenue ($)" }, { yAccessor: "b", label: "Users" }]} — and consider whether two separate charts read more honestly.`
     })
   }
 }
@@ -84,7 +88,12 @@ export function checkCherryPickedWindow(
     if (v < dataMin) dataMin = v
     if (v > dataMax) dataMax = v
   }
-  if (!Number.isFinite(dataMin) || !Number.isFinite(dataMax) || dataMax <= dataMin) return
+  if (
+    !Number.isFinite(dataMin) ||
+    !Number.isFinite(dataMax) ||
+    dataMax <= dataMin
+  )
+    return
 
   const dataSpan = dataMax - dataMin
   const visibleSpan = Math.max(0, Math.min(hi, dataMax) - Math.max(lo, dataMin))
@@ -94,7 +103,7 @@ export function checkCherryPickedWindow(
       severity: "warning",
       code: "CHERRY_PICKED_WINDOW",
       message: `xExtent=[${lo}, ${hi}] shows only ~${Math.round(coverage * 100)}% of the data's x range [${dataMin}, ${dataMax}] — a trend cropped to a favorable window is a classic misleading-design pattern.`,
-      fix: `Widen xExtent to cover the data, filter the data itself so the chart shows what it has, or annotate the visible window ("Q4 only") so the cropping is explicit.`,
+      fix: `Widen xExtent to cover the data, filter the data itself so the chart shows what it has, or annotate the visible window ("Q4 only") so the cropping is explicit.`
     })
   }
 }
@@ -114,7 +123,11 @@ export function checkPartToWholeNegative(
   const accProp = pieLike ?? stackLike!
   const accValue = props[accProp]
   const accessor =
-    typeof accValue === "string" ? accValue : accProp === "yAccessor" ? "y" : "value"
+    typeof accValue === "string"
+      ? accValue
+      : accProp === "yAccessor"
+        ? "y"
+        : "value"
   const data = props.data
   if (!data || !Array.isArray(data) || data.length === 0) return
 
@@ -129,7 +142,7 @@ export function checkPartToWholeNegative(
       message: `${negatives.length} negative value(s) in "${accessor}" — a part-to-whole encoding cannot represent negative parts${pieLike ? "; slice angles/areas for negatives are meaningless" : "; normalized shares distort when parts are negative"}.`,
       fix: pieLike
         ? `Filter or transform negative values first, or switch to a BarChart/WaterfallChart, which encode signed values honestly.`
-        : `Drop normalize for signed data, or use a diverging BarChart so negative contributions read as negative.`,
+        : `Drop normalize for signed data, or use a diverging BarChart so negative contributions read as negative.`
     })
   }
 }
@@ -145,7 +158,7 @@ export function checkNonPassingCurve(
     severity: "warning",
     code: "NON_PASSING_CURVE",
     message: `curve="basis" draws a B-spline that does NOT pass through your data points — rendered values differ from actual values everywhere except the endpoints.`,
-    fix: `Use curve="monotoneX" or curve="catmullRom" (both interpolate through every point), or keep "basis" only for deliberately schematic, clearly-labeled smoothing.`,
+    fix: `Use curve="monotoneX" or curve="catmullRom" (both interpolate through every point), or keep "basis" only for deliberately schematic, clearly-labeled smoothing.`
   })
 }
 
@@ -167,9 +180,10 @@ export function checkExtremeAspectRatio(
       severity: "warning",
       code: "EXTREME_ASPECT_RATIO",
       message: `${w}×${h} (${ratio.toFixed(1)}:1) is an extreme aspect ratio that ${direction} the slopes a reader perceives — aspect-ratio distortion is a documented misleading-design pattern.`,
-      fix: ratio > 8
-        ? `Use a more balanced aspect (e.g. width/height between 1 and 3), or set mode="sparkline" if this is genuinely a sparkline strip.`
-        : `Use a more balanced aspect (e.g. width/height between 1 and 3); very tall trend charts overstate every change.`,
+      fix:
+        ratio > 8
+          ? `Use a more balanced aspect (e.g. width/height between 1 and 3), or set mode="sparkline" if this is genuinely a sparkline strip.`
+          : `Use a more balanced aspect (e.g. width/height between 1 and 3); very tall trend charts overstate every change.`
     })
   }
 }
@@ -194,7 +208,7 @@ export function checkPieTooManySlices(
       severity: "warning",
       code: "PIE_TOO_MANY_SLICES",
       message: `${distinct.size} slices — angle judgments degrade rapidly past ~${MAX_LEGIBLE_SLICES} categories (Cleveland & McGill), and thin slices become unreadable and unlabelable.`,
-      fix: `Use a BarChart or DotPlot for ${distinct.size} categories, or group the long tail into an "Other" slice before charting.`,
+      fix: `Use a BarChart or DotPlot for ${distinct.size} categories, or group the long tail into an "Other" slice before charting.`
     })
   }
 }

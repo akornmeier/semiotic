@@ -108,9 +108,8 @@ export function buildCircularBezier(
     ]
   }
 
-  const segments: Array<
-    [BezierPoint, BezierPoint, BezierPoint, BezierPoint]
-  > = []
+  const segments: Array<[BezierPoint, BezierPoint, BezierPoint, BezierPoint]> =
+    []
   for (let i = 0; i < waypoints.length - 1; i++) {
     const a = waypoints[i]
     const b = waypoints[i + 1]

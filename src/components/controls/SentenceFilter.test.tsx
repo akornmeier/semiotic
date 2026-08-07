@@ -6,7 +6,7 @@ import {
   SentenceFilter,
   type SentenceFilterDefinition,
   type SentenceFilterProps,
-  type SentenceFilterValue,
+  type SentenceFilterValue
 } from "./SentenceFilter"
 
 const subjectDefinition: SentenceFilterDefinition = {
@@ -16,8 +16,8 @@ const subjectDefinition: SentenceFilterDefinition = {
   options: [
     { value: "love", label: "love" },
     { value: "death", label: "death", keywords: ["mortality"] },
-    { value: "power", label: "power" },
-  ],
+    { value: "power", label: "power" }
+  ]
 }
 
 function ControlledHarness({
@@ -50,11 +50,11 @@ describe("SentenceFilter", () => {
         filters={{ subject: "love" }}
         definitions={{ subject: subjectDefinition }}
         onChange={() => undefined}
-      />,
+      />
     )
 
     const heading = screen.getByRole("heading", {
-      name: "Compare {literal} love, then love.",
+      name: "Compare {literal} love, then love."
     })
     expect(heading).toHaveTextContent("Compare {literal} love, then love.")
     expect(within(heading).getAllByRole("button")).toHaveLength(2)
@@ -68,16 +68,16 @@ describe("SentenceFilter", () => {
         filters={{ amount: 20, subject: "love" }}
         definitions={{
           amount: { type: "number", label: "Number of sentences" },
-          subject: subjectDefinition,
+          subject: subjectDefinition
         }}
         onChange={() => undefined}
-      />,
+      />
     )
 
-    expect(html).toContain("data-semiotic-control=\"sentence-filter\"")
-    expect(html).toContain("aria-label=\"Explore 20 sentences about love.\"")
-    expect(html).toContain("data-sentence-filter-key=\"amount\"")
-    expect(html).not.toContain("role=\"dialog\"")
+    expect(html).toContain('data-semiotic-control="sentence-filter"')
+    expect(html).toContain('aria-label="Explore 20 sentences about love."')
+    expect(html).toContain('data-sentence-filter-key="amount"')
+    expect(html).not.toContain('role="dialog"')
   })
 
   it("renders an accessible sentence, navigates options, announces changes, and synchronizes repeats", () => {
@@ -91,12 +91,14 @@ describe("SentenceFilter", () => {
         definitions={{ subject: subjectDefinition }}
         onChange={onChange}
         onOpenChange={onOpenChange}
-      />,
+      />
     )
 
-    const heading = screen.getByRole("heading", { name: "Compare love with love." })
+    const heading = screen.getByRole("heading", {
+      name: "Compare love with love."
+    })
     const triggers = within(heading).getAllByRole("button", {
-      name: "Subject: love. Activate to change.",
+      name: "Subject: love. Activate to change."
     })
     expect(triggers).toHaveLength(2)
     expect(triggers[0]).toHaveAttribute("aria-haspopup", "dialog")
@@ -104,7 +106,9 @@ describe("SentenceFilter", () => {
     fireEvent.click(triggers[0], { detail: 1 })
     expect(onOpenChange).toHaveBeenLastCalledWith("subject")
     const dialog = screen.getByRole("dialog", { name: "Subject" })
-    const search = within(dialog).getByRole("searchbox", { name: "Search Subject" })
+    const search = within(dialog).getByRole("searchbox", {
+      name: "Search Subject"
+    })
     expect(search).toHaveFocus()
 
     fireEvent.change(search, { target: { value: "mort" } })
@@ -119,16 +123,18 @@ describe("SentenceFilter", () => {
         key: "subject",
         previousValue: "love",
         value: "death",
-        source: "pointer",
-      }),
+        source: "pointer"
+      })
     )
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument()
     expect(triggers[0]).toHaveFocus()
-    expect(screen.getAllByRole("button", {
-      name: "Subject: death. Activate to change.",
-    })).toHaveLength(2)
+    expect(
+      screen.getAllByRole("button", {
+        name: "Subject: death. Activate to change."
+      })
+    ).toHaveLength(2)
     expect(screen.getByRole("status")).toHaveTextContent(
-      "Subject changed from love to death.",
+      "Subject changed from love to death."
     )
   })
 
@@ -138,7 +144,7 @@ describe("SentenceFilter", () => {
         sentence="About {subject}"
         initial={{ subject: "love" }}
         definitions={{ subject: subjectDefinition }}
-      />,
+      />
     )
     const trigger = screen.getByRole("button", { name: /Subject: love/ })
 
@@ -154,7 +160,10 @@ describe("SentenceFilter", () => {
   })
 
   it("fits above its trigger inside a shrunken visual viewport", () => {
-    const viewportDescriptor = Object.getOwnPropertyDescriptor(window, "visualViewport")
+    const viewportDescriptor = Object.getOwnPropertyDescriptor(
+      window,
+      "visualViewport"
+    )
     Object.defineProperty(window, "visualViewport", {
       configurable: true,
       value: {
@@ -163,10 +172,11 @@ describe("SentenceFilter", () => {
         width: 240,
         height: 220,
         addEventListener: vi.fn(),
-        removeEventListener: vi.fn(),
-      },
+        removeEventListener: vi.fn()
+      }
     })
-    const bounds = vi.spyOn(HTMLElement.prototype, "getBoundingClientRect")
+    const bounds = vi
+      .spyOn(HTMLElement.prototype, "getBoundingClientRect")
       .mockImplementation(function mockBounds(this: HTMLElement) {
         if (this.matches("[data-sentence-filter-popover]")) {
           const width = Number.parseFloat(this.style.maxWidth) || 288
@@ -181,7 +191,7 @@ describe("SentenceFilter", () => {
             bottom: height,
             width,
             height,
-            toJSON: () => ({}),
+            toJSON: () => ({})
           }
         }
         if (this.matches("button[data-sentence-filter-key]")) {
@@ -194,7 +204,7 @@ describe("SentenceFilter", () => {
             bottom: 200,
             width: 40,
             height: 20,
-            toJSON: () => ({}),
+            toJSON: () => ({})
           }
         }
         return {
@@ -206,10 +216,11 @@ describe("SentenceFilter", () => {
           bottom: 0,
           width: 0,
           height: 0,
-          toJSON: () => ({}),
+          toJSON: () => ({})
         }
       })
-    const scrollHeight = vi.spyOn(HTMLElement.prototype, "scrollHeight", "get")
+    const scrollHeight = vi
+      .spyOn(HTMLElement.prototype, "scrollHeight", "get")
       .mockReturnValue(384)
 
     try {
@@ -219,7 +230,7 @@ describe("SentenceFilter", () => {
           filters={{ subject: "love" }}
           definitions={{ subject: subjectDefinition }}
           onChange={() => undefined}
-        />,
+        />
       )
       fireEvent.click(screen.getByRole("button", { name: /Subject: love/ }))
       const dialog = screen.getByRole("dialog", { name: "Subject" })
@@ -244,7 +255,7 @@ describe("SentenceFilter", () => {
         filters={{ subject: "love" }}
         definitions={{ subject: subjectDefinition }}
         onChange={() => undefined}
-      />,
+      />
     )
 
     const trigger = screen.getByRole("button", { name: /Subject: love/ })
@@ -258,11 +269,13 @@ describe("SentenceFilter", () => {
         definitions={{ subject: subjectDefinition }}
         onChange={() => undefined}
         readOnly
-      />,
+      />
     )
 
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument()
-    const readOnlyTrigger = screen.getByRole("button", { name: /Subject: death/ })
+    const readOnlyTrigger = screen.getByRole("button", {
+      name: /Subject: death/
+    })
     expect(readOnlyTrigger).toBeDisabled()
     fireEvent.click(readOnlyTrigger)
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument()
@@ -274,9 +287,11 @@ describe("SentenceFilter", () => {
         definitions={{ subject: subjectDefinition }}
         onChange={() => undefined}
         disabled
-      />,
+      />
     )
-    expect(screen.getByRole("button", { name: /Subject: power/ })).toBeDisabled()
+    expect(
+      screen.getByRole("button", { name: /Subject: power/ })
+    ).toBeDisabled()
   })
 
   it("inherits title typography while exposing responsive alignment and wrapping controls", () => {
@@ -291,11 +306,17 @@ describe("SentenceFilter", () => {
         size="inherit"
         align="end"
         wrap={false}
-      />,
+      />
     )
 
-    const heading = screen.getByRole("heading", { level: 3, name: "About love" })
-    expect(heading).toHaveClass("semiotic-sentence-filter", "chart-title-filter")
+    const heading = screen.getByRole("heading", {
+      level: 3,
+      name: "About love"
+    })
+    expect(heading).toHaveClass(
+      "semiotic-sentence-filter",
+      "chart-title-filter"
+    )
     expect(heading.style.fontFamily).toBe("inherit")
     expect(heading.style.fontSize).toBe("inherit")
     expect(heading.style.lineHeight).toBe("inherit")
@@ -311,9 +332,11 @@ describe("SentenceFilter", () => {
         filters={{ subject: "love" }}
         definitions={{ subject: { ...subjectDefinition, searchable: false } }}
         onChange={onChange}
-      />,
+      />
     )
-    expect(screen.getByRole("group", { name: "About love" })).toBeInTheDocument()
+    expect(
+      screen.getByRole("group", { name: "About love" })
+    ).toBeInTheDocument()
     fireEvent.click(screen.getByRole("button", { name: /Subject: love/ }))
     const love = screen.getByRole("option", { name: "love" })
     const power = screen.getByRole("option", { name: "power" })
@@ -327,7 +350,7 @@ describe("SentenceFilter", () => {
     fireEvent.click(power, { detail: 0 })
     expect(onChange).toHaveBeenLastCalledWith(
       { subject: "power" },
-      expect.objectContaining({ source: "keyboard", value: "power" }),
+      expect.objectContaining({ source: "keyboard", value: "power" })
     )
   })
 
@@ -338,62 +361,84 @@ describe("SentenceFilter", () => {
         label: "Themes",
         options: [
           { value: "love", label: "love" },
-          { value: "time", label: "time" },
-        ],
+          { value: "time", label: "time" }
+        ]
       },
-      amount: { type: "number", label: "Amount", min: 1, max: 20, inputMode: "both" },
+      amount: {
+        type: "number",
+        label: "Amount",
+        min: 1,
+        max: 20,
+        inputMode: "both"
+      },
       years: { type: "range", label: "Years", min: 1500, max: 1700 },
       annotated: {
         type: "toggle",
         label: "Annotations",
         trueLabel: "annotated",
-        falseLabel: "plain",
+        falseLabel: "plain"
       },
       query: {
         type: "text",
         label: "Query",
-        suggestions: [{ value: "king", label: "king" }],
-      },
+        suggestions: [{ value: "king", label: "king" }]
+      }
     }
     render(
       <ControlledHarness
         sentence="{tags}; {amount}; {years}; {annotated}; {query}"
         initial={{
-          tags: ["love"], amount: 5, years: [1550, 1650], annotated: false, query: "",
+          tags: ["love"],
+          amount: 5,
+          years: [1550, 1650],
+          annotated: false,
+          query: ""
         }}
         definitions={definitions}
-      />,
+      />
     )
 
     fireEvent.click(screen.getByRole("button", { name: /Themes:/ }))
     fireEvent.click(screen.getByRole("checkbox", { name: "time" }))
-    expect(screen.getByRole("button", { name: /Themes: love and time/ })).toBeInTheDocument()
+    expect(
+      screen.getByRole("button", { name: /Themes: love and time/ })
+    ).toBeInTheDocument()
     fireEvent.keyDown(document, { key: "Escape" })
 
     fireEvent.click(screen.getByRole("button", { name: /Amount: 5/ }))
     fireEvent.change(screen.getByRole("spinbutton", { name: "Amount" }), {
-      target: { value: "10" },
+      target: { value: "10" }
     })
-    expect(screen.getByRole("button", { name: /Amount: 10/ })).toBeInTheDocument()
+    expect(
+      screen.getByRole("button", { name: /Amount: 10/ })
+    ).toBeInTheDocument()
     fireEvent.keyDown(document, { key: "Escape" })
 
     fireEvent.click(screen.getByRole("button", { name: /Years: 1550 to 1650/ }))
     fireEvent.change(screen.getByRole("spinbutton", { name: "Minimum" }), {
-      target: { value: "1575" },
+      target: { value: "1575" }
     })
-    expect(screen.getByRole("button", { name: /Years: 1575 to 1650/ })).toBeInTheDocument()
+    expect(
+      screen.getByRole("button", { name: /Years: 1575 to 1650/ })
+    ).toBeInTheDocument()
     fireEvent.keyDown(document, { key: "Escape" })
 
     fireEvent.click(screen.getByRole("button", { name: /Annotations: plain/ }))
-    fireEvent.click(screen.getByRole("option", { name: "annotated" }), { detail: 1 })
-    expect(screen.getByRole("button", { name: /Annotations: annotated/ })).toBeInTheDocument()
+    fireEvent.click(screen.getByRole("option", { name: "annotated" }), {
+      detail: 1
+    })
+    expect(
+      screen.getByRole("button", { name: /Annotations: annotated/ })
+    ).toBeInTheDocument()
 
     fireEvent.click(screen.getByRole("button", { name: /Query: Any/ }))
     fireEvent.change(screen.getByRole("textbox", { name: "Query" }), {
-      target: { value: "ki" },
+      target: { value: "ki" }
     })
     fireEvent.click(screen.getByRole("option", { name: "king" }), { detail: 1 })
-    expect(screen.getByRole("button", { name: /Query: king/ })).toBeInTheDocument()
+    expect(
+      screen.getByRole("button", { name: /Query: king/ })
+    ).toBeInTheDocument()
   })
 
   it("supports defaultFilters, clear metadata, formatting, and a custom editor", () => {
@@ -409,32 +454,44 @@ describe("SentenceFilter", () => {
             allowClear: true,
             emptyLabel: "any amount",
             formatValue: (value) => <strong>{value} items</strong>,
-            getAccessibleValue: (value) => `${value} items`,
-          },
+            getAccessibleValue: (value) => `${value} items`
+          }
         }}
         onChange={onChange}
         renderControl={({ setValue }) => (
-          <button type="button" onClick={() => setValue(7)}>Seven</button>
+          <button type="button" onClick={() => setValue(7)}>
+            Seven
+          </button>
         )}
-      />,
+      />
     )
 
-    const root = document.querySelector("[data-semiotic-control='sentence-filter']")!
+    const root = document.querySelector(
+      "[data-semiotic-control='sentence-filter']"
+    )!
     expect(root).toHaveAttribute("data-sentence-filter-state", "uncontrolled")
     expect(root).toHaveAttribute("aria-label", "Show 2 items")
     fireEvent.click(screen.getByRole("button", { name: /Amount: 2 items/ }))
     fireEvent.click(screen.getByRole("button", { name: "Seven" }))
     expect(onChange).toHaveBeenLastCalledWith(
       { amount: 7 },
-      expect.objectContaining({ source: "programmatic", value: 7 }),
+      expect.objectContaining({ source: "programmatic", value: 7 })
     )
-    expect(screen.getByRole("button", { name: /Amount: 7 items/ })).toBeInTheDocument()
+    expect(
+      screen.getByRole("button", { name: /Amount: 7 items/ })
+    ).toBeInTheDocument()
     fireEvent.click(screen.getByRole("button", { name: "Clear Amount" }))
     expect(onChange).toHaveBeenLastCalledWith(
       { amount: null },
-      expect.objectContaining({ source: "clear", previousValue: 7, value: null }),
+      expect.objectContaining({
+        source: "clear",
+        previousValue: 7,
+        value: null
+      })
     )
-    expect(screen.getByRole("button", { name: /Amount: any amount/ })).toBeInTheDocument()
+    expect(
+      screen.getByRole("button", { name: /Amount: any amount/ })
+    ).toBeInTheDocument()
   })
 
   it("warns once for unknown and missing template keys and leaves unknown text intact", () => {
@@ -443,20 +500,25 @@ describe("SentenceFilter", () => {
       <SentenceFilter
         sentence="{known} and {unknown}"
         filters={{}}
-        definitions={{ known: { type: "text", label: "Known", emptyLabel: "nothing" } }}
-      />,
+        definitions={{
+          known: { type: "text", label: "Known", emptyLabel: "nothing" }
+        }}
+      />
     )
     expect(warn).toHaveBeenCalledWith(expect.stringContaining("{known}"))
     expect(warn).toHaveBeenCalledWith(expect.stringContaining("{unknown}"))
-    expect(document.querySelector("[data-semiotic-control='sentence-filter']"))
-      .toHaveAttribute("aria-label", "nothing and {unknown}")
+    expect(
+      document.querySelector("[data-semiotic-control='sentence-filter']")
+    ).toHaveAttribute("aria-label", "nothing and {unknown}")
     const calls = warn.mock.calls.length
     rerender(
       <SentenceFilter
         sentence="{known} and {unknown}"
         filters={{}}
-        definitions={{ known: { type: "text", label: "Known", emptyLabel: "nothing" } }}
-      />,
+        definitions={{
+          known: { type: "text", label: "Known", emptyLabel: "nothing" }
+        }}
+      />
     )
     expect(warn).toHaveBeenCalledTimes(calls)
     warn.mockRestore()

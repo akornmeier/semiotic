@@ -13,7 +13,11 @@ import type { AccessibilityAuditResult } from "../charts/shared/auditAccessibili
  *   • `agent`         — an LLM reading via the grounding payload; same non-visual
  *                       "is the meaning recoverable without pixels?" question.
  */
-export type ReceptionModality = "visual" | "screen-reader" | "sonified" | "agent"
+export type ReceptionModality =
+  | "visual"
+  | "screen-reader"
+  | "sonified"
+  | "agent"
 
 /**
  * A serializable description of who's reading the charts and what the
@@ -119,13 +123,13 @@ const RECEIVABILITY_HEURISTICS: ReadonlySet<string> = new Set([
   "assistive.human-readable-numbers",
   "assistive.skippable-navigation",
   "compromising.table",
-  "compromising.navigable-structure",
+  "compromising.navigable-structure"
 ])
 
 const MODALITY_LABEL: Record<Exclude<ReceptionModality, "visual">, string> = {
   "screen-reader": "a screen reader",
   sonified: "sonification",
-  agent: "an AI reader",
+  agent: "an AI reader"
 }
 
 /**
@@ -142,7 +146,7 @@ const MODALITY_LABEL: Record<Exclude<ReceptionModality, "visual">, string> = {
  */
 export function receivabilityBias(
   audit: AccessibilityAuditResult,
-  modality: ReceptionModality,
+  modality: ReceptionModality
 ): ReceivabilitySignal {
   if (modality === "visual") return { delta: 0, caveats: [] }
   let delta = 0
@@ -163,7 +167,7 @@ export function receivabilityBias(
   return {
     delta: Math.max(-3, delta),
     reason: `Harder to receive via ${MODALITY_LABEL[modality]}: ${flagged.slice(0, 3).join("; ")}`,
-    caveats,
+    caveats
   }
 }
 
@@ -194,7 +198,7 @@ export function applyAudienceBias(
   baseRubric: ChartRubric,
   component: string,
   audience: AudienceProfile | undefined,
-  receivability?: ReceivabilitySignal,
+  receivability?: ReceivabilitySignal
 ): AudienceBiasResult {
   if (!audience) return { score: baseScore, rubric: baseRubric }
 
@@ -232,7 +236,7 @@ export function applyAudienceBias(
     score: baseScore + delta,
     rubric: { ...baseRubric, familiarity },
     appliedReason,
-    receivabilityReason,
+    receivabilityReason
   }
 }
 

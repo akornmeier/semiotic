@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest"
 import {
   advanceRevisions,
   createRevisionSet,
-  createUpdateResult,
+  createUpdateResult
 } from "./pipelineUpdateContract"
 
 describe("pipeline update contract", () => {
@@ -16,7 +16,7 @@ describe("pipeline update contract", () => {
       dataPaint: 1,
       layout: 0,
       sceneGeometry: 0,
-      accessibility: 0,
+      accessibility: 0
     })
     expect(initial).toEqual(createRevisionSet())
   })
@@ -26,7 +26,7 @@ describe("pipeline update contract", () => {
     const result = createUpdateResult(
       { kind: "config", keys },
       ["domain", "domain", "scene-geometry"],
-      createRevisionSet(),
+      createRevisionSet()
     )
     keys.push("mutated-after-report")
 

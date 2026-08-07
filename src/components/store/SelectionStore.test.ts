@@ -1,4 +1,8 @@
-import { buildPredicate, type Selection, type SelectionClause } from "./SelectionStore"
+import {
+  buildPredicate,
+  type Selection,
+  type SelectionClause
+} from "./SelectionStore"
 
 function makeSelection(
   resolution: "union" | "intersect" | "crossfilter",

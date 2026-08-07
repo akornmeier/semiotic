@@ -3,7 +3,7 @@ import {
   ModuleWorkerSession,
   createSharedWorkerSessionHolder,
   moduleWorkerErrorFromPayload,
-  parseModuleWorkerErrorField,
+  parseModuleWorkerErrorField
 } from "../../../stream/moduleWorkerSession"
 import type { BuildScenesInput, BuildScenesResult } from "./buildScenes"
 import type { ProcessSankeyLayout } from "./algorithm"
@@ -19,7 +19,15 @@ export type ProcessSankeyLayoutExecution = "auto" | "worker" | "sync"
  * declarative styleRules / label priority resolve identically to sync.
  */
 export interface ProcessSankeyWorkerRequest {
-  input: Omit<BuildScenesInput, "colorOf" | "styleRules" | "labelPriorityAccessor" | "colorBy" | "valueAccessor" | "edgeOpacity"> & {
+  input: Omit<
+    BuildScenesInput,
+    | "colorOf"
+    | "styleRules"
+    | "labelPriorityAccessor"
+    | "colorBy"
+    | "valueAccessor"
+    | "edgeOpacity"
+  > & {
     /** Numeric form only; opacity resolver functions stay on the main thread. */
     edgeOpacity: number
     /** Declarative styleRules only. Function when/style force main-thread. */
@@ -44,7 +52,9 @@ export interface ProcessSankeyWorkerResponse {
 
 interface WireResponse {
   requestId?: number
-  layout?: ProcessSankeyWorkerResponse["layout"] & { sides?: [string, unknown][] | Map<string, unknown> }
+  layout?: ProcessSankeyWorkerResponse["layout"] & {
+    sides?: [string, unknown][] | Map<string, unknown>
+  }
   layoutConfig?: ProcessSankeyLayoutConfig
   issues?: BuildScenesResult["issues"]
   warnings?: BuildScenesResult["warnings"]
@@ -64,7 +74,7 @@ export function estimateProcessSankeyLayoutCost(
   nodeCount: number,
   edgeCount: number,
   packing: "off" | "reuse" = "reuse",
-  laneOrder: string = "crossing-min",
+  laneOrder: string = "crossing-min"
 ): number {
   const packingFactor = packing === "reuse" ? 80 : 1
   const orderFactor = laneOrder && laneOrder !== "insertion" ? 40 : 1
@@ -81,11 +91,14 @@ export function shouldUseProcessSankeyWorker(
   edgeCount: number,
   packing: "off" | "reuse" = "reuse",
   laneOrder: string = "crossing-min",
-  threshold = DEFAULT_PROCESS_SANKEY_WORKER_THRESHOLD,
+  threshold = DEFAULT_PROCESS_SANKEY_WORKER_THRESHOLD
 ): boolean {
   if (execution === "sync") return false
   if (execution === "worker") return true
-  return estimateProcessSankeyLayoutCost(nodeCount, edgeCount, packing, laneOrder) >= threshold
+  return (
+    estimateProcessSankeyLayoutCost(nodeCount, edgeCount, packing, laneOrder) >=
+    threshold
+  )
 }
 
 export function canUseProcessSankeyWorker(): boolean {
@@ -99,11 +112,13 @@ export function createProcessSankeyLayoutWorker(): Worker {
       : commonJsWorkerModuleUrl("processSankeyLayoutWorker.js")
   return new Worker(workerUrl, {
     type: "module",
-    name: "semiotic-process-sankey-layout",
+    name: "semiotic-process-sankey-layout"
   })
 }
 
-function reviveLayout(layout: WireResponse["layout"]): ProcessSankeyLayout | null {
+function reviveLayout(
+  layout: WireResponse["layout"]
+): ProcessSankeyLayout | null {
   if (!layout) return null
   const sidesEntries = layout.sides
   const sides =
@@ -111,8 +126,13 @@ function reviveLayout(layout: WireResponse["layout"]): ProcessSankeyLayout | nul
       ? (sidesEntries as ProcessSankeyLayout["sides"])
       : new Map(
           Array.isArray(sidesEntries)
-            ? (sidesEntries as [string, ProcessSankeyLayout["sides"] extends Map<string, infer V> ? V : never][])
-            : [],
+            ? (sidesEntries as [
+                string,
+                ProcessSankeyLayout["sides"] extends Map<string, infer V>
+                  ? V
+                  : never
+              ][])
+            : []
         )
   return { ...layout, sides } as ProcessSankeyLayout
 }
@@ -138,7 +158,7 @@ export class ProcessSankeyLayoutWorkerSession {
           return {
             requestId,
             ok: false as const,
-            error: moduleWorkerErrorFromPayload(error),
+            error: moduleWorkerErrorFromPayload(error)
           }
         }
         return {
@@ -149,15 +169,15 @@ export class ProcessSankeyLayoutWorkerSession {
             layoutConfig: response.layoutConfig ?? {
               bands: [],
               ribbons: [],
-              showLabels: true,
+              showLabels: true
             },
             issues: response.issues ?? [],
             warnings: response.warnings ?? [],
             domain: response.domain ?? [0, 1],
-            timelineExtent: response.timelineExtent ?? 0,
-          },
+            timelineExtent: response.timelineExtent ?? 0
+          }
         }
-      },
+      }
     })
   }
 
@@ -167,7 +187,7 @@ export class ProcessSankeyLayoutWorkerSession {
 
   request(
     request: ProcessSankeyWorkerRequest,
-    signal?: AbortSignal,
+    signal?: AbortSignal
   ): Promise<ProcessSankeyWorkerResponse> {
     return this.session.request(request, signal)
   }
@@ -178,7 +198,7 @@ export class ProcessSankeyLayoutWorkerSession {
 }
 
 const sharedProcessSankeySession = createSharedWorkerSessionHolder(
-  () => new ProcessSankeyLayoutWorkerSession(),
+  () => new ProcessSankeyLayoutWorkerSession()
 )
 
 /** Test helper: drop the shared session so the next call creates a fresh Worker. */
@@ -188,7 +208,7 @@ export function _resetSharedProcessSankeyLayoutSessionForTest(): void {
 
 export function runProcessSankeyLayoutWorker(
   request: ProcessSankeyWorkerRequest,
-  signal?: AbortSignal,
+  signal?: AbortSignal
 ): Promise<ProcessSankeyWorkerResponse> {
   if (!canUseProcessSankeyWorker()) {
     return Promise.reject(new Error("Web Workers are unavailable"))
@@ -203,15 +223,15 @@ export function runProcessSankeyLayoutWorker(
 export function reattachProcessSankeySceneDatums(
   response: ProcessSankeyWorkerResponse,
   rawNodeById: ReadonlyMap<string, Datum>,
-  rawEdgeById: ReadonlyMap<string, Datum>,
+  rawEdgeById: ReadonlyMap<string, Datum>
 ): BuildScenesResult {
   const bands = (response.layoutConfig.bands ?? []).map((band) => ({
     ...band,
-    rawDatum: rawNodeById.get(band.id) ?? ({ id: band.id } as Datum),
+    rawDatum: rawNodeById.get(band.id) ?? ({ id: band.id } as Datum)
   }))
   const ribbons = (response.layoutConfig.ribbons ?? []).map((ribbon) => ({
     ...ribbon,
-    rawDatum: rawEdgeById.get(ribbon.id) ?? ({ id: ribbon.id } as Datum),
+    rawDatum: rawEdgeById.get(ribbon.id) ?? ({ id: ribbon.id } as Datum)
   }))
   const xScale = scaleTime()
     .domain(response.domain)
@@ -221,11 +241,11 @@ export function reattachProcessSankeySceneDatums(
     layoutConfig: {
       bands,
       ribbons,
-      showLabels: response.layoutConfig.showLabels,
+      showLabels: response.layoutConfig.showLabels
     },
     issues: response.issues,
     warnings: response.warnings,
-    xScale,
+    xScale
   }
 }
 
@@ -235,7 +255,7 @@ export function reattachProcessSankeySceneDatums(
  * when author `__raw` datums are cloned onto the wire request.
  */
 export function processSankeyStyleRulesNeedMainThread(
-  styleRules: BuildScenesInput["styleRules"] | undefined,
+  styleRules: BuildScenesInput["styleRules"] | undefined
 ): boolean {
   if (!styleRules || styleRules.length === 0) return false
   for (const rule of styleRules) {
@@ -250,10 +270,16 @@ export function processSankeyStyleRulesNeedMainThread(
  * changing layout/style/validation semantics. Forces the main-thread path.
  */
 export function processSankeyNeedsMainThread(
-  input: Partial<Pick<
-    BuildScenesInput,
-    "styleRules" | "labelPriorityAccessor" | "colorBy" | "valueAccessor" | "edgeOpacity"
-  >>,
+  input: Partial<
+    Pick<
+      BuildScenesInput,
+      | "styleRules"
+      | "labelPriorityAccessor"
+      | "colorBy"
+      | "valueAccessor"
+      | "edgeOpacity"
+    >
+  >
 ): boolean {
   if (processSankeyStyleRulesNeedMainThread(input.styleRules)) return true
   if (typeof input.edgeOpacity === "function") return true

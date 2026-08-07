@@ -35,7 +35,13 @@ export type LinkedHoverProp =
   // bar ↔ line "highlight that series" link needs no hand-wired `fields`. Pass
   // `seriesField` to override the resolved field (e.g. to align two charts
   // whose series live under different prop names).
-  | { name?: string; fields?: string[]; mode?: "field" | "x-position" | "series"; xField?: string; seriesField?: string }
+  | {
+      name?: string
+      fields?: string[]
+      mode?: "field" | "x-position" | "series"
+      xField?: string
+      seriesField?: string
+    }
 
 /**
  * Linked brush config
@@ -258,7 +264,11 @@ export interface AxisConfig {
   /** Label for the y-axis */
   yLabel?: string
   /** Format function for x-axis tick labels. Return string or ReactNode for custom rendering. */
-  xFormat?: (d: number | Date | string, index?: number, allTicks?: number[]) => string | React.ReactNode
+  xFormat?: (
+    d: number | Date | string,
+    index?: number,
+    allTicks?: number[]
+  ) => string | React.ReactNode
   /** Format function for y-axis tick labels. Return string or ReactNode for custom rendering. */
   yFormat?: (d: number | Date | string) => string | React.ReactNode
 }
@@ -267,7 +277,10 @@ export interface AxisConfig {
  * Category formatting for ordinal chart tick labels.
  * Receives the category value and its index, returns a formatted string.
  */
-export type CategoryFormatFn = (label: string, index?: number) => string | React.ReactNode
+export type CategoryFormatFn = (
+  label: string,
+  index?: number
+) => string | React.ReactNode
 
 /**
  * Accessor type - can be a property name or a function

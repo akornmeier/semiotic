@@ -118,8 +118,7 @@ export function resolvePipelineGroupColor(options: {
       ? config.colorScheme
       : null
   const themePalette =
-    Array.isArray(config.themeCategorical) &&
-    config.themeCategorical.length > 0
+    Array.isArray(config.themeCategorical) && config.themeCategorical.length > 0
       ? config.themeCategorical
       : null
   const palette = userScheme || themePalette || STREAMING_PALETTE
@@ -176,8 +175,7 @@ export function resolvePipelineAreaStyle(
     const style = config.areaStyle(sampleDatum || {})
     if (style && !style.fill && group) {
       const color = resolveGroupColor(group)
-      if (color)
-        return { ...style, fill: color, stroke: style.stroke || color }
+      if (color) return { ...style, fill: color, stroke: style.stroke || color }
     }
     return style
   }
@@ -186,8 +184,7 @@ export function resolvePipelineAreaStyle(
     const style = ls(sampleDatum || {}, group)
     if (style && !style.fill && group) {
       const color = resolveGroupColor(group)
-      if (color)
-        return { ...style, fill: color, stroke: style.stroke || color }
+      if (color) return { ...style, fill: color, stroke: style.stroke || color }
     }
     return style
   }

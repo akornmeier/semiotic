@@ -32,7 +32,9 @@ describe("FrameRuntime", () => {
     const first = new FrameRuntime({ seed: 42 })
     const second = new FrameRuntime({ seed: 42 })
     expect([first.random(), first.random(), first.random()]).toEqual([
-      second.random(), second.random(), second.random(),
+      second.random(),
+      second.random(),
+      second.random()
     ])
 
     const injected = new FrameRuntime({ seed: 42, random: () => 0.25 })

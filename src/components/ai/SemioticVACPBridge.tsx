@@ -4,18 +4,18 @@ import { useEffect, useRef } from "react"
 import { serializeSelections } from "../export/selectionSerializer"
 import {
   useObservationSelector,
-  type ChartObservation,
+  type ChartObservation
 } from "../store/ObservationStore"
 import {
   useSelectionSelector,
   type FieldSelection,
-  type SelectionStoreState,
+  type SelectionStoreState
 } from "../store/SelectionStore"
 import {
   createSemioticVACPBridge,
   installSemioticVACPBridge,
   type CreateSemioticVACPBridgeOptions,
-  type SemioticVACPBridgeInstallation,
+  type SemioticVACPBridgeInstallation
 } from "./vacpAdapter"
 
 type StoreBackedBridgeOption =
@@ -23,14 +23,14 @@ type StoreBackedBridgeOption =
   | "getObservations"
   | "selectionActions"
 
-export interface SemioticVACPBridgeProps
-  extends Omit<CreateSemioticVACPBridgeOptions, StoreBackedBridgeOption> {
+export interface SemioticVACPBridgeProps extends Omit<
+  CreateSemioticVACPBridgeOptions,
+  StoreBackedBridgeOption
+> {
   /** Global property used for installation. Default `__vacp`. */
   globalKey?: string
   /** Receives either the successful installation or its refusal result. */
-  onInstallationChange?: (
-    installation: SemioticVACPBridgeInstallation
-  ) => void
+  onInstallationChange?: (installation: SemioticVACPBridgeInstallation) => void
 }
 
 interface LiveBridgeValues extends SemioticVACPBridgeProps {
@@ -76,15 +76,9 @@ function intervalFields(
 export function SemioticVACPBridge(props: SemioticVACPBridgeProps): null {
   const selections = useSelectionSelector((state) => state.selections)
   const setClause = useSelectionSelector((state) => state.setClause)
-  const clearSelection = useSelectionSelector(
-    (state) => state.clearSelection
-  )
-  const observations = useObservationSelector(
-    (state) => state.observations
-  )
-  const observationVersion = useObservationSelector(
-    (state) => state.version
-  )
+  const clearSelection = useSelectionSelector((state) => state.clearSelection)
+  const observations = useObservationSelector((state) => state.observations)
+  const observationVersion = useObservationSelector((state) => state.version)
 
   const liveValues = useRef<LiveBridgeValues | null>(null)
   liveValues.current = {
@@ -93,7 +87,7 @@ export function SemioticVACPBridge(props: SemioticVACPBridgeProps): null {
     setClause,
     clearSelection,
     observations,
-    observationVersion,
+    observationVersion
   }
 
   useEffect(() => {
@@ -129,19 +123,19 @@ export function SemioticVACPBridge(props: SemioticVACPBridgeProps): null {
           liveValues.current?.setClause(selectionName, {
             clientId,
             type: "point",
-            fields: pointFields(fields),
+            fields: pointFields(fields)
           })
         },
         setIntervalSelection(selectionName, clientId, fields) {
           liveValues.current?.setClause(selectionName, {
             clientId,
             type: "interval",
-            fields: intervalFields(fields),
+            fields: intervalFields(fields)
           })
         },
         clearSelection(selectionName) {
           liveValues.current?.clearSelection(selectionName)
-        },
+        }
       },
       get dataAccess() {
         return liveValues.current?.dataAccess
@@ -150,12 +144,12 @@ export function SemioticVACPBridge(props: SemioticVACPBridgeProps): null {
         const source = liveValues.current?.actions
         return (typeof source === "function" ? source() : source) ?? []
       },
-      now: () => liveValues.current?.now?.() ?? new Date(),
+      now: () => liveValues.current?.now?.() ?? new Date()
     }
 
     const bridge = createSemioticVACPBridge(options)
     const installation = installSemioticVACPBridge(bridge, {
-      globalKey: initial.globalKey,
+      globalKey: initial.globalKey
     })
     liveValues.current?.onInstallationChange?.(installation)
 

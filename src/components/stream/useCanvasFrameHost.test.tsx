@@ -5,12 +5,14 @@ import { FrameRuntime } from "./FrameRuntime"
 import {
   CanvasFrameBackground,
   useCanvasFrameHost,
-  type CanvasFrameHostStore,
+  type CanvasFrameHostStore
 } from "./useCanvasFrameHost"
 
 type TestStore = CanvasFrameHostStore
 
-function createInput(overrides: Partial<Parameters<typeof useCanvasFrameHost<TestStore>>[0]> = {}) {
+function createInput(
+  overrides: Partial<Parameters<typeof useCanvasFrameHost<TestStore>>[0]> = {}
+) {
   const frameRuntime = new FrameRuntime({ clock: () => 0 })
   const cancelIntroAnimation = vi.fn()
   const cleanup = vi.fn()
@@ -19,7 +21,7 @@ function createInput(overrides: Partial<Parameters<typeof useCanvasFrameHost<Tes
   const cancelRender = vi.fn()
   const dirtyRef = { current: false } as React.MutableRefObject<boolean>
   const storeRef = {
-    current: { cancelIntroAnimation },
+    current: { cancelIntroAnimation }
   } as React.RefObject<TestStore | null>
 
   return {
@@ -34,7 +36,7 @@ function createInput(overrides: Partial<Parameters<typeof useCanvasFrameHost<Tes
       wasHydratingFromSSR: false,
       cleanup,
       canvasPaintDependencies: ["initial"],
-      ...overrides,
+      ...overrides
     },
     cancelIntroAnimation,
     cleanup,
@@ -42,7 +44,7 @@ function createInput(overrides: Partial<Parameters<typeof useCanvasFrameHost<Tes
     render,
     scheduleRender,
     cancelRender,
-    frameRuntime,
+    frameRuntime
   }
 }
 
@@ -51,7 +53,7 @@ describe("useCanvasFrameHost", () => {
     const fixture = createInput()
     const { result, rerender, unmount } = renderHook(
       ({ input }) => useCanvasFrameHost(input),
-      { initialProps: { input: fixture.input } },
+      { initialProps: { input: fixture.input } }
     )
 
     const canvasRef = result.current.canvasRef
@@ -98,11 +100,13 @@ describe("useCanvasFrameHost", () => {
         removeEventListener: vi.fn(),
         addListener: vi.fn(),
         removeListener: vi.fn(),
-        dispatchEvent: vi.fn(),
-      })),
+        dispatchEvent: vi.fn()
+      }))
     })
     const fixture = createInput()
-    const { result, unmount } = renderHook(() => useCanvasFrameHost(fixture.input))
+    const { result, unmount } = renderHook(() =>
+      useCanvasFrameHost(fixture.input)
+    )
     fixture.scheduleRender.mockClear()
     fixture.dirtyRef.current = false
     result.current.resolutionDirtyRef.current = false
@@ -120,7 +124,9 @@ describe("useCanvasFrameHost", () => {
   it("does not resubscribe when a caller recreates an equivalent input object", () => {
     const fixture = createInput()
     const subscribe = vi.spyOn(fixture.frameRuntime, "subscribe")
-    const { rerender } = renderHook(() => useCanvasFrameHost({ ...fixture.input }))
+    const { rerender } = renderHook(() =>
+      useCanvasFrameHost({ ...fixture.input })
+    )
 
     expect(subscribe).toHaveBeenCalledTimes(1)
 
@@ -130,18 +136,21 @@ describe("useCanvasFrameHost", () => {
 
   it("uses family-selected canvas dependencies for overlay paint invalidation", () => {
     const fixture = createInput({ canvasPaintDependencies: ["first"] })
-    const { rerender } = renderHook(
-      ({ input }) => useCanvasFrameHost(input),
-      { initialProps: { input: fixture.input } },
-    )
+    const { rerender } = renderHook(({ input }) => useCanvasFrameHost(input), {
+      initialProps: { input: fixture.input }
+    })
     fixture.scheduleRender.mockClear()
     fixture.dirtyRef.current = false
 
-    rerender({ input: { ...fixture.input, canvasPaintDependencies: ["first"] } })
+    rerender({
+      input: { ...fixture.input, canvasPaintDependencies: ["first"] }
+    })
     expect(fixture.dirtyRef.current).toBe(false)
     expect(fixture.scheduleRender).not.toHaveBeenCalled()
 
-    rerender({ input: { ...fixture.input, canvasPaintDependencies: ["second"] } })
+    rerender({
+      input: { ...fixture.input, canvasPaintDependencies: ["second"] }
+    })
     expect(fixture.dirtyRef.current).toBe(true)
     expect(fixture.scheduleRender).toHaveBeenCalledTimes(1)
   })
@@ -151,16 +160,17 @@ describe("useCanvasFrameHost", () => {
     const fixture = createInput({
       canvasPaintDependencies: ["first"],
       canvasPaintInvalidator,
-      skipInitialCanvasPaintInvalidation: true,
+      skipInitialCanvasPaintInvalidation: true
     })
-    const { rerender } = renderHook(
-      ({ input }) => useCanvasFrameHost(input),
-      { initialProps: { input: fixture.input } },
-    )
+    const { rerender } = renderHook(({ input }) => useCanvasFrameHost(input), {
+      initialProps: { input: fixture.input }
+    })
     fixture.scheduleRender.mockClear()
     fixture.dirtyRef.current = false
 
-    rerender({ input: { ...fixture.input, canvasPaintDependencies: ["second"] } })
+    rerender({
+      input: { ...fixture.input, canvasPaintDependencies: ["second"] }
+    })
 
     expect(canvasPaintInvalidator).toHaveBeenCalledTimes(1)
     expect(fixture.dirtyRef.current).toBe(false)
@@ -171,13 +181,18 @@ describe("useCanvasFrameHost", () => {
 describe("CanvasFrameBackground", () => {
   it("keeps SVG background graphics behind canvas in chart coordinates", () => {
     const { container } = render(
-      <CanvasFrameBackground size={[240, 120]} margin={{ top: 10, right: 20, bottom: 30, left: 40 }}>
+      <CanvasFrameBackground
+        size={[240, 120]}
+        margin={{ top: 10, right: 20, bottom: 30, left: 40 }}
+      >
         <circle cx={0} cy={0} r={4} />
-      </CanvasFrameBackground>,
+      </CanvasFrameBackground>
     )
 
     expect(container.querySelector("svg")?.style.pointerEvents).toBe("none")
-    expect(container.querySelector("g")?.getAttribute("transform")).toBe("translate(40,10)")
+    expect(container.querySelector("g")?.getAttribute("transform")).toBe(
+      "translate(40,10)"
+    )
   })
 
   it("can own an explicit full-frame backdrop without translating it", () => {
@@ -188,7 +203,7 @@ describe("CanvasFrameBackground", () => {
         backdropFill="var(--semiotic-bg, transparent)"
       >
         <circle cx={0} cy={0} r={4} />
-      </CanvasFrameBackground>,
+      </CanvasFrameBackground>
     )
 
     const backdrop = container.querySelector(

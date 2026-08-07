@@ -5,7 +5,7 @@ import {
   type DescribeChartResult,
   type DescribeLevel,
   type DescribeCapabilityContext,
-  type CommunicativeAct,
+  type CommunicativeAct
 } from "./describeChart"
 import { buildNavigationTree, type NavTreeNode } from "./navigationTree"
 import type { ChartCapability, ChartFamily } from "./chartCapabilityTypes"
@@ -182,7 +182,7 @@ const PHYSICS_COMPONENTS = new Set([
   "CollisionSwarmChart",
   "PacketFlowChart",
   "ProcessFlowChart",
-  "PhysicsCustomChart",
+  "PhysicsCustomChart"
 ])
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -208,7 +208,9 @@ function finiteInteger(value: unknown): number | undefined {
   return n == null ? undefined : Math.max(0, Math.floor(n))
 }
 
-function firstRecord(...values: unknown[]): Record<string, unknown> | undefined {
+function firstRecord(
+  ...values: unknown[]
+): Record<string, unknown> | undefined {
   return values.map(record).find(Boolean)
 }
 
@@ -216,15 +218,23 @@ function firstArray(...values: unknown[]): readonly unknown[] | undefined {
   return values.find(Array.isArray) as readonly unknown[] | undefined
 }
 
-function compactObject<T extends Record<string, unknown>>(value: T): Partial<T> {
+function compactObject<T extends Record<string, unknown>>(
+  value: T
+): Partial<T> {
   const result: Partial<T> = {}
-  for (const [key, entry] of Object.entries(value) as Array<[keyof T, T[keyof T]]>) {
+  for (const [key, entry] of Object.entries(value) as Array<
+    [keyof T, T[keyof T]]
+  >) {
     if (entry !== undefined) result[key] = entry
   }
   return result
 }
 
-function factValue(row: Record<string, unknown>, accessor: unknown, fallback: string): unknown {
+function factValue(
+  row: Record<string, unknown>,
+  accessor: unknown,
+  fallback: string
+): unknown {
   const key = typeof accessor === "string" && accessor ? accessor : fallback
   return row[key]
 }
@@ -232,7 +242,9 @@ function factValue(row: Record<string, unknown>, accessor: unknown, fallback: st
 function displayFactValue(value: unknown): string {
   if (value instanceof Date) return value.toISOString()
   if (typeof value === "number") {
-    return Number.isInteger(value) ? String(value) : String(Math.round(value * 1000) / 1000)
+    return Number.isInteger(value)
+      ? String(value)
+      : String(Math.round(value * 1000) / 1000)
   }
   return String(value ?? "—")
 }
@@ -248,32 +260,47 @@ function sourceFacts(
     if (typeof props.value === "number" && Number.isFinite(props.value)) {
       statements.push(`Current value is ${displayFactValue(props.value)}.`)
     }
-    const min = typeof props.min === "number" && Number.isFinite(props.min) ? props.min : 0
-    const max = typeof props.max === "number" && Number.isFinite(props.max) ? props.max : 100
-    statements.push(`The gauge scale runs from ${displayFactValue(min)} to ${displayFactValue(max)}.`)
+    const min =
+      typeof props.min === "number" && Number.isFinite(props.min)
+        ? props.min
+        : 0
+    const max =
+      typeof props.max === "number" && Number.isFinite(props.max)
+        ? props.max
+        : 100
+    statements.push(
+      `The gauge scale runs from ${displayFactValue(min)} to ${displayFactValue(max)}.`
+    )
   }
 
   if (component === "SankeyDiagram" || component === "ProcessSankey") {
     const edges = Array.isArray(props.edges)
       ? (props.edges as Record<string, unknown>[])
       : []
-    if (component === "ProcessSankey" && Array.isArray(props.domain) && props.domain.length === 2) {
+    if (
+      component === "ProcessSankey" &&
+      Array.isArray(props.domain) &&
+      props.domain.length === 2
+    ) {
       statements.push(
-        `The ProcessSankey time domain runs from ${displayFactValue(props.domain[0])} to ${displayFactValue(props.domain[1])}.`,
+        `The ProcessSankey time domain runs from ${displayFactValue(props.domain[0])} to ${displayFactValue(props.domain[1])}.`
       )
     }
     if (edges.length > 0) {
-      statements.push(`${edges.length} source flow${edges.length === 1 ? "" : "s"} are supplied.`)
+      statements.push(
+        `${edges.length} source flow${edges.length === 1 ? "" : "s"} are supplied.`
+      )
       for (const edge of edges.slice(0, maxLeaves)) {
         const source = factValue(edge, props.sourceAccessor, "source")
         const target = factValue(edge, props.targetAccessor, "target")
         const value = factValue(edge, props.valueAccessor, "value")
-        const timed = component === "ProcessSankey" &&
+        const timed =
+          component === "ProcessSankey" &&
           (edge.startTime != null || edge.endTime != null)
         statements.push(
           timed
             ? `${displayFactValue(source)} to ${displayFactValue(target)} has value ${displayFactValue(value)} over ${displayFactValue(edge.startTime)}–${displayFactValue(edge.endTime)}.`
-            : `${displayFactValue(source)} to ${displayFactValue(target)} has value ${displayFactValue(value)}.`,
+            : `${displayFactValue(source)} to ${displayFactValue(target)} has value ${displayFactValue(value)}.`
         )
       }
     }
@@ -303,7 +330,7 @@ function sourceFacts(
     const leaves: Record<string, unknown>[] = []
     const visit = (node: Record<string, unknown>) => {
       const children = Array.isArray(node[childKey])
-        ? node[childKey] as unknown[]
+        ? (node[childKey] as unknown[])
         : []
       if (children.length === 0) {
         leaves.push(node)
@@ -327,7 +354,9 @@ function sourceFacts(
 
   if (PHYSICS_COMPONENTS.has(component) && Array.isArray(props.data)) {
     const rows = props.data as Record<string, unknown>[]
-    statements.push(`${rows.length} observed source row${rows.length === 1 ? "" : "s"} are supplied.`)
+    statements.push(
+      `${rows.length} observed source row${rows.length === 1 ? "" : "s"} are supplied.`
+    )
     const accessor =
       component === "CollisionSwarmChart"
         ? props.xAccessor
@@ -347,7 +376,7 @@ function sourceFacts(
   return {
     source: "chart-props",
     statements,
-    text: `Exact chart-prop facts: ${statements.join(" ")}`,
+    text: `Exact chart-prop facts: ${statements.join(" ")}`
   }
 }
 
@@ -357,7 +386,9 @@ function plural(count: number | undefined, noun: string): string {
 }
 
 function formatRuntimeNumber(value: number): string {
-  return Number.isInteger(value) ? String(value) : String(Math.round(value * 1000) / 1000)
+  return Number.isInteger(value)
+    ? String(value)
+    : String(Math.round(value * 1000) / 1000)
 }
 
 function physicsProjectionRowsFromProps(
@@ -381,15 +412,21 @@ function physicsProjectionRowsFromProps(
   )
 }
 
-function normalizePhysicsAggregates(rows: readonly unknown[] | undefined): PhysicsReaderGroundingAggregates | undefined {
+function normalizePhysicsAggregates(
+  rows: readonly unknown[] | undefined
+): PhysicsReaderGroundingAggregates | undefined {
   if (!rows || rows.length === 0) return undefined
   const normalized = rows
     .map((row, index): PhysicsReaderGroundingAggregate | undefined => {
       const d = record(row)
       if (!d) return undefined
-      const count = finite(d.count ?? d.value ?? d.total ?? d.bodies ?? d.events)
+      const count = finite(
+        d.count ?? d.value ?? d.total ?? d.bodies ?? d.events
+      )
       if (count == null) return undefined
-      const label = String(d.label ?? d.id ?? d.name ?? `container ${index + 1}`)
+      const label = String(
+        d.label ?? d.id ?? d.name ?? `container ${index + 1}`
+      )
       const id = d.id == null ? undefined : String(d.id)
       const secondary = finite(d.secondary ?? d.secondaryCount)
       const observed = finite(d.observed ?? d.observedCount)
@@ -398,8 +435,9 @@ function normalizePhysicsAggregates(rows: readonly unknown[] | undefined): Physi
         label,
         count,
         secondary,
-        secondaryLabel: typeof d.secondaryLabel === "string" ? d.secondaryLabel : undefined,
-        observed,
+        secondaryLabel:
+          typeof d.secondaryLabel === "string" ? d.secondaryLabel : undefined,
+        observed
       }) as PhysicsReaderGroundingAggregate
     })
     .filter((row): row is PhysicsReaderGroundingAggregate => row != null)
@@ -411,7 +449,7 @@ function normalizePhysicsAggregates(rows: readonly unknown[] | undefined): Physi
     rows: normalized,
     totalCount,
     populatedCount,
-    ...(leader ? { leader } : {}),
+    ...(leader ? { leader } : {})
   }
 }
 
@@ -419,7 +457,12 @@ function normalizeSediment(
   sedimentRows: readonly unknown[] | undefined,
   totals: Record<string, unknown> | undefined
 ): PhysicsReaderGroundingSediment | undefined {
-  type SedimentRow = { id?: string; label: string; count: number; total?: number }
+  type SedimentRow = {
+    id?: string
+    label: string
+    count: number
+    total?: number
+  }
   const rows = sedimentRows
     ?.map((row, index): SedimentRow | undefined => {
       const d = record(row)
@@ -428,7 +471,7 @@ function normalizeSediment(
       const total = finite(d.total)
       const normalized: SedimentRow = {
         label: String(d.label ?? d.id ?? `sediment ${index + 1}`),
-        count,
+        count
       }
       if (d.id != null) normalized.id = String(d.id)
       if (total != null) normalized.total = total
@@ -437,24 +480,36 @@ function normalizeSediment(
     .filter((row): row is SedimentRow => row != null)
 
   const bins = finiteInteger(totals?.bins) ?? rows?.length ?? 0
-  const count = finite(totals?.count) ?? rows?.reduce((sum, row) => sum + row.count, 0) ?? 0
-  const total = finite(totals?.total) ?? rows?.reduce((sum, row) => sum + (row.total ?? 0), 0)
+  const count =
+    finite(totals?.count) ?? rows?.reduce((sum, row) => sum + row.count, 0) ?? 0
+  const total =
+    finite(totals?.total) ??
+    rows?.reduce((sum, row) => sum + (row.total ?? 0), 0)
   const leader = rows?.slice().sort((a, b) => b.count - a.count)[0]
   if (bins === 0 && count === 0 && !total) return undefined
   return {
     bins,
     count,
     ...(total != null && total > 0 ? { total } : {}),
-    ...(leader ? { leader } : {}),
+    ...(leader ? { leader } : {})
   }
 }
 
-function looksLikePhysicsSnapshot(value: unknown): value is Record<string, unknown> {
+function looksLikePhysicsSnapshot(
+  value: unknown
+): value is Record<string, unknown> {
   const snapshot = record(value)
-  return !!snapshot && (isRecord(snapshot.world) || "simulationState" in snapshot || "liveBodyOrder" in snapshot)
+  return (
+    !!snapshot &&
+    (isRecord(snapshot.world) ||
+      "simulationState" in snapshot ||
+      "liveBodyOrder" in snapshot)
+  )
 }
 
-function countSleepingBodies(bodies: readonly unknown[] | undefined): number | undefined {
+function countSleepingBodies(
+  bodies: readonly unknown[] | undefined
+): number | undefined {
   if (!bodies) return undefined
   return bodies.filter((body) => record(body)?.sleeping === true).length
 }
@@ -464,18 +519,24 @@ function countSensors(
   config: Record<string, unknown> | undefined,
   world: Record<string, unknown> | undefined
 ): number | undefined {
-  const colliderSensors = colliders?.filter((collider) => record(collider)?.sensor === true).length
+  const colliderSensors = colliders?.filter(
+    (collider) => record(collider)?.sensor === true
+  ).length
   const observation = record(config?.observation)
   const configuredSensors = record(observation?.sensors)
   const activeSensors = firstArray(world?.activeSensors)
-  return Math.max(
-    colliderSensors ?? 0,
-    configuredSensors ? Object.keys(configuredSensors).length : 0,
-    activeSensors?.length ?? 0
-  ) || undefined
+  return (
+    Math.max(
+      colliderSensors ?? 0,
+      configuredSensors ? Object.keys(configuredSensors).length : 0,
+      activeSensors?.length ?? 0
+    ) || undefined
+  )
 }
 
-function buildPhysicsGroundingText(physics: Omit<PhysicsReaderGrounding, "text">): string {
+function buildPhysicsGroundingText(
+  physics: Omit<PhysicsReaderGrounding, "text">
+): string {
   const parts: string[] = []
   const sim = physics.simulation
   const state = sim.state ?? (sim.settled ? "settled" : undefined)
@@ -484,15 +545,9 @@ function buildPhysicsGroundingText(physics: Omit<PhysicsReaderGrounding, "text">
     sim.liveBodies != null
       ? `${sim.liveBodies} live ${plural(sim.liveBodies, "body")}`
       : undefined,
-    sim.sleepingBodies != null
-      ? `${sim.sleepingBodies} sleeping`
-      : undefined,
-    sim.queued != null
-      ? `${sim.queued} queued`
-      : undefined,
-    sim.seed != null
-      ? `seed ${formatRuntimeNumber(sim.seed)}`
-      : undefined,
+    sim.sleepingBodies != null ? `${sim.sleepingBodies} sleeping` : undefined,
+    sim.queued != null ? `${sim.queued} queued` : undefined,
+    sim.seed != null ? `seed ${formatRuntimeNumber(sim.seed)}` : undefined,
     sim.gravity
       ? `gravity (${formatRuntimeNumber(sim.gravity.x)}, ${formatRuntimeNumber(sim.gravity.y)})`
       : undefined,
@@ -501,7 +556,7 @@ function buildPhysicsGroundingText(physics: Omit<PhysicsReaderGrounding, "text">
       : undefined,
     sim.timeScale != null
       ? `${formatRuntimeNumber(sim.timeScale)}x time`
-      : undefined,
+      : undefined
   ].filter(Boolean)
   if (simulationParts.length > 0) {
     parts.push(`Physics simulation: ${simulationParts.join("; ")}.`)
@@ -510,14 +565,21 @@ function buildPhysicsGroundingText(physics: Omit<PhysicsReaderGrounding, "text">
   const geometry = physics.geometry
   if (geometry) {
     const geometryParts = [
-      geometry.colliders != null ? `${geometry.colliders} ${plural(geometry.colliders, "collider")}` : undefined,
-      geometry.sensors != null ? `${geometry.sensors} ${plural(geometry.sensors, "sensor")}` : undefined,
-      geometry.springs != null ? `${geometry.springs} ${plural(geometry.springs, "spring")}` : undefined,
+      geometry.colliders != null
+        ? `${geometry.colliders} ${plural(geometry.colliders, "collider")}`
+        : undefined,
+      geometry.sensors != null
+        ? `${geometry.sensors} ${plural(geometry.sensors, "sensor")}`
+        : undefined,
+      geometry.springs != null
+        ? `${geometry.springs} ${plural(geometry.springs, "spring")}`
+        : undefined,
       geometry.activeSensorPairs != null
         ? `${geometry.activeSensorPairs} active sensor ${plural(geometry.activeSensorPairs, "pair")}`
-        : undefined,
+        : undefined
     ].filter(Boolean)
-    if (geometryParts.length > 0) parts.push(`Physics geometry: ${geometryParts.join("; ")}.`)
+    if (geometryParts.length > 0)
+      parts.push(`Physics geometry: ${geometryParts.join("; ")}.`)
   }
 
   const aggregates = physics.aggregates
@@ -533,7 +595,10 @@ function buildPhysicsGroundingText(physics: Omit<PhysicsReaderGrounding, "text">
 
   const sediment = physics.sediment
   if (sediment) {
-    const totalText = sediment.total != null ? `, value total ${formatRuntimeNumber(sediment.total)}` : ""
+    const totalText =
+      sediment.total != null
+        ? `, value total ${formatRuntimeNumber(sediment.total)}`
+        : ""
     const leaderText = sediment.leader
       ? `; largest sediment bin is ${sediment.leader.label} with ${formatRuntimeNumber(sediment.leader.count)}`
       : ""
@@ -571,7 +636,10 @@ function buildPhysicsGrounding(
     snapshot?.config,
     props.config
   )
-  const world = firstRecord(record(snapshot?.world), record(physicsProps?.world))
+  const world = firstRecord(
+    record(snapshot?.world),
+    record(physicsProps?.world)
+  )
   const kernel = firstRecord(record(config?.kernel), record(world?.options))
   const bodies = firstArray(world?.bodies)
   const colliders = firstArray(world?.colliders, config?.colliders)
@@ -593,12 +661,12 @@ function buildPhysicsGrounding(
     bodies?.length ??
     finiteInteger(evidence?.bodyCount)
   const sleepingBodies =
-    countSleepingBodies(bodies) ??
-    finiteInteger(evidence?.sleepingCount)
+    countSleepingBodies(bodies) ?? finiteInteger(evidence?.sleepingCount)
   const queued = queue?.length
-  const state = typeof snapshot?.simulationState === "string"
-    ? snapshot.simulationState
-    : undefined
+  const state =
+    typeof snapshot?.simulationState === "string"
+      ? snapshot.simulationState
+      : undefined
   const settled =
     typeof evidence?.settled === "boolean"
       ? evidence.settled
@@ -617,7 +685,8 @@ function buildPhysicsGrounding(
     settled,
     elapsedSeconds: finite(snapshot?.elapsedSeconds),
     paused: typeof snapshot?.paused === "boolean" ? snapshot.paused : undefined,
-    visible: typeof snapshot?.visible === "boolean" ? snapshot.visible : undefined,
+    visible:
+      typeof snapshot?.visible === "boolean" ? snapshot.visible : undefined,
     seed: finite(kernel?.seed),
     gravity:
       gravityX != null && gravityY != null
@@ -630,14 +699,14 @@ function buildPhysicsGrounding(
     sleepingBodies,
     queued,
     bodyLimit: finite(config?.bodyLimit),
-    eviction: typeof config?.eviction === "string" ? config.eviction : undefined,
+    eviction: typeof config?.eviction === "string" ? config.eviction : undefined
   }) as PhysicsReaderGroundingSimulation
 
   const geometry = compactObject({
     colliders: colliders?.length,
     sensors: countSensors(colliders, config, world),
     springs: springs?.length,
-    activeSensorPairs: activeSensorPairs?.length,
+    activeSensorPairs: activeSensorPairs?.length
   }) as PhysicsReaderGroundingGeometry
 
   const hasGeometry = Object.keys(geometry).length > 0
@@ -647,18 +716,19 @@ function buildPhysicsGrounding(
     hasGeometry ||
     !!aggregates ||
     !!sediment
-  if (!hasRuntimeSignal || (!isPhysicsComponent && option == null)) return undefined
+  if (!hasRuntimeSignal || (!isPhysicsComponent && option == null))
+    return undefined
 
   const physicsBase = {
     simulation,
     ...(hasGeometry ? { geometry } : {}),
     ...(aggregates ? { aggregates } : {}),
-    ...(sediment ? { sediment } : {}),
+    ...(sediment ? { sediment } : {})
   }
   const text = buildPhysicsGroundingText(physicsBase)
   return {
     ...physicsBase,
-    text,
+    text
   }
 }
 
@@ -696,30 +766,46 @@ export function buildReaderGrounding(
   // and audience only influence L4, so the L1–L3 output is unchanged.
   const act = resolveCommunicativeAct(component, capability)
   const requested: DescribeLevel[] = act ? [...levels, "l4"] : levels
-  const full = describeChart(component, props, { levels: requested, locale, capability, audience })
+  const full = describeChart(component, props, {
+    levels: requested,
+    locale,
+    capability,
+    audience
+  })
 
   // Split the single result back into the L1–L3 description and the L4 sentence.
   const { l4: l4Sentence, ...l13Levels } = full.levels
   // Re-join just the L1–L3 levels (canonical order; undefined levels drop out),
   // so `description.text` excludes the L4 sentence carried in `intent`.
-  const l13Text = (["l1", "l2", "l3"] as const).map((l) => full.levels[l]).filter(Boolean).join(" ")
+  const l13Text = (["l1", "l2", "l3"] as const)
+    .map((l) => full.levels[l])
+    .filter(Boolean)
+    .join(" ")
   const description: DescribeChartResult = {
     levels: l13Levels,
     // An author-placed annotation is intent in its purest form, so it leads the
     // grounding prose ahead of L1–L3 — the agent reader must not silently lose
     // the provenance-aware annotation summary describeChart surfaced.
     text: full.annotations ? `${full.annotations} ${l13Text}`.trim() : l13Text,
-    ...(full.annotations ? { annotations: full.annotations } : {}),
+    ...(full.annotations ? { annotations: full.annotations } : {})
   }
 
   let intent: ChartReaderGroundingIntent | undefined
   if (act && l4Sentence) {
     const meta = contextMeta(capability)
-    intent = { act, sentence: l4Sentence, family: meta.family, intentScores: meta.intentScores }
+    intent = {
+      act,
+      sentence: l4Sentence,
+      family: meta.family,
+      intentScores: meta.intentScores
+    }
   }
 
   const structure = includeStructure
-    ? buildNavigationTree(component, props, { maxLeaves: options.maxLeaves, locale })
+    ? buildNavigationTree(component, props, {
+        maxLeaves: options.maxLeaves,
+        locale
+      })
     : undefined
 
   const physics = buildPhysicsGrounding(component, props, options.physics)
@@ -729,7 +815,9 @@ export function buildReaderGrounding(
     Math.max(1, options.maxLeaves ?? 200)
   )
 
-  const text = [description.text, intent?.sentence, physics?.text, facts?.text].filter(Boolean).join(" ")
+  const text = [description.text, intent?.sentence, physics?.text, facts?.text]
+    .filter(Boolean)
+    .join(" ")
 
   return { component, description, intent, structure, physics, facts, text }
 }

@@ -767,7 +767,9 @@ export type {
   InterrogationAnsweredEvent,
   NavNodeFocusedEvent,
   NavBranchExpandedEvent,
-  AnnotationStatusChangedEvent, ProposalRefusedEvent, RenderEvidenceEvent
+  AnnotationStatusChangedEvent,
+  ProposalRefusedEvent,
+  RenderEvidenceEvent
 } from "./ai/conversationArc"
 
 // AI Observation hooks

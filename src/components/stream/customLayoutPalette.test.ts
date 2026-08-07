@@ -3,28 +3,44 @@ import {
   resolveCustomLayoutPalette,
   buildResolveColor,
   schemeCategory10,
-  STREAMING_PALETTE,
+  STREAMING_PALETTE
 } from "./customLayoutPalette"
 
 describe("resolveCustomLayoutPalette", () => {
   it("returns explicit array as-is", () => {
-    const palette = resolveCustomLayoutPalette(["#f00", "#0f0"], undefined, schemeCategory10)
+    const palette = resolveCustomLayoutPalette(
+      ["#f00", "#0f0"],
+      undefined,
+      schemeCategory10
+    )
     expect(palette).toEqual(["#f00", "#0f0"])
   })
 
   it("resolves named d3 schemes", () => {
-    const palette = resolveCustomLayoutPalette("tableau10", undefined, schemeCategory10)
+    const palette = resolveCustomLayoutPalette(
+      "tableau10",
+      undefined,
+      schemeCategory10
+    )
     expect(palette.length).toBe(10)
     expect(palette[0]).toBe("#4e79a7") // first tableau10 color
   })
 
   it("falls through unknown name to themeCategorical", () => {
-    const palette = resolveCustomLayoutPalette("not-a-scheme", ["#abc", "#def"], schemeCategory10)
+    const palette = resolveCustomLayoutPalette(
+      "not-a-scheme",
+      ["#abc", "#def"],
+      schemeCategory10
+    )
     expect(palette).toEqual(["#abc", "#def"])
   })
 
   it("falls through to fallback when nothing else is available", () => {
-    const palette = resolveCustomLayoutPalette(undefined, undefined, schemeCategory10)
+    const palette = resolveCustomLayoutPalette(
+      undefined,
+      undefined,
+      schemeCategory10
+    )
     expect(palette).toBe(schemeCategory10)
   })
 

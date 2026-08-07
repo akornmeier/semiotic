@@ -1,4 +1,8 @@
-import type { GeoAreaSceneNode, GeoLineSceneNode, GeoSceneNode } from "./geoTypes"
+import type {
+  GeoAreaSceneNode,
+  GeoLineSceneNode,
+  GeoSceneNode
+} from "./geoTypes"
 import type { PointSceneNode, GlyphSceneNode } from "./types"
 import type { Quadtree } from "d3-quadtree"
 import { getHitRadius } from "./hitTestUtils"
@@ -37,7 +41,13 @@ export function findNearestGeoNode(
     // Visit every candidate within the widened search radius so variable-size
     // points don't miss hits (quadtree.find's nearest-only behavior would
     // shadow a farther, larger point that still contains the cursor).
-    const hit = findHitPointInQuadtree(pointQuadtree, mouseX, mouseY, maxDistance, maxPointRadius)
+    const hit = findHitPointInQuadtree(
+      pointQuadtree,
+      mouseX,
+      mouseY,
+      maxDistance,
+      maxPointRadius
+    )
     if (hit) return hit
   } else {
     // Linear scan when no spatial index is available
@@ -115,7 +125,11 @@ export function findNearestGeoNode(
     if (node.type !== "line") continue
     const line = node as GeoLineSceneNode
     const { path } = line
-    const hitWidth = Math.max((line.style.strokeWidth || 2) + 4, 5, lineMaxDistance)
+    const hitWidth = Math.max(
+      (line.style.strokeWidth || 2) + 4,
+      5,
+      lineMaxDistance
+    )
     for (let j = 0; j < path.length - 1; j++) {
       const [ax, ay] = path[j]
       const [bx, by] = path[j + 1]
@@ -136,9 +150,12 @@ export function findNearestGeoNode(
 
 /** Distance from point (px, py) to line segment (ax,ay)-(bx,by) */
 function pointToSegmentDistance(
-  px: number, py: number,
-  ax: number, ay: number,
-  bx: number, by: number
+  px: number,
+  py: number,
+  ax: number,
+  ay: number,
+  bx: number,
+  by: number
 ): number {
   const dx = bx - ax
   const dy = by - ay

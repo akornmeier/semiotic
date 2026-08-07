@@ -71,7 +71,11 @@ function computeTileLayout(input: TileLayoutInput): TileLayout {
  * Tile servers expect x in `[0, 2^z)`, so a tile at x = -1 is the
  * tile at x = 2^z - 1. Mirrors d3-tile's `tileWrap` helper.
  */
-function tileWrap([x, y, z]: [number, number, number]): [number, number, number] {
+function tileWrap([x, y, z]: [number, number, number]): [
+  number,
+  number,
+  number
+] {
   const j = 1 << z
   return [x - Math.floor(x / j) * j, y, z]
 }
@@ -187,7 +191,15 @@ export function renderTiles(
   ctx: CanvasRenderingContext2D,
   options: TileRenderOptions
 ): boolean {
-  const { tileURL, projection, width, height, tileCache, onTileLoad, maxDevicePixelRatio } = options
+  const {
+    tileURL,
+    projection,
+    width,
+    height,
+    tileCache,
+    onTileLoad,
+    maxDevicePixelRatio
+  } = options
 
   // Get projection scale and translate for d3-tile
   const projScale = projection.scale()
@@ -201,7 +213,7 @@ export function renderTiles(
   const layout = computeTileLayout({
     size: [width, height],
     scale: tileScale,
-    translate: projTranslate as [number, number],
+    translate: projTranslate as [number, number]
   })
 
   const dpr = getDevicePixelRatio(maxDevicePixelRatio)

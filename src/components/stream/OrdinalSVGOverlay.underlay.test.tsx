@@ -27,7 +27,9 @@ describe("OrdinalSVGOverlay underlay composition", () => {
       <OrdinalSVGOverlay {...props} canvasObscuresUnderlay />
     )
 
-    expect(container.querySelectorAll("g.ordinal-grid line").length).toBeGreaterThan(0)
+    expect(
+      container.querySelectorAll("g.ordinal-grid line").length
+    ).toBeGreaterThan(0)
   })
 
   it("leaves the visible underlay as the single grid source", () => {

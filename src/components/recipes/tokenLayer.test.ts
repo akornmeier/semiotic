@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest"
 import type { GlyphSceneNode, PointSceneNode } from "../stream/types"
-import { isotypeBusGlyph, isotypePersonGlyph, isotypeServerGlyph } from "./isotypeGlyphs"
+import {
+  isotypeBusGlyph,
+  isotypePersonGlyph,
+  isotypeServerGlyph
+} from "./isotypeGlyphs"
 import { generateTokens } from "./tokenEncoding"
 import { tokenLayer } from "./tokenLayer"
 
@@ -15,7 +19,7 @@ describe("tokenLayer", () => {
         countStrategy: "unitized",
         unitValue: 1,
         unitMeaning: "one server sign = one facility",
-        layout: "row",
+        layout: "row"
       },
       options: {
         x: 10,
@@ -25,15 +29,15 @@ describe("tokenLayer", () => {
         color: "#334155",
         accent: "#ffffff",
         ghostColor: "#cbd5e1",
-        idPrefix: "server",
-      },
+        idPrefix: "server"
+      }
     })
 
     expect(layer.positionedTokens.map((token) => [token.x, token.y])).toEqual([
       [30, 60],
       [72, 60],
       [114, 60],
-      [156, 60],
+      [156, 60]
     ])
     expect(layer.nodes).toHaveLength(4)
     const last = layer.nodes[3] as GlyphSceneNode
@@ -41,7 +45,7 @@ describe("tokenLayer", () => {
       type: "glyph",
       glyph: isotypeServerGlyph,
       ghostColor: "#cbd5e1",
-      pointId: "server-3",
+      pointId: "server-3"
     })
     expect(last.fraction).toBeCloseTo(0.6)
   })
@@ -55,17 +59,22 @@ describe("tokenLayer", () => {
         tokenSemantics: "risk-case",
         countStrategy: "fixed-denominator",
         layout: "waffle",
-        labelPolicy: "text-plus-icon",
+        labelPolicy: "text-plus-icon"
       },
       options: {
         columns: 2,
         tokenSize: 18,
         color: "#b91c1c",
-        inactiveColor: "#d1d5db",
-      },
+        inactiveColor: "#d1d5db"
+      }
     })
 
-    expect(layer.nodes.map((node) => node.type)).toEqual(["glyph", "glyph", "glyph", "glyph"])
+    expect(layer.nodes.map((node) => node.type)).toEqual([
+      "glyph",
+      "glyph",
+      "glyph",
+      "glyph"
+    ])
     const colors = layer.nodes.map((node) => (node as GlyphSceneNode).color)
     expect(colors).toEqual(["#b91c1c", "#b91c1c", "#d1d5db", "#d1d5db"])
     expect((layer.nodes[0] as GlyphSceneNode).glyph).toBe(isotypePersonGlyph)
@@ -79,25 +88,26 @@ describe("tokenLayer", () => {
         tokenSemantics: "possible-outcome",
         countStrategy: "quantile",
         tokenCount: 4,
-        layout: "quantile-strip",
+        layout: "quantile-strip"
       },
       options: {
         y: 5,
         rows: 2,
         tokenSize: 10,
         valueToX: (value) => value * 2,
-        color: "#2563eb",
-      },
+        color: "#2563eb"
+      }
     })
 
     expect(layer.nodes.map((node) => (node as PointSceneNode).x)).toEqual([
-      7.5,
-      22.5,
-      37.5,
-      52.5,
+      7.5, 22.5, 37.5, 52.5
     ])
-    expect(layer.positionedTokens.map((token) => token.row)).toEqual([0, 1, 0, 1])
-    expect(layer.nodes.map((node) => (node as PointSceneNode).y)).toEqual([5, 17, 5, 17])
+    expect(layer.positionedTokens.map((token) => token.row)).toEqual([
+      0, 1, 0, 1
+    ])
+    expect(layer.nodes.map((node) => (node as PointSceneNode).y)).toEqual([
+      5, 17, 5, 17
+    ])
   })
 
   it("stacks dotplot tokens into binned columns", () => {
@@ -108,31 +118,28 @@ describe("tokenLayer", () => {
         tokenSemantics: "possible-outcome",
         countStrategy: "quantile",
         tokenCount: 6,
-        layout: "dotplot",
+        layout: "dotplot"
       },
       options: {
         y: 10,
         cellWidth: 10,
         cellHeight: 8,
-        valueToX: () => 24,
-      },
+        valueToX: () => 24
+      }
     })
 
-    expect(layer.positionedTokens.map((token) => [token.column, token.row])).toEqual([
+    expect(
+      layer.positionedTokens.map((token) => [token.column, token.row])
+    ).toEqual([
       [2, 0],
       [2, 1],
       [2, 2],
       [2, 3],
       [2, 4],
-      [2, 5],
+      [2, 5]
     ])
     expect(layer.nodes.map((node) => (node as PointSceneNode).y)).toEqual([
-      10,
-      18,
-      26,
-      34,
-      42,
-      50,
+      10, 18, 26, 34, 42, 50
     ])
   })
 
@@ -145,13 +152,13 @@ describe("tokenLayer", () => {
         tokenSemantics: "unitized-measure",
         countStrategy: "unitized",
         unitValue: 2,
-        layout: "bar-segment",
+        layout: "bar-segment"
       },
       options: {
         y: 20,
         tokenSize: 10,
-        valueToX: (value) => value * 5,
-      },
+        valueToX: (value) => value * 5
+      }
     })
 
     expect(layer.positionedTokens.map((token) => token.x)).toEqual([5, 15])
@@ -168,8 +175,8 @@ describe("tokenLayer", () => {
           tokenSemantics: "unitized-measure",
           countStrategy: "unitized",
           unitValue: 2,
-          layout: "bar-segment",
-        },
+          layout: "bar-segment"
+        }
       })
     ).toThrow(/requires valueToX/)
   })
@@ -184,14 +191,14 @@ describe("tokenLayer", () => {
         countStrategy: "unitized",
         unitValue: 1,
         unitMeaning: "one sign = one unit",
-        layout: "row",
+        layout: "row"
       },
       options: {
         includeRange: true,
         idPrefix: "scenario",
         tokenSize: 20,
-        rangeColor: "#64748b",
-      },
+        rangeColor: "#64748b"
+      }
     })
 
     expect(layer.positionedTokens).toHaveLength(4)
@@ -199,7 +206,7 @@ describe("tokenLayer", () => {
     expect(rangeNode).toMatchObject({
       color: "#64748b",
       pointId: "scenario-range-1",
-      fractionStart: 0.5,
+      fractionStart: 0.5
     })
   })
 
@@ -211,12 +218,12 @@ describe("tokenLayer", () => {
         icon: "person",
         tokenSemantics: "risk-case",
         countStrategy: "fixed-denominator",
-        layout: "waffle",
+        layout: "waffle"
       },
       options: {
         tokenSize: 10,
-        gutter: 0,
-      },
+        gutter: 0
+      }
     })
 
     expect(layer.positionedTokens[9]).toMatchObject({ row: 0, column: 9 })
@@ -229,12 +236,12 @@ describe("tokenLayer", () => {
       encoding: {
         tokenType: "dot",
         tokenSemantics: "risk-case",
-        countStrategy: "fixed-denominator",
+        countStrategy: "fixed-denominator"
       },
       options: {
         color: () => undefined,
-        inactiveColor: () => undefined,
-      },
+        inactiveColor: () => undefined
+      }
     })
 
     expect((layer.nodes[0] as PointSceneNode).style.fill).toBe(
@@ -252,13 +259,13 @@ describe("tokenLayer", () => {
         tokenType: "icon",
         icon: "triangle",
         tokenSemantics: "observed-unit",
-        countStrategy: "actual",
-      },
+        countStrategy: "actual"
+      }
     })
 
     expect(layer.nodes[0]).toMatchObject({
       type: "symbol",
-      symbolType: "triangle",
+      symbolType: "triangle"
     })
   })
 
@@ -269,13 +276,13 @@ describe("tokenLayer", () => {
         tokenType: "glyph",
         icon: "bus",
         tokenSemantics: "observed-unit",
-        countStrategy: "actual",
-      },
+        countStrategy: "actual"
+      }
     })
 
     expect(layer.nodes[0]).toMatchObject({
       type: "glyph",
-      glyph: isotypeBusGlyph,
+      glyph: isotypeBusGlyph
     })
   })
 
@@ -286,8 +293,8 @@ describe("tokenLayer", () => {
         tokenType: "glyph",
         token: "person",
         tokenSemantics: "observed-unit",
-        countStrategy: "actual",
-      },
+        countStrategy: "actual"
+      }
     )
 
     const layer = tokenLayer({
@@ -299,16 +306,16 @@ describe("tokenLayer", () => {
           x: 100,
           y: 200 - token.index * 20,
           row: token.index,
-          column: 0,
+          column: 0
         }),
-        pointId: (token) => `person-${token.index}`,
-      },
+        pointId: (token) => `person-${token.index}`
+      }
     })
 
     expect(layer.nodes).toHaveLength(2)
     expect(layer.positionedTokens.map((token) => [token.x, token.y])).toEqual([
       [100, 200],
-      [100, 160],
+      [100, 160]
     ])
     expect((layer.nodes[1] as GlyphSceneNode).pointId).toBe("person-2")
   })
@@ -325,8 +332,8 @@ describe("tokenLayer", () => {
           tokenType: "dot",
           tokenSemantics: "observed-unit",
           countStrategy: "actual",
-          layout: "beeswarm",
-        },
+          layout: "beeswarm"
+        }
       })
     ).toThrow(/not implemented/)
   })

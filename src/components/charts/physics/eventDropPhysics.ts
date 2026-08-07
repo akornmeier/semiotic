@@ -55,7 +55,9 @@ export interface EventDropPhysicsOptions<TDatum extends Datum = Datum> {
   timeAccessor: ChartAccessor<TDatum, number>
   arrivalAccessor: ChartAccessor<TDatum, number>
   windows: EventDropWindowOptions
-  watermark?: { delay?: number; value?: number } | ((latestEventTime: number) => number)
+  watermark?:
+    | { delay?: number; value?: number }
+    | ((latestEventTime: number) => number)
   ballRadius: number
   seed: number
   size: [number, number]
@@ -96,15 +98,24 @@ function eventDropGeometry(
 function eventDropLidSegments(
   metadata: Pick<
     EventDropProjectionMetadata,
-    "closedWindowCount" | "gutter" | "windowCount" | "windowPlot" | "windowSize" | "windowStart"
+    | "closedWindowCount"
+    | "gutter"
+    | "windowCount"
+    | "windowPlot"
+    | "windowSize"
+    | "windowStart"
   >,
   lidRightY: number
 ): EventDropLidSegment[] {
-  const closedWindowCount = Math.max(0, Math.min(metadata.windowCount, metadata.closedWindowCount))
+  const closedWindowCount = Math.max(
+    0,
+    Math.min(metadata.windowCount, metadata.closedWindowCount)
+  )
   if (!closedWindowCount) return []
 
   const domainStart = metadata.windowStart
-  const domainEnd = metadata.windowStart + metadata.windowCount * metadata.windowSize
+  const domainEnd =
+    metadata.windowStart + metadata.windowCount * metadata.windowSize
   const xScale = scaleLinear()
     .domain([domainStart, domainEnd])
     .range([
@@ -154,7 +165,15 @@ function eventDropWindowWallColliders(options: {
   yTopForIndex?: (index: number) => number
   wallThickness: number
 }): PhysicsColliderSpec[] {
-  const { count, idPrefix, wallThickness, xScale, yBottom, yTop, yTopForIndex } = options
+  const {
+    count,
+    idPrefix,
+    wallThickness,
+    xScale,
+    yBottom,
+    yTop,
+    yTopForIndex
+  } = options
   return Array.from({ length: count + 1 }, (_, index) => {
     const wallTop = Math.min(yBottom - 1, yTopForIndex?.(index) ?? yTop)
     const wallHeight = Math.max(1, yBottom - wallTop)
@@ -188,12 +207,16 @@ export function buildEventDropPhysics<TDatum extends Datum>(
   } = options
   const area = physicsChartArea(size)
   const times = data
-    .map((datum, index) => finiteNumber(readAccessor(datum, index, timeAccessor)))
+    .map((datum, index) =>
+      finiteNumber(readAccessor(datum, index, timeAccessor))
+    )
     .filter((value): value is number => value != null)
   const extentStart = finiteNumber(timeExtent?.[0])
   const extentEnd = finiteNumber(timeExtent?.[1])
   const dataMinTime = times.length ? Math.min(...times) : 0
-  const dataMaxTime = times.length ? Math.max(...times) : dataMinTime + windows.size
+  const dataMaxTime = times.length
+    ? Math.max(...times)
+    : dataMinTime + windows.size
   const minTime = Math.min(extentStart ?? dataMinTime, dataMinTime)
   const maxTime = Math.max(extentEnd ?? dataMaxTime, dataMaxTime)
   const windowStart = Math.floor(minTime / windows.size) * windows.size
@@ -205,8 +228,8 @@ export function buildEventDropPhysics<TDatum extends Datum>(
   const watermarkValue =
     typeof watermark === "function"
       ? watermark(latest)
-      : finiteNumber(watermark?.value) ??
-        latest - (watermark?.delay ?? windows.size)
+      : (finiteNumber(watermark?.value) ??
+        latest - (watermark?.delay ?? windows.size))
   const closedWindowCount = Math.max(
     0,
     Math.min(
@@ -284,9 +307,10 @@ export function buildEventDropPhysics<TDatum extends Datum>(
   const lidSegments = eventDropLidSegments(metadataBase, lidRightY)
   const lidYAtBoundary = (index: number) => {
     if (index < 0 || index > closedWindowCount) return null
-    const y = index === 0
-      ? lidSegments[0]?.y1
-      : lidSegments[index - 1]?.y2 ?? lidSegments[index]?.y1
+    const y =
+      index === 0
+        ? lidSegments[0]?.y1
+        : (lidSegments[index - 1]?.y2 ?? lidSegments[index]?.y1)
     return typeof y === "number" && Number.isFinite(y) ? y : null
   }
   const colliders = [
@@ -376,18 +400,25 @@ export function placeEventDropSpawn<TDatum extends Datum>(
     ballRadius: number
   }
 ): PhysicsQueuedSpawn | null {
-  const eventTime = finiteNumber(readAccessor(datum, index, options.timeAccessor))
+  const eventTime = finiteNumber(
+    readAccessor(datum, index, options.timeAccessor)
+  )
   if (eventTime == null) return null
   const arrivalTime =
-    finiteNumber(readAccessor(datum, index, options.arrivalAccessor)) ?? eventTime
-  const { windowPlot, windowStart, windowCount, windowSize, watermarkValue } = metadata
+    finiteNumber(readAccessor(datum, index, options.arrivalAccessor)) ??
+    eventTime
+  const { windowPlot, windowStart, windowCount, windowSize, watermarkValue } =
+    metadata
   const domainEnd = windowStart + windowCount * windowSize
   const xScale = scaleLinear()
     .domain([windowStart, domainEnd])
     .range([windowPlot.x, windowPlot.x + windowPlot.width])
   const windowIndex = Math.max(
     0,
-    Math.min(windowCount - 1, Math.floor((eventTime - windowStart) / windowSize))
+    Math.min(
+      windowCount - 1,
+      Math.floor((eventTime - windowStart) / windowSize)
+    )
   )
   const windowEnd = windowStart + (windowIndex + 1) * windowSize
   const late = windowEnd <= watermarkValue
@@ -407,4 +438,3 @@ export function placeEventDropSpawn<TDatum extends Datum>(
     datum: { ...datum, eventTime, arrivalTime, windowIndex, late }
   }
 }
-

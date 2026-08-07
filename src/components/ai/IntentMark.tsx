@@ -20,10 +20,13 @@ export function IntentMark({
   manifest,
   label = "Intent Mark",
   className,
-  showSummary = true,
+  showSummary = true
 }: IntentMarkProps) {
   const [copied, setCopied] = React.useState(false)
-  const json = React.useMemo(() => JSON.stringify(manifest, null, 2), [manifest])
+  const json = React.useMemo(
+    () => JSON.stringify(manifest, null, 2),
+    [manifest]
+  )
 
   const copy = React.useCallback(async () => {
     if (typeof navigator === "undefined" || !navigator.clipboard) return
@@ -34,13 +37,15 @@ export function IntentMark({
 
   return (
     <details
-      className={className ? `semiotic-intent-mark ${className}` : "semiotic-intent-mark"}
+      className={
+        className ? `semiotic-intent-mark ${className}` : "semiotic-intent-mark"
+      }
       style={{
         border: "1px solid var(--semiotic-border, #c8c8c8)",
         borderRadius: 6,
         background: "var(--semiotic-surface, #fff)",
         color: "var(--semiotic-text, #222)",
-        fontFamily: "var(--semiotic-font-family, sans-serif)",
+        fontFamily: "var(--semiotic-font-family, sans-serif)"
       }}
     >
       <summary
@@ -50,7 +55,7 @@ export function IntentMark({
           fontSize: 12,
           fontWeight: 700,
           letterSpacing: "0.04em",
-          textTransform: "uppercase",
+          textTransform: "uppercase"
         }}
       >
         {label} · {manifest.intent.primary}
@@ -72,7 +77,7 @@ export function IntentMark({
             padding: "4px 8px",
             font: "inherit",
             fontSize: 12,
-            cursor: "pointer",
+            cursor: "pointer"
           }}
         >
           {copied ? "Copied" : "Copy manifest"}
@@ -86,7 +91,7 @@ export function IntentMark({
             background: "var(--semiotic-bg, #f5f5f5)",
             fontSize: 11,
             lineHeight: 1.45,
-            whiteSpace: "pre-wrap",
+            whiteSpace: "pre-wrap"
           }}
         >
           {json}

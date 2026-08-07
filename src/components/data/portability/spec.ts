@@ -32,7 +32,7 @@ export const BUILTIN_INTENT_IDS = [
   "geo",
   "outlier-detection",
   "composition-over-time",
-  "change-detection",
+  "change-detection"
 ] as const
 
 export type BuiltInIntentId = (typeof BUILTIN_INTENT_IDS)[number]
@@ -115,7 +115,11 @@ export interface PortableChartCapability {
 
 // ── Audience Profile ─────────────────────────────────────────────────────────
 
-export type PortableReceptionModality = "visual" | "screen-reader" | "sonified" | "agent"
+export type PortableReceptionModality =
+  | "visual"
+  | "screen-reader"
+  | "sonified"
+  | "agent"
 
 export interface PortableAudienceTarget {
   direction: "increase" | "decrease"
@@ -137,9 +141,21 @@ export interface PortableAudienceProfile {
 // ── Annotation Provenance & Lifecycle ──────────────────────────────────────
 
 /** Open string — recognized: human | agent | watcher | system. */
-export type PortableAnnotationActorKind = "human" | "agent" | "watcher" | "system" | (string & {})
+export type PortableAnnotationActorKind =
+  | "human"
+  | "agent"
+  | "watcher"
+  | "system"
+  | (string & {})
 /** Open string — recognized: user | ai | agent | import | computed | system. */
-export type PortableAnnotationSource = "user" | "ai" | "agent" | "import" | "computed" | "system" | (string & {})
+export type PortableAnnotationSource =
+  | "user"
+  | "ai"
+  | "agent"
+  | "import"
+  | "computed"
+  | "system"
+  | (string & {})
 /** Open string — recognized: human-note | statistical-test | rule | llm-inference | external-source | computed. */
 export type PortableAnnotationBasis =
   | "human-note"
@@ -164,11 +180,23 @@ export interface PortableAnnotationProvenance {
 }
 
 /** Closed union. */
-export type PortableAnnotationFreshness = "fresh" | "aging" | "stale" | "expired"
+export type PortableAnnotationFreshness =
+  | "fresh"
+  | "aging"
+  | "stale"
+  | "expired"
 /** Closed union. */
-export type PortableAnnotationStatus = "proposed" | "accepted" | "disputed" | "retracted"
+export type PortableAnnotationStatus =
+  | "proposed"
+  | "accepted"
+  | "disputed"
+  | "retracted"
 /** Closed union. */
-export type PortableAnnotationAnchor = "fixed" | "latest" | "sticky" | "semantic"
+export type PortableAnnotationAnchor =
+  | "fixed"
+  | "latest"
+  | "sticky"
+  | "semantic"
 
 export interface PortableAnnotationLifecycle {
   freshness?: PortableAnnotationFreshness
@@ -194,9 +222,19 @@ export interface ValidationResult {
 }
 
 const FRESHNESS = new Set<string>(["fresh", "aging", "stale", "expired"])
-const STATUS = new Set<string>(["proposed", "accepted", "disputed", "retracted"])
+const STATUS = new Set<string>([
+  "proposed",
+  "accepted",
+  "disputed",
+  "retracted"
+])
 const ANCHOR = new Set<string>(["fixed", "latest", "sticky", "semantic"])
-const MODALITY = new Set<string>(["visual", "screen-reader", "sonified", "agent"])
+const MODALITY = new Set<string>([
+  "visual",
+  "screen-reader",
+  "sonified",
+  "agent"
+])
 
 function isPlainObject(v: unknown): v is Record<string, unknown> {
   return typeof v === "object" && v !== null && !Array.isArray(v)
@@ -208,7 +246,11 @@ function checkRubricAxis(errors: string[], path: string, v: unknown): void {
   }
 }
 
-function checkOptionalString(errors: string[], path: string, value: unknown): void {
+function checkOptionalString(
+  errors: string[],
+  path: string,
+  value: unknown
+): void {
   if (value !== undefined && typeof value !== "string") {
     errors.push(`${path} must be a string`)
   }
@@ -219,22 +261,30 @@ function checkOptionalFiniteNumber(
   path: string,
   value: unknown,
   minimum?: number,
-  maximum?: number,
+  maximum?: number
 ): void {
   if (value === undefined) return
-  if (typeof value !== "number" || !Number.isFinite(value) ||
+  if (
+    typeof value !== "number" ||
+    !Number.isFinite(value) ||
     (minimum !== undefined && value < minimum) ||
-    (maximum !== undefined && value > maximum)) {
-    const range = minimum !== undefined && maximum !== undefined
-      ? ` in [${minimum}, ${maximum}]`
-      : minimum !== undefined
-        ? ` >= ${minimum}`
-        : ""
+    (maximum !== undefined && value > maximum)
+  ) {
+    const range =
+      minimum !== undefined && maximum !== undefined
+        ? ` in [${minimum}, ${maximum}]`
+        : minimum !== undefined
+          ? ` >= ${minimum}`
+          : ""
     errors.push(`${path} must be a finite number${range}`)
   }
 }
 
-function checkOptionalBoolean(errors: string[], path: string, value: unknown): void {
+function checkOptionalBoolean(
+  errors: string[],
+  path: string,
+  value: unknown
+): void {
   if (value !== undefined && typeof value !== "boolean") {
     errors.push(`${path} must be a boolean`)
   }
@@ -244,7 +294,7 @@ function checkNoExtraKeys(
   errors: string[],
   path: string,
   value: Record<string, unknown>,
-  allowed: readonly string[],
+  allowed: readonly string[]
 ): void {
   for (const key of Object.keys(value)) {
     if (!allowed.includes(key)) errors.push(`${path}.${key} is not allowed`)
@@ -261,8 +311,11 @@ function isISODateTime(value: string): boolean {
   // JSON Schema's date-time format is RFC 3339-like. Date.parse alone accepts
   // informal values such as a bare date, which would make the runtime helper
   // more permissive than the published schema.
-  return /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/.test(value)
-    && !Number.isNaN(Date.parse(value))
+  return (
+    /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/.test(
+      value
+    ) && !Number.isNaN(Date.parse(value))
+  )
 }
 
 /**
@@ -285,7 +338,11 @@ export function validatePortableCapability(value: unknown): ValidationResult {
   if (!isPlainObject(rubric)) {
     errors.push("rubric is required and must be an object")
   } else {
-    checkNoExtraKeys(errors, "rubric", rubric, ["familiarity", "accuracy", "precision"])
+    checkNoExtraKeys(errors, "rubric", rubric, [
+      "familiarity",
+      "accuracy",
+      "precision"
+    ])
     checkRubricAxis(errors, "rubric.familiarity", rubric.familiarity)
     checkRubricAxis(errors, "rubric.accuracy", rubric.accuracy)
     checkRubricAxis(errors, "rubric.precision", rubric.precision)
@@ -308,15 +365,25 @@ export function validatePortableCapability(value: unknown): ValidationResult {
           errors.push(`variants[${i}] must be an object`)
           return
         }
-        if (typeof variant.key !== "string") errors.push(`variants[${i}].key is required`)
-        if (typeof variant.label !== "string") errors.push(`variants[${i}].label is required`)
-        checkOptionalString(errors, `variants[${i}].description`, variant.description)
+        if (typeof variant.key !== "string")
+          errors.push(`variants[${i}].key is required`)
+        if (typeof variant.label !== "string")
+          errors.push(`variants[${i}].label is required`)
+        checkOptionalString(
+          errors,
+          `variants[${i}].description`,
+          variant.description
+        )
         if (variant.intentDeltas !== undefined) {
           if (!isPlainObject(variant.intentDeltas)) {
             errors.push(`variants[${i}].intentDeltas must be an object`)
           } else {
             for (const [key, score] of Object.entries(variant.intentDeltas)) {
-              checkOptionalFiniteNumber(errors, `variants[${i}].intentDeltas.${key}`, score)
+              checkOptionalFiniteNumber(
+                errors,
+                `variants[${i}].intentDeltas.${key}`,
+                score
+              )
             }
           }
         }
@@ -324,16 +391,32 @@ export function validatePortableCapability(value: unknown): ValidationResult {
           if (!isPlainObject(variant.rubricDeltas)) {
             errors.push(`variants[${i}].rubricDeltas must be an object`)
           } else {
-            checkNoExtraKeys(errors, `variants[${i}].rubricDeltas`, variant.rubricDeltas, ["familiarity", "accuracy", "precision"])
-            for (const key of ["familiarity", "accuracy", "precision"] as const) {
-              checkOptionalFiniteNumber(errors, `variants[${i}].rubricDeltas.${key}`, variant.rubricDeltas[key])
+            checkNoExtraKeys(
+              errors,
+              `variants[${i}].rubricDeltas`,
+              variant.rubricDeltas,
+              ["familiarity", "accuracy", "precision"]
+            )
+            for (const key of [
+              "familiarity",
+              "accuracy",
+              "precision"
+            ] as const) {
+              checkOptionalFiniteNumber(
+                errors,
+                `variants[${i}].rubricDeltas.${key}`,
+                variant.rubricDeltas[key]
+              )
             }
           }
         }
         for (const key of ["caveats", "tags"] as const) {
           const entries = variant[key]
           if (entries !== undefined) {
-            if (!Array.isArray(entries) || entries.some((entry) => typeof entry !== "string")) {
+            if (
+              !Array.isArray(entries) ||
+              entries.some((entry) => typeof entry !== "string")
+            ) {
               errors.push(`variants[${i}].${key} must be an array of strings`)
             }
           }
@@ -351,8 +434,17 @@ export function validatePortableCapability(value: unknown): ValidationResult {
       const mobile = value.mobile
       checkOptionalString(errors, "mobile.strategy", mobile.strategy)
       checkOptionalBoolean(errors, "mobile.responsive", mobile.responsive)
-      checkOptionalBoolean(errors, "mobile.supportsResponsiveLayout", mobile.supportsResponsiveLayout)
-      for (const key of ["minViewportWidth", "maxMarks", "maxAnnotations", "minimumHitTarget"]) {
+      checkOptionalBoolean(
+        errors,
+        "mobile.supportsResponsiveLayout",
+        mobile.supportsResponsiveLayout
+      )
+      for (const key of [
+        "minViewportWidth",
+        "maxMarks",
+        "maxAnnotations",
+        "minimumHitTarget"
+      ]) {
         checkOptionalFiniteNumber(errors, `mobile.${key}`, mobile[key], 0)
       }
       if (mobile.breakpoints !== undefined) {
@@ -364,19 +456,43 @@ export function validatePortableCapability(value: unknown): ValidationResult {
           })
         }
       }
-      if (mobile.summary !== undefined && typeof mobile.summary !== "boolean" && typeof mobile.summary !== "string") {
+      if (
+        mobile.summary !== undefined &&
+        typeof mobile.summary !== "boolean" &&
+        typeof mobile.summary !== "string"
+      ) {
         errors.push("mobile.summary must be a boolean or string")
       }
       if (mobile.interaction !== undefined) {
         if (!isPlainObject(mobile.interaction)) {
           errors.push("mobile.interaction must be an object")
         } else {
-          checkOptionalString(errors, "mobile.interaction.primary", mobile.interaction.primary)
-          checkOptionalString(errors, "mobile.interaction.hoverFallback", mobile.interaction.hoverFallback)
-          checkOptionalFiniteNumber(errors, "mobile.interaction.targetSize", mobile.interaction.targetSize, 0)
-          if (mobile.interaction.alternatives !== undefined &&
-            (!Array.isArray(mobile.interaction.alternatives) || mobile.interaction.alternatives.some((entry) => typeof entry !== "string"))) {
-            errors.push("mobile.interaction.alternatives must be an array of strings")
+          checkOptionalString(
+            errors,
+            "mobile.interaction.primary",
+            mobile.interaction.primary
+          )
+          checkOptionalString(
+            errors,
+            "mobile.interaction.hoverFallback",
+            mobile.interaction.hoverFallback
+          )
+          checkOptionalFiniteNumber(
+            errors,
+            "mobile.interaction.targetSize",
+            mobile.interaction.targetSize,
+            0
+          )
+          if (
+            mobile.interaction.alternatives !== undefined &&
+            (!Array.isArray(mobile.interaction.alternatives) ||
+              mobile.interaction.alternatives.some(
+                (entry) => typeof entry !== "string"
+              ))
+          ) {
+            errors.push(
+              "mobile.interaction.alternatives must be an array of strings"
+            )
           }
         }
       }
@@ -384,24 +500,49 @@ export function validatePortableCapability(value: unknown): ValidationResult {
         if (!isPlainObject(mobile.labels)) {
           errors.push("mobile.labels must be an object")
         } else {
-          checkOptionalString(errors, "mobile.labels.strategy", mobile.labels.strategy)
-          checkOptionalFiniteNumber(errors, "mobile.labels.minFontSize", mobile.labels.minFontSize, 0)
+          checkOptionalString(
+            errors,
+            "mobile.labels.strategy",
+            mobile.labels.strategy
+          )
+          checkOptionalFiniteNumber(
+            errors,
+            "mobile.labels.minFontSize",
+            mobile.labels.minFontSize,
+            0
+          )
         }
       }
       if (mobile.custom !== undefined) {
         if (!isPlainObject(mobile.custom)) {
           errors.push("mobile.custom must be an object")
         } else {
-          checkOptionalBoolean(errors, "mobile.custom.dataBearingSceneNodes", mobile.custom.dataBearingSceneNodes)
-          checkOptionalBoolean(errors, "mobile.custom.stableIds", mobile.custom.stableIds)
-          checkOptionalString(errors, "mobile.custom.navigationGranularity", mobile.custom.navigationGranularity)
+          checkOptionalBoolean(
+            errors,
+            "mobile.custom.dataBearingSceneNodes",
+            mobile.custom.dataBearingSceneNodes
+          )
+          checkOptionalBoolean(
+            errors,
+            "mobile.custom.stableIds",
+            mobile.custom.stableIds
+          )
+          checkOptionalString(
+            errors,
+            "mobile.custom.navigationGranularity",
+            mobile.custom.navigationGranularity
+          )
         }
       }
     }
   }
   for (const key of ["caveats", "tags"] as const) {
     const entries = value[key]
-    if (entries !== undefined && (!Array.isArray(entries) || entries.some((entry) => typeof entry !== "string"))) {
+    if (
+      entries !== undefined &&
+      (!Array.isArray(entries) ||
+        entries.some((entry) => typeof entry !== "string"))
+    ) {
       errors.push(`${key} must be an array of strings`)
     }
   }
@@ -409,7 +550,9 @@ export function validatePortableCapability(value: unknown): ValidationResult {
 }
 
 /** Structurally validate a portable audience profile. */
-export function validatePortableAudienceProfile(value: unknown): ValidationResult {
+export function validatePortableAudienceProfile(
+  value: unknown
+): ValidationResult {
   const errors: string[] = []
   if (!isPlainObject(value)) {
     return { valid: false, errors: ["audience profile must be an object"] }
@@ -432,11 +575,24 @@ export function validatePortableAudienceProfile(value: unknown): ValidationResul
       errors.push("targets must be an object")
     } else {
       for (const [k, t] of Object.entries(value.targets)) {
-        if (!isPlainObject(t) || (t.direction !== "increase" && t.direction !== "decrease")) {
+        if (
+          !isPlainObject(t) ||
+          (t.direction !== "increase" && t.direction !== "decrease")
+        ) {
           errors.push(`targets.${k}.direction must be "increase" or "decrease"`)
         } else {
-          checkNoExtraKeys(errors, `targets.${k}`, t, ["direction", "weight", "reason"])
-          if (t.weight !== undefined && (typeof t.weight !== "number" || !Number.isInteger(t.weight) || t.weight < 1 || t.weight > 3)) {
+          checkNoExtraKeys(errors, `targets.${k}`, t, [
+            "direction",
+            "weight",
+            "reason"
+          ])
+          if (
+            t.weight !== undefined &&
+            (typeof t.weight !== "number" ||
+              !Number.isInteger(t.weight) ||
+              t.weight < 1 ||
+              t.weight > 3)
+          ) {
             errors.push(`targets.${k}.weight must be an integer in [1, 3]`)
           }
           checkOptionalString(errors, `targets.${k}.reason`, t.reason)
@@ -444,11 +600,18 @@ export function validatePortableAudienceProfile(value: unknown): ValidationResul
       }
     }
   }
-  if (value.exposureLevel !== undefined &&
-    (typeof value.exposureLevel !== "number" || !Number.isInteger(value.exposureLevel) || ![0, 1, 2].includes(value.exposureLevel))) {
+  if (
+    value.exposureLevel !== undefined &&
+    (typeof value.exposureLevel !== "number" ||
+      !Number.isInteger(value.exposureLevel) ||
+      ![0, 1, 2].includes(value.exposureLevel))
+  ) {
     errors.push("exposureLevel must be 0, 1, or 2")
   }
-  if (value.receptionModality !== undefined && !MODALITY.has(value.receptionModality as string)) {
+  if (
+    value.receptionModality !== undefined &&
+    !MODALITY.has(value.receptionModality as string)
+  ) {
     errors.push(`receptionModality must be one of ${[...MODALITY].join(", ")}`)
   }
   return { valid: errors.length === 0, errors }
@@ -469,11 +632,27 @@ export function validatePortableAnnotation(value: unknown): ValidationResult {
     if (!isPlainObject(prov)) {
       errors.push("provenance must be an object")
     } else {
-      for (const key of ["author", "authorKind", "source", "basis", "dataVersion", "stableId"] as const) {
+      for (const key of [
+        "author",
+        "authorKind",
+        "source",
+        "basis",
+        "dataVersion",
+        "stableId"
+      ] as const) {
         checkOptionalString(errors, `provenance.${key}`, prov[key])
       }
-      checkOptionalFiniteNumber(errors, "provenance.confidence", prov.confidence, 0, 1)
-      if (prov.createdAt !== undefined && (typeof prov.createdAt !== "string" || !isISODateTime(prov.createdAt))) {
+      checkOptionalFiniteNumber(
+        errors,
+        "provenance.confidence",
+        prov.confidence,
+        0,
+        1
+      )
+      if (
+        prov.createdAt !== undefined &&
+        (typeof prov.createdAt !== "string" || !isISODateTime(prov.createdAt))
+      ) {
         errors.push("provenance.createdAt must be an ISO 8601 date-time string")
       }
     }
@@ -483,8 +662,13 @@ export function validatePortableAnnotation(value: unknown): ValidationResult {
     if (!isPlainObject(life)) {
       errors.push("lifecycle must be an object")
     } else {
-      if (life.freshness !== undefined && !FRESHNESS.has(life.freshness as string)) {
-        errors.push(`lifecycle.freshness must be one of ${[...FRESHNESS].join(", ")}`)
+      if (
+        life.freshness !== undefined &&
+        !FRESHNESS.has(life.freshness as string)
+      ) {
+        errors.push(
+          `lifecycle.freshness must be one of ${[...FRESHNESS].join(", ")}`
+        )
       }
       if (life.status !== undefined && !STATUS.has(life.status as string)) {
         errors.push(`lifecycle.status must be one of ${[...STATUS].join(", ")}`)
@@ -493,9 +677,14 @@ export function validatePortableAnnotation(value: unknown): ValidationResult {
         errors.push(`lifecycle.anchor must be one of ${[...ANCHOR].join(", ")}`)
       }
       checkOptionalString(errors, "lifecycle.supersedes", life.supersedes)
-      if (life.ttlHint !== undefined &&
-        (typeof life.ttlHint !== "string" && (typeof life.ttlHint !== "number" || !Number.isFinite(life.ttlHint)))) {
-        errors.push("lifecycle.ttlHint must be an ISO 8601 duration string or a number of milliseconds")
+      if (
+        life.ttlHint !== undefined &&
+        typeof life.ttlHint !== "string" &&
+        (typeof life.ttlHint !== "number" || !Number.isFinite(life.ttlHint))
+      ) {
+        errors.push(
+          "lifecycle.ttlHint must be an ISO 8601 duration string or a number of milliseconds"
+        )
       }
     }
   }

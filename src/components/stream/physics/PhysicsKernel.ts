@@ -98,7 +98,8 @@ export interface PhysicsSpringSpec {
   id?: string
   bodyId: string
   target:
-    { type: "point"; x: number; y: number } | { type: "body"; bodyId: string }
+    | { type: "point"; x: number; y: number }
+    | { type: "body"; bodyId: string }
   restLength?: number
   stiffness?: number
   damping?: number
@@ -122,9 +123,17 @@ export interface PhysicsKernelSnapshotSpring extends Required<
   target: PhysicsSpringSpec["target"]
 }
 
-export type PhysicsKernelEvent = { type: "contact"; bodyId: string; otherId: string; sensor: false } | { type: "sensor-enter"; bodyId: string; sensorId: string } | { type: "sensor-exit"; bodyId: string; sensorId: string } | { type: "sleep"; bodyId: string } | { type: "wake"; bodyId: string }
+export type PhysicsKernelEvent =
+  | { type: "contact"; bodyId: string; otherId: string; sensor: false }
+  | { type: "sensor-enter"; bodyId: string; sensorId: string }
+  | { type: "sensor-exit"; bodyId: string; sensorId: string }
+  | { type: "sleep"; bodyId: string }
+  | { type: "wake"; bodyId: string }
 
-export interface PhysicsActiveSensorPair { sensorId: string; bodyId: string }
+export interface PhysicsActiveSensorPair {
+  sensorId: string
+  bodyId: string
+}
 
 type MutableBody = PhysicsKernelSnapshotBody
 type MutableCollider = PhysicsKernelSnapshotCollider
@@ -204,12 +213,20 @@ function clamp(value: number, min: number, max: number): number {
 }
 
 /** Pair two per-body restitution values — the less-bouncy of the two wins (conservative combining, avoids energy gain). */
-function pairRestitution(a: number | undefined, b: number | undefined, fallback: number): number {
+function pairRestitution(
+  a: number | undefined,
+  b: number | undefined,
+  fallback: number
+): number {
   return Math.min(a ?? fallback, b ?? fallback)
 }
 
 /** Pair two per-body friction values (grippier of the two wins), clamped to the valid [0, 1] range. */
-function pairFriction(a: number | undefined, b: number | undefined, fallback: number): number {
+function pairFriction(
+  a: number | undefined,
+  b: number | undefined,
+  fallback: number
+): number {
   return clamp(Math.max(a ?? fallback, b ?? fallback), 0, 1)
 }
 
@@ -968,7 +985,11 @@ export class PhysicsKernelWorld {
         for (let j = i + 1; j < indexes.length; j += 1) {
           const a = indexes[i]
           const b = indexes[j]
-          if (bodies[a].bodyCollisions === false || bodies[b].bodyCollisions === false) continue
+          if (
+            bodies[a].bodyCollisions === false ||
+            bodies[b].bodyCollisions === false
+          )
+            continue
           if (aabbOverlap(bodyBounds(bodies[a]), bodyBounds(bodies[b]))) {
             pairSet.add(`${a}:${b}`)
           }
@@ -993,10 +1014,7 @@ export class PhysicsKernelWorld {
     // Contact with an anchored neighbor only confers support when the contact
     // force actually opposes gravity. Side-by-side sleeping bodies must not
     // become a mid-air shelf for newly arriving units.
-    if (
-      a.sleeping &&
-      this.contactOpposesGravity(collision.nx, collision.ny)
-    ) {
+    if (a.sleeping && this.contactOpposesGravity(collision.nx, collision.ny)) {
       this.supportedThisStep.add(b.id)
     }
     if (
@@ -1023,7 +1041,11 @@ export class PhysicsKernelWorld {
     if (velocityAlongNormal > 0) return
     const impactSpeed = Math.abs(velocityAlongNormal)
 
-    const restitution = pairRestitution(a.restitution, b.restitution, this.options.restitution)
+    const restitution = pairRestitution(
+      a.restitution,
+      b.restitution,
+      this.options.restitution
+    )
     const impulse = (-(1 + restitution) * velocityAlongNormal) / invTotal
     const ix = impulse * collision.nx
     const iy = impulse * collision.ny
@@ -1106,14 +1128,22 @@ export class PhysicsKernelWorld {
 
     const velocityAlongNormal = body.vx * collision.nx + body.vy * collision.ny
     if (velocityAlongNormal < 0) {
-      const restitution = pairRestitution(body.restitution, collider.restitution, this.options.restitution)
+      const restitution = pairRestitution(
+        body.restitution,
+        collider.restitution,
+        this.options.restitution
+      )
       body.vx -= (1 + restitution) * velocityAlongNormal * collision.nx
       body.vy -= (1 + restitution) * velocityAlongNormal * collision.ny
 
       const tx = -collision.ny
       const ty = collision.nx
       const tangentVelocity = body.vx * tx + body.vy * ty
-      const friction = pairFriction(body.friction, collider.friction, this.options.friction)
+      const friction = pairFriction(
+        body.friction,
+        collider.friction,
+        this.options.friction
+      )
       body.vx -= tangentVelocity * tx * friction
       body.vy -= tangentVelocity * ty * friction
     }
@@ -1163,8 +1193,7 @@ export class PhysicsKernelWorld {
           (body.y - body.prevY) * (body.y - body.prevY)
       )
       const slow =
-        speed < this.options.sleepSpeed &&
-        moved < this.options.sleepSpeed * dt
+        speed < this.options.sleepSpeed && moved < this.options.sleepSpeed * dt
       // Under gravity a body may only sleep while supported by the ground or an
       // anchored neighbor — a body merely held still by a falling crowd keeps
       // ticking so it can never freeze in mid-air once the crowd clears.

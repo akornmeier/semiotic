@@ -1,4 +1,9 @@
-import type { SceneNode, StreamScales, StreamLayout, CandlestickSceneNode } from "../types"
+import type {
+  SceneNode,
+  StreamScales,
+  StreamLayout,
+  CandlestickSceneNode
+} from "../types"
 import type { StreamRendererFn } from "./types"
 import { resolveCSSColor } from "./resolveCSSColor"
 
@@ -49,7 +54,9 @@ export const candlestickCanvasRenderer: StreamRendererFn = (
       // Range/dumbbell mode: endpoint bulbs. The radius is computed in the
       // scene builder (so canvas + SVG match); fall back to the same formula
       // for any node built before this field existed.
-      const dotRadius = n.dotRadius ?? Math.max(2, Math.min(n.bodyWidth / 2, layout.height * 0.12))
+      const dotRadius =
+        n.dotRadius ??
+        Math.max(2, Math.min(n.bodyWidth / 2, layout.height * 0.12))
       ctx.fillStyle = wickColor
       ctx.beginPath()
       ctx.arc(n.x, n.highY, dotRadius, 0, Math.PI * 2)
@@ -65,10 +72,20 @@ export const candlestickCanvasRenderer: StreamRendererFn = (
       const bodyColor = resolveCSSColor(ctx, rawBodyColor) || rawBodyColor
 
       ctx.fillStyle = bodyColor
-      ctx.fillRect(n.x - n.bodyWidth / 2, bodyTop, n.bodyWidth, Math.max(bodyHeight, 1))
+      ctx.fillRect(
+        n.x - n.bodyWidth / 2,
+        bodyTop,
+        n.bodyWidth,
+        Math.max(bodyHeight, 1)
+      )
       ctx.strokeStyle = bodyColor
       ctx.lineWidth = 1
-      ctx.strokeRect(n.x - n.bodyWidth / 2, bodyTop, n.bodyWidth, Math.max(bodyHeight, 1))
+      ctx.strokeRect(
+        n.x - n.bodyWidth / 2,
+        bodyTop,
+        n.bodyWidth,
+        Math.max(bodyHeight, 1)
+      )
     }
     // When bodyWidth === 0 and not range mode, skip body entirely (user explicitly set width to 0)
 

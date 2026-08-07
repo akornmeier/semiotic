@@ -15,7 +15,9 @@ import { PipelineStore } from "./PipelineStore"
 
 describe("PipelineStore — partial yExtent override on chart-type-specific paths", () => {
   describe("stackedarea (cumulative-sum auto-extent)", () => {
-    function buildStore(yExtent: [number | undefined, number | undefined] | undefined) {
+    function buildStore(
+      yExtent: [number | undefined, number | undefined] | undefined
+    ) {
       const store = new PipelineStore({
         chartType: "stackedarea",
         runtimeMode: "bounded",
@@ -28,15 +30,19 @@ describe("PipelineStore — partial yExtent override on chart-type-specific path
         xAccessor: "x",
         yAccessor: "y",
         groupAccessor: "g",
-        ...(yExtent && { yExtent }),
+        ...(yExtent && { yExtent })
       })
       // Two groups, summing to 30 at the peak.
       store.ingest({
         inserts: [
-          { x: 0, g: "A", y: 5 },  { x: 1, g: "A", y: 10 }, { x: 2, g: "A", y: 15 },
-          { x: 0, g: "B", y: 8 },  { x: 1, g: "B", y: 12 }, { x: 2, g: "B", y: 15 },
+          { x: 0, g: "A", y: 5 },
+          { x: 1, g: "A", y: 10 },
+          { x: 2, g: "A", y: 15 },
+          { x: 0, g: "B", y: 8 },
+          { x: 1, g: "B", y: 12 },
+          { x: 2, g: "B", y: 15 }
         ],
-        bounded: true,
+        bounded: true
       })
       store.computeScene({ width: 400, height: 200 })
       return store
@@ -60,7 +66,7 @@ describe("PipelineStore — partial yExtent override on chart-type-specific path
     it("respects yExtent=[undefined, max] — pins max, leaves min at cumulative-sum baseline", () => {
       const store = buildStore([undefined, 100])
       const [lo, hi] = store.scales!.y.domain() as [number, number]
-      expect(lo).toBe(0)   // still cumulative-sum-derived (zero baseline)
+      expect(lo).toBe(0) // still cumulative-sum-derived (zero baseline)
       expect(hi).toBe(100) // user-pinned, no longer 30
     })
 
@@ -73,7 +79,9 @@ describe("PipelineStore — partial yExtent override on chart-type-specific path
   })
 
   describe("waterfall (signed-bar auto-extent)", () => {
-    function buildStore(yExtent: [number | undefined, number | undefined] | undefined) {
+    function buildStore(
+      yExtent: [number | undefined, number | undefined] | undefined
+    ) {
       const store = new PipelineStore({
         chartType: "waterfall",
         runtimeMode: "bounded",
@@ -83,14 +91,17 @@ describe("PipelineStore — partial yExtent override on chart-type-specific path
         extentPadding: 0,
         xAccessor: "x",
         yAccessor: "y",
-        ...(yExtent && { yExtent }),
+        ...(yExtent && { yExtent })
       })
       // Cumulative path: 0 → 10 → 25 → 15 → 5
       store.ingest({
         inserts: [
-          { x: 0, y: 10 }, { x: 1, y: 15 }, { x: 2, y: -10 }, { x: 3, y: -10 },
+          { x: 0, y: 10 },
+          { x: 1, y: 15 },
+          { x: 2, y: -10 },
+          { x: 3, y: -10 }
         ],
-        bounded: true,
+        bounded: true
       })
       store.computeScene({ width: 400, height: 200 })
       return store
@@ -100,7 +111,7 @@ describe("PipelineStore — partial yExtent override on chart-type-specific path
       const store = buildStore([-100, undefined])
       const [lo, hi] = store.scales!.y.domain() as [number, number]
       expect(lo).toBe(-100) // user-pinned, no longer auto-extended to min(0, ...)
-      expect(hi).toBe(25)   // cumulative max
+      expect(hi).toBe(25) // cumulative max
     })
 
     it("respects yExtent=[undefined, max] — pins max, leaves min at signed baseline", () => {
@@ -114,7 +125,7 @@ describe("PipelineStore — partial yExtent override on chart-type-specific path
   })
 
   // ── axisExtent="exact" skips extentPadding on the y-axis ─────────────
-  describe("axisExtent=\"exact\"", () => {
+  describe('axisExtent="exact"', () => {
     it("scatter y-domain pins to literal data min/max (no padding)", () => {
       const store = new PipelineStore({
         chartType: "scatter",
@@ -125,15 +136,15 @@ describe("PipelineStore — partial yExtent override on chart-type-specific path
         extentPadding: 0.1, // non-trivial padding to make the test meaningful
         axisExtent: "exact",
         xAccessor: "x",
-        yAccessor: "y",
+        yAccessor: "y"
       })
       store.ingest({
         inserts: [
           { x: 1, y: 12 },
           { x: 2, y: 50 },
-          { x: 3, y: 87 },
+          { x: 3, y: 87 }
         ],
-        bounded: true,
+        bounded: true
       })
       store.computeScene({ width: 400, height: 200 })
       const [lo, hi] = store.scales!.y.domain() as [number, number]
@@ -150,14 +161,14 @@ describe("PipelineStore — partial yExtent override on chart-type-specific path
         arrowOfTime: "right",
         extentPadding: 0.1,
         xAccessor: "x",
-        yAccessor: "y",
+        yAccessor: "y"
       })
       store.ingest({
         inserts: [
           { x: 1, y: 12 },
-          { x: 2, y: 87 },
+          { x: 2, y: 87 }
         ],
-        bounded: true,
+        bounded: true
       })
       store.computeScene({ width: 400, height: 200 })
       const [lo, hi] = store.scales!.y.domain() as [number, number]
@@ -177,11 +188,14 @@ describe("PipelineStore — partial yExtent override on chart-type-specific path
         axisExtent: "exact",
         yAxisExtent: "nice",
         xAccessor: "x",
-        yAccessor: "y",
+        yAccessor: "y"
       })
       store.ingest({
-        inserts: [{ x: 1, y: 12 }, { x: 2, y: 87 }],
-        bounded: true,
+        inserts: [
+          { x: 1, y: 12 },
+          { x: 2, y: 87 }
+        ],
+        bounded: true
       })
       store.computeScene({ width: 400, height: 200 })
       const [lo, hi] = store.scales!.y.domain() as [number, number]
@@ -200,11 +214,14 @@ describe("PipelineStore — partial yExtent override on chart-type-specific path
         axisExtent: "nice",
         yAxisExtent: "exact",
         xAccessor: "x",
-        yAccessor: "y",
+        yAccessor: "y"
       })
       store.ingest({
-        inserts: [{ x: 1, y: 12 }, { x: 2, y: 87 }],
-        bounded: true,
+        inserts: [
+          { x: 1, y: 12 },
+          { x: 2, y: 87 }
+        ],
+        bounded: true
       })
       store.computeScene({ width: 400, height: 200 })
       expect(store.scales!.y.domain()).toEqual([12, 87])
@@ -221,11 +238,11 @@ describe("PipelineStore — partial yExtent override on chart-type-specific path
         axisExtent: "exact",
         yExtent: [0, 100],
         xAccessor: "x",
-        yAccessor: "y",
+        yAccessor: "y"
       })
       store.ingest({
         inserts: [{ x: 1, y: 50 }],
-        bounded: true,
+        bounded: true
       })
       store.computeScene({ width: 400, height: 200 })
       const [lo, hi] = store.scales!.y.domain() as [number, number]

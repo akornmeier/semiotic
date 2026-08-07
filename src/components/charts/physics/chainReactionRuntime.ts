@@ -37,7 +37,10 @@ interface DependencyBallDatum {
 
 export const EMPTY_SPAWNS: PhysicsQueuedSpawn[] = []
 
-export function numericTime(value: number | Date | undefined, fallback = 0): number {
+export function numericTime(
+  value: number | Date | undefined,
+  fallback = 0
+): number {
   if (value instanceof Date) return value.getTime()
   const number = Number(value)
   return Number.isFinite(number) ? number : fallback
@@ -62,7 +65,8 @@ export function resolvedArmed<TDatum extends Datum>(
     const incoming = machine.incoming.get(node.id) ?? []
     if (
       completed.has(node.id) ||
-      (!blockers.has(node.id) && incoming.every((edge) => delivered.has(edge.id)))
+      (!blockers.has(node.id) &&
+        incoming.every((edge) => delivered.has(edge.id)))
     ) {
       armed.add(node.id)
     }
@@ -80,12 +84,14 @@ export function initialRuntime<TDatum extends Datum>(
     .map(taskCompletionTime)
     .filter((value): value is number => value != null)
   const replayStart = recordedTimes.length ? Math.min(...recordedTimes) - 1 : 0
-  const effectiveTime = mode === "replay" && !reducedMotion ? replayStart : currentTime
+  const effectiveTime =
+    mode === "replay" && !reducedMotion ? replayStart : currentTime
   const completed = new Set<string>()
   const blockers = new Map<string, string>()
   for (const node of machine.nodes) {
     const completionTime = taskCompletionTime(node)
-    const completedAtClock = completionTime != null && completionTime <= effectiveTime
+    const completedAtClock =
+      completionTime != null && completionTime <= effectiveTime
     const authoredDone = node.status === "done" && mode !== "replay"
     if (completedAtClock || authoredDone) completed.add(node.id)
     if (node.blockerReason && !completed.has(node.id)) {
@@ -148,7 +154,10 @@ function pointAtDistance(
     const length = Math.hypot(dx, dy)
     if (length <= 0) continue
     if (traveled + length >= targetDistance) {
-      const local = Math.max(0, Math.min(1, (targetDistance - traveled) / length))
+      const local = Math.max(
+        0,
+        Math.min(1, (targetDistance - traveled) / length)
+      )
       return {
         point: { x: previous.x + dx * local, y: previous.y + dy * local },
         tangent: { x: dx / length, y: dy / length }
@@ -181,7 +190,11 @@ function projectDistanceAlongRoute(
     if (length <= 0) continue
     const local = Math.max(
       0,
-      Math.min(1, ((body.x - previous.x) * dx + (body.y - previous.y) * dy) / lengthSquared)
+      Math.min(
+        1,
+        ((body.x - previous.x) * dx + (body.y - previous.y) * dy) /
+          lengthSquared
+      )
     )
     const x = previous.x + dx * local
     const y = previous.y + dy * local
@@ -195,7 +208,9 @@ function projectDistanceAlongRoute(
   return bestProgress
 }
 
-export function dependencyBallDatum(body: PhysicsBodyState): DependencyBallDatum | null {
+export function dependencyBallDatum(
+  body: PhysicsBodyState
+): DependencyBallDatum | null {
   const datum = body.datum as Partial<DependencyBallDatum> | undefined
   return datum?.kind === "dependency-ball" && Array.isArray(datum.route)
     ? (datum as DependencyBallDatum)
@@ -209,13 +224,20 @@ export function dependencyBodyForce(
   if (!datum || datum.route.length < 2) return null
   const length = routeLength(datum.route)
   const progress = projectDistanceAlongRoute(context.body, datum.route)
-  const lookahead = pointAtDistance(datum.route, Math.min(length, progress + 22))
+  const lookahead = pointAtDistance(
+    datum.route,
+    Math.min(length, progress + 22)
+  )
   const speed = 78
   const targetVX = lookahead.tangent.x * speed
   const targetVY = lookahead.tangent.y * speed
   return {
-    x: (targetVX - context.body.vx) * 2.5 + (lookahead.point.x - context.body.x) * 8,
-    y: (targetVY - context.body.vy) * 2.5 + (lookahead.point.y - context.body.y) * 8
+    x:
+      (targetVX - context.body.vx) * 2.5 +
+      (lookahead.point.x - context.body.x) * 8,
+    y:
+      (targetVY - context.body.vy) * 2.5 +
+      (lookahead.point.y - context.body.y) * 8
   }
 }
 
@@ -260,7 +282,9 @@ export function machineSemanticItems<TDatum extends Datum>(
     const placement = layout.taskByID.get(node.id)
     if (!placement) return []
     const incoming = machine.incoming.get(node.id) ?? []
-    const deliveredCount = incoming.filter((edge) => runtime.delivered.has(edge.id)).length
+    const deliveredCount = incoming.filter((edge) =>
+      runtime.delivered.has(edge.id)
+    ).length
     const blocker = runtime.blockers.get(node.id)
     const state = runtime.completed.has(node.id)
       ? "completed"
@@ -269,17 +293,19 @@ export function machineSemanticItems<TDatum extends Datum>(
         : runtime.armed.has(node.id)
           ? "armed"
           : "waiting"
-    return [{
-      id: node.id,
-      label: `${node.label}, ${node.lane}, ${Math.round(node.progress * 100)}%, ${state}`,
-      description: `${deliveredCount} of ${incoming.length} prerequisites delivered.`,
-      datum: node.datum,
-      x: placement.x,
-      y: placement.y,
-      width: placement.width,
-      height: placement.height,
-      shape: "rect" as const,
-      group: node.lane
-    }]
+    return [
+      {
+        id: node.id,
+        label: `${node.label}, ${node.lane}, ${Math.round(node.progress * 100)}%, ${state}`,
+        description: `${deliveredCount} of ${incoming.length} prerequisites delivered.`,
+        datum: node.datum,
+        x: placement.x,
+        y: placement.y,
+        width: placement.width,
+        height: placement.height,
+        shape: "rect" as const,
+        group: node.lane
+      }
+    ]
   })
 }

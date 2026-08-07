@@ -102,7 +102,10 @@ describe("findNearestGeoNode", () => {
       type: "geoarea",
       pathData: "M0,0L100,0L100,100L0,100Z",
       centroid: [50, 50],
-      bounds: [[0, 0], [100, 100]],
+      bounds: [
+        [0, 0],
+        [100, 100]
+      ],
       screenArea: 10000,
       style: { fill: "blue" },
       datum: { id: "area" },
@@ -124,7 +127,10 @@ describe("findNearestGeoNode", () => {
       type: "geoarea",
       pathData: "M0,0L100,0L100,100L0,100Z",
       centroid: [50, 50],
-      bounds: [[0, 0], [100, 100]],
+      bounds: [
+        [0, 0],
+        [100, 100]
+      ],
       screenArea: 10000,
       style: { fill: "blue" },
       datum: { id: "graticule" },
@@ -141,7 +147,10 @@ describe("findNearestGeoNode", () => {
   it("finds line nodes by segment distance", () => {
     const lineNode: LineSceneNode = {
       type: "line",
-      path: [[0, 50], [100, 50]],
+      path: [
+        [0, 50],
+        [100, 50]
+      ],
       style: { stroke: "red", strokeWidth: 2 },
       datum: [{ id: "route" }]
     }

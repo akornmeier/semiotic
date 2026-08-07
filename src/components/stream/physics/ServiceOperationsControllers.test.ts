@@ -18,7 +18,13 @@ function makeStore() {
 }
 
 function regionState(ids: string[]): StreamPhysicsBodyRegionState {
-  return { activeRegionIds: ids, regionIds: ids, charges: {}, attributes: {}, energy: 0 }
+  return {
+    activeRegionIds: ids,
+    regionIds: ids,
+    charges: {},
+    attributes: {},
+    energy: 0
+  }
 }
 
 describe("service operations controllers", () => {
@@ -36,8 +42,22 @@ describe("service operations controllers", () => {
   it("records protected and late-resolution service-level outcomes", () => {
     const store = makeStore()
     store.enqueue([
-      { id: "protected", x: 0, y: 0, mass: 1, shape: { type: "circle", radius: 4 }, datum: { kind: "case", deadline: 2 } },
-      { id: "late", x: 10, y: 0, mass: 1, shape: { type: "circle", radius: 4 }, datum: { kind: "case", deadline: 2 } }
+      {
+        id: "protected",
+        x: 0,
+        y: 0,
+        mass: 1,
+        shape: { type: "circle", radius: 4 },
+        datum: { kind: "case", deadline: 2 }
+      },
+      {
+        id: "late",
+        x: 10,
+        y: 0,
+        mass: 1,
+        shape: { type: "circle", radius: 4 },
+        datum: { kind: "case", deadline: 2 }
+      }
     ])
     store.tick(0)
     const controller = createServiceLevelController({
@@ -64,7 +84,16 @@ describe("service operations controllers", () => {
 
   it("holds dependency-bound work until its recovery time", () => {
     const store = makeStore()
-    store.enqueue([{ id: "case", x: 0, y: 0, mass: 1, shape: { type: "circle", radius: 4 }, datum: { requiresRecovery: true } }])
+    store.enqueue([
+      {
+        id: "case",
+        x: 0,
+        y: 0,
+        mass: 1,
+        shape: { type: "circle", radius: 4 },
+        datum: { requiresRecovery: true }
+      }
+    ])
     store.tick(0)
     const controller = createDependencyGateController({
       regionId: "recovery",
@@ -83,6 +112,10 @@ describe("service operations controllers", () => {
     controller.tick(context(1))
     expect(controller.getSnapshot().blocked).toBe(1)
     controller.tick(context(3))
-    expect(controller.getSnapshot()).toMatchObject({ isOpen: true, blocked: 0, released: 1 })
+    expect(controller.getSnapshot()).toMatchObject({
+      isOpen: true,
+      blocked: 0,
+      released: 1
+    })
   })
 })

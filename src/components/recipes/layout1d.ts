@@ -30,18 +30,30 @@ export function placeWithMinGap(options: MinGapPlacementOptions): number[] {
   const n = desired.length
   if (n === 0) return []
   if (minGaps.length !== Math.max(0, n - 1)) {
-    throw new Error("placeWithMinGap: minGaps must have desired.length - 1 entries")
+    throw new Error(
+      "placeWithMinGap: minGaps must have desired.length - 1 entries"
+    )
   }
 
   const offsets = new Array<number>(n).fill(0)
   for (let i = 1; i < n; i++) {
-    offsets[i] = offsets[i - 1] + Math.max(0, Number.isFinite(minGaps[i - 1]) ? minGaps[i - 1] : 0)
+    offsets[i] =
+      offsets[i - 1] +
+      Math.max(0, Number.isFinite(minGaps[i - 1]) ? minGaps[i - 1] : 0)
   }
 
-  interface Block { start: number; end: number; weight: number; mean: number }
+  interface Block {
+    start: number
+    end: number
+    weight: number
+    mean: number
+  }
   const blocks: Block[] = []
   for (let i = 0; i < n; i++) {
-    const weight = Math.max(Number.EPSILON, Number.isFinite(weights?.[i]) ? weights![i] : 1)
+    const weight = Math.max(
+      Number.EPSILON,
+      Number.isFinite(weights?.[i]) ? weights![i] : 1
+    )
     const value = (Number.isFinite(desired[i]) ? desired[i] : 0) - offsets[i]
     blocks.push({ start: i, end: i, weight, mean: value })
     while (blocks.length > 1) {
@@ -53,13 +65,16 @@ export function placeWithMinGap(options: MinGapPlacementOptions): number[] {
         start: left.start,
         end: right.end,
         weight: mergedWeight,
-        mean: (left.mean * left.weight + right.mean * right.weight) / mergedWeight,
+        mean:
+          (left.mean * left.weight + right.mean * right.weight) / mergedWeight
       })
     }
   }
 
   const lower = Number.isFinite(options.min) ? options.min! : -Infinity
-  const upper = Number.isFinite(options.max) ? options.max! - offsets[n - 1] : Infinity
+  const upper = Number.isFinite(options.max)
+    ? options.max! - offsets[n - 1]
+    : Infinity
   // A caller can provide infeasible bounds. Preserve every minimum gap and
   // anchor at the lower bound rather than compressing or emitting NaN.
   const boundedUpper = upper < lower ? lower : upper
@@ -87,14 +102,19 @@ export interface PackedBands {
   positions: number[]
 }
 
-function silhouetteAt(samples: readonly SilhouetteSample[], at: number): SilhouetteSample {
+function silhouetteAt(
+  samples: readonly SilhouetteSample[],
+  at: number
+): SilhouetteSample {
   let lo = 0
   let hi = samples.length - 1
   let found = -1
   while (lo <= hi) {
     const mid = (lo + hi) >>> 1
-    if (samples[mid].at <= at) { found = mid; lo = mid + 1 }
-    else hi = mid - 1
+    if (samples[mid].at <= at) {
+      found = mid
+      lo = mid + 1
+    } else hi = mid - 1
   }
   return found < 0 ? { at, before: 0, after: 0 } : samples[found]
 }
@@ -106,7 +126,7 @@ function silhouetteAt(samples: readonly SilhouetteSample[], at: number): Silhoue
  */
 export function packBandsBySilhouette(
   bands: readonly (readonly SilhouetteSample[])[],
-  gap = 0,
+  gap = 0
 ): PackedBands {
   if (bands.length === 0) return { adjacentClearance: [], positions: [] }
   const adjacentClearance: number[] = []
@@ -114,8 +134,9 @@ export function packBandsBySilhouette(
   for (let i = 0; i < bands.length - 1; i++) {
     const upper = bands[i]
     const lower = bands[i + 1]
-    const times = [...new Set([...upper.map((d) => d.at), ...lower.map((d) => d.at)])]
-      .sort((a, b) => a - b)
+    const times = [
+      ...new Set([...upper.map((d) => d.at), ...lower.map((d) => d.at)])
+    ].sort((a, b) => a - b)
     let clearance = 0
     for (const at of times) {
       const a = silhouetteAt(upper, at)
@@ -147,7 +168,7 @@ export function orderByBarycenter<T>(
   input: readonly T[],
   relations: readonly WeightedOrderRelation<T>[],
   cost: (order: readonly T[]) => number,
-  options: GuardedOrderOptions<T> = {},
+  options: GuardedOrderOptions<T> = {}
 ): T[] {
   let order = [...input]
   if (order.length <= 1) return order
@@ -164,21 +185,31 @@ export function orderByBarycenter<T>(
       const sourcePosition = position.get(relation.source)
       const targetPosition = position.get(relation.target)
       if (sourcePosition == null || targetPosition == null) continue
-      const weight = Number.isFinite(relation.weight) && relation.weight! > 0 ? relation.weight! : 1
-      sums.set(relation.source, (sums.get(relation.source) ?? 0) + targetPosition * weight)
+      const weight =
+        Number.isFinite(relation.weight) && relation.weight! > 0
+          ? relation.weight!
+          : 1
+      sums.set(
+        relation.source,
+        (sums.get(relation.source) ?? 0) + targetPosition * weight
+      )
       weights.set(relation.source, (weights.get(relation.source) ?? 0) + weight)
-      sums.set(relation.target, (sums.get(relation.target) ?? 0) + sourcePosition * weight)
+      sums.set(
+        relation.target,
+        (sums.get(relation.target) ?? 0) + sourcePosition * weight
+      )
       weights.set(relation.target, (weights.get(relation.target) ?? 0) + weight)
     }
     order = order
       .map((item, index) => ({
         item,
         index,
-        barycenter: (sums.get(item) ?? index) / (weights.get(item) ?? 1),
+        barycenter: (sums.get(item) ?? index) / (weights.get(item) ?? 1)
       }))
-      .sort((a, b) =>
-        a.barycenter - b.barycenter ||
-        (options.compare?.(a.item, b.item) ?? a.index - b.index),
+      .sort(
+        (a, b) =>
+          a.barycenter - b.barycenter ||
+          (options.compare?.(a.item, b.item) ?? a.index - b.index)
       )
       .map((d) => d.item)
     const nextCost = cost(order)
@@ -197,7 +228,7 @@ export function orderByBarycenter<T>(
 export function refineByAdjacentSwaps<T>(
   input: readonly T[],
   cost: (order: readonly T[]) => number,
-  options: GuardedOrderOptions<T> = {},
+  options: GuardedOrderOptions<T> = {}
 ): T[] {
   const order = [...input]
   if (order.length <= 1) return order
@@ -227,7 +258,9 @@ export function refineByAdjacentSwaps<T>(
 export function orderExactSmall<T>(
   input: readonly T[],
   cost: (order: readonly T[]) => number,
-  options: Pick<GuardedOrderOptions<T>, "maxEvaluations"> & { maxItems?: number } = {},
+  options: Pick<GuardedOrderOptions<T>, "maxEvaluations"> & {
+    maxItems?: number
+  } = {}
 ): T[] {
   const order = [...input]
   const n = order.length
@@ -240,7 +273,10 @@ export function orderExactSmall<T>(
     if (evaluations >= budget) return
     const nextCost = cost(order)
     evaluations++
-    if (nextCost < bestCost) { bestCost = nextCost; best = [...order] }
+    if (nextCost < bestCost) {
+      bestCost = nextCost
+      best = [...order]
+    }
   }
   evaluate()
   const counters = new Array<number>(n).fill(0)
@@ -264,7 +300,7 @@ export function orderExactSmall<T>(
 export function countPairwiseCrossings<T>(
   items: readonly T[],
   endpoints: (item: T) => readonly [number, number],
-  comparePair: (a: T, b: T) => boolean = () => true,
+  comparePair: (a: T, b: T) => boolean = () => true
 ): number {
   let crossings = 0
   for (let i = 0; i < items.length; i++) {

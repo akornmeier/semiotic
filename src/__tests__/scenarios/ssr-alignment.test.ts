@@ -28,14 +28,19 @@ function runCheck(sceneToSvgPath?: string) {
     cwd: ROOT,
     env: {
       ...process.env,
-      ...(sceneToSvgPath ? { SEMIOTIC_SCENE_TO_SVG: sceneToSvgPath } : {}),
-    },
+      ...(sceneToSvgPath ? { SEMIOTIC_SCENE_TO_SVG: sceneToSvgPath } : {})
+    }
   })
 }
 
-function withSceneToSVGMutation(mutate: (src: string) => string, fn: (sceneToSvgPath: string) => void) {
+function withSceneToSVGMutation(
+  mutate: (src: string) => string,
+  fn: (sceneToSvgPath: string) => void
+) {
   const original = fs.readFileSync(SCENE_TO_SVG, "utf-8")
-  const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "semiotic-ssr-alignment-"))
+  const tempDir = fs.mkdtempSync(
+    path.join(os.tmpdir(), "semiotic-ssr-alignment-")
+  )
   const tempSceneToSvg = path.join(tempDir, "SceneToSVG.tsx")
   try {
     fs.writeFileSync(tempSceneToSvg, mutate(original))
@@ -61,11 +66,14 @@ describe("check-ssr-alignment.js", () => {
     withSceneToSVGMutation(
       // Rename the candlestick case so the union still has the type but the
       // converter no longer handles it. Drift direction: canvas → SVG.
-      src => src.replace(/case "candlestick": \{/, 'case "REMOVED-FOR-TEST": {'),
+      (src) =>
+        src.replace(/case "candlestick": \{/, 'case "REMOVED-FOR-TEST": {'),
       (sceneToSvgPath) => {
         const result = runCheck(sceneToSvgPath)
         expect(result.status).toBe(1)
-        expect(result.stderr).toContain('Scene type "candlestick" is part of the xy SceneNode union but xySceneNodeToSVG has no `case "candlestick":` branch')
+        expect(result.stderr).toContain(
+          'Scene type "candlestick" is part of the xy SceneNode union but xySceneNodeToSVG has no `case "candlestick":` branch'
+        )
         expect(result.stderr).toContain("SSR will drop these marks")
       }
     )
@@ -77,11 +85,17 @@ describe("check-ssr-alignment.js", () => {
       // must be alphanumeric — the script's `case "(\w+)":` parser would
       // silently skip a hyphenated name, masking the test. Drift direction:
       // SVG → canvas (dead branch).
-      src => src.replace(/(case "point":)/, 'case "phantomForTest": return null\n    $1'),
+      (src) =>
+        src.replace(
+          /(case "point":)/,
+          'case "phantomForTest": return null\n    $1'
+        ),
       (sceneToSvgPath) => {
         const result = runCheck(sceneToSvgPath)
         expect(result.status).toBe(1)
-        expect(result.stderr).toContain('xySceneNodeToSVG has a `case "phantomForTest":` branch but no scene-node interface in the xy SceneNode union declares')
+        expect(result.stderr).toContain(
+          'xySceneNodeToSVG has a `case "phantomForTest":` branch but no scene-node interface in the xy SceneNode union declares'
+        )
         expect(result.stderr).toContain("likely dead code")
       }
     )

@@ -1,4 +1,8 @@
-import type { ConnectorSceneNode, OrdinalSceneNode, OrdinalLayout } from "../ordinalTypes"
+import type {
+  ConnectorSceneNode,
+  OrdinalSceneNode,
+  OrdinalLayout
+} from "../ordinalTypes"
 import type { Style } from "../types"
 import type { OrdinalSceneContext } from "./types"
 import type { Datum } from "../../charts/shared/datumTypes"
@@ -14,7 +18,10 @@ export function buildConnectors(
   const { projection } = scales
 
   // Group pieces by connector key
-  const groups = new Map<string, { x: number; y: number; datum: Datum; category: string }[]>()
+  const groups = new Map<
+    string,
+    { x: number; y: number; datum: Datum; category: string }[]
+  >()
 
   for (const node of pieceNodes) {
     if (node.type !== "point" && node.type !== "rect") continue
@@ -46,19 +53,25 @@ export function buildConnectors(
     if (points.length < 2) continue
 
     // Sort by category order
-    points.sort((a, b) => oExtent.indexOf(a.category) - oExtent.indexOf(b.category))
+    points.sort(
+      (a, b) => oExtent.indexOf(a.category) - oExtent.indexOf(b.category)
+    )
 
     for (let i = 0; i < points.length - 1; i++) {
       const from = points[i]
       const to = points[i + 1]
-      const style: Style = typeof resolveConnStyle === "function"
-        ? resolveConnStyle(from.datum)
-        : (resolveConnStyle || {
-          // Connector stroke: theme border > secondary > hardcoded #999 fallback.
-          stroke: ctx.config.themeSemantic?.border || ctx.config.themeSemantic?.secondary || "#999",
-          strokeWidth: 1,
-          opacity: 0.5
-        })
+      const style: Style =
+        typeof resolveConnStyle === "function"
+          ? resolveConnStyle(from.datum)
+          : resolveConnStyle || {
+              // Connector stroke: theme border > secondary > hardcoded #999 fallback.
+              stroke:
+                ctx.config.themeSemantic?.border ||
+                ctx.config.themeSemantic?.secondary ||
+                "#999",
+              strokeWidth: 1,
+              opacity: 0.5
+            }
 
       connectors.push({
         type: "connector",

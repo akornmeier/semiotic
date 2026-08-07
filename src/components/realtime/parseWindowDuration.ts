@@ -17,7 +17,7 @@ const UNIT_MS: Record<string, number> = {
   s: 1000,
   m: 60_000,
   h: 3_600_000,
-  d: 86_400_000,
+  d: 86_400_000
 }
 
 // One `<number><unit>` term. `ms` must precede `m`/`s` in the alternation

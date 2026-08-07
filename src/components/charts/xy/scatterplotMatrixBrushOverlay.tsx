@@ -22,7 +22,7 @@ export interface ScatterplotMatrixBrushOverlayProps {
 export function ScatterplotMatrixBrushOverlay({
   frameRef,
   cellSize,
-  onBrush,
+  onBrush
 }: ScatterplotMatrixBrushOverlayProps) {
   const svgRef = useRef<SVGSVGElement>(null)
 
@@ -34,7 +34,10 @@ export function ScatterplotMatrixBrushOverlay({
 
     const g = d3Select(svgRef.current).select<SVGGElement>(".brush-g")
     const brush = d3Brush()
-      .extent([[0, 0], [chartW, chartH]])
+      .extent([
+        [0, 0],
+        [chartW, chartH]
+      ])
       .on("brush end", (event: D3BrushEvent<Datum>) => {
         const scales = frameRef.current?.getScales()
         if (!scales) return
@@ -47,7 +50,7 @@ export function ScatterplotMatrixBrushOverlay({
         const [[px0, py0], [px1, py1]] = event.selection
         const dataExtent: [number, number][] = [
           [scales.x.invert(px0), scales.y.invert(py0)],
-          [scales.x.invert(px1), scales.y.invert(py1)],
+          [scales.x.invert(px1), scales.y.invert(py1)]
         ]
         onBrush(dataExtent)
       })
@@ -72,7 +75,10 @@ export function ScatterplotMatrixBrushOverlay({
       height={cellSize}
       style={{ position: "absolute", top: 0, left: 0 }}
     >
-      <g className="brush-g" transform={`translate(${CELL_MARGIN.left},${CELL_MARGIN.top})`} />
+      <g
+        className="brush-g"
+        transform={`translate(${CELL_MARGIN.left},${CELL_MARGIN.top})`}
+      />
     </svg>
   )
 }

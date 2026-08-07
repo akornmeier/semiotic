@@ -12,9 +12,9 @@ export const isotypeServerGlyph: GlyphDef = {
     { d: "M12 9h16v5H12zM12 18h16v5H12zM12 27h16v5H12z", fill: "accent" },
     {
       d: "M23.8 11.5a1.2 1.2 0 1 0 2.4 0a1.2 1.2 0 1 0-2.4 0M23.8 20.5a1.2 1.2 0 1 0 2.4 0a1.2 1.2 0 1 0-2.4 0M23.8 29.5a1.2 1.2 0 1 0 2.4 0a1.2 1.2 0 1 0-2.4 0",
-      fill: "color",
-    },
-  ],
+      fill: "color"
+    }
+  ]
 }
 
 export const isotypeChipGlyph: GlyphDef = {
@@ -23,22 +23,22 @@ export const isotypeChipGlyph: GlyphDef = {
   parts: [
     {
       d: "M10 8h20a2 2 0 0 1 2 2v20a2 2 0 0 1-2 2H10a2 2 0 0 1-2-2V10a2 2 0 0 1 2-2z",
-      fill: "color",
+      fill: "color"
     },
     { d: "M15 15h10v10H15z", fill: "accent" },
     {
       d: "M7 2v6M14 2v6M21 2v6M28 2v6M7 32v6M14 32v6M21 32v6M28 32v6M2 7h6M2 14h6M2 21h6M2 28h6M32 7h6M32 14h6M32 21h6M32 28h6",
       fill: "none",
       stroke: "color",
-      strokeWidth: 3,
-    },
-  ],
+      strokeWidth: 3
+    }
+  ]
 }
 
 export const isotypeBoltGlyph: GlyphDef = {
   viewBox: [40, 40],
   anchor: [0.5, 0.5],
-  parts: [{ d: "M23 1L7 23h10l-3 16 19-25H22z", fill: "color" }],
+  parts: [{ d: "M23 1L7 23h10l-3 16 19-25H22z", fill: "color" }]
 }
 
 export const isotypeBusGlyph: GlyphDef = {
@@ -47,7 +47,7 @@ export const isotypeBusGlyph: GlyphDef = {
   parts: [
     {
       d: "M7 12c0-4 3-7 7-7h20c4 0 7 3 7 7v15H7z",
-      fill: "color",
+      fill: "color"
     },
     { d: "M11 15h26v8H11z", fill: "accent", opacity: 0.9 },
     { d: "M12 27h7v4h-7zM29 27h7v4h-7z", fill: "accent", opacity: 0.95 },
@@ -55,10 +55,10 @@ export const isotypeBusGlyph: GlyphDef = {
       d: "M12 31a4 4 0 1 0 8 0a4 4 0 1 0-8 0M28 31a4 4 0 1 0 8 0a4 4 0 1 0-8 0",
       fill: "color",
       stroke: "accent",
-      strokeWidth: 1.8,
+      strokeWidth: 1.8
     },
-    { d: "M5 13h4v8H5zM39 13h4v8h-4z", fill: "color" },
-  ],
+    { d: "M5 13h4v8H5zM39 13h4v8h-4z", fill: "color" }
+  ]
 }
 
 export const isotypePersonPath =
@@ -72,9 +72,9 @@ export const isotypePersonGlyph: GlyphDef = {
       d: isotypePersonPath,
       fill: "color",
       stroke: "color",
-      strokeWidth: 1.4,
-    },
-  ],
+      strokeWidth: 1.4
+    }
+  ]
 }
 
 export const isotypeNetworkGlyphs = {
@@ -82,5 +82,5 @@ export const isotypeNetworkGlyphs = {
   chip: isotypeChipGlyph,
   bolt: isotypeBoltGlyph,
   bus: isotypeBusGlyph,
-  person: isotypePersonGlyph,
+  person: isotypePersonGlyph
 } as const

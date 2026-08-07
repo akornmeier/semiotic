@@ -292,7 +292,10 @@ export class PhysicsPipelineStore {
     this.observeBodyBudget()
     this.evictOverflow()
     this.revision += 1
-    this.updateResults.record({ kind: "enqueue", count: 1 }, PHYSICS_BODY_INVALIDATIONS)
+    this.updateResults.record(
+      { kind: "enqueue", count: 1 },
+      PHYSICS_BODY_INVALIDATIONS
+    )
   }
 
   /**
@@ -441,7 +444,9 @@ export class PhysicsPipelineStore {
       fixedDt: this.config.fixedDt,
       queueSize: () => this.queue.length,
       atRest: () => this.atRest(),
-      advanceTime: (s) => { this.elapsedSeconds += s },
+      advanceTime: (s) => {
+        this.elapsedSeconds += s
+      },
       spawnDue: (spawned, obs) => this.spawnDue(spawned, obs),
       observeBodyBudget: (obs) => this.observeBodyBudget(obs),
       evictOverflow: (obs) => this.evictOverflow(obs),
@@ -458,16 +463,29 @@ export class PhysicsPipelineStore {
    * can't mean two different things. `observe` adds kernel/sensor observation
    * and the collected tick result; the stepping itself is identical.
    */
-  private runSettle(maxSteps: number, observe: boolean): PhysicsPipelineTickResult {
+  private runSettle(
+    maxSteps: number,
+    observe: boolean
+  ): PhysicsPipelineTickResult {
     const revisionBefore = this.revision
     const spawned: string[] = []
     const evicted: string[] = []
     const sedimented: string[] = []
     const events: PhysicsKernelEvent[] = []
-    const observations: PhysicsObservationEvent[] | undefined = observe ? [] : undefined
+    const observations: PhysicsObservationEvent[] | undefined = observe
+      ? []
+      : undefined
 
     if (observe && (this.paused || !this.visible)) {
-      const result = this.result(0, spawned, evicted, sedimented, events, observations ?? [], false)
+      const result = this.result(
+        0,
+        spawned,
+        evicted,
+        sedimented,
+        events,
+        observations ?? [],
+        false
+      )
       this.updateResults.record({ kind: "settle", count: 0 }, [])
       return result
     }
@@ -483,14 +501,24 @@ export class PhysicsPipelineStore {
     const sink: PhysicsSettleSink = observe
       ? { spawned, evicted, sedimented, events, observations }
       : { spawned }
-    const { steps, budget }: PhysicsSettleRun =
-      runPhysicsSettleSteps(this.settleHost(), maxSteps, sink)
+    const { steps, budget }: PhysicsSettleRun = runPhysicsSettleSteps(
+      this.settleHost(),
+      maxSteps,
+      sink
+    )
 
-    const bodiesChanged = spawned.length + evicted.length + sedimented.length > 0
+    const bodiesChanged =
+      spawned.length + evicted.length + sedimented.length > 0
     if (steps > 0 || bodiesChanged || events.length > 0) this.revision += 1
     const result = this.result(
-      steps, spawned, evicted, sedimented, events, observations ?? [],
-      undefined, budget ?? initialBudget
+      steps,
+      spawned,
+      evicted,
+      sedimented,
+      events,
+      observations ?? [],
+      undefined,
+      budget ?? initialBudget
     )
     this.updateResults.record(
       { kind: "settle", count: steps },
@@ -605,7 +633,10 @@ export class PhysicsPipelineStore {
     const changed = this.paused !== paused
     this.paused = paused
     this.syncSimulationState()
-    this.updateResults.record({ kind: "pause" }, changed ? PHYSICS_STATE_INVALIDATIONS : [])
+    this.updateResults.record(
+      { kind: "pause" },
+      changed ? PHYSICS_STATE_INVALIDATIONS : []
+    )
   }
 
   setVisible(visible: boolean): void {
@@ -725,12 +756,14 @@ export class PhysicsPipelineStore {
     this.queue = snapshot.queue.map(cloneQueuedSpawn).sort(sortQueue)
     this.revision = snapshot.revision
     this.sediment.restore(snapshot.sediment ?? [])
-    this.simulationState = snapshot.simulationState ?? resolvePhysicsSimulationState(
-      snapshot.paused,
-      snapshot.visible,
-      snapshot.queue.length > 0,
-      snapshot.world.bodies.every((body) => body.sleeping)
-    )
+    this.simulationState =
+      snapshot.simulationState ??
+      resolvePhysicsSimulationState(
+        snapshot.paused,
+        snapshot.visible,
+        snapshot.queue.length > 0,
+        snapshot.world.bodies.every((body) => body.sleeping)
+      )
     this.liveBodyOrder = snapshot.liveBodyOrder.slice()
     this.visible = snapshot.visible
     this.nextSequence =
@@ -817,7 +850,11 @@ export class PhysicsPipelineStore {
     events: PhysicsKernelEvent[],
     observations?: PhysicsObservationEvent[]
   ): void {
-    observePhysicsKernelEvents(this.world, events, this.observationContext(observations))
+    observePhysicsKernelEvents(
+      this.world,
+      events,
+      this.observationContext(observations)
+    )
   }
 
   private observeSensorTransitions(
@@ -838,7 +875,8 @@ export class PhysicsPipelineStore {
     return {
       elapsedSeconds: this.elapsedSeconds,
       observation: this.observation,
-      emit: (event: PhysicsObservationEvent) => this.emitObservation(event, observations)
+      emit: (event: PhysicsObservationEvent) =>
+        this.emitObservation(event, observations)
     }
   }
 
@@ -897,9 +935,7 @@ export class PhysicsPipelineStore {
     return decision
   }
 
-  private syncSimulationState(
-    observations?: PhysicsObservationEvent[]
-  ): void {
+  private syncSimulationState(observations?: PhysicsObservationEvent[]): void {
     const next = resolvePhysicsSimulationState(
       this.paused,
       this.visible,

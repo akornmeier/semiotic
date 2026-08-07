@@ -7,7 +7,7 @@ import { GroupedBarChart } from "./GroupedBarChart"
 import { TooltipProvider } from "../../store/TooltipStore"
 import {
   STACKED_SAMPLE,
-  GROUP_SERIES_CUSTOM,
+  GROUP_SERIES_CUSTOM
 } from "../../../test-utils/ordinalFixtures"
 
 const sampleData = [...STACKED_SAMPLE]
@@ -18,9 +18,16 @@ let lastOrdinalFrameProps = {} as CapturedOrdinalFrameProps
 vi.mock("../../stream/StreamOrdinalFrame", () => {
   return {
     __esModule: true,
-    default: React.forwardRef<Partial<StreamOrdinalFrameHandle>, CapturedOrdinalFrameProps>((props, _ref) => {
+    default: React.forwardRef<
+      Partial<StreamOrdinalFrameHandle>,
+      CapturedOrdinalFrameProps
+    >((props, _ref) => {
       lastOrdinalFrameProps = props
-      return <div className="stream-ordinal-frame"><svg /></div>
+      return (
+        <div className="stream-ordinal-frame">
+          <svg />
+        </div>
+      )
     })
   }
 })
@@ -58,8 +65,8 @@ describe("GroupedBarChart", () => {
     const gradientFill = {
       stops: [
         { offset: 0, color: "#f00" },
-        { offset: 1, color: "#00f" },
-      ],
+        { offset: 1, color: "#00f" }
+      ]
     }
     render(
       <TooltipProvider>
@@ -117,7 +124,11 @@ describe("GroupedBarChart", () => {
   it("supports horizontal orientation", () => {
     render(
       <TooltipProvider>
-        <GroupedBarChart data={sampleData} groupBy="product" orientation="horizontal" />
+        <GroupedBarChart
+          data={sampleData}
+          groupBy="product"
+          orientation="horizontal"
+        />
       </TooltipProvider>
     )
 
@@ -154,7 +165,11 @@ describe("GroupedBarChart", () => {
   it("hides legend when showLegend is false", () => {
     render(
       <TooltipProvider>
-        <GroupedBarChart data={sampleData} groupBy="product" showLegend={false} />
+        <GroupedBarChart
+          data={sampleData}
+          groupBy="product"
+          showLegend={false}
+        />
       </TooltipProvider>
     )
 
@@ -203,9 +218,10 @@ describe("GroupedBarChart", () => {
         </TooltipProvider>
       )
       expect(frameProps().data).toEqual(sampleData)
-      const hookErr = errSpy.mock.calls.some((c) =>
-        String(c[0]).includes("Rendered more hooks") ||
-        String(c[0]).includes("change in the order of Hooks")
+      const hookErr = errSpy.mock.calls.some(
+        (c) =>
+          String(c[0]).includes("Rendered more hooks") ||
+          String(c[0]).includes("change in the order of Hooks")
       )
       expect(hookErr).toBe(false)
     } finally {

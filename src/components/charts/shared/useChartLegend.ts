@@ -1,5 +1,9 @@
 import { useMemo, useCallback, useState } from "react"
-import { useLinkedChartCategories, useLinkedChartCategoryRegistryActive, useLinkedLegendSuppression } from "../../LinkedCharts"
+import {
+  useLinkedChartCategories,
+  useLinkedChartCategoryRegistryActive,
+  useLinkedLegendSuppression
+} from "../../LinkedCharts"
 import { getColor } from "./colorUtils"
 import { createLegend } from "./legendUtils"
 import type { Accessor } from "./types"
@@ -11,7 +15,7 @@ import {
   resolveHorizontalLegendHeight,
   resolveLegendDistance,
   resolveSideLegendMargin,
-  type AxisChromeInput,
+  type AxisChromeInput
 } from "../../legendLayout"
 import type { Datum } from "./datumTypes"
 
@@ -53,7 +57,7 @@ export function useChartLegendAndMargin({
   chartWidth,
   legendLayout,
   hasTitle = false,
-  axisChrome,
+  axisChrome
 }: {
   data: Array<Datum>
   colorBy: Accessor<string> | undefined
@@ -85,34 +89,49 @@ export function useChartLegendAndMargin({
   const linkedLegendActive = useLinkedLegendSuppression()
   const linkedCategoryRegistryActive = useLinkedChartCategoryRegistryActive()
   // Suppress child legend when LinkedCharts is handling it, unless explicitly overridden
-  const shouldShowLegend = showLegend !== undefined
-    ? showLegend
-    : linkedLegendActive ? false : !!colorBy
-  const shouldResolveCategories = !!colorBy && (shouldShowLegend || linkedCategoryRegistryActive)
+  const shouldShowLegend =
+    showLegend !== undefined
+      ? showLegend
+      : linkedLegendActive
+        ? false
+        : !!colorBy
+  const shouldResolveCategories =
+    !!colorBy && (shouldShowLegend || linkedCategoryRegistryActive)
 
   const legendCategories = useMemo(() => {
     if (!shouldResolveCategories) return []
     if (categories !== undefined) return categories
     return distinctCategories(data, colorBy)
   }, [categories, colorBy, data, shouldResolveCategories])
-  useLinkedChartCategories(linkedCategoryRegistryActive && colorBy ? legendCategories : [])
+  useLinkedChartCategories(
+    linkedCategoryRegistryActive && colorBy ? legendCategories : []
+  )
 
   const automaticLegend = useMemo(() => {
     if (!shouldShowLegend || !colorBy) return undefined
-    const built = createLegend({ data, colorBy, colorScale, getColor, categories: legendCategories })
+    const built = createLegend({
+      data,
+      colorBy,
+      colorScale,
+      getColor,
+      categories: legendCategories
+    })
     // Suppress empty legends — when a chart using the push API mounts with no
     // `data` yet and no explicit `categories`, createLegend returns a shell
     // with zero items. Returning it would reserve margin for a legend that
     // renders only a title bar ("neatline"), which is what a user sees as
     // empty reserved space. Treat zero-item legends as absent.
-    const totalItems = built.legendGroups.reduce((sum, g) => sum + g.items.length, 0)
+    const totalItems = built.legendGroups.reduce(
+      (sum, g) => sum + g.items.length,
+      0
+    )
     if (totalItems === 0) return undefined
     return built
   }, [shouldShowLegend, colorBy, data, colorScale, legendCategories])
 
   const legend = useMemo(
     () => composeLegendConfigs(automaticLegend, additionalLegend),
-    [automaticLegend, additionalLegend],
+    [automaticLegend, additionalLegend]
   )
 
   // Depend on the fields, not the object: callers pass an inline literal, so
@@ -120,9 +139,15 @@ export function useChartLegendAndMargin({
   const { hasAxis, hasAxisLabel, rotatedTicks } = axisChrome ?? {}
 
   const margin = useMemo<MarginType>(() => {
-    const userSides = typeof userMargin === "number"
-      ? { top: userMargin, bottom: userMargin, left: userMargin, right: userMargin }
-      : (userMargin ?? {})
+    const userSides =
+      typeof userMargin === "number"
+        ? {
+            top: userMargin,
+            bottom: userMargin,
+            left: userMargin,
+            right: userMargin
+          }
+        : (userMargin ?? {})
     const resolveSide = (side: keyof MarginType): number => {
       const value = userSides[side]
       return typeof value === "number" ? value : defaults[side]
@@ -131,17 +156,18 @@ export function useChartLegendAndMargin({
       top: resolveSide("top"),
       right: resolveSide("right"),
       bottom: resolveSide("bottom"),
-      left: resolveSide("left"),
+      left: resolveSide("left")
     }
     // Numeric margin sides are authoritative in 3.x. Only omitted,
     // `"auto"`, null, or undefined sides participate in compatibility
     // auto-reservation, sized from the legend plus legendDistance.
-    const sideSet = (side: keyof MarginType): boolean => typeof userSides[side] === "number"
+    const sideSet = (side: keyof MarginType): boolean =>
+      typeof userSides[side] === "number"
     if (legend) {
       const sideLegendMargin = resolveSideLegendMargin(legend, legendLayout)
       const plotWidth = Math.max(
         1,
-        (chartWidth ?? 600) - finalMargin.left - finalMargin.right,
+        (chartWidth ?? 600) - finalMargin.left - finalMargin.right
       )
       // The axis gutter is part of the reservation, not just the placement:
       // the legend now sits below the tick labels, so the band has to hold
@@ -167,25 +193,52 @@ export function useChartLegendAndMargin({
       // `legendDistance`) grows, and there an axis-less chart such as
       // pie/donut over-reserves slightly rather than colliding. Charts that
       // pass `axisChrome` are exact either way.
-      const bottomAxisChrome: AxisChromeInput = hasAxis === undefined
-        ? { hasAxis: true, hasAxisLabel: true }
-        : { hasAxis, hasAxisLabel, rotatedTicks }
+      const bottomAxisChrome: AxisChromeInput =
+        hasAxis === undefined
+          ? { hasAxis: true, hasAxisLabel: true }
+          : { hasAxis, hasAxisLabel, rotatedTicks }
       const horizontalLegendMargin =
         resolveHorizontalLegendHeight(legend, plotWidth, legendLayout) +
         resolveLegendDistance(legend) +
         resolveAxisChromeGutter(
           legendPosition === "bottom" ? bottomAxisChrome : undefined,
-          legendLayout,
+          legendLayout
         ) +
         (legendPosition === "top" && hasTitle ? 24 : 0)
-      if (legendPosition === "right" && !sideSet("right") && finalMargin.right < sideLegendMargin) finalMargin.right = sideLegendMargin
-      else if (legendPosition === "left" && !sideSet("left") && finalMargin.left < sideLegendMargin) finalMargin.left = sideLegendMargin
-      else if (legendPosition === "top" && !sideSet("top")) finalMargin.top = Math.max(finalMargin.top, 50, horizontalLegendMargin)
-      else if (legendPosition === "bottom" && !sideSet("bottom")) finalMargin.bottom = Math.max(finalMargin.bottom, 80, horizontalLegendMargin)
+      if (
+        legendPosition === "right" &&
+        !sideSet("right") &&
+        finalMargin.right < sideLegendMargin
+      )
+        finalMargin.right = sideLegendMargin
+      else if (
+        legendPosition === "left" &&
+        !sideSet("left") &&
+        finalMargin.left < sideLegendMargin
+      )
+        finalMargin.left = sideLegendMargin
+      else if (legendPosition === "top" && !sideSet("top"))
+        finalMargin.top = Math.max(finalMargin.top, 50, horizontalLegendMargin)
+      else if (legendPosition === "bottom" && !sideSet("bottom"))
+        finalMargin.bottom = Math.max(
+          finalMargin.bottom,
+          80,
+          horizontalLegendMargin
+        )
     }
     return finalMargin
-  }, [defaults, userMargin, legend, legendPosition, chartWidth, legendLayout, hasTitle,
-      hasAxis, hasAxisLabel, rotatedTicks])
+  }, [
+    defaults,
+    userMargin,
+    legend,
+    legendPosition,
+    chartWidth,
+    legendLayout,
+    hasTitle,
+    hasAxis,
+    hasAxisLabel,
+    rotatedTicks
+  ])
 
   return { legend, margin, legendPosition }
 }
@@ -200,7 +253,10 @@ export interface LegendInteractionState {
   onLegendHover: (item: { label: string } | null) => void
   onLegendClick: (item: { label: string }) => void
   /** Selection predicate that dims non-matching data — use with wrapStyleWithSelection */
-  legendSelectionHook: { isActive: boolean; predicate: (d: Datum) => boolean } | null
+  legendSelectionHook: {
+    isActive: boolean
+    predicate: (d: Datum) => boolean
+  } | null
 }
 
 /**
@@ -217,8 +273,12 @@ export function useLegendInteraction(
   colorBy: string | ((d: Datum) => string) | undefined,
   allCategories: string[]
 ): LegendInteractionState {
-  const [highlightedCategory, setHighlightedCategory] = useState<string | null>(null)
-  const [isolatedCategories, setIsolatedCategories] = useState<Set<string>>(new Set())
+  const [highlightedCategory, setHighlightedCategory] = useState<string | null>(
+    null
+  )
+  const [isolatedCategories, setIsolatedCategories] = useState<Set<string>>(
+    new Set()
+  )
   const emptyIsolatedCategories = useMemo(() => new Set<string>(), [])
 
   const onLegendHover = useCallback(
@@ -232,7 +292,7 @@ export function useLegendInteraction(
   const onLegendClick = useCallback(
     (item: { label: string }) => {
       if (mode !== "isolate") return
-      setIsolatedCategories(prev => {
+      setIsolatedCategories((prev) => {
         const next = new Set(prev)
         if (next.has(item.label)) {
           next.delete(item.label)
@@ -258,7 +318,11 @@ export function useLegendInteraction(
       return {
         isActive: true,
         predicate: (d: Datum) => {
-          const raw = colorField ? d[colorField] : typeof colorBy === "function" ? colorBy(d) : null
+          const raw = colorField
+            ? d[colorField]
+            : typeof colorBy === "function"
+              ? colorBy(d)
+              : null
           // Legend labels are String(v)-coerced (useChartSetup's category
           // extraction), so a non-string colorBy field (number, boolean)
           // must be coerced the same way or it never matches.
@@ -272,7 +336,11 @@ export function useLegendInteraction(
       return {
         isActive: true,
         predicate: (d: Datum) => {
-          const raw = colorField ? d[colorField] : typeof colorBy === "function" ? colorBy(d) : null
+          const raw = colorField
+            ? d[colorField]
+            : typeof colorBy === "function"
+              ? colorBy(d)
+              : null
           const val = typeof raw === "string" ? raw : String(raw ?? "")
           return isolatedCategories.has(val)
         }
@@ -284,7 +352,8 @@ export function useLegendInteraction(
 
   return {
     highlightedCategory: mode === "highlight" ? highlightedCategory : null,
-    isolatedCategories: mode === "isolate" ? isolatedCategories : emptyIsolatedCategories,
+    isolatedCategories:
+      mode === "isolate" ? isolatedCategories : emptyIsolatedCategories,
     onLegendHover,
     onLegendClick,
     legendSelectionHook

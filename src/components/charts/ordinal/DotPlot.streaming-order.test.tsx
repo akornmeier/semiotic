@@ -8,7 +8,9 @@ import type { RealtimeFrameHandle } from "../../realtime/types"
 import type { OrdinalScales } from "../../stream/ordinalTypes"
 
 // Mock ResizeObserver for jsdom
-const resizeObserverGlobal = globalThis as typeof globalThis & { ResizeObserver?: typeof ResizeObserver }
+const resizeObserverGlobal = globalThis as typeof globalThis & {
+  ResizeObserver?: typeof ResizeObserver
+}
 if (typeof resizeObserverGlobal.ResizeObserver === "undefined") {
   resizeObserverGlobal.ResizeObserver = class {
     constructor(_callback: ResizeObserverCallback) {}
@@ -26,8 +28,12 @@ if (typeof resizeObserverGlobal.ResizeObserver === "undefined") {
 
 describe("DotPlot streaming category order", () => {
   let cleanup: () => void
-  beforeEach(() => { cleanup = setupCanvasMock() })
-  afterEach(() => { cleanup() })
+  beforeEach(() => {
+    cleanup = setupCanvasMock()
+  })
+  afterEach(() => {
+    cleanup()
+  })
 
   const getOrdinalScales = (ref: React.RefObject<RealtimeFrameHandle | null>) =>
     ref.current?.getScales?.() as OrdinalScales | null | undefined
@@ -66,7 +72,7 @@ describe("DotPlot streaming category order", () => {
           data={[
             { category: "Small", value: 1 },
             { category: "Big", value: 100 },
-            { category: "Medium", value: 50 },
+            { category: "Medium", value: 50 }
           ]}
           categoryAccessor="category"
           valueAccessor="value"
@@ -95,9 +101,15 @@ describe("DotPlot streaming category order", () => {
         />
       </TooltipProvider>
     )
-    await act(async () => { ref.current!.push({ category: "Low", value: 10 }) })
-    await act(async () => { ref.current!.push({ category: "High", value: 100 }) })
-    await act(async () => { ref.current!.push({ category: "Mid", value: 50 }) })
+    await act(async () => {
+      ref.current!.push({ category: "Low", value: 10 })
+    })
+    await act(async () => {
+      ref.current!.push({ category: "High", value: 100 })
+    })
+    await act(async () => {
+      ref.current!.push({ category: "Mid", value: 50 })
+    })
 
     const domain = getOrdinalScales(ref)?.o.domain()
     expect(domain).toEqual(["High", "Mid", "Low"])

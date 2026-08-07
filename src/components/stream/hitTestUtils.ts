@@ -18,7 +18,12 @@ export function hitTestRect(
   py: number,
   node: { x: number; y: number; w: number; h: number }
 ): RectHitResult {
-  if (px >= node.x && px <= node.x + node.w && py >= node.y && py <= node.y + node.h) {
+  if (
+    px >= node.x &&
+    px <= node.x + node.w &&
+    py >= node.y &&
+    py <= node.y + node.h
+  ) {
     return { hit: true, cx: node.x + node.w / 2, cy: node.y + node.h / 2 }
   }
   return { hit: false, cx: 0, cy: 0 }
@@ -29,7 +34,10 @@ export function hitTestRect(
  * Uses the larger of the visual radius + tolerance, Fitts's law minimum (12px),
  * and the caller's maxDistance (default 30px).
  */
-export function getHitRadius(nodeRadius: number | undefined, maxDistance: number = 30): number {
+export function getHitRadius(
+  nodeRadius: number | undefined,
+  maxDistance: number = 30
+): number {
   return Math.max((nodeRadius ?? 4) + 5, 12, maxDistance)
 }
 
@@ -57,8 +65,7 @@ export function isTimeLandmark(
   const prev = toDate(prevValue)
   if (!prev) return true
   return (
-    d.getFullYear() !== prev.getFullYear() ||
-    d.getMonth() !== prev.getMonth()
+    d.getFullYear() !== prev.getFullYear() || d.getMonth() !== prev.getMonth()
   )
 }
 

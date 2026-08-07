@@ -8,27 +8,44 @@ import {
   buildDefaultTooltip,
   buildOrdinalTooltip,
   bandTooltipFields,
-  smartTooltipEntries,
+  smartTooltipEntries
 } from "./tooltipUtils"
 import type { Datum } from "./datumTypes"
 
 describe("smartTooltipEntries", () => {
   it("uses name/label as the title and shows a type, dropping the redundant id", () => {
-    const r = smartTooltipEntries({ id: "B", name: "Valid?", type: "decision", shape: "diamond" })
+    const r = smartTooltipEntries({
+      id: "B",
+      name: "Valid?",
+      type: "decision",
+      shape: "diamond"
+    })
     expect(r.title).toBe("Valid?")
     // type chosen over its synonym `shape`; id dropped because a name exists
     expect(r.entries).toEqual([{ key: "type", value: "decision" }])
   })
 
   it("falls back to the raw shape as the type when no friendly type is present", () => {
-    const r = smartTooltipEntries({ id: "B", label: "Decide", shape: "diamond", layer: 1, row: 0 })
+    const r = smartTooltipEntries({
+      id: "B",
+      label: "Decide",
+      shape: "diamond",
+      layer: 1,
+      row: 0
+    })
     expect(r.title).toBe("Decide")
     // layer/row are positional and skipped; shape is the only type-family field
     expect(r.entries).toEqual([{ key: "shape", value: "diamond" }])
   })
 
   it("orders type before value before the rest, deduping each family", () => {
-    const r = smartTooltipEntries({ name: "Node", group: "A", value: 10, amount: 99, note: "hi" })
+    const r = smartTooltipEntries({
+      name: "Node",
+      group: "A",
+      value: 10,
+      amount: 99,
+      note: "hi"
+    })
     expect(r.title).toBe("Node")
     expect(r.entries.map((e) => e.key)).toEqual(["group", "value", "note"])
   })
@@ -36,11 +53,15 @@ describe("smartTooltipEntries", () => {
   it("skips positional, internal, and non-primitive fields", () => {
     const r = smartTooltipEntries({
       name: "N",
-      x: 1, y: 2, x0: 0, layer: 3, depth: 2,
+      x: 1,
+      y: 2,
+      x0: 0,
+      layer: 3,
+      depth: 2,
       _internal: "x",
       meta: { a: 1 },
       items: [1, 2],
-      ok: true,
+      ok: true
     })
     expect(r.title).toBe("N")
     expect(r.entries).toEqual([{ key: "ok", value: true }])
@@ -157,7 +178,7 @@ describe("buildDefaultTooltip", () => {
   it("renders body fields with labels and formatted values", () => {
     const fn = buildDefaultTooltip([
       { label: "Score", accessor: "score" },
-      { label: "Name", accessor: "name" },
+      { label: "Name", accessor: "name" }
     ])
     const node = fn(hover({ score: 42, name: "Alice" }))
     const { container } = render(<>{node}</>)
@@ -170,7 +191,7 @@ describe("buildDefaultTooltip", () => {
   it("renders a bold title when a field has role=title", () => {
     const fn = buildDefaultTooltip([
       { label: "Name", accessor: "name", role: "title" },
-      { label: "Val", accessor: "val" },
+      { label: "Val", accessor: "val" }
     ])
     const node = fn(hover({ name: "Group A", val: 100 }))
     const { container } = render(<>{node}</>)
@@ -182,7 +203,7 @@ describe("buildDefaultTooltip", () => {
   it("title field is excluded from the body fields", () => {
     const fn = buildDefaultTooltip([
       { label: "Category", accessor: "cat", role: "title" },
-      { label: "Value", accessor: "val" },
+      { label: "Value", accessor: "val" }
     ])
     const node = fn(hover({ cat: "X", val: 7 }))
     const { container } = render(<>{node}</>)
@@ -192,7 +213,7 @@ describe("buildDefaultTooltip", () => {
 
   it("uses function accessors", () => {
     const fn = buildDefaultTooltip([
-      { label: "Computed", accessor: (d: Datum) => d.a + d.b },
+      { label: "Computed", accessor: (d: Datum) => d.a + d.b }
     ])
     const node = fn(hover({ a: 3, b: 4 }))
     const { container } = render(<>{node}</>)
@@ -224,8 +245,8 @@ describe("bandTooltipFields", () => {
 
   it("falls back to 'low'/'high' for function accessors", () => {
     const fields = bandTooltipFields({
-        y0Accessor: (d: Datum) => d.lo,
-        y1Accessor: (d: Datum) => d.hi,
+      y0Accessor: (d: Datum) => d.lo,
+      y1Accessor: (d: Datum) => d.hi
     })
     expect(fields[0].label).toBe("low")
     expect(fields[1].label).toBe("high")
@@ -234,10 +255,10 @@ describe("bandTooltipFields", () => {
   it("emits one row pair per BandConfig in an array", () => {
     const fields = bandTooltipFields([
       { y0Accessor: "p10", y1Accessor: "p90" },
-      { y0Accessor: "p25", y1Accessor: "p75" },
+      { y0Accessor: "p25", y1Accessor: "p75" }
     ])
     expect(fields).toHaveLength(4)
-    expect(fields.map(f => f.label)).toEqual(["p10", "p90", "p25", "p75"])
+    expect(fields.map((f) => f.label)).toEqual(["p10", "p90", "p25", "p75"])
   })
 
   it("reads from datum.bands[i] when rendered through the default tooltip", () => {
@@ -245,7 +266,7 @@ describe("bandTooltipFields", () => {
     const fn = buildDefaultTooltip(fields)
     const enrichedDatum = {
       band: { y0: 5, y1: 15 },
-      bands: [{ y0: 5, y1: 15 }],
+      bands: [{ y0: 5, y1: 15 }]
     }
     const node = fn(hover(enrichedDatum))
     const { container } = render(<>{node}</>)
@@ -258,15 +279,15 @@ describe("bandTooltipFields", () => {
   it("multi-band tooltips render values from each band entry", () => {
     const fields = bandTooltipFields([
       { y0Accessor: "p10", y1Accessor: "p90" },
-      { y0Accessor: "p25", y1Accessor: "p75" },
+      { y0Accessor: "p25", y1Accessor: "p75" }
     ])
     const fn = buildDefaultTooltip(fields)
     const enrichedDatum = {
       band: { y0: 10, y1: 90 },
       bands: [
         { y0: 10, y1: 90 },
-        { y0: 25, y1: 75 },
-      ],
+        { y0: 25, y1: 75 }
+      ]
     }
     const node = fn(hover(enrichedDatum))
     const { container } = render(<>{node}</>)
@@ -309,7 +330,7 @@ describe("buildOrdinalTooltip", () => {
   it("returns a function", () => {
     const fn = buildOrdinalTooltip({
       categoryAccessor: "cat",
-      valueAccessor: "val",
+      valueAccessor: "val"
     })
     expect(typeof fn).toBe("function")
   })
@@ -317,7 +338,7 @@ describe("buildOrdinalTooltip", () => {
   it("renders category as bold and value below", () => {
     const fn = buildOrdinalTooltip({
       categoryAccessor: "cat",
-      valueAccessor: "val",
+      valueAccessor: "val"
     })
     const node = fn({ data: { cat: "Apples", val: 120 } })
     const { container } = render(<>{node}</>)
@@ -330,7 +351,7 @@ describe("buildOrdinalTooltip", () => {
   it("unwraps d.data for ordinal data", () => {
     const fn = buildOrdinalTooltip({
       categoryAccessor: "cat",
-      valueAccessor: "val",
+      valueAccessor: "val"
     })
     // Ordinal frames wrap data in d.data
     const node = fn({ data: { cat: "Oranges", val: 55 } })
@@ -343,7 +364,7 @@ describe("buildOrdinalTooltip", () => {
     const fn = buildOrdinalTooltip({
       categoryAccessor: "cat",
       valueAccessor: "val",
-      pieData: true,
+      pieData: true
     })
     // PieChart wraps data as d.data = [actualDatum]
     const node = fn({ data: [{ cat: "Slice", val: 30 }] })
@@ -355,7 +376,7 @@ describe("buildOrdinalTooltip", () => {
   it("falls back to d itself when d.data is missing", () => {
     const fn = buildOrdinalTooltip({
       categoryAccessor: "cat",
-      valueAccessor: "val",
+      valueAccessor: "val"
     })
     const node = fn({ cat: "Direct", val: 77 })
     const { container } = render(<>{node}</>)
@@ -368,7 +389,7 @@ describe("buildOrdinalTooltip", () => {
       categoryAccessor: "cat",
       valueAccessor: "val",
       groupAccessor: "region",
-      groupLabel: "Region",
+      groupLabel: "Region"
     })
     const node = fn({ data: { cat: "Q1", val: 200, region: "North" } })
     const { container } = render(<>{node}</>)
@@ -380,7 +401,7 @@ describe("buildOrdinalTooltip", () => {
     const fn = buildOrdinalTooltip({
       categoryAccessor: "cat",
       valueAccessor: "val",
-      groupAccessor: "region",
+      groupAccessor: "region"
     })
     const node = fn({ data: { cat: "Q1", val: 200, region: null } })
     const { container } = render(<>{node}</>)
@@ -391,7 +412,7 @@ describe("buildOrdinalTooltip", () => {
   it("uses function accessors for category and value", () => {
     const fn = buildOrdinalTooltip({
       categoryAccessor: (d: Datum) => d.name.toUpperCase(),
-      valueAccessor: (d: Datum) => d.amount * 2,
+      valueAccessor: (d: Datum) => d.amount * 2
     })
     const node = fn({ data: { name: "test", amount: 5 } })
     const { container } = render(<>{node}</>)
@@ -402,7 +423,7 @@ describe("buildOrdinalTooltip", () => {
   it("renders the semiotic-tooltip class", () => {
     const fn = buildOrdinalTooltip({
       categoryAccessor: "cat",
-      valueAccessor: "val",
+      valueAccessor: "val"
     })
     const node = fn({ data: { cat: "X", val: 1 } })
     const { container } = render(<>{node}</>)
@@ -415,7 +436,7 @@ describe("buildOrdinalTooltip", () => {
     const fn = buildOrdinalTooltip({
       categoryAccessor: "cat",
       valueAccessor: "val",
-      valueFormat: (v: number) => `$${(v / 1000).toFixed(0)}k`,
+      valueFormat: (v: number) => `$${(v / 1000).toFixed(0)}k`
     })
     const node = fn({ data: { cat: "Product A", val: 450000 } })
     const { container } = render(<>{node}</>)
@@ -427,7 +448,9 @@ describe("buildOrdinalTooltip", () => {
     const fn = buildOrdinalTooltip({
       categoryAccessor: "cat",
       valueAccessor: "val",
-      valueFormat: () => { throw new Error("boom") },
+      valueFormat: () => {
+        throw new Error("boom")
+      }
     })
     const node = fn({ data: { cat: "X", val: 42 } })
     const { container } = render(<>{node}</>)
@@ -446,14 +469,14 @@ describe("buildDefaultTooltip format cascade", () => {
         label: "Month",
         accessor: "month",
         role: "x",
-        format: (v: number) => `M${v}`,
+        format: (v: number) => `M${v}`
       },
       {
         label: "Revenue",
         accessor: "revenue",
         role: "y",
-        format: (v: number) => `$${v.toLocaleString()}`,
-      },
+        format: (v: number) => `$${v.toLocaleString()}`
+      }
     ])
     const node = fn(hover({ month: 3, revenue: 22000 }))
     const { container } = render(<>{node}</>)
@@ -467,8 +490,8 @@ describe("buildDefaultTooltip format cascade", () => {
         label: "Name",
         accessor: "name",
         role: "title",
-        format: (v: string) => v.toUpperCase(),
-      },
+        format: (v: string) => v.toUpperCase()
+      }
     ])
     const node = fn(hover({ name: "alice" }))
     const { container } = render(<>{node}</>)
@@ -480,8 +503,10 @@ describe("buildDefaultTooltip format cascade", () => {
       {
         label: "Bad",
         accessor: "v",
-        format: () => { throw new Error("nope") },
-      },
+        format: () => {
+          throw new Error("nope")
+        }
+      }
     ])
     const node = fn(hover({ v: 7 }))
     const { container } = render(<>{node}</>)
@@ -493,8 +518,8 @@ describe("buildDefaultTooltip format cascade", () => {
       {
         label: "Val",
         accessor: "v",
-        format: (v: number) => <strong data-testid="rn">{v}×</strong>,
-      },
+        format: (v: number) => <strong data-testid="rn">{v}×</strong>
+      }
     ])
     const node = fn(hover({ v: 5 }))
     const { container } = render(<>{node}</>)

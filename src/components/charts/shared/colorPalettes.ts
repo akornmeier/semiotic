@@ -43,7 +43,7 @@ function parseHex(hex: string): [number, number, number] {
   return [
     parseInt(hex.slice(1, 3), 16),
     parseInt(hex.slice(3, 5), 16),
-    parseInt(hex.slice(5, 7), 16),
+    parseInt(hex.slice(5, 7), 16)
   ]
 }
 
@@ -93,52 +93,120 @@ function rgbInterpolator(stops: string[]): (t: number) => string {
 
 /** D3's standard 10-color categorical palette (Vega Category10). */
 export const schemeCategory10: readonly string[] = [
-  "#1f77b4", "#ff7f0e", "#2ca02c", "#d62728", "#9467bd",
-  "#8c564b", "#e377c2", "#7f7f7f", "#bcbd22", "#17becf",
+  "#1f77b4",
+  "#ff7f0e",
+  "#2ca02c",
+  "#d62728",
+  "#9467bd",
+  "#8c564b",
+  "#e377c2",
+  "#7f7f7f",
+  "#bcbd22",
+  "#17becf"
 ]
 
 /** Tableau 10 default categorical palette. */
 export const schemeTableau10: readonly string[] = [
-  "#4e79a7", "#f28e2c", "#e15759", "#76b7b2", "#59a14f",
-  "#edc949", "#af7aa1", "#ff9da7", "#9c755f", "#bab0ab",
+  "#4e79a7",
+  "#f28e2c",
+  "#e15759",
+  "#76b7b2",
+  "#59a14f",
+  "#edc949",
+  "#af7aa1",
+  "#ff9da7",
+  "#9c755f",
+  "#bab0ab"
 ]
 
 /** ColorBrewer Set3 — 12 pastel categorical colors. */
 export const schemeSet3: readonly string[] = [
-  "#8dd3c7", "#ffffb3", "#bebada", "#fb8072", "#80b1d3", "#fdb462",
-  "#b3de69", "#fccde5", "#d9d9d9", "#bc80bd", "#ccebc5", "#ffed6f",
+  "#8dd3c7",
+  "#ffffb3",
+  "#bebada",
+  "#fb8072",
+  "#80b1d3",
+  "#fdb462",
+  "#b3de69",
+  "#fccde5",
+  "#d9d9d9",
+  "#bc80bd",
+  "#ccebc5",
+  "#ffed6f"
 ]
 
 // ── Sequential single-hue (ColorBrewer 9-stop) ────────────────────────
 
 export const interpolateBlues = rgbInterpolator([
-  "#f7fbff", "#deebf7", "#c6dbef", "#9ecae1", "#6baed6",
-  "#4292c6", "#2171b5", "#08519c", "#08306b",
+  "#f7fbff",
+  "#deebf7",
+  "#c6dbef",
+  "#9ecae1",
+  "#6baed6",
+  "#4292c6",
+  "#2171b5",
+  "#08519c",
+  "#08306b"
 ])
 
 export const interpolateReds = rgbInterpolator([
-  "#fff5f0", "#fee0d2", "#fcbba1", "#fc9272", "#fb6a4a",
-  "#ef3b2c", "#cb181d", "#a50f15", "#67000d",
+  "#fff5f0",
+  "#fee0d2",
+  "#fcbba1",
+  "#fc9272",
+  "#fb6a4a",
+  "#ef3b2c",
+  "#cb181d",
+  "#a50f15",
+  "#67000d"
 ])
 
 export const interpolateGreens = rgbInterpolator([
-  "#f7fcf5", "#e5f5e0", "#c7e9c0", "#a1d99b", "#74c476",
-  "#41ab5d", "#238b45", "#006d2c", "#00441b",
+  "#f7fcf5",
+  "#e5f5e0",
+  "#c7e9c0",
+  "#a1d99b",
+  "#74c476",
+  "#41ab5d",
+  "#238b45",
+  "#006d2c",
+  "#00441b"
 ])
 
 export const interpolateOranges = rgbInterpolator([
-  "#fff5eb", "#fee6ce", "#fdd0a2", "#fdae6b", "#fd8d3c",
-  "#f16913", "#d94801", "#a63603", "#7f2704",
+  "#fff5eb",
+  "#fee6ce",
+  "#fdd0a2",
+  "#fdae6b",
+  "#fd8d3c",
+  "#f16913",
+  "#d94801",
+  "#a63603",
+  "#7f2704"
 ])
 
 export const interpolatePurples = rgbInterpolator([
-  "#fcfbfd", "#efedf5", "#dadaeb", "#bcbddc", "#9e9ac8",
-  "#807dba", "#6a51a3", "#54278f", "#3f007d",
+  "#fcfbfd",
+  "#efedf5",
+  "#dadaeb",
+  "#bcbddc",
+  "#9e9ac8",
+  "#807dba",
+  "#6a51a3",
+  "#54278f",
+  "#3f007d"
 ])
 
 export const interpolateGreys = rgbInterpolator([
-  "#ffffff", "#f0f0f0", "#d9d9d9", "#bdbdbd", "#969696",
-  "#737373", "#525252", "#252525", "#000000",
+  "#ffffff",
+  "#f0f0f0",
+  "#d9d9d9",
+  "#bdbdbd",
+  "#969696",
+  "#737373",
+  "#525252",
+  "#252525",
+  "#000000"
 ])
 
 // ── Sequential multi-hue (matplotlib palettes, 11-stop subsamples) ────
@@ -149,33 +217,85 @@ export const interpolateGreys = rgbInterpolator([
 // every-other-25% subsamples of the d3 palette plus endpoints.
 
 export const interpolateViridis = rgbInterpolator([
-  "#440154", "#482878", "#3e4989", "#31688e", "#26828e",
-  "#1f9e89", "#35b779", "#6ece58", "#b5de2b", "#fde725",
+  "#440154",
+  "#482878",
+  "#3e4989",
+  "#31688e",
+  "#26828e",
+  "#1f9e89",
+  "#35b779",
+  "#6ece58",
+  "#b5de2b",
+  "#fde725"
 ])
 
 export const interpolatePlasma = rgbInterpolator([
-  "#0d0887", "#41049d", "#6a00a8", "#8f0da4", "#b12a90",
-  "#cb4679", "#e16462", "#f1844b", "#fca636", "#fcce25", "#f0f921",
+  "#0d0887",
+  "#41049d",
+  "#6a00a8",
+  "#8f0da4",
+  "#b12a90",
+  "#cb4679",
+  "#e16462",
+  "#f1844b",
+  "#fca636",
+  "#fcce25",
+  "#f0f921"
 ])
 
 export const interpolateInferno = rgbInterpolator([
-  "#000004", "#160b39", "#420a68", "#6a176e", "#932667",
-  "#bc3754", "#dd513a", "#f3771a", "#fca50a", "#f6d746", "#fcffa4",
+  "#000004",
+  "#160b39",
+  "#420a68",
+  "#6a176e",
+  "#932667",
+  "#bc3754",
+  "#dd513a",
+  "#f3771a",
+  "#fca50a",
+  "#f6d746",
+  "#fcffa4"
 ])
 
 export const interpolateMagma = rgbInterpolator([
-  "#000004", "#140e36", "#3b0f70", "#641a80", "#8c2981",
-  "#b73779", "#de4968", "#f7705c", "#fe9f6d", "#fecf92", "#fcfdbf",
+  "#000004",
+  "#140e36",
+  "#3b0f70",
+  "#641a80",
+  "#8c2981",
+  "#b73779",
+  "#de4968",
+  "#f7705c",
+  "#fe9f6d",
+  "#fecf92",
+  "#fcfdbf"
 ])
 
 export const interpolateCividis = rgbInterpolator([
-  "#00224e", "#123570", "#3b496c", "#575d6d", "#707173",
-  "#8a8678", "#a59c74", "#c3b369", "#e1cc55", "#fee838", "#ffea46",
+  "#00224e",
+  "#123570",
+  "#3b496c",
+  "#575d6d",
+  "#707173",
+  "#8a8678",
+  "#a59c74",
+  "#c3b369",
+  "#e1cc55",
+  "#fee838",
+  "#ffea46"
 ])
 
 export const interpolateTurbo = rgbInterpolator([
-  "#23171b", "#4a58dd", "#3f9ee9", "#46c7af", "#7eed5a",
-  "#cdf134", "#fbb91f", "#f56918", "#c52f06", "#7a0403",
+  "#23171b",
+  "#4a58dd",
+  "#3f9ee9",
+  "#46c7af",
+  "#7eed5a",
+  "#cdf134",
+  "#fbb91f",
+  "#f56918",
+  "#c52f06",
+  "#7a0403"
 ])
 
 export const SEQUENTIAL_INTERPOLATORS: Record<string, (t: number) => string> = {
@@ -190,46 +310,113 @@ export const SEQUENTIAL_INTERPOLATORS: Record<string, (t: number) => string> = {
   inferno: interpolateInferno,
   magma: interpolateMagma,
   cividis: interpolateCividis,
-  turbo: interpolateTurbo,
+  turbo: interpolateTurbo
 }
 
-export function getSequentialInterpolator(scheme: string | undefined): (t: number) => string {
-  return scheme ? (SEQUENTIAL_INTERPOLATORS[scheme] || interpolateBlues) : interpolateBlues
+export function getSequentialInterpolator(
+  scheme: string | undefined
+): (t: number) => string {
+  return scheme
+    ? SEQUENTIAL_INTERPOLATORS[scheme] || interpolateBlues
+    : interpolateBlues
 }
 
 // ── Diverging (ColorBrewer 11-stop) ───────────────────────────────────
 
 export const interpolateRdBu = rgbInterpolator([
-  "#67001f", "#b2182b", "#d6604d", "#f4a582", "#fddbc7",
-  "#f7f7f7", "#d1e5f0", "#92c5de", "#4393c3", "#2166ac", "#053061",
+  "#67001f",
+  "#b2182b",
+  "#d6604d",
+  "#f4a582",
+  "#fddbc7",
+  "#f7f7f7",
+  "#d1e5f0",
+  "#92c5de",
+  "#4393c3",
+  "#2166ac",
+  "#053061"
 ])
 
 export const interpolatePiYG = rgbInterpolator([
-  "#8e0152", "#c51b7d", "#de77ae", "#f1b6da", "#fde0ef",
-  "#f7f7f7", "#e6f5d0", "#b8e186", "#7fbc41", "#4d9221", "#276419",
+  "#8e0152",
+  "#c51b7d",
+  "#de77ae",
+  "#f1b6da",
+  "#fde0ef",
+  "#f7f7f7",
+  "#e6f5d0",
+  "#b8e186",
+  "#7fbc41",
+  "#4d9221",
+  "#276419"
 ])
 
 export const interpolatePRGn = rgbInterpolator([
-  "#40004b", "#762a83", "#9970ab", "#c2a5cf", "#e7d4e8",
-  "#f7f7f7", "#d9f0d3", "#a6dba0", "#5aae61", "#1b7837", "#00441b",
+  "#40004b",
+  "#762a83",
+  "#9970ab",
+  "#c2a5cf",
+  "#e7d4e8",
+  "#f7f7f7",
+  "#d9f0d3",
+  "#a6dba0",
+  "#5aae61",
+  "#1b7837",
+  "#00441b"
 ])
 
 export const interpolateBrBG = rgbInterpolator([
-  "#543005", "#8c510a", "#bf812d", "#dfc27d", "#f6e8c3",
-  "#f5f5f5", "#c7eae5", "#80cdc1", "#35978f", "#01665e", "#003c30",
+  "#543005",
+  "#8c510a",
+  "#bf812d",
+  "#dfc27d",
+  "#f6e8c3",
+  "#f5f5f5",
+  "#c7eae5",
+  "#80cdc1",
+  "#35978f",
+  "#01665e",
+  "#003c30"
 ])
 
 export const interpolateRdYlBu = rgbInterpolator([
-  "#a50026", "#d73027", "#f46d43", "#fdae61", "#fee090",
-  "#ffffbf", "#e0f3f8", "#abd9e9", "#74add1", "#4575b4", "#313695",
+  "#a50026",
+  "#d73027",
+  "#f46d43",
+  "#fdae61",
+  "#fee090",
+  "#ffffbf",
+  "#e0f3f8",
+  "#abd9e9",
+  "#74add1",
+  "#4575b4",
+  "#313695"
 ])
 
 export const interpolateRdYlGn = rgbInterpolator([
-  "#a50026", "#d73027", "#f46d43", "#fdae61", "#fee08b",
-  "#ffffbf", "#d9ef8b", "#a6d96a", "#66bd63", "#1a9850", "#006837",
+  "#a50026",
+  "#d73027",
+  "#f46d43",
+  "#fdae61",
+  "#fee08b",
+  "#ffffbf",
+  "#d9ef8b",
+  "#a6d96a",
+  "#66bd63",
+  "#1a9850",
+  "#006837"
 ])
 
 export const interpolateSpectral = rgbInterpolator([
-  "#9e0142", "#d53e4f", "#f46d43", "#fdae61", "#fee08b",
-  "#ffffbf", "#e6f598", "#abdda4", "#66c2a5", "#3288bd", "#5e4fa2",
+  "#9e0142",
+  "#d53e4f",
+  "#f46d43",
+  "#fdae61",
+  "#fee08b",
+  "#ffffbf",
+  "#e6f598",
+  "#abdda4",
+  "#66c2a5",
+  "#3288bd",
+  "#5e4fa2"
 ])

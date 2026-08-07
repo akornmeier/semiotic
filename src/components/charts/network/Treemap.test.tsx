@@ -11,9 +11,16 @@ let lastNetworkFrameProps = {} as CapturedNetworkFrameProps
 vi.mock("../../stream/StreamNetworkFrame", () => {
   return {
     __esModule: true,
-    default: React.forwardRef<Partial<StreamNetworkFrameHandle>, CapturedNetworkFrameProps>((props, _ref) => {
+    default: React.forwardRef<
+      Partial<StreamNetworkFrameHandle>,
+      CapturedNetworkFrameProps
+    >((props, _ref) => {
       lastNetworkFrameProps = props
-      return <div className="stream-network-frame"><svg /></div>
+      return (
+        <div className="stream-network-frame">
+          <svg />
+        </div>
+      )
     })
   }
 })
@@ -28,10 +35,13 @@ describe("Treemap", () => {
     children: [
       { name: "A", value: 100 },
       { name: "B", value: 200 },
-      { name: "C", children: [
-        { name: "C1", value: 50 },
-        { name: "C2", value: 30 }
-      ]}
+      {
+        name: "C",
+        children: [
+          { name: "C1", value: 50 },
+          { name: "C2", value: 30 }
+        ]
+      }
     ]
   }
   type TreemapData = TreemapProps<typeof sampleData>["data"]
@@ -148,10 +158,7 @@ describe("Treemap", () => {
   it("allows NetworkFrame prop overrides via frameProps", () => {
     render(
       <TooltipProvider>
-        <Treemap
-          data={sampleData}
-          frameProps={{}}
-        />
+        <Treemap data={sampleData} frameProps={{}} />
       </TooltipProvider>
     )
 
@@ -173,7 +180,7 @@ describe("Treemap", () => {
       name: "root",
       children: [
         { name: "A", group: "alpha", value: 100 },
-        { name: "B", group: "beta", value: 50 },
+        { name: "B", group: "beta", value: 50 }
       ]
     }
 
@@ -184,9 +191,10 @@ describe("Treemap", () => {
           colorBy="group"
           colorScheme={["#111111", "#222222"]}
           frameProps={{
-            nodeStyle: (d) => d.depth === 0
-              ? { fill: "transparent", pointerEvents: "none" }
-              : { stroke: "#custom" }
+            nodeStyle: (d) =>
+              d.depth === 0
+                ? { fill: "transparent", pointerEvents: "none" }
+                : { stroke: "#custom" }
           }}
         />
       </TooltipProvider>
@@ -211,7 +219,12 @@ describe("Treemap", () => {
       </TooltipProvider>
     )
 
-    const style = lastNetworkFrameProps.nodeStyle({ depth: 1, data: { name: "A", value: 100 } })
-    expect(style.stroke).toBe("var(--semiotic-cell-border, var(--semiotic-border, #fff))")
+    const style = lastNetworkFrameProps.nodeStyle({
+      depth: 1,
+      data: { name: "A", value: 100 }
+    })
+    expect(style.stroke).toBe(
+      "var(--semiotic-cell-border, var(--semiotic-border, #fff))"
+    )
   })
 })

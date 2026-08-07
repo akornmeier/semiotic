@@ -76,7 +76,9 @@ export interface RibbonGeometryOutput {
  * buildRibbonGeometry({ sx, sTop, sBot, tx, tTop, tBot, cp1X: cx, cp2X: cx })
  * ```
  */
-export function buildRibbonGeometry(input: RibbonGeometryInput): RibbonGeometryOutput {
+export function buildRibbonGeometry(
+  input: RibbonGeometryInput
+): RibbonGeometryOutput {
   const { sx, sTop, sBot, tx, tTop, tBot, cp1X, cp2X } = input
 
   // M-C-L-C-Z: top edge of the band (cubic), down at target, bottom
@@ -87,7 +89,7 @@ export function buildRibbonGeometry(input: RibbonGeometryInput): RibbonGeometryO
     `C${cp1X},${sTop} ${cp2X},${tTop} ${tx},${tTop}`,
     `L${tx},${tBot}`,
     `C${cp2X},${tBot} ${cp1X},${sBot} ${sx},${sBot}`,
-    "Z",
+    "Z"
   ].join(" ")
 
   // Centerline of the band at source/target ends. The particle pool
@@ -101,9 +103,9 @@ export function buildRibbonGeometry(input: RibbonGeometryInput): RibbonGeometryO
       { x: sx, y: sCenter },
       { x: cp1X, y: sCenter },
       { x: cp2X, y: tCenter },
-      { x: tx, y: tCenter },
+      { x: tx, y: tCenter }
     ],
-    halfWidth: (sBot - sTop) / 2,
+    halfWidth: (sBot - sTop) / 2
   }
   return { pathD, bezier }
 }

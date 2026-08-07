@@ -5,7 +5,7 @@ import {
   NetworkAccessibleDataTable,
   computeCanvasAriaLabel,
   computeNetworkAriaLabel,
-  extractAllRows,
+  extractAllRows
 } from "./AccessibleDataTable"
 import type { Datum } from "../charts/shared/datumTypes"
 
@@ -35,7 +35,7 @@ describe("computeCanvasAriaLabel", () => {
   it("counts single node type", () => {
     const scene = [
       { type: "point", x: 1, y: 2 },
-      { type: "point", x: 3, y: 4 },
+      { type: "point", x: 3, y: 4 }
     ]
     expect(computeCanvasAriaLabel(scene, "XY")).toBe("XY, 2 points")
   })
@@ -43,24 +43,34 @@ describe("computeCanvasAriaLabel", () => {
   it("skips explicitly non-interactive null-datum nodes", () => {
     const scene = [
       { type: "wedge", datum: null },
-      { type: "wedge", datum: { category: "A", value: 10 } },
+      { type: "wedge", datum: { category: "A", value: 10 } }
     ]
     expect(computeCanvasAriaLabel(scene, "gauge")).toBe("gauge, 1 wedges")
   })
 
   it("reports empty when only non-interactive null-datum nodes are present", () => {
-    expect(computeCanvasAriaLabel([{ type: "wedge", datum: null }], "gauge")).toBe("gauge, empty")
+    expect(
+      computeCanvasAriaLabel([{ type: "wedge", datum: null }], "gauge")
+    ).toBe("gauge, empty")
   })
 
   it("counts multiple node types in stable order", () => {
     const scene = [
       { type: "rect", x: 0, y: 0, w: 10, h: 10 },
       { type: "point", x: 1, y: 2 },
-      { type: "line", path: [[0, 0], [1, 1]] },
-      { type: "rect", x: 10, y: 0, w: 10, h: 10 },
+      {
+        type: "line",
+        path: [
+          [0, 0],
+          [1, 1]
+        ]
+      },
+      { type: "rect", x: 10, y: 0, w: 10, h: 10 }
     ]
     // Order: point, line, then rect (per typeOrder)
-    expect(computeCanvasAriaLabel(scene, "XY")).toBe("XY, 1 points, 1 lines, 2 bars")
+    expect(computeCanvasAriaLabel(scene, "XY")).toBe(
+      "XY, 1 points, 1 lines, 2 bars"
+    )
   })
 
   it("handles unknown node types gracefully", () => {
@@ -77,8 +87,19 @@ describe("computeCanvasAriaLabel", () => {
   })
 
   it("handles all known types", () => {
-    const allTypes = ["point", "line", "area", "rect", "heatcell", "circle", "candlestick", "wedge", "arc", "geoarea"]
-    const scene = allTypes.map(type => ({ type }))
+    const allTypes = [
+      "point",
+      "line",
+      "area",
+      "rect",
+      "heatcell",
+      "circle",
+      "candlestick",
+      "wedge",
+      "arc",
+      "geoarea"
+    ]
+    const scene = allTypes.map((type) => ({ type }))
     const result = computeCanvasAriaLabel(scene, "all")
     expect(result).toContain("1 points")
     expect(result).toContain("1 lines")
@@ -93,7 +114,11 @@ describe("computeCanvasAriaLabel", () => {
   })
 
   it("handles massive scene arrays without crashing", () => {
-    const scene = Array.from({ length: 100_000 }, (_, i) => ({ type: "point", x: i, y: i }))
+    const scene = Array.from({ length: 100_000 }, (_, i) => ({
+      type: "point",
+      x: i,
+      y: i
+    }))
     const result = computeCanvasAriaLabel(scene, "XY")
     expect(result).toBe("XY, 100000 points")
   })
@@ -115,7 +140,9 @@ describe("computeNetworkAriaLabel", () => {
   })
 
   it("both", () => {
-    expect(computeNetworkAriaLabel(42, 100, "sankey")).toBe("sankey, 42 nodes, 100 edges")
+    expect(computeNetworkAriaLabel(42, 100, "sankey")).toBe(
+      "sankey, 42 nodes, 100 edges"
+    )
   })
 
   it("handles negative counts gracefully", () => {
@@ -139,15 +166,21 @@ describe("AccessibleDataTable styling hooks", () => {
 
     fireEvent.click(screen.getByRole("button", { name: /view data summary/i }))
 
-    const region = screen.getByRole("region", { name: /data summary for line chart/i })
+    const region = screen.getByRole("region", {
+      name: /data summary for line chart/i
+    })
     expect(region).toHaveClass("semiotic-accessible-data-table")
     expect(region).toHaveClass("semiotic-accessible-data-table-visible")
     expect(region.getAttribute("style")).toContain("--semiotic-data-table-bg")
-    expect(region.getAttribute("style")).toContain("--semiotic-data-table-z-index")
-    expect(screen.getByRole("button", { name: /close data summary/i })).toHaveClass(
-      "semiotic-accessible-data-table-close"
+    expect(region.getAttribute("style")).toContain(
+      "--semiotic-data-table-z-index"
     )
-    expect(screen.getByRole("table")).toHaveClass("semiotic-accessible-data-table-table")
+    expect(
+      screen.getByRole("button", { name: /close data summary/i })
+    ).toHaveClass("semiotic-accessible-data-table-close")
+    expect(screen.getByRole("table")).toHaveClass(
+      "semiotic-accessible-data-table-table"
+    )
   })
 
   it("renders the same public hook plus network marker for network tables", () => {
@@ -162,7 +195,9 @@ describe("AccessibleDataTable styling hooks", () => {
 
     fireEvent.click(screen.getByRole("button", { name: /view data summary/i }))
 
-    const region = screen.getByRole("region", { name: /data summary for network chart/i })
+    const region = screen.getByRole("region", {
+      name: /data summary for network chart/i
+    })
     expect(region).toHaveClass("semiotic-accessible-data-table")
     expect(region).toHaveClass("semiotic-accessible-data-table-visible")
     expect(region).toHaveClass("semiotic-accessible-data-table-network")
@@ -181,27 +216,27 @@ describe("NetworkAccessibleDataTable semantic rows", () => {
             id: "innovation",
             datum: {
               id: "innovation",
-              internalLayoutValue: "must stay hidden",
+              internalLayoutValue: "must stay hidden"
             },
             accessibleDatum: {
-              Name: "Ignored because tableFields wins",
+              Name: "Ignored because tableFields wins"
             },
             accessibility: {
               label: "Palace chapter: innovation",
               tableFields: {
                 Chapter: "I",
                 Title: "The tools got better",
-                Summary: "Measurement changes what the palace can see",
-              },
-            },
+                Summary: "Measurement changes what the palace can see"
+              }
+            }
           },
           {
             type: "rect",
             id: "court",
             datum: { id: "court", internalRoomIndex: "must stay hidden too" },
             accessibleDatum: { Name: "Court", Kind: "room" },
-            label: "Palace room: court",
-          },
+            label: "Palace room: court"
+          }
         ]}
         edges={[
           {
@@ -210,16 +245,16 @@ describe("NetworkAccessibleDataTable semantic rows", () => {
               source: "innovation",
               target: "court",
               value: 2,
-              internalSpline: "must stay hidden on edges",
+              internalSpline: "must stay hidden on edges"
             },
             accessibility: {
               label: "Evidence connects innovation to the court",
               tableFields: {
                 Relationship: "evidence supports setting",
-                Evidence: "measurement",
-              },
-            },
-          },
+                Evidence: "measurement"
+              }
+            }
+          }
         ]}
       />
     )
@@ -227,19 +262,27 @@ describe("NetworkAccessibleDataTable semantic rows", () => {
     fireEvent.click(screen.getByRole("button", { name: /view data summary/i }))
 
     const nodeTable = screen.getByRole("table", {
-      name: /node data and degree summary/i,
+      name: /node data and degree summary/i
     })
-    expect(within(nodeTable).getByText("The tools got better")).toBeInTheDocument()
+    expect(
+      within(nodeTable).getByText("The tools got better")
+    ).toBeInTheDocument()
     expect(within(nodeTable).getByText("Court")).toBeInTheDocument()
-    expect(within(nodeTable).getByRole("columnheader", { name: "degree" })).toBeInTheDocument()
-    expect(within(nodeTable).getByRole("row", { name: "Palace chapter: innovation" })).toBeInTheDocument()
+    expect(
+      within(nodeTable).getByRole("columnheader", { name: "degree" })
+    ).toBeInTheDocument()
+    expect(
+      within(nodeTable).getByRole("row", { name: "Palace chapter: innovation" })
+    ).toBeInTheDocument()
 
     const edgeTable = screen.getByRole("table", { name: /edge data/i })
-    expect(within(edgeTable).getByText("evidence supports setting")).toBeInTheDocument()
+    expect(
+      within(edgeTable).getByText("evidence supports setting")
+    ).toBeInTheDocument()
     expect(within(edgeTable).getByText("measurement")).toBeInTheDocument()
     expect(
       within(edgeTable).getByRole("row", {
-        name: "Evidence connects innovation to the court",
+        name: "Evidence connects innovation to the court"
       })
     ).toBeInTheDocument()
 
@@ -259,8 +302,8 @@ describe("NetworkAccessibleDataTable semantic rows", () => {
         edges={[
           {
             type: "line",
-            datum: { source: "archive", target: "court", relation: "informs" },
-          },
+            datum: { source: "archive", target: "court", relation: "informs" }
+          }
         ]}
       />
     )
@@ -282,26 +325,49 @@ describe("AccessibleDataTable — focus & pagination", () => {
     {
       type: "line",
       path: Array.from({ length: n }, (_, i) => [i, i]),
-      datum: Array.from({ length: n }, (_, i) => ({ month: i + 1, sales: 100 * (i + 1) })),
-    },
+      datum: Array.from({ length: n }, (_, i) => ({
+        month: i + 1,
+        sales: 100 * (i + 1)
+      }))
+    }
   ]
 
   it("does NOT auto-expand when focus bubbles up from the trigger button", () => {
-    render(<AccessibleDataTable tableId="t1" chartType="line chart" scene={lineScene(3)} />)
+    render(
+      <AccessibleDataTable
+        tableId="t1"
+        chartType="line chart"
+        scene={lineScene(3)}
+      />
+    )
     // Focusing the inner button (target !== region container) must not expand.
     fireEvent.focus(screen.getByRole("button", { name: /view data summary/i }))
     expect(screen.queryByRole("table")).toBeNull()
   })
 
   it("auto-expands when the region container itself receives focus (skip-link path)", () => {
-    render(<AccessibleDataTable tableId="t2" chartType="line chart" scene={lineScene(3)} />)
-    const region = screen.getByRole("region", { name: /data summary for line chart/i })
+    render(
+      <AccessibleDataTable
+        tableId="t2"
+        chartType="line chart"
+        scene={lineScene(3)}
+      />
+    )
+    const region = screen.getByRole("region", {
+      name: /data summary for line chart/i
+    })
     fireEvent.focus(region) // target === currentTarget
     expect(screen.getByRole("table")).toBeInTheDocument()
   })
 
   it("pages through rows beyond the initial sample via Show more", () => {
-    render(<AccessibleDataTable tableId="t3" chartType="line chart" scene={lineScene(40)} />)
+    render(
+      <AccessibleDataTable
+        tableId="t3"
+        chartType="line chart"
+        scene={lineScene(40)}
+      />
+    )
     fireEvent.click(screen.getByRole("button", { name: /view data summary/i }))
 
     // Initial sample is 5 rows (+1 header row).
@@ -319,7 +385,13 @@ describe("AccessibleDataTable — focus & pagination", () => {
   })
 
   it("resets paging back to the initial sample after the panel collapses", () => {
-    render(<AccessibleDataTable tableId="t4" chartType="line chart" scene={lineScene(40)} />)
+    render(
+      <AccessibleDataTable
+        tableId="t4"
+        chartType="line chart"
+        scene={lineScene(40)}
+      />
+    )
     fireEvent.click(screen.getByRole("button", { name: /view data summary/i }))
     fireEvent.click(screen.getByRole("button", { name: /show .* more rows/i }))
     expect(screen.getAllByRole("row")).toHaveLength(30 + 1)
@@ -337,28 +409,36 @@ describe("extractAllRows — surfaces raw data, not pixels", () => {
   it("emits a scatter point's raw datum fields, not pixel x/y", () => {
     // The scene node carries pixel x/y for rendering; the table must show data.
     const rows = extractAllRows([
-      { type: "point", x: 412, y: 88, datum: { month: 1, sales: 4200 } },
+      { type: "point", x: 412, y: 88, datum: { month: 1, sales: 4200 } }
     ])
-    expect(rows).toEqual([{ label: "Point", values: { month: 1, sales: 4200 } }])
+    expect(rows).toEqual([
+      { label: "Point", values: { month: 1, sales: 4200 } }
+    ])
   })
 
   it("emits each line vertex from the datum array (data, not path pixels)", () => {
     const rows = extractAllRows([
       {
         type: "line",
-        path: [[0, 0], [50, 50]], // pixel path — must be ignored
-        datum: [{ month: 1, sales: 4200 }, { month: 2, sales: 5100 }],
-      },
+        path: [
+          [0, 0],
+          [50, 50]
+        ], // pixel path — must be ignored
+        datum: [
+          { month: 1, sales: 4200 },
+          { month: 2, sales: 5100 }
+        ]
+      }
     ])
     expect(rows).toEqual([
       { label: "Line point", values: { month: 1, sales: 4200 } },
-      { label: "Line point", values: { month: 2, sales: 5100 } },
+      { label: "Line point", values: { month: 2, sales: 5100 } }
     ])
   })
 
   it("emits area vertices from the datum array", () => {
     const rows = extractAllRows([
-      { type: "area", topPath: [[0, 0]], datum: [{ x: 1, y: 2 }] },
+      { type: "area", topPath: [[0, 0]], datum: [{ x: 1, y: 2 }] }
     ])
     expect(rows).toEqual([{ label: "Area point", values: { x: 1, y: 2 } }])
   })
@@ -368,9 +448,11 @@ describe("extractAllRows — surfaces raw data, not pixels", () => {
     // are decorative duplicates and must not double-count.
     const rows = extractAllRows([
       { type: "line", path: [[0, 0]], datum: [{ month: 1, sales: 4200 }] },
-      { type: "point", x: 412, y: 88, datum: { month: 1, sales: 4200 } },
+      { type: "point", x: 412, y: 88, datum: { month: 1, sales: 4200 } }
     ])
-    expect(rows).toEqual([{ label: "Line point", values: { month: 1, sales: 4200 } }])
+    expect(rows).toEqual([
+      { label: "Line point", values: { month: 1, sales: 4200 } }
+    ])
   })
 
   it("emits a candlestick's raw OHLC datum, not undefined node fields", () => {
@@ -378,16 +460,26 @@ describe("extractAllRows — surfaces raw data, not pixels", () => {
     const rows = extractAllRows([
       {
         type: "candlestick",
-        x: 100, openY: 50, closeY: 20, highY: 10, lowY: 60,
-        datum: { date: "2024-01-01", open: 10, high: 15, low: 8, close: 12 },
-      },
+        x: 100,
+        openY: 50,
+        closeY: 20,
+        highY: 10,
+        lowY: 60,
+        datum: { date: "2024-01-01", open: 10, high: 15, low: 8, close: 12 }
+      }
     ])
-    expect(rows[0].values).toEqual({ date: "2024-01-01", open: 10, high: 15, low: 8, close: 12 })
+    expect(rows[0].values).toEqual({
+      date: "2024-01-01",
+      open: 10,
+      high: 15,
+      low: 8,
+      close: 12
+    })
   })
 
   it("falls back to the rendered cell value when a heatcell datum omits it", () => {
     const rows = extractAllRows([
-      { type: "heatcell", x: 5, y: 9, value: 42, datum: { row: "A", col: "B" } },
+      { type: "heatcell", x: 5, y: 9, value: 42, datum: { row: "A", col: "B" } }
     ])
     expect(rows[0].values).toEqual({ row: "A", col: "B", value: 42 })
   })
@@ -396,14 +488,14 @@ describe("extractAllRows — surfaces raw data, not pixels", () => {
     const rich = extractAllRows([
       {
         type: "rect",
-        datum: { category: "A", value: 42, share: 0.42, label: "Alpha" },
-      },
+        datum: { category: "A", value: 42, share: 0.42, label: "Alpha" }
+      }
     ])
     expect(rich[0].values).toEqual({
       category: "A",
       value: 42,
       share: 0.42,
-      label: "Alpha",
+      label: "Alpha"
     })
 
     const projected = extractAllRows([
@@ -411,27 +503,32 @@ describe("extractAllRows — surfaces raw data, not pixels", () => {
         type: "rect",
         datum: { category: "A", value: 42, internal: "omit" },
         accessibility: {
-          tableFields: { category: "A", value: 42, share: 0.42 },
-        },
-      },
+          tableFields: { category: "A", value: 42, share: 0.42 }
+        }
+      }
     ])
     expect(projected[0].values).toEqual({
       category: "A",
       value: 42,
-      share: 0.42,
+      share: 0.42
     })
   })
 
   it("skips synthetic underscore-prefixed keys", () => {
     const rows = extractAllRows([
-      { type: "point", x: 1, y: 2, datum: { month: 1, _transitionKey: "k", _decayOpacity: 0.5 } },
+      {
+        type: "point",
+        x: 1,
+        y: 2,
+        datum: { month: 1, _transitionKey: "k", _decayOpacity: 0.5 }
+      }
     ])
     expect(rows[0].values).toEqual({ month: 1 })
   })
 
   it("preserves a falsy-but-valid 0 value", () => {
     const rows = extractAllRows([
-      { type: "point", x: 1, y: 2, datum: { month: 0, sales: 4200 } },
+      { type: "point", x: 1, y: 2, datum: { month: 0, sales: 4200 } }
     ])
     expect(rows[0].values).toEqual({ month: 0, sales: 4200 })
   })
@@ -453,23 +550,37 @@ describe("extractAllRows — data shape resilience (never throws)", () => {
   })
 
   it("handles a line whose datum is not an array", () => {
-    expect(extractAllRows([{ type: "line", path: [[0, 0]], datum: "not-an-array" }])).toEqual([])
+    expect(
+      extractAllRows([{ type: "line", path: [[0, 0]], datum: "not-an-array" }])
+    ).toEqual([])
   })
 
   it("drops non-finite and non-primitive datum fields", () => {
     const rows = extractAllRows([
-      { type: "point", x: 1, y: 2, datum: { a: Infinity, b: NaN, c: { nested: 1 }, d: 5 } },
+      {
+        type: "point",
+        x: 1,
+        y: 2,
+        datum: { a: Infinity, b: NaN, c: { nested: 1 }, d: 5 }
+      }
     ])
     expect(rows[0].values).toEqual({ d: 5 })
   })
 
   it("keeps the rect aggregate-value fallbacks", () => {
-    expect(extractAllRows([{ type: "rect", datum: { __aggregateValue: 99 } }])[0].values.value).toBe(99)
-    expect(extractAllRows([{ type: "rect", datum: { total: 50 } }])[0].values.value).toBe(50)
+    expect(
+      extractAllRows([{ type: "rect", datum: { __aggregateValue: 99 } }])[0]
+        .values.value
+    ).toBe(99)
+    expect(
+      extractAllRows([{ type: "rect", datum: { total: 50 } }])[0].values.value
+    ).toBe(50)
   })
 
   it("preserves a wedge category of 0", () => {
-    const rows = extractAllRows([{ type: "wedge", datum: { category: 0, value: 100 } }])
+    const rows = extractAllRows([
+      { type: "wedge", datum: { category: 0, value: 100 } }
+    ])
     expect(rows[0].values).toEqual({ category: 0, value: 100 })
   })
 
@@ -492,7 +603,9 @@ describe("computeFieldStats resilience", () => {
   }
 
   // Replicate the production logic for direct testing
-  function computeFieldStats(rows: Array<{ values?: Datum } | null>): TestFieldStats[] {
+  function computeFieldStats(
+    rows: Array<{ values?: Datum } | null>
+  ): TestFieldStats[] {
     if (!rows || rows.length === 0) return []
     const fieldNames = new Set<string>()
     for (const r of rows) {
@@ -516,16 +629,30 @@ describe("computeFieldStats resilience", () => {
         }
       }
       if (nums.length > 0) {
-        let min = nums[0], max = nums[0], sum = 0
+        let min = nums[0],
+          max = nums[0],
+          sum = 0
         for (const n of nums) {
           if (n < min) min = n
           if (n > max) max = n
           sum += n
         }
-        stats.push({ name, count: nums.length, numeric: true, min, max, mean: sum / nums.length })
+        stats.push({
+          name,
+          count: nums.length,
+          numeric: true,
+          min,
+          max,
+          mean: sum / nums.length
+        })
       } else if (strs.size > 0) {
         const unique = Array.from(strs)
-        stats.push({ name, count: unique.length, numeric: false, uniqueValues: unique.slice(0, 5) })
+        stats.push({
+          name,
+          count: unique.length,
+          numeric: false,
+          uniqueValues: unique.slice(0, 5)
+        })
       }
     }
     return stats
@@ -538,7 +665,7 @@ describe("computeFieldStats resilience", () => {
   it("handles rows with all null/undefined values", () => {
     const rows = [
       { values: { x: null, y: undefined } },
-      { values: { x: null, y: undefined } },
+      { values: { x: null, y: undefined } }
     ]
     // All values are null/undefined — no stats produced
     expect(computeFieldStats(rows)).toEqual([])
@@ -547,7 +674,7 @@ describe("computeFieldStats resilience", () => {
   it("handles rows with all empty string values", () => {
     const rows = [
       { values: { name: "", category: "" } },
-      { values: { name: "", category: "" } },
+      { values: { name: "", category: "" } }
     ]
     expect(computeFieldStats(rows)).toEqual([])
   })
@@ -556,7 +683,7 @@ describe("computeFieldStats resilience", () => {
     const rows = [
       { values: { x: 10 } },
       { values: { x: "hello" } },
-      { values: { x: 20 } },
+      { values: { x: 20 } }
     ]
     // Numbers win: "hello" is not a number, ignored by numeric branch
     // Actually: loop collects nums=10,20 and strs={"hello"}
@@ -573,7 +700,7 @@ describe("computeFieldStats resilience", () => {
     const rows = [
       { values: { x: NaN } },
       { values: { x: 5 } },
-      { values: { x: NaN } },
+      { values: { x: NaN } }
     ]
     const stats = computeFieldStats(rows)
     expect(stats[0].count).toBe(1)
@@ -584,7 +711,7 @@ describe("computeFieldStats resilience", () => {
     const rows = [
       { values: { x: Infinity } },
       { values: { x: 5 } },
-      { values: { x: -Infinity } },
+      { values: { x: -Infinity } }
     ]
     const stats = computeFieldStats(rows)
     expect(stats[0].count).toBe(1) // only 5 is finite
@@ -596,7 +723,7 @@ describe("computeFieldStats resilience", () => {
     const rows = [
       { values: { flag: true } },
       { values: { flag: false } },
-      { values: { flag: true } },
+      { values: { flag: true } }
     ]
     const stats = computeFieldStats(rows)
     expect(stats[0].numeric).toBe(false)
@@ -645,7 +772,7 @@ describe("computeFieldStats resilience", () => {
 
   it("limits uniqueValues to 5", () => {
     const rows = Array.from({ length: 20 }, (_, i) => ({
-      values: { cat: `category-${i}` },
+      values: { cat: `category-${i}` }
     }))
     const stats = computeFieldStats(rows)
     expect(stats[0].uniqueValues!.length).toBe(5)
@@ -657,7 +784,7 @@ describe("computeFieldStats resilience", () => {
     const rows = [
       { values: { a: 1, b: 10 } },
       { values: { b: 20 } },
-      { values: { a: 3 } },
+      { values: { a: 3 } }
     ]
     const stats = computeFieldStats(rows)
     const aStats = stats.find((s) => s.name === "a")
@@ -670,7 +797,7 @@ describe("computeFieldStats resilience", () => {
     const rows = [
       { values: { x: 0 } },
       { values: { x: 0 } },
-      { values: { x: 10 } },
+      { values: { x: 10 } }
     ]
     const stats = computeFieldStats(rows)
     expect(stats[0].count).toBe(3)
@@ -720,8 +847,15 @@ describe("fmt helper resilience", () => {
 // ── Network degree distribution resilience ──────────────────────────────
 
 describe("network degree distribution", () => {
-  type NetworkEndpoint = string | number | ({ id?: string | number } & Record<string, unknown>) | null | undefined
-  function computeDegrees(edges: Array<{ source?: NetworkEndpoint; target?: NetworkEndpoint }>): Map<string | number, number> {
+  type NetworkEndpoint =
+    | string
+    | number
+    | ({ id?: string | number } & Record<string, unknown>)
+    | null
+    | undefined
+  function computeDegrees(
+    edges: Array<{ source?: NetworkEndpoint; target?: NetworkEndpoint }>
+  ): Map<string | number, number> {
     const degreeMap = new Map<string | number, number>()
     for (const e of edges) {
       const src = typeof e.source === "object" ? e.source?.id : e.source
@@ -744,7 +878,10 @@ describe("network degree distribution", () => {
   })
 
   it("handles edges with string source/target", () => {
-    const edges = [{ source: "a", target: "b" }, { source: "a", target: "c" }]
+    const edges = [
+      { source: "a", target: "b" },
+      { source: "a", target: "c" }
+    ]
     const degrees = computeDegrees(edges)
     expect(degrees.get("a")).toBe(2)
     expect(degrees.get("b")).toBe(1)
@@ -755,7 +892,7 @@ describe("network degree distribution", () => {
     const edges = [
       { source: null, target: "b" },
       { source: "a", target: undefined },
-      { source: null, target: null },
+      { source: null, target: null }
     ]
     const degrees = computeDegrees(edges)
     expect(degrees.get("b")).toBe(1)
@@ -772,7 +909,10 @@ describe("network degree distribution", () => {
   })
 
   it("handles numeric source/target IDs", () => {
-    const edges = [{ source: 1, target: 2 }, { source: 1, target: 3 }]
+    const edges = [
+      { source: 1, target: 2 },
+      { source: 1, target: 3 }
+    ]
     const degrees = computeDegrees(edges)
     // typeof 1 !== "object", so raw number is used as key
     expect(degrees.get(1)).toBe(2)

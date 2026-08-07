@@ -1,16 +1,12 @@
-import {
-  PhysicsPipelineStore
-} from "../stream/physics/PhysicsPipelineStore"
-import {
-  renderPhysicsSettledSVG
-} from "../stream/physics/PhysicsSettledSVG"
-import {
-  buildEvidence,
-  type EvidenceSink
-} from "./renderEvidence"
+import { PhysicsPipelineStore } from "../stream/physics/PhysicsPipelineStore"
+import { renderPhysicsSettledSVG } from "../stream/physics/PhysicsSettledSVG"
+import { buildEvidence, type EvidenceSink } from "./renderEvidence"
 import type { StaticPhysicsFrameProps } from "./staticSVGChrome"
 
-export function renderPhysicsFrame(props: StaticPhysicsFrameProps, sink?: EvidenceSink): string {
+export function renderPhysicsFrame(
+  props: StaticPhysicsFrameProps,
+  sink?: EvidenceSink
+): string {
   const size = props.size ?? [props.width ?? 600, props.height ?? 400]
   const store = new PhysicsPipelineStore(props.config)
   if (Array.isArray(props.initialSpawns) && props.initialSpawns.length > 0) {
@@ -37,7 +33,9 @@ export function renderPhysicsFrame(props: StaticPhysicsFrameProps, sink?: Eviden
       description: props.description,
       annotations: [],
       extraWarnings: [
-        ...(result.scene.sceneNodes.length === 0 ? ["PHYSICS_EMPTY_SCENE"] : []),
+        ...(result.scene.sceneNodes.length === 0
+          ? ["PHYSICS_EMPTY_SCENE"]
+          : []),
         ...result.scene.evidence.warnings
       ]
     })

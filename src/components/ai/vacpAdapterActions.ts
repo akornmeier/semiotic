@@ -3,7 +3,7 @@ import {
   isRecord,
   jsonSafe,
   safeRecord,
-  stableHash,
+  stableHash
 } from "./vacpAdapterRuntime"
 import {
   SEMIOTIC_VACP_ACTIVATE_NAVIGATION_ACTION,
@@ -16,12 +16,9 @@ import {
   type RuntimeAction,
   type RuntimeModelBase,
   type SelectionModel,
-  type SemioticVACPRefs,
+  type SemioticVACPRefs
 } from "./vacpAdapterTypes"
-import {
-  VACP_DATA_SCHEMA_ACTION,
-  type VacpDataSchemaDetail,
-} from "./vacpTypes"
+import { VACP_DATA_SCHEMA_ACTION, type VacpDataSchemaDetail } from "./vacpTypes"
 
 function addRuntimeAction(
   actions: RuntimeAction[],
@@ -126,14 +123,9 @@ function intervalFields(
       !Number.isFinite(range[0]) ||
       !Number.isFinite(range[1])
     ) {
-      throw new Error(
-        `Interval selection field "${field}" requires [min,max].`
-      )
+      throw new Error(`Interval selection field "${field}" requires [min,max].`)
     }
-    fields[field] = [
-      Math.min(range[0], range[1]),
-      Math.max(range[0], range[1]),
-    ]
+    fields[field] = [Math.min(range[0], range[1]), Math.max(range[0], range[1])]
   }
   return fields
 }
@@ -164,9 +156,7 @@ function navigationMatch(
       !Object.prototype.hasOwnProperty.call(value, field) ||
       !isStableMatchValue(value[field])
     ) {
-      throw new Error(
-        `params.match requires a primitive value for "${field}".`
-      )
+      throw new Error(`params.match requires a primitive value for "${field}".`)
     }
     match[field] =
       value[field] instanceof Date ? value[field].toISOString() : value[field]
@@ -194,10 +184,10 @@ export function buildRuntimeActions(
           properties: {
             handleRef: { type: "string", enum: handleRefs },
             detail: { type: "string", enum: ["columns", "full"] },
-            sampleRows: { type: "number", minimum: 1 },
+            sampleRows: { type: "number", minimum: 1 }
           },
-          required: ["handleRef"],
-        },
+          required: ["handleRef"]
+        }
       },
       execute(params) {
         const payload = requiredRecord(params, VACP_DATA_SCHEMA_ACTION)
@@ -207,16 +197,15 @@ export function buildRuntimeActions(
         const handle = model.dataHandles.find(
           (candidate) => candidate.ref === payload.handleRef
         )
-        if (!handle) throw new Error(`Unknown DataHandle "${payload.handleRef}".`)
+        if (!handle)
+          throw new Error(`Unknown DataHandle "${payload.handleRef}".`)
         const detail: VacpDataSchemaDetail =
           payload.detail === undefined || payload.detail === "columns"
             ? "columns"
             : payload.detail === "full"
               ? "full"
               : (() => {
-                  throw new Error(
-                    'params.detail must be "columns" or "full".'
-                  )
+                  throw new Error('params.detail must be "columns" or "full".')
                 })()
         const requested =
           typeof payload.sampleRows === "number" &&
@@ -225,17 +214,14 @@ export function buildRuntimeActions(
             : detail === "full"
               ? 1000
               : Math.min(handle.rows.length, 1000)
-        const maximum = positiveInteger(
-          options.dataAccess?.maxSchemaRows,
-          5000
-        )
+        const maximum = positiveInteger(options.dataAccess?.maxSchemaRows, 5000)
         return buildDataSchema({
           handleRef: handle.ref,
           rows: handle.rows,
           detail,
-          sampleRows: Math.min(requested, maximum),
+          sampleRows: Math.min(requested, maximum)
         })
-      },
+      }
     })
   }
 
@@ -252,10 +238,10 @@ export function buildRuntimeActions(
           properties: {
             handleRef: { type: "string", enum: handleRefs },
             offset: { type: "number", minimum: 0 },
-            limit: { type: "number", minimum: 1 },
+            limit: { type: "number", minimum: 1 }
           },
-          required: ["handleRef"],
-        },
+          required: ["handleRef"]
+        }
       },
       execute(params) {
         const payload = requiredRecord(
@@ -268,15 +254,13 @@ export function buildRuntimeActions(
         const handle = model.dataHandles.find(
           (candidate) => candidate.ref === payload.handleRef
         )
-        if (!handle) throw new Error(`Unknown DataHandle "${payload.handleRef}".`)
+        if (!handle)
+          throw new Error(`Unknown DataHandle "${payload.handleRef}".`)
         const offset =
           typeof payload.offset === "number" && Number.isFinite(payload.offset)
             ? Math.max(0, Math.floor(payload.offset))
             : 0
-        const maximum = positiveInteger(
-          options.dataAccess?.maxSampleRows,
-          50
-        )
+        const maximum = positiveInteger(options.dataAccess?.maxSampleRows, 50)
         const requested =
           typeof payload.limit === "number" && Number.isFinite(payload.limit)
             ? Math.max(1, Math.floor(payload.limit))
@@ -289,9 +273,9 @@ export function buildRuntimeActions(
           limit,
           rowCount: handle.rows.length,
           rows: jsonSafe(rows, { maxArrayLength: maximum }),
-          truncated: offset + rows.length < handle.rows.length,
+          truncated: offset + rows.length < handle.rows.length
         }
-      },
+      }
     })
   }
 
@@ -299,10 +283,7 @@ export function buildRuntimeActions(
   const pointSelections = model.selections.filter((selection) =>
     selection.modes.has("point")
   )
-  if (
-    pointSelections.length &&
-    options.selectionActions?.setPointSelection
-  ) {
+  if (pointSelections.length && options.selectionActions?.setPointSelection) {
     addRuntimeAction(actions, {
       descriptor: {
         name: SEMIOTIC_VACP_SET_POINT_SELECTION_ACTION,
@@ -315,23 +296,19 @@ export function buildRuntimeActions(
           properties: {
             selectionRef: {
               type: "string",
-              enum: pointSelections.map((selection) => selection.ref),
+              enum: pointSelections.map((selection) => selection.ref)
             },
-            fields: { type: "object" },
+            fields: { type: "object" }
           },
-          required: ["selectionRef", "fields"],
-        },
+          required: ["selectionRef", "fields"]
+        }
       },
       async execute(params) {
         const payload = requiredRecord(
           params,
           SEMIOTIC_VACP_SET_POINT_SELECTION_ACTION
         )
-        const selection = selectionForParams(
-          payload,
-          model.selections,
-          "point"
-        )
+        const selection = selectionForParams(payload, model.selections, "point")
         const fields = pointFields(payload.fields, selection.fields)
         await options.selectionActions?.setPointSelection?.(
           selection.name,
@@ -339,7 +316,7 @@ export function buildRuntimeActions(
           fields
         )
         return { selectionRef: selection.ref, fields }
-      },
+      }
     })
   }
 
@@ -362,12 +339,12 @@ export function buildRuntimeActions(
           properties: {
             selectionRef: {
               type: "string",
-              enum: intervalSelections.map((selection) => selection.ref),
+              enum: intervalSelections.map((selection) => selection.ref)
             },
-            fields: { type: "object" },
+            fields: { type: "object" }
           },
-          required: ["selectionRef", "fields"],
-        },
+          required: ["selectionRef", "fields"]
+        }
       },
       async execute(params) {
         const payload = requiredRecord(
@@ -386,7 +363,7 @@ export function buildRuntimeActions(
           fields
         )
         return { selectionRef: selection.ref, fields }
-      },
+      }
     })
   }
 
@@ -401,10 +378,10 @@ export function buildRuntimeActions(
         parameters: {
           type: "object",
           properties: {
-            selectionRef: { type: "string", enum: selectionRefs },
+            selectionRef: { type: "string", enum: selectionRefs }
           },
-          required: ["selectionRef"],
-        },
+          required: ["selectionRef"]
+        }
       },
       async execute(params) {
         const payload = requiredRecord(
@@ -414,7 +391,7 @@ export function buildRuntimeActions(
         const selection = selectionForParams(payload, model.selections)
         await options.selectionActions?.clearSelection?.(selection.name)
         return { selectionRef: selection.ref, cleared: true }
-      },
+      }
     })
   }
 
@@ -439,12 +416,12 @@ export function buildRuntimeActions(
           properties: {
             navigationRef: {
               type: "string",
-              enum: navigations.map((navigation) => navigation.ref),
+              enum: navigations.map((navigation) => navigation.ref)
             },
-            match: { type: "object" },
+            match: { type: "object" }
           },
-          required: ["navigationRef", "match"],
-        },
+          required: ["navigationRef", "match"]
+        }
       },
       execute(params) {
         const payload = requiredRecord(
@@ -472,9 +449,9 @@ export function buildRuntimeActions(
         return {
           navigationRef: navigation.ref,
           targetRef: navigation.index.targetRef(match),
-          match,
+          match
         }
-      },
+      }
     })
   }
 
@@ -487,7 +464,7 @@ export function buildRuntimeActions(
         ...custom.descriptor,
         ...(custom.descriptor.parameters
           ? { parameters: safeRecord(custom.descriptor.parameters) }
-          : {}),
+          : {})
       },
       async execute(params) {
         const validation = custom.validate?.(params)
@@ -495,7 +472,7 @@ export function buildRuntimeActions(
           throw new Error(validation)
         }
         return custom.execute(params)
-      },
+      }
     })
   }
 

@@ -1,15 +1,24 @@
 import { afterEach, describe, it, expect, vi } from "vitest"
 import { NetworkPipelineStore } from "./NetworkPipelineStore"
-import type { NetworkPipelineConfig, NetworkCircleNode, NetworkLineEdge } from "./networkTypes"
-import type { NetworkLayoutContext, NetworkLayoutResult } from "./networkCustomLayout"
+import type {
+  NetworkPipelineConfig,
+  NetworkCircleNode,
+  NetworkLineEdge
+} from "./networkTypes"
+import type {
+  NetworkLayoutContext,
+  NetworkLayoutResult
+} from "./networkCustomLayout"
 
-function baseConfig(extra: Partial<NetworkPipelineConfig> = {}): NetworkPipelineConfig {
+function baseConfig(
+  extra: Partial<NetworkPipelineConfig> = {}
+): NetworkPipelineConfig {
   return {
     chartType: "force",
     nodeIDAccessor: "id",
     sourceAccessor: "source",
     targetAccessor: "target",
-    ...extra,
+    ...extra
   }
 }
 
@@ -30,29 +39,32 @@ describe("NetworkPipelineStore customNetworkLayout", () => {
           r: 5,
           style: { fill: ctx.resolveColor(n.id) },
           datum: n,
-          id: n.id,
+          id: n.id
         })),
         sceneEdges: [],
-        labels: [],
+        labels: []
       }
     }
 
-    const store = new NetworkPipelineStore(baseConfig({
-      customNetworkLayout: layout,
-      layoutConfig: { greeting: "hi" },
-    }))
-    store.ingestBounded(
-      [{ id: "a" }, { id: "b" }, { id: "c" }],
-      [],
-      [400, 200]
+    const store = new NetworkPipelineStore(
+      baseConfig({
+        customNetworkLayout: layout,
+        layoutConfig: { greeting: "hi" }
+      })
     )
+    store.ingestBounded([{ id: "a" }, { id: "b" }, { id: "c" }], [], [400, 200])
     store.buildScene([400, 200])
 
     expect(store.sceneNodes).toHaveLength(3)
     expect(store.sceneNodes[0].type).toBe("circle")
     expect(captured).not.toBeNull()
     expect(captured!.config).toEqual({ greeting: "hi" })
-    expect(captured!.dimensions.plot).toEqual({ x: 0, y: 0, width: 400, height: 200 })
+    expect(captured!.dimensions.plot).toEqual({
+      x: 0,
+      y: 0,
+      width: 400,
+      height: 200
+    })
     expect(typeof captured!.resolveColor).toBe("function")
   })
 
@@ -62,10 +74,12 @@ describe("NetworkPipelineStore customNetworkLayout", () => {
       resolveColor = ctx.resolveColor
       return { sceneNodes: [], sceneEdges: [], labels: [] }
     }
-    const store = new NetworkPipelineStore(baseConfig({
-      customNetworkLayout: layout,
-      colorScheme: ["#ff0000", "#00ff00", "#0000ff"],
-    }))
+    const store = new NetworkPipelineStore(
+      baseConfig({
+        customNetworkLayout: layout,
+        colorScheme: ["#ff0000", "#00ff00", "#0000ff"]
+      })
+    )
     store.ingestBounded([{ id: "a" }], [], [100, 100])
     store.buildScene([100, 100])
 
@@ -84,17 +98,30 @@ describe("NetworkPipelineStore customNetworkLayout", () => {
       resolveColor = ctx.resolveColor
       return { sceneNodes: [], sceneEdges: [], labels: [] }
     }
-    const store = new NetworkPipelineStore(baseConfig({
-      customNetworkLayout: layout,
-      colorScheme: "tableau10",
-    }))
+    const store = new NetworkPipelineStore(
+      baseConfig({
+        customNetworkLayout: layout,
+        colorScheme: "tableau10"
+      })
+    )
     store.ingestBounded([{ id: "a" }], [], [100, 100])
     store.buildScene([100, 100])
 
     const colors = ["alpha", "beta", "gamma"].map((k) => resolveColor!(k))
     // Tableau10's first color is #4e79a7 — at least one of three keys
     // should land on a Tableau10 entry, not the schemeCategory10 fallback.
-    const tableau10 = ["#4e79a7", "#f28e2c", "#e15759", "#76b7b2", "#59a14f", "#edc949", "#af7aa1", "#ff9da7", "#9c755f", "#bab0ab"]
+    const tableau10 = [
+      "#4e79a7",
+      "#f28e2c",
+      "#e15759",
+      "#76b7b2",
+      "#59a14f",
+      "#edc949",
+      "#af7aa1",
+      "#ff9da7",
+      "#9c755f",
+      "#bab0ab"
+    ]
     expect(colors.some((c) => tableau10.includes(c))).toBe(true)
   })
 
@@ -103,7 +130,9 @@ describe("NetworkPipelineStore customNetworkLayout", () => {
     // return early without incrementing layoutVersion, so push-mode
     // React subscribers never saw the change.
     const layout = () => ({ sceneNodes: [], sceneEdges: [], labels: [] })
-    const store = new NetworkPipelineStore(baseConfig({ customNetworkLayout: layout }))
+    const store = new NetworkPipelineStore(
+      baseConfig({ customNetworkLayout: layout })
+    )
     store.ingestBounded([{ id: "a" }], [], [100, 100])
     const before = store.layoutVersion
     store.runLayout([100, 100])
@@ -117,7 +146,9 @@ describe("NetworkPipelineStore customNetworkLayout", () => {
     // ingestBounded calls runLayout internally, so the diff is observed
     // at the moment ingestion completes.
     const layout = () => ({ sceneNodes: [], sceneEdges: [], labels: [] })
-    const store = new NetworkPipelineStore(baseConfig({ customNetworkLayout: layout }))
+    const store = new NetworkPipelineStore(
+      baseConfig({ customNetworkLayout: layout })
+    )
 
     // First ingestion: a, b plus an edge. addedNodes should be {a, b}.
     store.ingestBounded(
@@ -133,11 +164,7 @@ describe("NetworkPipelineStore customNetworkLayout", () => {
     expect(firstChangeTime).toBeGreaterThan(0)
 
     // Second ingestion: drop b, add c. addedNodes should be {c}, removedNodes {b}.
-    store.ingestBounded(
-      [{ id: "a" }, { id: "c" }],
-      [],
-      [100, 100]
-    )
+    store.ingestBounded([{ id: "a" }, { id: "c" }], [], [100, 100])
     expect(Array.from(store.addedNodes)).toEqual(["c"])
     expect(Array.from(store.removedNodes)).toEqual(["b"])
     expect(store.removedEdges.size).toBe(1) // a→b gone
@@ -153,10 +180,12 @@ describe("NetworkPipelineStore customNetworkLayout", () => {
         r: 8,
         style: { fill: "rgba(0,0,0,0)", opacity: 0 },
         datum: node,
-        id: node.id,
-      })),
+        id: node.id
+      }))
     })
-    const store = new NetworkPipelineStore(baseConfig({ customNetworkLayout: layout }))
+    const store = new NetworkPipelineStore(
+      baseConfig({ customNetworkLayout: layout })
+    )
     store.ingestBounded([{ id: "hit-target" }], [], [100, 100])
     store.buildScene([100, 100])
 
@@ -175,11 +204,13 @@ describe("NetworkPipelineStore customNetworkLayout", () => {
       sceneNodes: [],
       sceneEdges: [],
       labels: [],
-      overlays: overlay,
+      overlays: overlay
     })
-    const store = new NetworkPipelineStore(baseConfig({
-      customNetworkLayout: layout,
-    }))
+    const store = new NetworkPipelineStore(
+      baseConfig({
+        customNetworkLayout: layout
+      })
+    )
     store.ingestBounded([{ id: "a" }], [], [100, 100])
     store.buildScene([100, 100])
 
@@ -193,15 +224,21 @@ describe("NetworkPipelineStore customNetworkLayout", () => {
       sceneNodes: [],
       sceneEdges: [],
       labels: [],
-      overlays: overlay,
+      overlays: overlay
     })
-    const store = new NetworkPipelineStore(baseConfig({
-      customNetworkLayout: layout,
-    }))
+    const store = new NetworkPipelineStore(
+      baseConfig({
+        customNetworkLayout: layout
+      })
+    )
     store.ingestBounded([{ id: "a" }], [], [100, 100])
     store.buildScene([100, 100])
 
-    expect(warn).toHaveBeenCalledWith(expect.stringContaining("returned overlays but no data-bearing scene nodes"))
+    expect(warn).toHaveBeenCalledWith(
+      expect.stringContaining(
+        "returned overlays but no data-bearing scene nodes"
+      )
+    )
   })
 
   it("clears overlays when customLayout is removed", () => {
@@ -209,11 +246,13 @@ describe("NetworkPipelineStore customNetworkLayout", () => {
       sceneNodes: [],
       sceneEdges: [],
       labels: [],
-      overlays: { _sentinel: true } as unknown as React.ReactNode,
+      overlays: { _sentinel: true } as unknown as React.ReactNode
     })
-    const store = new NetworkPipelineStore(baseConfig({
-      customNetworkLayout: layout,
-    }))
+    const store = new NetworkPipelineStore(
+      baseConfig({
+        customNetworkLayout: layout
+      })
+    )
     store.ingestBounded([{ id: "a" }], [], [100, 100])
     store.buildScene([100, 100])
     expect(store.customLayoutOverlays).not.toBeNull()
@@ -228,25 +267,50 @@ describe("NetworkPipelineStore customNetworkLayout", () => {
     const content = { _sentinel: true } as unknown as React.ReactNode
     const layout = (ctx: NetworkLayoutContext) => ({
       sceneNodes: ctx.nodes.map<NetworkCircleNode>((n) => ({
-        type: "circle", cx: 0, cy: 0, r: 4, style: {}, datum: n, id: n.id,
+        type: "circle",
+        cx: 0,
+        cy: 0,
+        r: 4,
+        style: {},
+        datum: n,
+        id: n.id
       })),
       htmlMarks: ctx.nodes.map((n, i) => ({
-        id: n.id, x: i * 10, y: i * 20, width: 40, height: 24, content,
-      })),
+        id: n.id,
+        x: i * 10,
+        y: i * 20,
+        width: 40,
+        height: 24,
+        content
+      }))
     })
-    const store = new NetworkPipelineStore(baseConfig({ customNetworkLayout: layout }))
+    const store = new NetworkPipelineStore(
+      baseConfig({ customNetworkLayout: layout })
+    )
     store.ingestBounded([{ id: "a" }, { id: "b" }], [], [100, 100])
     store.buildScene([100, 100])
 
     expect(store.customLayoutHtmlMarks).toHaveLength(2)
-    expect(store.customLayoutHtmlMarks[0]).toMatchObject({ id: "a", x: 0, y: 0, width: 40, height: 24 })
-    expect(store.customLayoutHtmlMarks[1]).toMatchObject({ id: "b", x: 10, y: 20 })
+    expect(store.customLayoutHtmlMarks[0]).toMatchObject({
+      id: "a",
+      x: 0,
+      y: 0,
+      width: 40,
+      height: 24
+    })
+    expect(store.customLayoutHtmlMarks[1]).toMatchObject({
+      id: "b",
+      x: 10,
+      y: 20
+    })
     expect(store.customLayoutHtmlMarks[0].content).toBe(content)
   })
 
   it("defaults htmlMarks to an empty array when the layout omits them", () => {
     const layout = () => ({ sceneNodes: [], sceneEdges: [] })
-    const store = new NetworkPipelineStore(baseConfig({ customNetworkLayout: layout }))
+    const store = new NetworkPipelineStore(
+      baseConfig({ customNetworkLayout: layout })
+    )
     store.ingestBounded([{ id: "a" }], [], [100, 100])
     store.buildScene([100, 100])
 
@@ -256,9 +320,11 @@ describe("NetworkPipelineStore customNetworkLayout", () => {
   it("clears htmlMarks when customLayout is removed", () => {
     const layout = () => ({
       sceneNodes: [],
-      htmlMarks: [{ id: "a", x: 0, y: 0, width: 10, height: 10, content: null }],
+      htmlMarks: [{ id: "a", x: 0, y: 0, width: 10, height: 10, content: null }]
     })
-    const store = new NetworkPipelineStore(baseConfig({ customNetworkLayout: layout }))
+    const store = new NetworkPipelineStore(
+      baseConfig({ customNetworkLayout: layout })
+    )
     store.ingestBounded([{ id: "a" }], [], [100, 100])
     store.buildScene([100, 100])
     expect(store.customLayoutHtmlMarks).toHaveLength(1)
@@ -284,18 +350,22 @@ describe("NetworkPipelineStore customNetworkLayout", () => {
           r: 6,
           style: { fill: "#123456", opacity: 1 },
           datum: node,
-          id: node.id,
+          id: node.id
         })),
         overlays: overlay,
-        htmlMarks: [{ id: "a", x: 1, y: 2, width: 20, height: 10, content: null }],
-        restyle: () => ({ opacity: 0.5 }),
+        htmlMarks: [
+          { id: "a", x: 1, y: 2, width: 20, height: 10, content: null }
+        ],
+        restyle: () => ({ opacity: 0.5 })
       }
       return result
     }
-    const store = new NetworkPipelineStore(baseConfig({
-      customNetworkLayout: layout,
-      onLayoutError,
-    }))
+    const store = new NetworkPipelineStore(
+      baseConfig({
+        customNetworkLayout: layout,
+        onLayoutError
+      })
+    )
     store.ingestBounded([{ id: "a" }], [], [100, 100])
     store.buildScene([100, 100])
     const lastGoodNodes = store.sceneNodes
@@ -308,7 +378,9 @@ describe("NetworkPipelineStore customNetworkLayout", () => {
     expect(store.sceneNodes).toBe(lastGoodNodes)
     expect(store.sceneEdges).toBe(lastGoodEdges)
     expect(store.customLayoutOverlays).toBe(overlay)
-    expect(store.customLayoutHtmlMarks).toEqual([{ id: "a", x: 1, y: 2, width: 20, height: 10, content: null }])
+    expect(store.customLayoutHtmlMarks).toEqual([
+      { id: "a", x: 1, y: 2, width: 20, height: 10, content: null }
+    ])
     expect(store.lastCustomLayoutResult).toBe(result)
     expect(store.hasCustomRestyle).toBe(true)
     expect(store.lastCustomLayoutFailure).toMatchObject({
@@ -320,7 +392,7 @@ describe("NetworkPipelineStore customNetworkLayout", () => {
       error: { name: "Error", message: "network exploded" },
       recovery: "preserved-last-good-scene",
       preservedLastGoodScene: true,
-      affectedRevision: 1,
+      affectedRevision: 1
     })
     expect(onLayoutError).toHaveBeenCalledWith(store.lastCustomLayoutFailure)
 
@@ -330,12 +402,16 @@ describe("NetworkPipelineStore customNetworkLayout", () => {
   })
 
   it("reports an empty-scene recovery when the first custom layout attempt throws", () => {
-    const layout = () => { throw new Error("boom") }
+    const layout = () => {
+      throw new Error("boom")
+    }
     const onLayoutError = vi.fn()
-    const store = new NetworkPipelineStore(baseConfig({
-      customNetworkLayout: layout,
-      onLayoutError,
-    }))
+    const store = new NetworkPipelineStore(
+      baseConfig({
+        customNetworkLayout: layout,
+        onLayoutError
+      })
+    )
     store.ingestBounded([{ id: "a" }], [], [100, 100])
     store.buildScene([100, 100])
 
@@ -347,7 +423,7 @@ describe("NetworkPipelineStore customNetworkLayout", () => {
     expect(store.lastCustomLayoutFailure).toMatchObject({
       recovery: "empty-scene",
       preservedLastGoodScene: false,
-      error: { name: "Error", message: "boom" },
+      error: { name: "Error", message: "boom" }
     })
     expect(onLayoutError).toHaveBeenCalledWith(store.lastCustomLayoutFailure)
   })
@@ -361,7 +437,9 @@ describe("NetworkPipelineStore customNetworkLayout", () => {
       captured = ctx
       return { sceneNodes: [], sceneEdges: [], labels: [] }
     }
-    const store = new NetworkPipelineStore(baseConfig({ customNetworkLayout: layout }))
+    const store = new NetworkPipelineStore(
+      baseConfig({ customNetworkLayout: layout })
+    )
     store.ingestBounded(
       [{ id: "a", x: 100, y: 50, label: "Alpha" }],
       [],
@@ -387,7 +465,7 @@ describe("NetworkPipelineStore customNetworkLayout", () => {
         r: 4,
         style: { fill: ctx.resolveColor(n.id) },
         datum: n,
-        id: n.id,
+        id: n.id
       }))
       const sceneEdges: NetworkLineEdge[] = ctx.edges.map((e) => {
         const s = typeof e.source === "string" ? e.source : e.source.id
@@ -401,14 +479,16 @@ describe("NetworkPipelineStore customNetworkLayout", () => {
           style: { stroke: "#999" },
           datum: e,
           source: s,
-          target: t,
+          target: t
         }
       })
       return { sceneNodes, sceneEdges, labels: [] }
     }
-    const store = new NetworkPipelineStore(baseConfig({
-      customNetworkLayout: layout,
-    }))
+    const store = new NetworkPipelineStore(
+      baseConfig({
+        customNetworkLayout: layout
+      })
+    )
     store.ingestBounded(
       [{ id: "a" }, { id: "b" }],
       [{ source: "a", target: "b" }],
@@ -428,28 +508,41 @@ describe("NetworkPipelineStore customNetworkLayout", () => {
     // validator should silently drop anything that isn't a real
     // BezierCache shape.
     const layout = () => ({ sceneNodes: [], sceneEdges: [], labels: [] })
-    const store = new NetworkPipelineStore(baseConfig({
-      customNetworkLayout: layout,
-      showParticles: true,
-    }))
+    const store = new NetworkPipelineStore(
+      baseConfig({
+        customNetworkLayout: layout,
+        showParticles: true
+      })
+    )
     const malformed: unknown[] = [
       true,
       "string",
       42,
-      { circular: false },                          // missing points
+      { circular: false }, // missing points
       { circular: false, points: [{ x: 0, y: 0 }] }, // too few points
-      { circular: false, points: [
-        { x: NaN, y: 0 }, { x: 0, y: 0 }, { x: 0, y: 0 }, { x: 0, y: 0 },
-      ], halfWidth: 2 },                            // non-finite x
-      { circular: true, halfWidth: 1 },             // circular missing segments
-      { circular: true, segments: [], halfWidth: 1 }, // empty segments
+      {
+        circular: false,
+        points: [
+          { x: NaN, y: 0 },
+          { x: 0, y: 0 },
+          { x: 0, y: 0 },
+          { x: 0, y: 0 }
+        ],
+        halfWidth: 2
+      }, // non-finite x
+      { circular: true, halfWidth: 1 }, // circular missing segments
+      { circular: true, segments: [], halfWidth: 1 } // empty segments
     ]
     store.ingestBounded(
       [{ id: "a" }, { id: "b" }],
       malformed.map((bezier, i) => ({
-        source: "a", target: "b", value: 1, bezier, _i: i,
+        source: "a",
+        target: "b",
+        value: 1,
+        bezier,
+        _i: i
       })),
-      [400, 200],
+      [400, 200]
     )
     const edges = Array.from(store.edges.values())
     expect(edges).toHaveLength(malformed.length)
@@ -465,25 +558,31 @@ describe("NetworkPipelineStore customNetworkLayout", () => {
     // `if (!edge.bezier) continue` gates spawn off every edge. Pin the
     // ingest-side carry-through here so the unification stays wired.
     const layout = () => ({ sceneNodes: [], sceneEdges: [], labels: [] })
-    const store = new NetworkPipelineStore(baseConfig({
-      customNetworkLayout: layout,
-      showParticles: true,
-    }))
+    const store = new NetworkPipelineStore(
+      baseConfig({
+        customNetworkLayout: layout,
+        showParticles: true
+      })
+    )
     const bezier = {
       circular: false as const,
       points: [
-        { x: 0, y: 50 }, { x: 50, y: 50 },
-        { x: 50, y: 100 }, { x: 100, y: 100 },
+        { x: 0, y: 50 },
+        { x: 50, y: 50 },
+        { x: 50, y: 100 },
+        { x: 100, y: 100 }
       ] as [
-        { x: number; y: number }, { x: number; y: number },
-        { x: number; y: number }, { x: number; y: number },
+        { x: number; y: number },
+        { x: number; y: number },
+        { x: number; y: number },
+        { x: number; y: number }
       ],
-      halfWidth: 4,
+      halfWidth: 4
     }
     store.ingestBounded(
       [{ id: "a" }, { id: "b" }],
       [{ source: "a", target: "b", value: 5, bezier }],
-      [400, 200],
+      [400, 200]
     )
     const edges = Array.from(store.edges.values())
     expect(edges).toHaveLength(1)

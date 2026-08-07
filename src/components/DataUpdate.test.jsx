@@ -90,14 +90,9 @@ describe("Data Update Behavior", () => {
 
   describe("StreamNetworkFrame data updates", () => {
     it("updates nodes when data changes", () => {
-      const initialNodes = [
-        { id: "A" },
-        { id: "B" }
-      ]
+      const initialNodes = [{ id: "A" }, { id: "B" }]
 
-      const initialEdges = [
-        { source: "A", target: "B" }
-      ]
+      const initialEdges = [{ source: "A", target: "B" }]
 
       const { container, rerender } = render(
         <TooltipProvider>
@@ -114,11 +109,7 @@ describe("Data Update Behavior", () => {
       const frame = container.querySelector(".stream-network-frame")
       expect(frame).toBeTruthy()
 
-      const newNodes = [
-        { id: "A" },
-        { id: "B" },
-        { id: "C" }
-      ]
+      const newNodes = [{ id: "A" }, { id: "B" }, { id: "C" }]
 
       const newEdges = [
         { source: "A", target: "B" },

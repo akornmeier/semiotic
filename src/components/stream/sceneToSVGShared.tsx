@@ -8,7 +8,11 @@
 import * as React from "react"
 import type { DefaultArcObject } from "d3-shape"
 import { isHatchFill, type HatchFill } from "../charts/shared/hatchFill"
-import { glyphFractionClipRect, glyphPlacement, resolveGlyphPaint } from "./glyphDef"
+import {
+  glyphFractionClipRect,
+  glyphPlacement,
+  resolveGlyphPaint
+} from "./glyphDef"
 import type { GlyphDef } from "./glyphDef"
 import type { RectSceneNode, Style, SymbolSceneNode } from "./types"
 import { clampCornerRadii } from "./renderers/cornerRadii"
@@ -26,16 +30,22 @@ export const ARC_NOOP: DefaultArcObject = {
   innerRadius: 0,
   outerRadius: 0,
   startAngle: 0,
-  endAngle: 0,
+  endAngle: 0
 }
 
 // ── Fill helper (CanvasPattern → fallback for SVG) ─────────────────────
 
-export function svgFill(fill: string | HatchFill | CanvasPattern | undefined, fallback = "#4e79a7"): string {
+export function svgFill(
+  fill: string | HatchFill | CanvasPattern | undefined,
+  fallback = "#4e79a7"
+): string {
   // A HatchFill descriptor is only rendered as an SVG <pattern> by the rect
   // serializer (bars). Any other node degrades it to a solid color — the
   // descriptor's background if present, else the fallback.
-  if (isHatchFill(fill)) return fill.background && fill.background !== "transparent" ? fill.background : fallback
+  if (isHatchFill(fill))
+    return fill.background && fill.background !== "transparent"
+      ? fill.background
+      : fallback
   if (!fill || typeof fill !== "string") return fallback
   return fill
 }
@@ -88,7 +98,8 @@ export function glyphNodeToSVG(
   if (placement.scale <= 0) return null
   const rotate = g.rotation ? ` rotate(${(g.rotation * 180) / Math.PI})` : ""
   const transform = `translate(${x},${y})${rotate} translate(${placement.offsetX},${placement.offsetY}) scale(${placement.scale})`
-  const color = g.color ?? (typeof g.style.fill === "string" ? g.style.fill : undefined)
+  const color =
+    g.color ?? (typeof g.style.fill === "string" ? g.style.fill : undefined)
   const clip = glyphFractionClipRect(
     def,
     g.fraction ?? 1,
@@ -120,7 +131,7 @@ export function glyphNodeToSVG(
           d={part.d}
           fill={fill ?? "none"}
           stroke={stroke}
-          strokeWidth={stroke ? part.strokeWidth ?? 1 : undefined}
+          strokeWidth={stroke ? (part.strokeWidth ?? 1) : undefined}
           strokeLinecap={part.strokeLinecap}
           strokeLinejoin={part.strokeLinejoin}
           opacity={part.opacity}
@@ -129,7 +140,11 @@ export function glyphNodeToSVG(
     })
 
   return (
-    <g key={key} transform={transform} opacity={opacity === 1 ? undefined : opacity}>
+    <g
+      key={key}
+      transform={transform}
+      opacity={opacity === 1 ? undefined : opacity}
+    >
       {clip && clipId && (
         <clipPath id={clipId}>
           <rect x={clip.x} y={clip.y} width={clip.width} height={clip.height} />
@@ -145,19 +160,21 @@ export function glyphNodeToSVG(
 
 export function colorStopElements(
   stops: GradientStop[],
-  baseColor: string,
+  baseColor: string
 ): React.ReactElement[] | null {
   const validStops = stops
-    .filter(stop =>
-      Number.isFinite(stop.offset)
-      && (stop.opacity == null || Number.isFinite(stop.opacity)),
+    .filter(
+      (stop) =>
+        Number.isFinite(stop.offset) &&
+        (stop.opacity == null || Number.isFinite(stop.opacity))
     )
-    .map(stop => ({
+    .map((stop) => ({
       offset: Math.max(0, Math.min(1, stop.offset)),
       color: stop.color ?? baseColor,
-      opacity: stop.opacity == null
-        ? undefined
-        : Math.max(0, Math.min(1, stop.opacity)),
+      opacity:
+        stop.opacity == null
+          ? undefined
+          : Math.max(0, Math.min(1, stop.opacity))
     }))
   if (validStops.length < 2) return null
   return validStops.map((stop, index) => (
@@ -179,16 +196,33 @@ export function colorStopElements(
  * Using `gradientUnits="userSpaceOnUse"` with absolute coords keeps each bar's
  * gradient aligned to its own rect independent of the parent viewBox.
  */
-export function buildRectSVGGradient(n: RectSceneNode, id: string): React.ReactElement | null {
+export function buildRectSVGGradient(
+  n: RectSceneNode,
+  id: string
+): React.ReactElement | null {
   const fg = n.fillGradient
   if (!fg || typeof fg !== "object") return null
 
   // Tip → base coords by orientation. Default top-to-bottom for positive
   // vertical bars (and anything without roundedEdge).
-  let x1 = n.x, y1 = n.y, x2 = n.x, y2 = n.y + n.h
-  if (n.roundedEdge === "bottom") { y1 = n.y + n.h; y2 = n.y }
-  else if (n.roundedEdge === "right") { x1 = n.x + n.w; y1 = n.y; x2 = n.x; y2 = n.y }
-  else if (n.roundedEdge === "left")  { x1 = n.x; y1 = n.y; x2 = n.x + n.w; y2 = n.y }
+  let x1 = n.x,
+    y1 = n.y,
+    x2 = n.x,
+    y2 = n.y + n.h
+  if (n.roundedEdge === "bottom") {
+    y1 = n.y + n.h
+    y2 = n.y
+  } else if (n.roundedEdge === "right") {
+    x1 = n.x + n.w
+    y1 = n.y
+    x2 = n.x
+    y2 = n.y
+  } else if (n.roundedEdge === "left") {
+    x1 = n.x
+    y1 = n.y
+    x2 = n.x + n.w
+    y2 = n.y
+  }
 
   const stops = colorStopElements(fg.stops, svgFill(n.style.fill))
   if (!stops) return null
@@ -197,7 +231,10 @@ export function buildRectSVGGradient(n: RectSceneNode, id: string): React.ReactE
     <linearGradient
       id={id}
       gradientUnits="userSpaceOnUse"
-      x1={x1} y1={y1} x2={x2} y2={y2}
+      x1={x1}
+      y1={y1}
+      x2={x2}
+      y2={y2}
     >
       {stops}
     </linearGradient>
@@ -233,7 +270,11 @@ export function perCornerSvgPath(n: RectSceneNode): string {
  * renderer exactly (fill only when a fill is set, so stroke-only glyphs stay
  * unfilled in SSR too).
  */
-export function symbolSceneNodeToSVG(n: SymbolSceneNode, i: number, idPrefix?: string): React.ReactNode {
+export function symbolSceneNodeToSVG(
+  n: SymbolSceneNode,
+  i: number,
+  idPrefix?: string
+): React.ReactNode {
   const d = symbolPathString(n.symbolType, n.size, n.path)
   const transform = n.rotation
     ? `translate(${n.x},${n.y}) rotate(${(n.rotation * 180) / Math.PI})`

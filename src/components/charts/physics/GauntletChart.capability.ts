@@ -42,10 +42,24 @@ export const GauntletChartCapability: ChartCapability = {
       positiveAccessor: "positives",
       negativeAccessor: "negatives",
       positiveProperties: [
-        { id: "value", label: "Value", short: "V", color: "#22c55e", buoyancy: 2, radius: 9 }
+        {
+          id: "value",
+          label: "Value",
+          short: "V",
+          color: "#22c55e",
+          buoyancy: 2,
+          radius: 9
+        }
       ],
       negativeProperties: [
-        { id: "cost", label: "Cost", short: "$", color: "#ef4444", load: 1.1, radius: 7 }
+        {
+          id: "cost",
+          label: "Cost",
+          short: "$",
+          color: "#ef4444",
+          load: 1.1,
+          radius: 7
+        }
       ],
       gates: [
         { id: "review", label: "Review" },

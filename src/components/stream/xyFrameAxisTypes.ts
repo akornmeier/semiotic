@@ -58,7 +58,9 @@ export interface XYFrameAxisConfig {
   /** Highlight ticks at time boundaries (new month, year, etc.) with
    *  semibold text. `true` auto-detects Date boundaries. A function
    *  receives (value, index) and returns true for landmark ticks. */
-  landmarkTicks?: boolean | ((value: string | number | Date, index: number) => boolean)
+  landmarkTicks?:
+    | boolean
+    | ((value: string | number | Date, index: number) => boolean)
   /** Tick label anchoring strategy:
    *  - `"middle"` (default): all tick labels centered on the tick mark
    *  - `"edges"`: first tick label anchors to start, last to end,

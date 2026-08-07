@@ -26,7 +26,12 @@ import type {
   NetworkSceneEdge
 } from "./networkTypes"
 import type { MarginType } from "../types/marginType"
-import type { DecayConfig, PulseConfig, StalenessConfig, SceneRenderMode } from "./types"
+import type {
+  DecayConfig,
+  PulseConfig,
+  StalenessConfig,
+  SceneRenderMode
+} from "./types"
 import { paintSceneWithBackend } from "./renderBackend"
 
 export interface NetworkFramePaintContext {
@@ -145,7 +150,11 @@ export function paintNetworkFrame(ctx: NetworkFramePaintContext): void {
   }
   if (sceneRevisionCheck) {
     // Network scene rebuilds may be consumed synchronously before paint.
-    sceneRevisionDiagnostics?.afterCompute(sceneRevisionCheck, computedScene, true)
+    sceneRevisionDiagnostics?.afterCompute(
+      sceneRevisionCheck,
+      computedScene,
+      true
+    )
   }
 
   const particlesWanted =
@@ -204,7 +213,8 @@ export function paintNetworkFrame(ctx: NetworkFramePaintContext): void {
       nodes: store.sceneEdges,
       renderMode,
       pixelRatio: dpr,
-      paintBuiltIn: (edges) => networkEdgeRenderer(c2d, edges as NetworkSceneEdge[])
+      paintBuiltIn: (edges) =>
+        networkEdgeRenderer(c2d, edges as NetworkSceneEdge[])
     })
 
     paintSceneWithBackend<NetworkSceneNode | NetworkSceneEdge>({
@@ -280,10 +290,7 @@ export function paintNetworkFrame(ctx: NetworkFramePaintContext): void {
     isTransitioning ||
     animationTicked ||
     pendingAnnotationFrameRef.current
-  if (
-    wantsAnnotationUpdate &&
-    now - lastAnnotationFrameTimeRef.current >= 33
-  ) {
+  if (wantsAnnotationUpdate && now - lastAnnotationFrameTimeRef.current >= 33) {
     setAnnotationFrame((f) => f + 1)
     lastAnnotationFrameTimeRef.current = now
     pendingAnnotationFrameRef.current = false

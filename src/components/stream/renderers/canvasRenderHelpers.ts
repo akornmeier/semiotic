@@ -3,7 +3,11 @@ import type { CurveType, Style } from "../types"
 import type { GradientConfig, GradientStop } from "../../charts/shared/gradient"
 import { resolveCSSColor } from "./resolveCSSColor"
 import { parseCanvasColor } from "./colorUtils"
-import { isHatchFill, resolveHatchCanvasPattern, type HatchFill } from "../../charts/shared/hatchFill"
+import {
+  isHatchFill,
+  resolveHatchCanvasPattern,
+  type HatchFill
+} from "../../charts/shared/hatchFill"
 import {
   curveMonotoneX,
   curveMonotoneY,
@@ -13,7 +17,7 @@ import {
   curveStepBefore,
   curveStepAfter,
   curveBasis,
-  curveNatural,
+  curveNatural
 } from "d3-shape"
 import type { CurveFactory } from "d3-shape"
 
@@ -22,17 +26,28 @@ import type { CurveFactory } from "d3-shape"
  * for `"linear"` and `undefined` so callers can branch on a single
  * "use linear fallback" sentinel instead of a separate has-curve check.
  */
-export function resolveCurveFactory(curve: CurveType | undefined): CurveFactory | null {
+export function resolveCurveFactory(
+  curve: CurveType | undefined
+): CurveFactory | null {
   switch (curve) {
-    case "monotoneX": return curveMonotoneX
-    case "monotoneY": return curveMonotoneY
-    case "cardinal": return curveCardinal
-    case "catmullRom": return curveCatmullRom
-    case "step": return curveStep
-    case "stepBefore": return curveStepBefore
-    case "stepAfter": return curveStepAfter
-    case "basis": return curveBasis
-    case "natural": return curveNatural
+    case "monotoneX":
+      return curveMonotoneX
+    case "monotoneY":
+      return curveMonotoneY
+    case "cardinal":
+      return curveCardinal
+    case "catmullRom":
+      return curveCatmullRom
+    case "step":
+      return curveStep
+    case "stepBefore":
+      return curveStepBefore
+    case "stepAfter":
+      return curveStepAfter
+    case "basis":
+      return curveBasis
+    case "natural":
+      return curveNatural
     case "linear":
     case undefined:
       return null
@@ -54,7 +69,7 @@ export function resolveCurveFactory(curve: CurveType | undefined): CurveFactory 
 export function resolveCanvasFill(
   ctx: CanvasRenderingContext2D,
   fill: string | HatchFill | CanvasPattern | null | undefined,
-  fallback: string,
+  fallback: string
 ): string | CanvasPattern {
   if (fill == null) return fallback
   // Declarative hatch descriptor → CanvasPattern (cached). Fall back to the
@@ -62,7 +77,9 @@ export function resolveCanvasFill(
   if (isHatchFill(fill)) {
     const pattern = resolveHatchCanvasPattern(fill, ctx)
     if (pattern) return pattern
-    return (fill.background && resolveCSSColor(ctx, fill.background)) || fallback
+    return (
+      (fill.background && resolveCSSColor(ctx, fill.background)) || fallback
+    )
   }
   if (typeof fill !== "string") return fill
   return resolveCSSColor(ctx, fill) || fallback
@@ -80,13 +97,10 @@ export function resolveCanvasFill(
 export function resolveCanvasPaint(
   ctx: CanvasRenderingContext2D,
   paint: string | HatchFill | CanvasPattern | null | undefined,
-  fallback: string,
+  fallback: string
 ): string | CanvasPattern {
   const resolved = resolveCanvasFill(ctx, paint, fallback)
-  if (
-    typeof resolved === "string" &&
-    resolved.trim().startsWith("var(")
-  ) {
+  if (typeof resolved === "string" && resolved.trim().startsWith("var(")) {
     const resolvedFallback = resolveCSSColor(ctx, fallback)
     return resolvedFallback && !resolvedFallback.trim().startsWith("var(")
       ? resolvedFallback
@@ -110,7 +124,7 @@ export function resolveCanvasPaint(
  */
 export function coerceCanvasFill(
   ctx: CanvasRenderingContext2D,
-  fill: string | HatchFill | CanvasPattern | null | undefined,
+  fill: string | HatchFill | CanvasPattern | null | undefined
 ): string | CanvasPattern | undefined {
   if (fill == null) return undefined
   const resolved = resolveCanvasFill(ctx, fill, "")
@@ -134,18 +148,19 @@ export function buildLinearFillGradient(
   x0: number,
   y0: number,
   x1: number,
-  y1: number,
+  y1: number
 ): CanvasGradient | null {
-  const validStops = fillGradient.stops.filter((stop) =>
-    Number.isFinite(stop.offset)
-    && (stop.opacity == null || Number.isFinite(stop.opacity)),
+  const validStops = fillGradient.stops.filter(
+    (stop) =>
+      Number.isFinite(stop.offset) &&
+      (stop.opacity == null || Number.isFinite(stop.opacity))
   )
   if (validStops.length < 2) return null
   const grad = ctx.createLinearGradient(x0, y0, x1, y1)
   for (const stop of validStops) {
     grad.addColorStop(
       Math.max(0, Math.min(1, stop.offset)),
-      canvasGradientStopColor(ctx, stop, baseFill),
+      canvasGradientStopColor(ctx, stop, baseFill)
     )
   }
   return grad
@@ -154,7 +169,7 @@ export function buildLinearFillGradient(
 function canvasGradientStopColor(
   ctx: CanvasRenderingContext2D,
   stop: GradientStop,
-  baseColor: string,
+  baseColor: string
 ): string {
   const rawColor = stop.color ?? baseColor
   const color = resolveCSSColor(ctx, rawColor) || rawColor
@@ -173,7 +188,7 @@ export function paintNetworkFill(
   ctx: CanvasRenderingContext2D,
   style: Style,
   fallback: string,
-  paint: () => void,
+  paint: () => void
 ): void {
   if (!style.fill) return
   ctx.fillStyle = resolveCanvasFill(ctx, style.fill, fallback)
@@ -191,7 +206,7 @@ export function paintNetworkFill(
 export function paintNetworkStroke(
   ctx: CanvasRenderingContext2D,
   style: Style,
-  paint: () => void,
+  paint: () => void
 ): void {
   if (!style.stroke || style.stroke === "none") return
   ctx.strokeStyle = resolveCSSColor(ctx, style.stroke) || style.stroke

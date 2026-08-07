@@ -34,9 +34,19 @@ export interface ProfileDiff {
   unchanged: boolean
 }
 
-const PRIMARY_ROLES: ReadonlyArray<PrimaryRole> = ["x", "y", "size", "category", "series", "time"]
+const PRIMARY_ROLES: ReadonlyArray<PrimaryRole> = [
+  "x",
+  "y",
+  "size",
+  "category",
+  "series",
+  "time"
+]
 
-function fieldKind(profile: ChartDataProfile, field: string): FieldKind | "unknown" {
+function fieldKind(
+  profile: ChartDataProfile,
+  field: string
+): FieldKind | "unknown" {
   const summary = profile.fields[field]
   if (!summary) return "unknown"
   if (summary.type === "numeric") return "numeric"
@@ -73,7 +83,10 @@ function fittingComponents(profile: ChartDataProfile): Set<string> {
  *   console.warn(`These charts no longer fit: ${diff.becameUnfit.join(", ")}`)
  * }
  */
-export function diffProfile(a: ChartDataProfile, b: ChartDataProfile): ProfileDiff {
+export function diffProfile(
+  a: ChartDataProfile,
+  b: ChartDataProfile
+): ProfileDiff {
   const aFields = new Set(Object.keys(a.fields))
   const bFields = new Set(Object.keys(b.fields))
 
@@ -101,13 +114,18 @@ export function diffProfile(a: ChartDataProfile, b: ChartDataProfile): ProfileDi
   for (const role of PRIMARY_ROLES) {
     const aValue = a.primary[role]
     const bValue = b.primary[role]
-    if (aValue !== bValue) primaryChanges.push({ role, from: aValue, to: bValue })
+    if (aValue !== bValue)
+      primaryChanges.push({ role, from: aValue, to: bValue })
   }
 
   const aFit = fittingComponents(a)
   const bFit = fittingComponents(b)
-  const becameUnfit = Array.from(aFit).filter((c) => !bFit.has(c)).sort()
-  const becameFit = Array.from(bFit).filter((c) => !aFit.has(c)).sort()
+  const becameUnfit = Array.from(aFit)
+    .filter((c) => !bFit.has(c))
+    .sort()
+  const becameFit = Array.from(bFit)
+    .filter((c) => !aFit.has(c))
+    .sort()
 
   const unchanged =
     added.length === 0 &&
@@ -126,6 +144,6 @@ export function diffProfile(a: ChartDataProfile, b: ChartDataProfile): ProfileDi
     primaryChanges,
     becameUnfit,
     becameFit,
-    unchanged,
+    unchanged
   }
 }

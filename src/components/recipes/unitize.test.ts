@@ -5,7 +5,9 @@ describe("unitize", () => {
   it("allocates full signs plus a fractional final sign", () => {
     const result = unitize(85.6, { unit: 10 })
     expect(result.units).toHaveLength(9)
-    expect(result.units.slice(0, 8).every((sign) => sign.fraction === 1)).toBe(true)
+    expect(result.units.slice(0, 8).every((sign) => sign.fraction === 1)).toBe(
+      true
+    )
     expect(result.units[8].fraction).toBeCloseTo(0.56)
     expect(result.units[8].start).toBeCloseTo(80)
     expect(result.units[8].end).toBeCloseTo(85.6)
@@ -53,7 +55,9 @@ describe("unitize", () => {
 
 describe("unitizeRange", () => {
   it("splits solid and range signs at a clean scenario boundary", () => {
-    const { units, rangeUnits, rangeTotal } = unitizeRange(325, 580, { unit: 25 })
+    const { units, rangeUnits, rangeTotal } = unitizeRange(325, 580, {
+      unit: 25
+    })
     expect(units).toHaveLength(13)
     expect(units.every((sign) => sign.fraction === 1)).toBe(true)
     expect(rangeUnits).toHaveLength(11)
@@ -79,7 +83,10 @@ describe("unitizeRange", () => {
   it("does not repaint a minFraction-dropped sliver as projection", () => {
     // Base 176 at unit 25 drops its 4% stub; the range fill must still begin
     // at the true 176 boundary (fraction 0.04 into sign 7), not at zero.
-    const { units, rangeUnits } = unitizeRange(176, 250, { unit: 25, minFraction: 0.08 })
+    const { units, rangeUnits } = unitizeRange(176, 250, {
+      unit: 25,
+      minFraction: 0.08
+    })
     expect(units).toHaveLength(7)
     expect(rangeUnits[0].index).toBe(7)
     expect(rangeUnits[0].startFraction).toBeCloseTo(0.04)

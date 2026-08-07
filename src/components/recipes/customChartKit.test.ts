@@ -1,8 +1,20 @@
 import { describe, it, expect, expectTypeOf } from "vitest"
 import { runs, runLengthEncode } from "./runs"
-import { wrapValue, shortestArcDelta, cyclicRangeContains, selectCyclicRange } from "./cyclical"
+import {
+  wrapValue,
+  shortestArcDelta,
+  cyclicRangeContains,
+  selectCyclicRange
+} from "./cyclical"
 import { packIntervals, activeCountOverDomain } from "./intervals"
-import { polarToXY, xyToAngle, angleScale, radiusScale, ringArcPath, TAU } from "./radialCoords"
+import {
+  polarToXY,
+  xyToAngle,
+  angleScale,
+  radiusScale,
+  ringArcPath,
+  TAU
+} from "./radialCoords"
 import {
   curvedEdgePath,
   orthogonalEdgePath,
@@ -10,14 +22,14 @@ import {
   fanOutBend,
   cubicPoint,
   cubicTangent,
-  cubicPath,
+  cubicPath
 } from "./edgeRouter"
 import {
   addPoints,
   subtractPoints,
   scalePoint,
   pointMagnitude,
-  normalizePoint,
+  normalizePoint
 } from "./vector"
 import { rectCollide, axisFixedForcePositions } from "./axisFixedForce"
 import { unwrapDatum, clamp, mean, withAlpha } from "./recipeUtils"
@@ -27,7 +39,7 @@ import {
   hitTargetPoint,
   hitTargetRect,
   networkEdgeHitTarget,
-  networkHitTarget,
+  networkHitTarget
 } from "../stream/hitTarget"
 import { linearAxis, hatchFill } from "./recipeChrome"
 import { legendSwatches } from "./recipeLegend"
@@ -38,7 +50,7 @@ describe("runs / runLengthEncode", () => {
     expect(r.map((x) => [x.value, x.start, x.end, x.count])).toEqual([
       ["a", 0, 2, 2],
       ["b", 2, 3, 1],
-      ["a", 3, 4, 1],
+      ["a", 3, 4, 1]
     ])
   })
 
@@ -46,7 +58,7 @@ describe("runs / runLengthEncode", () => {
     const days = [
       { day: 0, c: "clear" },
       { day: 1, c: "clear" },
-      { day: 2, c: "rain" },
+      { day: 2, c: "rain" }
     ]
     const r = runs(days, (d) => d.c, { coord: (d) => d.day, step: 1 })
     expect(r[0]).toMatchObject({ value: "clear", start: 0, end: 2, count: 2 })
@@ -56,7 +68,7 @@ describe("runs / runLengthEncode", () => {
   it("breaks a run across a gap larger than step", () => {
     const days = [
       { day: 0, c: "x" },
-      { day: 5, c: "x" },
+      { day: 5, c: "x" }
     ]
     const r = runs(days, (d) => d.c, { coord: (d) => d.day, step: 1 })
     expect(r).toHaveLength(2)
@@ -66,11 +78,11 @@ describe("runs / runLengthEncode", () => {
     const r = runs(
       [{ x: true }, { x: false }, { x: true }, { x: true }],
       (d) => d.x,
-      { truthyOnly: true },
+      { truthyOnly: true }
     )
     expect(r.map((x) => [x.startIndex, x.endIndex])).toEqual([
       [0, 0],
-      [2, 3],
+      [2, 3]
     ])
   })
 
@@ -100,20 +112,24 @@ describe("cyclical math", () => {
 
   it("selectCyclicRange returns two arcs when wrapping", () => {
     const rows = [{ d: 5 }, { d: 100 }, { d: 360 }]
-    expect(selectCyclicRange(rows, (r) => r.d, 350, 20)).toEqual([{ d: 360 }, { d: 5 }])
-    expect(selectCyclicRange(rows, (r) => r.d, 0, 200)).toEqual([{ d: 5 }, { d: 100 }])
+    expect(selectCyclicRange(rows, (r) => r.d, 350, 20)).toEqual([
+      { d: 360 },
+      { d: 5 }
+    ])
+    expect(selectCyclicRange(rows, (r) => r.d, 0, 200)).toEqual([
+      { d: 5 },
+      { d: 100 }
+    ])
   })
 })
 
 describe("packIntervals", () => {
   it("packs concurrent intervals into distinct tracks, reuses freed tracks", () => {
-    const { packed, trackCount } = packIntervals(
-      [
-        { id: "a", start: 0, end: 2 },
-        { id: "b", start: 1, end: 3 },
-        { id: "c", start: 3, end: 4 },
-      ],
-    )
+    const { packed, trackCount } = packIntervals([
+      { id: "a", start: 0, end: 2 },
+      { id: "b", start: 1, end: 3 },
+      { id: "c", start: 3, end: 4 }
+    ])
     const trackOf = (id: string) => packed.find((p) => p.item.id === id)!.track
     expect(trackOf("a")).toBe(0)
     expect(trackOf("b")).toBe(1) // overlaps a
@@ -123,8 +139,11 @@ describe("packIntervals", () => {
 
   it("accepts custom accessors", () => {
     const { trackCount } = packIntervals(
-      [{ s: 0, e: 5 }, { s: 1, e: 2 }],
-      { start: "s", end: "e" },
+      [
+        { s: 0, e: 5 },
+        { s: 1, e: 2 }
+      ],
+      { start: "s", end: "e" }
     )
     expect(trackCount).toBe(2)
   })
@@ -135,13 +154,19 @@ describe("activeCountOverDomain", () => {
     const counts = activeCountOverDomain(
       [
         { start: 1775, end: 1783 },
-        { start: 1812, end: 1815 },
+        { start: 1812, end: 1815 }
       ],
-      { start: "start", end: "end", domain: [1775, 1815], step: 1 },
+      { start: "start", end: "end", domain: [1775, 1815], step: 1 }
     )
     expect(counts[0]).toEqual({ value: 1775, count: 1 })
-    expect(counts.find((c) => c.value === 1813)).toEqual({ value: 1813, count: 1 })
-    expect(counts.find((c) => c.value === 1800)).toEqual({ value: 1800, count: 0 })
+    expect(counts.find((c) => c.value === 1813)).toEqual({
+      value: 1813,
+      count: 1
+    })
+    expect(counts.find((c) => c.value === 1800)).toEqual({
+      value: 1800,
+      count: 0
+    })
   })
 })
 
@@ -191,7 +216,7 @@ describe("edge-router kit", () => {
   it("boxEdgeAnchors exits/enters the right edges by direction", () => {
     const down = boxEdgeAnchors(
       { cx: 0, cy: 0, width: 40, height: 20 },
-      { cx: 0, cy: 100, width: 40, height: 20 },
+      { cx: 0, cy: 100, width: 40, height: 20 }
     )
     expect(down.from.y).toBe(10) // bottom of source
     expect(down.to.y).toBe(90) // top of target
@@ -210,7 +235,12 @@ describe("edge-router kit", () => {
   })
 
   it("cubicPoint hits the endpoints and the midpoint of a symmetric curve", () => {
-    const curve = { p0: { x: 0, y: 0 }, p1: { x: 0, y: 10 }, p2: { x: 10, y: 10 }, p3: { x: 10, y: 0 } }
+    const curve = {
+      p0: { x: 0, y: 0 },
+      p1: { x: 0, y: 10 },
+      p2: { x: 10, y: 10 },
+      p3: { x: 10, y: 0 }
+    }
     expect(cubicPoint(curve, 0)).toEqual({ x: 0, y: 0 })
     expect(cubicPoint(curve, 1)).toEqual({ x: 10, y: 0 })
     const mid = cubicPoint(curve, 0.5)
@@ -219,7 +249,12 @@ describe("edge-router kit", () => {
   })
 
   it("cubicTangent points along increasing t and cubicPath serializes the curve", () => {
-    const curve = { p0: { x: 0, y: 0 }, p1: { x: 10, y: 0 }, p2: { x: 20, y: 0 }, p3: { x: 30, y: 0 } }
+    const curve = {
+      p0: { x: 0, y: 0 },
+      p1: { x: 10, y: 0 },
+      p2: { x: 20, y: 0 },
+      p3: { x: 30, y: 0 }
+    }
     const tan = cubicTangent(curve, 0)
     expect(tan.x).toBeGreaterThan(0)
     expect(tan.y).toBeCloseTo(0)
@@ -230,7 +265,10 @@ describe("edge-router kit", () => {
 describe("vector kit", () => {
   it("adds, subtracts, and scales points component-wise", () => {
     expect(addPoints({ x: 1, y: 2 }, { x: 3, y: 4 })).toEqual({ x: 4, y: 6 })
-    expect(subtractPoints({ x: 3, y: 4 }, { x: 1, y: 2 })).toEqual({ x: 2, y: 2 })
+    expect(subtractPoints({ x: 3, y: 4 }, { x: 1, y: 2 })).toEqual({
+      x: 2,
+      y: 2
+    })
     expect(scalePoint({ x: 2, y: -3 }, 2)).toEqual({ x: 4, y: -6 })
   })
 
@@ -261,15 +299,21 @@ describe("numeric / color utilities", () => {
     expect(withAlpha("#ff0000", 0.5)).toBe("rgba(255, 0, 0, 0.5)")
     expect(withAlpha("#f00", 1)).toBe("rgba(255, 0, 0, 1)")
     expect(withAlpha("#000000", 2)).toBe("rgba(0, 0, 0, 1)")
-    expect(withAlpha("var(--semiotic-danger)", 0.5)).toBe("var(--semiotic-danger)")
+    expect(withAlpha("var(--semiotic-danger)", 0.5)).toBe(
+      "var(--semiotic-danger)"
+    )
   })
 })
 
 describe("allocateCells", () => {
   it("allocates cells proportionally with no drift (largest remainder)", () => {
     const out = allocateCells(
-      [{ key: "a", weight: 7 }, { key: "b", weight: 2 }, { key: "c", weight: 1 }],
-      100,
+      [
+        { key: "a", weight: 7 },
+        { key: "b", weight: 2 },
+        { key: "c", weight: 1 }
+      ],
+      100
     )
     expect(out.map((g) => g.cells)).toEqual([70, 20, 10])
     expect(out.reduce((s, g) => s + g.cells, 0)).toBe(100)
@@ -277,26 +321,37 @@ describe("allocateCells", () => {
 
   it("minPerCategory keeps tiny categories visible and total still matches", () => {
     const out = allocateCells(
-      [{ key: "big", weight: 99 }, { key: "tiny", weight: 1 }],
+      [
+        { key: "big", weight: 99 },
+        { key: "tiny", weight: 1 }
+      ],
       10,
-      { minPerCategory: 1 },
+      { minPerCategory: 1 }
     )
     expect(out.find((g) => g.key === "tiny")!.cells).toBeGreaterThanOrEqual(1)
     expect(out.reduce((s, g) => s + g.cells, 0)).toBe(10)
   })
 
   it("returns zero cells for empty / non-positive inputs", () => {
-    expect(allocateCells([{ key: "a", weight: 5 }], 0).every((g) => g.cells === 0)).toBe(true)
-    expect(allocateCells([{ key: "a", weight: 0 }], 10).every((g) => g.cells === 0)).toBe(true)
+    expect(
+      allocateCells([{ key: "a", weight: 5 }], 0).every((g) => g.cells === 0)
+    ).toBe(true)
+    expect(
+      allocateCells([{ key: "a", weight: 0 }], 10).every((g) => g.cells === 0)
+    ).toBe(true)
   })
 
   it("preserves additional datum fields in values and inferred result types", () => {
     const out = allocateCells(
       [{ key: "a", weight: 1, label: "Alpha" as const, source: { id: 42 } }],
-      4,
+      4
     )
 
-    expect(out[0]).toMatchObject({ label: "Alpha", source: { id: 42 }, cells: 4 })
+    expect(out[0]).toMatchObject({
+      label: "Alpha",
+      source: { id: 42 },
+      cells: 4
+    })
     expectTypeOf(out[0].label).toEqualTypeOf<"Alpha">()
     expectTypeOf(out[0].source).toEqualTypeOf<{ id: number }>()
   })
@@ -307,10 +362,10 @@ describe("allocateCells", () => {
         { key: "a", weight: 5 },
         { key: "b", weight: 4 },
         { key: "c", weight: 3 },
-        { key: "zero", weight: 0 },
+        { key: "zero", weight: 0 }
       ],
       2,
-      { minPerCategory: 1 },
+      { minPerCategory: 1 }
     )
 
     expect(out.reduce((sum, group) => sum + group.cells, 0)).toBe(2)
@@ -322,15 +377,18 @@ describe("allocateCells", () => {
       [
         { key: "valid", weight: 1 },
         { key: "negative", weight: -1 },
-        { key: "nan", weight: Number.NaN },
+        { key: "nan", weight: Number.NaN }
       ],
       3.9,
-      { minPerCategory: 1 },
+      { minPerCategory: 1 }
     )
 
     expect(out.map((group) => group.cells)).toEqual([3, 0, 0])
     expect(out.map((group) => group.exact)).toEqual([3, 0, 0])
-    expect(allocateCells([{ key: "a", weight: 1 }], Number.POSITIVE_INFINITY)[0].cells).toBe(0)
+    expect(
+      allocateCells([{ key: "a", weight: 1 }], Number.POSITIVE_INFINITY)[0]
+        .cells
+    ).toBe(0)
   })
 })
 
@@ -339,9 +397,9 @@ describe("rectCollide", () => {
     const f = rectCollide(
       [
         { id: "a", x: 0, y: 0, width: 40, height: 20 },
-        { id: "b", x: 10, y: 0, width: 40, height: 20 },
+        { id: "b", x: 10, y: 0, width: 40, height: 20 }
       ],
-      { axis: "x", padding: 0, strength: 0.5 },
+      { axis: "x", padding: 0, strength: 0.5 }
     )
     expect(f.get("a")!).toBeLessThan(0)
     expect(f.get("b")!).toBeGreaterThan(0)
@@ -351,9 +409,9 @@ describe("rectCollide", () => {
     const f = rectCollide(
       [
         { id: "a", x: 0, y: 0, width: 40, height: 20 },
-        { id: "b", x: 10, y: 500, width: 40, height: 20 },
+        { id: "b", x: 10, y: 500, width: 40, height: 20 }
       ],
-      { axis: "x" },
+      { axis: "x" }
     )
     expect(f.get("a")).toBe(0)
     expect(f.get("b")).toBe(0)
@@ -365,16 +423,24 @@ describe("axisFixedForcePositions", () => {
   const nodes = [
     { id: "a", year: 1900 },
     { id: "b", year: 1950 },
-    { id: "c", year: 2000 },
+    { id: "c", year: 2000 }
   ]
   const edges = [
     { source: "a", target: "b" },
-    { source: "b", target: "c" },
+    { source: "b", target: "c" }
   ]
-  const cfg = { fixedAccessor: "year", fixedDomain: [1900, 2000] as [number, number] }
+  const cfg = {
+    fixedAccessor: "year",
+    fixedDomain: [1900, 2000] as [number, number]
+  }
 
   it("pins the fixed axis from data and keeps free axis in bounds", () => {
-    const { positioned, byId } = axisFixedForcePositions(nodes, edges, plot, cfg)
+    const { positioned, byId } = axisFixedForcePositions(
+      nodes,
+      edges,
+      plot,
+      cfg
+    )
     expect(positioned).toHaveLength(3)
     // year → y, monotonic
     expect(byId.get("a")!.y).toBeLessThan(byId.get("c")!.y)
@@ -387,9 +453,9 @@ describe("axisFixedForcePositions", () => {
   it("is deterministic for identical inputs", () => {
     const a = axisFixedForcePositions(nodes, edges, plot, cfg)
     const b = axisFixedForcePositions(nodes, edges, plot, cfg)
-    expect(a.positioned.map((p) => [p.id, Math.round(p.x), Math.round(p.y)])).toEqual(
-      b.positioned.map((p) => [p.id, Math.round(p.x), Math.round(p.y)]),
-    )
+    expect(
+      a.positioned.map((p) => [p.id, Math.round(p.x), Math.round(p.y)])
+    ).toEqual(b.positioned.map((p) => [p.id, Math.round(p.x), Math.round(p.y)]))
   })
 
   it("unwraps frame node wrappers", () => {
@@ -422,14 +488,30 @@ describe("hitTarget helpers", () => {
       y: 4,
       r: 8,
       pointId: "p1",
-      _transitionKey: "p1",
+      _transitionKey: "p1"
     })
     expect(n.style.opacity).toBe(0)
   })
 
   it("hitTargetRect emits a transparent rect with transition identity", () => {
-    const n = hitTargetRect({ x: 1, y: 2, width: 10, height: 5, datum: {}, id: "r1", group: "g" })
-    expect(n).toMatchObject({ type: "rect", x: 1, y: 2, w: 10, h: 5, group: "g", _transitionKey: "r1" })
+    const n = hitTargetRect({
+      x: 1,
+      y: 2,
+      width: 10,
+      height: 5,
+      datum: {},
+      id: "r1",
+      group: "g"
+    })
+    expect(n).toMatchObject({
+      type: "rect",
+      x: 1,
+      y: 2,
+      w: 10,
+      h: 5,
+      group: "g",
+      _transitionKey: "r1"
+    })
     expect(n.style.opacity).toBe(0)
   })
 
@@ -441,7 +523,7 @@ describe("hitTarget helpers", () => {
       id: "c",
       r: 12,
       accessibleDatum: { Name: "Circle" },
-      accessibility: { tableFields: { Name: "Curated circle" } },
+      accessibility: { tableFields: { Name: "Curated circle" } }
     })
     expect(circle).toMatchObject({
       type: "circle",
@@ -450,10 +532,24 @@ describe("hitTarget helpers", () => {
       r: 12,
       id: "c",
       accessibleDatum: { Name: "Circle" },
-      accessibility: { tableFields: { Name: "Curated circle" } },
+      accessibility: { tableFields: { Name: "Curated circle" } }
     })
-    const rect = networkHitTarget({ x: 1, y: 2, width: 8, height: 6, datum: {}, id: "r" })
-    expect(rect).toMatchObject({ type: "rect", x: 1, y: 2, w: 8, h: 6, id: "r" })
+    const rect = networkHitTarget({
+      x: 1,
+      y: 2,
+      width: 8,
+      height: 6,
+      datum: {},
+      id: "r"
+    })
+    expect(rect).toMatchObject({
+      type: "rect",
+      x: 1,
+      y: 2,
+      w: 8,
+      h: 6,
+      id: "r"
+    })
   })
 
   it("networkEdgeHitTarget emits semantic pointer or table-only edges", () => {
@@ -466,7 +562,7 @@ describe("hitTarget helpers", () => {
       id: 42,
       label: "A to B",
       accessibility: { tableFields: { Relationship: "supports" } },
-      interactive: false,
+      interactive: false
     })
     expect(line).toMatchObject({
       type: "line",
@@ -477,20 +573,20 @@ describe("hitTarget helpers", () => {
       id: "42",
       label: "A to B",
       accessibility: { tableFields: { Relationship: "supports" } },
-      interactive: false,
+      interactive: false
     })
     expect(line.style.opacity).toBe(0)
 
     const path = networkEdgeHitTarget({
       pathD: "M0,0 C5,0 5,10 10,10",
       datum: { source: "a", target: "b" },
-      accessibleDatum: { Relationship: "curved support" },
+      accessibleDatum: { Relationship: "curved support" }
     })
     expect(path).toMatchObject({
       type: "curved",
       pathD: "M0,0 C5,0 5,10 10,10",
       accessibleDatum: { Relationship: "curved support" },
-      interactive: true,
+      interactive: true
     })
     expect(path.style.opacity).toBe(0)
   })
@@ -499,18 +595,24 @@ describe("hitTarget helpers", () => {
     const n = geoAreaHitTarget({
       pathData: "M0,0L10,0L10,5Z",
       centroid: [5, 2.5],
-      bounds: [[0, 0], [10, 5]],
+      bounds: [
+        [0, 0],
+        [10, 5]
+      ],
       datum: { id: "area-1" },
-      group: "areas",
+      group: "areas"
     })
     expect(n).toMatchObject({
       type: "geoarea",
       pathData: "M0,0L10,0L10,5Z",
       centroid: [5, 2.5],
-      bounds: [[0, 0], [10, 5]],
+      bounds: [
+        [0, 0],
+        [10, 5]
+      ],
       screenArea: 50,
       group: "areas",
-      interactive: true,
+      interactive: true
     })
     expect(n.style.opacity).toBe(0)
   })
@@ -518,7 +620,11 @@ describe("hitTarget helpers", () => {
 
 describe("chrome overlays", () => {
   it("linearAxis returns a <g> of ticks", () => {
-    const axis = linearAxis({ scale: (v) => v * 2, ticks: [0, 1, 2], orient: "top" }) as {
+    const axis = linearAxis({
+      scale: (v) => v * 2,
+      ticks: [0, 1, 2],
+      orient: "top"
+    }) as {
       type: string
       props: { children: unknown[] }
     }
@@ -530,7 +636,11 @@ describe("chrome overlays", () => {
     const legend = legendSwatches({
       x: 0,
       y: 0,
-      entries: [{ label: "A", color: "#f00" }, { label: "B", line: "#0f0" }, { label: "Band", hatch: true }],
+      entries: [
+        { label: "A", color: "#f00" },
+        { label: "B", line: "#0f0" },
+        { label: "Band", hatch: true }
+      ]
     }) as { type: string; props: { children: unknown[] } }
     expect(legend.type).toBe("g")
     expect(legend.props.children).toHaveLength(3)

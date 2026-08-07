@@ -15,39 +15,39 @@ import {
   clampSamples,
   type ProcessSankeyOptions,
   type ProcessSankeyLayout,
-  type ProcessSankeyIssue,
+  type ProcessSankeyIssue
 } from "./algorithm"
 import type {
   ProcessSankeyBandSpec,
   ProcessSankeyRibbonSpec,
-  ProcessSankeyLayoutConfig,
+  ProcessSankeyLayoutConfig
 } from "./streamingLayout"
 import type { Datum } from "../../shared/datumTypes"
 import { buildRibbonGeometry } from "../../../geometry/ribbonGeometry"
 import {
   computeProcessSankeyRibbonInputs,
-  synchronizeProcessSankeyFeederBatches,
+  synchronizeProcessSankeyFeederBatches
 } from "./ribbonInputs"
 import {
   computeFeederRibbonRunwayStarts,
   computeFeederVisualDepartureTimes,
   indexFeederVisualDepartures,
-  projectFeederBandSamples,
+  projectFeederBandSamples
 } from "./ribbonRunway"
 import {
   applyProcessSankeyLabelDensity,
   staggerProcessSankeyLabels,
-  staggerVerticalProcessSankeyLabels,
+  staggerVerticalProcessSankeyLabels
 } from "./labelPlacement"
 import {
   orientProcessSankeyBand,
   orientProcessSankeyRibbon,
-  type ProcessSankeyOrientation,
+  type ProcessSankeyOrientation
 } from "./orientation"
 import {
   makeNodeRuleContext,
   resolveStyleRules,
-  type StyleRule,
+  type StyleRule
 } from "../../shared/styleRules"
 import { isHatchFill, type HatchFill } from "../../shared/hatchFill"
 
@@ -95,9 +95,16 @@ export interface BuildScenesInput {
   /** Resolves a node's color by id+index (lets the caller plug in
    *  the same theme/colorScheme/colorBy resolution the HOC uses). */
   colorOf: (id: string, idx: number) => string
-  layoutOpts: Pick<ProcessSankeyOptions,
-    "pairing" | "packing" | "laneOrder" | "lifetimeMode" | "maxValueScale" |
-    "lanePlacement" | "nodeSizing" | "groupPadding"
+  layoutOpts: Pick<
+    ProcessSankeyOptions,
+    | "pairing"
+    | "packing"
+    | "laneOrder"
+    | "lifetimeMode"
+    | "maxValueScale"
+    | "lanePlacement"
+    | "nodeSizing"
+    | "groupPadding"
   >
   /** Render node labels: true, false, or density-budgeted `"auto"`. */
   showLabels?: boolean | "auto"
@@ -140,10 +147,20 @@ export interface BuildScenesResult {
  * the validation issues (caller decides whether to render an error
  * gate or fall through). Pure: no DOM, no React, no rAF.
  */
-export function buildProcessSankeyScenes(input: BuildScenesInput): BuildScenesResult {
+export function buildProcessSankeyScenes(
+  input: BuildScenesInput
+): BuildScenesResult {
   const {
-    nodes, edges, domain, plotW, plotH, ribbonLane, ribbonMinRun = 0,
-    edgeOpacity, colorOf, layoutOpts,
+    nodes,
+    edges,
+    domain,
+    plotW,
+    plotH,
+    ribbonLane,
+    ribbonMinRun = 0,
+    edgeOpacity,
+    colorOf,
+    layoutOpts,
     orientation = "horizontal",
     showLabels = true,
     labelPriorityAccessor,
@@ -152,86 +169,126 @@ export function buildProcessSankeyScenes(input: BuildScenesInput): BuildScenesRe
     styleRules,
     colorBy,
     valueAccessor,
-    usageMode = "static",
+    usageMode = "static"
   } = input
   const timelineExtent = orientation === "vertical" ? plotH : plotW
   const laneExtent = orientation === "vertical" ? plotW : plotH
 
   const allIssues = validateProcessSankey(nodes, edges, domain, { usageMode })
   const { fatal, warnings } = partitionProcessSankeyIssues(allIssues)
-  const layoutEdges = applyProcessSankeyValidationPolicy(edges, allIssues, usageMode)
+  const layoutEdges = applyProcessSankeyValidationPolicy(
+    edges,
+    allIssues,
+    usageMode
+  )
   const xScale = scaleTime().domain(domain).range([0, timelineExtent])
 
   if (fatal.length > 0) {
     return {
       layout: null,
-      layoutConfig: { bands: [], ribbons: [], showLabels: showLabels !== false },
+      layoutConfig: {
+        bands: [],
+        ribbons: [],
+        showLabels: showLabels !== false
+      },
       issues: fatal,
       warnings,
-      xScale,
+      xScale
     }
   }
 
   const layout = computeProcessSankeyLayout(nodes, layoutEdges, {
-    plotH: laneExtent, ...layoutOpts, ribbonLane, domain,
+    plotH: laneExtent,
+    ...layoutOpts,
+    ribbonLane,
+    domain
   })
   const { centerlines, nodeData, valueScale: S } = layout
   const ruleContext = makeNodeRuleContext(colorBy, valueAccessor)
 
   const bands: ProcessSankeyBandSpec[] = []
   const ribbons: ProcessSankeyRibbonSpec[] = []
-  const feederRunwayStarts = ribbonMinRun === 0
-    ? new Map<string, number>()
-    : computeFeederRibbonRunwayStarts(nodes, layoutEdges, domain)
+  const feederRunwayStarts =
+    ribbonMinRun === 0
+      ? new Map<string, number>()
+      : computeFeederRibbonRunwayStarts(nodes, layoutEdges, domain)
   const sourceGroupByNode = new Map(
-    nodes.filter((node) => node.group).map((node) => [node.id, node.group!]),
+    nodes.filter((node) => node.group).map((node) => [node.id, node.group!])
   )
 
   // Resolve ribbons before bands so both marks share the exact same visual
   // feeder departure. The analytical layout remains on authored timestamps.
-  const initialRibbonInputs = new Map<string, ReturnType<typeof computeProcessSankeyRibbonInputs>>()
+  const initialRibbonInputs = new Map<
+    string,
+    ReturnType<typeof computeProcessSankeyRibbonInputs>
+  >()
   for (const edge of layoutEdges) {
     const srcAtt = nodeData[edge.source]?.localAttachments.get(edge.id)
     const tgtAtt = nodeData[edge.target]?.localAttachments.get(edge.id)
     if (!srcAtt || !tgtAtt) continue
-    initialRibbonInputs.set(edge.id, computeProcessSankeyRibbonInputs(
-      srcAtt, centerlines[edge.source],
-      tgtAtt, centerlines[edge.target],
-      S, xScale, ribbonLane, domain,
-      {
-        minRun: ribbonMinRun,
-        sourceRunwayStart: feederRunwayStarts.get(edge.id),
-      },
-    ))
+    initialRibbonInputs.set(
+      edge.id,
+      computeProcessSankeyRibbonInputs(
+        srcAtt,
+        centerlines[edge.source],
+        tgtAtt,
+        centerlines[edge.target],
+        S,
+        xScale,
+        ribbonLane,
+        domain,
+        {
+          minRun: ribbonMinRun,
+          sourceRunwayStart: feederRunwayStarts.get(edge.id)
+        }
+      )
+    )
   }
   const ribbonInputsByEdge = synchronizeProcessSankeyFeederBatches(
-    layoutEdges, initialRibbonInputs, feederRunwayStarts, xScale, ribbonLane,
-    sourceGroupByNode,
+    layoutEdges,
+    initialRibbonInputs,
+    feederRunwayStarts,
+    xScale,
+    ribbonLane,
+    sourceGroupByNode
   )
   const visualDepartureByEdge = computeFeederVisualDepartureTimes(
     layoutEdges,
     ribbonInputsByEdge,
     feederRunwayStarts,
     xScale,
-    (pixel) => domain[0] + (pixel / timelineExtent) * (domain[1] - domain[0]),
+    (pixel) => domain[0] + (pixel / timelineExtent) * (domain[1] - domain[0])
   )
   const visualDeparturesByNode = indexFeederVisualDepartures(
-    layoutEdges, visualDepartureByEdge, sourceGroupByNode,
+    layoutEdges,
+    visualDepartureByEdge,
+    sourceGroupByNode
   )
 
   nodes.forEach((n, idx) => {
     const data = nodeData[n.id]
     if (!data || data.samples.length === 0) return
     const renderedSamples = projectFeederBandSamples(
-      data.samples, visualDeparturesByNode.get(n.id),
+      data.samples,
+      visualDeparturesByNode.get(n.id)
     )
-    const path = buildBandPath(renderedSamples, centerlines[n.id], S, xScale, domain)
+    const path = buildBandPath(
+      renderedSamples,
+      centerlines[n.id],
+      S,
+      xScale,
+      domain
+    )
     if (!path) return
     const smSamples = clampSamples(renderedSamples, domain)
-    const firstNonZero = smSamples.find((s) => s.topMass + s.botMass > 0) || smSamples[0]
-    const visualOffset = (
-      firstNonZero.botMass - firstNonZero.topMass + 2 * (firstNonZero.boundaryOffset ?? 0)
-    ) * S / 2
+    const firstNonZero =
+      smSamples.find((s) => s.topMass + s.botMass > 0) || smSamples[0]
+    const visualOffset =
+      ((firstNonZero.botMass -
+        firstNonZero.topMass +
+        2 * (firstNonZero.boundaryOffset ?? 0)) *
+        S) /
+      2
     const labelY = centerlines[n.id] + visualOffset
     let c = colorOf(n.id, idx)
     let stroke = c
@@ -245,17 +302,24 @@ export function buildProcessSankeyScenes(input: BuildScenesInput): BuildScenesRe
       else if (ruled.fill != null && isHatchFill(ruled.fill)) {
         // Keep hatch for canvas + SSR band fills; solid stroke for outline.
         hatchFill = ruled.fill
-        c = ruled.fill.background && ruled.fill.background !== "transparent"
-          ? ruled.fill.background
-          : c
+        c =
+          ruled.fill.background && ruled.fill.background !== "transparent"
+            ? ruled.fill.background
+            : c
       }
       if (typeof ruled.stroke === "string") stroke = ruled.stroke
       if (typeof ruled.strokeWidth === "number") strokeWidth = ruled.strokeWidth
       if (typeof ruled.fillOpacity === "number") fillOpacity = ruled.fillOpacity
-      if (typeof ruled.opacity === "number" && fillOpacity == null) fillOpacity = ruled.opacity
+      if (typeof ruled.opacity === "number" && fillOpacity == null)
+        fillOpacity = ruled.opacity
     }
     const stubs = buildBandCutoutsForNode(
-      n.id, layoutEdges, layout, xScale, domain, visualDepartureByEdge,
+      n.id,
+      layoutEdges,
+      layout,
+      xScale,
+      domain,
+      visualDepartureByEdge
     )
     bands.push({
       id: n.id,
@@ -272,9 +336,14 @@ export function buildProcessSankeyScenes(input: BuildScenesInput): BuildScenesRe
       // much earlier than that opening, so anchoring to firstNonZero would
       // mislabel the preceding era. Horizontal process views retain their
       // established first-visible-band anchor.
-      labelX: xScale(orientation === "vertical" && n.xExtent ? n.xExtent[0] : firstNonZero.t) - 4,
+      labelX:
+        xScale(
+          orientation === "vertical" && n.xExtent
+            ? n.xExtent[0]
+            : firstNonZero.t
+        ) - 4,
       labelY,
-      labelText: n.label ?? n.id,
+      labelText: n.label ?? n.id
     })
   })
 
@@ -289,9 +358,10 @@ export function buildProcessSankeyScenes(input: BuildScenesInput): BuildScenesRe
     const fill = colorOf(e.source, sourceIdx)
     const { pathD, bezier } = buildRibbonGeometry(ribbonInputs)
     const rawDatum = (e.__raw ?? (e as Datum)) as Datum
-    const requestedOpacity = typeof edgeOpacity === "function"
-      ? Number(edgeOpacity(rawDatum))
-      : edgeOpacity
+    const requestedOpacity =
+      typeof edgeOpacity === "function"
+        ? Number(edgeOpacity(rawDatum))
+        : edgeOpacity
     // Keep an invalid author resolver from producing an invisible or broken
     // canvas mark. The default preserves the long-standing ProcessSankey look.
     const opacity = Number.isFinite(requestedOpacity)
@@ -303,43 +373,53 @@ export function buildProcessSankeyScenes(input: BuildScenesInput): BuildScenesRe
       fill,
       opacity,
       rawDatum,
-      bezier,
+      bezier
     })
   })
 
-  const packedBands = staggerProcessSankeyLabels(bands, layout.slotByNode, laneExtent)
-    .map((band) => orientProcessSankeyBand(band, orientation))
-  const orientedBands = orientation === "vertical"
-    ? staggerVerticalProcessSankeyLabels(packedBands, plotW, plotH)
-    : packedBands
+  const packedBands = staggerProcessSankeyLabels(
+    bands,
+    layout.slotByNode,
+    laneExtent
+  ).map((band) => orientProcessSankeyBand(band, orientation))
+  const orientedBands =
+    orientation === "vertical"
+      ? staggerVerticalProcessSankeyLabels(packedBands, plotW, plotH)
+      : packedBands
   const priorityById = new Map<string, number>()
   if (labelPriorityAccessor != null) {
     for (const n of nodes) {
       const raw = (n.__raw ?? (n as unknown as Datum)) as Datum
-      const value = typeof labelPriorityAccessor === "function"
-        ? labelPriorityAccessor(raw)
-        : Number((raw as Record<string, unknown>)[labelPriorityAccessor])
+      const value =
+        typeof labelPriorityAccessor === "function"
+          ? labelPriorityAccessor(raw)
+          : Number((raw as Record<string, unknown>)[labelPriorityAccessor])
       if (Number.isFinite(value)) priorityById.set(n.id, value as number)
     }
   }
   const densityBands = applyProcessSankeyLabelDensity(
-    orientedBands, plotW, plotH, showLabels,
+    orientedBands,
+    plotW,
+    plotH,
+    showLabels,
     {
       ...(priorityById.size > 0 && { priorityById }),
-      ...(maxLabels != null && { maxLabels }),
-    },
+      ...(maxLabels != null && { maxLabels })
+    }
   )
 
   return {
     layout,
     layoutConfig: {
       bands: densityBands,
-      ribbons: ribbons.map((ribbon) => orientProcessSankeyRibbon(ribbon, orientation)),
+      ribbons: ribbons.map((ribbon) =>
+        orientProcessSankeyRibbon(ribbon, orientation)
+      ),
       showLabels: showLabels !== false,
-      selectionDatum,
+      selectionDatum
     },
     issues: [],
     warnings,
-    xScale,
+    xScale
   }
 }

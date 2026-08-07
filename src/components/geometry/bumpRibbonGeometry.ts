@@ -43,13 +43,15 @@ function cubic(
   p1: number,
   p2: number,
   p3: number,
-  t: number,
+  t: number
 ): number {
   const mt = 1 - t
-  return mt * mt * mt * p0
-    + 3 * mt * mt * t * p1
-    + 3 * mt * t * t * p2
-    + t * t * t * p3
+  return (
+    mt * mt * mt * p0 +
+    3 * mt * mt * t * p1 +
+    3 * mt * t * t * p2 +
+    t * t * t * p3
+  )
 }
 
 function cubicDerivative(
@@ -57,12 +59,12 @@ function cubicDerivative(
   p1: number,
   p2: number,
   p3: number,
-  t: number,
+  t: number
 ): number {
   const mt = 1 - t
-  return 3 * mt * mt * (p1 - p0)
-    + 6 * mt * t * (p2 - p1)
-    + 3 * t * t * (p3 - p2)
+  return (
+    3 * mt * mt * (p1 - p0) + 6 * mt * t * (p2 - p1) + 3 * t * t * (p3 - p2)
+  )
 }
 
 function sampleInterval(
@@ -70,7 +72,7 @@ function sampleInterval(
   target: BumpRibbonPoint,
   sourceIndex: number,
   curve: "smooth" | "linear",
-  samplesPerSegment: number,
+  samplesPerSegment: number
 ): Sample[] {
   const out: Sample[] = []
   const midX = (source.x + target.x) / 2
@@ -102,7 +104,7 @@ function sampleInterval(
       dx,
       dy,
       radius: source.radius + (target.radius - source.radius) * t,
-      datumIndex: t < 0.5 ? sourceIndex : sourceIndex + 1,
+      datumIndex: t < 0.5 ? sourceIndex : sourceIndex + 1
     })
   }
   return out
@@ -118,7 +120,7 @@ function sampleInterval(
  */
 export function buildBumpRibbonGeometry(
   points: BumpRibbonPoint[],
-  options: BumpRibbonGeometryOptions = {},
+  options: BumpRibbonGeometryOptions = {}
 ): BumpRibbonGeometry {
   const topPath: [number, number][] = []
   const bottomPath: [number, number][] = []
@@ -127,7 +129,10 @@ export function buildBumpRibbonGeometry(
   if (points.length < 2) return { topPath, bottomPath, datumIndices }
 
   const curve = options.curve ?? "smooth"
-  const samplesPerSegment = Math.max(2, Math.floor(options.samplesPerSegment ?? 12))
+  const samplesPerSegment = Math.max(
+    2,
+    Math.floor(options.samplesPerSegment ?? 12)
+  )
 
   for (let interval = 0; interval < points.length - 1; interval++) {
     const samples = sampleInterval(
@@ -135,7 +140,7 @@ export function buildBumpRibbonGeometry(
       points[interval + 1],
       interval,
       curve,
-      samplesPerSegment,
+      samplesPerSegment
     )
 
     for (let index = interval === 0 ? 0 : 1; index < samples.length; index++) {
@@ -145,14 +150,8 @@ export function buildBumpRibbonGeometry(
       const ny = sample.dx / length
       const radius = Math.max(0, sample.radius)
 
-      topPath.push([
-        sample.x + nx * radius,
-        sample.y + ny * radius,
-      ])
-      bottomPath.push([
-        sample.x - nx * radius,
-        sample.y - ny * radius,
-      ])
+      topPath.push([sample.x + nx * radius, sample.y + ny * radius])
+      bottomPath.push([sample.x - nx * radius, sample.y - ny * radius])
       datumIndices.push(sample.datumIndex)
     }
   }

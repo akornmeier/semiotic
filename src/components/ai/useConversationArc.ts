@@ -9,7 +9,13 @@
 // from React: subscribe, read the live event stream, and record new
 // events through a stable callback.
 
-import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react"
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+  useSyncExternalStore
+} from "react"
 import {
   disableConversationArc,
   enableConversationArc,
@@ -18,7 +24,7 @@ import {
   type ConversationArcEvent,
   type ConversationArcEventInput,
   type ConversationArcEventType,
-  type EnableConversationArcOptions,
+  type EnableConversationArcOptions
 } from "./conversationArc"
 
 // ── Summary shape ────────────────────────────────────────────────────
@@ -54,7 +60,7 @@ const EMPTY_SUMMARY: ConversationArcSummary = {
   audiencesSeen: [],
   startedAt: null,
   lastAt: null,
-  durationMs: 0,
+  durationMs: 0
 }
 
 /**
@@ -85,7 +91,8 @@ export function summarizeArc(
         ? event.component
         : undefined
     if (variantComponent) components.add(variantComponent)
-    if ("from" in event && typeof event.from === "string") components.add(event.from)
+    if ("from" in event && typeof event.from === "string")
+      components.add(event.from)
     if ("to" in event && typeof event.to === "string") components.add(event.to)
     if ("components" in event && Array.isArray(event.components)) {
       for (const c of event.components) {
@@ -108,7 +115,7 @@ export function summarizeArc(
     latestArcId,
     startedAt,
     lastAt,
-    durationMs: Math.max(0, lastAt - startedAt),
+    durationMs: Math.max(0, lastAt - startedAt)
   }
 }
 
@@ -173,7 +180,12 @@ export interface UseConversationArcResult {
 export function useConversationArc(
   options: UseConversationArcOptions = {}
 ): UseConversationArcResult {
-  const { enableOnMount = true, disableOnUnmount = false, capacity, sessionId } = options
+  const {
+    enableOnMount = true,
+    disableOnUnmount = false,
+    capacity,
+    sessionId
+  } = options
 
   // Stable enable/disable on mount/unmount. The `capacity` /
   // `sessionId` only re-apply when their values change — otherwise
@@ -198,13 +210,20 @@ export function useConversationArc(
     (onChange: () => void) => subscribeToConversationArcChange(onChange),
     []
   )
-  const getSnapshot = useCallback(() => getConversationArcStore().getEvents(), [])
+  const getSnapshot = useCallback(
+    () => getConversationArcStore().getEvents(),
+    []
+  )
   const history = useSyncExternalStore(subscribe, getSnapshot, getSnapshot)
 
   // Track enabled/sessionId reactively. They flip on
   // enable/disable/reset, all of which go through `notifyChange`.
-  const [enabled, setEnabled] = useState(() => getConversationArcStore().enabled)
-  const [sessionIdState, setSessionIdState] = useState(() => getConversationArcStore().sessionId)
+  const [enabled, setEnabled] = useState(
+    () => getConversationArcStore().enabled
+  )
+  const [sessionIdState, setSessionIdState] = useState(
+    () => getConversationArcStore().sessionId
+  )
   useEffect(() => {
     // Re-sync after the enable effect above runs.
     setEnabled(getConversationArcStore().enabled)
@@ -219,7 +238,8 @@ export function useConversationArc(
   const summary = useMemo(() => summarizeArc(history), [history])
 
   const record = useCallback(
-    (input: ConversationArcEventInput) => getConversationArcStore().record(input),
+    (input: ConversationArcEventInput) =>
+      getConversationArcStore().record(input),
     []
   )
   const clear = useCallback(() => getConversationArcStore().clear(), [])

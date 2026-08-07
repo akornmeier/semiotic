@@ -12,7 +12,10 @@ import type { Datum } from "../charts/shared/datumTypes"
 type Accessor<T> = string | ((item: T) => number)
 
 /** Resolve a field-name-or-function accessor to a numeric getter. */
-function numAccessor<T>(a: Accessor<T> | undefined, fallback: string): (item: T) => number {
+function numAccessor<T>(
+  a: Accessor<T> | undefined,
+  fallback: string
+): (item: T) => number {
   if (typeof a === "function") return a
   const key = (a ?? fallback) as string
   return (item: T) => Number((item as Record<string, unknown>)[key])
@@ -58,7 +61,7 @@ export interface PackIntervalsOptions<T> {
  */
 export function packIntervals<T = Datum>(
   items: readonly T[],
-  options: PackIntervalsOptions<T> = {},
+  options: PackIntervalsOptions<T> = {}
 ): PackIntervalsResult<T> {
   const getStart = numAccessor(options.start, "start")
   const getEnd = numAccessor(options.end, "end")
@@ -66,7 +69,9 @@ export function packIntervals<T = Datum>(
   const order =
     options.sort === false
       ? items.slice()
-      : items.slice().sort((a, b) => getStart(a) - getStart(b) || getEnd(b) - getEnd(a))
+      : items
+          .slice()
+          .sort((a, b) => getStart(a) - getStart(b) || getEnd(b) - getEnd(a))
 
   const trackEnds: number[] = []
   const packed: PackedInterval<T>[] = order.map((item) => {
@@ -116,7 +121,7 @@ export interface ActiveCountOptions<T> {
  */
 export function activeCountOverDomain<T = Datum>(
   items: readonly T[],
-  options: ActiveCountOptions<T>,
+  options: ActiveCountOptions<T>
 ): ActiveCount[] {
   const getStart = numAccessor(options.start, "start")
   const getEnd = numAccessor(options.end, "end")

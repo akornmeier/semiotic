@@ -8,7 +8,7 @@ import type {
   IntentScorer,
   ScaledSuggestionGroups,
   Suggestion,
-  SuggestionScaleRange,
+  SuggestionScaleRange
 } from "./chartCapabilityTypes"
 import type { IntentId } from "./intents"
 import { getCapabilities } from "./chartCapabilities"
@@ -16,17 +16,20 @@ import {
   applyAudienceBias,
   receivabilityBias,
   type AudienceProfile,
-  type ReceptionModality,
+  type ReceptionModality
 } from "./audienceProfile"
 import { auditAccessibility } from "../charts/shared/auditAccessibility"
 import {
   applyScaleBias,
   computeEffectiveScale,
   type DataQualityProfile,
-  type DataScaleProfile,
+  type DataScaleProfile
 } from "./dataScaleProfile"
 
-function score(scorer: IntentScorer | undefined, profile: ChartDataProfile): number {
+function score(
+  scorer: IntentScorer | undefined,
+  profile: ChartDataProfile
+): number {
   if (scorer === undefined) return 0
   const raw = typeof scorer === "function" ? scorer(profile) : scorer
   if (!Number.isFinite(raw)) return 0
@@ -35,7 +38,11 @@ function score(scorer: IntentScorer | undefined, profile: ChartDataProfile): num
 
 function clampRubric(r: ChartRubric): ChartRubric {
   const clamp = (n: number) => Math.max(1, Math.min(5, Math.round(n)))
-  return { familiarity: clamp(r.familiarity), accuracy: clamp(r.accuracy), precision: clamp(r.precision) }
+  return {
+    familiarity: clamp(r.familiarity),
+    accuracy: clamp(r.accuracy),
+    precision: clamp(r.precision)
+  }
 }
 
 function applyVariantToScores(
@@ -44,19 +51,24 @@ function applyVariantToScores(
 ): Partial<Record<IntentId, number>> {
   if (!variant?.intentDeltas) return baseScores
   const out: Partial<Record<IntentId, number>> = { ...baseScores }
-  for (const [intent, delta] of Object.entries(variant.intentDeltas) as Array<[IntentId, number]>) {
+  for (const [intent, delta] of Object.entries(variant.intentDeltas) as Array<
+    [IntentId, number]
+  >) {
     const current = out[intent] ?? 0
     out[intent] = Math.max(0, Math.min(5, current + delta))
   }
   return out
 }
 
-function applyVariantToRubric(rubric: ChartRubric, variant: ChartVariant | undefined): ChartRubric {
+function applyVariantToRubric(
+  rubric: ChartRubric,
+  variant: ChartVariant | undefined
+): ChartRubric {
   if (!variant?.rubricDeltas) return rubric
   return clampRubric({
     familiarity: rubric.familiarity + (variant.rubricDeltas.familiarity ?? 0),
     accuracy: rubric.accuracy + (variant.rubricDeltas.accuracy ?? 0),
-    precision: rubric.precision + (variant.rubricDeltas.precision ?? 0),
+    precision: rubric.precision + (variant.rubricDeltas.precision ?? 0)
   })
 }
 
@@ -79,7 +91,9 @@ function buildReasons(
     reasons.push(`x = ${profile.primary.x}, y = ${profile.primary.y}`)
   }
   if (profile.seriesCount && profile.seriesCount > 1) {
-    reasons.push(`${profile.seriesCount} series detected on field "${profile.primary.series ?? "series"}"`)
+    reasons.push(
+      `${profile.seriesCount} series detected on field "${profile.primary.series ?? "series"}"`
+    )
   }
   if (capability.candidateKind === "recipe") {
     for (const rationale of capability.positiveRationale?.slice(0, 2) ?? []) {
@@ -104,7 +118,7 @@ function recipeScoreAdjustment(
   options: Pick<
     SuggestChartsOptions,
     "audience" | "portability" | "riskTolerance" | "receptionChannel"
-  >,
+  >
 ): RecipeScoreAdjustment {
   if (capability.candidateKind !== "recipe" || !capability.recipe) {
     return { delta: 0, reasons: [], caveats: [] }
@@ -115,7 +129,7 @@ function recipeScoreAdjustment(
       delta: 0,
       reasons: [],
       caveats: [],
-      excluded: `requires a ${options.portability} recipe`,
+      excluded: `requires a ${options.portability} recipe`
     }
   }
 
@@ -125,13 +139,16 @@ function recipeScoreAdjustment(
   const audienceName = options.audience?.name?.trim().toLowerCase()
   if (audienceName) {
     const fit = recipe.audienceFit?.find(
-      (entry) => entry.audience.trim().toLowerCase() === audienceName,
+      (entry) => entry.audience.trim().toLowerCase() === audienceName
     )
     if (fit) {
-      const fitDelta = { strong: 0.75, moderate: 0.25, weak: -0.5, avoid: -2 }[fit.fit]
+      const fitDelta = { strong: 0.75, moderate: 0.25, weak: -0.5, avoid: -2 }[
+        fit.fit
+      ]
       delta += fitDelta
       reasons.push(
-        fit.rationale ?? `${fit.fit} fit for ${options.audience?.name ?? fit.audience}`,
+        fit.rationale ??
+          `${fit.fit} fit for ${options.audience?.name ?? fit.audience}`
       )
     }
   }
@@ -143,7 +160,9 @@ function recipeScoreAdjustment(
     reasons.push(`Designed for ${channel} reception`)
   } else if (recipe.reception?.channels?.length) {
     delta -= 1
-    caveats.push(`Recipe does not declare support for the ${channel} reception channel.`)
+    caveats.push(
+      `Recipe does not declare support for the ${channel} reception channel.`
+    )
   }
 
   const risks = recipe.reception?.risks ?? []
@@ -155,7 +174,9 @@ function recipeScoreAdjustment(
   }
 
   if (recipe.portability === "local") {
-    caveats.push("Local-only recipe: cannot be rendered remotely by CLI or MCP.")
+    caveats.push(
+      "Local-only recipe: cannot be rendered remotely by CLI or MCP."
+    )
   } else {
     reasons.push("Portable registered recipe")
   }
@@ -169,7 +190,9 @@ function compositeScore(
 ): number {
   if (rankingIntents.length === 0) {
     // No intent specified — use mean of non-zero scores across all intents
-    const nonZero = Object.values(intentScores).filter((n): n is number => typeof n === "number" && n > 0)
+    const nonZero = Object.values(intentScores).filter(
+      (n): n is number => typeof n === "number" && n > 0
+    )
     if (nonZero.length === 0) return 0
     return nonZero.reduce((a, b) => a + b, 0) / nonZero.length
   }
@@ -232,10 +255,17 @@ export function suggestCharts(
   data: ReadonlyArray<Datum> | null | undefined,
   options: SuggestChartsOptions = {}
 ): Suggestion[] {
-  const profile = options.profile ?? profileData(data ?? [], { rawInput: options.rawInput, seriesField: options.seriesField })
+  const profile =
+    options.profile ??
+    profileData(data ?? [], {
+      rawInput: options.rawInput,
+      seriesField: options.seriesField
+    })
   const capabilities = options.capabilities ?? getCapabilities()
   const rankingIntents: IntentId[] = options.intent
-    ? Array.isArray(options.intent) ? options.intent : [options.intent]
+    ? Array.isArray(options.intent)
+      ? options.intent
+      : [options.intent]
     : []
   const includeVariants = options.includeVariants !== false
   const minScore = options.minScore ?? 0
@@ -279,11 +309,15 @@ export function suggestCharts(
 
     // Base intent scores from the capability
     const baseScores: Partial<Record<IntentId, number>> = {}
-    for (const [intent, scorer] of Object.entries(capability.intentScores) as Array<[IntentId, IntentScorer]>) {
+    for (const [intent, scorer] of Object.entries(
+      capability.intentScores
+    ) as Array<[IntentId, IntentScorer]>) {
       baseScores[intent] = score(scorer, scaledProfile)
     }
 
-    const baseCaveats = capability.caveats ? Array.from(capability.caveats(scaledProfile)) : []
+    const baseCaveats = capability.caveats
+      ? Array.from(capability.caveats(scaledProfile))
+      : []
     const variants: ReadonlyArray<ChartVariant | undefined> =
       includeVariants && capability.variants && capability.variants.length > 0
         ? capability.variants
@@ -313,7 +347,7 @@ export function suggestCharts(
         variantRubric,
         capability.component,
         options.audience,
-        receivability,
+        receivability
       )
 
       // Scale + quality bias: composes additively on top of the audience-biased
@@ -324,7 +358,7 @@ export function suggestCharts(
         scaledProfile,
         effectiveScale,
         options.scale,
-        options.quality,
+        options.quality
       )
       if (scaleBias.excluded) continue
       const recipeBias = recipeScoreAdjustment(capability, options)
@@ -332,7 +366,12 @@ export function suggestCharts(
       const finalScore = biased.score + scaleBias.delta + recipeBias.delta
       if (finalScore < minScore) continue
 
-      const reasons = buildReasons(capability, scaledProfile, intentScores, rankingIntents)
+      const reasons = buildReasons(
+        capability,
+        scaledProfile,
+        intentScores,
+        rankingIntents
+      )
       if (biased.appliedReason) reasons.push(biased.appliedReason)
       if (biased.receivabilityReason) reasons.push(biased.receivabilityReason)
       for (const r of scaleBias.reasons) reasons.push(r)
@@ -345,14 +384,14 @@ export function suggestCharts(
         // penalty, in the same array as the perceptual ones — one caveat
         // channel, not two. Capped so they don't drown the descriptor's.
         ...(receivability?.caveats.slice(0, 3) ?? []),
-        ...recipeBias.caveats,
+        ...recipeBias.caveats
       ]
 
       const scaleRange: SuggestionScaleRange = {
         band: effectiveScale.rowBand,
         cardinalityBand: effectiveScale.cardinalityBand,
         rows: effectiveScale.rows,
-        rowsSource: effectiveScale.rowsSource,
+        rowsSource: effectiveScale.rowsSource
       }
 
       const resolvedComponent = variant?.component ?? capability.component
@@ -371,7 +410,7 @@ export function suggestCharts(
         caveats,
         props,
         ...(capability.whyCustom ? { whyCustom: capability.whyCustom } : {}),
-        scaleRange,
+        scaleRange
       })
     }
   }
@@ -379,7 +418,8 @@ export function suggestCharts(
   // Sort: higher composite score first, then higher accuracy, then higher familiarity.
   out.sort((a, b) => {
     if (b.score !== a.score) return b.score - a.score
-    if (b.rubric.accuracy !== a.rubric.accuracy) return b.rubric.accuracy - a.rubric.accuracy
+    if (b.rubric.accuracy !== a.rubric.accuracy)
+      return b.rubric.accuracy - a.rubric.accuracy
     return b.rubric.familiarity - a.rubric.familiarity
   })
 
@@ -435,7 +475,12 @@ export function explainCapabilityFit(
   data: ReadonlyArray<Datum> | null | undefined,
   options: SuggestChartsOptions = {}
 ): ExplainCapabilityFitResult {
-  const profile = options.profile ?? profileData(data ?? [], { rawInput: options.rawInput, seriesField: options.seriesField })
+  const profile =
+    options.profile ??
+    profileData(data ?? [], {
+      rawInput: options.rawInput,
+      seriesField: options.seriesField
+    })
   const capabilities = options.capabilities ?? getCapabilities()
 
   const allow = options.allow ? new Set(options.allow) : null
@@ -461,7 +506,7 @@ export function explainCapabilityFit(
         component: capability.component,
         family: capability.family,
         importPath: capability.importPath,
-        reason: fitReason,
+        reason: fitReason
       })
     }
   }
@@ -490,7 +535,8 @@ export function scoreChart(
 ): Suggestion | { reason: string } {
   const capabilities = getCapabilities()
   const capability = capabilities.find((c) => c.component === component)
-  if (!capability) return { reason: `No capability registered for "${component}"` }
+  if (!capability)
+    return { reason: `No capability registered for "${component}"` }
   const profile = options.profile ?? profileData(data ?? [])
   const fit = capability.fits(profile)
   if (fit !== null) return { reason: fit }
@@ -500,11 +546,15 @@ export function scoreChart(
     : undefined
 
   const intents: IntentId[] = options.intent
-    ? Array.isArray(options.intent) ? options.intent : [options.intent]
+    ? Array.isArray(options.intent)
+      ? options.intent
+      : [options.intent]
     : []
 
   const baseScores: Partial<Record<IntentId, number>> = {}
-  for (const [intent, scorer] of Object.entries(capability.intentScores) as Array<[IntentId, IntentScorer]>) {
+  for (const [intent, scorer] of Object.entries(
+    capability.intentScores
+  ) as Array<[IntentId, IntentScorer]>) {
     baseScores[intent] = score(scorer, profile)
   }
   const intentScores = applyVariantToScores(baseScores, variant)
@@ -517,7 +567,7 @@ export function scoreChart(
   const caveats = [
     ...(capability.caveats ? capability.caveats(profile) : []),
     ...(variant?.caveats ?? []),
-    ...recipeBias.caveats,
+    ...recipeBias.caveats
   ]
 
   const resolvedComponent = variant?.component ?? capability.component
@@ -535,7 +585,7 @@ export function scoreChart(
     reasons,
     caveats,
     props: capability.buildProps(profile, variant),
-    ...(capability.whyCustom ? { whyCustom: capability.whyCustom } : {}),
+    ...(capability.whyCustom ? { whyCustom: capability.whyCustom } : {})
   }
 }
 
@@ -559,27 +609,29 @@ export function suggestChartsGrouped(
   data: ReadonlyArray<Datum> | null | undefined,
   options: SuggestChartsOptions & { maxPerBand?: number } = {}
 ): ScaledSuggestionGroups {
-  const profile = options.profile ?? profileData(data ?? [], {
-    rawInput: options.rawInput,
-    seriesField: options.seriesField,
-  })
+  const profile =
+    options.profile ??
+    profileData(data ?? [], {
+      rawInput: options.rawInput,
+      seriesField: options.seriesField
+    })
 
   const effective = computeEffectiveScale(profile, options.scale)
   const maxPerBand = options.maxPerBand ?? options.maxResults ?? 5
 
   const bandList = ["tiny", "small", "medium", "large", "huge"] as const
-  const groups: Partial<Record<typeof bandList[number], Suggestion[]>> = {}
+  const groups: Partial<Record<(typeof bandList)[number], Suggestion[]>> = {}
 
   for (const band of bandList) {
     const scaleForBand: DataScaleProfile = {
       ...(options.scale ?? {}),
-      rows: band,
+      rows: band
     }
     groups[band] = suggestCharts(data, {
       ...options,
       profile,
       scale: scaleForBand,
-      maxResults: maxPerBand,
+      maxResults: maxPerBand
     })
   }
 
@@ -589,6 +641,6 @@ export function suggestChartsGrouped(
     medium: groups.medium ?? [],
     large: groups.large ?? [],
     huge: groups.huge ?? [],
-    effective,
+    effective
   }
 }

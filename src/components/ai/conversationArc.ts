@@ -16,7 +16,7 @@
 
 import type {
   ConversationArcEvent,
-  ConversationArcEventInput,
+  ConversationArcEventInput
 } from "./conversationArcTypes"
 import type { AnnotationStatus } from "./annotationProvenance"
 export type {
@@ -37,7 +37,7 @@ export type {
   ProposalRefusedEvent,
   RenderEvidenceEvent,
   SuggestionChosenEvent,
-  SuggestionShownEvent,
+  SuggestionShownEvent
 } from "./conversationArcTypes"
 
 export type ConversationArcListener = (event: ConversationArcEvent) => void
@@ -56,7 +56,9 @@ export interface ConversationArcSink {
   /** Clear durable state owned by this sink. */
   clear?(): void | Promise<void>
   /** Load previously persisted events for replay / hydration. */
-  load?(): ReadonlyArray<ConversationArcEvent> | Promise<ReadonlyArray<ConversationArcEvent>>
+  load?():
+    | ReadonlyArray<ConversationArcEvent>
+    | Promise<ReadonlyArray<ConversationArcEvent>>
 }
 
 export interface ConversationArcStorageLike {
@@ -182,7 +184,9 @@ function normalizePositiveInteger(
 ): number {
   const next = value ?? fallback
   if (!Number.isFinite(next) || next <= 0) {
-    throw new RangeError(`${label} must be a positive number, got ${String(next)}`)
+    throw new RangeError(
+      `${label} must be a positive number, got ${String(next)}`
+    )
   }
   return Math.floor(next)
 }
@@ -193,7 +197,10 @@ function warnSinkError(label: string, err: unknown): void {
   }
 }
 
-function runSinkOperation(label: string, operation: () => void | Promise<void>): void {
+function runSinkOperation(
+  label: string,
+  operation: () => void | Promise<void>
+): void {
   try {
     const result = operation()
     if (result && typeof (result as Promise<void>).then === "function") {
@@ -230,7 +237,9 @@ function resolveLocalStorage(
 ): ConversationArcStorageLike | null {
   if (storage) return storage
   try {
-    const candidate = (globalThis as { localStorage?: ConversationArcStorageLike }).localStorage
+    const candidate = (
+      globalThis as { localStorage?: ConversationArcStorageLike }
+    ).localStorage
     return candidate ?? null
   } catch {
     return null
@@ -293,16 +302,17 @@ function resolveIndexedDB(factory?: IDBFactory): IDBFactory | null {
 // every consumer: mutating it would corrupt subsequent snapshots and
 // break `useSyncExternalStore`'s referential-stability contract.
 // Callers that need a mutable copy can `.slice()` the result.
-const EMPTY_FROZEN_SNAPSHOT: ReadonlyArray<ConversationArcEvent> = Object.freeze(
-  []
-) as ReadonlyArray<ConversationArcEvent>
+const EMPTY_FROZEN_SNAPSHOT: ReadonlyArray<ConversationArcEvent> =
+  Object.freeze([]) as ReadonlyArray<ConversationArcEvent>
 let cachedSnapshot: ReadonlyArray<ConversationArcEvent> = EMPTY_FROZEN_SNAPSHOT
 let snapshotDirty = false
 
 function refreshSnapshotIfNeeded(): ReadonlyArray<ConversationArcEvent> {
   if (!snapshotDirty) return cachedSnapshot
   cachedSnapshot = store
-    ? (Object.freeze(store.buffer.slice()) as ReadonlyArray<ConversationArcEvent>)
+    ? (Object.freeze(
+        store.buffer.slice()
+      ) as ReadonlyArray<ConversationArcEvent>)
     : EMPTY_FROZEN_SNAPSHOT
   snapshotDirty = false
   return cachedSnapshot
@@ -339,7 +349,9 @@ function notifyChange(): void {
  *
  * Returns an unsubscribe callback.
  */
-export function subscribeToConversationArcChange(listener: () => void): () => void {
+export function subscribeToConversationArcChange(
+  listener: () => void
+): () => void {
   changeSubscribers.add(listener)
   return () => {
     changeSubscribers.delete(listener)
@@ -351,7 +363,9 @@ export function subscribeToConversationArcChange(listener: () => void): () => vo
  * disabled telemetry remains a no-op and replay hydration does not re-emit
  * historical events into durable stores.
  */
-export function registerConversationArcSink(sink: ConversationArcSink): () => void {
+export function registerConversationArcSink(
+  sink: ConversationArcSink
+): () => void {
   if (!sink || typeof sink !== "object") {
     throw new TypeError("registerConversationArcSink: sink must be an object")
   }
@@ -395,7 +409,7 @@ export function createLocalStorageConversationArcSink(
     },
     load() {
       return readStorageEvents(resolveLocalStorage(options.storage), key)
-    },
+    }
   }
 }
 
@@ -447,7 +461,10 @@ function loadIndexedDBEvents(
   if (!db) return Promise.resolve([])
   return new Promise((resolve) => {
     try {
-      const request = db.transaction(storeName, "readonly").objectStore(storeName).getAll()
+      const request = db
+        .transaction(storeName, "readonly")
+        .objectStore(storeName)
+        .getAll()
       request.onsuccess = () => {
         const rows = Array.isArray(request.result)
           ? (request.result as IndexedDBConversationArcRow[])
@@ -529,7 +546,9 @@ export function createIndexedDBConversationArcSink(
       await new Promise<void>((resolve) => {
         try {
           const tx = db.transaction(storeName, "readwrite")
-          tx.objectStore(storeName).add({ event } satisfies IndexedDBConversationArcRow)
+          tx.objectStore(storeName).add({
+            event
+          } satisfies IndexedDBConversationArcRow)
           tx.oncomplete = () => resolve()
           tx.onerror = () => {
             warnSinkError("IndexedDB record", tx.error)
@@ -562,7 +581,7 @@ export function createIndexedDBConversationArcSink(
     },
     async load() {
       return loadIndexedDBEvents(await open(), storeName)
-    },
+    }
   }
 }
 
@@ -583,18 +602,19 @@ export function createWebhookConversationArcSink(
       const fetcher =
         options.fetch ??
         ((globalThis as { fetch?: ConversationArcWebhookFetch }).fetch as
-          ConversationArcWebhookFetch | undefined)
+          | ConversationArcWebhookFetch
+          | undefined)
       if (!fetcher) return
       const payload = options.mapEvent ? options.mapEvent(event) : event
       return fetcher(options.url, {
         method,
         headers: {
           "Content-Type": "application/json",
-          ...options.headers,
+          ...options.headers
         },
-        body: JSON.stringify(payload),
+        body: JSON.stringify(payload)
       }).then(() => undefined)
-    },
+    }
   }
 }
 
@@ -614,14 +634,18 @@ export function loadConversationArc(
     Math.max(store?.capacity ?? DEFAULT_MAX_EVENTS, nextEvents.length, 1),
     "loadConversationArc: capacity"
   )
-  const sessionId = options.sessionId ?? nextEvents[0]?.sessionId ?? store?.sessionId ?? newSessionId()
+  const sessionId =
+    options.sessionId ??
+    nextEvents[0]?.sessionId ??
+    store?.sessionId ??
+    newSessionId()
 
   if (!store) {
     store = {
       enabled: options.enabled ?? false,
       sessionId,
       capacity,
-      buffer: [],
+      buffer: []
     }
   } else {
     store.enabled = options.enabled ?? false
@@ -679,7 +703,7 @@ export function recordAudienceChange(
     type: "audience-set",
     audience,
     previous: previous ?? undefined,
-    ...extra,
+    ...extra
   })
 }
 
@@ -706,7 +730,7 @@ export function recordAnnotationStatusChange(
     fromStatus: opts?.fromStatus,
     chartId: opts?.chartId,
     arcId: opts?.arcId,
-    meta: opts?.meta,
+    meta: opts?.meta
   })
 }
 
@@ -749,7 +773,7 @@ export function enableConversationArc(
       enabled: true,
       sessionId: options.sessionId ?? newSessionId(),
       capacity,
-      buffer: [],
+      buffer: []
     }
     invalidateSnapshot()
   } else {
@@ -803,7 +827,7 @@ const facade: ConversationArcStore = {
     const event = {
       ...input,
       timestamp: input.timestamp ?? Date.now(),
-      sessionId: input.sessionId ?? s.sessionId,
+      sessionId: input.sessionId ?? s.sessionId
     } as ConversationArcEvent
     s.buffer.push(event)
     while (s.buffer.length > s.capacity) s.buffer.shift()
@@ -874,5 +898,5 @@ const facade: ConversationArcStore = {
     store = null
     notifyChange()
     changeSubscribers.clear()
-  },
+  }
 }

@@ -9,8 +9,12 @@
 import type { RectSceneNode } from "../types"
 
 /** True when at least one corner has a positive radius. */
-export function hasAnyCornerRadius(c: NonNullable<RectSceneNode["cornerRadii"]>): boolean {
-  return (c.tl ?? 0) > 0 || (c.tr ?? 0) > 0 || (c.br ?? 0) > 0 || (c.bl ?? 0) > 0
+export function hasAnyCornerRadius(
+  c: NonNullable<RectSceneNode["cornerRadii"]>
+): boolean {
+  return (
+    (c.tl ?? 0) > 0 || (c.tr ?? 0) > 0 || (c.br ?? 0) > 0 || (c.bl ?? 0) > 0
+  )
 }
 
 export interface ClampedCornerRadii {
@@ -38,6 +42,6 @@ export function clampCornerRadii(node: RectSceneNode): ClampedCornerRadii {
     tl: clamp(c.tl),
     tr: clamp(c.tr),
     br: clamp(c.br),
-    bl: clamp(c.bl),
+    bl: clamp(c.bl)
   }
 }

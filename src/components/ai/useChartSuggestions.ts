@@ -6,7 +6,7 @@ import { suggestCharts, type SuggestChartsOptions } from "./suggestCharts"
 import type { ChartDataProfile, Suggestion } from "./chartCapabilityTypes"
 import {
   getConversationArcStore,
-  subscribeToConversationArcChange,
+  subscribeToConversationArcChange
 } from "./conversationArc"
 
 // Snapshot fn for the change subscription — `useSyncExternalStore`
@@ -14,11 +14,13 @@ import {
 // while enabled, etc.) don't re-render the consumer. Only actual
 // enable/disable flips do. Lives outside the hook so the function
 // reference stays stable.
-const subscribeArc = (onChange: () => void) => subscribeToConversationArcChange(onChange)
+const subscribeArc = (onChange: () => void) =>
+  subscribeToConversationArcChange(onChange)
 const getArcEnabled = () => getConversationArcStore().enabled
 const getArcEnabledOnServer = () => false
 
-export interface UseChartSuggestionsOptions extends SuggestChartsOptions, ProfileDataOptions {}
+export interface UseChartSuggestionsOptions
+  extends SuggestChartsOptions, ProfileDataOptions {}
 
 export interface UseChartSuggestionsResult {
   suggestions: ReadonlyArray<Suggestion>
@@ -41,9 +43,17 @@ export function useChartSuggestions(
   options: UseChartSuggestionsOptions = {}
 ): UseChartSuggestionsResult {
   const {
-    intent, allow, deny, maxResults, includeVariants, minScore,
-    rawInput, seriesField, capabilities, audience,
-    profile: providedProfile,
+    intent,
+    allow,
+    deny,
+    maxResults,
+    includeVariants,
+    minScore,
+    rawInput,
+    seriesField,
+    capabilities,
+    audience,
+    profile: providedProfile
   } = options
 
   const profile = useMemo(
@@ -62,9 +72,20 @@ export function useChartSuggestions(
         minScore,
         capabilities,
         audience,
-        profile,
+        profile
       }),
-    [data, intent, allow, deny, maxResults, includeVariants, minScore, capabilities, audience, profile]
+    [
+      data,
+      intent,
+      allow,
+      deny,
+      maxResults,
+      includeVariants,
+      minScore,
+      capabilities,
+      audience,
+      profile
+    ]
   )
 
   // Auto-emit `suggestion-shown` events into the conversation-arc
@@ -83,7 +104,11 @@ export function useChartSuggestions(
   // mid-session enable correctly emits the current suggestions —
   // tracked via `useSyncExternalStore` so the effect re-runs when
   // the enabled flag flips.
-  const arcEnabled = useSyncExternalStore(subscribeArc, getArcEnabled, getArcEnabledOnServer)
+  const arcEnabled = useSyncExternalStore(
+    subscribeArc,
+    getArcEnabled,
+    getArcEnabledOnServer
+  )
   const lastSignatureRef = useRef<string | null>(null)
   useEffect(() => {
     if (suggestions.length === 0) {
@@ -112,7 +137,9 @@ export function useChartSuggestions(
     for (let i = recent.length - 1; i >= 0; i--) {
       const e = recent[i]
       if (e.type !== "suggestion-shown") continue
-      const recentIntent = Array.isArray(e.intent) ? e.intent.join(",") : (e.intent ?? "")
+      const recentIntent = Array.isArray(e.intent)
+        ? e.intent.join(",")
+        : (e.intent ?? "")
       const recentSignature = `${recentIntent}|${e.audience ?? ""}|${e.components.join(",")}`
       if (recentSignature === signature) {
         lastSignatureRef.current = signature
@@ -127,7 +154,7 @@ export function useChartSuggestions(
       intent,
       components: suggestions.map((s) => s.component),
       topScore: suggestions[0]?.score,
-      audience: audienceTarget,
+      audience: audienceTarget
     })
   }, [suggestions, intent, audience, arcEnabled])
 

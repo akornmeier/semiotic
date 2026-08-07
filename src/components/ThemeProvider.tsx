@@ -8,7 +8,12 @@ import {
   HIGH_CONTRAST_THEME,
   resolveThemeUpdate
 } from "./store/ThemeStore"
-import type { SemioticTheme, SemioticThemeUpdate, ThemeStoreState, ThemeStoreUpdate } from "./store/ThemeStore"
+import type {
+  SemioticTheme,
+  SemioticThemeUpdate,
+  ThemeStoreState,
+  ThemeStoreUpdate
+} from "./store/ThemeStore"
 import { resolveThemePreset } from "./semiotic-themes"
 import type { ThemePresetName } from "./semiotic-themes"
 import { themeToCSSVariables } from "./store/themeSerialization"
@@ -37,7 +42,8 @@ function themeToStoreUpdate(
   theme: ThemePresetName | SemioticThemeUpdate
 ): ThemeStoreUpdate {
   if (typeof theme !== "string") return theme
-  if (theme === "light" || theme === "dark" || theme === "high-contrast") return theme
+  if (theme === "light" || theme === "dark" || theme === "high-contrast")
+    return theme
 
   // Try named presets next (covers "tufte", "pastels-dark", etc.).
   const preset = resolveThemePreset(theme)
@@ -47,7 +53,9 @@ function themeToStoreUpdate(
   // typing. Warn and fall back to "light" instead of forwarding the invalid
   // preset so the provider always initializes with a known theme.
   if (typeof console !== "undefined") {
-    console.warn(`[ThemeProvider] Unknown theme preset "${theme}". Falling back to light theme.`)
+    console.warn(
+      `[ThemeProvider] Unknown theme preset "${theme}". Falling back to light theme.`
+    )
   }
   return "light"
 }
@@ -86,19 +94,17 @@ function ThemeInitializer({
 }: {
   theme?: ThemePresetName | SemioticThemeUpdate
 }) {
-  const setTheme = useThemeSelector(
-    (state: ThemeStoreState) => state.setTheme
-  )
-  const currentTheme = useThemeSelector(
-    (state: ThemeStoreState) => state.theme
-  )
+  const setTheme = useThemeSelector((state: ThemeStoreState) => state.setTheme)
+  const currentTheme = useThemeSelector((state: ThemeStoreState) => state.theme)
   // Keep a ref to the latest theme so the forced-colors handler can read it
   // without re-registering the listener on every theme change.
   const currentThemeRef = React.useRef(currentTheme)
   currentThemeRef.current = currentTheme
 
   // Remember the theme before forced-colors override so we can restore it
-  const themeBeforeForcedColorsRef = React.useRef<SemioticThemeUpdate | null>(null)
+  const themeBeforeForcedColorsRef = React.useRef<SemioticThemeUpdate | null>(
+    null
+  )
 
   // Auto-detect forced-colors / high-contrast mode
   React.useEffect(() => {
@@ -108,7 +114,9 @@ function ThemeInitializer({
     const mql = window.matchMedia("(forced-colors: active)")
     if (mql.matches) {
       themeBeforeForcedColorsRef.current =
-        currentThemeRef.current === HIGH_CONTRAST_THEME ? LIGHT_THEME : currentThemeRef.current
+        currentThemeRef.current === HIGH_CONTRAST_THEME
+          ? LIGHT_THEME
+          : currentThemeRef.current
       setTheme("high-contrast")
     }
 
@@ -117,12 +125,15 @@ function ThemeInitializer({
         // Store current theme before overriding
         themeBeforeForcedColorsRef.current =
           currentThemeRef.current === HIGH_CONTRAST_THEME
-            ? themeBeforeForcedColorsRef.current ?? LIGHT_THEME
+            ? (themeBeforeForcedColorsRef.current ?? LIGHT_THEME)
             : currentThemeRef.current
         setTheme("high-contrast")
       } else {
         // Restore previous theme, falling back to LIGHT_THEME
-        setResolvedTheme(setTheme, themeBeforeForcedColorsRef.current ?? LIGHT_THEME)
+        setResolvedTheme(
+          setTheme,
+          themeBeforeForcedColorsRef.current ?? LIGHT_THEME
+        )
         themeBeforeForcedColorsRef.current = null
       }
     }
@@ -146,15 +157,12 @@ function ThemeInitializer({
 // ── CSS Custom Properties wrapper ───────────────────────────────────────────
 
 function ThemeCSSWrapper({ children }: { children: React.ReactNode }) {
-  const theme = useThemeSelector(
-    (state: ThemeStoreState) => state.theme
-  )
+  const theme = useThemeSelector((state: ThemeStoreState) => state.theme)
 
   const style: React.CSSProperties & Record<string, string> = {
     position: "relative",
-    colorScheme:
-      theme.mode === "auto" ? "light dark" : theme.mode,
-    ...themeToCSSVariables(theme),
+    colorScheme: theme.mode === "auto" ? "light dark" : theme.mode,
+    ...themeToCSSVariables(theme)
   }
 
   const themeName = React.useContext(ThemeNameContext)
@@ -164,7 +172,11 @@ function ThemeCSSWrapper({ children }: { children: React.ReactNode }) {
   }
   dataAttrs["data-semiotic-theme-mode"] = theme.mode
 
-  return <div style={style} {...dataAttrs}>{children}</div>
+  return (
+    <div style={style} {...dataAttrs}>
+      {children}
+    </div>
+  )
 }
 
 // ── ThemeProvider (public) ──────────────────────────────────────────────────

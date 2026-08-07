@@ -29,7 +29,15 @@ export function emitPointNodes(
       }
       const r = style.r ?? 3
       const pointId = ctx.getPointId ? String(ctx.getPointId(d)) : undefined
-      const node = buildPointNode(d, ctx.scales, ctx.getX, yGet, r, style, pointId)
+      const node = buildPointNode(
+        d,
+        ctx.scales,
+        ctx.getX,
+        yGet,
+        r,
+        style,
+        pointId
+      )
       if (node) nodes.push(node)
     }
   }

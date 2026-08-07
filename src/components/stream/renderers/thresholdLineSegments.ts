@@ -8,7 +8,7 @@ export interface ThresholdLineSegment {
 export function resolveThresholdColor(
   value: number,
   thresholds: LineColorThreshold[],
-  baseColor: string,
+  baseColor: string
 ): string {
   let color = baseColor
   for (const threshold of thresholds) {
@@ -30,9 +30,13 @@ export function buildThresholdLineSegments(
   path: [number, number][],
   rawValues: number[],
   thresholds: LineColorThreshold[],
-  baseColor: string,
+  baseColor: string
 ): ThresholdLineSegment[] {
-  if (path.length < 2 || rawValues.length !== path.length || thresholds.length === 0) {
+  if (
+    path.length < 2 ||
+    rawValues.length !== path.length ||
+    thresholds.length === 0
+  ) {
     return []
   }
 
@@ -41,7 +45,7 @@ export function buildThresholdLineSegments(
   const appendInterval = (
     color: string,
     start: [number, number],
-    end: [number, number],
+    end: [number, number]
   ) => {
     const previous = segments[segments.length - 1]
     if (previous?.color === color) {
@@ -58,27 +62,34 @@ export function buildThresholdLineSegments(
     const value1 = rawValues[i]
     const delta = value1 - value0
 
-    const crossings = delta === 0
-      ? []
-      : thresholds
-          .map(({ value }) => (value - value0) / delta)
-          .filter((t) => t > 0 && t < 1 && Number.isFinite(t))
-          .sort((a, b) => a - b)
-          .filter((t, index, values) => index === 0 || t !== values[index - 1])
+    const crossings =
+      delta === 0
+        ? []
+        : thresholds
+            .map(({ value }) => (value - value0) / delta)
+            .filter((t) => t > 0 && t < 1 && Number.isFinite(t))
+            .sort((a, b) => a - b)
+            .filter(
+              (t, index, values) => index === 0 || t !== values[index - 1]
+            )
 
     const breakpoints = [0, ...crossings, 1]
     for (let j = 1; j < breakpoints.length; j++) {
       const startT = breakpoints[j - 1]
       const endT = breakpoints[j]
       const sampleT = (startT + endT) / 2
-      const color = resolveThresholdColor(value0 + delta * sampleT, thresholds, baseColor)
+      const color = resolveThresholdColor(
+        value0 + delta * sampleT,
+        thresholds,
+        baseColor
+      )
       const start: [number, number] = [
         x0 + (x1 - x0) * startT,
-        y0 + (y1 - y0) * startT,
+        y0 + (y1 - y0) * startT
       ]
       const end: [number, number] = [
         x0 + (x1 - x0) * endT,
-        y0 + (y1 - y0) * endT,
+        y0 + (y1 - y0) * endT
       ]
       appendInterval(color, start, end)
     }

@@ -6,9 +6,15 @@ import type { Datum } from "../../charts/shared/datumTypes"
 
 function makeCtx(overrides: Partial<XYSceneContext> = {}): XYSceneContext {
   const identity = (v: number) => v
-  const identityScale = Object.assign(identity, { domain: () => [0, 100], range: () => [0, 400] })
+  const identityScale = Object.assign(identity, {
+    domain: () => [0, 100],
+    range: () => [0, 400]
+  })
   return {
-    scales: { x: identityScale, y: identityScale } as unknown as XYSceneContext["scales"],
+    scales: {
+      x: identityScale,
+      y: identityScale
+    } as unknown as XYSceneContext["scales"],
     config: {},
     getX: (d) => d.x,
     getY: (d) => d.y,
@@ -26,7 +32,7 @@ function makeCtx(overrides: Partial<XYSceneContext> = {}): XYSceneContext {
       }
       return Array.from(map, ([key, data]) => ({ key, data }))
     },
-    ...overrides,
+    ...overrides
   }
 }
 
@@ -38,9 +44,11 @@ describe("buildHeatmapScene (static mode)", () => {
       { x: 0, y: 0, value: 10 },
       { x: 0, y: 1, value: 20 },
       { x: 1, y: 0, value: 30 },
-      { x: 1, y: 1, value: 40 },
+      { x: 1, y: 1, value: 40 }
     ]
-    const ctx = makeCtx({ config: { xAccessor: "x", yAccessor: "y", valueAccessor: "value" } })
+    const ctx = makeCtx({
+      config: { xAccessor: "x", yAccessor: "y", valueAccessor: "value" }
+    })
     const nodes = buildHeatmapScene(ctx, data, defaultLayout)
     expect(nodes).toHaveLength(4)
     expect(nodes.every((n) => n.type === "heatcell")).toBe(true)
@@ -52,9 +60,11 @@ describe("buildHeatmapScene (static mode)", () => {
       { x: 0, y: 0, value: 1 },
       { x: 0, y: 1, value: 2 },
       { x: 1, y: 0, value: 3 },
-      { x: 1, y: 1, value: 4 },
+      { x: 1, y: 1, value: 4 }
     ]
-    const ctx = makeCtx({ config: { xAccessor: "x", yAccessor: "y", valueAccessor: "value" } })
+    const ctx = makeCtx({
+      config: { xAccessor: "x", yAccessor: "y", valueAccessor: "value" }
+    })
     const nodes = buildHeatmapScene(ctx, data, defaultLayout)
 
     // Expected: cellW=200, cellH=200
@@ -76,9 +86,11 @@ describe("buildHeatmapScene (static mode)", () => {
   it("value accessor determines fill intensity — higher values produce different fills", () => {
     const data = [
       { x: 0, y: 0, value: 0 },
-      { x: 1, y: 0, value: 100 },
+      { x: 1, y: 0, value: 100 }
     ]
-    const ctx = makeCtx({ config: { xAccessor: "x", yAccessor: "y", valueAccessor: "value" } })
+    const ctx = makeCtx({
+      config: { xAccessor: "x", yAccessor: "y", valueAccessor: "value" }
+    })
     const nodes = buildHeatmapScene(ctx, data, defaultLayout)
     expect(nodes).toHaveLength(2)
 
@@ -90,15 +102,15 @@ describe("buildHeatmapScene (static mode)", () => {
   it("uses an explicit heatmap color scale with raw cell values", () => {
     const data = [
       { x: 0, y: 0, value: 2 },
-      { x: 1, y: 0, value: 7 },
+      { x: 1, y: 0, value: 7 }
     ]
     const ctx = makeCtx({
       config: {
         xAccessor: "x",
         yAccessor: "y",
         valueAccessor: "value",
-        heatmapColorScale: (value) => `custom-${value}`,
-      },
+        heatmapColorScale: (value) => `custom-${value}`
+      }
     })
 
     const nodes = buildHeatmapScene(ctx, data, defaultLayout)
@@ -111,9 +123,11 @@ describe("buildHeatmapScene (static mode)", () => {
     const data = [
       { x: "b", y: "q", value: 10 },
       { x: "a", y: "q", value: 20 },
-      { x: "b", y: "p", value: 30 },
+      { x: "b", y: "p", value: 30 }
     ]
-    const ctx = makeCtx({ config: { xAccessor: "x", yAccessor: "y", valueAccessor: "value" } })
+    const ctx = makeCtx({
+      config: { xAccessor: "x", yAccessor: "y", valueAccessor: "value" }
+    })
     const nodes = buildHeatmapScene(ctx, data, defaultLayout)
 
     // 3 unique combos — "a/p" is missing so only 3 cells
@@ -128,27 +142,34 @@ describe("buildHeatmapScene (static mode)", () => {
     const data = [
       { x: 0, y: 0, value: 10 },
       { x: 0, y: 1, value: 20 },
-      { x: 1, y: 1, value: 40 },
+      { x: 1, y: 1, value: 40 }
       // x=1, y=0 is missing
     ]
-    const ctx = makeCtx({ config: { xAccessor: "x", yAccessor: "y", valueAccessor: "value" } })
+    const ctx = makeCtx({
+      config: { xAccessor: "x", yAccessor: "y", valueAccessor: "value" }
+    })
     const nodes = buildHeatmapScene(ctx, data, defaultLayout)
     // Only 3 cells — the missing combo is skipped
     expect(nodes).toHaveLength(3)
   })
 
   it("empty data produces no nodes", () => {
-    const ctx = makeCtx({ config: { xAccessor: "x", yAccessor: "y", valueAccessor: "value" } })
+    const ctx = makeCtx({
+      config: { xAccessor: "x", yAccessor: "y", valueAccessor: "value" }
+    })
     const nodes = buildHeatmapScene(ctx, [], defaultLayout)
     expect(nodes).toHaveLength(0)
   })
 
   it("showValues flag sets label metadata on nodes", () => {
-    const data = [
-      { x: 0, y: 0, value: 42 },
-    ]
+    const data = [{ x: 0, y: 0, value: 42 }]
     const ctx = makeCtx({
-      config: { xAccessor: "x", yAccessor: "y", valueAccessor: "value", showValues: true },
+      config: {
+        xAccessor: "x",
+        yAccessor: "y",
+        valueAccessor: "value",
+        showValues: true
+      }
     })
     const nodes = buildHeatmapScene(ctx, data, defaultLayout)
     expect(nodes).toHaveLength(1)
@@ -162,9 +183,12 @@ describe("buildHeatmapScene (static mode)", () => {
     const data = [{ x: 0, y: 0, value: 99 }]
     const ctx = makeCtx({
       config: {
-        xAccessor: "x", yAccessor: "y", valueAccessor: "value",
-        showValues: true, heatmapValueFormat: fmt,
-      },
+        xAccessor: "x",
+        yAccessor: "y",
+        valueAccessor: "value",
+        showValues: true,
+        heatmapValueFormat: fmt
+      }
     })
     const nodes = buildHeatmapScene(ctx, data, defaultLayout)
     const node = nodes[0]
@@ -178,14 +202,22 @@ describe("buildHeatmapScene (static mode)", () => {
         xAccessor: "x",
         yAccessor: "y",
         valueAccessor: "value",
-        areaStyle: () => ({ fill: "#663399", stroke: "#ed1c24", strokeWidth: 0 }),
-      },
+        areaStyle: () => ({
+          fill: "#663399",
+          stroke: "#ed1c24",
+          strokeWidth: 0
+        })
+      }
     })
 
     const nodes = buildHeatmapScene(ctx, data, defaultLayout)
 
     expect(nodes[0].fill).toBe("#663399")
-    expect(nodes[0].style).toEqual({ fill: "#663399", stroke: "#ed1c24", strokeWidth: 0 })
+    expect(nodes[0].style).toEqual({
+      fill: "#663399",
+      stroke: "#ed1c24",
+      strokeWidth: 0
+    })
   })
 })
 
@@ -194,9 +226,11 @@ describe("buildHeatmapScene (static mode) — color LUT and deduplication", () =
     const data = [
       { x: 0, y: 0, value: 0 },
       { x: 1, y: 0, value: 50 },
-      { x: 2, y: 0, value: 100 },
+      { x: 2, y: 0, value: 100 }
     ]
-    const ctx = makeCtx({ config: { xAccessor: "x", yAccessor: "y", valueAccessor: "value" } })
+    const ctx = makeCtx({
+      config: { xAccessor: "x", yAccessor: "y", valueAccessor: "value" }
+    })
     const nodes1 = buildHeatmapScene(ctx, data, defaultLayout)
     const nodes2 = buildHeatmapScene(ctx, data, defaultLayout)
 
@@ -208,10 +242,24 @@ describe("buildHeatmapScene (static mode) — color LUT and deduplication", () =
   it("different color schemes produce different fills", () => {
     const data = [
       { x: 0, y: 0, value: 0 },
-      { x: 1, y: 0, value: 100 },
+      { x: 1, y: 0, value: 100 }
     ]
-    const ctxBlues = makeCtx({ config: { xAccessor: "x", yAccessor: "y", valueAccessor: "value", colorScheme: "blues" } })
-    const ctxReds = makeCtx({ config: { xAccessor: "x", yAccessor: "y", valueAccessor: "value", colorScheme: "reds" } })
+    const ctxBlues = makeCtx({
+      config: {
+        xAccessor: "x",
+        yAccessor: "y",
+        valueAccessor: "value",
+        colorScheme: "blues"
+      }
+    })
+    const ctxReds = makeCtx({
+      config: {
+        xAccessor: "x",
+        yAccessor: "y",
+        valueAccessor: "value",
+        colorScheme: "reds"
+      }
+    })
     const nodesBlues = buildHeatmapScene(ctxBlues, data, defaultLayout)
     const nodesReds = buildHeatmapScene(ctxReds, data, defaultLayout)
 
@@ -224,9 +272,16 @@ describe("buildHeatmapScene (static mode) — color LUT and deduplication", () =
   it("duplicate (x, y) pairs — last value wins", () => {
     const data = [
       { x: 0, y: 0, value: 10 },
-      { x: 0, y: 0, value: 99 },
+      { x: 0, y: 0, value: 99 }
     ]
-    const ctx = makeCtx({ config: { xAccessor: "x", yAccessor: "y", valueAccessor: "value", showValues: true } })
+    const ctx = makeCtx({
+      config: {
+        xAccessor: "x",
+        yAccessor: "y",
+        valueAccessor: "value",
+        showValues: true
+      }
+    })
     const nodes = buildHeatmapScene(ctx, data, defaultLayout)
     expect(nodes).toHaveLength(1)
     // Last write wins — value should be 99
@@ -237,9 +292,11 @@ describe("buildHeatmapScene (static mode) — color LUT and deduplication", () =
     // Data arrives in non-sorted order: x values 10, 5 — sorted to 5, 10
     const data = [
       { x: 10, y: 0, value: 1 },
-      { x: 5, y: 0, value: 2 },
+      { x: 5, y: 0, value: 2 }
     ]
-    const ctx = makeCtx({ config: { xAccessor: "x", yAccessor: "y", valueAccessor: "value" } })
+    const ctx = makeCtx({
+      config: { xAccessor: "x", yAccessor: "y", valueAccessor: "value" }
+    })
     const nodes = buildHeatmapScene(ctx, data, defaultLayout)
     expect(nodes).toHaveLength(2)
 
@@ -260,7 +317,9 @@ describe("buildHeatmapScene (static mode) — color LUT and deduplication", () =
         data.push({ x, y, value: x + y })
       }
     }
-    const ctx = makeCtx({ config: { xAccessor: "x", yAccessor: "y", valueAccessor: "value" } })
+    const ctx = makeCtx({
+      config: { xAccessor: "x", yAccessor: "y", valueAccessor: "value" }
+    })
     const nodes = buildHeatmapScene(ctx, data, defaultLayout)
     expect(nodes).toHaveLength(1000)
     // Cell dimensions: 400/100 = 4 wide, 400/10 = 40 tall
@@ -272,9 +331,11 @@ describe("buildHeatmapScene (static mode) — color LUT and deduplication", () =
     const data = [
       { x: 0, y: 0, value: 50 },
       { x: 1, y: 0, value: 50 },
-      { x: 0, y: 1, value: 50 },
+      { x: 0, y: 1, value: 50 }
     ]
-    const ctx = makeCtx({ config: { xAccessor: "x", yAccessor: "y", valueAccessor: "value" } })
+    const ctx = makeCtx({
+      config: { xAccessor: "x", yAccessor: "y", valueAccessor: "value" }
+    })
     const nodes = buildHeatmapScene(ctx, data, defaultLayout)
     const fills = new Set(nodes.map((n) => n.fill))
     // When min === max, all cells get the same color
@@ -283,12 +344,25 @@ describe("buildHeatmapScene (static mode) — color LUT and deduplication", () =
 })
 
 describe("buildStreamingHeatmapScene", () => {
-  function makeStreamCtx(overrides: Partial<XYSceneContext> = {}): XYSceneContext {
+  function makeStreamCtx(
+    overrides: Partial<XYSceneContext> = {}
+  ): XYSceneContext {
     const identity = (v: number) => v
-    const identityScale = Object.assign(identity, { domain: () => [0, 100], range: () => [0, 400] })
+    const identityScale = Object.assign(identity, {
+      domain: () => [0, 100],
+      range: () => [0, 400]
+    })
     return {
-      scales: { x: identityScale, y: identityScale } as unknown as XYSceneContext["scales"],
-      config: { heatmapAggregation: "count", heatmapXBins: 5, heatmapYBins: 5, valueAccessor: "value" },
+      scales: {
+        x: identityScale,
+        y: identityScale
+      } as unknown as XYSceneContext["scales"],
+      config: {
+        heatmapAggregation: "count",
+        heatmapXBins: 5,
+        heatmapYBins: 5,
+        valueAccessor: "value"
+      },
       getX: (d) => d.x,
       getY: (d) => d.y,
       resolveLineStyle: () => ({ stroke: "#000" }),
@@ -297,7 +371,7 @@ describe("buildStreamingHeatmapScene", () => {
       resolveColorMap: () => new Map(),
       resolveGroupColor: () => null,
       groupData: (data) => {
-      const map = new Map<string, Datum[]>()
+        const map = new Map<string, Datum[]>()
         for (const d of data) {
           const key = d.group ?? "default"
           if (!map.has(key)) map.set(key, [])
@@ -305,7 +379,7 @@ describe("buildStreamingHeatmapScene", () => {
         }
         return Array.from(map, ([key, data]) => ({ key, data }))
       },
-      ...overrides,
+      ...overrides
     }
   }
 
@@ -317,7 +391,7 @@ describe("buildStreamingHeatmapScene", () => {
     const data = [
       { x: 10, y: 10, value: 5 },
       { x: 30, y: 30, value: 5 },
-      { x: 90, y: 90, value: 5 },
+      { x: 90, y: 90, value: 5 }
     ]
     const ctx = makeStreamCtx()
     const nodes = buildHeatmapScene(ctx, data, defaultLayout)
@@ -330,10 +404,15 @@ describe("buildStreamingHeatmapScene", () => {
     // Two points in same bin (x in [0,20), y in [0,20))
     const data = [
       { x: 5, y: 5, value: 100 },
-      { x: 15, y: 15, value: 200 },
+      { x: 15, y: 15, value: 200 }
     ]
     const ctx = makeStreamCtx({
-      config: { heatmapAggregation: "count", heatmapXBins: 5, heatmapYBins: 5, valueAccessor: "value" },
+      config: {
+        heatmapAggregation: "count",
+        heatmapXBins: 5,
+        heatmapYBins: 5,
+        valueAccessor: "value"
+      }
     })
     const nodes = buildHeatmapScene(ctx, data, defaultLayout)
     // Both land in bin (0, 0) with domain [0,100] and 5 bins => binSize=20
@@ -347,10 +426,15 @@ describe("buildStreamingHeatmapScene", () => {
   it("sum aggregation sums values per bin", () => {
     const data = [
       { x: 5, y: 5, value: 10 },
-      { x: 15, y: 15, value: 25 },
+      { x: 15, y: 15, value: 25 }
     ]
     const ctx = makeStreamCtx({
-      config: { heatmapAggregation: "sum", heatmapXBins: 5, heatmapYBins: 5, valueAccessor: "value" },
+      config: {
+        heatmapAggregation: "sum",
+        heatmapXBins: 5,
+        heatmapYBins: 5,
+        valueAccessor: "value"
+      }
     })
     const nodes = buildHeatmapScene(ctx, data, defaultLayout)
     expect(nodes).toHaveLength(1)
@@ -362,10 +446,15 @@ describe("buildStreamingHeatmapScene", () => {
   it("mean aggregation averages values per bin", () => {
     const data = [
       { x: 5, y: 5, value: 10 },
-      { x: 15, y: 15, value: 30 },
+      { x: 15, y: 15, value: 30 }
     ]
     const ctx = makeStreamCtx({
-      config: { heatmapAggregation: "mean", heatmapXBins: 5, heatmapYBins: 5, valueAccessor: "value" },
+      config: {
+        heatmapAggregation: "mean",
+        heatmapXBins: 5,
+        heatmapYBins: 5,
+        valueAccessor: "value"
+      }
     })
     const nodes = buildHeatmapScene(ctx, data, defaultLayout)
     expect(nodes).toHaveLength(1)
@@ -418,9 +507,9 @@ describe("buildStreamingHeatmapScene", () => {
     // blank because the cell datum has bin INDICES, not the user's
     // original `time` / `value` field names.
     const data = [
-      { x: 5, y: 5, value: 1 },     // → bin (0, 0)
-      { x: 50, y: 50, value: 1 },   // → bin (2, 2)
-      { x: 95, y: 95, value: 1 },   // → bin (4, 4)
+      { x: 5, y: 5, value: 1 }, // → bin (0, 0)
+      { x: 50, y: 50, value: 1 }, // → bin (2, 2)
+      { x: 95, y: 95, value: 1 } // → bin (4, 4)
     ]
     const ctx = makeStreamCtx()
     const nodes = buildHeatmapScene(ctx, data, defaultLayout)
@@ -453,14 +542,30 @@ describe("buildStreamingHeatmapScene", () => {
     // ship a tooltip that reads off the wrong field.
     const data = [{ x: 10, y: 10, value: 5 }]
     const sumNodes = buildHeatmapScene(
-      makeStreamCtx({ config: { heatmapAggregation: "sum", heatmapXBins: 5, heatmapYBins: 5, valueAccessor: "value" } }),
-      data, defaultLayout,
+      makeStreamCtx({
+        config: {
+          heatmapAggregation: "sum",
+          heatmapXBins: 5,
+          heatmapYBins: 5,
+          valueAccessor: "value"
+        }
+      }),
+      data,
+      defaultLayout
     )
     expect(sumNodes[0].datum!.agg).toBe("sum")
 
     const meanNodes = buildHeatmapScene(
-      makeStreamCtx({ config: { heatmapAggregation: "mean", heatmapXBins: 5, heatmapYBins: 5, valueAccessor: "value" } }),
-      data, defaultLayout,
+      makeStreamCtx({
+        config: {
+          heatmapAggregation: "mean",
+          heatmapXBins: 5,
+          heatmapYBins: 5,
+          valueAccessor: "value"
+        }
+      }),
+      data,
+      defaultLayout
     )
     expect(meanNodes[0].datum!.agg).toBe("mean")
   })
@@ -469,9 +574,12 @@ describe("buildStreamingHeatmapScene", () => {
     const data = [{ x: 10, y: 10, value: 7 }]
     const ctx = makeStreamCtx({
       config: {
-        heatmapAggregation: "count", heatmapXBins: 5, heatmapYBins: 5,
-        valueAccessor: "value", showValues: true,
-      },
+        heatmapAggregation: "count",
+        heatmapXBins: 5,
+        heatmapYBins: 5,
+        valueAccessor: "value",
+        showValues: true
+      }
     })
     const nodes = buildHeatmapScene(ctx, data, defaultLayout)
     const node = nodes[0]
@@ -484,7 +592,7 @@ describe("buildStreamingHeatmapScene", () => {
     // bin (0,0) and bin (4,4) — well-separated
     const data = [
       { x: 5, y: 5, value: 1 },
-      { x: 95, y: 95, value: 1 },
+      { x: 95, y: 95, value: 1 }
     ]
     const ctx = makeStreamCtx()
     const nodes = buildHeatmapScene(ctx, data, defaultLayout)
@@ -498,10 +606,15 @@ describe("buildStreamingHeatmapScene", () => {
     const data = Array.from({ length: 100 }, (_, i) => ({
       x: i * 0.19, // 0..18.81, all in first bin
       y: i * 0.15, // 0..14.85, all in first bin
-      value: i,
+      value: i
     }))
     const ctx = makeStreamCtx({
-      config: { heatmapAggregation: "count", heatmapXBins: 5, heatmapYBins: 5, valueAccessor: "value" },
+      config: {
+        heatmapAggregation: "count",
+        heatmapXBins: 5,
+        heatmapYBins: 5,
+        valueAccessor: "value"
+      }
     })
     const nodes = buildHeatmapScene(ctx, data, defaultLayout)
     expect(nodes).toHaveLength(1)
@@ -516,10 +629,15 @@ describe("buildStreamingHeatmapScene", () => {
       { x: 2, y: 2, value: 20 },
       { x: 3, y: 3, value: 30 },
       { x: 4, y: 4, value: 40 },
-      { x: 5, y: 5, value: 50 },
+      { x: 5, y: 5, value: 50 }
     ]
     const ctx = makeStreamCtx({
-      config: { heatmapAggregation: "sum", heatmapXBins: 5, heatmapYBins: 5, valueAccessor: "value" },
+      config: {
+        heatmapAggregation: "sum",
+        heatmapXBins: 5,
+        heatmapYBins: 5,
+        valueAccessor: "value"
+      }
     })
     const nodes = buildHeatmapScene(ctx, data, defaultLayout)
     expect(nodes).toHaveLength(1)
@@ -532,10 +650,15 @@ describe("buildStreamingHeatmapScene", () => {
       { x: 5, y: 5, value: 10 },
       { x: NaN, y: 5, value: 20 },
       { x: 5, y: Infinity, value: 30 },
-      { x: 15, y: 15, value: 40 },
+      { x: 15, y: 15, value: 40 }
     ]
     const ctx = makeStreamCtx({
-      config: { heatmapAggregation: "count", heatmapXBins: 5, heatmapYBins: 5, valueAccessor: "value" },
+      config: {
+        heatmapAggregation: "count",
+        heatmapXBins: 5,
+        heatmapYBins: 5,
+        valueAccessor: "value"
+      }
     })
     const nodes = buildHeatmapScene(ctx, data, defaultLayout)
     // Only 2 valid points: (5,5) and (15,15) — both land in bin (0,0)
@@ -545,10 +668,21 @@ describe("buildStreamingHeatmapScene", () => {
 
   it("negative values in domain are binned correctly", () => {
     const identity = (v: number) => v
-    const negScale = Object.assign(identity, { domain: () => [-50, 50], range: () => [0, 400] })
+    const negScale = Object.assign(identity, {
+      domain: () => [-50, 50],
+      range: () => [0, 400]
+    })
     const ctx = makeStreamCtx({
-      scales: { x: negScale, y: negScale } as unknown as XYSceneContext["scales"],
-      config: { heatmapAggregation: "count", heatmapXBins: 10, heatmapYBins: 10, valueAccessor: "value" },
+      scales: {
+        x: negScale,
+        y: negScale
+      } as unknown as XYSceneContext["scales"],
+      config: {
+        heatmapAggregation: "count",
+        heatmapXBins: 10,
+        heatmapYBins: 10,
+        valueAccessor: "value"
+      }
     })
     // Point at (-25, -25): xi = floor((-25 - (-50))/10) = floor(25/10) = 2
     const data = [{ x: -25, y: -25, value: 1 }]
@@ -562,10 +696,15 @@ describe("buildStreamingHeatmapScene", () => {
     // bin (0,0): 1 point, bin (4,4): 10 points — count aggregation produces different fills
     const data = [
       { x: 5, y: 5, value: 1 },
-      ...Array.from({ length: 10 }, () => ({ x: 95, y: 95, value: 1 })),
+      ...Array.from({ length: 10 }, () => ({ x: 95, y: 95, value: 1 }))
     ]
     const ctx = makeStreamCtx({
-      config: { heatmapAggregation: "count", heatmapXBins: 5, heatmapYBins: 5, valueAccessor: "value" },
+      config: {
+        heatmapAggregation: "count",
+        heatmapXBins: 5,
+        heatmapYBins: 5,
+        valueAccessor: "value"
+      }
     })
     const nodes = buildHeatmapScene(ctx, data, defaultLayout)
     expect(nodes).toHaveLength(2)
@@ -578,10 +717,15 @@ describe("buildStreamingHeatmapScene", () => {
     const data = [
       { x: 10, y: 10, value: 1 },
       { x: 50, y: 50, value: 2 },
-      { x: 90, y: 90, value: 3 },
+      { x: 90, y: 90, value: 3 }
     ]
     const ctx = makeStreamCtx({
-      config: { heatmapAggregation: "count", heatmapXBins: 100, heatmapYBins: 100, valueAccessor: "value" },
+      config: {
+        heatmapAggregation: "count",
+        heatmapXBins: 100,
+        heatmapYBins: 100,
+        valueAccessor: "value"
+      }
     })
     const nodes = buildHeatmapScene(ctx, data, defaultLayout)
     expect(nodes).toHaveLength(3)
@@ -596,17 +740,33 @@ describe("buildStreamingHeatmapScene", () => {
   it("uses themeSequential when colorScheme is not set explicitly", () => {
     const data = [
       { x: 5, y: 5, value: 10 },
-      { x: 95, y: 95, value: 50 },
+      { x: 95, y: 95, value: 50 }
     ]
     const ctxBlues = makeCtx({
-      config: { heatmapAggregation: "count", heatmapXBins: 5, heatmapYBins: 5, themeSequential: "blues", xAccessor: "x", yAccessor: "y", valueAccessor: "value" },
+      config: {
+        heatmapAggregation: "count",
+        heatmapXBins: 5,
+        heatmapYBins: 5,
+        themeSequential: "blues",
+        xAccessor: "x",
+        yAccessor: "y",
+        valueAccessor: "value"
+      },
       getX: (d) => d.x,
-      getY: (d) => d.y,
+      getY: (d) => d.y
     })
     const ctxViridis = makeCtx({
-      config: { heatmapAggregation: "count", heatmapXBins: 5, heatmapYBins: 5, themeSequential: "viridis", xAccessor: "x", yAccessor: "y", valueAccessor: "value" },
+      config: {
+        heatmapAggregation: "count",
+        heatmapXBins: 5,
+        heatmapYBins: 5,
+        themeSequential: "viridis",
+        xAccessor: "x",
+        yAccessor: "y",
+        valueAccessor: "value"
+      },
       getX: (d) => d.x,
-      getY: (d) => d.y,
+      getY: (d) => d.y
     })
     const nodesBlues = buildHeatmapScene(ctxBlues, data, defaultLayout)
     const nodesViridis = buildHeatmapScene(ctxViridis, data, defaultLayout)
@@ -619,16 +779,36 @@ describe("buildStreamingHeatmapScene", () => {
   })
 
   it("explicit colorScheme wins over themeSequential", () => {
-    const data = [{ x: 5, y: 5, value: 10 }, { x: 95, y: 95, value: 50 }]
+    const data = [
+      { x: 5, y: 5, value: 10 },
+      { x: 95, y: 95, value: 50 }
+    ]
     const ctxA = makeCtx({
-      config: { heatmapAggregation: "count", heatmapXBins: 5, heatmapYBins: 5, colorScheme: "viridis", themeSequential: "blues", xAccessor: "x", yAccessor: "y", valueAccessor: "value" },
+      config: {
+        heatmapAggregation: "count",
+        heatmapXBins: 5,
+        heatmapYBins: 5,
+        colorScheme: "viridis",
+        themeSequential: "blues",
+        xAccessor: "x",
+        yAccessor: "y",
+        valueAccessor: "value"
+      },
       getX: (d) => d.x,
-      getY: (d) => d.y,
+      getY: (d) => d.y
     })
     const ctxB = makeCtx({
-      config: { heatmapAggregation: "count", heatmapXBins: 5, heatmapYBins: 5, colorScheme: "viridis", xAccessor: "x", yAccessor: "y", valueAccessor: "value" },
+      config: {
+        heatmapAggregation: "count",
+        heatmapXBins: 5,
+        heatmapYBins: 5,
+        colorScheme: "viridis",
+        xAccessor: "x",
+        yAccessor: "y",
+        valueAccessor: "value"
+      },
       getX: (d) => d.x,
-      getY: (d) => d.y,
+      getY: (d) => d.y
     })
     const nodesA = buildHeatmapScene(ctxA, data, defaultLayout)
     const nodesB = buildHeatmapScene(ctxB, data, defaultLayout)
@@ -641,7 +821,7 @@ describe("buildStreamingHeatmapScene", () => {
     const data = [
       { x: 5, y: 5, value: 2 },
       { x: 6, y: 6, value: 3 },
-      { x: 95, y: 95, value: 7 },
+      { x: 95, y: 95, value: 7 }
     ]
     const ctx = makeCtx({
       config: {
@@ -649,10 +829,10 @@ describe("buildStreamingHeatmapScene", () => {
         heatmapXBins: 5,
         heatmapYBins: 5,
         valueAccessor: "value",
-        heatmapColorScale: (value) => `stream-${value}`,
+        heatmapColorScale: (value) => `stream-${value}`
       },
       getX: (d) => d.x,
-      getY: (d) => d.y,
+      getY: (d) => d.y
     })
 
     const nodes = buildHeatmapScene(ctx, data, defaultLayout)

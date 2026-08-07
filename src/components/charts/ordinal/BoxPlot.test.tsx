@@ -11,9 +11,16 @@ let lastOrdinalFrameProps = {} as CapturedOrdinalFrameProps
 vi.mock("../../stream/StreamOrdinalFrame", () => {
   return {
     __esModule: true,
-    default: React.forwardRef<Partial<StreamOrdinalFrameHandle>, CapturedOrdinalFrameProps>((props, _ref) => {
+    default: React.forwardRef<
+      Partial<StreamOrdinalFrameHandle>,
+      CapturedOrdinalFrameProps
+    >((props, _ref) => {
       lastOrdinalFrameProps = props
-      return <div className="stream-ordinal-frame"><svg /></div>
+      return (
+        <div className="stream-ordinal-frame">
+          <svg />
+        </div>
+      )
     })
   }
 })
@@ -123,7 +130,11 @@ describe("BoxPlot", () => {
       ]
       render(
         <TooltipProvider>
-          <BoxPlot data={customData} categoryAccessor="name" valueAccessor="amount" />
+          <BoxPlot
+            data={customData}
+            categoryAccessor="name"
+            valueAccessor="amount"
+          />
         </TooltipProvider>
       )
       expect(lastOrdinalFrameProps.oAccessor).toBe("name")
@@ -181,7 +192,11 @@ describe("BoxPlot", () => {
       const ref = React.createRef<React.ElementRef<typeof BoxPlot>>()
       render(
         <TooltipProvider>
-          <BoxPlot ref={ref} categoryAccessor="category" valueAccessor="value" />
+          <BoxPlot
+            ref={ref}
+            categoryAccessor="category"
+            valueAccessor="value"
+          />
         </TooltipProvider>
       )
       expect(ref.current).toBeTruthy()
@@ -195,11 +210,19 @@ describe("BoxPlot", () => {
       const ref = React.createRef<React.ElementRef<typeof BoxPlot>>()
       render(
         <TooltipProvider>
-          <BoxPlot ref={ref} categoryAccessor="category" valueAccessor="value" />
+          <BoxPlot
+            ref={ref}
+            categoryAccessor="category"
+            valueAccessor="value"
+          />
         </TooltipProvider>
       )
-      expect(() => ref.current!.push({ category: "A", value: 10 })).not.toThrow()
-      expect(() => ref.current!.pushMany([{ category: "B", value: 20 }])).not.toThrow()
+      expect(() =>
+        ref.current!.push({ category: "A", value: 10 })
+      ).not.toThrow()
+      expect(() =>
+        ref.current!.pushMany([{ category: "B", value: 20 }])
+      ).not.toThrow()
       expect(() => ref.current!.clear()).not.toThrow()
     })
 
@@ -207,7 +230,11 @@ describe("BoxPlot", () => {
       const ref = React.createRef<React.ElementRef<typeof BoxPlot>>()
       render(
         <TooltipProvider>
-          <BoxPlot ref={ref} categoryAccessor="category" valueAccessor="value" />
+          <BoxPlot
+            ref={ref}
+            categoryAccessor="category"
+            valueAccessor="value"
+          />
         </TooltipProvider>
       )
       expect(ref.current!.getData()).toEqual([])
@@ -222,7 +249,9 @@ describe("BoxPlot", () => {
         </TooltipProvider>
       )
       expect(typeof lastOrdinalFrameProps.tooltipContent).toBe("function")
-      expect(lastOrdinalFrameProps.tooltipContent({ category: "A", value: 10 })).toBeNull()
+      expect(
+        lastOrdinalFrameProps.tooltipContent({ category: "A", value: 10 })
+      ).toBeNull()
     })
   })
 
@@ -240,15 +269,20 @@ describe("BoxPlot", () => {
       )
       rerender(
         <TooltipProvider>
-          <BoxPlot data={sampleData} categoryAccessor="category" valueAccessor="value" />
+          <BoxPlot
+            data={sampleData}
+            categoryAccessor="category"
+            valueAccessor="value"
+          />
         </TooltipProvider>
       )
       // The frame must actually render with the data — if a hooks-count error
       // fired, the chart's error boundary would swallow the render.
       expect(lastOrdinalFrameProps.data).toEqual(sampleData)
-      const hookErr = errSpy.mock.calls.some((c) =>
-        String(c[0]).includes("Rendered more hooks") ||
-        String(c[0]).includes("change in the order of Hooks")
+      const hookErr = errSpy.mock.calls.some(
+        (c) =>
+          String(c[0]).includes("Rendered more hooks") ||
+          String(c[0]).includes("change in the order of Hooks")
       )
       expect(hookErr).toBe(false)
     } finally {

@@ -18,9 +18,13 @@ export interface CustomLayoutSelection {
 /** Everything-lit default — used when an overlay reads the selection outside a
  *  custom chart, or when no selection is wired. Stable identity so consumers
  *  don't re-render against it. */
-const INACTIVE_SELECTION: CustomLayoutSelection = { isActive: false, predicate: () => true }
+const INACTIVE_SELECTION: CustomLayoutSelection = {
+  isActive: false,
+  predicate: () => true
+}
 
-const CustomLayoutSelectionContext = React.createContext<CustomLayoutSelection | null>(null)
+const CustomLayoutSelectionContext =
+  React.createContext<CustomLayoutSelection | null>(null)
 
 /**
  * Provided by the Stream Frames around a custom layout's `overlays`. The value
@@ -31,12 +35,16 @@ const CustomLayoutSelectionContext = React.createContext<CustomLayoutSelection |
  */
 export function CustomLayoutSelectionProvider({
   value,
-  children,
+  children
 }: {
   value: CustomLayoutSelection | null
   children: React.ReactNode
 }): React.ReactElement {
-  return <CustomLayoutSelectionContext.Provider value={value}>{children}</CustomLayoutSelectionContext.Provider>
+  return (
+    <CustomLayoutSelectionContext.Provider value={value}>
+      {children}
+    </CustomLayoutSelectionContext.Provider>
+  )
 }
 
 /**
@@ -71,7 +79,11 @@ export function wrapWithCustomLayoutSelection(
   node: React.ReactNode,
   selection: CustomLayoutSelection | null
 ): React.ReactNode {
-  return node != null
-    ? <CustomLayoutSelectionProvider value={selection}>{node}</CustomLayoutSelectionProvider>
-    : node
+  return node != null ? (
+    <CustomLayoutSelectionProvider value={selection}>
+      {node}
+    </CustomLayoutSelectionProvider>
+  ) : (
+    node
+  )
 }

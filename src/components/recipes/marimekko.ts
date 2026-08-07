@@ -63,10 +63,15 @@ export const marimekkoLayout: OrdinalCustomLayout<MarimekkoConfig> = (ctx) => {
   const { plot } = ctx.dimensions
   if (plot.width <= 0 || plot.height <= 0) return { nodes: [] }
 
-  const getCategory = resolveAccessor(cfg.categoryAccessor) as (d: Datum) => string
+  const getCategory = resolveAccessor(cfg.categoryAccessor) as (
+    d: Datum
+  ) => string
   const getStack = resolveAccessor(cfg.stackBy) as (d: Datum) => string
   const getValue = (d: Datum): number => {
-    const v = typeof cfg.valueAccessor === "function" ? cfg.valueAccessor(d) : d[cfg.valueAccessor]
+    const v =
+      typeof cfg.valueAccessor === "function"
+        ? cfg.valueAccessor(d)
+        : d[cfg.valueAccessor]
     const n = Number(v)
     return Number.isFinite(n) && n > 0 ? n : 0
   }
@@ -79,9 +84,11 @@ export const marimekkoLayout: OrdinalCustomLayout<MarimekkoConfig> = (ctx) => {
   // values. We also expose generic `category` / `stack` / `value` fields
   // as a fallback for tooltips that don't know about the original
   // accessors.
-  const categoryKey = typeof cfg.categoryAccessor === "string" ? cfg.categoryAccessor : "category"
+  const categoryKey =
+    typeof cfg.categoryAccessor === "string" ? cfg.categoryAccessor : "category"
   const stackKey = typeof cfg.stackBy === "string" ? cfg.stackBy : "stack"
-  const valueKey = typeof cfg.valueAccessor === "string" ? cfg.valueAccessor : "value"
+  const valueKey =
+    typeof cfg.valueAccessor === "string" ? cfg.valueAccessor : "value"
   const buildDatum = (cat: string, st: string, cellVal: number): Datum =>
     createSafeDatum((set) => {
       set("category", cat)
@@ -161,7 +168,7 @@ export const marimekkoLayout: OrdinalCustomLayout<MarimekkoConfig> = (ctx) => {
         h: segH,
         style: { fill: ctx.resolveColor(st), stroke: "none" },
         datum: buildDatum(cat, st, cellVal),
-        group: st,
+        group: st
       })
       yCursor += segH
     }
@@ -173,11 +180,16 @@ export const marimekkoLayout: OrdinalCustomLayout<MarimekkoConfig> = (ctx) => {
   // width bars (their band scale assumes uniform widths), so the recipe
   // owns label placement. Each label is centered under its bar; if a
   // label would overflow its slot, it's hidden via a simple width check.
-  const overlays = showLabels && barSlots.length > 0
-    // CSS variable wins so dark-mode parents (setting `--semiotic-text`
-    // on a wrapper) override the default light theme's semantic.text.
-    ? renderCategoryLabels(barSlots, plot.y + barAreaH + 4, `var(--semiotic-text, ${ctx.theme.semantic.text ?? "currentColor"})`)
-    : null
+  const overlays =
+    showLabels && barSlots.length > 0
+      ? // CSS variable wins so dark-mode parents (setting `--semiotic-text`
+        // on a wrapper) override the default light theme's semantic.text.
+        renderCategoryLabels(
+          barSlots,
+          plot.y + barAreaH + 4,
+          `var(--semiotic-text, ${ctx.theme.semantic.text ?? "currentColor"})`
+        )
+      : null
 
   return { nodes, overlays }
 }
@@ -199,13 +211,17 @@ function renderCategoryLabels(
       baseline: "auto",
       maxWidth: slot.w - 4,
       fontSize: 12,
-      color: fill,
+      color: fill
     })
   )
   return React.createElement(React.Fragment, null, ...elements)
 }
 
-function mergeOrder(hint: string[], fallback: string[], existsInData: (k: string) => boolean): string[] {
+function mergeOrder(
+  hint: string[],
+  fallback: string[],
+  existsInData: (k: string) => boolean
+): string[] {
   // Hinted entries first (deduped, only those that exist), then any
   // remaining entries from `fallback` in insertion order.
   const seen = new Set<string>()

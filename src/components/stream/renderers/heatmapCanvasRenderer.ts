@@ -56,61 +56,71 @@ function defaultFormat(v: number): string {
  * Renders HeatcellSceneNode as filled rectangles with color encoding,
  * and optionally draws cell value text when showValues is enabled.
  */
-export const heatmapCanvasRenderer: StreamRendererFn = (ctx, nodes, _scales, _layout) => {
-  const heatNodes = nodes.filter((n): n is HeatcellSceneNode => n.type === "heatcell")
+export const heatmapCanvasRenderer: StreamRendererFn = (
+  ctx,
+  nodes,
+  _scales,
+  _layout
+) => {
+  const heatNodes = nodes.filter(
+    (n): n is HeatcellSceneNode => n.type === "heatcell"
+  )
 
   ctx.save()
   try {
-  for (const node of heatNodes) {
-    // Apply decay opacity if present (stored as style.opacity by applyDecay)
-    const nodeStyle = node.style
-    if (nodeStyle?.opacity != null) {
-      ctx.globalAlpha = nodeStyle.opacity
+    for (const node of heatNodes) {
+      // Apply decay opacity if present (stored as style.opacity by applyDecay)
+      const nodeStyle = node.style
+      if (nodeStyle?.opacity != null) {
+        ctx.globalAlpha = nodeStyle.opacity
+      }
+
+      ctx.fillStyle = node.fill
+      ctx.fillRect(node.x, node.y, node.w, node.h)
+
+      // Cell border — explicit scene style wins; zero suppresses the stroke.
+      // The fallback stays theme-aware so direct StreamXYFrame heatmaps retain
+      // their existing light/dark surface separator.
+      const borderWidth = Math.max(0, nodeStyle?.strokeWidth ?? 1)
+      if (borderWidth > 0) {
+        ctx.strokeStyle = resolveCSSColor(
+          ctx,
+          nodeStyle?.stroke ?? "var(--semiotic-surface, #fff)"
+        )!
+        ctx.lineWidth = borderWidth
+        ctx.strokeRect(node.x, node.y, node.w, node.h)
+      }
+
+      // Pulse overlay
+      renderRectPulse(ctx, node)
+
+      ctx.globalAlpha = 1
+
+      // ── Cell value text ──────────────────────────────────────────────
+      if (node.showValues && node.value != null) {
+        // Skip text in very small cells where it would be illegible
+        if (node.w < 20 || node.h < 20) continue
+
+        const formatted = node.valueFormat
+          ? node.valueFormat(node.value)
+          : defaultFormat(node.value)
+
+        // Scale font size with cell dimensions, clamped to 10–16px
+        const fontSize = Math.max(
+          10,
+          Math.min(16, Math.min(node.w, node.h) * 0.3)
+        )
+
+        const centerX = node.x + node.w / 2
+        const centerY = node.y + node.h / 2
+
+        ctx.fillStyle = contrastTextColor(node.fill)
+        ctx.font = `${fontSize}px sans-serif`
+        ctx.textAlign = "center"
+        ctx.textBaseline = "middle"
+        ctx.fillText(formatted, centerX, centerY)
+      }
     }
-
-    ctx.fillStyle = node.fill
-    ctx.fillRect(node.x, node.y, node.w, node.h)
-
-    // Cell border — explicit scene style wins; zero suppresses the stroke.
-    // The fallback stays theme-aware so direct StreamXYFrame heatmaps retain
-    // their existing light/dark surface separator.
-    const borderWidth = Math.max(0, nodeStyle?.strokeWidth ?? 1)
-    if (borderWidth > 0) {
-      ctx.strokeStyle = resolveCSSColor(
-        ctx,
-        nodeStyle?.stroke ?? "var(--semiotic-surface, #fff)"
-      )!
-      ctx.lineWidth = borderWidth
-      ctx.strokeRect(node.x, node.y, node.w, node.h)
-    }
-
-    // Pulse overlay
-    renderRectPulse(ctx, node)
-
-    ctx.globalAlpha = 1
-
-    // ── Cell value text ──────────────────────────────────────────────
-    if (node.showValues && node.value != null) {
-      // Skip text in very small cells where it would be illegible
-      if (node.w < 20 || node.h < 20) continue
-
-      const formatted = node.valueFormat
-        ? node.valueFormat(node.value)
-        : defaultFormat(node.value)
-
-      // Scale font size with cell dimensions, clamped to 10–16px
-      const fontSize = Math.max(10, Math.min(16, Math.min(node.w, node.h) * 0.3))
-
-      const centerX = node.x + node.w / 2
-      const centerY = node.y + node.h / 2
-
-      ctx.fillStyle = contrastTextColor(node.fill)
-      ctx.font = `${fontSize}px sans-serif`
-      ctx.textAlign = "center"
-      ctx.textBaseline = "middle"
-      ctx.fillText(formatted, centerX, centerY)
-    }
-  }
   } finally {
     ctx.restore()
   }

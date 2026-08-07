@@ -8,19 +8,18 @@ import {
   compareBands,
   computeEffectiveScale,
   resolveRowsToNumber,
-  scaleHints,
+  scaleHints
 } from "./dataScaleProfile"
-import type {
-  DataQualityProfile,
-  DataScaleProfile,
-} from "./dataScaleProfile"
+import type { DataQualityProfile, DataScaleProfile } from "./dataScaleProfile"
 import type { ChartCapability, ChartDataProfile } from "./chartCapabilityTypes"
 import { suggestCharts, suggestChartsGrouped } from "./suggestCharts"
 import { profileData } from "./profileData"
 
 const baseRubric = { familiarity: 3, accuracy: 4, precision: 4 }
 
-function makeCapability(overrides: Partial<ChartCapability> = {}): ChartCapability {
+function makeCapability(
+  overrides: Partial<ChartCapability> = {}
+): ChartCapability {
   return {
     component: "TestChart",
     family: "categorical",
@@ -29,14 +28,18 @@ function makeCapability(overrides: Partial<ChartCapability> = {}): ChartCapabili
     fits: () => null,
     intentScores: {},
     buildProps: () => ({}),
-    ...overrides,
+    ...overrides
   }
 }
 
-function makeProfile(overrides: Partial<ChartDataProfile> = {}): ChartDataProfile {
+function makeProfile(
+  overrides: Partial<ChartDataProfile> = {}
+): ChartDataProfile {
   return {
     rowCount: 50,
-    fields: { x: { type: "numeric", min: 0, max: 100, distinctCount: 50 } as never },
+    fields: {
+      x: { type: "numeric", min: 0, max: 100, distinctCount: 50 } as never
+    },
     sample: [],
     data: [],
     candidates: { x: [], y: [], size: [], category: [], series: [], time: [] },
@@ -48,7 +51,7 @@ function makeProfile(overrides: Partial<ChartDataProfile> = {}): ChartDataProfil
     hasHierarchy: false,
     hasNetwork: false,
     hasGeo: false,
-    ...overrides,
+    ...overrides
   }
 }
 
@@ -71,7 +74,7 @@ describe("classification", () => {
 
   it("honors org-overridden thresholds", () => {
     const scale: DataScaleProfile = {
-      thresholds: { rows: { small: 1000, medium: 100000 } },
+      thresholds: { rows: { small: 1000, medium: 100000 } }
     }
     expect(classifyRowBand(500, scale)).toBe("small")
     expect(classifyRowBand(50000, scale)).toBe("medium")
@@ -117,8 +120,12 @@ describe("resolveRowsToNumber", () => {
   })
 
   it("resolves a declared band to a representative count", () => {
-    expect(resolveRowsToNumber("tiny", 9999)).toBeLessThanOrEqual(DEFAULT_SCALE_THRESHOLDS.rows.tiny)
-    expect(resolveRowsToNumber("huge", 9999)).toBeGreaterThan(DEFAULT_SCALE_THRESHOLDS.rows.large)
+    expect(resolveRowsToNumber("tiny", 9999)).toBeLessThanOrEqual(
+      DEFAULT_SCALE_THRESHOLDS.rows.tiny
+    )
+    expect(resolveRowsToNumber("huge", 9999)).toBeGreaterThan(
+      DEFAULT_SCALE_THRESHOLDS.rows.large
+    )
   })
 })
 
@@ -146,17 +153,19 @@ describe("computeEffectiveScale", () => {
   it("declared cardinality on primary category overrides measured", () => {
     const profile = makeProfile({
       categoryCount: 5,
-      primary: { x: "x", y: "y", category: "region" },
+      primary: { x: "x", y: "y", category: "region" }
     })
     const eff = computeEffectiveScale(profile, {
-      cardinality: { region: 200 },
+      cardinality: { region: 200 }
     })
     expect(eff.typicalCardinality).toBe(200)
     expect(eff.cardinalityBand).toBe("high")
   })
 
   it("typicalCardinality used as fallback", () => {
-    const profile = makeProfile({ primary: { x: "x", y: "y", category: "region" } })
+    const profile = makeProfile({
+      primary: { x: "x", y: "y", category: "region" }
+    })
     const eff = computeEffectiveScale(profile, { typicalCardinality: "high" })
     expect(eff.cardinalityBand).toBe("high")
   })
@@ -171,7 +180,13 @@ describe("applyScaleBias", () => {
     const capability = makeCapability()
     const profile = makeProfile()
     const effective = computeEffectiveScale(profile)
-    const result = applyScaleBias(capability, profile, effective, undefined, undefined)
+    const result = applyScaleBias(
+      capability,
+      profile,
+      effective,
+      undefined,
+      undefined
+    )
     expect(result.delta).toBe(0)
     expect(result.reasons).toEqual([])
     expect(result.caveats).toEqual([])
@@ -180,22 +195,34 @@ describe("applyScaleBias", () => {
 
   it("calls scaleFit and applies its delta", () => {
     const capability = makeCapability({
-      scaleFit: () => ({ delta: 0.5, reason: "fits the band" }),
+      scaleFit: () => ({ delta: 0.5, reason: "fits the band" })
     })
     const profile = makeProfile()
     const effective = computeEffectiveScale(profile)
-    const result = applyScaleBias(capability, profile, effective, undefined, undefined)
+    const result = applyScaleBias(
+      capability,
+      profile,
+      effective,
+      undefined,
+      undefined
+    )
     expect(result.delta).toBeCloseTo(0.5)
     expect(result.reasons).toContain("fits the band")
   })
 
   it("clamps scaleFit delta to ±2.5", () => {
     const capability = makeCapability({
-      scaleFit: () => ({ delta: 99 }),
+      scaleFit: () => ({ delta: 99 })
     })
     const profile = makeProfile()
     const effective = computeEffectiveScale(profile)
-    const result = applyScaleBias(capability, profile, effective, undefined, undefined)
+    const result = applyScaleBias(
+      capability,
+      profile,
+      effective,
+      undefined,
+      undefined
+    )
     expect(result.delta).toBe(2.5)
   })
 
@@ -205,10 +232,16 @@ describe("applyScaleBias", () => {
     const effective = computeEffectiveScale(profile)
     const scale: DataScaleProfile = {
       charts: {
-        Heatmap: { minBand: "medium", reason: "sparse cells dominate noise" },
-      },
+        Heatmap: { minBand: "medium", reason: "sparse cells dominate noise" }
+      }
     }
-    const result = applyScaleBias(capability, profile, effective, scale, undefined)
+    const result = applyScaleBias(
+      capability,
+      profile,
+      effective,
+      scale,
+      undefined
+    )
     expect(result.excluded).toBe(true)
   })
 
@@ -218,9 +251,15 @@ describe("applyScaleBias", () => {
     const effective = computeEffectiveScale(profile)
     const scale: DataScaleProfile = {
       charts: { Heatmap: { bias: 2, reason: "team standard for large-scale" } },
-      name: "Acme",
+      name: "Acme"
     }
-    const result = applyScaleBias(capability, profile, effective, scale, undefined)
+    const result = applyScaleBias(
+      capability,
+      profile,
+      effective,
+      scale,
+      undefined
+    )
     expect(result.delta).toBe(2)
     expect(result.reasons).toContain("Acme: team standard for large-scale")
   })
@@ -228,12 +267,18 @@ describe("applyScaleBias", () => {
   it("composes scale bias with quality bias additively", () => {
     const capability = makeCapability({
       scaleFit: () => ({ delta: 0.4 }),
-      qualityFit: () => ({ delta: -0.3, caveats: ["missing values"] }),
+      qualityFit: () => ({ delta: -0.3, caveats: ["missing values"] })
     })
     const profile = makeProfile()
     const effective = computeEffectiveScale(profile)
     const quality: DataQualityProfile = { completeness: 0.6 }
-    const result = applyScaleBias(capability, profile, effective, undefined, quality)
+    const result = applyScaleBias(
+      capability,
+      profile,
+      effective,
+      undefined,
+      quality
+    )
     expect(result.delta).toBeCloseTo(0.1)
     expect(result.caveats).toContain("missing values")
   })
@@ -243,8 +288,16 @@ describe("applyScaleBias", () => {
     const profile = makeProfile({ primary: { x: "x", y: "revenue" } })
     const effective = computeEffectiveScale(profile)
     const quality: DataQualityProfile = { completeness: { revenue: 0.5 } }
-    const result = applyScaleBias(capability, profile, effective, undefined, quality)
-    expect(result.caveats).toContain("revenue is only 50% complete — expect gaps")
+    const result = applyScaleBias(
+      capability,
+      profile,
+      effective,
+      undefined,
+      quality
+    )
+    expect(result.caveats).toContain(
+      "revenue is only 50% complete — expect gaps"
+    )
   })
 })
 
@@ -263,7 +316,7 @@ describe("scaleHints", () => {
 
   it("penalizes rows beyond the upper bound", () => {
     const fit = scaleHints({
-      rows: { sweetSpot: [10, 100], caveatAbove: 1000 },
+      rows: { sweetSpot: [10, 100], caveatAbove: 1000 }
     })
     const profile = makeProfile({ rowCount: 2000 })
     const effective = computeEffectiveScale(profile)
@@ -274,7 +327,7 @@ describe("scaleHints", () => {
 
   it("penalizes rows below the lower bound", () => {
     const fit = scaleHints({
-      rows: { sweetSpot: [25, 250], caveatBelow: 5 },
+      rows: { sweetSpot: [25, 250], caveatBelow: 5 }
     })
     const profile = makeProfile({ rowCount: 3 })
     const effective = computeEffectiveScale(profile)
@@ -286,7 +339,9 @@ describe("scaleHints", () => {
   it("returns null when neither rows nor cardinality moved the needle", () => {
     // Sweet spot wide enough that the chart neither benefits nor suffers,
     // and no cardinality hint provided.
-    const fit = scaleHints({ rows: { sweetSpot: [0, Number.POSITIVE_INFINITY] } })
+    const fit = scaleHints({
+      rows: { sweetSpot: [0, Number.POSITIVE_INFINITY] }
+    })
     const profile = makeProfile({ rowCount: 50 })
     const effective = computeEffectiveScale(profile)
     const result = fit(profile, effective, undefined)
@@ -301,7 +356,10 @@ describe("scaleHints", () => {
 
 describe("scale-aware suggestCharts integration", () => {
   // A tabular dataset: 10 rows, simple x/y.
-  const tenRowData = Array.from({ length: 10 }, (_, i) => ({ month: i, revenue: i * 10 }))
+  const tenRowData = Array.from({ length: 10 }, (_, i) => ({
+    month: i,
+    revenue: i * 10
+  }))
 
   it("attaches scaleRange to every suggestion", () => {
     const results = suggestCharts(tenRowData)
@@ -327,8 +385,10 @@ describe("scale-aware suggestCharts integration", () => {
     expect(heatmapEverywhere).toBe(false) // 10 rows is too sparse for our Heatmap fit anyway
 
     const declared = suggestCharts(tenRowData, {
-      scale: { charts: { LineChart: { minBand: "huge", reason: "internal policy" } } },
-      maxResults: 50,
+      scale: {
+        charts: { LineChart: { minBand: "huge", reason: "internal policy" } }
+      },
+      maxResults: 50
     })
     expect(declared.some((s) => s.component === "LineChart")).toBe(false)
   })
@@ -351,7 +411,7 @@ describe("scale-aware suggestCharts integration", () => {
   it("every tier returns suggestions on a reasonable categorical dataset", () => {
     const data = Array.from({ length: 8 }, (_, i) => ({
       region: `R${i}`,
-      revenue: 10 + i * 5,
+      revenue: 10 + i * 5
     }))
     const grouped = suggestChartsGrouped(data, { maxPerBand: 5 })
     for (const band of ["tiny", "small", "medium", "large", "huge"] as const) {
@@ -363,18 +423,34 @@ describe("scale-aware suggestCharts integration", () => {
     // LineChart scaleFit penalizes 1-row data (caveatBelow: 4) and rewards
     // medium density. Declaring rows = "medium" vs rows = "tiny" must produce
     // a strictly higher LineChart score in the medium pass.
-    const data = Array.from({ length: 30 }, (_, i) => ({ month: i, revenue: i * 10 }))
-    const tinyScore = suggestCharts(data, { scale: { rows: "tiny" }, intent: "trend" })
-      .find((s) => s.component === "LineChart")?.score ?? 0
-    const mediumScore = suggestCharts(data, { scale: { rows: "medium" }, intent: "trend" })
-      .find((s) => s.component === "LineChart")?.score ?? 0
+    const data = Array.from({ length: 30 }, (_, i) => ({
+      month: i,
+      revenue: i * 10
+    }))
+    const tinyScore =
+      suggestCharts(data, { scale: { rows: "tiny" }, intent: "trend" }).find(
+        (s) => s.component === "LineChart"
+      )?.score ?? 0
+    const mediumScore =
+      suggestCharts(data, { scale: { rows: "medium" }, intent: "trend" }).find(
+        (s) => s.component === "LineChart"
+      )?.score ?? 0
     expect(mediumScore).toBeGreaterThan(tinyScore)
   })
 
   it("at huge declared scale, a low-cardinality bar fades in favor of higher-density charts", () => {
-    const data = Array.from({ length: 5 }, (_, i) => ({ region: `R${i}`, revenue: 100 + i }))
-    const small = suggestCharts(data, { scale: { rows: "small" }, intent: "compare-categories" })
-    const huge = suggestCharts(data, { scale: { rows: "huge" }, intent: "compare-categories" })
+    const data = Array.from({ length: 5 }, (_, i) => ({
+      region: `R${i}`,
+      revenue: 100 + i
+    }))
+    const small = suggestCharts(data, {
+      scale: { rows: "small" },
+      intent: "compare-categories"
+    })
+    const huge = suggestCharts(data, {
+      scale: { rows: "huge" },
+      intent: "compare-categories"
+    })
     const barSmall = small.find((s) => s.component === "BarChart")?.score ?? 0
     const barHuge = huge.find((s) => s.component === "BarChart")?.score ?? 0
     // BarChart's scaleHints cap rows sweet spot at 200 — at huge it should bias down.
@@ -392,10 +468,16 @@ describe("scale-aware suggestCharts integration", () => {
       { region: "NA", product: "Widget", revenue: 1700 },
       { region: "NA", product: "Gadget", revenue: 1100 },
       { region: "APAC", product: "Widget", revenue: 950 },
-      { region: "APAC", product: "Gadget", revenue: 600 },
+      { region: "APAC", product: "Gadget", revenue: 600 }
     ]
-    const tiny = suggestCharts(data, { scale: { rows: "tiny" }, intent: "compare-categories" })
-    const huge = suggestCharts(data, { scale: { rows: "huge" }, intent: "compare-categories" })
+    const tiny = suggestCharts(data, {
+      scale: { rows: "tiny" },
+      intent: "compare-categories"
+    })
+    const huge = suggestCharts(data, {
+      scale: { rows: "huge" },
+      intent: "compare-categories"
+    })
 
     // Tiny should NOT include Heatmap — declared rowCount=1 fails its fits() gate.
     expect(tiny.find((s) => s.component === "Heatmap")).toBeUndefined()
@@ -413,26 +495,31 @@ describe("scale-aware suggestCharts integration", () => {
       { region: "NA", product: "Widget", revenue: 1700 },
       { region: "NA", product: "Gadget", revenue: 1100 },
       { region: "APAC", product: "Widget", revenue: 950 },
-      { region: "APAC", product: "Gadget", revenue: 600 },
+      { region: "APAC", product: "Gadget", revenue: 600 }
     ]
-    const grouped = suggestChartsGrouped(data, { intent: "compare-categories", maxPerBand: 1 })
-    const seen = new Set([
-      grouped.tiny[0]?.component,
-      grouped.medium[0]?.component,
-      grouped.huge[0]?.component,
-    ].filter(Boolean))
+    const grouped = suggestChartsGrouped(data, {
+      intent: "compare-categories",
+      maxPerBand: 1
+    })
+    const seen = new Set(
+      [
+        grouped.tiny[0]?.component,
+        grouped.medium[0]?.component,
+        grouped.huge[0]?.component
+      ].filter(Boolean)
+    )
     expect(seen.size).toBeGreaterThan(1)
   })
 
   it("composes additively with audience bias", () => {
     const audience = {
       familiarity: { LineChart: 1 },
-      targets: { LineChart: { direction: "decrease" as const, weight: 1 } },
+      targets: { LineChart: { direction: "decrease" as const, weight: 1 } }
     }
     const noScale = suggestCharts(tenRowData, { audience })
     const withScale = suggestCharts(tenRowData, {
       audience,
-      scale: { charts: { LineChart: { bias: 2 } } },
+      scale: { charts: { LineChart: { bias: 2 } } }
     })
 
     const lineNoScale = noScale.find((s) => s.component === "LineChart")
@@ -445,7 +532,10 @@ describe("scale-aware suggestCharts integration", () => {
   it("works with a pre-built profile (no re-derivation)", () => {
     const profile = profileData(tenRowData)
     const direct = suggestCharts(tenRowData, { scale: { rows: 1000 } })
-    const withProfile = suggestCharts(tenRowData, { profile, scale: { rows: 1000 } })
+    const withProfile = suggestCharts(tenRowData, {
+      profile,
+      scale: { rows: 1000 }
+    })
     expect(direct.length).toBe(withProfile.length)
   })
 
@@ -463,7 +553,7 @@ describe("scale-aware suggestCharts integration", () => {
       { month: "Jan", revenue: 800_000 },
       { month: "Feb", revenue: 920_000 },
       { month: "Mar", revenue: 1_010_000 },
-      { month: "Apr", revenue: 1_284_900 },
+      { month: "Apr", revenue: 1_284_900 }
     ]
 
     it("appears in suggestCharts output for a single-row numeric dataset", () => {
@@ -499,14 +589,14 @@ describe("scale-aware suggestCharts integration", () => {
       // ~1.2 for a 4-row series). Allow-list keeps the assertion stable.
       const results = suggestCharts(monthlyTrend, {
         maxResults: 5,
-        allow: ["BigNumber"],
+        allow: ["BigNumber"]
       })
       const big = results.find((r) => r.component === "BigNumber")
       expect(big).toBeDefined()
       expect(big?.props).toMatchObject({
         value: 1_284_900,
         label: "revenue",
-        comparison: { value: 1_010_000 },
+        comparison: { value: 1_010_000 }
       })
       // The legacy `trend` prop was removed when BigNumber moved to a
       // pure slot-driven API; the engine must not emit it any more.
@@ -525,11 +615,11 @@ describe("scale-aware suggestCharts integration", () => {
       const productCatalog = [
         { product: "Widget", units: 480, region: "EU" },
         { product: "Gadget", units: 620, region: "NA" },
-        { product: "Sprocket", units: 290, region: "EU" },
+        { product: "Sprocket", units: 290, region: "EU" }
       ]
       const results = suggestCharts(productCatalog, {
         intent: "trend",
-        maxResults: 10,
+        maxResults: 10
       })
       const big = results.find((r) => r.component === "BigNumber")
       // Either the engine doesn't surface BigNumber at all for trend,

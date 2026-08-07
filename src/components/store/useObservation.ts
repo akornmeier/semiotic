@@ -1,7 +1,10 @@
 "use client"
 import { useMemo } from "react"
 import { useObservationSelector } from "./ObservationStore"
-import type { ChartObservation, ObservationStoreState } from "./ObservationStore"
+import type {
+  ChartObservation,
+  ObservationStoreState
+} from "./ObservationStore"
 
 export interface UseChartObserverOptions {
   /** Max observations to return (default 50) */
@@ -47,11 +50,11 @@ export function useChartObserver(
 
     if (types && types.length > 0) {
       const typeSet = new Set(types)
-      result = result.filter(o => typeSet.has(o.type))
+      result = result.filter((o) => typeSet.has(o.type))
     }
 
     if (chartId) {
-      result = result.filter(o => o.chartId === chartId)
+      result = result.filter((o) => o.chartId === chartId)
     }
 
     if (result.length > limit) {

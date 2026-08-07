@@ -45,10 +45,10 @@ export function createMockCanvasContext(): CanvasContextMock {
     quadraticCurveTo: vi.fn(),
     bezierCurveTo: vi.fn(),
     createLinearGradient: vi.fn(() => ({
-      addColorStop: vi.fn(),
+      addColorStop: vi.fn()
     })),
     createRadialGradient: vi.fn(() => ({
-      addColorStop: vi.fn(),
+      addColorStop: vi.fn()
     })),
     createPattern: vi.fn(),
     measureText: vi.fn(() => ({ width: 0 })),
@@ -73,7 +73,7 @@ export function createMockCanvasContext(): CanvasContextMock {
     shadowBlur: 0,
     shadowColor: "rgba(0,0,0,0)",
     shadowOffsetX: 0,
-    shadowOffsetY: 0,
+    shadowOffsetY: 0
   }
 }
 
@@ -172,7 +172,9 @@ export interface SetupCanvasMockOptions {
  * afterEach(() => { cleanup() })
  * ```
  */
-export function setupCanvasMock(options: SetupCanvasMockOptions = {}): () => void {
+export function setupCanvasMock(
+  options: SetupCanvasMockOptions = {}
+): () => void {
   const { stubRaf = true } = options
   const ctx = createMockCanvasContext()
 
@@ -230,9 +232,11 @@ export function setupCanvasMock(options: SetupCanvasMockOptions = {}): () => voi
       return 0
     }
     rafSpy = vi.spyOn(window, "requestAnimationFrame").mockImplementation(impl)
-    cafSpy = vi.spyOn(window, "cancelAnimationFrame").mockImplementation((id) => {
-      cancelled.add(id)
-    })
+    cafSpy = vi
+      .spyOn(window, "cancelAnimationFrame")
+      .mockImplementation((id) => {
+        cancelled.add(id)
+      })
   }
 
   return () => {

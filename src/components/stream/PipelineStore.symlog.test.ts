@@ -13,7 +13,7 @@ describe("PipelineStore symlog scales", () => {
       timeAccessor: "time",
       valueAccessor: "value",
       yExtent: [-1000, 1000],
-      yScaleType: "symlog",
+      yScaleType: "symlog"
     })
 
     store.ingest({
@@ -22,9 +22,9 @@ describe("PipelineStore symlog scales", () => {
         { time: 2, value: -10 },
         { time: 3, value: 0 },
         { time: 4, value: 10 },
-        { time: 5, value: 1000 },
+        { time: 5, value: 1000 }
       ],
-      bounded: true,
+      bounded: true
     })
     store.computeScene({ width: 500, height: 300 })
 

@@ -6,19 +6,19 @@ describe("built-in capability numeric contracts", () => {
   it("keeps the public capability catalog in identity parity with the contract table", () => {
     const capabilities = getCapabilities()
     const byComponent = new Map(
-      capabilities.map((capability) => [capability.component, capability]),
+      capabilities.map((capability) => [capability.component, capability])
     )
 
     for (const [component, contracts] of Object.entries(
-      BUILT_IN_NUMERIC_CONTRACTS,
+      BUILT_IN_NUMERIC_CONTRACTS
     )) {
       expect(
         byComponent.get(component),
-        `${component} needs a built-in capability`,
+        `${component} needs a built-in capability`
       ).toBeDefined()
       expect(
         byComponent.get(component)?.numericContracts,
-        `${component} must expose its canonical numeric contract`,
+        `${component} must expose its canonical numeric contract`
       ).toBe(contracts)
     }
 
@@ -26,7 +26,7 @@ describe("built-in capability numeric contracts", () => {
       if (!capability.numericContracts) continue
       expect(
         BUILT_IN_NUMERIC_CONTRACTS[capability.component],
-        `${capability.component} declares a non-canonical numeric contract`,
+        `${capability.component} declares a non-canonical numeric contract`
       ).toBe(capability.numericContracts)
     }
   })

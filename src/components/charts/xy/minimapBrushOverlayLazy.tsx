@@ -33,12 +33,16 @@ export function MinimapBrushOverlayLazy(props: MinimapBrushOverlayProps) {
   React.useEffect(() => {
     if (Comp) return
     let cancelled = false
-    loadMinimapBrushOverlay().then((Loaded) => {
-      if (!cancelled) setComp(() => Loaded)
-    }).catch(() => {
-      // Chunk load failure — leave brush unmounted; chart still works.
-    })
-    return () => { cancelled = true }
+    loadMinimapBrushOverlay()
+      .then((Loaded) => {
+        if (!cancelled) setComp(() => Loaded)
+      })
+      .catch(() => {
+        // Chunk load failure — leave brush unmounted; chart still works.
+      })
+    return () => {
+      cancelled = true
+    }
   }, [Comp])
 
   if (!Comp) return null

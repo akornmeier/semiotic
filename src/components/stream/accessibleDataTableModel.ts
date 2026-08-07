@@ -2,7 +2,7 @@ import type { Datum } from "../charts/shared/datumTypes"
 import {
   extractNetworkDataRow,
   type AccessibleSceneNode,
-  type DataRow,
+  type DataRow
 } from "./accessibleDataRows"
 
 export const fmt = (value: number | undefined | null): string => {
@@ -80,7 +80,7 @@ export function computeFieldStats(rows: DataRow[]): FieldStats[] {
         numeric: true,
         min,
         max,
-        mean: sum / numbers.length,
+        mean: sum / numbers.length
       })
     } else if (strings.size > 0) {
       const unique = Array.from(strings)
@@ -88,7 +88,7 @@ export function computeFieldStats(rows: DataRow[]): FieldStats[] {
         name,
         count: unique.length,
         numeric: false,
-        uniqueValues: unique.slice(0, 5),
+        uniqueValues: unique.slice(0, 5)
       })
     }
   }
@@ -99,14 +99,14 @@ export function computeFieldStats(rows: DataRow[]): FieldStats[] {
 /** Format a summary string from field stats. */
 export function formatSummary(
   totalRows: number,
-  fieldStats: FieldStats[],
+  fieldStats: FieldStats[]
 ): string {
   const parts: string[] = [`${totalRows} data points.`]
 
   for (const field of fieldStats) {
     if (field.numeric) {
       parts.push(
-        `${field.name}: ${fmt(field.min)} to ${fmt(field.max)}, mean ${fmt(field.mean)}.`,
+        `${field.name}: ${fmt(field.min)} to ${fmt(field.max)}, mean ${fmt(field.mean)}.`
       )
     } else {
       const values = field.uniqueValues!
@@ -161,14 +161,14 @@ function edgeEndpoints(edge: NetworkTableElement) {
   const raw = datumRecord(edge.datum)
   return {
     source: endpointId(raw.source ?? edge.source),
-    target: endpointId(raw.target ?? edge.target),
+    target: endpointId(raw.target ?? edge.target)
   }
 }
 
 /** Derive authored rows and topology metrics without coupling them to React. */
 export function buildNetworkTableModel(
   nodes: NetworkTableElement[],
-  edges: NetworkTableElement[],
+  edges: NetworkTableElement[]
 ): NetworkTableModel {
   const inDegree = new Map<string, number>()
   const outDegree = new Map<string, number>()
@@ -213,7 +213,7 @@ export function buildNetworkTableModel(
       wDegree: weightedIncoming + weightedOutgoing,
       wInDeg: weightedIncoming,
       wOutDeg: weightedOutgoing,
-      semantic: extractNetworkDataRow(node, id),
+      semantic: extractNetworkDataRow(node, id)
     })
   }
   nodeRows.sort((a, b) => b.degree - a.degree)
@@ -237,7 +237,7 @@ export function buildNetworkTableModel(
   const summaryParts = [`${nodeRows.length} nodes, ${edges.length} edges.`]
   if (nodeRows.length > 0) {
     summaryParts.push(
-      `Mean degree: ${fmt(averageDegree)}, max degree: ${maxDegree}.`,
+      `Mean degree: ${fmt(averageDegree)}, max degree: ${maxDegree}.`
     )
   }
 
@@ -255,6 +255,6 @@ export function buildNetworkTableModel(
     nodeRows,
     edgeRows,
     hasWeights,
-    summary: summaryParts.join(" "),
+    summary: summaryParts.join(" ")
   }
 }

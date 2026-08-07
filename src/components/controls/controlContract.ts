@@ -8,10 +8,11 @@ export const VISUALIZATION_CONTROL_TYPES = [
   "threshold",
   "partition-boundary",
   "time-window",
-  "range-boundary",
+  "range-boundary"
 ] as const
 
-export type VisualizationControlType = (typeof VISUALIZATION_CONTROL_TYPES)[number]
+export type VisualizationControlType =
+  (typeof VISUALIZATION_CONTROL_TYPES)[number]
 export type VisualizationControlValue = number | [number, number]
 export type ControlObservationPhase =
   | "control-start"
@@ -31,7 +32,9 @@ export interface ControlObservation {
   source?: ControlInputSource
 }
 
-export type ControlObservationCallback = (observation: ControlObservation) => void
+export type ControlObservationCallback = (
+  observation: ControlObservation
+) => void
 
 export interface ControlObservationAdapterOptions {
   controlType: VisualizationControlType
@@ -50,11 +53,11 @@ export function createControlObservationAdapter({
   controlId,
   chartId,
   chartType = "VisualizationControl",
-  onObservation,
+  onObservation
 }: ControlObservationAdapterOptions): (
   phase: ControlObservationPhase,
   value: VisualizationControlValue,
-  source?: ControlInputSource,
+  source?: ControlInputSource
 ) => void {
   return (phase, value, source) => {
     onObservation?.({
@@ -65,7 +68,7 @@ export function createControlObservationAdapter({
       timestamp: Date.now(),
       ...(controlId ? { controlId } : {}),
       ...(chartId ? { chartId } : {}),
-      ...(source ? { source } : {}),
+      ...(source ? { source } : {})
     })
   }
 }

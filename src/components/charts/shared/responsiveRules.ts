@@ -24,7 +24,9 @@ export interface ResponsiveRuleContext {
   height?: number
 }
 
-export interface ResponsiveRule<TProps extends Record<string, unknown> = Record<string, unknown>> {
+export interface ResponsiveRule<
+  TProps extends Record<string, unknown> = Record<string, unknown>
+> {
   id?: string
   description?: string
   /**
@@ -44,12 +46,16 @@ export interface ResponsiveRule<TProps extends Record<string, unknown> = Record<
   priority?: number
 }
 
-export interface ResponsiveRuleMatch<TProps extends Record<string, unknown> = Record<string, unknown>> {
+export interface ResponsiveRuleMatch<
+  TProps extends Record<string, unknown> = Record<string, unknown>
+> {
   rule: ResponsiveRule<TProps>
   index: number
 }
 
-export interface ResponsiveRuleResult<TProps extends Record<string, unknown> = Record<string, unknown>> {
+export interface ResponsiveRuleResult<
+  TProps extends Record<string, unknown> = Record<string, unknown>
+> {
   props: TProps
   matches: ResponsiveRuleMatch<TProps>[]
 }
@@ -58,19 +64,23 @@ function isObject(value: unknown): value is Record<string, unknown> {
   return !!value && typeof value === "object" && !Array.isArray(value)
 }
 
-function orientationFor(context: ResponsiveRuleContext): ResponsiveOrientation | undefined {
-  if (typeof context.height !== "number" || context.height <= 0) return undefined
+function orientationFor(
+  context: ResponsiveRuleContext
+): ResponsiveOrientation | undefined {
+  if (typeof context.height !== "number" || context.height <= 0)
+    return undefined
   return context.width >= context.height ? "landscape" : "portrait"
 }
 
 function aspectRatioFor(context: ResponsiveRuleContext): number | undefined {
-  if (typeof context.height !== "number" || context.height <= 0) return undefined
+  if (typeof context.height !== "number" || context.height <= 0)
+    return undefined
   return context.width / context.height
 }
 
 export function responsiveRuleMatches(
   rule: ResponsiveRule,
-  context: ResponsiveRuleContext,
+  context: ResponsiveRuleContext
 ): boolean {
   const { when } = rule
   const width = context.width
@@ -80,17 +90,33 @@ export function responsiveRuleMatches(
 
   if (typeof when.minWidth === "number" && width < when.minWidth) return false
   if (typeof when.maxWidth === "number" && width > when.maxWidth) return false
-  if (typeof when.minHeight === "number" && (typeof height !== "number" || height < when.minHeight)) return false
-  if (typeof when.maxHeight === "number" && (typeof height !== "number" || height > when.maxHeight)) return false
-  if (typeof when.minAspectRatio === "number" && (typeof aspectRatio !== "number" || aspectRatio < when.minAspectRatio)) return false
-  if (typeof when.maxAspectRatio === "number" && (typeof aspectRatio !== "number" || aspectRatio > when.maxAspectRatio)) return false
+  if (
+    typeof when.minHeight === "number" &&
+    (typeof height !== "number" || height < when.minHeight)
+  )
+    return false
+  if (
+    typeof when.maxHeight === "number" &&
+    (typeof height !== "number" || height > when.maxHeight)
+  )
+    return false
+  if (
+    typeof when.minAspectRatio === "number" &&
+    (typeof aspectRatio !== "number" || aspectRatio < when.minAspectRatio)
+  )
+    return false
+  if (
+    typeof when.maxAspectRatio === "number" &&
+    (typeof aspectRatio !== "number" || aspectRatio > when.maxAspectRatio)
+  )
+    return false
   if (when.orientation && orientation !== when.orientation) return false
   return true
 }
 
 function mergeResponsiveProps<TProps extends Record<string, unknown>>(
   base: TProps,
-  transform: Partial<TProps> & Record<string, unknown>,
+  transform: Partial<TProps> & Record<string, unknown>
 ): TProps {
   const merged: Record<string, unknown> = { ...base, ...transform }
   for (const key of ["margin", "frameProps", "mobileSemantics", "style"]) {
@@ -98,7 +124,10 @@ function mergeResponsiveProps<TProps extends Record<string, unknown>>(
       merged[key] = { ...base[key], ...transform[key] }
     }
   }
-  if (typeof base.className === "string" && typeof transform.className === "string") {
+  if (
+    typeof base.className === "string" &&
+    typeof transform.className === "string"
+  ) {
     merged.className = `${base.className} ${transform.className}`
   }
   return merged as TProps
@@ -112,7 +141,11 @@ function mergeResponsiveProps<TProps extends Record<string, unknown>>(
 export function resolveResponsiveRules<TProps extends Record<string, unknown>>(
   props: TProps,
   context: ResponsiveRuleContext,
-  rules: ReadonlyArray<ResponsiveRule<TProps>> | undefined = props.responsiveRules as ReadonlyArray<ResponsiveRule<TProps>> | undefined,
+  rules:
+    | ReadonlyArray<ResponsiveRule<TProps>>
+    | undefined = props.responsiveRules as
+    | ReadonlyArray<ResponsiveRule<TProps>>
+    | undefined
 ): ResponsiveRuleResult<TProps> {
   if (!Array.isArray(rules) || rules.length === 0) {
     return { props, matches: [] }
@@ -129,7 +162,7 @@ export function resolveResponsiveRules<TProps extends Record<string, unknown>>(
 
   const resolved = matches.reduce(
     (current, match) => mergeResponsiveProps(current, match.rule.transform),
-    props,
+    props
   )
 
   return { props: resolved, matches }

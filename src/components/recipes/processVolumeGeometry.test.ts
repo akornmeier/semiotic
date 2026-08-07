@@ -19,10 +19,7 @@ describe("processVolumePolygons", () => {
       "center",
       "outgoing"
     ])
-    expect(polygons[0].points[1]).toEqual([
-      layout.centerLeft,
-      layout.pinchTop
-    ])
+    expect(polygons[0].points[1]).toEqual([layout.centerLeft, layout.pinchTop])
     expect(polygons[1].points).toEqual([
       [layout.centerLeft, layout.pinchTop],
       [layout.centerRight, layout.pinchTop],

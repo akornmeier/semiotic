@@ -111,11 +111,7 @@ function choosePhysicalFlowCoordinateMode(
   if (
     points.length > 0 &&
     points.every(
-      (point) =>
-        point.x >= 0 &&
-        point.x <= 1 &&
-        point.y >= 0 &&
-        point.y <= 1
+      (point) => point.x >= 0 && point.x <= 1 && point.y >= 0 && point.y <= 1
     )
   ) {
     return "normalized"
@@ -161,7 +157,10 @@ function pointAlongRoute(
   for (let index = 1; index < points.length; index += 1) {
     const previous = points[index - 1]
     const current = points[index]
-    const segmentLength = Math.hypot(current.x - previous.x, current.y - previous.y)
+    const segmentLength = Math.hypot(
+      current.x - previous.x,
+      current.y - previous.y
+    )
     if (segmentLength <= 0) continue
     if (traveled + segmentLength >= targetDistance) {
       const local = (targetDistance - traveled) / segmentLength
@@ -217,7 +216,9 @@ export function buildPhysicalFlowPhysics<
   const rawPoints: PhysicalFlowPoint[] = []
 
   nodes.forEach((node, index) => {
-    const id = String(readAccessor(node, index, nodeIdAccessor) ?? (node as Datum).id ?? index)
+    const id = String(
+      readAccessor(node, index, nodeIdAccessor) ?? (node as Datum).id ?? index
+    )
     const x = finiteNumber(readAccessor(node, index, nodeXAccessor))
     const y = finiteNumber(readAccessor(node, index, nodeYAccessor))
     if (x != null && y != null) {
@@ -248,7 +249,10 @@ export function buildPhysicalFlowPhysics<
         const resolved = nodeIdAccessor(record as TNode, 0)
         if (resolved != null) return String(resolved)
       }
-      if (typeof nodeIdAccessor === "string" && record[nodeIdAccessor] != null) {
+      if (
+        typeof nodeIdAccessor === "string" &&
+        record[nodeIdAccessor] != null
+      ) {
         return String(record[nodeIdAccessor])
       }
       if (record.id != null) return String(record.id)
@@ -270,11 +274,15 @@ export function buildPhysicalFlowPhysics<
     const fallbackPath = rawPath.length
       ? rawPath
       : physicalFlowPathFromUnknown(
-          (link as Datum).path ?? (link as Datum).points ?? (link as Datum).route
+          (link as Datum).path ??
+            (link as Datum).points ??
+            (link as Datum).route
         )
     fallbackPath.forEach((point) => rawPoints.push(point))
     rawRoutes.push({
-      id: String((link as Datum).id ?? `physical-flow-${source}-${target}-${index}`),
+      id: String(
+        (link as Datum).id ?? `physical-flow-${source}-${target}-${index}`
+      ),
       link,
       index,
       source,
@@ -290,7 +298,10 @@ export function buildPhysicalFlowPhysics<
   )
   const nodePoints = new Map<string, PhysicalFlowPoint>()
   for (const [id, point] of rawNodePoints) {
-    nodePoints.set(id, scalePhysicalFlowPoint(point, area, resolvedCoordinateMode))
+    nodePoints.set(
+      id,
+      scalePhysicalFlowPoint(point, area, resolvedCoordinateMode)
+    )
   }
 
   type Route = RawRoute & {
@@ -316,8 +327,10 @@ export function buildPhysicalFlowPhysics<
     }
 
     if (path.length < 2 || route.throughput <= 0) continue
-    if (!nodeLabels.has(route.source)) nodeLabels.set(route.source, route.source)
-    if (!nodeLabels.has(route.target)) nodeLabels.set(route.target, route.target)
+    if (!nodeLabels.has(route.source))
+      nodeLabels.set(route.source, route.source)
+    if (!nodeLabels.has(route.target))
+      nodeLabels.set(route.target, route.target)
     routes.push({ ...route, path, packetCount: 0 })
   }
 
@@ -330,13 +343,17 @@ export function buildPhysicalFlowPhysics<
   const countScale =
     plannedTotal > safeMaxParticles ? safeMaxParticles / plannedTotal : 1
   routes.forEach((route, index) => {
-    route.packetCount = Math.max(1, Math.floor(plannedCounts[index] * countScale))
+    route.packetCount = Math.max(
+      1,
+      Math.floor(plannedCounts[index] * countScale)
+    )
   })
   let packetCount = routes.reduce((sum, route) => sum + route.packetCount, 0)
   while (packetCount > safeMaxParticles) {
     const largest = routes.reduce((largestIndex, route, index) => {
       if (route.packetCount <= 1) return largestIndex
-      return largestIndex === -1 || route.packetCount > routes[largestIndex].packetCount
+      return largestIndex === -1 ||
+        route.packetCount > routes[largestIndex].packetCount
         ? index
         : largestIndex
     }, -1)
@@ -352,10 +369,20 @@ export function buildPhysicalFlowPhysics<
   const radius = positiveNumber(particleRadius, 4)
 
   routes.forEach((route, routeIndex) => {
-    incoming.set(route.target, (incoming.get(route.target) ?? 0) + route.throughput)
-    outgoing.set(route.source, (outgoing.get(route.source) ?? 0) + route.throughput)
+    incoming.set(
+      route.target,
+      (incoming.get(route.target) ?? 0) + route.throughput
+    )
+    outgoing.set(
+      route.source,
+      (outgoing.get(route.source) ?? 0) + route.throughput
+    )
     const routeTotalLength = routeLength(route.path)
-    for (let packetIndex = 0; packetIndex < route.packetCount; packetIndex += 1) {
+    for (
+      let packetIndex = 0;
+      packetIndex < route.packetCount;
+      packetIndex += 1
+    ) {
       const share = (packetIndex + 0.5) / route.packetCount
       const targetProgress = reducedMotion
         ? share

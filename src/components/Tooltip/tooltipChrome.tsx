@@ -51,9 +51,8 @@ export function TooltipRoot({
   children,
   ...rest
 }: TooltipRootProps) {
-  const resolvedStyle = chrome === "default"
-    ? { ...defaultTooltipStyle, ...style }
-    : style
+  const resolvedStyle =
+    chrome === "default" ? { ...defaultTooltipStyle, ...style } : style
 
   return (
     <div
@@ -108,7 +107,12 @@ export function hasOwnTooltipChrome(node: React.ReactNode): boolean {
     style?: React.CSSProperties
   } & Record<string, unknown>
   const marker = props["data-semiotic-tooltip-chrome"]
-  if (marker !== undefined && marker !== null && marker !== false && marker !== "false") {
+  if (
+    marker !== undefined &&
+    marker !== null &&
+    marker !== false &&
+    marker !== "false"
+  ) {
     return true
   }
 

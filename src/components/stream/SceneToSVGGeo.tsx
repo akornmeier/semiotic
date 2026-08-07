@@ -13,20 +13,29 @@ import type { GeoSceneNode, GeoAreaSceneNode } from "./geoTypes"
 import { isHatchFill, hatchPatternDef } from "../charts/shared/hatchFill"
 import { svgFill, glyphNodeToSVG } from "./sceneToSVGShared"
 
-export function geoSceneNodeToSVG(node: GeoSceneNode, i: number): React.ReactNode {
+export function geoSceneNodeToSVG(
+  node: GeoSceneNode,
+  i: number
+): React.ReactNode {
   switch (node.type) {
     case "geoarea": {
       const n = node as GeoAreaSceneNode
       if (!n.pathData) return null
       // A HatchFill descriptor becomes an inline <pattern> (SSR parity with the
       // canvas backend, which resolves the same descriptor to a CanvasPattern).
-      const hatch = isHatchFill(n.style.fill) ? hatchPatternDef(n.style.fill, `geoarea-${i}-hatch`) : undefined
+      const hatch = isHatchFill(n.style.fill)
+        ? hatchPatternDef(n.style.fill, `geoarea-${i}-hatch`)
+        : undefined
       return (
         <React.Fragment key={`geoarea-${i}`}>
           {hatch && <defs>{hatch}</defs>}
           <path
             d={n.pathData}
-            fill={hatch ? `url(#geoarea-${i}-hatch)` : svgFill(n.style.fill, "#e0e0e0")}
+            fill={
+              hatch
+                ? `url(#geoarea-${i}-hatch)`
+                : svgFill(n.style.fill, "#e0e0e0")
+            }
             fillOpacity={n.style.fillOpacity ?? 1}
             stroke={n.style.stroke || "none"}
             strokeWidth={n.style.strokeWidth || 0.5}
@@ -38,7 +47,9 @@ export function geoSceneNodeToSVG(node: GeoSceneNode, i: number): React.ReactNod
     }
     case "point": {
       const n = node as PointSceneNode
-      const hatch = isHatchFill(n.style.fill) ? hatchPatternDef(n.style.fill, `geopoint-${i}-hatch`) : undefined
+      const hatch = isHatchFill(n.style.fill)
+        ? hatchPatternDef(n.style.fill, `geopoint-${i}-hatch`)
+        : undefined
       return (
         <React.Fragment key={`point-${i}`}>
           {hatch && <defs>{hatch}</defs>}
@@ -50,7 +61,7 @@ export function geoSceneNodeToSVG(node: GeoSceneNode, i: number): React.ReactNod
             fillOpacity={n.style.fillOpacity ?? 0.8}
             stroke={n.style.stroke}
             strokeWidth={n.style.strokeWidth}
-            opacity={n._decayOpacity ?? (n.style.opacity ?? 1)}
+            opacity={n._decayOpacity ?? n.style.opacity ?? 1}
           />
         </React.Fragment>
       )
@@ -58,7 +69,7 @@ export function geoSceneNodeToSVG(node: GeoSceneNode, i: number): React.ReactNod
     case "line": {
       const n = node
       if (n.path.length < 2) return null
-      const d = "M" + n.path.map(p => `${p[0]},${p[1]}`).join("L")
+      const d = "M" + n.path.map((p) => `${p[0]},${p[1]}`).join("L")
       return (
         <path
           key={`line-${i}`}

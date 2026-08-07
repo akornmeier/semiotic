@@ -48,7 +48,12 @@ describe("physics settled SVG renderer", () => {
     const projectionRows = buildPhysicsSettledProjection(
       [
         { id: "window-0", label: "0-12s" },
-        { id: "window-1", label: "12-24s", secondary: 1, secondaryLabel: "late" }
+        {
+          id: "window-1",
+          label: "12-24s",
+          secondary: 1,
+          secondaryLabel: "late"
+        }
       ],
       {
         bodies: store.readBodies(),
@@ -72,7 +77,9 @@ describe("physics settled SVG renderer", () => {
 
     expect(result.svg).toContain("<svg")
     expect(result.svg).toContain('role="img"')
-    expect(result.svg).toContain('aria-labelledby="event_drop-title event_drop-desc"')
+    expect(result.svg).toContain(
+      'aria-labelledby="event_drop-title event_drop-desc"'
+    )
     expect(result.svg).toContain("<title")
     expect(result.svg).toContain("Settled EventDrop")
     expect(result.svg).toContain("<desc")
@@ -150,9 +157,13 @@ describe("physics settled SVG renderer", () => {
         margin: { top: 7, right: 0, bottom: 0, left: 11 }
       }
     ])
-    const backgroundIndex = result.svg.indexOf('data-testid="settled-background"')
+    const backgroundIndex = result.svg.indexOf(
+      'data-testid="settled-background"'
+    )
     const bodyIndex = result.svg.indexOf('id="layer_order-data-area"')
-    const foregroundIndex = result.svg.indexOf('data-testid="settled-foreground"')
+    const foregroundIndex = result.svg.indexOf(
+      'data-testid="settled-foreground"'
+    )
     expect(backgroundIndex).toBeGreaterThan(-1)
     expect(bodyIndex).toBeGreaterThan(backgroundIndex)
     expect(foregroundIndex).toBeGreaterThan(bodyIndex)
@@ -178,9 +189,7 @@ describe("physics settled SVG renderer", () => {
     )
     expect(backdropIndex).toBeGreaterThan(-1)
     expect(result.svg).toContain('width="120" height="80"')
-    expect(result.svg).toContain(
-      'fill="var(--semiotic-bg, transparent)"'
-    )
+    expect(result.svg).toContain('fill="var(--semiotic-bg, transparent)"')
     expect(backgroundIndex).toBeGreaterThan(backdropIndex)
     expect(result.svg).not.toContain("#should-remain-suppressed")
   })
@@ -199,7 +208,12 @@ describe("physics settled SVG renderer", () => {
       idPrefix: "chart one!",
       renderBodySVG: (_body, _style, index, idPrefix) => {
         receivedPrefixes.push(idPrefix)
-        return <g data-testid={`custom-${index}`} id={`${idPrefix}-custom-${index}`} />
+        return (
+          <g
+            data-testid={`custom-${index}`}
+            id={`${idPrefix}-custom-${index}`}
+          />
+        )
       }
     })
 

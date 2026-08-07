@@ -5,10 +5,13 @@ import type { RectSceneNode } from "../types"
 function makeRect(cornerRadii?: RectSceneNode["cornerRadii"]): RectSceneNode {
   return {
     type: "rect",
-    x: 0, y: 0, w: 100, h: 40,
+    x: 0,
+    y: 0,
+    w: 100,
+    h: 40,
     style: { fill: "#000" },
     datum: {},
-    ...(cornerRadii && { cornerRadii }),
+    ...(cornerRadii && { cornerRadii })
   }
 }
 
@@ -40,7 +43,9 @@ describe("clampCornerRadii", () => {
     // math would offset start points into invalid space (the path
     // would visibly bend outward), even though the arcTo calls are
     // gated on radius > 0. Reject the input cleanly here.
-    const out = clampCornerRadii(makeRect({ tl: -5, tr: -1, br: -100, bl: -0.5 }))
+    const out = clampCornerRadii(
+      makeRect({ tl: -5, tr: -1, br: -100, bl: -0.5 })
+    )
     expect(out).toEqual({ tl: 0, tr: 0, br: 0, bl: 0 })
   })
 

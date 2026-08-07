@@ -7,10 +7,18 @@
  */
 
 import type { SemioticTheme } from "../store/ThemeStore"
-import { LIGHT_THEME, DARK_THEME, HIGH_CONTRAST_THEME, applyThemeAccessibility } from "../store/ThemeStore"
+import {
+  LIGHT_THEME,
+  DARK_THEME,
+  HIGH_CONTRAST_THEME,
+  applyThemeAccessibility
+} from "../store/ThemeStore"
 import { resolveThemePreset } from "../semiotic-themes"
 
-type PartialThemeObject = Omit<Partial<SemioticTheme>, "colors" | "typography" | "tooltip"> & {
+type PartialThemeObject = Omit<
+  Partial<SemioticTheme>,
+  "colors" | "typography" | "tooltip"
+> & {
   colors?: Partial<SemioticTheme["colors"]>
   typography?: Partial<SemioticTheme["typography"]>
   tooltip?: Partial<NonNullable<SemioticTheme["tooltip"]>>
@@ -47,7 +55,7 @@ export function resolveTheme(theme: ThemeInput): SemioticTheme {
     ...theme,
     colors: { ...base.colors, ...(theme.colors || {}) },
     typography: { ...base.typography, ...(theme.typography || {}) },
-    tooltip: { ...base.tooltip, ...(theme.tooltip || {}) },
+    tooltip: { ...base.tooltip, ...(theme.tooltip || {}) }
   } as SemioticTheme
 
   return applyThemeAccessibility(resolved)
@@ -73,6 +81,7 @@ export function themeStyles(theme: SemioticTheme) {
     annotation: theme.colors.annotation ?? theme.colors.text,
     legendSize: theme.typography.legendSize ?? theme.typography.labelSize,
     titleFontSize: theme.typography.titleFontSize ?? theme.typography.titleSize,
-    tickFontFamily: theme.typography.tickFontFamily ?? theme.typography.fontFamily,
+    tickFontFamily:
+      theme.typography.tickFontFamily ?? theme.typography.fontFamily
   }
 }

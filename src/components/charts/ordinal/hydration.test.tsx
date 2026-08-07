@@ -34,26 +34,26 @@ const categoryData = [
   { region: "AMER", value: 42, group: "X", date: 1 },
   { region: "EMEA", value: 33, group: "X", date: 2 },
   { region: "APAC", value: 51, group: "Y", date: 3 },
-  { region: "LATAM", value: 28, group: "Y", date: 4 },
+  { region: "LATAM", value: 28, group: "Y", date: 4 }
 ]
 
 const stackedData = [
   { region: "AMER", value: 20, segment: "Pro" },
   { region: "AMER", value: 22, segment: "Free" },
   { region: "EMEA", value: 15, segment: "Pro" },
-  { region: "EMEA", value: 18, segment: "Free" },
+  { region: "EMEA", value: 18, segment: "Free" }
 ]
 
 const distData = Array.from({ length: 30 }, (_, i) => ({
   group: i % 2 === 0 ? "A" : "B",
-  value: Math.sin(i * 0.5) * 5 + 10,
+  value: Math.sin(i * 0.5) * 5 + 10
 }))
 
 const swimlaneData = [
   { task: "Plan", phase: "Q1", duration: 4 },
   { task: "Build", phase: "Q1", duration: 6 },
-  { task: "Test",  phase: "Q2", duration: 3 },
-  { task: "Ship",  phase: "Q2", duration: 1 },
+  { task: "Test", phase: "Q2", duration: 3 },
+  { task: "Ship", phase: "Q2", duration: 1 }
 ]
 
 const likertData = [
@@ -62,7 +62,7 @@ const likertData = [
   { question: "Q1", level: "Agree", count: 12 },
   { question: "Q2", level: "Disagree", count: 8 },
   { question: "Q2", level: "Neutral", count: 7 },
-  { question: "Q2", level: "Agree", count: 14 },
+  { question: "Q2", level: "Agree", count: 14 }
 ]
 
 interface HydrationCase {
@@ -71,102 +71,227 @@ interface HydrationCase {
 }
 
 const cases: HydrationCase[] = [
-  { name: "BarChart", render: () => (
-    <BarChart data={categoryData} categoryAccessor="region" valueAccessor="value" width={400} height={200} />
-  ) },
-  { name: "StackedBarChart", render: () => (
-    <StackedBarChart data={stackedData} categoryAccessor="region" valueAccessor="value" stackBy="segment" width={400} height={200} />
-  ) },
-  { name: "GroupedBarChart", render: () => (
-    <GroupedBarChart data={stackedData} categoryAccessor="region" valueAccessor="value" groupBy="segment" width={400} height={200} />
-  ) },
-  { name: "SwarmPlot", render: () => (
-    <SwarmPlot data={distData} categoryAccessor="group" valueAccessor="value" width={400} height={300} />
-  ) },
-  { name: "BoxPlot", render: () => (
-    <BoxPlot data={distData} categoryAccessor="group" valueAccessor="value" width={400} height={300} />
-  ) },
-  { name: "Histogram", render: () => (
-    <Histogram data={distData} categoryAccessor="group" valueAccessor="value" width={400} height={300} />
-  ) },
-  { name: "ViolinPlot", render: () => (
-    <ViolinPlot data={distData} categoryAccessor="group" valueAccessor="value" width={400} height={300} />
-  ) },
-  { name: "RidgelinePlot", render: () => (
-    <RidgelinePlot data={distData} categoryAccessor="group" valueAccessor="value" width={400} height={300} />
-  ) },
-  { name: "DotPlot", render: () => (
-    <DotPlot data={categoryData} categoryAccessor="region" valueAccessor="value" width={400} height={200} />
-  ) },
+  {
+    name: "BarChart",
+    render: () => (
+      <BarChart
+        data={categoryData}
+        categoryAccessor="region"
+        valueAccessor="value"
+        width={400}
+        height={200}
+      />
+    )
+  },
+  {
+    name: "StackedBarChart",
+    render: () => (
+      <StackedBarChart
+        data={stackedData}
+        categoryAccessor="region"
+        valueAccessor="value"
+        stackBy="segment"
+        width={400}
+        height={200}
+      />
+    )
+  },
+  {
+    name: "GroupedBarChart",
+    render: () => (
+      <GroupedBarChart
+        data={stackedData}
+        categoryAccessor="region"
+        valueAccessor="value"
+        groupBy="segment"
+        width={400}
+        height={200}
+      />
+    )
+  },
+  {
+    name: "SwarmPlot",
+    render: () => (
+      <SwarmPlot
+        data={distData}
+        categoryAccessor="group"
+        valueAccessor="value"
+        width={400}
+        height={300}
+      />
+    )
+  },
+  {
+    name: "BoxPlot",
+    render: () => (
+      <BoxPlot
+        data={distData}
+        categoryAccessor="group"
+        valueAccessor="value"
+        width={400}
+        height={300}
+      />
+    )
+  },
+  {
+    name: "Histogram",
+    render: () => (
+      <Histogram
+        data={distData}
+        categoryAccessor="group"
+        valueAccessor="value"
+        width={400}
+        height={300}
+      />
+    )
+  },
+  {
+    name: "ViolinPlot",
+    render: () => (
+      <ViolinPlot
+        data={distData}
+        categoryAccessor="group"
+        valueAccessor="value"
+        width={400}
+        height={300}
+      />
+    )
+  },
+  {
+    name: "RidgelinePlot",
+    render: () => (
+      <RidgelinePlot
+        data={distData}
+        categoryAccessor="group"
+        valueAccessor="value"
+        width={400}
+        height={300}
+      />
+    )
+  },
+  {
+    name: "DotPlot",
+    render: () => (
+      <DotPlot
+        data={categoryData}
+        categoryAccessor="region"
+        valueAccessor="value"
+        width={400}
+        height={200}
+      />
+    )
+  },
   // Radial projection — exercises the wedge SVG primitive.
-  { name: "PieChart", render: () => (
-    <PieChart data={categoryData} categoryAccessor="region" valueAccessor="value" width={300} height={300} />
-  ) },
-  { name: "DonutChart", render: () => (
-    <DonutChart data={categoryData} categoryAccessor="region" valueAccessor="value" width={300} height={300} />
-  ) },
-  { name: "GaugeChart", render: () => (
-    <GaugeChart value={72} min={0} max={100} thresholds={[
-      { value: 33, color: "#ef4444", label: "Low" },
-      { value: 66, color: "#f59e0b", label: "Mid" },
-      { value: 100, color: "#22c55e", label: "High" },
-    ]} width={300} height={200} />
-  ) },
-  { name: "FunnelChart", render: () => (
-    <FunnelChart
-      data={[
-        { step: "Visited", value: 1000 },
-        { step: "Signed up", value: 500 },
-        { step: "Activated", value: 200 },
-        { step: "Paid", value: 80 },
-      ]}
-      stepAccessor="step"
-      valueAccessor="value"
-      width={400}
-      height={300}
-    />
-  ) },
-  { name: "SwimlaneChart", render: () => (
-    <SwimlaneChart
-      data={swimlaneData}
-      categoryAccessor="phase"
-      subcategoryAccessor="task"
-      valueAccessor="duration"
-      width={400}
-      height={300}
-    />
-  ) },
-  { name: "LikertChart", render: () => (
-    <LikertChart
-      data={likertData}
-      categoryAccessor="question"
-      levelAccessor="level"
-      countAccessor="count"
-      levels={["Disagree", "Neutral", "Agree"]}
-      width={500}
-      height={200}
-    />
-  ) },
-  { name: "OrdinalCustomChart", render: () => (
-    <OrdinalCustomChart
-      data={categoryData}
-      categoryAccessor="region"
-      valueAccessor="value"
-      layout={(ctx) => ({
-        nodes: [{
-          type: "rect",
-          x: 0,
-          y: 0,
-          w: ctx.dimensions.plot.width,
-          h: ctx.dimensions.plot.height,
-          style: { fill: ctx.resolveColor("__test__") },
-          datum: null,
-        }],
-      })}
-      width={400}
-      height={200}
-    />
-  ) },
+  {
+    name: "PieChart",
+    render: () => (
+      <PieChart
+        data={categoryData}
+        categoryAccessor="region"
+        valueAccessor="value"
+        width={300}
+        height={300}
+      />
+    )
+  },
+  {
+    name: "DonutChart",
+    render: () => (
+      <DonutChart
+        data={categoryData}
+        categoryAccessor="region"
+        valueAccessor="value"
+        width={300}
+        height={300}
+      />
+    )
+  },
+  {
+    name: "GaugeChart",
+    render: () => (
+      <GaugeChart
+        value={72}
+        min={0}
+        max={100}
+        thresholds={[
+          { value: 33, color: "#ef4444", label: "Low" },
+          { value: 66, color: "#f59e0b", label: "Mid" },
+          { value: 100, color: "#22c55e", label: "High" }
+        ]}
+        width={300}
+        height={200}
+      />
+    )
+  },
+  {
+    name: "FunnelChart",
+    render: () => (
+      <FunnelChart
+        data={[
+          { step: "Visited", value: 1000 },
+          { step: "Signed up", value: 500 },
+          { step: "Activated", value: 200 },
+          { step: "Paid", value: 80 }
+        ]}
+        stepAccessor="step"
+        valueAccessor="value"
+        width={400}
+        height={300}
+      />
+    )
+  },
+  {
+    name: "SwimlaneChart",
+    render: () => (
+      <SwimlaneChart
+        data={swimlaneData}
+        categoryAccessor="phase"
+        subcategoryAccessor="task"
+        valueAccessor="duration"
+        width={400}
+        height={300}
+      />
+    )
+  },
+  {
+    name: "LikertChart",
+    render: () => (
+      <LikertChart
+        data={likertData}
+        categoryAccessor="question"
+        levelAccessor="level"
+        countAccessor="count"
+        levels={["Disagree", "Neutral", "Agree"]}
+        width={500}
+        height={200}
+      />
+    )
+  },
+  {
+    name: "OrdinalCustomChart",
+    render: () => (
+      <OrdinalCustomChart
+        data={categoryData}
+        categoryAccessor="region"
+        valueAccessor="value"
+        layout={(ctx) => ({
+          nodes: [
+            {
+              type: "rect",
+              x: 0,
+              y: 0,
+              w: ctx.dimensions.plot.width,
+              h: ctx.dimensions.plot.height,
+              style: { fill: ctx.resolveColor("__test__") },
+              datum: null
+            }
+          ]
+        })}
+        width={400}
+        height={200}
+      />
+    )
+  }
 ]
 
 describe("Ordinal HOC catalog — hydration parity", () => {
@@ -195,7 +320,9 @@ describe("Ordinal HOC catalog — hydration parity", () => {
         const html = renderToString(c.render())
         container.innerHTML = html
 
-        const rootBox: { current: ReturnType<typeof hydrateRoot> | null } = { current: null }
+        const rootBox: { current: ReturnType<typeof hydrateRoot> | null } = {
+          current: null
+        }
         act(() => {
           rootBox.current = hydrateRoot(container, c.render())
         })
@@ -214,7 +341,9 @@ describe("Ordinal HOC catalog — hydration parity", () => {
         const html = renderToString(c.render())
         container.innerHTML = html
 
-        const rootBox: { current: ReturnType<typeof hydrateRoot> | null } = { current: null }
+        const rootBox: { current: ReturnType<typeof hydrateRoot> | null } = {
+          current: null
+        }
         act(() => {
           rootBox.current = hydrateRoot(container, c.render())
         })

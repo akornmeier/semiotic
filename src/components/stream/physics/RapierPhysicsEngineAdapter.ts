@@ -1,6 +1,4 @@
-import type {
-  PhysicsEngineCapabilities
-} from "./PhysicsEngineAdapter"
+import type { PhysicsEngineCapabilities } from "./PhysicsEngineAdapter"
 import {
   loadOptionalPhysicsPeer,
   optionalEngineDependencyError
@@ -36,7 +34,10 @@ export const RAPIER_PHYSICS_INSTALL = {
 
 export async function loadRapierPhysicsPeer(): Promise<unknown> {
   const module = await loadOptionalPhysicsPeer(RAPIER_PHYSICS_INSTALL)
-  const candidate = module as { default?: unknown; init?: () => Promise<void> | void }
+  const candidate = module as {
+    default?: unknown
+    init?: () => Promise<void> | void
+  }
   const rapier = (candidate.default ?? candidate) as {
     init?: () => Promise<void> | void
   }
@@ -44,8 +45,6 @@ export async function loadRapierPhysicsPeer(): Promise<unknown> {
   return rapier
 }
 
-export function rapierPhysicsDependencyError(
-  cause?: unknown
-): Error {
+export function rapierPhysicsDependencyError(cause?: unknown): Error {
   return optionalEngineDependencyError(RAPIER_PHYSICS_INSTALL, cause)
 }

@@ -10,7 +10,14 @@ import type { Datum } from "./datumTypes"
  * (wrong field names, missing data) without iterating the entire dataset.
  */
 
-type AccessorResult = string | number | boolean | Date | Datum | null | undefined
+type AccessorResult =
+  | string
+  | number
+  | boolean
+  | Date
+  | Datum
+  | null
+  | undefined
 type AccessorLike = string | ((datum: Datum, index?: number) => AccessorResult)
 type ChartDataInput =
   | ReadonlyArray<Datum>
@@ -35,7 +42,9 @@ function suggestField(target: string, available: string[]): string | null {
   if (available.length === 0) return null
   const lower = target.toLowerCase()
   // Exact substring match first
-  const sub = available.find(k => k.toLowerCase().includes(lower) || lower.includes(k.toLowerCase()))
+  const sub = available.find(
+    (k) => k.toLowerCase().includes(lower) || lower.includes(k.toLowerCase())
+  )
   if (sub) return sub
   // Levenshtein distance match (max 3 edits)
   return closestMatch(target, available, 3) ?? null
@@ -80,7 +89,7 @@ export function validateArrayData({
   componentName,
   data,
   accessors,
-  requiredProps,
+  requiredProps
 }: ArrayDataValidation): string | null {
   // Check required props first
   if (requiredProps) {
@@ -109,16 +118,14 @@ export function validateArrayData({
 
   // Check accessors against a sample of data points
   if (accessors) {
-    const sample = sampleRows(data).find(s => s && typeof s === "object")
+    const sample = sampleRows(data).find((s) => s && typeof s === "object")
     if (sample) {
       const available = Object.keys(sample)
       for (const [label, accessor] of Object.entries(accessors)) {
         if (!accessor) continue
         if (typeof accessor === "string" && !(accessor in sample)) {
           const suggestion = suggestField(accessor, available)
-          const fix = suggestion
-            ? ` Try ${label}="${suggestion}".`
-            : ""
+          const fix = suggestion ? ` Try ${label}="${suggestion}".` : ""
           return (
             `${componentName}: ${label} "${accessor}" not found in data. ` +
             `Available fields: ${available.join(", ")}.${fix}` +
@@ -138,7 +145,7 @@ export function validateArrayData({
 export function validateObjectData({
   componentName,
   data,
-  dataLabel = "data",
+  dataLabel = "data"
 }: ObjectDataValidation): string | null {
   if (data === undefined || data === null) {
     return (
@@ -165,20 +172,26 @@ export function validateNetworkData({
   edges,
   nodesRequired = false,
   edgesRequired = true,
-  accessors,
+  accessors
 }: NetworkDataValidation): string | null {
   // Push API mode: both nodes and edges null/undefined means push mode — skip validation.
   // If only one is null while the other is provided, that's a user error, not push mode.
   if (nodes == null && edges == null) return null
 
-  if (edgesRequired && (!edges || !Array.isArray(edges) || edges.length === 0)) {
+  if (
+    edgesRequired &&
+    (!edges || !Array.isArray(edges) || edges.length === 0)
+  ) {
     return (
       `${componentName}: No edges provided. Pass a non-empty array: ` +
       `edges={[{ source: "A", target: "B", value: 10 }, ...]}.`
     )
   }
 
-  if (nodesRequired && (!nodes || !Array.isArray(nodes) || nodes.length === 0)) {
+  if (
+    nodesRequired &&
+    (!nodes || !Array.isArray(nodes) || nodes.length === 0)
+  ) {
     return (
       `${componentName}: No nodes provided. Pass a non-empty array: ` +
       `nodes={[{ id: "A" }, { id: "B" }, ...]}.`
@@ -187,16 +200,14 @@ export function validateNetworkData({
 
   // Check accessors against a sample of node data
   if (accessors && nodes && nodes.length > 0) {
-    const sample = sampleRows(nodes).find(s => s && typeof s === "object")
+    const sample = sampleRows(nodes).find((s) => s && typeof s === "object")
     if (sample) {
       const available = Object.keys(sample)
       for (const [label, accessor] of Object.entries(accessors)) {
         if (!accessor) continue
         if (typeof accessor === "string" && !(accessor in sample)) {
           const suggestion = suggestField(accessor, available)
-          const fix = suggestion
-            ? ` Try ${label}="${suggestion}".`
-            : ""
+          const fix = suggestion ? ` Try ${label}="${suggestion}".` : ""
           return (
             `${componentName}: ${label} "${accessor}" not found in node data. ` +
             `Available fields: ${available.join(", ")}.${fix}` +

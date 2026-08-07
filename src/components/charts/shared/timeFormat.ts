@@ -66,19 +66,23 @@ let weekdayShort: Intl.DateTimeFormat | null = null
 let weekdayLong: Intl.DateTimeFormat | null = null
 
 function fmtMonthShort(d: Date): string {
-  if (!monthShort) monthShort = new Intl.DateTimeFormat(NAME_LOCALE, { month: "short" })
+  if (!monthShort)
+    monthShort = new Intl.DateTimeFormat(NAME_LOCALE, { month: "short" })
   return monthShort.format(d)
 }
 function fmtMonthLong(d: Date): string {
-  if (!monthLong) monthLong = new Intl.DateTimeFormat(NAME_LOCALE, { month: "long" })
+  if (!monthLong)
+    monthLong = new Intl.DateTimeFormat(NAME_LOCALE, { month: "long" })
   return monthLong.format(d)
 }
 function fmtWeekdayShort(d: Date): string {
-  if (!weekdayShort) weekdayShort = new Intl.DateTimeFormat(NAME_LOCALE, { weekday: "short" })
+  if (!weekdayShort)
+    weekdayShort = new Intl.DateTimeFormat(NAME_LOCALE, { weekday: "short" })
   return weekdayShort.format(d)
 }
 function fmtWeekdayLong(d: Date): string {
-  if (!weekdayLong) weekdayLong = new Intl.DateTimeFormat(NAME_LOCALE, { weekday: "long" })
+  if (!weekdayLong)
+    weekdayLong = new Intl.DateTimeFormat(NAME_LOCALE, { weekday: "long" })
   return weekdayLong.format(d)
 }
 
@@ -99,29 +103,44 @@ function dayOfYear(d: Date): number {
 
 function applyToken(token: string, d: Date): string {
   switch (token) {
-    case "Y": return String(d.getFullYear())
-    case "y": return PAD2(d.getFullYear() % 100)
-    case "m": return PAD2(d.getMonth() + 1)
-    case "d": return PAD2(d.getDate())
+    case "Y":
+      return String(d.getFullYear())
+    case "y":
+      return PAD2(d.getFullYear() % 100)
+    case "m":
+      return PAD2(d.getMonth() + 1)
+    case "d":
+      return PAD2(d.getDate())
     case "e": {
       const day = d.getDate()
       return day < 10 ? ` ${day}` : String(day)
     }
-    case "H": return PAD2(d.getHours())
+    case "H":
+      return PAD2(d.getHours())
     case "I": {
       const h = d.getHours() % 12
       return PAD2(h === 0 ? 12 : h)
     }
-    case "M": return PAD2(d.getMinutes())
-    case "S": return PAD2(d.getSeconds())
-    case "L": return PAD3(d.getMilliseconds())
-    case "p": return d.getHours() < 12 ? "AM" : "PM"
-    case "b": return fmtMonthShort(d)
-    case "B": return fmtMonthLong(d)
-    case "a": return fmtWeekdayShort(d)
-    case "A": return fmtWeekdayLong(d)
-    case "j": return PAD3(dayOfYear(d))
-    case "%": return "%"
+    case "M":
+      return PAD2(d.getMinutes())
+    case "S":
+      return PAD2(d.getSeconds())
+    case "L":
+      return PAD3(d.getMilliseconds())
+    case "p":
+      return d.getHours() < 12 ? "AM" : "PM"
+    case "b":
+      return fmtMonthShort(d)
+    case "B":
+      return fmtMonthLong(d)
+    case "a":
+      return fmtWeekdayShort(d)
+    case "A":
+      return fmtWeekdayLong(d)
+    case "j":
+      return PAD3(dayOfYear(d))
+    case "%":
+      return "%"
     default:
       // Throw on unrecognized tokens. This is *stricter* than
       // d3-time-format itself, which silently emits the literal
@@ -147,9 +166,7 @@ export function timeFormat(spec: string): (date: Date) => string {
   // Pre-tokenize so each call to the returned function only walks
   // the resolved program, not the spec string. Important when the
   // formatter fires once per axis tick on a streaming chart.
-  type Op =
-    | { type: "literal"; text: string }
-    | { type: "token"; token: string }
+  type Op = { type: "literal"; text: string } | { type: "token"; token: string }
 
   const program: Op[] = []
   let i = 0
@@ -157,7 +174,10 @@ export function timeFormat(spec: string): (date: Date) => string {
   while (i < spec.length) {
     const c = spec[i]
     if (c === "%" && i + 1 < spec.length) {
-      if (buf) { program.push({ type: "literal", text: buf }); buf = "" }
+      if (buf) {
+        program.push({ type: "literal", text: buf })
+        buf = ""
+      }
       program.push({ type: "token", token: spec[i + 1] })
       i += 2
     } else {

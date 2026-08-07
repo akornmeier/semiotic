@@ -57,9 +57,14 @@ export interface FromArrowOptions {
  * Materialize an Arrow table into Semiotic row objects. Pass the result
  * straight to a chart's `data` prop: `<LineChart data={fromArrow(table)} … />`.
  */
-export function fromArrow(table: ArrowTableLike, options: FromArrowOptions = {}): Datum[] {
+export function fromArrow(
+  table: ArrowTableLike,
+  options: FromArrowOptions = {}
+): Datum[] {
   if (!table || typeof table.numRows !== "number" || !table.schema) {
-    console.warn("[semiotic/fromArrow] Expected an Arrow table with `numRows` and `schema`. Returning [].")
+    console.warn(
+      "[semiotic/fromArrow] Expected an Arrow table with `numRows` and `schema`. Returning []."
+    )
     return []
   }
 
@@ -72,7 +77,9 @@ export function fromArrow(table: ArrowTableLike, options: FromArrowOptions = {})
   for (const name of requested) {
     const column = table.getChild(name)
     if (!column) {
-      console.warn(`[semiotic/fromArrow] Column "${name}" is not in the table schema; skipping it.`)
+      console.warn(
+        `[semiotic/fromArrow] Column "${name}" is not in the table schema; skipping it.`
+      )
       continue
     }
     columns.push({ name, column })
@@ -85,12 +92,15 @@ export function fromArrow(table: ArrowTableLike, options: FromArrowOptions = {})
     for (const { name, column } of columns) {
       let value = column.get(i)
       if (coerceBigInt && typeof value === "bigint") {
-        if (value >= BigInt(Number.MIN_SAFE_INTEGER) && value <= BigInt(Number.MAX_SAFE_INTEGER)) {
+        if (
+          value >= BigInt(Number.MIN_SAFE_INTEGER) &&
+          value <= BigInt(Number.MAX_SAFE_INTEGER)
+        ) {
           value = Number(value)
         } else if (!bigIntTruncationWarned) {
           bigIntTruncationWarned = true
           console.warn(
-            "[semiotic/fromArrow] A 64-bit integer exceeds Number.MAX_SAFE_INTEGER; left as bigint to avoid precision loss.",
+            "[semiotic/fromArrow] A 64-bit integer exceeds Number.MAX_SAFE_INTEGER; left as bigint to avoid precision loss."
           )
         }
       }

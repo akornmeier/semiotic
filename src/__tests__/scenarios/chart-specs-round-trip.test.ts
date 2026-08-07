@@ -18,11 +18,14 @@
  */
 import { createRequire } from "node:module"
 import { describe, expect, it } from "vitest"
-import { CHART_SPECS, composeProps } from "../../components/charts/shared/chartSpecs"
+import {
+  CHART_SPECS,
+  composeProps
+} from "../../components/charts/shared/chartSpecs"
 import {
   generateSchemaToolEntry,
   generateValidationMapEntry,
-  generateMetadataEntry,
+  generateMetadataEntry
 } from "../../../scripts/lib/chart-specs-generators.mjs"
 import { VALIDATION_MAP } from "../../components/charts/shared/validationMap"
 
@@ -35,7 +38,10 @@ const schema = require("../../../ai/schema.json") as {
       description: string
       parameters: {
         type: "object"
-        properties: Record<string, { type: unknown; enum?: unknown[]; default?: unknown }>
+        properties: Record<
+          string,
+          { type: unknown; enum?: unknown[]; default?: unknown }
+        >
         required: string[]
       }
     }
@@ -111,7 +117,7 @@ describe("Chart Spec Registry round-trip", () => {
     const schemaNames = new Set(schema.tools.map((t) => t.function.name))
     const validationNames = new Set(Object.keys(VALIDATION_MAP))
     const metadataNames = new Set(
-      Object.values(componentMetadata.COMPONENTS_BY_CATEGORY).flat(),
+      Object.values(componentMetadata.COMPONENTS_BY_CATEGORY).flat()
     )
     expect(schemaNames, "ai/schema.json names").toEqual(registryNames)
     expect(validationNames, "VALIDATION_MAP names").toEqual(registryNames)
@@ -144,9 +150,15 @@ describe("Chart Spec Registry round-trip", () => {
         const canonical = VALIDATION_MAP[name]
         expect(canonical, `${name} present in VALIDATION_MAP`).toBeDefined()
 
-        expect(generated.required, `${name} required`).toEqual(canonical.required)
-        expect(generated.dataShape, `${name} dataShape`).toBe(canonical.dataShape)
-        expect(generated.dataAccessors, `${name} dataAccessors`).toEqual(canonical.dataAccessors)
+        expect(generated.required, `${name} required`).toEqual(
+          canonical.required
+        )
+        expect(generated.dataShape, `${name} dataShape`).toBe(
+          canonical.dataShape
+        )
+        expect(generated.dataAccessors, `${name} dataAccessors`).toEqual(
+          canonical.dataAccessors
+        )
 
         const generatedKeys = new Set(Object.keys(generated.props))
         const canonicalKeys = new Set(Object.keys(canonical.props))
@@ -157,7 +169,9 @@ describe("Chart Spec Registry round-trip", () => {
           const can = canonical.props[propName]
           expect(gen.type, `${name}.${propName} runtime type`).toEqual(can.type)
           if (can.enum) {
-            expect(gen.enum, `${name}.${propName} runtime enum`).toEqual([...can.enum])
+            expect(gen.enum, `${name}.${propName} runtime enum`).toEqual([
+              ...can.enum
+            ])
           }
         }
       })
@@ -166,7 +180,9 @@ describe("Chart Spec Registry round-trip", () => {
         const generated = generateMetadataEntry(spec)
         expect(generated.name).toBe(name)
         expect(generated.category).toBe(spec.category)
-        expect(componentMetadata.COMPONENTS_BY_CATEGORY[spec.category]).toContain(name)
+        expect(
+          componentMetadata.COMPONENTS_BY_CATEGORY[spec.category]
+        ).toContain(name)
       })
     })
   }

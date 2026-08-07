@@ -53,16 +53,22 @@ function readSnapshot<T>(
   data: readonly T[],
   idAccessor: (datum: T, index: number) => string | number,
   valueAccessor: (datum: T, index: number) => number,
-  label: string,
+  label: string
 ): AllocationValue[] {
   const seen = new Set<string>()
   return data.map((datum, index) => {
     const id = String(idAccessor(datum, index))
     const value = Number(valueAccessor(datum, index))
-    if (!id) throw new Error(`${label} snapshot contains an empty id at index ${index}.`)
-    if (seen.has(id)) throw new Error(`${label} snapshot contains duplicate id "${id}".`)
+    if (!id)
+      throw new Error(
+        `${label} snapshot contains an empty id at index ${index}.`
+      )
+    if (seen.has(id))
+      throw new Error(`${label} snapshot contains duplicate id "${id}".`)
     if (!Number.isFinite(value) || value < 0) {
-      throw new Error(`${label} snapshot value for "${id}" must be a finite non-negative number.`)
+      throw new Error(
+        `${label} snapshot value for "${id}" must be a finite non-negative number.`
+      )
     }
     seen.add(id)
     return { id, value }
@@ -72,14 +78,29 @@ function readSnapshot<T>(
 export function balanceSnapshotsToFlows<TBefore, TAfter = TBefore>(
   before: readonly TBefore[],
   after: readonly TAfter[],
-  options: BalanceSnapshotsToFlowsOptions<TBefore, TAfter>,
+  options: BalanceSnapshotsToFlowsOptions<TBefore, TAfter>
 ): BalancedSnapshotsResult {
-  const afterId = options.afterId ?? (options.beforeId as unknown as (datum: TAfter, index: number) => string | number)
-  const afterValue = options.afterValue ?? (options.beforeValue as unknown as (datum: TAfter, index: number) => number)
-  const epsilon = options.epsilon != null && options.epsilon >= 0 ? options.epsilon : 1e-9
-  const beforeValues = readSnapshot(before, options.beforeId, options.beforeValue, "Before")
+  const afterId =
+    options.afterId ??
+    (options.beforeId as unknown as (
+      datum: TAfter,
+      index: number
+    ) => string | number)
+  const afterValue =
+    options.afterValue ??
+    (options.beforeValue as unknown as (datum: TAfter, index: number) => number)
+  const epsilon =
+    options.epsilon != null && options.epsilon >= 0 ? options.epsilon : 1e-9
+  const beforeValues = readSnapshot(
+    before,
+    options.beforeId,
+    options.beforeValue,
+    "Before"
+  )
   const afterValues = readSnapshot(after, afterId, afterValue, "After")
-  const beforeById = new Map(beforeValues.map((datum) => [datum.id, datum.value]))
+  const beforeById = new Map(
+    beforeValues.map((datum) => [datum.id, datum.value])
+  )
   const afterById = new Map(afterValues.map((datum) => [datum.id, datum.value]))
   const beforeTotal = beforeValues.reduce((sum, datum) => sum + datum.value, 0)
   const afterTotal = afterValues.reduce((sum, datum) => sum + datum.value, 0)
@@ -87,30 +108,31 @@ export function balanceSnapshotsToFlows<TBefore, TAfter = TBefore>(
 
   if (!balanced && !options.allowImbalance) {
     throw new Error(
-      `Snapshot totals must match (before ${beforeTotal}, after ${afterTotal}). Pass allowImbalance to inspect residuals.`,
+      `Snapshot totals must match (before ${beforeTotal}, after ${afterTotal}). Pass allowImbalance to inspect residuals.`
     )
   }
 
   const flows: BalancedSnapshotFlow[] = []
   const orderedIds = [
     ...beforeValues.map((datum) => datum.id),
-    ...afterValues.map((datum) => datum.id).filter((id) => !beforeById.has(id)),
+    ...afterValues.map((datum) => datum.id).filter((id) => !beforeById.has(id))
   ]
   for (const id of orderedIds) {
     const value = Math.min(beforeById.get(id) ?? 0, afterById.get(id) ?? 0)
-    if (value > epsilon) flows.push({ sourceId: id, targetId: id, value, kind: "stay" })
+    if (value > epsilon)
+      flows.push({ sourceId: id, targetId: id, value, kind: "stay" })
   }
 
   const shrinkers = beforeValues
     .map((datum) => ({
       id: datum.id,
-      value: datum.value - (afterById.get(datum.id) ?? 0),
+      value: datum.value - (afterById.get(datum.id) ?? 0)
     }))
     .filter((datum) => datum.value > epsilon)
   const growers = afterValues
     .map((datum) => ({
       id: datum.id,
-      value: datum.value - (beforeById.get(datum.id) ?? 0),
+      value: datum.value - (beforeById.get(datum.id) ?? 0)
     }))
     .filter((datum) => datum.value > epsilon)
 
@@ -121,7 +143,12 @@ export function balanceSnapshotsToFlows<TBefore, TAfter = TBefore>(
     const target = growers[targetIndex]
     const value = Math.min(source.value, target.value)
     if (value > epsilon) {
-      flows.push({ sourceId: source.id, targetId: target.id, value, kind: "move" })
+      flows.push({
+        sourceId: source.id,
+        targetId: target.id,
+        value,
+        kind: "move"
+      })
     }
     source.value -= value
     target.value -= value
@@ -141,6 +168,6 @@ export function balanceSnapshotsToFlows<TBefore, TAfter = TBefore>(
     unmatchedAfter: growers
       .slice(targetIndex)
       .filter((datum) => datum.value > epsilon)
-      .map(({ id, value }) => ({ id, value })),
+      .map(({ id, value }) => ({ id, value }))
   }
 }

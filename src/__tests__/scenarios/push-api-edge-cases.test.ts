@@ -21,7 +21,7 @@ function makeXYStore(overrides: Partial<PipelineConfig> = {}) {
     xAccessor: "x",
     yAccessor: "y",
     pointIdAccessor: "id",
-    ...overrides,
+    ...overrides
   })
 }
 
@@ -33,7 +33,7 @@ function makeOrdinalStore(overrides: Partial<OrdinalPipelineConfig> = {}) {
     extentPadding: 0,
     projection: "vertical",
     dataIdAccessor: "id",
-    ...overrides,
+    ...overrides
   })
 }
 
@@ -54,10 +54,13 @@ describe("remove on empty store", () => {
 describe("remove all data leaves store in valid state", () => {
   it("XY: remove all → getData empty, computeScene produces empty scene", () => {
     const store = makeXYStore()
-    store.ingest({ inserts: [
-      { id: "a", x: 1, y: 10 },
-      { id: "b", x: 2, y: 20 },
-    ], bounded: true })
+    store.ingest({
+      inserts: [
+        { id: "a", x: 1, y: 10 },
+        { id: "b", x: 2, y: 20 }
+      ],
+      bounded: true
+    })
     store.remove("a")
     store.remove("b")
 
@@ -68,10 +71,13 @@ describe("remove all data leaves store in valid state", () => {
 
   it("ordinal: remove all → empty scene", () => {
     const store = makeOrdinalStore()
-    store.ingest({ inserts: [
-      { id: "a", category: "A", value: 10 },
-      { id: "b", category: "B", value: 20 },
-    ], bounded: true })
+    store.ingest({
+      inserts: [
+        { id: "a", category: "A", value: 10 },
+        { id: "b", category: "B", value: 20 }
+      ],
+      bounded: true
+    })
     store.remove("a")
     store.remove("b")
     store.computeScene({ width: 400, height: 300 })
@@ -82,18 +88,21 @@ describe("remove all data leaves store in valid state", () => {
 describe("remove then push fills the gap", () => {
   it("XY: remove + push maintains correct data count", () => {
     const store = makeXYStore()
-    store.ingest({ inserts: [
-      { id: "a", x: 1, y: 10 },
-      { id: "b", x: 2, y: 20 },
-    ], bounded: true })
+    store.ingest({
+      inserts: [
+        { id: "a", x: 1, y: 10 },
+        { id: "b", x: 2, y: 20 }
+      ],
+      bounded: true
+    })
 
     store.remove("a")
     expect(store.getData()).toHaveLength(1)
 
     store.ingest({ inserts: [{ id: "c", x: 3, y: 30 }], bounded: false })
     expect(store.getData()).toHaveLength(2)
-    expect(store.getData().some(d => d.id === "c")).toBe(true)
-    expect(store.getData().some(d => d.id === "a")).toBe(false)
+    expect(store.getData().some((d) => d.id === "c")).toBe(true)
+    expect(store.getData().some((d) => d.id === "a")).toBe(false)
   })
 })
 
@@ -103,7 +112,7 @@ describe("update on nonexistent ID", () => {
   it("XY: update nonexistent ID does not crash, returns empty", () => {
     const store = makeXYStore()
     store.ingest({ inserts: [{ id: "a", x: 1, y: 10 }], bounded: true })
-    const result = store.update("nonexistent", d => ({ ...d, y: 99 }))
+    const result = store.update("nonexistent", (d) => ({ ...d, y: 99 }))
     expect(result).toHaveLength(0)
     // Original data unchanged
     expect(store.getData()[0].y).toBe(10)
@@ -113,34 +122,40 @@ describe("update on nonexistent ID", () => {
 describe("update preserves other items", () => {
   it("XY: updating one item leaves others untouched", () => {
     const store = makeXYStore()
-    store.ingest({ inserts: [
-      { id: "a", x: 1, y: 10 },
-      { id: "b", x: 2, y: 20 },
-      { id: "c", x: 3, y: 30 },
-    ], bounded: true })
+    store.ingest({
+      inserts: [
+        { id: "a", x: 1, y: 10 },
+        { id: "b", x: 2, y: 20 },
+        { id: "c", x: 3, y: 30 }
+      ],
+      bounded: true
+    })
 
-    store.update("b", d => ({ ...d, y: 99 }))
+    store.update("b", (d) => ({ ...d, y: 99 }))
     const data = store.getData()
-    expect(data.find(d => d.id === "a")?.y).toBe(10)
-    expect(data.find(d => d.id === "b")?.y).toBe(99)
-    expect(data.find(d => d.id === "c")?.y).toBe(30)
+    expect(data.find((d) => d.id === "a")?.y).toBe(10)
+    expect(data.find((d) => d.id === "b")?.y).toBe(99)
+    expect(data.find((d) => d.id === "c")?.y).toBe(30)
   })
 })
 
 describe("update extent recalculation", () => {
   it("updating max value contracts the extent", () => {
     const store = makeXYStore()
-    store.ingest({ inserts: [
-      { id: "a", x: 1, y: 10 },
-      { id: "b", x: 2, y: 100 },
-    ], bounded: true })
+    store.ingest({
+      inserts: [
+        { id: "a", x: 1, y: 10 },
+        { id: "b", x: 2, y: 100 }
+      ],
+      bounded: true
+    })
     store.computeScene({ width: 400, height: 300 })
-    const sceneBefore = store.scene.filter(n => n.type === "point")
+    const sceneBefore = store.scene.filter((n) => n.type === "point")
 
     // Reduce the max value
-    store.update("b", d => ({ ...d, y: 20 }))
+    store.update("b", (d) => ({ ...d, y: 20 }))
     store.computeScene({ width: 400, height: 300 })
-    const sceneAfter = store.scene.filter(n => n.type === "point")
+    const sceneAfter = store.scene.filter((n) => n.type === "point")
 
     // Scene should still have 2 points
     expect(sceneAfter).toHaveLength(2)
@@ -158,14 +173,14 @@ describe("network cascade deletion", () => {
       nodeIDAccessor: "id",
       sourceAccessor: "source",
       targetAccessor: "target",
-      iterations: 0, // skip layout — just test data
+      iterations: 0 // skip layout — just test data
     })
     store.ingestBounded(
       [{ id: "A" }, { id: "B" }, { id: "C" }],
       [
         { source: "A", target: "B", value: 1 },
         { source: "B", target: "C", value: 1 },
-        { source: "A", target: "C", value: 1 },
+        { source: "A", target: "C", value: 1 }
       ],
       [400, 300]
     )
@@ -173,13 +188,15 @@ describe("network cascade deletion", () => {
     // Remove node B — should cascade to edges A→B and B→C
     store.removeNode("B")
     const data = store.getLayoutData()
-    expect(data.nodes.some(n => n.id === "B")).toBe(false)
+    expect(data.nodes.some((n) => n.id === "B")).toBe(false)
     // Only edge A→C should remain
-    expect(data.edges.filter(e => {
-      const src = typeof e.source === "object" ? e.source.id : e.source
-      const tgt = typeof e.target === "object" ? e.target.id : e.target
-      return src === "B" || tgt === "B"
-    })).toHaveLength(0)
+    expect(
+      data.edges.filter((e) => {
+        const src = typeof e.source === "object" ? e.source.id : e.source
+        const tgt = typeof e.target === "object" ? e.target.id : e.target
+        return src === "B" || tgt === "B"
+      })
+    ).toHaveLength(0)
   })
 
   it("removing all nodes leaves empty graph", () => {
@@ -188,7 +205,7 @@ describe("network cascade deletion", () => {
       nodeIDAccessor: "id",
       sourceAccessor: "source",
       targetAccessor: "target",
-      iterations: 0,
+      iterations: 0
     })
     store.ingestBounded(
       [{ id: "A" }, { id: "B" }],
@@ -211,10 +228,13 @@ describe("rapid mutation sequences", () => {
     const store = makeXYStore()
 
     // Push initial data
-    store.ingest({ inserts: [
-      { id: "a", x: 1, y: 10 },
-      { id: "b", x: 2, y: 20 },
-    ], bounded: true })
+    store.ingest({
+      inserts: [
+        { id: "a", x: 1, y: 10 },
+        { id: "b", x: 2, y: 20 }
+      ],
+      bounded: true
+    })
 
     // Remove one
     store.remove("a")
@@ -232,19 +252,22 @@ describe("rapid mutation sequences", () => {
     const store = makeXYStore()
     store.ingest({ inserts: [{ id: "a", x: 1, y: 10 }], bounded: true })
 
-    store.update("a", d => ({ ...d, y: d.y + 10 }))
-    store.update("a", d => ({ ...d, y: d.y + 10 }))
-    store.update("a", d => ({ ...d, y: d.y + 10 }))
+    store.update("a", (d) => ({ ...d, y: d.y + 10 }))
+    store.update("a", (d) => ({ ...d, y: d.y + 10 }))
+    store.update("a", (d) => ({ ...d, y: d.y + 10 }))
 
     expect(store.getData()[0].y).toBe(40) // 10 + 10 + 10 + 10
   })
 
   it("clear during mutation sequence resets cleanly", () => {
     const store = makeXYStore()
-    store.ingest({ inserts: [
-      { id: "a", x: 1, y: 10 },
-      { id: "b", x: 2, y: 20 },
-    ], bounded: true })
+    store.ingest({
+      inserts: [
+        { id: "a", x: 1, y: 10 },
+        { id: "b", x: 2, y: 20 }
+      ],
+      bounded: true
+    })
     store.remove("a")
     store.clear()
 

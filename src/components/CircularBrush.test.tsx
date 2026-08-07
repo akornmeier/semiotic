@@ -4,11 +4,20 @@ import * as React from "react"
 import { useState } from "react"
 import { CircularBrush, type CircularBrushValue } from "./CircularBrush"
 
-function Harness({ initial = { start: 10, end: 40 } }: { initial?: CircularBrushValue }) {
+function Harness({
+  initial = { start: 10, end: 40 }
+}: {
+  initial?: CircularBrushValue
+}) {
   const [value, setValue] = useState<CircularBrushValue>(initial)
   return (
     <>
-      <CircularBrush value={value} onChange={setValue} period={365} label="Date" />
+      <CircularBrush
+        value={value}
+        onChange={setValue}
+        period={365}
+        label="Date"
+      />
       <output data-testid="out">{`${value.start},${value.end}`}</output>
     </>
   )
@@ -25,7 +34,10 @@ describe("CircularBrush — accessibility structure", () => {
     expect(start).toHaveAttribute("aria-valuemin", "0")
     expect(start).toHaveAttribute("aria-valuemax", "364")
     expect(start).toHaveAttribute("aria-valuenow", "10")
-    expect(screen.getByRole("slider", { name: "Date end" })).toHaveAttribute("aria-valuenow", "40")
+    expect(screen.getByRole("slider", { name: "Date end" })).toHaveAttribute(
+      "aria-valuenow",
+      "40"
+    )
   })
 
   it("uses aria-valuetext via formatValue", () => {
@@ -36,9 +48,12 @@ describe("CircularBrush — accessibility structure", () => {
         period={365}
         label="Date"
         formatValue={(v) => `day ${v}`}
-      />,
+      />
     )
-    expect(screen.getByRole("slider", { name: "Date start" })).toHaveAttribute("aria-valuetext", "day 0")
+    expect(screen.getByRole("slider", { name: "Date start" })).toHaveAttribute(
+      "aria-valuetext",
+      "day 0"
+    )
   })
 })
 

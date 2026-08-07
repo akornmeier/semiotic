@@ -28,11 +28,11 @@ export interface DataPaintNeedsInput {
 export function needsDataCanvasPaint(input: DataPaintNeedsInput): boolean {
   return Boolean(
     input.dirtyOrRebuilt ||
-      input.transitioning ||
-      input.animationTicked ||
-      input.continuous ||
-      input.liveEncoding ||
-      input.forced
+    input.transitioning ||
+    input.animationTicked ||
+    input.continuous ||
+    input.liveEncoding ||
+    input.forced
   )
 }
 

@@ -13,14 +13,18 @@ import {
   LIGHT_THEME,
   DARK_THEME,
   HIGH_CONTRAST_THEME,
-  COLOR_BLIND_SAFE_CATEGORICAL,
+  COLOR_BLIND_SAFE_CATEGORICAL
 } from "./store/ThemeStore"
 
 // ── Re-exports ────────────────────────────────────────────────────────────
 
-export { LIGHT_THEME, DARK_THEME, HIGH_CONTRAST_THEME, COLOR_BLIND_SAFE_CATEGORICAL }
+export {
+  LIGHT_THEME,
+  DARK_THEME,
+  HIGH_CONTRAST_THEME,
+  COLOR_BLIND_SAFE_CATEGORICAL
+}
 export type { SemioticTheme }
-
 
 // ── Pastels ───────────────────────────────────────────────────────────────
 
@@ -47,21 +51,21 @@ export const PASTELS_LIGHT: SemioticTheme = {
     danger: "#e8869a",
     warning: "#f0c888",
     error: "#c86070",
-    info: "#9cb8e0",
+    info: "#9cb8e0"
   },
   typography: {
     fontFamily: "Inter, system-ui, sans-serif",
     titleSize: 16,
     labelSize: 12,
-    tickSize: 12,
+    tickSize: 12
   },
   tooltip: {
     background: "#fff5ee",
     text: "#4a3728",
     borderRadius: "8px",
-    shadow: "0 2px 8px rgba(0, 0, 0, 0.12)",
+    shadow: "0 2px 8px rgba(0, 0, 0, 0.12)"
   },
-  borderRadius: "10px",
+  borderRadius: "10px"
 }
 
 export const PASTELS_DARK: SemioticTheme = {
@@ -83,21 +87,21 @@ export const PASTELS_DARK: SemioticTheme = {
     danger: "#f0a0c0",
     warning: "#f0c888",
     error: "#e87690",
-    info: "#9cb8e0",
+    info: "#9cb8e0"
   },
   typography: {
     fontFamily: "Inter, system-ui, sans-serif",
     titleSize: 16,
     labelSize: 12,
-    tickSize: 12,
+    tickSize: 12
   },
   tooltip: {
     background: "#251e35",
     text: "#e8ddf0",
     borderRadius: "8px",
-    shadow: "0 4px 12px rgba(0, 0, 0, 0.4)",
+    shadow: "0 4px 12px rgba(0, 0, 0, 0.4)"
   },
-  borderRadius: "10px",
+  borderRadius: "10px"
 }
 
 // ── BI Tool ───────────────────────────────────────────────────────────────
@@ -122,21 +126,21 @@ export const BI_TOOL_LIGHT: SemioticTheme = {
     danger: "#ef4444",
     warning: "#f59e0b",
     error: "#dc2626",
-    info: "#2563eb",
+    info: "#2563eb"
   },
   typography: {
     fontFamily: "'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif",
     titleSize: 16,
     labelSize: 12,
-    tickSize: 12,
+    tickSize: 12
   },
   tooltip: {
     background: "#ffffff",
     text: "#2c3e50",
     borderRadius: "6px",
-    shadow: "0 2px 8px rgba(0, 0, 0, 0.12)",
+    shadow: "0 2px 8px rgba(0, 0, 0, 0.12)"
   },
-  borderRadius: "8px",
+  borderRadius: "8px"
 }
 
 export const BI_TOOL_DARK: SemioticTheme = {
@@ -158,21 +162,21 @@ export const BI_TOOL_DARK: SemioticTheme = {
     danger: "#f87171",
     warning: "#fbbf24",
     error: "#ef4444",
-    info: "#60a5fa",
+    info: "#60a5fa"
   },
   typography: {
     fontFamily: "'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif",
     titleSize: 16,
     labelSize: 12,
-    tickSize: 12,
+    tickSize: 12
   },
   tooltip: {
     background: "#1f2937",
     text: "#f3f4f6",
     borderRadius: "6px",
-    shadow: "0 4px 12px rgba(0, 0, 0, 0.4)",
+    shadow: "0 4px 12px rgba(0, 0, 0, 0.4)"
   },
-  borderRadius: "8px",
+  borderRadius: "8px"
 }
 
 // ── Italian Designer ──────────────────────────────────────────────────────
@@ -196,21 +200,21 @@ export const ITALIAN_LIGHT: SemioticTheme = {
     danger: "#cc0000",
     warning: "#c8a415",
     error: "#8b0000",
-    info: "#4682b4",
+    info: "#4682b4"
   },
   typography: {
     fontFamily: "'Helvetica Neue', Helvetica, Arial, sans-serif",
     titleSize: 16,
     labelSize: 12,
-    tickSize: 12,
+    tickSize: 12
   },
   tooltip: {
     background: "#ffffff",
     text: "#1a1a1a",
     borderRadius: "2px",
-    shadow: "0 2px 4px rgba(0, 0, 0, 0.15)",
+    shadow: "0 2px 4px rgba(0, 0, 0, 0.15)"
   },
-  borderRadius: "2px",
+  borderRadius: "2px"
 }
 
 export const ITALIAN_DARK: SemioticTheme = {
@@ -232,21 +236,21 @@ export const ITALIAN_DARK: SemioticTheme = {
     danger: "#ff3333",
     warning: "#d4a843",
     error: "#cc0000",
-    info: "#6aa4d4",
+    info: "#6aa4d4"
   },
   typography: {
     fontFamily: "'Helvetica Neue', Helvetica, Arial, sans-serif",
     titleSize: 16,
     labelSize: 12,
-    tickSize: 12,
+    tickSize: 12
   },
   tooltip: {
     background: "#1a1a1a",
     text: "#f5f5f5",
     borderRadius: "2px",
-    shadow: "0 2px 8px rgba(0, 0, 0, 0.5)",
+    shadow: "0 2px 8px rgba(0, 0, 0, 0.5)"
   },
-  borderRadius: "2px",
+  borderRadius: "2px"
 }
 
 // ── Tufte ─────────────────────────────────────────────────────────────────
@@ -270,7 +274,7 @@ export const TUFTE_LIGHT: SemioticTheme = {
     danger: "#8b0000",
     warning: "#b88700",
     error: "#6b0000",
-    info: "#4a5568",
+    info: "#4a5568"
   },
   typography: {
     fontFamily: "Georgia, 'Times New Roman', serif",
@@ -278,15 +282,15 @@ export const TUFTE_LIGHT: SemioticTheme = {
     labelSize: 12,
     tickSize: 12,
     tickFontFamily: "'Courier New', Courier, monospace",
-    legendSize: 11,
+    legendSize: 11
   },
   tooltip: {
     background: "#fffff8",
     text: "#111111",
     borderRadius: "2px",
-    shadow: "0 1px 3px rgba(0, 0, 0, 0.1)",
+    shadow: "0 1px 3px rgba(0, 0, 0, 0.1)"
   },
-  borderRadius: "0px",
+  borderRadius: "0px"
 }
 
 export const TUFTE_DARK: SemioticTheme = {
@@ -310,21 +314,21 @@ export const TUFTE_DARK: SemioticTheme = {
     danger: "#c05050",
     warning: "#c8a060",
     error: "#a04040",
-    info: "#8090a0",
+    info: "#8090a0"
   },
   typography: {
     fontFamily: "Georgia, 'Times New Roman', serif",
     titleSize: 16,
     labelSize: 12,
-    tickSize: 12,
+    tickSize: 12
   },
   tooltip: {
     background: "#262520",
     text: "#e8e4d8",
     borderRadius: "2px",
-    shadow: "0 2px 6px rgba(0, 0, 0, 0.4)",
+    shadow: "0 2px 6px rgba(0, 0, 0, 0.4)"
   },
-  borderRadius: "0px",
+  borderRadius: "0px"
 }
 
 // ── Data Journalist ───────────────────────────────────────────────────────
@@ -350,7 +354,7 @@ export const JOURNALIST_LIGHT: SemioticTheme = {
     danger: "#c8303a",
     warning: "#d4a843",
     error: "#a02028",
-    info: "#3a86c8",
+    info: "#3a86c8"
   },
   typography: {
     fontFamily: "'Franklin Gothic Medium', 'Libre Franklin', Arial, sans-serif",
@@ -358,15 +362,15 @@ export const JOURNALIST_LIGHT: SemioticTheme = {
     labelSize: 12,
     tickSize: 12,
     tickFontFamily: "'Courier New', Courier, monospace",
-    legendSize: 11,
+    legendSize: 11
   },
   tooltip: {
     background: "#f8f8f8",
     text: "#222222",
     borderRadius: "4px",
-    shadow: "0 2px 6px rgba(0, 0, 0, 0.12)",
+    shadow: "0 2px 6px rgba(0, 0, 0, 0.12)"
   },
-  borderRadius: "4px",
+  borderRadius: "4px"
 }
 
 export const JOURNALIST_DARK: SemioticTheme = {
@@ -388,21 +392,21 @@ export const JOURNALIST_DARK: SemioticTheme = {
     danger: "#ff6b6b",
     warning: "#e0c060",
     error: "#d04040",
-    info: "#5a9fd8",
+    info: "#5a9fd8"
   },
   typography: {
     fontFamily: "'Franklin Gothic Medium', 'Libre Franklin', Arial, sans-serif",
     titleSize: 16,
     labelSize: 12,
-    tickSize: 12,
+    tickSize: 12
   },
   tooltip: {
     background: "#1e1e1e",
     text: "#ededed",
     borderRadius: "4px",
-    shadow: "0 4px 12px rgba(0, 0, 0, 0.4)",
+    shadow: "0 4px 12px rgba(0, 0, 0, 0.4)"
   },
-  borderRadius: "4px",
+  borderRadius: "4px"
 }
 
 // ── Playful ───────────────────────────────────────────────────────────────
@@ -428,21 +432,21 @@ export const PLAYFUL_LIGHT: SemioticTheme = {
     danger: "#ff4b6e",
     warning: "#ffaa33",
     error: "#e11d48",
-    info: "#06b6d4",
+    info: "#06b6d4"
   },
   typography: {
     fontFamily: "'Nunito', 'Poppins', system-ui, sans-serif",
     titleSize: 16,
     labelSize: 12,
-    tickSize: 12,
+    tickSize: 12
   },
   tooltip: {
     background: "#ffffff",
     text: "#2d1b4e",
     borderRadius: "12px",
-    shadow: "0 4px 12px rgba(139, 92, 246, 0.15)",
+    shadow: "0 4px 12px rgba(139, 92, 246, 0.15)"
   },
-  borderRadius: "12px",
+  borderRadius: "12px"
 }
 
 export const PLAYFUL_DARK: SemioticTheme = {
@@ -464,21 +468,21 @@ export const PLAYFUL_DARK: SemioticTheme = {
     danger: "#fb7185",
     warning: "#fbbf24",
     error: "#f43f5e",
-    info: "#22d3ee",
+    info: "#22d3ee"
   },
   typography: {
     fontFamily: "'Nunito', 'Poppins', system-ui, sans-serif",
     titleSize: 16,
     labelSize: 12,
-    tickSize: 12,
+    tickSize: 12
   },
   tooltip: {
     background: "#1f1138",
     text: "#f0e8ff",
     borderRadius: "12px",
-    shadow: "0 4px 12px rgba(0, 0, 0, 0.4)",
+    shadow: "0 4px 12px rgba(0, 0, 0, 0.4)"
   },
-  borderRadius: "12px",
+  borderRadius: "12px"
 }
 
 // ── IBM Carbon ──────────────────────────────────────────────────────────
@@ -488,10 +492,20 @@ export const PLAYFUL_DARK: SemioticTheme = {
  * Full palette for data-dense visualizations; themes use the first 4.
  */
 export const CARBON_CATEGORICAL_14: string[] = [
-  "#6929c4", "#1192e8", "#005d5d", "#9f1853",
-  "#fa4d56", "#570408", "#198038", "#002d9c",
-  "#ee538b", "#b28600", "#009d9a", "#012749",
-  "#8a3800", "#a56eff",
+  "#6929c4",
+  "#1192e8",
+  "#005d5d",
+  "#9f1853",
+  "#fa4d56",
+  "#570408",
+  "#198038",
+  "#002d9c",
+  "#ee538b",
+  "#b28600",
+  "#009d9a",
+  "#012749",
+  "#8a3800",
+  "#a56eff"
 ]
 
 /**
@@ -501,7 +515,7 @@ export const CARBON_ALERT = {
   danger: "#da1e28",
   warning: "#f1c21b",
   success: "#24a148",
-  info: "#0043ce",
+  info: "#0043ce"
 } as const
 
 export const CARBON_LIGHT: SemioticTheme = {
@@ -524,21 +538,21 @@ export const CARBON_LIGHT: SemioticTheme = {
     danger: "#da1e28",
     warning: "#f1c21b",
     error: "#a2191f",
-    info: "#0043ce",
+    info: "#0043ce"
   },
   typography: {
     fontFamily: "'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif",
     titleSize: 16,
     labelSize: 12,
-    tickSize: 12,
+    tickSize: 12
   },
   tooltip: {
     background: "#ffffff",
     text: "#161616",
     borderRadius: "2px",
-    shadow: "0 2px 6px rgba(0, 0, 0, 0.2)",
+    shadow: "0 2px 6px rgba(0, 0, 0, 0.2)"
   },
-  borderRadius: "0px",
+  borderRadius: "0px"
 }
 
 export const CARBON_DARK: SemioticTheme = {
@@ -561,21 +575,21 @@ export const CARBON_DARK: SemioticTheme = {
     danger: "#fa4d56",
     warning: "#f1c21b",
     error: "#da1e28",
-    info: "#4589ff",
+    info: "#4589ff"
   },
   typography: {
     fontFamily: "'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif",
     titleSize: 16,
     labelSize: 12,
-    tickSize: 12,
+    tickSize: 12
   },
   tooltip: {
     background: "#262626",
     text: "#f4f4f4",
     borderRadius: "2px",
-    shadow: "0 4px 12px rgba(0, 0, 0, 0.5)",
+    shadow: "0 4px 12px rgba(0, 0, 0, 0.5)"
   },
-  borderRadius: "0px",
+  borderRadius: "0px"
 }
 
 // ── Named theme registry ──────────────────────────────────────────────────
@@ -598,7 +612,7 @@ export const THEME_PRESETS = {
   playful: PLAYFUL_LIGHT,
   "playful-dark": PLAYFUL_DARK,
   carbon: CARBON_LIGHT,
-  "carbon-dark": CARBON_DARK,
+  "carbon-dark": CARBON_DARK
 } satisfies Record<string, SemioticTheme>
 
 /** All valid named theme strings for ThemeProvider. */

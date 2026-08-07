@@ -26,7 +26,8 @@ export function shouldConserveGeoParticles(): boolean {
     navigator.hardwareConcurrency <= 4
   const lowMemory =
     typeof navigator !== "undefined" &&
-    typeof (navigator as Navigator & { deviceMemory?: number }).deviceMemory === "number" &&
+    typeof (navigator as Navigator & { deviceMemory?: number }).deviceMemory ===
+      "number" &&
     (navigator as Navigator & { deviceMemory?: number }).deviceMemory! <= 4
   geoParticleConservationCache = coarsePointer || lowCoreCount || lowMemory
   return geoParticleConservationCache
@@ -65,15 +66,27 @@ export type GeoFeatureLike = Datum & {
 }
 
 export type HitCanvas = HTMLCanvasElement | OffscreenCanvas
-export type HitCanvasContext = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D
-export type GeoZoomSelection = Selection<HTMLDivElement, unknown, null, undefined>
+export type HitCanvasContext =
+  | CanvasRenderingContext2D
+  | OffscreenCanvasRenderingContext2D
+export type GeoZoomSelection = Selection<
+  HTMLDivElement,
+  unknown,
+  null,
+  undefined
+>
 
 export interface GeoZoomControlBehavior {
   scaleBy(selection: GeoZoomSelection, factor: number): void
-  transform(selection: GeoZoomSelection, transform: ZoomTransform | Pick<ZoomTransform, "k">): void
+  transform(
+    selection: GeoZoomSelection,
+    transform: ZoomTransform | Pick<ZoomTransform, "k">
+  ): void
 }
 
-export function resolveProjectionName(projection: ProjectionProp): ProjectionName | null {
+export function resolveProjectionName(
+  projection: ProjectionProp
+): ProjectionName | null {
   if (typeof projection === "string") return projection
   if (typeof projection === "object" && projection && "type" in projection) {
     return projection.type
@@ -81,7 +94,9 @@ export function resolveProjectionName(projection: ProjectionProp): ProjectionNam
   return null
 }
 
-export function ensureHitCanvasContext(canvas: HitCanvas | null): HitCanvasContext | null {
+export function ensureHitCanvasContext(
+  canvas: HitCanvas | null
+): HitCanvasContext | null {
   if (!canvas) return null
   return canvas.getContext("2d")
 }

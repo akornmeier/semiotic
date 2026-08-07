@@ -31,9 +31,9 @@ describe("physics chart builders", () => {
       "b",
       "c"
     ])
-    expect(
-      layout.projectionRows.reduce((sum, row) => sum + row.value, 0)
-    ).toBe(3)
+    expect(layout.projectionRows.reduce((sum, row) => sum + row.value, 0)).toBe(
+      3
+    )
     expect(layout.metadata).toMatchObject({
       kind: "galton-board",
       valueExtent: [1, 3]
@@ -141,15 +141,21 @@ describe("physics chart builders", () => {
 
     expect(metadata.gutter.x).toBeLessThan(metadata.windowPlot.x)
     expect(metadata.closedWindowCount).toBe(2)
-    expect(metadata.lidSegments.some((segment) => segment.windowIndex === 0)).toBe(true)
     expect(
-      Math.min(...metadata.lidSegments.flatMap((segment) => [segment.x1, segment.x2]))
+      metadata.lidSegments.some((segment) => segment.windowIndex === 0)
+    ).toBe(true)
+    expect(
+      Math.min(
+        ...metadata.lidSegments.flatMap((segment) => [segment.x1, segment.x2])
+      )
     ).toBeCloseTo(metadata.windowPlot.x)
     expect(
       metadata.lidSegments.some((segment) => segment.windowIndex == null)
     ).toBe(false)
     expect(old?.x).toBeGreaterThan(metadata.windowPlot.x)
-    expect(old?.x).toBeLessThan(metadata.windowPlot.x + metadata.windowPlot.width)
+    expect(old?.x).toBeLessThan(
+      metadata.windowPlot.x + metadata.windowPlot.width
+    )
     expect(old).toMatchObject({
       datum: { late: true, windowIndex: 0 },
       friction: 0.02
@@ -162,7 +168,8 @@ describe("physics chart builders", () => {
       const lidY =
         index === 0
           ? metadata.lidSegments[0]?.y1
-          : metadata.lidSegments[index - 1]?.y2 ?? metadata.lidSegments[index]?.y1
+          : (metadata.lidSegments[index - 1]?.y2 ??
+            metadata.lidSegments[index]?.y1)
       expect(shape).toBeTruthy()
       expect(lidY).toBeDefined()
       expect(shape!.y - shape!.height / 2).toBeGreaterThan(lidY!)
@@ -223,8 +230,18 @@ describe("physics chart builders", () => {
       data: [
         { id: "p1", stage: "coding", featureId: "auth", featureLabel: "Auth" },
         { id: "p2", stage: "review", featureId: "auth", featureLabel: "Auth" },
-        { id: "p3", stage: "merged", featureId: "billing", featureLabel: "Billing" },
-        { id: "p4", stage: "merged", featureId: "billing", featureLabel: "Billing" }
+        {
+          id: "p3",
+          stage: "merged",
+          featureId: "billing",
+          featureLabel: "Billing"
+        },
+        {
+          id: "p4",
+          stage: "merged",
+          featureId: "billing",
+          featureLabel: "Billing"
+        }
       ],
       stages: [
         { id: "coding", label: "Coding", force: 12 },
@@ -234,7 +251,11 @@ describe("physics chart builders", () => {
           capacity: { unitsPerSecond: 4 },
           pressure: { pressure: 1.2 }
         },
-        { id: "revision", label: "Revision", portal: { targetStageId: "coding" } },
+        {
+          id: "revision",
+          label: "Revision",
+          portal: { targetStageId: "coding" }
+        },
         { id: "merged", label: "Merged", absorb: true }
       ],
       size: [720, 360],
@@ -257,7 +278,12 @@ describe("physics chart builders", () => {
     const metadata = layout.metadata as {
       kind: string
       groups: Array<{ id: string; bodyIds?: readonly string[] }>
-      groupCompletion: Array<{ id: string; complete: boolean; absorbed: number; total: number }>
+      groupCompletion: Array<{
+        id: string
+        complete: boolean
+        absorbed: number
+        total: number
+      }>
       regionEffects: Array<{ id: string }>
     }
     expect(metadata.kind).toBe("process-flow")
@@ -271,9 +297,11 @@ describe("physics chart builders", () => {
     expect(
       metadata.groupCompletion.find((row) => row.id === "auth")
     ).toMatchObject({ complete: false, absorbed: 0, total: 2 })
-    expect(metadata.regionEffects.some((region) => region.id === "process-stage-review")).toBe(
-      true
-    )
+    expect(
+      metadata.regionEffects.some(
+        (region) => region.id === "process-stage-review"
+      )
+    ).toBe(true)
     expect(layout.config.colliders?.length).toBeGreaterThan(0)
   })
 
@@ -315,9 +343,9 @@ describe("physics chart builders", () => {
     expect(
       generated.reduce((sum, datum) => sum + Number(datum.unitCount), 0)
     ).toBe(30)
-    expect(
-      generated.reduce((sum, datum) => sum + Number(datum.value), 0)
-    ).toBe(60)
+    expect(generated.reduce((sum, datum) => sum + Number(datum.value), 0)).toBe(
+      60
+    )
   })
 
   it("unitizes generated mechanical pile samples through their values", () => {
@@ -337,9 +365,9 @@ describe("physics chart builders", () => {
     })
 
     expect(layout.initialSpawns).toHaveLength(30)
-    expect(
-      layout.projectionRows.reduce((sum, row) => sum + row.value, 0)
-    ).toBe(30)
+    expect(layout.projectionRows.reduce((sum, row) => sum + row.value, 0)).toBe(
+      30
+    )
   })
 
   it("maps collision swarm points into spring-tethered grouped lanes", () => {
@@ -359,7 +387,9 @@ describe("physics chart builders", () => {
     })
 
     expect(layout.initialSpawns).toHaveLength(3)
-    expect(layout.initialSpawns.every((spawn) => spawn.springs?.length === 1)).toBe(true)
+    expect(
+      layout.initialSpawns.every((spawn) => spawn.springs?.length === 1)
+    ).toBe(true)
     expect(layout.config.kernel?.gravity).toEqual({ x: 0, y: 0 })
     expect(layout.projectionRows).toEqual([
       { label: "A", value: 2 },
@@ -370,8 +400,6 @@ describe("physics chart builders", () => {
       xExtent: [0, 40]
     })
   })
-
-
 
   it("builds PhysicalFlow packets from authored route geometry and sensors", () => {
     const layout = buildPhysicalFlowPhysics({
@@ -418,7 +446,9 @@ describe("physics chart builders", () => {
           ((spawn.datum as { flowPath?: unknown[] }).flowPath?.length ?? 0) >= 2
       )
     ).toBe(true)
-    expect(layout.initialSpawns.every((spawn) => spawn.springs == null)).toBe(true)
+    expect(layout.initialSpawns.every((spawn) => spawn.springs == null)).toBe(
+      true
+    )
     expect(layout.config.kernel?.gravity).toEqual({ x: 0, y: 0 })
     expect(layout.config.observation?.sensors).toBeTruthy()
     expect(layout.metadata).toMatchObject({

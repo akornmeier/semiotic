@@ -3,7 +3,7 @@ import {
   type BuildScenesInput,
   type BuildScenesResult,
   type ProcessSankeyNormalizedEdge,
-  type ProcessSankeyNormalizedNode,
+  type ProcessSankeyNormalizedNode
 } from "./buildScenes"
 import {
   canUseProcessSankeyWorker,
@@ -12,7 +12,7 @@ import {
   runProcessSankeyLayoutWorker,
   shouldUseProcessSankeyWorker,
   type ProcessSankeyLayoutExecution,
-  type ProcessSankeyWorkerRequest,
+  type ProcessSankeyWorkerRequest
 } from "./processSankeyLayoutWorkerClient"
 import type { Datum } from "../../shared/datumTypes"
 
@@ -55,7 +55,7 @@ function wireNode(n: ProcessSankeyNormalizedNode): ProcessSankeyNormalizedNode {
     ...(n.label != null && { label: n.label }),
     ...(n.group != null && { group: n.group }),
     ...(n.xExtent != null && { xExtent: n.xExtent }),
-    ...(raw != null && { __raw: raw }),
+    ...(raw != null && { __raw: raw })
   }
 }
 
@@ -70,7 +70,7 @@ function wireEdge(e: ProcessSankeyNormalizedEdge): ProcessSankeyNormalizedEdge {
     endTime: e.endTime,
     ...(e.systemInTime != null && { systemInTime: e.systemInTime }),
     ...(e.systemOutTime != null && { systemOutTime: e.systemOutTime }),
-    ...(raw != null && { __raw: raw }),
+    ...(raw != null && { __raw: raw })
   }
 }
 
@@ -78,7 +78,7 @@ function wireEdge(e: ProcessSankeyNormalizedEdge): ProcessSankeyNormalizedEdge {
 export function toProcessSankeyWorkerRequest(
   input: BuildScenesInput,
   colorById: Record<string, string>,
-  fallbackPalette: string[],
+  fallbackPalette: string[]
 ): ProcessSankeyWorkerRequest {
   return {
     input: {
@@ -92,24 +92,29 @@ export function toProcessSankeyWorkerRequest(
       ribbonMinRun: input.ribbonMinRun,
       // Function opacity resolvers cannot cross the worker boundary; the
       // caller routes those through the synchronous builder first.
-      edgeOpacity: typeof input.edgeOpacity === "number" ? input.edgeOpacity : 0.35,
+      edgeOpacity:
+        typeof input.edgeOpacity === "number" ? input.edgeOpacity : 0.35,
       layoutOpts: { ...input.layoutOpts },
       showLabels: input.showLabels,
       // Function accessors cannot cross the boundary (caller forces main thread).
       ...(typeof input.labelPriorityAccessor === "string" && {
-        labelPriorityAccessor: input.labelPriorityAccessor,
+        labelPriorityAccessor: input.labelPriorityAccessor
       }),
       ...(input.maxLabels != null && { maxLabels: input.maxLabels }),
-      ...(input.selectionDatum != null && { selectionDatum: input.selectionDatum }),
+      ...(input.selectionDatum != null && {
+        selectionDatum: input.selectionDatum
+      }),
       // Push vs static validation must match the HOC path (default static in buildScenes).
       ...(input.usageMode != null && { usageMode: input.usageMode }),
       styleRules: input.styleRules,
       colorBy: typeof input.colorBy === "string" ? input.colorBy : undefined,
       valueAccessor:
-        typeof input.valueAccessor === "string" ? input.valueAccessor : undefined,
+        typeof input.valueAccessor === "string"
+          ? input.valueAccessor
+          : undefined
     } as ProcessSankeyWorkerRequest["input"],
     colorById,
-    fallbackPalette,
+    fallbackPalette
   }
 }
 
@@ -120,7 +125,7 @@ export function toProcessSankeyWorkerRequest(
  */
 export async function buildProcessSankeyScenesAsync(
   input: BuildScenesInput,
-  options: ProcessSankeyLayoutAsyncOptions,
+  options: ProcessSankeyLayoutAsyncOptions
 ): Promise<BuildScenesResult> {
   const {
     execution = "auto",
@@ -129,7 +134,7 @@ export async function buildProcessSankeyScenesAsync(
     colorById,
     fallbackPalette = ["#475569"],
     rawNodeById = new Map(),
-    rawEdgeById = new Map(),
+    rawEdgeById = new Map()
   } = options
 
   const packing = input.layoutOpts.packing ?? "reuse"
@@ -143,7 +148,7 @@ export async function buildProcessSankeyScenesAsync(
       input.edges.length,
       packing,
       laneOrder,
-      workerThreshold,
+      workerThreshold
     )
 
   if (!useWorker) {
@@ -153,7 +158,7 @@ export async function buildProcessSankeyScenesAsync(
   try {
     const response = await runProcessSankeyLayoutWorker(
       toProcessSankeyWorkerRequest(input, colorById, fallbackPalette),
-      signal,
+      signal
     )
     return reattachProcessSankeySceneDatums(response, rawNodeById, rawEdgeById)
   } catch (error) {

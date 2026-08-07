@@ -2,13 +2,18 @@ import React from "react"
 import { renderHook, act } from "@testing-library/react"
 import { useChartObserver } from "./useObservation"
 import { ObservationProvider, useObservationSelector } from "./ObservationStore"
-import type { ChartObservation, ObservationStoreState } from "./ObservationStore"
+import type {
+  ChartObservation,
+  ObservationStoreState
+} from "./ObservationStore"
 
 const wrapper = ({ children }: { children: React.ReactNode }) => (
   <ObservationProvider>{children}</ObservationProvider>
 )
 
-function makeHover(overrides: Partial<ChartObservation> = {}): ChartObservation {
+function makeHover(
+  overrides: Partial<ChartObservation> = {}
+): ChartObservation {
   return {
     type: "hover",
     datum: { x: 1, y: 2 },
@@ -20,7 +25,9 @@ function makeHover(overrides: Partial<ChartObservation> = {}): ChartObservation 
   } as ChartObservation
 }
 
-function makeClick(overrides: Partial<ChartObservation> = {}): ChartObservation {
+function makeClick(
+  overrides: Partial<ChartObservation> = {}
+): ChartObservation {
   return {
     type: "click",
     datum: { value: 42 },
@@ -38,7 +45,9 @@ function makeClick(overrides: Partial<ChartObservation> = {}): ChartObservation 
  */
 function useObserverWithPush(options?: Parameters<typeof useChartObserver>[0]) {
   const observer = useChartObserver(options)
-  const push = useObservationSelector((s: ObservationStoreState) => s.pushObservation)
+  const push = useObservationSelector(
+    (s: ObservationStoreState) => s.pushObservation
+  )
   return { ...observer, push }
 }
 
@@ -73,7 +82,11 @@ describe("useChartObserver", () => {
     })
 
     expect(result.current.observations).toHaveLength(3)
-    expect(result.current.observations.map(o => o.type)).toEqual(["hover", "click", "hover"])
+    expect(result.current.observations.map((o) => o.type)).toEqual([
+      "hover",
+      "click",
+      "hover"
+    ])
     expect(result.current.latest?.timestamp).toBe(3)
   })
 
@@ -92,7 +105,9 @@ describe("useChartObserver", () => {
       })
 
       expect(result.current.observations).toHaveLength(2)
-      expect(result.current.observations.every(o => o.type === "click")).toBe(true)
+      expect(result.current.observations.every((o) => o.type === "click")).toBe(
+        true
+      )
       expect(result.current.latest?.timestamp).toBe(999)
     })
 
@@ -114,7 +129,7 @@ describe("useChartObserver", () => {
       })
 
       expect(result.current.observations).toHaveLength(2)
-      const types = result.current.observations.map(o => o.type)
+      const types = result.current.observations.map((o) => o.type)
       expect(types).toEqual(["hover", "brush"])
     })
   })
@@ -133,7 +148,9 @@ describe("useChartObserver", () => {
       })
 
       expect(result.current.observations).toHaveLength(2)
-      expect(result.current.observations.every(o => o.chartId === "revenue-chart")).toBe(true)
+      expect(
+        result.current.observations.every((o) => o.chartId === "revenue-chart")
+      ).toBe(true)
     })
 
     it("returns empty when no observations match chartId", () => {
@@ -159,9 +176,9 @@ describe("useChartObserver", () => {
       )
 
       act(() => {
-        result.current.push(makeHover({ chartId: "main" }))      // wrong type
-        result.current.push(makeClick({ chartId: "sidebar" }))    // wrong chart
-        result.current.push(makeClick({ chartId: "main" }))       // match
+        result.current.push(makeHover({ chartId: "main" })) // wrong type
+        result.current.push(makeClick({ chartId: "sidebar" })) // wrong chart
+        result.current.push(makeClick({ chartId: "main" })) // match
         result.current.push(makeClick({ chartId: "main", timestamp: 42 })) // match
       })
 
@@ -172,10 +189,9 @@ describe("useChartObserver", () => {
 
   describe("limit", () => {
     it("returns only the most recent N observations", () => {
-      const { result } = renderHook(
-        () => useObserverWithPush({ limit: 3 }),
-        { wrapper }
-      )
+      const { result } = renderHook(() => useObserverWithPush({ limit: 3 }), {
+        wrapper
+      })
 
       act(() => {
         for (let i = 0; i < 10; i++) {
@@ -190,10 +206,7 @@ describe("useChartObserver", () => {
     })
 
     it("defaults to 50", () => {
-      const { result } = renderHook(
-        () => useObserverWithPush(),
-        { wrapper }
-      )
+      const { result } = renderHook(() => useObserverWithPush(), { wrapper })
 
       act(() => {
         for (let i = 0; i < 60; i++) {
@@ -239,7 +252,8 @@ describe("useChartObserver", () => {
       })
 
       expect(result.current.latest?.type).toBe("click")
-      if (result.current.latest?.type !== "click") throw new Error("Expected latest observation to be a click")
+      if (result.current.latest?.type !== "click")
+        throw new Error("Expected latest observation to be a click")
       expect(result.current.latest.datum.value).toBe(2)
     })
   })

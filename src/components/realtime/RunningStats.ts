@@ -71,8 +71,7 @@ export class RunningStats {
     const n = this._count + other._count
     const delta = other._mean - this._mean
     this._mean += (delta * other._count) / n
-    this._m2 +=
-      other._m2 + (delta * delta * this._count * other._count) / n
+    this._m2 += other._m2 + (delta * delta * this._count * other._count) / n
     this._count = n
     if (other._min < this._min) this._min = other._min
     if (other._max > this._max) this._max = other._max

@@ -16,7 +16,11 @@ import type { ChartConfig } from "../export/chartConfig"
  * heatmap, pie/donut, histogram, and boxplot with simple channel bindings.
  */
 
-export type FlintEncodingType = "quantitative" | "nominal" | "ordinal" | "temporal"
+export type FlintEncodingType =
+  | "quantitative"
+  | "nominal"
+  | "ordinal"
+  | "temporal"
 export type FlintAggregate = "count" | "sum" | "average" | "mean"
 
 export interface FlintSemanticAnnotation {
@@ -68,7 +72,10 @@ export interface FlintChartConfigMetadata {
   unmappedEncodings?: Record<string, FlintRawEncodingValue>
 }
 
-export type FlintChartConfig = ChartConfig & { warnings?: string[]; flint: FlintChartConfigMetadata }
+export type FlintChartConfig = ChartConfig & {
+  warnings?: string[]
+  flint: FlintChartConfigMetadata
+}
 
 type NormalizedEncodings = Record<string, FlintChartEncoding>
 type ChartKind =
@@ -93,7 +100,7 @@ const CURVE_MAP: Record<string, string> = {
   "step-after": "stepAfter",
   basis: "basis",
   cardinal: "cardinal",
-  "catmull-rom": "catmullRom",
+  "catmull-rom": "catmullRom"
 }
 
 const CATEGORICAL_SCHEMES: Record<string, string> = {
@@ -106,14 +113,20 @@ const CATEGORICAL_SCHEMES: Record<string, string> = {
   pastel2: "pastel2",
   set1: "set1",
   set2: "set2",
-  set3: "set3",
+  set3: "set3"
 }
 
-const HEATMAP_SCHEMES = new Set(["blues", "reds", "greens", "viridis", "custom"])
+const HEATMAP_SCHEMES = new Set([
+  "blues",
+  "reds",
+  "greens",
+  "viridis",
+  "custom"
+])
 
 const FLINT_CHANNEL_ALIASES: Record<string, string> = {
   theta: "size",
-  value: "size",
+  value: "size"
 }
 
 const CONSUMED_CHANNELS: Record<ChartKind, string[]> = {
@@ -126,33 +139,63 @@ const CONSUMED_CHANNELS: Record<ChartKind, string[]> = {
   heatmap: ["x", "y", "color"],
   pie: ["size", "color", "angle", "value", "theta", "y"],
   histogram: ["x", "y", "color"],
-  boxplot: ["x", "y", "color"],
+  boxplot: ["x", "y", "color"]
 }
 
 function isObject(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value)
 }
 function ownValue<T>(record: Record<string, T>, key: string): T | undefined {
-  return Object.prototype.hasOwnProperty.call(record, key) ? record[key] : undefined
+  return Object.prototype.hasOwnProperty.call(record, key)
+    ? record[key]
+    : undefined
 }
-function normalizeChartType(chartType: string | undefined): ChartKind | undefined {
-  const key = String(chartType || "").toLowerCase().replace(/[^a-z0-9]/g, "")
+function normalizeChartType(
+  chartType: string | undefined
+): ChartKind | undefined {
+  const key = String(chartType || "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]/g, "")
   if (key === "barchart" || key === "bar") return "bar"
-  if (key === "groupedbarchart" || key === "groupedbar" || key === "clusteredbar") return "groupedBar"
+  if (
+    key === "groupedbarchart" ||
+    key === "groupedbar" ||
+    key === "clusteredbar"
+  )
+    return "groupedBar"
   if (key === "stackedbarchart" || key === "stackedbar") return "stackedBar"
   if (key === "linechart" || key === "line") return "line"
-  if (key === "areachart" || key === "area" || key === "streamgraph") return "area"
-  if (key === "scatterplot" || key === "scatter" || key === "scatterchart" || key === "pointchart") return "scatter"
+  if (key === "areachart" || key === "area" || key === "streamgraph")
+    return "area"
+  if (
+    key === "scatterplot" ||
+    key === "scatter" ||
+    key === "scatterchart" ||
+    key === "pointchart"
+  )
+    return "scatter"
   if (key === "heatmap" || key === "heatmapchart") return "heatmap"
-  if (key === "piechart" || key === "pie" || key === "donutchart" || key === "donut") return "pie"
+  if (
+    key === "piechart" ||
+    key === "pie" ||
+    key === "donutchart" ||
+    key === "donut"
+  )
+    return "pie"
   if (key === "histogram" || key === "histogramchart") return "histogram"
-  if (key === "boxplot" || key === "boxplotchart" || key === "boxandwhisker" || key === "boxandwhiskerplot") return "boxplot"
+  if (
+    key === "boxplot" ||
+    key === "boxplotchart" ||
+    key === "boxandwhisker" ||
+    key === "boxandwhiskerplot"
+  )
+    return "boxplot"
   return undefined
 }
 
 function normalizeEncodings(
   raw: Record<string, FlintRawEncodingValue> | undefined,
-  warnings: string[],
+  warnings: string[]
 ): NormalizedEncodings {
   const encodings: NormalizedEncodings = {}
   if (!raw || typeof raw !== "object") return encodings
@@ -163,7 +206,7 @@ function normalizeEncodings(
     if (Array.isArray(value)) {
       if (value.length === 0) continue
       warnings.push(
-        `Static-series array encoding on "${rawChannel}" is not supported; using the first field and preserving the full encoding in flint.unmappedEncodings.`,
+        `Static-series array encoding on "${rawChannel}" is not supported; using the first field and preserving the full encoding in flint.unmappedEncodings.`
       )
       value = value[0]
     }
@@ -173,13 +216,18 @@ function normalizeEncodings(
     } else if (isObject(value)) {
       encodings[channel] = value as FlintChartEncoding
     } else if (value != null) {
-      warnings.push(`Encoding "${rawChannel}" is not an object, string, or array and was ignored.`)
+      warnings.push(
+        `Encoding "${rawChannel}" is not an object, string, or array and was ignored.`
+      )
     }
   }
   return encodings
 }
 
-function field(encodings: NormalizedEncodings, channel: string): string | undefined {
+function field(
+  encodings: NormalizedEncodings,
+  channel: string
+): string | undefined {
   const v = encodings[channel]?.field
   return typeof v === "string" && v.length > 0 ? v : undefined
 }
@@ -193,18 +241,20 @@ function isContinuous(enc: FlintChartEncoding | undefined): boolean {
 }
 function semanticType(
   fieldName: string | undefined,
-  semanticTypes: Record<string, string | FlintSemanticAnnotation> | undefined,
+  semanticTypes: Record<string, string | FlintSemanticAnnotation> | undefined
 ): string | undefined {
   if (!fieldName || !semanticTypes) return undefined
   const entry = ownValue(semanticTypes, fieldName)
   if (typeof entry === "string") return entry
-  return typeof entry?.semanticType === "string" ? entry.semanticType : undefined
+  return typeof entry?.semanticType === "string"
+    ? entry.semanticType
+    : undefined
 }
 
 function looksTemporal(
   enc: FlintChartEncoding | undefined,
   fieldName: string | undefined,
-  semanticTypes: Record<string, string | FlintSemanticAnnotation> | undefined,
+  semanticTypes: Record<string, string | FlintSemanticAnnotation> | undefined
 ): boolean {
   if (enc?.type === "temporal") return true
   const semantic = semanticType(fieldName, semanticTypes)
@@ -223,15 +273,21 @@ function booleanProp(value: unknown): boolean | undefined {
   return typeof value === "boolean" ? value : undefined
 }
 
-function warnTemporalCoercion(fieldName: string | undefined, axis: "x" | "y", warnings: string[]): void {
-  warnings.push(`Temporal ${axis} field "${fieldName || "unknown"}" contains unparseable date strings; those rows will be skipped by the time scale. Prefer Date objects, ISO date strings, or epoch timestamps.`)
+function warnTemporalCoercion(
+  fieldName: string | undefined,
+  axis: "x" | "y",
+  warnings: string[]
+): void {
+  warnings.push(
+    `Temporal ${axis} field "${fieldName || "unknown"}" contains unparseable date strings; those rows will be skipped by the time scale. Prefer Date objects, ISO date strings, or epoch timestamps.`
+  )
 }
 
 function applySize(
   props: Datum,
   baseSize: FlintChartSize | undefined,
   canvasSize: FlintChartSize | undefined,
-  warnings: string[],
+  warnings: string[]
 ): void {
   const source = baseSize || canvasSize
   if (!source) return
@@ -241,11 +297,15 @@ function applySize(
   if (baseSize && canvasSize) {
     if (canvasSize.width < baseSize.width) {
       width = canvasSize.width
-      warnings.push("chart_spec.canvasSize.width is smaller than baseSize.width; clamped Semiotic width to the canvas ceiling.")
+      warnings.push(
+        "chart_spec.canvasSize.width is smaller than baseSize.width; clamped Semiotic width to the canvas ceiling."
+      )
     }
     if (canvasSize.height < baseSize.height) {
       height = canvasSize.height
-      warnings.push("chart_spec.canvasSize.height is smaller than baseSize.height; clamped Semiotic height to the canvas ceiling.")
+      warnings.push(
+        "chart_spec.canvasSize.height is smaller than baseSize.height; clamped Semiotic height to the canvas ceiling."
+      )
     }
   }
 
@@ -253,7 +313,10 @@ function applySize(
   if (Number.isFinite(height)) props.height = height
 }
 
-function applyTitle(props: Datum, chartProperties: Record<string, unknown> | undefined): void {
+function applyTitle(
+  props: Datum,
+  chartProperties: Record<string, unknown> | undefined
+): void {
   const title = stringProp(chartProperties?.title)
   if (title) props.title = title
 }
@@ -261,39 +324,49 @@ function applyTitle(props: Datum, chartProperties: Record<string, unknown> | und
 function applyCategoricalScheme(
   props: Datum,
   scheme: string | undefined,
-  warnings: string[],
+  warnings: string[]
 ): void {
   if (!scheme) return
   const schemeKey = scheme.toLowerCase()
   const mapped = ownValue(CATEGORICAL_SCHEMES, schemeKey)
   if (mapped) props.colorScheme = mapped
-  else warnings.push(`Flint color scheme "${scheme}" is not mapped to a Semiotic categorical colorScheme.`)
+  else
+    warnings.push(
+      `Flint color scheme "${scheme}" is not mapped to a Semiotic categorical colorScheme.`
+    )
 }
 
 function applyHeatmapScheme(
   props: Datum,
   scheme: string | undefined,
-  warnings: string[],
+  warnings: string[]
 ): void {
   if (!scheme) return
   const schemeKey = scheme.toLowerCase()
   if (HEATMAP_SCHEMES.has(schemeKey)) props.colorScheme = schemeKey
-  else warnings.push(`Flint heatmap color scheme "${scheme}" is not available in Semiotic's Heatmap colorScheme enum.`)
+  else
+    warnings.push(
+      `Flint heatmap color scheme "${scheme}" is not available in Semiotic's Heatmap colorScheme enum.`
+    )
 }
 
 function applyLabels(
   props: Datum,
   fields: { x?: string; y?: string; category?: string; value?: string },
   displayNames: Record<string, string> | undefined,
-  family: "xy" | "ordinal",
+  family: "xy" | "ordinal"
 ): void {
   if (!displayNames) return
   if (family === "xy") {
-    if (fields.x && ownValue(displayNames, fields.x)) props.xLabel = ownValue(displayNames, fields.x)
-    if (fields.y && ownValue(displayNames, fields.y)) props.yLabel = ownValue(displayNames, fields.y)
+    if (fields.x && ownValue(displayNames, fields.x))
+      props.xLabel = ownValue(displayNames, fields.x)
+    if (fields.y && ownValue(displayNames, fields.y))
+      props.yLabel = ownValue(displayNames, fields.y)
   } else {
-    if (fields.category && ownValue(displayNames, fields.category)) props.categoryLabel = ownValue(displayNames, fields.category)
-    if (fields.value && ownValue(displayNames, fields.value)) props.valueLabel = ownValue(displayNames, fields.value)
+    if (fields.category && ownValue(displayNames, fields.category))
+      props.categoryLabel = ownValue(displayNames, fields.category)
+    if (fields.value && ownValue(displayNames, fields.value))
+      props.valueLabel = ownValue(displayNames, fields.value)
   }
 }
 
@@ -312,16 +385,29 @@ function resolveCategoryMeasure(encodings: NormalizedEncodings): {
     return { category: xField, value: yField, valueEncoding: y }
   }
   if (isDiscrete(y) && !isDiscrete(x)) {
-    return { category: yField, value: xField, valueEncoding: x, orientation: "horizontal" }
+    return {
+      category: yField,
+      value: xField,
+      valueEncoding: x,
+      orientation: "horizontal"
+    }
   }
   if (isContinuous(x) && !isContinuous(y) && yField) {
-    return { category: yField, value: xField, valueEncoding: x, orientation: "horizontal" }
+    return {
+      category: yField,
+      value: xField,
+      valueEncoding: x,
+      orientation: "horizontal"
+    }
   }
   return { category: xField, value: yField, valueEncoding: y }
 }
 
-function normalizeAggregate(aggregate: FlintAggregate | undefined): "count" | "sum" | "mean" | undefined {
-  if (aggregate === "count" || aggregate === "sum" || aggregate === "mean") return aggregate
+function normalizeAggregate(
+  aggregate: FlintAggregate | undefined
+): "count" | "sum" | "mean" | undefined {
+  if (aggregate === "count" || aggregate === "sum" || aggregate === "mean")
+    return aggregate
   if (aggregate === "average") return "mean"
   return undefined
 }
@@ -331,20 +417,27 @@ function aggregateRows(
   groupFields: Array<string | undefined>,
   valueField: string | undefined,
   aggregate: FlintAggregate | undefined,
-  warnings: string[],
+  warnings: string[]
 ): { data: Datum[] | undefined; valueAccessor: string | undefined } {
   const agg = normalizeAggregate(aggregate)
   if (!agg) return { data, valueAccessor: valueField }
   if (!data) {
-    warnings.push(`aggregate: "${aggregate}" requires inline data.values; leaving the requested value accessor unchanged.`)
+    warnings.push(
+      `aggregate: "${aggregate}" requires inline data.values; leaving the requested value accessor unchanged.`
+    )
     return { data, valueAccessor: valueField || "value" }
   }
   if (agg !== "count" && !valueField) {
-    warnings.push(`aggregate: "${aggregate}" requires an encoded value field; leaving data unaggregated.`)
+    warnings.push(
+      `aggregate: "${aggregate}" requires an encoded value field; leaving data unaggregated.`
+    )
     return { data, valueAccessor: valueField }
   }
 
-  const groups = new Map<string, { keys: Datum; values: number[]; count: number }>()
+  const groups = new Map<
+    string,
+    { keys: Datum; values: number[]; count: number }
+  >()
   const cleanGroupFields = groupFields.filter((d): d is string => !!d)
 
   for (const row of data) {
@@ -368,9 +461,10 @@ function aggregateRows(
     let value = bucket.count
     if (agg === "sum") value = bucket.values.reduce((a, b) => a + b, 0)
     else if (agg === "mean") {
-      value = bucket.values.length > 0
-        ? bucket.values.reduce((a, b) => a + b, 0) / bucket.values.length
-        : 0
+      value =
+        bucket.values.length > 0
+          ? bucket.values.reduce((a, b) => a + b, 0) / bucket.values.length
+          : 0
     }
     aggregated.push({ ...bucket.keys, value })
   }
@@ -385,27 +479,32 @@ function setData(props: Datum, data: Datum[] | undefined): void {
 function applyCurve(
   props: Datum,
   chartProperties: Record<string, unknown> | undefined,
-  warnings: string[],
+  warnings: string[]
 ): void {
   const interpolate = stringProp(chartProperties?.interpolate)
   if (!interpolate) return
   const curve = ownValue(CURVE_MAP, interpolate)
   if (curve) props.curve = curve
-  else warnings.push(`Flint interpolate "${interpolate}" is not mapped to a Semiotic curve.`)
+  else
+    warnings.push(
+      `Flint interpolate "${interpolate}" is not mapped to a Semiotic curve.`
+    )
 }
 
 function applyUnsupportedChartProperties(
   kind: ChartKind,
   chartProperties: Record<string, unknown> | undefined,
   supported: string[],
-  warnings: string[],
+  warnings: string[]
 ): void {
   if (!chartProperties) return
   const supportedSet = new Set([...supported, "title"])
-  const unsupported = Object.keys(chartProperties).filter((key) => !supportedSet.has(key))
+  const unsupported = Object.keys(chartProperties).filter(
+    (key) => !supportedSet.has(key)
+  )
   if (unsupported.length > 0) {
     warnings.push(
-      `Flint chartProperties not mapped for ${kind}: ${unsupported.join(", ")}.`,
+      `Flint chartProperties not mapped for ${kind}: ${unsupported.join(", ")}.`
     )
   }
 }
@@ -413,7 +512,7 @@ function applyUnsupportedChartProperties(
 function warnOnUnmappedEncodings(
   kind: ChartKind,
   raw: Record<string, FlintRawEncodingValue> | undefined,
-  warnings: string[],
+  warnings: string[]
 ): Record<string, FlintRawEncodingValue> | undefined {
   if (!raw) return undefined
   const consumed = new Set(ownValue(CONSUMED_CHANNELS, kind) ?? [])
@@ -427,16 +526,24 @@ function warnOnUnmappedEncodings(
   if (Object.keys(unmapped).length === 0) return undefined
 
   const channels = Object.keys(unmapped)
-  const facets = channels.filter((channel) => channel === "column" || channel === "row")
+  const facets = channels.filter(
+    (channel) => channel === "column" || channel === "row"
+  )
   if (facets.length > 0) {
-    warnings.push(`Flint facet channel(s) ${facets.join(", ")} are not supported by this adapter; render multiple Semiotic charts instead.`)
+    warnings.push(
+      `Flint facet channel(s) ${facets.join(", ")} are not supported by this adapter; render multiple Semiotic charts instead.`
+    )
   }
   const nonFacets = channels.filter((channel) => {
     const normalized = ownValue(FLINT_CHANNEL_ALIASES, channel) || channel
-    return channel !== "column" && channel !== "row" && !consumed.has(normalized)
+    return (
+      channel !== "column" && channel !== "row" && !consumed.has(normalized)
+    )
   })
   if (nonFacets.length > 0) {
-    warnings.push(`Flint encoding channel(s) not mapped for ${kind}: ${nonFacets.join(", ")}.`)
+    warnings.push(
+      `Flint encoding channel(s) not mapped for ${kind}: ${nonFacets.join(", ")}.`
+    )
   }
   return unmapped
 }
@@ -448,7 +555,7 @@ function buildOrdinalBar(
   commonProps: Datum,
   chartProperties: Record<string, unknown> | undefined,
   displayNames: Record<string, string> | undefined,
-  warnings: string[],
+  warnings: string[]
 ): { component: string; props: Datum; supportedProperties: string[] } {
   const props = { ...commonProps }
   const resolved = resolveCategoryMeasure(encodings)
@@ -461,14 +568,19 @@ function buildOrdinalBar(
     [resolved.category, seriesField],
     resolved.value,
     resolved.valueEncoding?.aggregate,
-    warnings,
+    warnings
   )
 
   setData(props, aggregate.data)
   if (resolved.category) props.categoryAccessor = resolved.category
   if (aggregate.valueAccessor) props.valueAccessor = aggregate.valueAccessor
   if (resolved.orientation) props.orientation = resolved.orientation
-  applyLabels(props, { category: resolved.category, value: resolved.value }, displayNames, "ordinal")
+  applyLabels(
+    props,
+    { category: resolved.category, value: resolved.value },
+    displayNames,
+    "ordinal"
+  )
 
   const cornerRadius = numericProp(chartProperties?.cornerRadius)
   if (cornerRadius !== undefined) props.roundedTop = cornerRadius
@@ -476,7 +588,9 @@ function buildOrdinalBar(
   const stackMode = stringProp(chartProperties?.stackMode)
   if (stackMode === "normalize") props.normalize = true
   else if (stackMode && stackMode !== "stacked") {
-    warnings.push(`Flint stackMode "${stackMode}" is not supported by Semiotic ${kind}; leaving default stacking behavior.`)
+    warnings.push(
+      `Flint stackMode "${stackMode}" is not supported by Semiotic ${kind}; leaving default stacking behavior.`
+    )
   }
 
   applyCategoricalScheme(props, encodings.color?.scheme, warnings)
@@ -487,7 +601,11 @@ function buildOrdinalBar(
       props.colorBy = seriesField
       props.showLegend = true
     }
-    return { component: "GroupedBarChart", props, supportedProperties: ["cornerRadius"] }
+    return {
+      component: "GroupedBarChart",
+      props,
+      supportedProperties: ["cornerRadius"]
+    }
   }
   if (kind === "stackedBar") {
     if (seriesField) {
@@ -495,10 +613,20 @@ function buildOrdinalBar(
       props.colorBy = seriesField
       props.showLegend = true
     } else {
-      warnings.push("Stacked Bar Chart has no color/group series field; emitted a BarChart instead.")
-      return { component: "BarChart", props, supportedProperties: ["cornerRadius", "stackMode"] }
+      warnings.push(
+        "Stacked Bar Chart has no color/group series field; emitted a BarChart instead."
+      )
+      return {
+        component: "BarChart",
+        props,
+        supportedProperties: ["cornerRadius", "stackMode"]
+      }
     }
-    return { component: "StackedBarChart", props, supportedProperties: ["cornerRadius", "stackMode"] }
+    return {
+      component: "StackedBarChart",
+      props,
+      supportedProperties: ["cornerRadius", "stackMode"]
+    }
   }
 
   const color = field(encodings, "color")
@@ -514,7 +642,7 @@ function buildXY(
   chartProperties: Record<string, unknown> | undefined,
   semanticTypes: Record<string, string | FlintSemanticAnnotation> | undefined,
   displayNames: Record<string, string> | undefined,
-  warnings: string[],
+  warnings: string[]
 ): { component: string; props: Datum; supportedProperties: string[] } {
   const props = { ...commonProps }
   const x = field(encodings, "x")
@@ -528,7 +656,7 @@ function buildXY(
     [x, color || detail],
     y,
     encodings.y?.aggregate,
-    warnings,
+    warnings
   )
   const wantsXTime = looksTemporal(encodings.x, x, semanticTypes)
   const wantsYTime = looksTemporal(encodings.y, y, semanticTypes)
@@ -541,7 +669,8 @@ function buildXY(
   if (wantsYTime) {
     const result = coerceTemporalStringRows(nextData, aggregate.valueAccessor)
     nextData = result.data
-    if (result.failed) warnTemporalCoercion(aggregate.valueAccessor, "y", warnings)
+    if (result.failed)
+      warnTemporalCoercion(aggregate.valueAccessor, "y", warnings)
   }
 
   setData(props, nextData)
@@ -559,7 +688,11 @@ function buildXY(
     applyCurve(props, chartProperties, warnings)
     const showPoints = booleanProp(chartProperties?.showPoints)
     if (showPoints !== undefined) props.showPoints = showPoints
-    return { component: "LineChart", props, supportedProperties: ["interpolate", "showPoints"] }
+    return {
+      component: "LineChart",
+      props,
+      supportedProperties: ["interpolate", "showPoints"]
+    }
   }
 
   if (kind === "area") {
@@ -569,21 +702,33 @@ function buildXY(
     const stackMode = stringProp(chartProperties?.stackMode)
     if (stackMode === "normalize") props.normalize = true
     else if (stackMode && stackMode !== "stacked") {
-      warnings.push(`Flint area stackMode "${stackMode}" is not supported by Semiotic; leaving default stacking behavior.`)
+      warnings.push(
+        `Flint area stackMode "${stackMode}" is not supported by Semiotic; leaving default stacking behavior.`
+      )
     }
     if (color) {
       props.areaBy = color
       props.colorBy = color
-      return { component: "StackedAreaChart", props, supportedProperties: ["interpolate", "opacity", "stackMode"] }
+      return {
+        component: "StackedAreaChart",
+        props,
+        supportedProperties: ["interpolate", "opacity", "stackMode"]
+      }
     }
-    return { component: "AreaChart", props, supportedProperties: ["interpolate", "opacity"] }
+    return {
+      component: "AreaChart",
+      props,
+      supportedProperties: ["interpolate", "opacity"]
+    }
   }
 
   if (color) props.colorBy = color
   if (size) {
     props.sizeBy = size
     if (shape) {
-      warnings.push("Flint shape encoding is not mapped for BubbleChart; Semiotic only maps shape onto Scatterplot in this adapter.")
+      warnings.push(
+        "Flint shape encoding is not mapped for BubbleChart; Semiotic only maps shape onto Scatterplot in this adapter."
+      )
     }
     const opacity = numericProp(chartProperties?.opacity)
     if (opacity !== undefined) props.bubbleOpacity = opacity
@@ -603,7 +748,7 @@ function buildHeatmap(
   commonProps: Datum,
   chartProperties: Record<string, unknown> | undefined,
   displayNames: Record<string, string> | undefined,
-  warnings: string[],
+  warnings: string[]
 ): { component: string; props: Datum; supportedProperties: string[] } {
   const props = { ...commonProps }
   const x = field(encodings, "x")
@@ -616,8 +761,16 @@ function buildHeatmap(
   const showTextLabels = booleanProp(chartProperties?.showTextLabels)
   if (showTextLabels !== undefined) props.showValues = showTextLabels
   applyLabels(props, { x, y }, displayNames, "xy")
-  applyHeatmapScheme(props, encodings.color?.scheme || stringProp(chartProperties?.colorScheme), warnings)
-  return { component: "Heatmap", props, supportedProperties: ["showTextLabels", "colorScheme"] }
+  applyHeatmapScheme(
+    props,
+    encodings.color?.scheme || stringProp(chartProperties?.colorScheme),
+    warnings
+  )
+  return {
+    component: "Heatmap",
+    props,
+    supportedProperties: ["showTextLabels", "colorScheme"]
+  }
 }
 
 function buildPie(
@@ -626,38 +779,50 @@ function buildPie(
   data: Datum[] | undefined,
   commonProps: Datum,
   chartProperties: Record<string, unknown> | undefined,
-  warnings: string[],
+  warnings: string[]
 ): { component: string; props: Datum; supportedProperties: string[] } {
   const props = { ...commonProps }
   const category = field(encodings, "color")
-  const value = field(encodings, "size") || field(encodings, "angle") || field(encodings, "y")
+  const value =
+    field(encodings, "size") ||
+    field(encodings, "angle") ||
+    field(encodings, "y")
   const aggregate = aggregateRows(
     data,
     [category],
     value,
-    encodings.size?.aggregate || encodings.angle?.aggregate || encodings.y?.aggregate,
-    warnings,
+    encodings.size?.aggregate ||
+      encodings.angle?.aggregate ||
+      encodings.y?.aggregate,
+    warnings
   )
   setData(props, aggregate.data)
   if (category) props.categoryAccessor = category
   if (aggregate.valueAccessor) props.valueAccessor = aggregate.valueAccessor
   const innerRadius = numericProp(chartProperties?.innerRadius)
-  const isDonut = /donut/i.test(chartType) || (innerRadius !== undefined && innerRadius > 0)
+  const isDonut =
+    /donut/i.test(chartType) || (innerRadius !== undefined && innerRadius > 0)
   if (isDonut && innerRadius !== undefined) props.innerRadius = innerRadius
   const cornerRadius = numericProp(chartProperties?.cornerRadius)
   if (cornerRadius !== undefined) props.cornerRadius = cornerRadius
   if (chartProperties?.sortSlices != null) {
-    warnings.push("Flint sortSlices is not mapped; preserve or sort slice order before calling unstable_fromFlintChart().")
+    warnings.push(
+      "Flint sortSlices is not mapped; preserve or sort slice order before calling unstable_fromFlintChart()."
+    )
   }
   applyCategoricalScheme(props, encodings.color?.scheme, warnings)
-  return { component: isDonut ? "DonutChart" : "PieChart", props, supportedProperties: ["innerRadius", "cornerRadius", "sortSlices"] }
+  return {
+    component: isDonut ? "DonutChart" : "PieChart",
+    props,
+    supportedProperties: ["innerRadius", "cornerRadius", "sortSlices"]
+  }
 }
 
 function buildHistogram(
   encodings: NormalizedEncodings,
   data: Datum[] | undefined,
   commonProps: Datum,
-  chartProperties: Record<string, unknown> | undefined,
+  chartProperties: Record<string, unknown> | undefined
 ): { component: string; props: Datum; supportedProperties: string[] } {
   const props = { ...commonProps }
   const value = field(encodings, "x") || field(encodings, "y")
@@ -679,7 +844,7 @@ function buildBoxplot(
   commonProps: Datum,
   chartProperties: Record<string, unknown> | undefined,
   displayNames: Record<string, string> | undefined,
-  warnings: string[],
+  warnings: string[]
 ): { component: string; props: Datum; supportedProperties: string[] } {
   const props = { ...commonProps }
   const resolved = resolveCategoryMeasure(encodings)
@@ -693,31 +858,49 @@ function buildBoxplot(
   if (showOutliers !== undefined) props.showOutliers = showOutliers
   const whiskerMethod = stringProp(chartProperties?.whiskerMethod)
   if (whiskerMethod && whiskerMethod !== "iqr") {
-    warnings.push(`Flint whiskerMethod "${whiskerMethod}" is not mapped; Semiotic BoxPlot keeps its default whisker calculation.`)
+    warnings.push(
+      `Flint whiskerMethod "${whiskerMethod}" is not mapped; Semiotic BoxPlot keeps its default whisker calculation.`
+    )
   }
-  applyLabels(props, { category: resolved.category, value: resolved.value }, displayNames, "ordinal")
-  return { component: "BoxPlot", props, supportedProperties: ["showOutliers", "whiskerMethod"] }
+  applyLabels(
+    props,
+    { category: resolved.category, value: resolved.value },
+    displayNames,
+    "ordinal"
+  )
+  return {
+    component: "BoxPlot",
+    props,
+    supportedProperties: ["showOutliers", "whiskerMethod"]
+  }
 }
 
 /**
  * Convert a Flint ChartAssemblyInput into a Semiotic ChartConfig.
  */
-export function fromFlintChart(input: FlintChartAssemblyInput): FlintChartConfig {
+export function fromFlintChart(
+  input: FlintChartAssemblyInput
+): FlintChartConfig {
   const warnings: string[] = []
   const chartSpec = input.chart_spec
   const chartType = chartSpec?.chartType
   const kind = normalizeChartType(chartType)
   const chartProperties = chartSpec?.chartProperties
   const data = Array.isArray(input.data?.values) ? input.data.values : undefined
-  const dataUrl = typeof input.data?.url === "string" ? input.data.url : undefined
+  const dataUrl =
+    typeof input.data?.url === "string" ? input.data.url : undefined
   const encodings = normalizeEncodings(chartSpec?.encodings, warnings)
   const commonProps: Datum = {}
 
   if (dataUrl) {
-    warnings.push("data.url is preserved in flint.dataUrl but not fetched; resolve it to data.values before rendering.")
+    warnings.push(
+      "data.url is preserved in flint.dataUrl but not fetched; resolve it to data.values before rendering."
+    )
   }
   if (!kind) {
-    warnings.push(`Unsupported Flint chartType "${chartType}". Defaulting to Scatterplot.`)
+    warnings.push(
+      `Unsupported Flint chartType "${chartType}". Defaulting to Scatterplot.`
+    )
   }
 
   applySize(commonProps, chartSpec?.baseSize, chartSpec?.canvasSize, warnings)
@@ -737,7 +920,7 @@ export function fromFlintChart(input: FlintChartAssemblyInput): FlintChartConfig
         commonProps,
         chartProperties,
         input.field_display_names,
-        warnings,
+        warnings
       )
       break
     case "line":
@@ -751,25 +934,55 @@ export function fromFlintChart(input: FlintChartAssemblyInput): FlintChartConfig
         chartProperties,
         input.semantic_types,
         input.field_display_names,
-        warnings,
+        warnings
       )
       break
     case "heatmap":
-      built = buildHeatmap(encodings, data, commonProps, chartProperties, input.field_display_names, warnings)
+      built = buildHeatmap(
+        encodings,
+        data,
+        commonProps,
+        chartProperties,
+        input.field_display_names,
+        warnings
+      )
       break
     case "pie":
-      built = buildPie(chartType, encodings, data, commonProps, chartProperties, warnings)
+      built = buildPie(
+        chartType,
+        encodings,
+        data,
+        commonProps,
+        chartProperties,
+        warnings
+      )
       break
     case "histogram":
       built = buildHistogram(encodings, data, commonProps, chartProperties)
       break
     case "boxplot":
-      built = buildBoxplot(encodings, data, commonProps, chartProperties, input.field_display_names, warnings)
+      built = buildBoxplot(
+        encodings,
+        data,
+        commonProps,
+        chartProperties,
+        input.field_display_names,
+        warnings
+      )
       break
   }
 
-  applyUnsupportedChartProperties(actualKind, chartProperties, built.supportedProperties, warnings)
-  const unmappedEncodings = warnOnUnmappedEncodings(actualKind, chartSpec?.encodings, warnings)
+  applyUnsupportedChartProperties(
+    actualKind,
+    chartProperties,
+    built.supportedProperties,
+    warnings
+  )
+  const unmappedEncodings = warnOnUnmappedEncodings(
+    actualKind,
+    chartSpec?.encodings,
+    warnings
+  )
 
   const config: FlintChartConfig = {
     component: built.component,
@@ -779,14 +992,16 @@ export function fromFlintChart(input: FlintChartAssemblyInput): FlintChartConfig
     flint: {
       chartType: chartType || "",
       ...(input.semantic_types ? { semanticTypes: input.semantic_types } : {}),
-      ...(input.field_display_names ? { fieldDisplayNames: input.field_display_names } : {}),
+      ...(input.field_display_names
+        ? { fieldDisplayNames: input.field_display_names }
+        : {}),
       ...(chartProperties ? { chartProperties } : {}),
       ...(chartSpec?.baseSize ? { baseSize: chartSpec.baseSize } : {}),
       ...(chartSpec?.canvasSize ? { canvasSize: chartSpec.canvasSize } : {}),
       ...(dataUrl ? { dataUrl } : {}),
       ...(input.options ? { options: input.options } : {}),
-      ...(unmappedEncodings ? { unmappedEncodings } : {}),
-    },
+      ...(unmappedEncodings ? { unmappedEncodings } : {})
+    }
   }
 
   if (warnings.length > 0) {

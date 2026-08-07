@@ -34,9 +34,10 @@ export interface PhysicsPileOptions<TDatum extends Datum = Datum> {
 export function generatePhysicsPileMechanicalSamples(
   options: PhysicsPileMechanicalSampleOptions = {}
 ): Datum[] {
-  const categories = (options.categories?.length
-    ? options.categories
-    : ["Intake", "Review", "Build", "Ship"]
+  const categories = (
+    options.categories?.length
+      ? options.categories
+      : ["Intake", "Review", "Build", "Ship"]
   )
     .map((category) => String(category).trim())
     .filter(Boolean)
@@ -141,7 +142,9 @@ export function buildPhysicsPile<TDatum extends Datum>(
   }
 
   data.forEach((datum, index) => {
-    const category = String(readAccessor(datum, index, categoryAccessor) ?? "unknown")
+    const category = String(
+      readAccessor(datum, index, categoryAccessor) ?? "unknown"
+    )
     indexFor(category)
   })
   const categoryCount = Math.max(1, categories.length)
@@ -153,7 +156,9 @@ export function buildPhysicsPile<TDatum extends Datum>(
   // tube with a concentrated burst (which squeezes units up and out).
   const perCategory: PhysicsQueuedSpawn[][] = categories.map(() => [])
   data.forEach((datum, index) => {
-    const category = String(readAccessor(datum, index, categoryAccessor) ?? "unknown")
+    const category = String(
+      readAccessor(datum, index, categoryAccessor) ?? "unknown"
+    )
     const catIndex = indexFor(category)
     const rawValue = valueAccessor
       ? finiteNumber(readAccessor(datum, index, valueAccessor))
@@ -182,7 +187,10 @@ export function buildPhysicsPile<TDatum extends Datum>(
       })
     }
   })
-  const maxUnits = perCategory.reduce((max, list) => Math.max(max, list.length), 0)
+  const maxUnits = perCategory.reduce(
+    (max, list) => Math.max(max, list.length),
+    0
+  )
   for (let round = 0; round < maxUnits; round += 1) {
     for (const list of perCategory) {
       if (round < list.length) spawns.push(list[round])
@@ -231,4 +239,3 @@ export function buildPhysicsPile<TDatum extends Datum>(
     }))
   }
 }
-

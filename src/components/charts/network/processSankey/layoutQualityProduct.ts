@@ -6,7 +6,10 @@
  */
 
 import type { Diagnosis } from "../../shared/diagnoseTypes"
-import type { ProcessSankeyLayout, ProcessSankeyLayoutQuality } from "./processSankeyTypes"
+import type {
+  ProcessSankeyLayout,
+  ProcessSankeyLayoutQuality
+} from "./processSankeyTypes"
 
 /** Soft thresholds for flagship-scale rivers; not hard layout failures. */
 export const PROCESS_SANKEY_QUALITY_THRESHOLDS = {
@@ -15,7 +18,7 @@ export const PROCESS_SANKEY_QUALITY_THRESHOLDS = {
   /** Fraction of plot height occupied by peaks + gaps. */
   highLaneUtilization: 0.92,
   /** Crossings remaining after ordering (topology-hard cases still warn). */
-  residualCrossings: 3,
+  residualCrossings: 3
 } as const
 
 /**
@@ -23,10 +26,16 @@ export const PROCESS_SANKEY_QUALITY_THRESHOLDS = {
  * or the result of `computeProcessSankeyLayout`.
  */
 export function diagnoseProcessSankeyLayout(
-  layout: Pick<
-    ProcessSankeyLayout,
-    "layoutQuality" | "layoutQualityBefore" | "compressedPadding" | "crossingsAfter"
-  > | null | undefined,
+  layout:
+    | Pick<
+        ProcessSankeyLayout,
+        | "layoutQuality"
+        | "layoutQualityBefore"
+        | "compressedPadding"
+        | "crossingsAfter"
+      >
+    | null
+    | undefined
 ): Diagnosis[] {
   if (!layout?.layoutQuality) return []
   const out: Diagnosis[] = []
@@ -38,27 +47,30 @@ export function diagnoseProcessSankeyLayout(
       severity: "warning",
       code: "PROCESS_SANKEY_COMPRESSED_PADDING",
       message: "Lane gaps were compressed to fit peaks into the plot height.",
-      fix: "Increase height, lower maxValueScale, use packing=\"reuse\", or reduce concurrent peaks.",
-    })
-  }
-
-  if (q.transitOcclusion >= PROCESS_SANKEY_QUALITY_THRESHOLDS.highTransitOcclusion) {
-    out.push({
-      severity: "warning",
-      code: "PROCESS_SANKEY_HIGH_TRANSIT",
-      message: `High transit occlusion (${q.transitOcclusion.toFixed(1)}) — ribbons cross dense intermediate lanes.`,
-      fix: "Try laneOrder=\"crossing-min+inside-out\", packing=\"reuse\", or lanePlacement=\"hug\" with a modest maxValueScale.",
+      fix: 'Increase height, lower maxValueScale, use packing="reuse", or reduce concurrent peaks.'
     })
   }
 
   if (
-    q.verticalUtilization >= PROCESS_SANKEY_QUALITY_THRESHOLDS.highLaneUtilization
+    q.transitOcclusion >= PROCESS_SANKEY_QUALITY_THRESHOLDS.highTransitOcclusion
+  ) {
+    out.push({
+      severity: "warning",
+      code: "PROCESS_SANKEY_HIGH_TRANSIT",
+      message: `High transit occlusion (${q.transitOcclusion.toFixed(1)}) — ribbons cross dense intermediate lanes.`,
+      fix: 'Try laneOrder="crossing-min+inside-out", packing="reuse", or lanePlacement="hug" with a modest maxValueScale.'
+    })
+  }
+
+  if (
+    q.verticalUtilization >=
+    PROCESS_SANKEY_QUALITY_THRESHOLDS.highLaneUtilization
   ) {
     out.push({
       severity: "warning",
       code: "PROCESS_SANKEY_HIGH_UTILIZATION",
       message: `Lane utilization is ${Math.round(q.verticalUtilization * 100)}% of plot height.`,
-      fix: "Increase chart height or cap band scale with maxValueScale.",
+      fix: "Increase chart height or cap band scale with maxValueScale."
     })
   }
 
@@ -70,9 +82,11 @@ export function diagnoseProcessSankeyLayout(
     out.push({
       severity: "warning",
       code: "PROCESS_SANKEY_RESIDUAL_CROSSINGS",
-      message: `Ordering left ${crossings} edge-pair crossings` +
-        (before ? ` (from ${before.crossings})` : "") + ".",
-      fix: "Prefer laneOrder=\"crossing-min\" or \"crossing-min+inside-out\"; check for unavoidable fan-outs.",
+      message:
+        `Ordering left ${crossings} edge-pair crossings` +
+        (before ? ` (from ${before.crossings})` : "") +
+        ".",
+      fix: 'Prefer laneOrder="crossing-min" or "crossing-min+inside-out"; check for unavoidable fan-outs.'
     })
   }
 
@@ -81,10 +95,17 @@ export function diagnoseProcessSankeyLayout(
 
 /** One-paragraph layout summary for interrogation / agent grounding. */
 export function explainProcessSankeyLayout(
-  layout: Pick<
-    ProcessSankeyLayout,
-    "layoutQuality" | "layoutQualityBefore" | "compressedPadding" | "slots" | "crossingsAfter"
-  > | null | undefined,
+  layout:
+    | Pick<
+        ProcessSankeyLayout,
+        | "layoutQuality"
+        | "layoutQualityBefore"
+        | "compressedPadding"
+        | "slots"
+        | "crossingsAfter"
+      >
+    | null
+    | undefined
 ): string | null {
   if (!layout?.layoutQuality) return null
   const q = layout.layoutQuality
@@ -98,13 +119,17 @@ export function explainProcessSankeyLayout(
     `Pixel path length ${before ? `${Math.round(before.pixelLength)} → ` : ""}${Math.round(q.pixelLength)}.`,
     `Transit occlusion ${before ? `${before.transitOcclusion.toFixed(1)} → ` : ""}${q.transitOcclusion.toFixed(1)}.`,
     `Lane utilization ${Math.round(q.verticalUtilization * 100)}%.`,
-    layout.compressedPadding ? "Lane gaps were compressed to fit the plot." : null,
+    layout.compressedPadding
+      ? "Lane gaps were compressed to fit the plot."
+      : null
   ].filter(Boolean)
   return parts.join(" ")
 }
 
 /** Prop-only checks when a layout has not been run yet. */
-export function diagnoseProcessSankeyProps(props: Record<string, unknown>): Diagnosis[] {
+export function diagnoseProcessSankeyProps(
+  props: Record<string, unknown>
+): Diagnosis[] {
   const out: Diagnosis[] = []
   const domain = props.domain
   if (domain == null) {
@@ -112,7 +137,7 @@ export function diagnoseProcessSankeyProps(props: Record<string, unknown>): Diag
       severity: "error",
       code: "PROCESS_SANKEY_MISSING_DOMAIN",
       message: "ProcessSankey requires domain: [tStart, tEnd].",
-      fix: "Pass domain={[start, end]} as numbers or Date-compatible values.",
+      fix: "Pass domain={[start, end]} as numbers or Date-compatible values."
     })
   } else if (
     !Array.isArray(domain) ||
@@ -124,7 +149,7 @@ export function diagnoseProcessSankeyProps(props: Record<string, unknown>): Diag
       severity: "error",
       code: "PROCESS_SANKEY_BAD_DOMAIN",
       message: "domain must be a 2-tuple of finite times.",
-      fix: "Use domain={[t0, t1]} with t0 <= t1.",
+      fix: "Use domain={[t0, t1]} with t0 <= t1."
     })
   }
 
@@ -135,8 +160,9 @@ export function diagnoseProcessSankeyProps(props: Record<string, unknown>): Diag
       out.push({
         severity: "warning",
         code: "PROCESS_SANKEY_EDGE_TIMES",
-        message: "Edges should carry startTime and endTime for temporal layout.",
-        fix: "Add startTime/endTime fields or set startTimeAccessor/endTimeAccessor.",
+        message:
+          "Edges should carry startTime and endTime for temporal layout.",
+        fix: "Add startTime/endTime fields or set startTimeAccessor/endTimeAccessor."
       })
     }
   }
@@ -148,17 +174,21 @@ export function diagnoseProcessSankeyProps(props: Record<string, unknown>): Diag
       severity: "warning",
       code: "PROCESS_SANKEY_LABEL_DENSITY",
       message: `showLabels={true} with ${nodeCount} nodes may overcrowd the plot.`,
-      fix: "Use showLabels=\"auto\" with optional labelPriorityAccessor / maxLabels.",
+      fix: 'Use showLabels="auto" with optional labelPriorityAccessor / maxLabels.'
     })
   }
 
   const edgeCount = Array.isArray(edges) ? edges.length : 0
-  if (edgeCount >= 80 && props.layoutExecution == null && props.packing !== "off") {
+  if (
+    edgeCount >= 80 &&
+    props.layoutExecution == null &&
+    props.packing !== "off"
+  ) {
     out.push({
       severity: "warning",
       code: "PROCESS_SANKEY_WORKER_HINT",
       message: "Dense ProcessSankey layouts benefit from worker packing/order.",
-      fix: "layoutExecution defaults to \"auto\"; set layoutExecution=\"worker\" or raise layoutWorkerThreshold deliberately.",
+      fix: 'layoutExecution defaults to "auto"; set layoutExecution="worker" or raise layoutWorkerThreshold deliberately.'
     })
   }
 

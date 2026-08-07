@@ -57,7 +57,16 @@ type CSSVarCandidate = {
 }
 
 const THEME_CANDIDATES: Record<
-  "background" | "border" | "danger" | "focus" | "grid" | "primary" | "success" | "text" | "textSecondary" | "warning",
+  | "background"
+  | "border"
+  | "danger"
+  | "focus"
+  | "grid"
+  | "primary"
+  | "success"
+  | "text"
+  | "textSecondary"
+  | "warning",
   CSSVarCandidate
 > = {
   background: {
@@ -134,7 +143,9 @@ export function physicsCanvasColorWithAlpha(
   }
   const rgb = trimmed.match(/^rgb\s*\(\s*([^)]+?)\s*\)$/i)
   if (rgb) return `rgba(${rgb[1]}, ${alpha})`
-  const rgba = trimmed.match(/^rgba\s*\(\s*([^,]+,\s*[^,]+,\s*[^,]+),\s*[^)]+\)$/i)
+  const rgba = trimmed.match(
+    /^rgba\s*\(\s*([^,]+,\s*[^,]+,\s*[^,]+),\s*[^)]+\)$/i
+  )
   if (rgba) return `rgba(${rgba[1]}, ${alpha})`
   return trimmed
 }
@@ -154,11 +165,7 @@ export function resolvePhysicsCanvasTheme(
   const border = readCSSVar(ctx, style, THEME_CANDIDATES.border)
   const background = readCSSVar(ctx, style, THEME_CANDIDATES.background)
   const text = readCSSVar(ctx, style, THEME_CANDIDATES.text)
-  const textSecondary = readCSSVar(
-    ctx,
-    style,
-    THEME_CANDIDATES.textSecondary
-  )
+  const textSecondary = readCSSVar(ctx, style, THEME_CANDIDATES.textSecondary)
   const focus = readCSSVar(ctx, style, THEME_CANDIDATES.focus)
   const grid = readCSSVar(ctx, style, THEME_CANDIDATES.grid)
 

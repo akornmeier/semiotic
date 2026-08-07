@@ -9,7 +9,8 @@ export const MinimapChartCapability: ChartCapability = {
   numericContracts: BUILT_IN_NUMERIC_CONTRACTS.MinimapChart,
 
   fits: (profile) => {
-    if (profile.rowCount < 30) return "minimap pays off only on long sequences (30+ rows)"
+    if (profile.rowCount < 30)
+      return "minimap pays off only on long sequences (30+ rows)"
     if (!profile.primary.x) return "needs an ordered x field"
     if (!profile.primary.y) return "needs a numeric y field"
     if (profile.xProvenance === "scatter" && !profile.monotonicX) {
@@ -19,15 +20,17 @@ export const MinimapChartCapability: ChartCapability = {
   },
 
   intentScores: {
-    "trend": 4,
+    trend: 4,
     "change-detection": 4,
-    "outlier-detection": 3,
+    "outlier-detection": 3
   },
 
   buildProps: (profile) => ({
     data: profile.data,
     xAccessor: profile.primary.x,
     yAccessor: profile.primary.y,
-    ...(profile.hasTimeAxis && profile.primary.x === profile.primary.time ? { xScaleType: "time" } : {}),
-  }),
+    ...(profile.hasTimeAxis && profile.primary.x === profile.primary.time
+      ? { xScaleType: "time" }
+      : {})
+  })
 }

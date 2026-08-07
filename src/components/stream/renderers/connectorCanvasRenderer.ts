@@ -1,4 +1,9 @@
-import type { OrdinalSceneNode, OrdinalScales, OrdinalLayout, ConnectorSceneNode } from "../ordinalTypes"
+import type {
+  OrdinalSceneNode,
+  OrdinalScales,
+  OrdinalLayout,
+  ConnectorSceneNode
+} from "../ordinalTypes"
 import { resolveCSSColor } from "./resolveCSSColor"
 import { resolveCanvasFill, coerceCanvasFill } from "./canvasRenderHelpers"
 
@@ -8,7 +13,9 @@ export const connectorCanvasRenderer = (
   _scales: OrdinalScales,
   _layout: OrdinalLayout
 ): void => {
-  const connectorNodes = nodes.filter((n): n is ConnectorSceneNode => n.type === "connector")
+  const connectorNodes = nodes.filter(
+    (n): n is ConnectorSceneNode => n.type === "connector"
+  )
   if (connectorNodes.length === 0) return
 
   // Group connectors by their group key so we can draw filled polygons
@@ -49,9 +56,10 @@ export const connectorCanvasRenderer = (
       // Fall back to the fill for the stroke: resolveCanvasFill returns "" for
       // an absent fill (falsy → next branch), a resolved color for a string,
       // and the pattern for a hatch/CanvasPattern fill.
-      ctx.strokeStyle = resolveCSSColor(ctx, node.style.stroke)
-        || resolveCanvasFill(ctx, node.style.fill, "")
-        || resolveCSSColor(ctx, "var(--semiotic-border, #999)")!
+      ctx.strokeStyle =
+        resolveCSSColor(ctx, node.style.stroke) ||
+        resolveCanvasFill(ctx, node.style.fill, "") ||
+        resolveCSSColor(ctx, "var(--semiotic-border, #999)")!
       ctx.lineWidth = node.style.strokeWidth || 1
       ctx.globalAlpha = node.style.opacity ?? 0.5
       ctx.stroke()

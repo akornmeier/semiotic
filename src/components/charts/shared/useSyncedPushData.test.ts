@@ -1,6 +1,10 @@
 import { describe, it, expect } from "vitest"
 import { renderHook } from "@testing-library/react"
-import { syncPushBuffer, useSyncedPushData, type SyncedPushHandle } from "./useSyncedPushData"
+import {
+  syncPushBuffer,
+  useSyncedPushData,
+  type SyncedPushHandle
+} from "./useSyncedPushData"
 
 type Row = { id: string; v: number }
 
@@ -10,7 +14,7 @@ function makeHandle(overrides: Partial<SyncedPushHandle<Row>> = {}) {
     pushMany: [] as Row[][],
     update: [] as Array<[string, (d: Row) => Row]>,
     remove: [] as Array<string | string[]>,
-    clear: 0,
+    clear: 0
   }
   const handle: SyncedPushHandle<Row> = {
     push: (d) => calls.push.push(d),
@@ -20,7 +24,7 @@ function makeHandle(overrides: Partial<SyncedPushHandle<Row>> = {}) {
     clear: () => {
       calls.clear += 1
     },
-    ...overrides,
+    ...overrides
   }
   return { handle, calls }
 }
@@ -30,7 +34,10 @@ const byId = (row: Row) => row.id
 describe("syncPushBuffer", () => {
   it("pushes all rows on first sync via pushMany", () => {
     const { handle, calls } = makeHandle()
-    const rows: Row[] = [{ id: "a", v: 1 }, { id: "b", v: 2 }]
+    const rows: Row[] = [
+      { id: "a", v: 1 },
+      { id: "b", v: 2 }
+    ]
     const map = syncPushBuffer(handle, new Map(), rows, byId)
     expect(calls.pushMany).toEqual([rows])
     expect(calls.push).toEqual([])
@@ -80,7 +87,10 @@ describe("syncPushBuffer", () => {
 
   it("uses push() per row when pushMany is unavailable", () => {
     const { handle, calls } = makeHandle({ pushMany: undefined })
-    const rows: Row[] = [{ id: "a", v: 1 }, { id: "b", v: 2 }]
+    const rows: Row[] = [
+      { id: "a", v: 1 },
+      { id: "b", v: 2 }
+    ]
     syncPushBuffer(handle, new Map(), rows, byId)
     expect(calls.push).toEqual(rows)
   })
@@ -99,12 +109,17 @@ describe("useSyncedPushData", () => {
     const ref = { current: handle } as React.RefObject<typeof handle>
     const { rerender } = renderHook(
       ({ data }: { data: Row[] }) => useSyncedPushData(ref, data, { id: "id" }),
-      { initialProps: { data: [{ id: "a", v: 1 }] as Row[] } },
+      { initialProps: { data: [{ id: "a", v: 1 }] as Row[] } }
     )
     expect(calls.clear).toBe(1) // null → handle counts as a reset
     expect(calls.pushMany).toEqual([[{ id: "a", v: 1 }]])
 
-    rerender({ data: [{ id: "a", v: 1 }, { id: "b", v: 2 }] })
+    rerender({
+      data: [
+        { id: "a", v: 1 },
+        { id: "b", v: 2 }
+      ]
+    })
     expect(calls.clear).toBe(1) // no extra clear on a plain data change
     expect(calls.pushMany).toEqual([[{ id: "a", v: 1 }], [{ id: "b", v: 2 }]])
   })
@@ -115,7 +130,9 @@ describe("useSyncedPushData", () => {
     const { rerender } = renderHook(
       ({ data, resetKey }: { data: Row[]; resetKey: string }) =>
         useSyncedPushData(ref, data, { id: "id", resetKey }),
-      { initialProps: { data: [{ id: "a", v: 1 }] as Row[], resetKey: "light" } },
+      {
+        initialProps: { data: [{ id: "a", v: 1 }] as Row[], resetKey: "light" }
+      }
     )
     expect(calls.clear).toBe(1)
     rerender({ data: [{ id: "a", v: 1 }], resetKey: "dark" })
@@ -123,9 +140,13 @@ describe("useSyncedPushData", () => {
   })
 
   it("no-ops safely when the ref is not yet attached", () => {
-    const ref = { current: null } as React.RefObject<SyncedPushHandle<Row> | null>
+    const ref = {
+      current: null
+    } as React.RefObject<SyncedPushHandle<Row> | null>
     expect(() =>
-      renderHook(() => useSyncedPushData(ref, [{ id: "a", v: 1 }] as Row[], { id: "id" })),
+      renderHook(() =>
+        useSyncedPushData(ref, [{ id: "a", v: 1 }] as Row[], { id: "id" })
+      )
     ).not.toThrow()
   })
 })

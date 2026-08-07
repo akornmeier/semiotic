@@ -10,7 +10,7 @@ import {
   interpolateBrBG,
   interpolateRdYlBu,
   interpolateRdYlGn,
-  interpolateSpectral,
+  interpolateSpectral
 } from "./colorPalettes"
 import type { Datum } from "./datumTypes"
 
@@ -22,7 +22,7 @@ const DIVERGING_INTERPOLATORS: Record<string, (t: number) => string> = {
   BrBG: interpolateBrBG,
   RdYlBu: interpolateRdYlBu,
   RdYlGn: interpolateRdYlGn,
-  Spectral: interpolateSpectral,
+  Spectral: interpolateSpectral
 }
 
 // ── Types ─────────────────────────────────────────────────────────────
@@ -46,7 +46,7 @@ export const NEUTRAL_POS = "__likert_neutral_pos"
 
 export function resolveAccessorFn<T>(
   accessor: string | ((d: Datum) => T) | undefined,
-  fallback: string,
+  fallback: string
 ): (d: Datum) => T {
   if (typeof accessor === "function") return accessor
   const key = (accessor as string) || fallback
@@ -69,7 +69,10 @@ export function resolveAccessorFn<T>(
  *
  * Interpolates from red → gray → blue for odd, red → blue for even.
  */
-export function defaultDivergingScheme(n: number, themeDivergingSchemeName?: string): string[] {
+export function defaultDivergingScheme(
+  n: number,
+  themeDivergingSchemeName?: string
+): string[] {
   if (n <= 0) return []
 
   // Path A: named diverging scheme from the theme.
@@ -98,11 +101,25 @@ export function defaultDivergingScheme(n: number, themeDivergingSchemeName?: str
   const result: string[] = []
 
   for (let i = 0; i < halfSize; i++) {
-    result.push(negColors[Math.min(Math.floor(i * negColors.length / halfSize), negColors.length - 1)])
+    result.push(
+      negColors[
+        Math.min(
+          Math.floor((i * negColors.length) / halfSize),
+          negColors.length - 1
+        )
+      ]
+    )
   }
   if (isOdd) result.push(neutral)
   for (let i = 0; i < halfSize; i++) {
-    result.push(posColors[Math.min(Math.floor(i * posColors.length / halfSize), posColors.length - 1)])
+    result.push(
+      posColors[
+        Math.min(
+          Math.floor((i * posColors.length) / halfSize),
+          posColors.length - 1
+        )
+      ]
+    )
   }
 
   return result
@@ -116,7 +133,7 @@ export function aggregateData(
   getCat: (d: Datum) => string,
   getScore: ((d: Datum) => number) | null,
   getLevel: ((d: Datum) => string) | null,
-  getCount: ((d: Datum) => number) | null,
+  getCount: ((d: Datum) => number) | null
 ): AggregatedRow[] {
   const counts = new Map<string, Map<string, number>>()
   const levelSet = new Set(levels)
@@ -131,7 +148,10 @@ export function aggregateData(
       if (score == null || !Number.isFinite(score)) continue
       if (!Number.isInteger(score)) {
         if (process.env.NODE_ENV !== "production") {
-          console.warn("[LikertChart] Ignoring non-integer Likert score:", score)
+          console.warn(
+            "[LikertChart] Ignoring non-integer Likert score:",
+            score
+          )
         }
         continue
       }
@@ -143,7 +163,10 @@ export function aggregateData(
       const level = getLevel(d)
       const count = getCount(d)
       if (!levelSet.has(level)) continue
-      catMap.set(level, (catMap.get(level) || 0) + (Number.isFinite(count) ? count : 0))
+      catMap.set(
+        level,
+        (catMap.get(level) || 0) + (Number.isFinite(count) ? count : 0)
+      )
     }
   }
 
@@ -162,7 +185,7 @@ export function aggregateData(
         __likertLevelLabel: level,
         __likertCount: count,
         __likertPct: (count / total) * 100,
-        __likertLevelIndex: li,
+        __likertLevelIndex: li
       })
     }
   }
@@ -172,7 +195,10 @@ export function aggregateData(
 
 // ── Diverging transforms ──────────────────────────────────────────────
 
-export function toDivergingValues(rows: AggregatedRow[], levels: string[]): AggregatedRow[] {
+export function toDivergingValues(
+  rows: AggregatedRow[],
+  levels: string[]
+): AggregatedRow[] {
   const n = levels.length
   const isOdd = n % 2 !== 0
   const midIdx = Math.floor(n / 2)
@@ -193,7 +219,10 @@ export function toDivergingValues(rows: AggregatedRow[], levels: string[]): Aggr
   return result
 }
 
-export function orderForDiverging(rows: AggregatedRow[], levels: string[]): AggregatedRow[] {
+export function orderForDiverging(
+  rows: AggregatedRow[],
+  levels: string[]
+): AggregatedRow[] {
   const n = levels.length
   const isOdd = n % 2 !== 0
   const midIdx = Math.floor(n / 2)
@@ -269,20 +298,42 @@ export function useLikertAggregation({
   levelAccessor,
   countAccessor,
   isDiverging,
-  frameRef,
+  frameRef
 }: UseLikertAggregationConfig): UseLikertAggregationResult {
   const isRawMode = !levelAccessor
-  const getCat = useMemo(() => resolveAccessorFn<string>(categoryAccessor, "question"), [categoryAccessor])
-  const getScore = useMemo(() => isRawMode ? resolveAccessorFn<number>(valueAccessor, "score") : null, [isRawMode, valueAccessor])
-  const getLevel = useMemo(() => !isRawMode ? resolveAccessorFn<string>(levelAccessor, "level") : null, [isRawMode, levelAccessor])
-  const getCount = useMemo(() => !isRawMode ? resolveAccessorFn<number>(countAccessor, "count") : null, [isRawMode, countAccessor])
+  const getCat = useMemo(
+    () => resolveAccessorFn<string>(categoryAccessor, "question"),
+    [categoryAccessor]
+  )
+  const getScore = useMemo(
+    () =>
+      isRawMode ? resolveAccessorFn<number>(valueAccessor, "score") : null,
+    [isRawMode, valueAccessor]
+  )
+  const getLevel = useMemo(
+    () =>
+      !isRawMode ? resolveAccessorFn<string>(levelAccessor, "level") : null,
+    [isRawMode, levelAccessor]
+  )
+  const getCount = useMemo(
+    () =>
+      !isRawMode ? resolveAccessorFn<number>(countAccessor, "count") : null,
+    [isRawMode, countAccessor]
+  )
 
   const accumulatorRef = useRef<Datum[]>([])
 
   const processedData = useMemo(() => {
     const safeData = data || []
     if (safeData.length === 0) return []
-    let agg = aggregateData(safeData, levels, getCat, getScore, getLevel, getCount)
+    let agg = aggregateData(
+      safeData,
+      levels,
+      getCat,
+      getScore,
+      getLevel,
+      getCount
+    )
     if (isDiverging) {
       agg = toDivergingValues(agg, levels)
       agg = orderForDiverging(agg, levels)
@@ -290,18 +341,28 @@ export function useLikertAggregation({
     return agg
   }, [data, levels, getCat, getScore, getLevel, getCount, isDiverging])
 
-  const reAggregate = useCallback((rawData: Datum[]) => {
-    let agg = aggregateData(rawData, levels, getCat, getScore, getLevel, getCount)
-    if (isDiverging) {
-      agg = toDivergingValues(agg, levels)
-      agg = orderForDiverging(agg, levels)
-    }
-    // `replace()` routes through bounded ingest, which preserves the
-    // store's prevPositionMap so the transition system can animate
-    // from the old percentages to the new ones. `clear() + pushMany()`
-    // would wipe prevPositionMap and skip the animation entirely.
-    frameRef.current?.replace(agg)
-  }, [levels, getCat, getScore, getLevel, getCount, isDiverging, frameRef])
+  const reAggregate = useCallback(
+    (rawData: Datum[]) => {
+      let agg = aggregateData(
+        rawData,
+        levels,
+        getCat,
+        getScore,
+        getLevel,
+        getCount
+      )
+      if (isDiverging) {
+        agg = toDivergingValues(agg, levels)
+        agg = orderForDiverging(agg, levels)
+      }
+      // `replace()` routes through bounded ingest, which preserves the
+      // store's prevPositionMap so the transition system can animate
+      // from the old percentages to the new ones. `clear() + pushMany()`
+      // would wipe prevPositionMap and skip the animation entirely.
+      frameRef.current?.replace(agg)
+    },
+    [levels, getCat, getScore, getLevel, getCount, isDiverging, frameRef]
+  )
 
   return { processedData, reAggregate, accumulatorRef }
 }

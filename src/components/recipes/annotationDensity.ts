@@ -88,13 +88,17 @@ export function annotationBudget(
   height: number,
   config: AnnotationDensityConfig = {}
 ): number {
-  if (typeof config.maxAnnotations === "number" && Number.isFinite(config.maxAnnotations)) {
+  if (
+    typeof config.maxAnnotations === "number" &&
+    Number.isFinite(config.maxAnnotations)
+  ) {
     return Math.max(0, Math.floor(config.maxAnnotations))
   }
   if (!(width > 0) || !(height > 0)) return Infinity
-  const per = config.areaPerAnnotation && config.areaPerAnnotation > 0
-    ? config.areaPerAnnotation
-    : DEFAULT_AREA_PER_ANNOTATION
+  const per =
+    config.areaPerAnnotation && config.areaPerAnnotation > 0
+      ? config.areaPerAnnotation
+      : DEFAULT_AREA_PER_ANNOTATION
   return Math.max(1, Math.round((width * height) / per))
 }
 
@@ -111,11 +115,20 @@ function priority(a: Datum): number {
   }
 
   switch (a?.lifecycle?.freshness) {
-    case "fresh": p += 8; break
-    case "aging": p += 4; break
-    case "stale": p += 1; break
-    case "expired": p -= 200; break
-    default: break
+    case "fresh":
+      p += 8
+      break
+    case "aging":
+      p += 4
+      break
+    case "stale":
+      p += 1
+      break
+    case "expired":
+      p -= 200
+      break
+    default:
+      break
   }
   return p
 }
@@ -125,13 +138,19 @@ function priority(a: Datum): number {
  * given a note budget. Pure and deterministic; preserves author order within
  * each returned array.
  */
-export function annotationDensity(options: AnnotationDensityOptions): AnnotationDensityResult {
+export function annotationDensity(
+  options: AnnotationDensityOptions
+): AnnotationDensityResult {
   const { annotations, width, height } = options
   const minVisible = Math.max(0, options.minVisible ?? DEFAULT_MIN_VISIBLE)
   const budget = annotationBudget(width, height, options)
 
   // Tag each annotation with its author index so we can restore order.
-  const indexed = annotations.map((annotation, index) => ({ annotation, index, note: isNote(annotation) }))
+  const indexed = annotations.map((annotation, index) => ({
+    annotation,
+    index,
+    note: isNote(annotation)
+  }))
   const noteEntries = indexed.filter((e) => e.note)
 
   // Nothing to manage: no notes, or the budget covers them all.
@@ -144,7 +163,10 @@ export function annotationDensity(options: AnnotationDensityOptions): Annotation
   const forced = noteEntries.filter((e) => isFloor(e.annotation))
   const rest = noteEntries
     .filter((e) => !isFloor(e.annotation))
-    .sort((a, b) => priority(b.annotation) - priority(a.annotation) || a.index - b.index)
+    .sort(
+      (a, b) =>
+        priority(b.annotation) - priority(a.annotation) || a.index - b.index
+    )
 
   const slots = Math.max(0, budget - forced.length)
   const neededForMin = Math.max(0, minVisible - forced.length)
@@ -152,7 +174,7 @@ export function annotationDensity(options: AnnotationDensityOptions): Annotation
 
   const keptIndices = new Set<number>([
     ...forced.map((e) => e.index),
-    ...rest.slice(0, keepCount).map((e) => e.index),
+    ...rest.slice(0, keepCount).map((e) => e.index)
   ])
 
   const visible: Datum[] = []

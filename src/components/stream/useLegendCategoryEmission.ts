@@ -7,7 +7,10 @@ import {
 } from "./categoryDomain"
 
 /** Keep legend-category callbacks stable while reading the latest frame props. */
-export function useLegendCategoryEmission<TStore extends object, TDatum extends Datum = Datum>(
+export function useLegendCategoryEmission<
+  TStore extends object,
+  TDatum extends Datum = Datum
+>(
   storeRef: RefObject<TStore | null>,
   accessor: CategoryDomainAccessor<TDatum> | undefined,
   onChange: ((categories: string[]) => void) | undefined,

@@ -1,8 +1,6 @@
 import type { PhysicsBodyState } from "./PhysicsKernel"
 import { valueAtPath, matchesPhysicsBodyFilter } from "./PhysicsKernel"
-import type {
-  PhysicsController
-} from "./PhysicsControllers"
+import type { PhysicsController } from "./PhysicsControllers"
 import type { StreamPhysicsBodyForceContext } from "./StreamPhysicsFrame"
 import type {
   DependencyGateOptions,
@@ -35,7 +33,9 @@ export function createServiceResourcePoolController(
     ...resource,
     bodyId: resource.bodyId ?? resource.id
   }))
-  const resourceByBodyId = new Map(resources.map((resource) => [resource.bodyId, resource]))
+  const resourceByBodyId = new Map(
+    resources.map((resource) => [resource.bodyId, resource])
+  )
   const assignmentByCaseId = new Map<string, ServiceResourceAssignment>()
   const assignmentByResourceId = new Map<string, ServiceResourceAssignment>()
   const assignmentForce = options.assignmentForce ?? 0.45
@@ -61,7 +61,9 @@ export function createServiceResourcePoolController(
     assign: (caseBodyId) => {
       const existing = assignmentByCaseId.get(caseBodyId)
       if (existing) return existing
-      const resource = resources.find((candidate) => !assignmentByResourceId.has(candidate.id))
+      const resource = resources.find(
+        (candidate) => !assignmentByResourceId.has(candidate.id)
+      )
       if (!resource) return null
       const assignment: ServiceResourceAssignment = {
         resourceId: resource.id,
@@ -85,9 +87,15 @@ export function createServiceResourcePoolController(
     getAssignment: (caseBodyId) => assignmentByCaseId.get(caseBodyId),
     tick: (ctx) => {
       currentTime = Math.max(currentTime, ctx.elapsed)
-      bodiesById = new Map(ctx.controls.readBodies().map((body) => [body.id, body]))
+      bodiesById = new Map(
+        ctx.controls.readBodies().map((body) => [body.id, body])
+      )
       for (const [caseBodyId, assignment] of assignmentByCaseId) {
-        if (bodiesById.has(caseBodyId) && bodiesById.has(assignment.resourceBodyId)) continue
+        if (
+          bodiesById.has(caseBodyId) &&
+          bodiesById.has(assignment.resourceBodyId)
+        )
+          continue
         assignmentByCaseId.delete(caseBodyId)
         assignmentByResourceId.delete(assignment.resourceId)
         metricRevision += 1
@@ -98,11 +106,20 @@ export function createServiceResourcePoolController(
       const resource = resourceByBodyId.get(context.body.id)
       if (resource) {
         const assignment = assignmentByResourceId.get(resource.id)
-        const target = assignment ? bodiesById.get(assignment.caseBodyId) : undefined
-        const targetX = target ? target.x + (assignmentOffset.x ?? 0) : resource.home.x
-        const targetY = target ? target.y + (assignmentOffset.y ?? 0) : resource.home.y
+        const target = assignment
+          ? bodiesById.get(assignment.caseBodyId)
+          : undefined
+        const targetX = target
+          ? target.x + (assignmentOffset.x ?? 0)
+          : resource.home.x
+        const targetY = target
+          ? target.y + (assignmentOffset.y ?? 0)
+          : resource.home.y
         const force = assignment ? assignmentForce : returnForce
-        return { x: (targetX - context.body.x) * force, y: (targetY - context.body.y) * force }
+        return {
+          x: (targetX - context.body.x) * force,
+          y: (targetY - context.body.y) * force
+        }
       }
       const assignment = assignmentByCaseId.get(context.body.id)
       if (!assignment || caseAttraction <= 0) return null
@@ -124,10 +141,15 @@ export interface ServiceLevelController extends PhysicsController {
   getSnapshot: () => ServiceLevelSnapshot
 }
 
-function deadlineFor(body: PhysicsBodyState, options: ServiceLevelControllerOptions): number {
-  const raw = typeof options.deadlineAccessor === "function"
-    ? options.deadlineAccessor(body)
-    : valueAtPath(body.datum, options.deadlineAccessor) ?? valueAtPath(body, options.deadlineAccessor)
+function deadlineFor(
+  body: PhysicsBodyState,
+  options: ServiceLevelControllerOptions
+): number {
+  const raw =
+    typeof options.deadlineAccessor === "function"
+      ? options.deadlineAccessor(body)
+      : (valueAtPath(body.datum, options.deadlineAccessor) ??
+        valueAtPath(body, options.deadlineAccessor))
   return Number.isFinite(Number(raw)) ? Math.max(0, Number(raw)) : 0
 }
 
@@ -161,7 +183,12 @@ export function createServiceLevelController(
     continuous: true,
     protect: (bodyId) => {
       const caseInfo = cases.get(bodyId)
-      if (!caseInfo || caseInfo.completedAt != null || caseInfo.state === "unhappy") return false
+      if (
+        !caseInfo ||
+        caseInfo.completedAt != null ||
+        caseInfo.state === "unhappy"
+      )
+        return false
       update({ ...caseInfo, state: "protected", protectedAt: currentTime })
       return true
     },
@@ -173,23 +200,34 @@ export function createServiceLevelController(
         if (!matchesPhysicsBodyFilter(body, options.bodyFilter)) continue
         if (!cases.has(body.id)) {
           const deadline = deadlineFor(body, options)
-          update({ bodyId: body.id, openedAt: currentTime, deadlineAt: currentTime + deadline, state: "waiting" })
+          update({
+            bodyId: body.id,
+            openedAt: currentTime,
+            deadlineAt: currentTime + deadline,
+            state: "waiting"
+          })
         }
         const caseInfo = cases.get(body.id)
         if (!caseInfo || caseInfo.completedAt != null) continue
         const inCompletion = options.completionRegionId
-          ? ctx.getRegionState(body.id)?.activeRegionIds.includes(options.completionRegionId)
+          ? ctx
+              .getRegionState(body.id)
+              ?.activeRegionIds.includes(options.completionRegionId)
           : false
         if (inCompletion) {
           complete(body.id)
-        } else if (caseInfo.state === "waiting" && currentTime >= caseInfo.deadlineAt) {
+        } else if (
+          caseInfo.state === "waiting" &&
+          currentTime >= caseInfo.deadlineAt
+        ) {
           update({ ...caseInfo, state: "unhappy" })
         }
       }
     },
     getSnapshot: () => {
       const values = Array.from(cases.values())
-      const count = (state: ServiceLevelCaseState) => values.filter((value) => value.state === state).length
+      const count = (state: ServiceLevelCaseState) =>
+        values.filter((value) => value.state === state).length
       return {
         total: values.length,
         waiting: count("waiting"),
@@ -233,8 +271,11 @@ export function createDependencyGateController(
       const bodies = ctx.controls.readBodies()
       const present = new Map(bodies.map((body) => [body.id, body]))
       for (const body of bodies) {
-        const inside = ctx.getRegionState(body.id)?.activeRegionIds.includes(options.regionId)
-        if (!inside || !matchesPhysicsBodyFilter(body, options.bodyFilter)) continue
+        const inside = ctx
+          .getRegionState(body.id)
+          ?.activeRegionIds.includes(options.regionId)
+        if (!inside || !matchesPhysicsBodyFilter(body, options.bodyFilter))
+          continue
         if (!open && !held.has(body.id)) {
           held.add(body.id)
           metricRevision += 1
@@ -245,7 +286,11 @@ export function createDependencyGateController(
         for (const bodyId of held) {
           const body = present.get(bodyId)
           if (!body) continue
-          ctx.controls.applyImpulse(bodyId, options.releaseImpulse?.x ?? 86, options.releaseImpulse?.y ?? 0)
+          ctx.controls.applyImpulse(
+            bodyId,
+            options.releaseImpulse?.x ?? 86,
+            options.releaseImpulse?.y ?? 0
+          )
           released += 1
           options.onReleased?.(body)
         }
@@ -269,9 +314,12 @@ export function createDependencyGateController(
     }),
     bodyForce: (context: StreamPhysicsBodyForceContext) => {
       if (open || !held.has(context.body.id)) return null
-      const region = context.regions?.find((candidate) => candidate.id === options.regionId)
+      const region = context.regions?.find(
+        (candidate) => candidate.id === options.regionId
+      )
       const shape = region?.shape
-      if (!shape || shape.type !== "aabb") return { x: -context.body.vx * 0.8, y: -context.body.vy * 0.8 }
+      if (!shape || shape.type !== "aabb")
+        return { x: -context.body.vx * 0.8, y: -context.body.vy * 0.8 }
       const force = options.holdForce ?? 0.4
       return {
         x: (shape.x - context.body.x) * force - context.body.vx * 0.45,

@@ -14,11 +14,19 @@ let lastXYFrameProps = {} as CapturedXYFrameProps
 vi.mock("../../stream/StreamXYFrame", () => {
   return {
     __esModule: true,
-    default: React.forwardRef<Partial<StreamXYFrameHandle>, CapturedXYFrameProps>((props, _ref) => {
+    default: React.forwardRef<
+      Partial<StreamXYFrameHandle>,
+      CapturedXYFrameProps
+    >((props, _ref) => {
       lastXYFrameProps = props
       // Match the real frame's DOM shape (canvas inside frame div) so the
       // pre-existing smoke tests that check for <canvas> continue to pass.
-      return <div className="stream-xy-frame"><canvas /><svg /></div>
+      return (
+        <div className="stream-xy-frame">
+          <canvas />
+          <svg />
+        </div>
+      )
     })
   }
 })
@@ -34,8 +42,11 @@ describe("Scatterplot", () => {
   ]
 
   let cleanup: () => void
-  beforeEach(() => { cleanup = setupCanvasMock() })
-  afterEach(() => { cleanup()
+  beforeEach(() => {
+    cleanup = setupCanvasMock()
+  })
+  afterEach(() => {
+    cleanup()
   })
 
   it("renders without crashing with minimal props", () => {
@@ -69,9 +80,10 @@ describe("Scatterplot", () => {
           </TooltipProvider>
         )
       ).not.toThrow()
-      const hookErr = errSpy.mock.calls.some((c) =>
-        String(c[0]).includes("Rendered more hooks") ||
-        String(c[0]).includes("change in the order of Hooks")
+      const hookErr = errSpy.mock.calls.some(
+        (c) =>
+          String(c[0]).includes("Rendered more hooks") ||
+          String(c[0]).includes("change in the order of Hooks")
       )
       expect(hookErr).toBe(false)
     } finally {
@@ -121,11 +133,7 @@ describe("Scatterplot", () => {
   it("accepts xLabel and yLabel props", () => {
     const { container } = render(
       <TooltipProvider>
-        <Scatterplot
-          data={sampleData}
-          xLabel="Time"
-          yLabel="Value"
-        />
+        <Scatterplot data={sampleData} xLabel="Time" yLabel="Value" />
       </TooltipProvider>
     )
 
@@ -141,11 +149,7 @@ describe("Scatterplot", () => {
 
     const { container } = render(
       <TooltipProvider>
-        <Scatterplot
-          data={customData}
-          xAccessor="time"
-          yAccessor="value"
-        />
+        <Scatterplot data={customData} xAccessor="time" yAccessor="value" />
       </TooltipProvider>
     )
 
@@ -328,7 +332,7 @@ describe("Scatterplot", () => {
       expect(style).not.toHaveProperty("opacity")
     })
 
-    it("forwards axisExtent=\"exact\" to the frame via buildBaseMetadataProps", () => {
+    it('forwards axisExtent="exact" to the frame via buildBaseMetadataProps', () => {
       // Scatterplot uses the streamPropsHelpers broadcast path; verify
       // the helper picks up axisExtent and forwards it to the frame.
       render(
@@ -342,7 +346,7 @@ describe("Scatterplot", () => {
     it("point-level fill from colorBy still resolves alongside the top-level primitives", () => {
       const dataWithCat = [
         { x: 1, y: 10, cat: "A" },
-        { x: 2, y: 20, cat: "B" },
+        { x: 2, y: 20, cat: "B" }
       ]
       render(
         <TooltipProvider>
@@ -396,7 +400,10 @@ describe("Scatterplot", () => {
           <Scatterplot data={sampleData} regression="loess" />
         </TooltipProvider>
       )
-      expect(lastXYFrameProps.annotations[0]).toEqual({ type: "trend", method: "loess" })
+      expect(lastXYFrameProps.annotations[0]).toEqual({
+        type: "trend",
+        method: "loess"
+      })
     })
 
     it("forwards a full RegressionConfig object", () => {
@@ -404,7 +411,12 @@ describe("Scatterplot", () => {
         <TooltipProvider>
           <Scatterplot
             data={sampleData}
-            regression={{ method: "polynomial", order: 3, color: "#ef4444", label: "Cubic" }}
+            regression={{
+              method: "polynomial",
+              order: 3,
+              color: "#ef4444",
+              label: "Cubic"
+            }}
           />
         </TooltipProvider>
       )
@@ -413,7 +425,7 @@ describe("Scatterplot", () => {
         method: "polynomial",
         order: 3,
         color: "#ef4444",
-        label: "Cubic",
+        label: "Cubic"
       })
     })
 
@@ -444,7 +456,10 @@ describe("Scatterplot", () => {
           <Scatterplot data={sampleData} forecast={{ trainEnd: 2, steps: 3 }} />
         </TooltipProvider>
       )
-      expect(lastXYFrameProps).toMatchObject({ chartType: "scatter", data: sampleData })
+      expect(lastXYFrameProps).toMatchObject({
+        chartType: "scatter",
+        data: sampleData
+      })
     })
 
     it("accepts an anomaly prop without crashing", () => {
@@ -453,7 +468,10 @@ describe("Scatterplot", () => {
           <Scatterplot data={sampleData} anomaly={{ threshold: 2 }} />
         </TooltipProvider>
       )
-      expect(lastXYFrameProps).toMatchObject({ chartType: "scatter", data: sampleData })
+      expect(lastXYFrameProps).toMatchObject({
+        chartType: "scatter",
+        data: sampleData
+      })
     })
 
     it("forwards data to the frame untouched when forecast/anomaly are unset", () => {

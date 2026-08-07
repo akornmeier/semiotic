@@ -33,10 +33,7 @@ describe("process journey ledger", () => {
     ledger = updateProcessJourney(ledger, event("a", "impact", 1.4))
     ledger = updateProcessJourney(ledger, event("a", "activation", 1.8))
     ledger = updateProcessJourney(ledger, event("b", "discovery", 0.2))
-    const ignored = updateProcessJourney(
-      ledger,
-      event("b", "not-a-stage", 2)
-    )
+    const ignored = updateProcessJourney(ledger, event("b", "not-a-stage", 2))
     const rows = processJourneyRows(ledger)
 
     expect(ignored).toBe(ledger)

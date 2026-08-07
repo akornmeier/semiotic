@@ -48,10 +48,7 @@ import { NetworkSVGOverlay } from "./NetworkSVGOverlay"
 import { NetworkHtmlMarksLayer } from "./NetworkHtmlMarksLayer"
 import { isServerEnvironment } from "./SceneToSVG"
 import { NetworkSSRFrame } from "./NetworkSSRFrame"
-import {
-  useHydration,
-  useWasHydratingFromSSR
-} from "./useHydration"
+import { useHydration, useWasHydratingFromSSR } from "./useHydration"
 import { CanvasFrameBackground, useFrameCanvasHost } from "./useCanvasFrameHost"
 import { useStableShallow } from "./useStableShallow"
 import {
@@ -106,240 +103,99 @@ const DEFAULT_SIZE: [number, number] = [800, 600]
 
 // ── StreamNetworkFrame ─────────────────────────────────────────────────
 
-const StreamNetworkFrame = memo(forwardRef<
-  StreamNetworkFrameHandle,
-  StreamNetworkFrameProps
->(function StreamNetworkFrame(props, ref) {
-  const {
-    chartType,
-    nodes: nodesProp,
-    edges: edgesProp,
-    data: dataProp,
-    initialEdges,
-    nodeIDAccessor = "id",
-    sourceAccessor = "source",
-    targetAccessor = "target",
-    valueAccessor = "value",
-    edgeIdAccessor,
-    childrenAccessor,
-    hierarchySum,
-    orientation = "horizontal",
-    nodeAlign = "justify",
-    nodePaddingRatio = 0.05,
-    nodeWidth = 15,
-    iterations = 300,
-    forceStrength = 0.1,
-    layoutExecution = "auto",
-    layoutLoadingContent,
-    onLayoutStateChange,
-    padAngle = 0.01,
-    groupWidth = 20,
-    sortGroups,
-    edgeSort,
-    treeOrientation = "vertical",
-    edgeType = "curve",
-    padding,
-    paddingTop,
-    tensionConfig: tensionConfigProp,
-    showParticles = false,
-    particleStyle: particleStyleProp,
-    renderMode,
-    nodeStyle,
-    edgeStyle,
-    colorBy,
-    colorScheme = "category10",
-    edgeColorBy = "source",
-    edgeOpacity = 0.5,
-    colorByDepth = false,
-    nodeSize = 8,
-    nodeSizeRange = [5, 20],
-    nodeLabel,
-    showLabels = true,
-    labelMode,
-    size: sizeProp = DEFAULT_SIZE,
-    responsiveWidth,
-    responsiveHeight,
-    margin: marginProp,
-    className,
-    background,
-    maxDevicePixelRatio,
-    enableHover = true,
-    tooltipContent,
-    customHoverBehavior: customHoverBehaviorProp,
-    customClickBehavior: customClickBehaviorProp,
-    onObservation,
-    annotationObservationCallback,
-    chartId,
-    onTopologyChange,
-    annotations,
-    onAnnotationActivate,
-    autoPlaceAnnotations,
-    svgAnnotationRules,
-    legend,
-    legendPosition,
-    legendLayout,
-    legendHoverBehavior,
-    legendClickBehavior,
-    legendHighlightedCategory,
-    legendIsolatedCategories,
-    title,
-    foregroundGraphics,
-    backgroundGraphics,
-    decay,
-    pulse,
-    transition: transitionProp,
-    animate,
-    staleness,
-    frameScheduler,
-    clock: clockProp,
-    random: randomProp,
-    seed,
-    paused = false,
-    suspendWhenHidden = true,
-    thresholds,
-    accessibleTable = true,
-    description,
-    summary,
-    orbitMode,
-    orbitSize,
-    orbitSpeed,
-    orbitRevolution,
-    orbitRevolutionStyle,
-    orbitEccentricity,
-    orbitShowRings,
-    orbitAnimated,
-    customNetworkLayout,
-    onLayoutError,
-    layoutConfig,
-    layoutSelection
-  } = props
-
-  // ── Frame composition (Tier A concerns; see useFrame.ts) ─────────────
-  // Network has two margin defaults — CENTERED for radial chart types, the
-  // standard DEFAULT_MARGIN for everything else. Resolve the family default
-  // before handing it to useFrame.
-  const baseMargin = CENTERED_TYPES.has(chartType)
-    ? CENTERED_MARGIN
-    : DEFAULT_MARGIN
-  // dirtyRef declared before useFrame so it can be threaded in for the
-  // theme-change effect. Network inits to true (load-bearing).
-  const dirtyRef = useRef(true)
-  const frame = useFrame({
-    sizeProp,
-    responsiveWidth,
-    responsiveHeight,
-    userMargin: marginProp,
-    marginDefault: baseMargin,
-    title,
-    legend,
-    legendPosition,
-    foregroundGraphics,
-    backgroundGraphics,
-    animate,
-    transitionProp,
-    frameScheduler,
-    clock: clockProp,
-    random: randomProp,
-    seed,
-    paused,
-    suspendWhenHidden,
-    themeDirtyRef: dirtyRef
-  })
-  const {
-    reducedMotionRef,
-    responsiveRef,
-    size,
-    margin,
-    adjustedWidth,
-    adjustedHeight,
-    resolvedForeground,
-    resolvedBackground,
-    transition,
-    introEnabled,
-    tableId,
-    rafRef, renderFnRef, scheduleRender, frameRuntime,
-    currentTheme
-  } = frame
-
-  // ── Hydration boundary ─────────────────────────────────────────────────
-  // See `HYDRATION.md` for the full recipe + `StreamXYFrame` for the
-  // canonical comment. SVG-branch gate is
-  // `isServerEnvironment || (!hydrated && wasHydratingFromSSR)`:
-  // SSR pass + first client render after SSR get the SVG branch
-  // (matches server output); pure CSR mounts skip it.
-  const hydrated = useHydration()
-  const wasHydratingFromSSR = useWasHydratingFromSSR()
-  const safeNodes = useMemo(() => filterSparseArray(nodesProp), [nodesProp])
-  const safeEdges = useMemo(
-    () => (Array.isArray(edgesProp) ? filterSparseArray(edgesProp) : edgesProp),
-    [edgesProp]
-  )
-
-  const tensionConfig = useMemo(
-    () => ({ ...DEFAULT_TENSION_CONFIG, ...tensionConfigProp }),
-    [tensionConfigProp]
-  )
-
-  const particleStyle = useMemo(
-    () => ({ ...DEFAULT_PARTICLE_STYLE, ...particleStyleProp }),
-    [particleStyleProp]
-  )
-
-  // ── Pipeline config ──────────────────────────────────────────────────
-
-  const pipelineConfig = useMemo(
-    (): NetworkPipelineConfig =>
-      buildNetworkPipelineConfig({
+const StreamNetworkFrame = memo(
+  forwardRef<StreamNetworkFrameHandle, StreamNetworkFrameProps>(
+    function StreamNetworkFrame(props, ref) {
+      const {
         chartType,
-        clock: frameRuntime.now,
-        // Omit an implicit FrameRuntime random source here so force layouts
-        // retain d3-force's deterministic default LCG. `frameRuntime.random`
-        // remains the source for particles; force layout changes it only when
-        // a caller explicitly provides `random` or `seed`.
-        random: randomProp,
-        seed,
-        nodeIDAccessor,
-        sourceAccessor,
-        targetAccessor,
-        valueAccessor,
+        nodes: nodesProp,
+        edges: edgesProp,
+        data: dataProp,
+        initialEdges,
+        nodeIDAccessor = "id",
+        sourceAccessor = "source",
+        targetAccessor = "target",
+        valueAccessor = "value",
         edgeIdAccessor,
         childrenAccessor,
         hierarchySum,
-        orientation,
-        nodeAlign,
-        nodePaddingRatio,
-        nodeWidth,
-        iterations,
-        forceStrength,
-        padAngle,
-        groupWidth,
+        orientation = "horizontal",
+        nodeAlign = "justify",
+        nodePaddingRatio = 0.05,
+        nodeWidth = 15,
+        iterations = 300,
+        forceStrength = 0.1,
+        layoutExecution = "auto",
+        layoutLoadingContent,
+        onLayoutStateChange,
+        padAngle = 0.01,
+        groupWidth = 20,
         sortGroups,
         edgeSort,
-        treeOrientation,
-        edgeType,
+        treeOrientation = "vertical",
+        edgeType = "curve",
         padding,
         paddingTop,
-        tensionConfig,
-        showParticles,
-        particleStyle,
+        tensionConfig: tensionConfigProp,
+        showParticles = false,
+        particleStyle: particleStyleProp,
+        renderMode,
         nodeStyle,
         edgeStyle,
-        nodeLabel,
-        showLabels,
-        labelMode,
         colorBy,
-        colorScheme,
-        edgeColorBy,
-        edgeOpacity,
-        colorByDepth,
-        nodeSize,
-        nodeSizeRange,
+        colorScheme = "category10",
+        edgeColorBy = "source",
+        edgeOpacity = 0.5,
+        colorByDepth = false,
+        nodeSize = 8,
+        nodeSizeRange = [5, 20],
+        nodeLabel,
+        showLabels = true,
+        labelMode,
+        size: sizeProp = DEFAULT_SIZE,
+        responsiveWidth,
+        responsiveHeight,
+        margin: marginProp,
+        className,
+        background,
+        maxDevicePixelRatio,
+        enableHover = true,
+        tooltipContent,
+        customHoverBehavior: customHoverBehaviorProp,
+        customClickBehavior: customClickBehaviorProp,
+        onObservation,
+        annotationObservationCallback,
+        chartId,
+        onTopologyChange,
+        annotations,
+        onAnnotationActivate,
+        autoPlaceAnnotations,
+        svgAnnotationRules,
+        legend,
+        legendPosition,
+        legendLayout,
+        legendHoverBehavior,
+        legendClickBehavior,
+        legendHighlightedCategory,
+        legendIsolatedCategories,
+        title,
+        foregroundGraphics,
+        backgroundGraphics,
         decay,
         pulse,
-        transition,
-        introAnimation: introEnabled,
+        transition: transitionProp,
+        animate,
         staleness,
+        frameScheduler,
+        clock: clockProp,
+        random: randomProp,
+        seed,
+        paused = false,
+        suspendWhenHidden = true,
         thresholds,
+        accessibleTable = true,
+        description,
+        summary,
         orbitMode,
         orbitSize,
         orbitSpeed,
@@ -351,1214 +207,1504 @@ const StreamNetworkFrame = memo(forwardRef<
         customNetworkLayout,
         onLayoutError,
         layoutConfig,
-        currentTheme
-      }),
-    [chartType, frameRuntime.now, randomProp, seed, nodeIDAccessor, sourceAccessor, targetAccessor, valueAccessor, edgeIdAccessor, childrenAccessor, hierarchySum, orientation, nodeAlign, nodePaddingRatio, nodeWidth, iterations, forceStrength, padAngle, groupWidth, sortGroups, edgeSort, treeOrientation, edgeType, padding, paddingTop, tensionConfig, showParticles, particleStyle, nodeStyle, edgeStyle, nodeLabel, showLabels, labelMode, colorBy, colorScheme, edgeColorBy, edgeOpacity, colorByDepth, nodeSize, nodeSizeRange, decay, pulse, transition, introEnabled, staleness, thresholds, orbitMode, orbitSize, orbitSpeed, orbitRevolution, orbitRevolutionStyle, orbitEccentricity, orbitShowRings, orbitAnimated, customNetworkLayout, onLayoutError, layoutConfig, currentTheme]
-  )
+        layoutSelection
+      } = props
 
-  // Stabilize the config reference so inline-object / inline-array
-  // props (e.g. `pulse={{ duration: 600, ... }}`, `staleness={{ ... }}`,
-  // `frameProps={{ pulse: ..., staleness: ... }}`) don't shed a fresh
-  // identity on every parent render. Without this stabilization, the
-  // `updateConfig` effect would depend on raw `pipelineConfig` and
-  // re-fire on every render, dirtying the scene; the rAF render loop's
-  // `setAnnotationFrame((f) => f + 1)` would then trigger another
-  // re-render with yet another fresh inline ref, which React 19
-  // catches as "Maximum update depth exceeded" after ~50 cycles. The
-  // hook returns the previous reference whenever the value is
-  // shallow-equal at one level deep — which covers the typical config
-  // shape (primitives, sub-objects of primitives, primitive arrays).
-  const stablePipelineConfig = useStableShallow(pipelineConfig)
-
-  // Stable signature of only the *layout/ingest-affecting* config — the
-  // fields that change node positions (so a change must re-ingest and
-  // re-run the layout plugin): data accessors, hierarchy/sankey/force/orbit
-  // layout parameters, and the custom layout. Render-only props (nodeStyle,
-  // edgeStyle, orbitRevolution, nodeSize, labels, colors, realtime encoding,
-  // animation) are deliberately excluded — those are applied by the
-  // `updateConfig` effect + the next `buildScene` without a re-ingest. The
-  // hierarchy-ingest effect below depends on this instead of the full
-  // pipeline config so a parent passing fresh inline-arrow *style* callbacks
-  // on every render can't re-ingest + setState in a loop (which compounds
-  // with a continuous animation's frame loop into React's max-update-depth
-  // crash), while genuine layout-parameter changes still take effect.
-  //
-  // `layoutConfig` is deliberately EXCLUDED: it's threaded to a custom layout
-  // as `ctx.config` and read only during `buildScene` (the custom layout) —
-  // never during ingest, which rebuilds the node/edge maps the config doesn't
-  // touch. So a `layoutConfig` change re-runs the layout via the
-  // `updateConfig` effect → render-loop `buildScene` (an in-place re-layout),
-  // with no topology re-ingest. That makes config-driven custom-layout updates
-  // — interaction state, styling, animation progress — cheap to drive per frame.
-  const stableLayoutConfig = useStableShallow(
-    buildNetworkLayoutConfigSignature({
-      chartType,
-      nodeIDAccessor,
-      sourceAccessor,
-      targetAccessor,
-      valueAccessor,
-      edgeIdAccessor,
-      childrenAccessor,
-      hierarchySum,
-      orientation,
-      nodeAlign,
-      nodePaddingRatio,
-      nodeWidth,
-      iterations,
-      forceStrength,
-      padAngle,
-      groupWidth,
-      sortGroups,
-      edgeSort,
-      treeOrientation,
-      edgeType,
-      padding,
-      paddingTop,
-      random: randomProp,
-      seed,
-      tensionConfig,
-      customNetworkLayout,
-      orbitMode,
-      orbitSize,
-      orbitEccentricity
-    })
-  )
-
-  const lastFrameTimeRef = useRef(0)
-  const lastAnnotationFrameTimeRef = useRef(0)
-  const pendingAnnotationFrameRef = useRef(false)
-
-  const storeRef = useRef<NetworkPipelineStore | null>(null)
-  if (!storeRef.current) {
-    storeRef.current = new NetworkPipelineStore(stablePipelineConfig)
-  }
-  const sceneRevisionDiagnosticsRef = useSceneRevisionDiagnostics("StreamNetworkFrame")
-  const buildSceneWithDiagnostics = useCallback((store: NetworkPipelineStore, sceneSize: [number, number], isTransitioning = false) => runSceneBuild(sceneRevisionDiagnosticsRef.current, store, () => store.buildScene(sceneSize), isTransitioning), [sceneRevisionDiagnosticsRef])
-
-  const [hoverData, setHoverData] = useState<HoverData | null>(null)
-  const [_layoutVersion, setLayoutVersion] = useState(0)
-  const [annotationFrame, setAnnotationFrame] = useState(0)
-  const [isStale, setIsStale] = useState(false)
-  const [layoutPending, setLayoutPending] = useState(false)
-  const layoutRequestRef = useRef(0)
-  const layoutAbortRef = useRef<AbortController | null>(null)
-  const hydrationLayoutHandledRef = useRef(false)
-  const onLayoutStateChangeRef = useRef(onLayoutStateChange)
-  onLayoutStateChangeRef.current = onLayoutStateChange
-  const pipelineConfigRef = useRef(stablePipelineConfig)
-  pipelineConfigRef.current = stablePipelineConfig
-
-  const hoverRef = useRef<typeof hoverData>(null)
-
-  // ── Color functions ──────────────────────────────────────────────────
-
-  const nodeColorMap = useRef(new Map<string, string>())
-  const colorIndexRef = useRef(0)
-
-  const getNodeColor = useCallback(
-    (node: RealtimeNode): string =>
-      resolveNetworkNodeColor({
-        node,
-        colorBy,
-        colorScheme,
-        nodeColorMap: nodeColorMap.current,
-        colorIndexRef
-      }),
-    [colorBy, colorScheme]
-  )
-
-  // Resync the particle/hover color caches from the scene fills (authoritative:
-  // they include nodeStyle, colorBy, and theme resolution). Called after any
-  // scene rebuild — the paint loop invokes it after the mount build; the
-  // post-mount pre-build (`rebuildSceneNow`) invokes it directly.
-  const syncColorMap = useCallback(
-    (store: NetworkPipelineStore) => {
-      colorIndexRef.current = syncNetworkNodeColorMap({
-        sceneNodes: store.sceneNodes,
-        nodes: store.nodes.values(),
-        nodeColorMap: nodeColorMap.current,
-        colorScheme
+      // ── Frame composition (Tier A concerns; see useFrame.ts) ─────────────
+      // Network has two margin defaults — CENTERED for radial chart types, the
+      // standard DEFAULT_MARGIN for everything else. Resolve the family default
+      // before handing it to useFrame.
+      const baseMargin = CENTERED_TYPES.has(chartType)
+        ? CENTERED_MARGIN
+        : DEFAULT_MARGIN
+      // dirtyRef declared before useFrame so it can be threaded in for the
+      // theme-change effect. Network inits to true (load-bearing).
+      const dirtyRef = useRef(true)
+      const frame = useFrame({
+        sizeProp,
+        responsiveWidth,
+        responsiveHeight,
+        userMargin: marginProp,
+        marginDefault: baseMargin,
+        title,
+        legend,
+        legendPosition,
+        foregroundGraphics,
+        backgroundGraphics,
+        animate,
+        transitionProp,
+        frameScheduler,
+        clock: clockProp,
+        random: randomProp,
+        seed,
+        paused,
+        suspendWhenHidden,
+        themeDirtyRef: dirtyRef
       })
-    },
-    [colorScheme]
-  )
+      const {
+        reducedMotionRef,
+        responsiveRef,
+        size,
+        margin,
+        adjustedWidth,
+        adjustedHeight,
+        resolvedForeground,
+        resolvedBackground,
+        transition,
+        introEnabled,
+        tableId,
+        rafRef,
+        renderFnRef,
+        scheduleRender,
+        frameRuntime,
+        currentTheme
+      } = frame
 
-  // Ingest/layout/theme changes rebuild the scene **synchronously** so
-  // `store.sceneNodes` (and the derived `customLayoutHtmlMarks`) are current
-  // for the consumers that read them between paints — keyboard nav,
-  // hit-testing, `getData`, and the React-rendered htmlMarks layer. The async
-  // rAF paint is too late for those. Then hand the paint loop a *repaint-only*
-  // signal (`markStylePaintPending` + clearing `dirtyRef`) so it paints this
-  // freshly-built scene instead of rebuilding the same revision a second time
-  // (the duplicate `SceneRevisionDiagnostics` flagged). The one forced mount
-  // paint that would otherwise re-set `dirtyRef` — `useHydrationLifecycle` —
-  // is taught to repaint-not-rebuild when a scene already exists (see the
-  // `skipInitialCanvasPaintInvalidation` note below and `useHydration.ts`).
-  // Transition/animation frames still rebuild via the paint loop's own gates.
-  const rebuildSceneNow = useCallback(
-    (store: NetworkPipelineStore, sceneSize: [number, number]) => {
-      buildSceneWithDiagnostics(store, sceneSize)
-      syncColorMap(store)
-      dirtyRef.current = false
-      store.markStylePaintPending()
-    },
-    [buildSceneWithDiagnostics, syncColorMap]
-  )
-  const invalidateCanvasPaint = useCallback(() => {
-    storeRef.current?.markStylePaintPending()
-  }, [])
+      // ── Hydration boundary ─────────────────────────────────────────────────
+      // See `HYDRATION.md` for the full recipe + `StreamXYFrame` for the
+      // canonical comment. SVG-branch gate is
+      // `isServerEnvironment || (!hydrated && wasHydratingFromSSR)`:
+      // SSR pass + first client render after SSR get the SVG branch
+      // (matches server output); pure CSR mounts skip it.
+      const hydrated = useHydration()
+      const wasHydratingFromSSR = useWasHydratingFromSSR()
+      const safeNodes = useMemo(() => filterSparseArray(nodesProp), [nodesProp])
+      const safeEdges = useMemo(
+        () =>
+          Array.isArray(edgesProp) ? filterSparseArray(edgesProp) : edgesProp,
+        [edgesProp]
+      )
 
-  // Fallback color for edges/particles when no source or target is resolvable.
-  // Chain mirrors the secondary→primary fallback used when building
-  // themeSemantic: chart border > secondary > primary > hardcoded #999.
-  // A custom theme that omits border+secondary still falls back to the
-  // theme's accent rather than the hardcoded gray.
-  const edgeFallbackColor = networkEdgeFallbackColor(currentTheme)
+      const tensionConfig = useMemo(
+        () => ({ ...DEFAULT_TENSION_CONFIG, ...tensionConfigProp }),
+        [tensionConfigProp]
+      )
 
-  // Resolve a source/target field to a RealtimeNode. For built-in
-  // sankey layouts, d3-sankey replaces string ids with node references
-  // during `computeLayout`. For customNetworkLayout charts (e.g.
-  // ProcessSankey), `ingestBounded` keeps the ids as strings — the
-  // customLayout path doesn't run plugin dispatch. Look up by id when
-  // we get a string so both paths converge on a RealtimeNode.
-  const resolveEdgeEndpoint = useCallback(
-    (endpoint: RealtimeNode | string | undefined): RealtimeNode | null =>
-      resolveNetworkEdgeEndpoint(endpoint, storeRef.current?.nodes),
-    []
-  )
+      const particleStyle = useMemo(
+        () => ({ ...DEFAULT_PARTICLE_STYLE, ...particleStyleProp }),
+        [particleStyleProp]
+      )
 
-  const getEdgeColor = useCallback(
-    (edge: RealtimeEdge): string =>
-      resolveNetworkEdgeColor({
-        edge,
-        edgeColorBy,
-        getNodeColor,
-        resolveEndpoint: resolveEdgeEndpoint,
-        fallback: edgeFallbackColor
-      }),
-    [edgeColorBy, getNodeColor, edgeFallbackColor, resolveEdgeEndpoint]
-  )
+      // ── Pipeline config ──────────────────────────────────────────────────
 
-  const getParticleColor = useCallback(
-    (edge: RealtimeEdge): string =>
-      resolveNetworkParticleColor({
-        edge,
-        particleStyleColor: particleStyle.color,
-        particleColorBy: particleStyle.colorBy,
-        hasExplicitParticleColorBy: !!particleStyleProp?.colorBy,
-        getEdgeColor,
-        getNodeColor,
-        resolveEndpoint: resolveEdgeEndpoint,
-        fallback: edgeFallbackColor
-      }),
-    [
-      particleStyleProp?.colorBy,
-      particleStyle.color,
-      particleStyle.colorBy,
-      getNodeColor,
-      getEdgeColor,
-      edgeFallbackColor,
-      resolveEdgeEndpoint
-    ]
-  )
+      const pipelineConfig = useMemo(
+        (): NetworkPipelineConfig =>
+          buildNetworkPipelineConfig({
+            chartType,
+            clock: frameRuntime.now,
+            // Omit an implicit FrameRuntime random source here so force layouts
+            // retain d3-force's deterministic default LCG. `frameRuntime.random`
+            // remains the source for particles; force layout changes it only when
+            // a caller explicitly provides `random` or `seed`.
+            random: randomProp,
+            seed,
+            nodeIDAccessor,
+            sourceAccessor,
+            targetAccessor,
+            valueAccessor,
+            edgeIdAccessor,
+            childrenAccessor,
+            hierarchySum,
+            orientation,
+            nodeAlign,
+            nodePaddingRatio,
+            nodeWidth,
+            iterations,
+            forceStrength,
+            padAngle,
+            groupWidth,
+            sortGroups,
+            edgeSort,
+            treeOrientation,
+            edgeType,
+            padding,
+            paddingTop,
+            tensionConfig,
+            showParticles,
+            particleStyle,
+            nodeStyle,
+            edgeStyle,
+            nodeLabel,
+            showLabels,
+            labelMode,
+            colorBy,
+            colorScheme,
+            edgeColorBy,
+            edgeOpacity,
+            colorByDepth,
+            nodeSize,
+            nodeSizeRange,
+            decay,
+            pulse,
+            transition,
+            introAnimation: introEnabled,
+            staleness,
+            thresholds,
+            orbitMode,
+            orbitSize,
+            orbitSpeed,
+            orbitRevolution,
+            orbitRevolutionStyle,
+            orbitEccentricity,
+            orbitShowRings,
+            orbitAnimated,
+            customNetworkLayout,
+            onLayoutError,
+            layoutConfig,
+            currentTheme
+          }),
+        [
+          chartType,
+          frameRuntime.now,
+          randomProp,
+          seed,
+          nodeIDAccessor,
+          sourceAccessor,
+          targetAccessor,
+          valueAccessor,
+          edgeIdAccessor,
+          childrenAccessor,
+          hierarchySum,
+          orientation,
+          nodeAlign,
+          nodePaddingRatio,
+          nodeWidth,
+          iterations,
+          forceStrength,
+          padAngle,
+          groupWidth,
+          sortGroups,
+          edgeSort,
+          treeOrientation,
+          edgeType,
+          padding,
+          paddingTop,
+          tensionConfig,
+          showParticles,
+          particleStyle,
+          nodeStyle,
+          edgeStyle,
+          nodeLabel,
+          showLabels,
+          labelMode,
+          colorBy,
+          colorScheme,
+          edgeColorBy,
+          edgeOpacity,
+          colorByDepth,
+          nodeSize,
+          nodeSizeRange,
+          decay,
+          pulse,
+          transition,
+          introEnabled,
+          staleness,
+          thresholds,
+          orbitMode,
+          orbitSize,
+          orbitSpeed,
+          orbitRevolution,
+          orbitRevolutionStyle,
+          orbitEccentricity,
+          orbitShowRings,
+          orbitAnimated,
+          customNetworkLayout,
+          onLayoutError,
+          layoutConfig,
+          currentTheme
+        ]
+      )
 
-  const isContinuous = shouldContinueNetworkAnimation(
-    chartType,
-    !!customNetworkLayout,
-    showParticles,
-    !!pulse,
-    storeRef.current?.isAnimating ?? false
-  )
+      // Stabilize the config reference so inline-object / inline-array
+      // props (e.g. `pulse={{ duration: 600, ... }}`, `staleness={{ ... }}`,
+      // `frameProps={{ pulse: ..., staleness: ... }}`) don't shed a fresh
+      // identity on every parent render. Without this stabilization, the
+      // `updateConfig` effect would depend on raw `pipelineConfig` and
+      // re-fire on every render, dirtying the scene; the rAF render loop's
+      // `setAnnotationFrame((f) => f + 1)` would then trigger another
+      // re-render with yet another fresh inline ref, which React 19
+      // catches as "Maximum update depth exceeded" after ~50 cycles. The
+      // hook returns the previous reference whenever the value is
+      // shallow-equal at one level deep — which covers the typical config
+      // shape (primitives, sub-objects of primitives, primitive arrays).
+      const stablePipelineConfig = useStableShallow(pipelineConfig)
 
-  // customLayout overlays are read straight from `storeRef.current.customLayoutOverlays`
-  // at render time (see the `foregroundGraphics` composition below) — the same
-  // pattern as StreamXYFrame. Every overlay-changing path (config/data/theme/
-  // hover) already sets `dirtyRef` + `scheduleRender`, and the render loop's
-  // throttled `setAnnotationFrame` re-renders to pick up the fresh overlays.
-  // So no separate React state / per-change setState is needed (and can't
-  // compound with a per-frame morph into a "Maximum update depth" storm).
+      // Stable signature of only the *layout/ingest-affecting* config — the
+      // fields that change node positions (so a change must re-ingest and
+      // re-run the layout plugin): data accessors, hierarchy/sankey/force/orbit
+      // layout parameters, and the custom layout. Render-only props (nodeStyle,
+      // edgeStyle, orbitRevolution, nodeSize, labels, colors, realtime encoding,
+      // animation) are deliberately excluded — those are applied by the
+      // `updateConfig` effect + the next `buildScene` without a re-ingest. The
+      // hierarchy-ingest effect below depends on this instead of the full
+      // pipeline config so a parent passing fresh inline-arrow *style* callbacks
+      // on every render can't re-ingest + setState in a loop (which compounds
+      // with a continuous animation's frame loop into React's max-update-depth
+      // crash), while genuine layout-parameter changes still take effect.
+      //
+      // `layoutConfig` is deliberately EXCLUDED: it's threaded to a custom layout
+      // as `ctx.config` and read only during `buildScene` (the custom layout) —
+      // never during ingest, which rebuilds the node/edge maps the config doesn't
+      // touch. So a `layoutConfig` change re-runs the layout via the
+      // `updateConfig` effect → render-loop `buildScene` (an in-place re-layout),
+      // with no topology re-ingest. That makes config-driven custom-layout updates
+      // — interaction state, styling, animation progress — cheap to drive per frame.
+      const stableLayoutConfig = useStableShallow(
+        buildNetworkLayoutConfigSignature({
+          chartType,
+          nodeIDAccessor,
+          sourceAccessor,
+          targetAccessor,
+          valueAccessor,
+          edgeIdAccessor,
+          childrenAccessor,
+          hierarchySum,
+          orientation,
+          nodeAlign,
+          nodePaddingRatio,
+          nodeWidth,
+          iterations,
+          forceStrength,
+          padAngle,
+          groupWidth,
+          sortGroups,
+          edgeSort,
+          treeOrientation,
+          edgeType,
+          padding,
+          paddingTop,
+          random: randomProp,
+          seed,
+          tensionConfig,
+          customNetworkLayout,
+          orbitMode,
+          orbitSize,
+          orbitEccentricity
+        })
+      )
 
-  // A render-only config change (e.g. the resolved selection predicate driving
-  // dim/highlight) flows through here too: updateConfig → dirty → render-loop
-  // buildScene re-emits the overlays → setAnnotationFrame re-render reads them.
-  useConfigSync(storeRef, stablePipelineConfig, dirtyRef, scheduleRender)
+      const lastFrameTimeRef = useRef(0)
+      const lastAnnotationFrameTimeRef = useRef(0)
+      const pendingAnnotationFrameRef = useRef(false)
 
-  // Bridge the resolved custom-layout selection into the scene store +
-  // repaint. See useLayoutSelectionSync for why this is a legitimate
-  // React→canvas sync (selection is React-assembled), not a store relay.
-  useLayoutSelectionSync(storeRef, layoutSelection, dirtyRef, scheduleRender)
-
-  // Theme-change repaint (clearCSSColorCache + dirty + scheduleRender)
-  // is handled by useFrame above when themeDirtyRef is provided. But there's
-  // a second surface to refresh: `nodeColorMap` caches the palette color per
-  // node id and is only resynced inside `runLayout`. Theme changes hit
-  // `updateConfig` + the useFrame repaint, but not `runLayout` — without the
-  // resync below, particle/hover colors (which read from nodeColorMap) would
-  // stay on the previous theme's palette. Rebuild the scene (cheap — just
-  // re-runs the layout plugin's scene-emit step against existing node
-  // positions) and copy the fresh fills into the map.
-  useEffect(() => {
-    const store = storeRef.current
-    if (!store) return
-    rebuildSceneNow(store, [adjustedWidth, adjustedHeight])
-    // Custom-layout labels/HTML marks live in React overlays and are read
-    // directly from the imperative store. Publish scene-only theme rebuilds
-    // even when the topology layoutVersion itself did not advance.
-    setLayoutVersion((version) => version + 1)
-    scheduleRender()
-  }, [currentTheme, adjustedWidth, adjustedHeight, rebuildSceneNow, scheduleRender])
-
-  // ── Layout execution ─────────────────────────────────────────────────
-
-  const runLayout = useCallback(() => {
-    const store = storeRef.current
-    if (!store) return
-
-    store.runLayout([adjustedWidth, adjustedHeight])
-    rebuildSceneNow(store, [adjustedWidth, adjustedHeight])
-
-    setLayoutVersion(store.layoutVersion)
-
-    if (onTopologyChange) {
-      const { nodes, edges } = store.getLayoutData()
-      onTopologyChange(nodes, edges)
-    }
-  }, [
-    adjustedWidth,
-    adjustedHeight,
-    rebuildSceneNow,
-    onTopologyChange
-  ])
-
-  // ── Push API ─────────────────────────────────────────────────────────
-
-  // Ingest each edge synchronously so push ordering, mutable caller objects,
-  // and read-after-write data semantics stay identical to the original API.
-  // Only the expensive Sankey/force solve is deferred: a burst of N push()
-  // calls commits one net topology layout at the next animation frame.
-  const pendingLayoutRef = useRef(false)
-
-  // Clear before running: onTopologyChange can call a getter (which must not
-  // recurse) or push another edge (which must remain pending for a new frame).
-  const commitLayout = useCallback(
-    (force = false): boolean => {
-      if (!force && !pendingLayoutRef.current) return false
-      pendingLayoutRef.current = false
-      runLayout()
-      return true
-    },
-    [runLayout]
-  )
-
-  const flushPendingLayout = useCallback(
-    (): boolean => commitLayout(false),
-    [commitLayout]
-  )
-
-  // Drop sparse entries before they reach `NetworkPipelineStore` — mirrors
-  // the bounded-ingest hardening. `ref.push(null)` or
-  // `ref.pushMany([null, valid])` would otherwise crash node/edge accessor
-  // reads inside `ingestEdge`.
-  const applyEdgeBatch = useCallback(
-    (edges: EdgePush[]): boolean => {
-      const store = storeRef.current
-      if (!store) return false
-
-      let ingested = false
-      let needsRelayout = pendingLayoutRef.current
-      for (const edge of edges) {
-        if (edge == null || typeof edge !== "object") continue
-        ingested = true
-        if (store.ingestEdge(edge)) needsRelayout = true
+      const storeRef = useRef<NetworkPipelineStore | null>(null)
+      if (!storeRef.current) {
+        storeRef.current = new NetworkPipelineStore(stablePipelineConfig)
       }
-      const committed = commitLayout(needsRelayout)
-      return ingested || committed
-    },
-    [commitLayout]
-  )
+      const sceneRevisionDiagnosticsRef =
+        useSceneRevisionDiagnostics("StreamNetworkFrame")
+      const buildSceneWithDiagnostics = useCallback(
+        (
+          store: NetworkPipelineStore,
+          sceneSize: [number, number],
+          isTransitioning = false
+        ) =>
+          runSceneBuild(
+            sceneRevisionDiagnosticsRef.current,
+            store,
+            () => store.buildScene(sceneSize),
+            isTransitioning
+          ),
+        [sceneRevisionDiagnosticsRef]
+      )
 
-  const pushEdge = useCallback(
-    (edge: EdgePush) => {
-      if (edge == null || typeof edge !== "object") return
-      const store = storeRef.current
-      if (!store) return
-      if (store.ingestEdge(edge)) pendingLayoutRef.current = true
-      if (!frameRuntime.isActive) {
-        flushPendingLayout()
-        return
-      }
-      scheduleRender()
-    },
-    [flushPendingLayout, frameRuntime, scheduleRender]
-  )
+      const [hoverData, setHoverData] = useState<HoverData | null>(null)
+      const [_layoutVersion, setLayoutVersion] = useState(0)
+      const [annotationFrame, setAnnotationFrame] = useState(0)
+      const [isStale, setIsStale] = useState(false)
+      const [layoutPending, setLayoutPending] = useState(false)
+      const layoutRequestRef = useRef(0)
+      const layoutAbortRef = useRef<AbortController | null>(null)
+      const hydrationLayoutHandledRef = useRef(false)
+      const onLayoutStateChangeRef = useRef(onLayoutStateChange)
+      onLayoutStateChangeRef.current = onLayoutStateChange
+      const pipelineConfigRef = useRef(stablePipelineConfig)
+      pipelineConfigRef.current = stablePipelineConfig
 
-  const pushManyEdges = useCallback(
-    (edges: EdgePush[]) => {
-      if (applyEdgeBatch(edges)) scheduleRender()
-    },
-    [applyEdgeBatch, scheduleRender]
-  )
+      const hoverRef = useRef<typeof hoverData>(null)
 
-  // Canvas-host pause/visibility policy cancels paint rAFs. Commit the data
-  // transaction first so an active burst cannot be stranded by that cancel.
-  useEffect(
-    () =>
-      frameRuntime.subscribe(() => {
-        if (!frameRuntime.isActive) flushPendingLayout()
-      }),
-    [flushPendingLayout, frameRuntime]
-  )
+      // ── Color functions ──────────────────────────────────────────────────
 
-  const clearAll = useCallback(() => {
-    // A clear is a barrier, not a commit: the scheduled frame must not rebuild
-    // geometry for topology that was explicitly discarded.
-    pendingLayoutRef.current = false
-    storeRef.current?.clear()
-    nodeColorMap.current.clear()
-    colorIndexRef.current = 0
-    // clear() bumps layoutVersion monotonically; sync React state to the new
-    // value so the render fires (never force 0 — that can equal the last-seen
-    // value and skip the post-clear repaint).
-    setLayoutVersion(storeRef.current?.layoutVersion ?? 0)
-    setHoverData(null)
-    hoverRef.current = null
-    dirtyRef.current = true
-    scheduleRender()
-  }, [scheduleRender])
+      const nodeColorMap = useRef(new Map<string, string>())
+      const colorIndexRef = useRef(0)
 
-  const forceRelayout = useCallback(() => {
-    const store = storeRef.current
-    if (!store) return
-    store.tension += 999
-    commitLayout(true)
-    scheduleRender()
-  }, [commitLayout, scheduleRender])
+      const getNodeColor = useCallback(
+        (node: RealtimeNode): string =>
+          resolveNetworkNodeColor({
+            node,
+            colorBy,
+            colorScheme,
+            nodeColorMap: nodeColorMap.current,
+            colorIndexRef
+          }),
+        [colorBy, colorScheme]
+      )
 
-  useImperativeHandle(
-    ref,
-    () => ({
-      push: pushEdge,
-      pushMany: pushManyEdges,
-      removeNode: (id: string) => {
-        const removed = storeRef.current?.removeNode(id) ?? false
-        if (removed) {
-          // Clear hover if the removed node was being hovered
-          const hoveredId = hoverRef.current?.data
-            ? typeof nodeIDAccessor === "function"
-              ? nodeIDAccessor(hoverRef.current.data)
-              : hoverRef.current.data[nodeIDAccessor]
-            : undefined
-          if (
-            hoverRef.current &&
-            hoverRef.current.nodeOrEdge === "node" &&
-            hoveredId === id
-          ) {
-            hoverRef.current = null
-            setHoverData(null)
-          }
-          nodeColorMap.current.delete(id)
-        }
-        if (commitLayout(removed)) {
-          dirtyRef.current = true
-          scheduleRender()
-        }
-        return removed
-      },
-      removeEdge: (sourceIdOrEdgeId: string, targetId?: string) => {
-        const removed =
-          storeRef.current?.removeEdge(sourceIdOrEdgeId, targetId) ?? false
-        if (removed) {
-          // Clear hover if the removed edge was being hovered
-          if (hoverRef.current && hoverRef.current.nodeOrEdge === "edge") {
-            const hoveredEdge = hoverRef.current.data
-            const hSrc =
-              typeof hoveredEdge?.source === "object"
-                ? hoveredEdge.source.id
-                : hoveredEdge?.source
-            const hTgt =
-              typeof hoveredEdge?.target === "object"
-                ? hoveredEdge.target.id
-                : hoveredEdge?.target
-            let matches: boolean
-            if (targetId !== undefined) {
-              matches = hSrc === sourceIdOrEdgeId && hTgt === targetId
-            } else if (edgeIdAccessor && hoveredEdge) {
-              const getEid =
-                typeof edgeIdAccessor === "function"
-                  ? edgeIdAccessor
-                  : (d: Datum) => d?.[edgeIdAccessor]
-              matches = getEid(hoveredEdge) === sourceIdOrEdgeId
-            } else {
-              matches = true // no accessor to compare — conservatively clear
-            }
-            if (matches) {
-              hoverRef.current = null
-              setHoverData(null)
-            }
-          }
-        }
-        if (commitLayout(removed)) {
-          dirtyRef.current = true
-          scheduleRender()
-        }
-        return removed
-      },
-      updateNode: (id: string, updater: (data: Datum) => Datum) => {
-        const previous = storeRef.current?.updateNode(id, updater) ?? null
-        // Match updateEdge/remove: node field updates (size, force weights)
-        // can change geometry; style-only paints are insufficient.
-        if (commitLayout(previous !== null)) {
-          dirtyRef.current = true
-          scheduleRender()
-        }
-        return previous
-      },
-      updateEdge: (
-        sourceId: string,
-        targetId: string,
-        updater: (data: Datum) => Datum
-      ) => {
-        const previous =
-          storeRef.current?.updateEdge(sourceId, targetId, updater) ?? []
-        if (commitLayout(previous.length > 0)) {
-          dirtyRef.current = true
-          scheduleRender()
-        }
-        return previous
-      },
-      clear: clearAll,
-      getTopology: () => {
-        flushPendingLayout()
-        return storeRef.current?.getLayoutData() ?? { nodes: [], edges: [] }
-      },
-      getCustomLayout: () => {
-        flushPendingLayout()
-        return storeRef.current?.lastCustomLayoutResult ?? null
-      },
-      getLayoutFailure: () => {
-        flushPendingLayout()
-        return storeRef.current?.lastCustomLayoutFailure ?? null
-      },
-      getTopologyDiff: () => {
-        flushPendingLayout()
+      // Resync the particle/hover color caches from the scene fills (authoritative:
+      // they include nodeStyle, colorBy, and theme resolution). Called after any
+      // scene rebuild — the paint loop invokes it after the mount build; the
+      // post-mount pre-build (`rebuildSceneNow`) invokes it directly.
+      const syncColorMap = useCallback(
+        (store: NetworkPipelineStore) => {
+          colorIndexRef.current = syncNetworkNodeColorMap({
+            sceneNodes: store.sceneNodes,
+            nodes: store.nodes.values(),
+            nodeColorMap: nodeColorMap.current,
+            colorScheme
+          })
+        },
+        [colorScheme]
+      )
+
+      // Ingest/layout/theme changes rebuild the scene **synchronously** so
+      // `store.sceneNodes` (and the derived `customLayoutHtmlMarks`) are current
+      // for the consumers that read them between paints — keyboard nav,
+      // hit-testing, `getData`, and the React-rendered htmlMarks layer. The async
+      // rAF paint is too late for those. Then hand the paint loop a *repaint-only*
+      // signal (`markStylePaintPending` + clearing `dirtyRef`) so it paints this
+      // freshly-built scene instead of rebuilding the same revision a second time
+      // (the duplicate `SceneRevisionDiagnostics` flagged). The one forced mount
+      // paint that would otherwise re-set `dirtyRef` — `useHydrationLifecycle` —
+      // is taught to repaint-not-rebuild when a scene already exists (see the
+      // `skipInitialCanvasPaintInvalidation` note below and `useHydration.ts`).
+      // Transition/animation frames still rebuild via the paint loop's own gates.
+      const rebuildSceneNow = useCallback(
+        (store: NetworkPipelineStore, sceneSize: [number, number]) => {
+          buildSceneWithDiagnostics(store, sceneSize)
+          syncColorMap(store)
+          dirtyRef.current = false
+          store.markStylePaintPending()
+        },
+        [buildSceneWithDiagnostics, syncColorMap]
+      )
+      const invalidateCanvasPaint = useCallback(() => {
+        storeRef.current?.markStylePaintPending()
+      }, [])
+
+      // Fallback color for edges/particles when no source or target is resolvable.
+      // Chain mirrors the secondary→primary fallback used when building
+      // themeSemantic: chart border > secondary > primary > hardcoded #999.
+      // A custom theme that omits border+secondary still falls back to the
+      // theme's accent rather than the hardcoded gray.
+      const edgeFallbackColor = networkEdgeFallbackColor(currentTheme)
+
+      // Resolve a source/target field to a RealtimeNode. For built-in
+      // sankey layouts, d3-sankey replaces string ids with node references
+      // during `computeLayout`. For customNetworkLayout charts (e.g.
+      // ProcessSankey), `ingestBounded` keeps the ids as strings — the
+      // customLayout path doesn't run plugin dispatch. Look up by id when
+      // we get a string so both paths converge on a RealtimeNode.
+      const resolveEdgeEndpoint = useCallback(
+        (endpoint: RealtimeNode | string | undefined): RealtimeNode | null =>
+          resolveNetworkEdgeEndpoint(endpoint, storeRef.current?.nodes),
+        []
+      )
+
+      const getEdgeColor = useCallback(
+        (edge: RealtimeEdge): string =>
+          resolveNetworkEdgeColor({
+            edge,
+            edgeColorBy,
+            getNodeColor,
+            resolveEndpoint: resolveEdgeEndpoint,
+            fallback: edgeFallbackColor
+          }),
+        [edgeColorBy, getNodeColor, edgeFallbackColor, resolveEdgeEndpoint]
+      )
+
+      const getParticleColor = useCallback(
+        (edge: RealtimeEdge): string =>
+          resolveNetworkParticleColor({
+            edge,
+            particleStyleColor: particleStyle.color,
+            particleColorBy: particleStyle.colorBy,
+            hasExplicitParticleColorBy: !!particleStyleProp?.colorBy,
+            getEdgeColor,
+            getNodeColor,
+            resolveEndpoint: resolveEdgeEndpoint,
+            fallback: edgeFallbackColor
+          }),
+        [
+          particleStyleProp?.colorBy,
+          particleStyle.color,
+          particleStyle.colorBy,
+          getNodeColor,
+          getEdgeColor,
+          edgeFallbackColor,
+          resolveEdgeEndpoint
+        ]
+      )
+
+      const isContinuous = shouldContinueNetworkAnimation(
+        chartType,
+        !!customNetworkLayout,
+        showParticles,
+        !!pulse,
+        storeRef.current?.isAnimating ?? false
+      )
+
+      // customLayout overlays are read straight from `storeRef.current.customLayoutOverlays`
+      // at render time (see the `foregroundGraphics` composition below) — the same
+      // pattern as StreamXYFrame. Every overlay-changing path (config/data/theme/
+      // hover) already sets `dirtyRef` + `scheduleRender`, and the render loop's
+      // throttled `setAnnotationFrame` re-renders to pick up the fresh overlays.
+      // So no separate React state / per-change setState is needed (and can't
+      // compound with a per-frame morph into a "Maximum update depth" storm).
+
+      // A render-only config change (e.g. the resolved selection predicate driving
+      // dim/highlight) flows through here too: updateConfig → dirty → render-loop
+      // buildScene re-emits the overlays → setAnnotationFrame re-render reads them.
+      useConfigSync(storeRef, stablePipelineConfig, dirtyRef, scheduleRender)
+
+      // Bridge the resolved custom-layout selection into the scene store +
+      // repaint. See useLayoutSelectionSync for why this is a legitimate
+      // React→canvas sync (selection is React-assembled), not a store relay.
+      useLayoutSelectionSync(
+        storeRef,
+        layoutSelection,
+        dirtyRef,
+        scheduleRender
+      )
+
+      // Theme-change repaint (clearCSSColorCache + dirty + scheduleRender)
+      // is handled by useFrame above when themeDirtyRef is provided. But there's
+      // a second surface to refresh: `nodeColorMap` caches the palette color per
+      // node id and is only resynced inside `runLayout`. Theme changes hit
+      // `updateConfig` + the useFrame repaint, but not `runLayout` — without the
+      // resync below, particle/hover colors (which read from nodeColorMap) would
+      // stay on the previous theme's palette. Rebuild the scene (cheap — just
+      // re-runs the layout plugin's scene-emit step against existing node
+      // positions) and copy the fresh fills into the map.
+      useEffect(() => {
         const store = storeRef.current
-        if (!store)
-          return {
-            addedNodes: [],
-            removedNodes: [],
-            addedEdges: [],
-            removedEdges: []
+        if (!store) return
+        rebuildSceneNow(store, [adjustedWidth, adjustedHeight])
+        // Custom-layout labels/HTML marks live in React overlays and are read
+        // directly from the imperative store. Publish scene-only theme rebuilds
+        // even when the topology layoutVersion itself did not advance.
+        setLayoutVersion((version) => version + 1)
+        scheduleRender()
+      }, [
+        currentTheme,
+        adjustedWidth,
+        adjustedHeight,
+        rebuildSceneNow,
+        scheduleRender
+      ])
+
+      // ── Layout execution ─────────────────────────────────────────────────
+
+      const runLayout = useCallback(() => {
+        const store = storeRef.current
+        if (!store) return
+
+        store.runLayout([adjustedWidth, adjustedHeight])
+        rebuildSceneNow(store, [adjustedWidth, adjustedHeight])
+
+        setLayoutVersion(store.layoutVersion)
+
+        if (onTopologyChange) {
+          const { nodes, edges } = store.getLayoutData()
+          onTopologyChange(nodes, edges)
+        }
+      }, [adjustedWidth, adjustedHeight, rebuildSceneNow, onTopologyChange])
+
+      // ── Push API ─────────────────────────────────────────────────────────
+
+      // Ingest each edge synchronously so push ordering, mutable caller objects,
+      // and read-after-write data semantics stay identical to the original API.
+      // Only the expensive Sankey/force solve is deferred: a burst of N push()
+      // calls commits one net topology layout at the next animation frame.
+      const pendingLayoutRef = useRef(false)
+
+      // Clear before running: onTopologyChange can call a getter (which must not
+      // recurse) or push another edge (which must remain pending for a new frame).
+      const commitLayout = useCallback(
+        (force = false): boolean => {
+          if (!force && !pendingLayoutRef.current) return false
+          pendingLayoutRef.current = false
+          runLayout()
+          return true
+        },
+        [runLayout]
+      )
+
+      const flushPendingLayout = useCallback(
+        (): boolean => commitLayout(false),
+        [commitLayout]
+      )
+
+      // Drop sparse entries before they reach `NetworkPipelineStore` — mirrors
+      // the bounded-ingest hardening. `ref.push(null)` or
+      // `ref.pushMany([null, valid])` would otherwise crash node/edge accessor
+      // reads inside `ingestEdge`.
+      const applyEdgeBatch = useCallback(
+        (edges: EdgePush[]): boolean => {
+          const store = storeRef.current
+          if (!store) return false
+
+          let ingested = false
+          let needsRelayout = pendingLayoutRef.current
+          for (const edge of edges) {
+            if (edge == null || typeof edge !== "object") continue
+            ingested = true
+            if (store.ingestEdge(edge)) needsRelayout = true
           }
-        return {
-          addedNodes: Array.from(store.addedNodes),
-          removedNodes: Array.from(store.removedNodes),
-          addedEdges: Array.from(store.addedEdges),
-          removedEdges: Array.from(store.removedEdges)
-        }
-      },
-      relayout: forceRelayout,
-      getTension: () => {
-        flushPendingLayout()
-        return storeRef.current?.tension ?? 0
-      }
-    }),
-    [pushEdge, pushManyEdges, clearAll, forceRelayout, flushPendingLayout, commitLayout, nodeIDAccessor, scheduleRender, edgeIdAccessor]
-  )
+          const committed = commitLayout(needsRelayout)
+          return ingested || committed
+        },
+        [commitLayout]
+      )
 
-  // ── Bounded data ingestion ───────────────────────────────────────────
+      const pushEdge = useCallback(
+        (edge: EdgePush) => {
+          if (edge == null || typeof edge !== "object") return
+          const store = storeRef.current
+          if (!store) return
+          if (store.ingestEdge(edge)) pendingLayoutRef.current = true
+          if (!frameRuntime.isActive) {
+            flushPendingLayout()
+            return
+          }
+          scheduleRender()
+        },
+        [flushPendingLayout, frameRuntime, scheduleRender]
+      )
 
-  // Determine if this is a hierarchical chart type
-  const isHierarchical = [
-    "tree",
-    "cluster",
-    "treemap",
-    "circlepack",
-    "partition",
-    "orbit"
-  ].includes(chartType)
-  // Resolve hierarchy root: `data` prop or single-object `edges` prop
-  const hierarchyRoot = isHierarchical
-    ? dataProp || (!Array.isArray(edgesProp) ? edgesProp : undefined)
-    : undefined
+      const pushManyEdges = useCallback(
+        (edges: EdgePush[]) => {
+          if (applyEdgeBatch(edges)) scheduleRender()
+        },
+        [applyEdgeBatch, scheduleRender]
+      )
 
-  useEffect(() => {
-    const store = storeRef.current
-    if (!store) return
-    const requestId = ++layoutRequestRef.current
-    layoutAbortRef.current?.abort()
-    layoutAbortRef.current = null
+      // Canvas-host pause/visibility policy cancels paint rAFs. Commit the data
+      // transaction first so an active burst cannot be stranded by that cancel.
+      useEffect(
+        () =>
+          frameRuntime.subscribe(() => {
+            if (!frameRuntime.isActive) flushPendingLayout()
+          }),
+        [flushPendingLayout, frameRuntime]
+      )
 
-    if (isHierarchical && hierarchyRoot) {
-      // A controlled hierarchy replacement supersedes any uncommitted push
-      // layout from the same frame transaction.
-      pendingLayoutRef.current = false
-      // Hierarchy data: single root object. Emit "ready" like the other
-      // synchronous paths — a chart-type/data switch away from a pending
-      // worker layout must not leave consumers stuck on "pending".
-      store.ingestHierarchy(hierarchyRoot, [adjustedWidth, adjustedHeight])
-      rebuildSceneNow(store, [adjustedWidth, adjustedHeight])
-      setLayoutVersion(store.layoutVersion)
-      setLayoutPending(false)
-      onLayoutStateChangeRef.current?.("ready")
-      scheduleRender()
-    } else {
-      // Graph data: nodes + edges arrays
-      const rawNodes = safeNodes
-      const rawEdges = Array.isArray(safeEdges) ? safeEdges : []
-      if (nodesProp != null || edgesProp != null) {
-        // Controlled arrays are the newer source of truth. Eager push data may
-        // exist in the store, but ingestBounded below replaces it atomically.
+      const clearAll = useCallback(() => {
+        // A clear is a barrier, not a commit: the scheduled frame must not rebuild
+        // geometry for topology that was explicitly discarded.
         pendingLayoutRef.current = false
-      }
-
-      if (rawNodes.length === 0 && rawEdges.length === 0) {
-        // Controlled data went non-empty → empty: tear down the previous
-        // scene (topology, hover, color caches) so the frame renders empty
-        // instead of retaining stale marks. Gated on the props actually
-        // being provided — push mode omits them, and its store contents
-        // must survive this effect re-running on resize/palette changes.
-        if (
-          (nodesProp != null || edgesProp != null) &&
-          (store.nodes.size > 0 || store.edges.size > 0)
-        ) {
-          clearAll()
-        }
-        // Nothing to lay out — the frame is no longer busy, so a consumer
-        // watching a previously-pending worker layout gets released.
-        setLayoutPending(false)
-        onLayoutStateChangeRef.current?.("ready")
-        return
-      }
-
-      const size: [number, number] = [adjustedWidth, adjustedHeight]
-      const useWorker =
-        chartType === "force" &&
-        !customNetworkLayout &&
-        canUseForceWorker() &&
-        // A callback cannot cross the worker boundary. A serializable seed
-        // does, so seeded layouts retain worker execution while injected
-        // randomness deliberately uses the synchronous plugin path.
-        !randomProp &&
-        shouldUseForceWorker(
-          layoutExecution,
-          rawNodes.length,
-          rawEdges.length,
-          iterations
-        )
-
-      // The SSR/first-hydration branch above already produced deterministic
-      // geometry synchronously. Keep it instead of immediately replacing it
-      // with an equivalent worker request after hydration.
-      if (
-        useWorker &&
-        wasHydratingFromSSR &&
-        !hydrationLayoutHandledRef.current &&
-        store.sceneNodes.length > 0
-      ) {
-        hydrationLayoutHandledRef.current = true
-        setLayoutPending(false)
-        onLayoutStateChangeRef.current?.("ready")
+        storeRef.current?.clear()
+        nodeColorMap.current.clear()
+        colorIndexRef.current = 0
+        // clear() bumps layoutVersion monotonically; sync React state to the new
+        // value so the render fires (never force 0 — that can equal the last-seen
+        // value and skip the post-clear repaint).
+        setLayoutVersion(storeRef.current?.layoutVersion ?? 0)
+        setHoverData(null)
+        hoverRef.current = null
         dirtyRef.current = true
         scheduleRender()
-        return
-      }
+      }, [scheduleRender])
 
-      if (useWorker) {
-        const controller = new AbortController()
-        layoutAbortRef.current = controller
-        const previousPositions = store._lastPositionSnapshot
+      const forceRelayout = useCallback(() => {
+        const store = storeRef.current
+        if (!store) return
+        store.tension += 999
+        commitLayout(true)
+        scheduleRender()
+      }, [commitLayout, scheduleRender])
 
-        store.ingestBounded(rawNodes, rawEdges, size, { deferLayout: true })
-        const layoutData = store.getLayoutData()
-        const request = createFrameForceWorkerRequest(
-          layoutData.nodes,
-          layoutData.edges,
-          pipelineConfigRef.current,
-          size,
-          previousPositions
-        )
+      useImperativeHandle(
+        ref,
+        () => ({
+          push: pushEdge,
+          pushMany: pushManyEdges,
+          removeNode: (id: string) => {
+            const removed = storeRef.current?.removeNode(id) ?? false
+            if (removed) {
+              // Clear hover if the removed node was being hovered
+              const hoveredId = hoverRef.current?.data
+                ? typeof nodeIDAccessor === "function"
+                  ? nodeIDAccessor(hoverRef.current.data)
+                  : hoverRef.current.data[nodeIDAccessor]
+                : undefined
+              if (
+                hoverRef.current &&
+                hoverRef.current.nodeOrEdge === "node" &&
+                hoveredId === id
+              ) {
+                hoverRef.current = null
+                setHoverData(null)
+              }
+              nodeColorMap.current.delete(id)
+            }
+            if (commitLayout(removed)) {
+              dirtyRef.current = true
+              scheduleRender()
+            }
+            return removed
+          },
+          removeEdge: (sourceIdOrEdgeId: string, targetId?: string) => {
+            const removed =
+              storeRef.current?.removeEdge(sourceIdOrEdgeId, targetId) ?? false
+            if (removed) {
+              // Clear hover if the removed edge was being hovered
+              if (hoverRef.current && hoverRef.current.nodeOrEdge === "edge") {
+                const hoveredEdge = hoverRef.current.data
+                const hSrc =
+                  typeof hoveredEdge?.source === "object"
+                    ? hoveredEdge.source.id
+                    : hoveredEdge?.source
+                const hTgt =
+                  typeof hoveredEdge?.target === "object"
+                    ? hoveredEdge.target.id
+                    : hoveredEdge?.target
+                let matches: boolean
+                if (targetId !== undefined) {
+                  matches = hSrc === sourceIdOrEdgeId && hTgt === targetId
+                } else if (edgeIdAccessor && hoveredEdge) {
+                  const getEid =
+                    typeof edgeIdAccessor === "function"
+                      ? edgeIdAccessor
+                      : (d: Datum) => d?.[edgeIdAccessor]
+                  matches = getEid(hoveredEdge) === sourceIdOrEdgeId
+                } else {
+                  matches = true // no accessor to compare — conservatively clear
+                }
+                if (matches) {
+                  hoverRef.current = null
+                  setHoverData(null)
+                }
+              }
+            }
+            if (commitLayout(removed)) {
+              dirtyRef.current = true
+              scheduleRender()
+            }
+            return removed
+          },
+          updateNode: (id: string, updater: (data: Datum) => Datum) => {
+            const previous = storeRef.current?.updateNode(id, updater) ?? null
+            // Match updateEdge/remove: node field updates (size, force weights)
+            // can change geometry; style-only paints are insufficient.
+            if (commitLayout(previous !== null)) {
+              dirtyRef.current = true
+              scheduleRender()
+            }
+            return previous
+          },
+          updateEdge: (
+            sourceId: string,
+            targetId: string,
+            updater: (data: Datum) => Datum
+          ) => {
+            const previous =
+              storeRef.current?.updateEdge(sourceId, targetId, updater) ?? []
+            if (commitLayout(previous.length > 0)) {
+              dirtyRef.current = true
+              scheduleRender()
+            }
+            return previous
+          },
+          clear: clearAll,
+          getTopology: () => {
+            flushPendingLayout()
+            return storeRef.current?.getLayoutData() ?? { nodes: [], edges: [] }
+          },
+          getCustomLayout: () => {
+            flushPendingLayout()
+            return storeRef.current?.lastCustomLayoutResult ?? null
+          },
+          getLayoutFailure: () => {
+            flushPendingLayout()
+            return storeRef.current?.lastCustomLayoutFailure ?? null
+          },
+          getTopologyDiff: () => {
+            flushPendingLayout()
+            const store = storeRef.current
+            if (!store)
+              return {
+                addedNodes: [],
+                removedNodes: [],
+                addedEdges: [],
+                removedEdges: []
+              }
+            return {
+              addedNodes: Array.from(store.addedNodes),
+              removedNodes: Array.from(store.removedNodes),
+              addedEdges: Array.from(store.addedEdges),
+              removedEdges: Array.from(store.removedEdges)
+            }
+          },
+          relayout: forceRelayout,
+          getTension: () => {
+            flushPendingLayout()
+            return storeRef.current?.tension ?? 0
+          }
+        }),
+        [
+          pushEdge,
+          pushManyEdges,
+          clearAll,
+          forceRelayout,
+          flushPendingLayout,
+          commitLayout,
+          nodeIDAccessor,
+          scheduleRender,
+          edgeIdAccessor
+        ]
+      )
 
-        setLayoutPending(true)
-        onLayoutStateChangeRef.current?.("pending")
-        runForceLayoutWorker(request, controller.signal)
-          .then(({ positions }) => {
-            if (requestId !== layoutRequestRef.current) return
-            store.applyForceLayoutPositions(positions, size)
-            rebuildSceneNow(store, size)
+      // ── Bounded data ingestion ───────────────────────────────────────────
+
+      // Determine if this is a hierarchical chart type
+      const isHierarchical = [
+        "tree",
+        "cluster",
+        "treemap",
+        "circlepack",
+        "partition",
+        "orbit"
+      ].includes(chartType)
+      // Resolve hierarchy root: `data` prop or single-object `edges` prop
+      const hierarchyRoot = isHierarchical
+        ? dataProp || (!Array.isArray(edgesProp) ? edgesProp : undefined)
+        : undefined
+
+      useEffect(() => {
+        const store = storeRef.current
+        if (!store) return
+        const requestId = ++layoutRequestRef.current
+        layoutAbortRef.current?.abort()
+        layoutAbortRef.current = null
+
+        if (isHierarchical && hierarchyRoot) {
+          // A controlled hierarchy replacement supersedes any uncommitted push
+          // layout from the same frame transaction.
+          pendingLayoutRef.current = false
+          // Hierarchy data: single root object. Emit "ready" like the other
+          // synchronous paths — a chart-type/data switch away from a pending
+          // worker layout must not leave consumers stuck on "pending".
+          store.ingestHierarchy(hierarchyRoot, [adjustedWidth, adjustedHeight])
+          rebuildSceneNow(store, [adjustedWidth, adjustedHeight])
+          setLayoutVersion(store.layoutVersion)
+          setLayoutPending(false)
+          onLayoutStateChangeRef.current?.("ready")
+          scheduleRender()
+        } else {
+          // Graph data: nodes + edges arrays
+          const rawNodes = safeNodes
+          const rawEdges = Array.isArray(safeEdges) ? safeEdges : []
+          if (nodesProp != null || edgesProp != null) {
+            // Controlled arrays are the newer source of truth. Eager push data may
+            // exist in the store, but ingestBounded below replaces it atomically.
+            pendingLayoutRef.current = false
+          }
+
+          if (rawNodes.length === 0 && rawEdges.length === 0) {
+            // Controlled data went non-empty → empty: tear down the previous
+            // scene (topology, hover, color caches) so the frame renders empty
+            // instead of retaining stale marks. Gated on the props actually
+            // being provided — push mode omits them, and its store contents
+            // must survive this effect re-running on resize/palette changes.
+            if (
+              (nodesProp != null || edgesProp != null) &&
+              (store.nodes.size > 0 || store.edges.size > 0)
+            ) {
+              clearAll()
+            }
+            // Nothing to lay out — the frame is no longer busy, so a consumer
+            // watching a previously-pending worker layout gets released.
             setLayoutPending(false)
             onLayoutStateChangeRef.current?.("ready")
-            setLayoutVersion(store.layoutVersion)
-            scheduleRender()
-          })
-          .catch((error: Error) => {
-            if (error.name === "AbortError") return
-            if (requestId !== layoutRequestRef.current) return
-            // Worker construction/runtime failures retain correctness through
-            // the established synchronous plugin path.
-            store.runLayout(size)
-            rebuildSceneNow(store, size)
+            return
+          }
+
+          const size: [number, number] = [adjustedWidth, adjustedHeight]
+          const useWorker =
+            chartType === "force" &&
+            !customNetworkLayout &&
+            canUseForceWorker() &&
+            // A callback cannot cross the worker boundary. A serializable seed
+            // does, so seeded layouts retain worker execution while injected
+            // randomness deliberately uses the synchronous plugin path.
+            !randomProp &&
+            shouldUseForceWorker(
+              layoutExecution,
+              rawNodes.length,
+              rawEdges.length,
+              iterations
+            )
+
+          // The SSR/first-hydration branch above already produced deterministic
+          // geometry synchronously. Keep it instead of immediately replacing it
+          // with an equivalent worker request after hydration.
+          if (
+            useWorker &&
+            wasHydratingFromSSR &&
+            !hydrationLayoutHandledRef.current &&
+            store.sceneNodes.length > 0
+          ) {
+            hydrationLayoutHandledRef.current = true
             setLayoutPending(false)
-            onLayoutStateChangeRef.current?.("error")
-            setLayoutVersion(store.layoutVersion)
+            onLayoutStateChangeRef.current?.("ready")
+            dirtyRef.current = true
             scheduleRender()
-          })
+            return
+          }
 
-        return () => controller.abort()
-      }
+          if (useWorker) {
+            const controller = new AbortController()
+            layoutAbortRef.current = controller
+            const previousPositions = store._lastPositionSnapshot
 
-      store.ingestBounded(rawNodes, rawEdges, size)
-      rebuildSceneNow(store, size)
-      // The canvas repaints imperatively, but labels, accessible data, and
-      // custom HTML marks are React overlays. Synchronize the completed
-      // synchronous layout revision so they update in the same transaction
-      // instead of waiting for hover or another unrelated render.
-      setLayoutVersion(store.layoutVersion)
-      setLayoutPending(false)
-      onLayoutStateChangeRef.current?.("ready")
-      scheduleRender()
-    }
-    // Gated on `stableLayoutConfig` (layout/ingest-affecting fields only), NOT
-    // the full `stablePipelineConfig`. Render-only style/animation function
-    // props are excluded there, so their identity churn no longer re-ingests +
-    // setState every render (the loop that crashed continuously-animated
-    // charts); genuine layout-parameter, data, dimension, and palette changes
-    // still re-ingest. See the `stableLayoutConfig` definition above.
-  }, [safeNodes, safeEdges, nodesProp, edgesProp, dataProp, hierarchyRoot, isHierarchical, adjustedWidth, adjustedHeight, stableLayoutConfig, layoutExecution, iterations, wasHydratingFromSSR, chartType, customNetworkLayout, randomProp, scheduleRender, clearAll, rebuildSceneNow])
+            store.ingestBounded(rawNodes, rawEdges, size, { deferLayout: true })
+            const layoutData = store.getLayoutData()
+            const request = createFrameForceWorkerRequest(
+              layoutData.nodes,
+              layoutData.edges,
+              pipelineConfigRef.current,
+              size,
+              previousPositions
+            )
 
-  // ── Initial streaming data ───────────────────────────────────────────
+            setLayoutPending(true)
+            onLayoutStateChangeRef.current?.("pending")
+            runForceLayoutWorker(request, controller.signal)
+              .then(({ positions }) => {
+                if (requestId !== layoutRequestRef.current) return
+                store.applyForceLayoutPositions(positions, size)
+                rebuildSceneNow(store, size)
+                setLayoutPending(false)
+                onLayoutStateChangeRef.current?.("ready")
+                setLayoutVersion(store.layoutVersion)
+                scheduleRender()
+              })
+              .catch((error: Error) => {
+                if (error.name === "AbortError") return
+                if (requestId !== layoutRequestRef.current) return
+                // Worker construction/runtime failures retain correctness through
+                // the established synchronous plugin path.
+                store.runLayout(size)
+                rebuildSceneNow(store, size)
+                setLayoutPending(false)
+                onLayoutStateChangeRef.current?.("error")
+                setLayoutVersion(store.layoutVersion)
+                scheduleRender()
+              })
 
-  // Seed initial edges once. ingestEdge is additive (value +=); re-running
-  // on StrictMode double-invoke or pushManyEdges identity churn would double
-  // edge weights. Guard with a once-ref so the seed is mount-only in practice.
-  const initialEdgesSeededRef = React.useRef(false)
-  useEffect(() => {
-    if (initialEdgesSeededRef.current) return
-    if (initialEdges && initialEdges.length > 0) {
-      initialEdgesSeededRef.current = true
-      pushManyEdges(initialEdges)
-    }
-  }, [initialEdges, pushManyEdges])
+            return () => controller.abort()
+          }
 
-  // ── Observation wrappers ─────────────────────────────────────────────
+          store.ingestBounded(rawNodes, rawEdges, size)
+          rebuildSceneNow(store, size)
+          // The canvas repaints imperatively, but labels, accessible data, and
+          // custom HTML marks are React overlays. Synchronize the completed
+          // synchronous layout revision so they update in the same transaction
+          // instead of waiting for hover or another unrelated render.
+          setLayoutVersion(store.layoutVersion)
+          setLayoutPending(false)
+          onLayoutStateChangeRef.current?.("ready")
+          scheduleRender()
+        }
+        // Gated on `stableLayoutConfig` (layout/ingest-affecting fields only), NOT
+        // the full `stablePipelineConfig`. Render-only style/animation function
+        // props are excluded there, so their identity churn no longer re-ingests +
+        // setState every render (the loop that crashed continuously-animated
+        // charts); genuine layout-parameter, data, dimension, and palette changes
+        // still re-ingest. See the `stableLayoutConfig` definition above.
+      }, [
+        safeNodes,
+        safeEdges,
+        nodesProp,
+        edgesProp,
+        dataProp,
+        hierarchyRoot,
+        isHierarchical,
+        adjustedWidth,
+        adjustedHeight,
+        stableLayoutConfig,
+        layoutExecution,
+        iterations,
+        wasHydratingFromSSR,
+        chartType,
+        customNetworkLayout,
+        randomProp,
+        scheduleRender,
+        clearAll,
+        rebuildSceneNow
+      ])
 
-  const { customHoverBehavior, customClickBehavior } =
-    useNetworkObservationBehaviors({
-      customHoverBehavior: customHoverBehaviorProp,
-      customClickBehavior: customClickBehaviorProp,
-      onObservation,
-      chartId
-    })
+      // ── Initial streaming data ───────────────────────────────────────────
 
-  // ── Hover handlers ───────────────────────────────────────────────────
-  // hoverHandlerRef + hoverLeaveRef + onPointerMove/Leave + cleanup all
-  // come from useFrame above; frame still owns the closure bodies.
-  const { hoverHandlerRef, hoverLeaveRef, onPointerMove, onPointerLeave } =
-    frame
+      // Seed initial edges once. ingestEdge is additive (value +=); re-running
+      // on StrictMode double-invoke or pushManyEdges identity churn would double
+      // edge weights. Guard with a once-ref so the seed is mount-only in practice.
+      const initialEdgesSeededRef = React.useRef(false)
+      useEffect(() => {
+        if (initialEdgesSeededRef.current) return
+        if (initialEdges && initialEdges.length > 0) {
+          initialEdgesSeededRef.current = true
+          pushManyEdges(initialEdges)
+        }
+      }, [initialEdges, pushManyEdges])
 
-  // A custom layout with no restyle handler paints its hover state off-canvas
-  // (React overlays / HTML marks), so the canvas needs no redraw on pointer move.
-  // Dirtying + redrawing a (possibly very wide) canvas every move is the dominant
-  // hover cost on large custom-layout graphs, so skip the canvas work there — the
-  // observation (customHoverBehavior) and the tooltip (setHoverData) still update
-  // via React. Built-in charts and restyle-driven layouts keep the redraw.
-  const hoverPaintsCanvas = (): boolean =>
-    !customNetworkLayout || (storeRef.current?.hasCustomRestyle ?? false)
+      // ── Observation wrappers ─────────────────────────────────────────────
 
-  hoverHandlerRef.current = (e: HoverPointerCoords) => {
-    if (!enableHover) return
-    const paintsCanvas = hoverPaintsCanvas()
-    const canvas = canvasRef.current
-    if (!canvas) return
-    const store = storeRef.current
-    if (!store) return
+      const { customHoverBehavior, customClickBehavior } =
+        useNetworkObservationBehaviors({
+          customHoverBehavior: customHoverBehaviorProp,
+          customClickBehavior: customClickBehaviorProp,
+          onObservation,
+          chartId
+        })
 
-    const result = resolveNetworkPointerHit({
-      clientX: e.clientX,
-      clientY: e.clientY,
-      canvasRect: canvas.getBoundingClientRect(),
-      margin,
-      adjustedWidth,
-      adjustedHeight,
-      sceneNodes: store.sceneNodes,
-      sceneEdges: store.sceneEdges,
-      nodeQuadtree: store.nodeQuadtree,
-      maxNodeRadius: store.maxNodeRadius
-    })
+      // ── Hover handlers ───────────────────────────────────────────────────
+      // hoverHandlerRef + hoverLeaveRef + onPointerMove/Leave + cleanup all
+      // come from useFrame above; frame still owns the closure bodies.
+      const { hoverHandlerRef, hoverLeaveRef, onPointerMove, onPointerLeave } =
+        frame
 
-    if (result.kind !== "hit") {
-      if (hoverRef.current) {
-        hoverRef.current = null
-        setHoverData(null)
-        // Hover/tooltip only — do not dirty the retained scene. Selection
-        // restyle is driven by React state → useLayoutSelectionSync.
-        customHoverBehavior?.(null)
+      // A custom layout with no restyle handler paints its hover state off-canvas
+      // (React overlays / HTML marks), so the canvas needs no redraw on pointer move.
+      // Dirtying + redrawing a (possibly very wide) canvas every move is the dominant
+      // hover cost on large custom-layout graphs, so skip the canvas work there — the
+      // observation (customHoverBehavior) and the tooltip (setHoverData) still update
+      // via React. Built-in charts and restyle-driven layouts keep the redraw.
+      const hoverPaintsCanvas = (): boolean =>
+        !customNetworkLayout || (storeRef.current?.hasCustomRestyle ?? false)
+
+      hoverHandlerRef.current = (e: HoverPointerCoords) => {
+        if (!enableHover) return
+        const paintsCanvas = hoverPaintsCanvas()
+        const canvas = canvasRef.current
+        if (!canvas) return
+        const store = storeRef.current
+        if (!store) return
+
+        const result = resolveNetworkPointerHit({
+          clientX: e.clientX,
+          clientY: e.clientY,
+          canvasRect: canvas.getBoundingClientRect(),
+          margin,
+          adjustedWidth,
+          adjustedHeight,
+          sceneNodes: store.sceneNodes,
+          sceneEdges: store.sceneEdges,
+          nodeQuadtree: store.nodeQuadtree,
+          maxNodeRadius: store.maxNodeRadius
+        })
+
+        if (result.kind !== "hit") {
+          if (hoverRef.current) {
+            hoverRef.current = null
+            setHoverData(null)
+            // Hover/tooltip only — do not dirty the retained scene. Selection
+            // restyle is driven by React state → useLayoutSelectionSync.
+            customHoverBehavior?.(null)
+            if (paintsCanvas) scheduleRender()
+          }
+          return
+        }
+
+        hoverRef.current = result.hover
+        setHoverData(result.hover)
+        customHoverBehavior?.(result.hover)
         if (paintsCanvas) scheduleRender()
       }
-      return
-    }
 
-    hoverRef.current = result.hover
-    setHoverData(result.hover)
-    customHoverBehavior?.(result.hover)
-    if (paintsCanvas) scheduleRender()
-  }
-
-  hoverLeaveRef.current = () => {
-    if (hoverRef.current) {
-      const paintsCanvas = hoverPaintsCanvas()
-      hoverRef.current = null
-      setHoverData(null)
-      customHoverBehavior?.(null)
-      if (paintsCanvas) scheduleRender()
-    }
-  }
-
-  // ── Click handler ────────────────────────────────────────────────────
-
-  const clickHandlerRef = useRef<(e: React.MouseEvent) => void>(() => {})
-
-  clickHandlerRef.current = (e: React.MouseEvent) => {
-    if (isAnnotationActivationTarget(e.target)) return
-    if (!customClickBehaviorProp && !onObservation) return
-    const canvas = canvasRef.current
-    if (!canvas) return
-    const store = storeRef.current
-    if (!store) return
-
-    const result = resolveNetworkPointerHit({
-      clientX: e.clientX,
-      clientY: e.clientY,
-      canvasRect: canvas.getBoundingClientRect(),
-      margin,
-      adjustedWidth,
-      adjustedHeight,
-      sceneNodes: store.sceneNodes,
-      sceneEdges: store.sceneEdges,
-      nodeQuadtree: store.nodeQuadtree,
-      maxNodeRadius: store.maxNodeRadius
-    })
-
-    if (result.kind === "hit") {
-      customClickBehavior(result.hover, {
-        type: "activate",
-        inputType: observationInputType(
-          (e.nativeEvent as MouseEvent & { pointerType?: string }).pointerType
-        )
-      })
-    } else if (result.kind === "miss") {
-      customClickBehavior(null)
-    }
-  }
-
-  // pointermove coalescing  // pointermove coalescing + onPointerLeave come from useFrame above.
-  const onClick = useCallback(
-    (e: React.MouseEvent) => clickHandlerRef.current(e),
-    []
-  )
-
-  // ── Keyboard navigation ───────────────────────────────────────────
-
-  const kbFocusIndexRef = useRef(-1)
-  const focusedNavPointRef = useRef<{
-    shape?: string
-    w?: number
-    h?: number
-  } | null>(null)
-  const neighborIndexRef = useRef(-1)
-  const onKeyDown = useCallback(
-    (e: React.KeyboardEvent) => {
-      if (isInteractiveKeyboardTarget(e)) return
-      const store = storeRef.current
-      if (!store) return
-      const clearFocus = () => {
-        kbFocusIndexRef.current = -1
-        focusedNavPointRef.current = null
-        neighborIndexRef.current = -1
-        hoverRef.current = null
-        setHoverData(null)
-        // Focus chrome is SVG/tooltip — do not dirty retained scene geometry.
-        customHoverBehavior?.(null)
-        scheduleRender()
-      }
-
-      // Always rebuild NavGraph from current sceneNodes — positions change during
-      // force simulation ticks and transition interpolation, so caching risks stale coordinates
-      const navPoints = extractNetworkNavPoints(
-        store.sceneNodes as NetworkSceneNode[]
-      )
-      if (navPoints.length === 0) {
-        if (kbFocusIndexRef.current >= 0) clearFocus()
-        return
-      }
-      const graph: NavGraph = buildNavGraph(navPoints)
-
-      const requestedIndex = kbFocusIndexRef.current
-      let current = requestedIndex
-      if (current >= graph.flat.length) {
-        clearFocus()
-        current = -1
-      }
-
-      // Enter is reserved for the network-specific "follow connected edge"
-      // navigation contract. Space activates the currently focused node.
-      if (e.key === " " && current >= 0) {
-        e.preventDefault()
-        const point = graph.flat[current]
-        customClickBehavior?.(buildHoverData(point.datum || {}, point.x, point.y, {
-          nodeOrEdge: "node"
-        }), { type: "activate", inputType: "keyboard" })
-        return
-      }
-
-      if (current < 0) {
-        if (e.key === "Escape") return
-        const isNav = [
-          "ArrowRight",
-          "ArrowLeft",
-          "ArrowUp",
-          "ArrowDown",
-          "Home",
-          "End",
-          "PageUp",
-          "PageDown",
-          "Enter"
-        ].includes(e.key)
-        if (!isNav) return
-        e.preventDefault()
-        kbFocusIndexRef.current = 0
-        neighborIndexRef.current = -1
-        const point = graph.flat[0]
-        focusedNavPointRef.current = {
-          shape: point.shape,
-          w: point.w,
-          h: point.h
+      hoverLeaveRef.current = () => {
+        if (hoverRef.current) {
+          const paintsCanvas = hoverPaintsCanvas()
+          hoverRef.current = null
+          setHoverData(null)
+          customHoverBehavior?.(null)
+          if (paintsCanvas) scheduleRender()
         }
-        const rawDatum = point.datum || {}
-        const hover: HoverData = buildHoverData(rawDatum, point.x, point.y, {
-          nodeOrEdge: "node"
+      }
+
+      // ── Click handler ────────────────────────────────────────────────────
+
+      const clickHandlerRef = useRef<(e: React.MouseEvent) => void>(() => {})
+
+      clickHandlerRef.current = (e: React.MouseEvent) => {
+        if (isAnnotationActivationTarget(e.target)) return
+        if (!customClickBehaviorProp && !onObservation) return
+        const canvas = canvasRef.current
+        if (!canvas) return
+        const store = storeRef.current
+        if (!store) return
+
+        const result = resolveNetworkPointerHit({
+          clientX: e.clientX,
+          clientY: e.clientY,
+          canvasRect: canvas.getBoundingClientRect(),
+          margin,
+          adjustedWidth,
+          adjustedHeight,
+          sceneNodes: store.sceneNodes,
+          sceneEdges: store.sceneEdges,
+          nodeQuadtree: store.nodeQuadtree,
+          maxNodeRadius: store.maxNodeRadius
         })
-        hoverRef.current = hover
-        setHoverData(hover)
-        customHoverBehavior?.(hover, { type: "focus", inputType: "keyboard" })
-        scheduleRender()
-        return
-      }
 
-      const pos = resolvePosition(graph, current)
-      const next = nextNetworkIndex(
-        e.key,
-        pos,
-        graph,
-        store.sceneEdges ?? [],
-        neighborIndexRef
-      )
-      if (next === null) return
-
-      e.preventDefault()
-
-      if (next < 0) {
-        clearFocus()
-        return
-      }
-
-      kbFocusIndexRef.current = next
-      const point = graph.flat[next]
-      focusedNavPointRef.current = {
-        shape: point.shape,
-        w: point.w,
-        h: point.h
-      }
-      const rawDatum = point.datum || {}
-      const hover: HoverData = {
-        data: rawDatum,
-        x: point.x,
-        y: point.y,
-        __semioticHoverData: true,
-        nodeOrEdge: "node"
-      }
-      hoverRef.current = hover
-      setHoverData(hover)
-      customHoverBehavior?.(hover, { type: "focus", inputType: "keyboard" })
-      scheduleRender()
-    },
-    [customClickBehavior, customHoverBehavior, scheduleRender]
-  )
-
-  const onMouseMoveWrapped = useCallback(
-    (e: React.MouseEvent) => {
-      kbFocusIndexRef.current = -1
-      focusedNavPointRef.current = null
-      onPointerMove(e)
-    },
-    [onPointerMove]
-  )
-
-  // ── Render function ──────────────────────────────────────────────────
-
-  renderFnRef.current = () => {
-    rafRef.current = null
-    // The scheduled paint is also the commit boundary for burst layout work.
-    // Commit before canvas guards so data/layout semantics do not depend on
-    // whether this particular frame has a paint surface.
-    flushPendingLayout()
-    if (!frameRuntime.isActive) return
-    const canvas = canvasRef.current
-    if (!canvas) return
-    const store = storeRef.current
-    if (!store) return
-
-    paintNetworkFrame({
-      canvas,
-      store,
-      sceneRevisionDiagnostics: sceneRevisionDiagnosticsRef.current,
-      size,
-      margin,
-      adjustedWidth,
-      adjustedHeight,
-      background,
-      maxDevicePixelRatio,
-      renderMode,
-      hasBackgroundGraphics: Boolean(backgroundGraphics),
-      dirtyRef,
-      resolutionDirtyRef,
-      lastFrameTimeRef,
-      now: frameRuntime.now(),
-      random: frameRuntime.random,
-      reducedMotion: !!reducedMotionRef.current,
-      showParticles,
-      isContinuous,
-      animate,
-      decay,
-      pulse,
-      thresholds,
-      staleness,
-      particleStyle,
-      getParticleColor,
-      pendingAnnotationFrameRef,
-      lastAnnotationFrameTimeRef,
-      setAnnotationFrame,
-      scheduleNextFrame: () => {
-        scheduleRender()
-      },
-      syncColorMap: () => syncColorMap(store)
-    })
-  }
-
-  const { canvasRef, resolutionDirtyRef } = useFrameCanvasHost(frame, {
-    hydrated,
-    wasHydratingFromSSR,
-    storeRef,
-    dirtyRef,
-    // The ingest/layout/theme effects build the scene synchronously and hand
-    // the paint loop a repaint-only signal (`rebuildSceneNow`). The default
-    // mount-time canvas invalidation would re-set `dirtyRef`, forcing the
-    // paint loop to rebuild the identical scene a second time (the duplicate
-    // `SceneRevisionDiagnostics` flagged). Later dependency changes still
-    // repaint, but geometry/dimensions have already rebuilt synchronously.
-    skipInitialCanvasPaintInvalidation: true,
-    canvasPaintInvalidator: invalidateCanvasPaint,
-    maxDevicePixelRatio,
-    canvasPaintDependencies: [chartType, adjustedWidth, adjustedHeight, background, backgroundGraphics, renderMode, scheduleRender],
-  })
-
-  // ── Staleness timer ─────────────────────────────────────────────────
-
-  useStalenessCheck(
-    staleness,
-    storeRef,
-    dirtyRef,
-    scheduleRender,
-    isStale,
-    setIsStale
-  )
-
-  // ── Tooltip ──────────────────────────────────────────────────────────
-
-  const tooltipElement =
-    enableHover && hoverData ? (
-      <FlippingTooltip
-        x={hoverData.x}
-        y={hoverData.y}
-        containerWidth={adjustedWidth}
-        containerHeight={adjustedHeight}
-        margin={margin}
-        className="stream-network-tooltip"
-        zIndex={2}
-      >
-        {tooltipContent ? (
-          tooltipContent(hoverData)
-        ) : (
-          <DefaultNetworkTooltip data={hoverData} />
-        )}
-      </FlippingTooltip>
-    ) : null
-
-  // ── SSR path: render SVG instead of canvas ──────────────────────────
-
-  // SSR + actual SSR-hydration only — pure CSR mounts skip the
-  // wasted SVG render. See StreamXYFrame for the full rationale.
-  if (isServerEnvironment || (!hydrated && wasHydratingFromSSR)) {
-    return <NetworkSSRFrame props={props} store={storeRef.current} responsiveRef={responsiveRef} size={size} margin={margin} adjustedWidth={adjustedWidth} adjustedHeight={adjustedHeight} resolvedBackground={resolvedBackground} resolvedForeground={resolvedForeground} />
-  }
-
-  // ── Render ───────────────────────────────────────────────────────────
-
-  const store = storeRef.current
-
-  return (
-    <div
-      ref={responsiveRef}
-      className={`stream-network-frame${className ? ` ${className}` : ""}`}
-      role="group"
-      aria-label={
-        description || (typeof title === "string" ? title : "Network chart")
-      }
-      tabIndex={0}
-      aria-busy={layoutPending || undefined}
-      style={{
-        position: "relative",
-        width: responsiveWidth ? "100%" : size[0],
-        height: responsiveHeight ? "100%" : size[1],
-        overflow: "visible"
-      }}
-      onKeyDown={onKeyDown}
-    >
-      {process.env.NODE_ENV !== "production" && storeRef.current && (
-        <SceneRevisionDiagnosticsObserver
-          store={storeRef.current}
-          diagnostics={sceneRevisionDiagnosticsRef.current}
-        />
-      )}
-      {accessibleTable && <SkipToTableLink tableId={tableId} />}
-      {accessibleTable && (
-        <NetworkAccessibleDataTable
-          nodes={store?.sceneNodes ?? []}
-          edges={store?.sceneEdges ?? []}
-          chartType="Network chart"
-          tableId={tableId}
-          chartTitle={typeof title === "string" ? title : undefined}
-        />
-      )}
-      <ScreenReaderSummary summary={summary} />
-      {/* Live region MUST live outside the role="img" wrapper — AT treats the
-          image as atomic and never announces content nested inside it. */}
-      <AriaLiveTooltip hoverPoint={hoverData} />
-      <div
-        role="img"
-        aria-label={
-          description || (typeof title === "string" ? title : "Network chart")
-        }
-        style={{ position: "relative", width: "100%", height: "100%" }}
-        onMouseMove={enableHover ? onMouseMoveWrapped : undefined}
-        onMouseLeave={enableHover ? onPointerLeave : undefined}
-        onClick={customClickBehaviorProp || onObservation ? onClick : undefined}
-      >
-        {layoutPending && layoutLoadingContent !== false && (
-          <div
-            style={{
-              position: "absolute",
-              inset: 0,
-              zIndex: 3,
-              background: "var(--semiotic-bg, #fff)"
-            }}
-          >
-            {renderLoadingState(
-              true,
-              size[0],
-              size[1],
-              layoutLoadingContent
-            )}
-          </div>
-        )}
-        <CanvasFrameBackground size={size} margin={margin} overflowVisible>
-          {resolvedBackground}
-        </CanvasFrameBackground>
-
-        <canvas
-          ref={canvasRef}
-          aria-label={computeNetworkAriaLabel(
-            store?.sceneNodes?.length ?? 0,
-            store?.sceneEdges?.length ?? 0,
-            "Network chart"
-          )}
-          style={{
-            position: "absolute",
-            top: 0,
-            left: 0
-          }}
-        />
-
-        <NetworkSVGOverlay
-          width={adjustedWidth}
-          height={adjustedHeight}
-          totalWidth={size[0]}
-          totalHeight={size[1]}
-          margin={margin}
-          labels={store?.labels || []}
-          sceneNodes={store?.sceneNodes}
-          title={title}
-          legend={legend}
-          legendPosition={legendPosition}
-          legendLayout={legendLayout}
-          legendHoverBehavior={legendHoverBehavior}
-          legendClickBehavior={legendClickBehavior}
-          legendHighlightedCategory={legendHighlightedCategory}
-          legendIsolatedCategories={legendIsolatedCategories}
-          foregroundGraphics={composeOverlays(
-            resolvedForeground,
-            wrapWithCustomLayoutSelection(
-              storeRef.current?.customLayoutOverlays,
-              layoutSelection ?? null
+        if (result.kind === "hit") {
+          customClickBehavior(result.hover, {
+            type: "activate",
+            inputType: observationInputType(
+              (e.nativeEvent as MouseEvent & { pointerType?: string })
+                .pointerType
             )
-          )}
-          annotations={annotations}
-          onAnnotationActivate={onAnnotationActivate}
-          onObservation={annotationObservationCallback ?? onObservation}
-          chartId={chartId}
-          chartType="StreamNetworkFrame"
-          autoPlaceAnnotations={autoPlaceAnnotations}
-          svgAnnotationRules={svgAnnotationRules}
-          annotationFrame={annotationFrame}
-        />
+          })
+        } else if (result.kind === "miss") {
+          customClickBehavior(null)
+        }
+      }
 
-        {/* HTML marks: a real-DOM layer above the canvas + SVG overlays, read
+      // pointermove coalescing  // pointermove coalescing + onPointerLeave come from useFrame above.
+      const onClick = useCallback(
+        (e: React.MouseEvent) => clickHandlerRef.current(e),
+        []
+      )
+
+      // ── Keyboard navigation ───────────────────────────────────────────
+
+      const kbFocusIndexRef = useRef(-1)
+      const focusedNavPointRef = useRef<{
+        shape?: string
+        w?: number
+        h?: number
+      } | null>(null)
+      const neighborIndexRef = useRef(-1)
+      const onKeyDown = useCallback(
+        (e: React.KeyboardEvent) => {
+          if (isInteractiveKeyboardTarget(e)) return
+          const store = storeRef.current
+          if (!store) return
+          const clearFocus = () => {
+            kbFocusIndexRef.current = -1
+            focusedNavPointRef.current = null
+            neighborIndexRef.current = -1
+            hoverRef.current = null
+            setHoverData(null)
+            // Focus chrome is SVG/tooltip — do not dirty retained scene geometry.
+            customHoverBehavior?.(null)
+            scheduleRender()
+          }
+
+          // Always rebuild NavGraph from current sceneNodes — positions change during
+          // force simulation ticks and transition interpolation, so caching risks stale coordinates
+          const navPoints = extractNetworkNavPoints(
+            store.sceneNodes as NetworkSceneNode[]
+          )
+          if (navPoints.length === 0) {
+            if (kbFocusIndexRef.current >= 0) clearFocus()
+            return
+          }
+          const graph: NavGraph = buildNavGraph(navPoints)
+
+          const requestedIndex = kbFocusIndexRef.current
+          let current = requestedIndex
+          if (current >= graph.flat.length) {
+            clearFocus()
+            current = -1
+          }
+
+          // Enter is reserved for the network-specific "follow connected edge"
+          // navigation contract. Space activates the currently focused node.
+          if (e.key === " " && current >= 0) {
+            e.preventDefault()
+            const point = graph.flat[current]
+            customClickBehavior?.(
+              buildHoverData(point.datum || {}, point.x, point.y, {
+                nodeOrEdge: "node"
+              }),
+              { type: "activate", inputType: "keyboard" }
+            )
+            return
+          }
+
+          if (current < 0) {
+            if (e.key === "Escape") return
+            const isNav = [
+              "ArrowRight",
+              "ArrowLeft",
+              "ArrowUp",
+              "ArrowDown",
+              "Home",
+              "End",
+              "PageUp",
+              "PageDown",
+              "Enter"
+            ].includes(e.key)
+            if (!isNav) return
+            e.preventDefault()
+            kbFocusIndexRef.current = 0
+            neighborIndexRef.current = -1
+            const point = graph.flat[0]
+            focusedNavPointRef.current = {
+              shape: point.shape,
+              w: point.w,
+              h: point.h
+            }
+            const rawDatum = point.datum || {}
+            const hover: HoverData = buildHoverData(
+              rawDatum,
+              point.x,
+              point.y,
+              {
+                nodeOrEdge: "node"
+              }
+            )
+            hoverRef.current = hover
+            setHoverData(hover)
+            customHoverBehavior?.(hover, {
+              type: "focus",
+              inputType: "keyboard"
+            })
+            scheduleRender()
+            return
+          }
+
+          const pos = resolvePosition(graph, current)
+          const next = nextNetworkIndex(
+            e.key,
+            pos,
+            graph,
+            store.sceneEdges ?? [],
+            neighborIndexRef
+          )
+          if (next === null) return
+
+          e.preventDefault()
+
+          if (next < 0) {
+            clearFocus()
+            return
+          }
+
+          kbFocusIndexRef.current = next
+          const point = graph.flat[next]
+          focusedNavPointRef.current = {
+            shape: point.shape,
+            w: point.w,
+            h: point.h
+          }
+          const rawDatum = point.datum || {}
+          const hover: HoverData = {
+            data: rawDatum,
+            x: point.x,
+            y: point.y,
+            __semioticHoverData: true,
+            nodeOrEdge: "node"
+          }
+          hoverRef.current = hover
+          setHoverData(hover)
+          customHoverBehavior?.(hover, { type: "focus", inputType: "keyboard" })
+          scheduleRender()
+        },
+        [customClickBehavior, customHoverBehavior, scheduleRender]
+      )
+
+      const onMouseMoveWrapped = useCallback(
+        (e: React.MouseEvent) => {
+          kbFocusIndexRef.current = -1
+          focusedNavPointRef.current = null
+          onPointerMove(e)
+        },
+        [onPointerMove]
+      )
+
+      // ── Render function ──────────────────────────────────────────────────
+
+      renderFnRef.current = () => {
+        rafRef.current = null
+        // The scheduled paint is also the commit boundary for burst layout work.
+        // Commit before canvas guards so data/layout semantics do not depend on
+        // whether this particular frame has a paint surface.
+        flushPendingLayout()
+        if (!frameRuntime.isActive) return
+        const canvas = canvasRef.current
+        if (!canvas) return
+        const store = storeRef.current
+        if (!store) return
+
+        paintNetworkFrame({
+          canvas,
+          store,
+          sceneRevisionDiagnostics: sceneRevisionDiagnosticsRef.current,
+          size,
+          margin,
+          adjustedWidth,
+          adjustedHeight,
+          background,
+          maxDevicePixelRatio,
+          renderMode,
+          hasBackgroundGraphics: Boolean(backgroundGraphics),
+          dirtyRef,
+          resolutionDirtyRef,
+          lastFrameTimeRef,
+          now: frameRuntime.now(),
+          random: frameRuntime.random,
+          reducedMotion: !!reducedMotionRef.current,
+          showParticles,
+          isContinuous,
+          animate,
+          decay,
+          pulse,
+          thresholds,
+          staleness,
+          particleStyle,
+          getParticleColor,
+          pendingAnnotationFrameRef,
+          lastAnnotationFrameTimeRef,
+          setAnnotationFrame,
+          scheduleNextFrame: () => {
+            scheduleRender()
+          },
+          syncColorMap: () => syncColorMap(store)
+        })
+      }
+
+      const { canvasRef, resolutionDirtyRef } = useFrameCanvasHost(frame, {
+        hydrated,
+        wasHydratingFromSSR,
+        storeRef,
+        dirtyRef,
+        // The ingest/layout/theme effects build the scene synchronously and hand
+        // the paint loop a repaint-only signal (`rebuildSceneNow`). The default
+        // mount-time canvas invalidation would re-set `dirtyRef`, forcing the
+        // paint loop to rebuild the identical scene a second time (the duplicate
+        // `SceneRevisionDiagnostics` flagged). Later dependency changes still
+        // repaint, but geometry/dimensions have already rebuilt synchronously.
+        skipInitialCanvasPaintInvalidation: true,
+        canvasPaintInvalidator: invalidateCanvasPaint,
+        maxDevicePixelRatio,
+        canvasPaintDependencies: [
+          chartType,
+          adjustedWidth,
+          adjustedHeight,
+          background,
+          backgroundGraphics,
+          renderMode,
+          scheduleRender
+        ]
+      })
+
+      // ── Staleness timer ─────────────────────────────────────────────────
+
+      useStalenessCheck(
+        staleness,
+        storeRef,
+        dirtyRef,
+        scheduleRender,
+        isStale,
+        setIsStale
+      )
+
+      // ── Tooltip ──────────────────────────────────────────────────────────
+
+      const tooltipElement =
+        enableHover && hoverData ? (
+          <FlippingTooltip
+            x={hoverData.x}
+            y={hoverData.y}
+            containerWidth={adjustedWidth}
+            containerHeight={adjustedHeight}
+            margin={margin}
+            className="stream-network-tooltip"
+            zIndex={2}
+          >
+            {tooltipContent ? (
+              tooltipContent(hoverData)
+            ) : (
+              <DefaultNetworkTooltip data={hoverData} />
+            )}
+          </FlippingTooltip>
+        ) : null
+
+      // ── SSR path: render SVG instead of canvas ──────────────────────────
+
+      // SSR + actual SSR-hydration only — pure CSR mounts skip the
+      // wasted SVG render. See StreamXYFrame for the full rationale.
+      if (isServerEnvironment || (!hydrated && wasHydratingFromSSR)) {
+        return (
+          <NetworkSSRFrame
+            props={props}
+            store={storeRef.current}
+            responsiveRef={responsiveRef}
+            size={size}
+            margin={margin}
+            adjustedWidth={adjustedWidth}
+            adjustedHeight={adjustedHeight}
+            resolvedBackground={resolvedBackground}
+            resolvedForeground={resolvedForeground}
+          />
+        )
+      }
+
+      // ── Render ───────────────────────────────────────────────────────────
+
+      const store = storeRef.current
+
+      return (
+        <div
+          ref={responsiveRef}
+          className={`stream-network-frame${className ? ` ${className}` : ""}`}
+          role="group"
+          aria-label={
+            description || (typeof title === "string" ? title : "Network chart")
+          }
+          tabIndex={0}
+          aria-busy={layoutPending || undefined}
+          style={{
+            position: "relative",
+            width: responsiveWidth ? "100%" : size[0],
+            height: responsiveHeight ? "100%" : size[1],
+            overflow: "visible"
+          }}
+          onKeyDown={onKeyDown}
+        >
+          {process.env.NODE_ENV !== "production" && storeRef.current && (
+            <SceneRevisionDiagnosticsObserver
+              store={storeRef.current}
+              diagnostics={sceneRevisionDiagnosticsRef.current}
+            />
+          )}
+          {accessibleTable && <SkipToTableLink tableId={tableId} />}
+          {accessibleTable && (
+            <NetworkAccessibleDataTable
+              nodes={store?.sceneNodes ?? []}
+              edges={store?.sceneEdges ?? []}
+              chartType="Network chart"
+              tableId={tableId}
+              chartTitle={typeof title === "string" ? title : undefined}
+            />
+          )}
+          <ScreenReaderSummary summary={summary} />
+          {/* Live region MUST live outside the role="img" wrapper — AT treats the
+          image as atomic and never announces content nested inside it. */}
+          <AriaLiveTooltip hoverPoint={hoverData} />
+          <div
+            role="img"
+            aria-label={
+              description ||
+              (typeof title === "string" ? title : "Network chart")
+            }
+            style={{ position: "relative", width: "100%", height: "100%" }}
+            onMouseMove={enableHover ? onMouseMoveWrapped : undefined}
+            onMouseLeave={enableHover ? onPointerLeave : undefined}
+            onClick={
+              customClickBehaviorProp || onObservation ? onClick : undefined
+            }
+          >
+            {layoutPending && layoutLoadingContent !== false && (
+              <div
+                style={{
+                  position: "absolute",
+                  inset: 0,
+                  zIndex: 3,
+                  background: "var(--semiotic-bg, #fff)"
+                }}
+              >
+                {renderLoadingState(
+                  true,
+                  size[0],
+                  size[1],
+                  layoutLoadingContent
+                )}
+              </div>
+            )}
+            <CanvasFrameBackground size={size} margin={margin} overflowVisible>
+              {resolvedBackground}
+            </CanvasFrameBackground>
+
+            <canvas
+              ref={canvasRef}
+              aria-label={computeNetworkAriaLabel(
+                store?.sceneNodes?.length ?? 0,
+                store?.sceneEdges?.length ?? 0,
+                "Network chart"
+              )}
+              style={{
+                position: "absolute",
+                top: 0,
+                left: 0
+              }}
+            />
+
+            <NetworkSVGOverlay
+              width={adjustedWidth}
+              height={adjustedHeight}
+              totalWidth={size[0]}
+              totalHeight={size[1]}
+              margin={margin}
+              labels={store?.labels || []}
+              sceneNodes={store?.sceneNodes}
+              title={title}
+              legend={legend}
+              legendPosition={legendPosition}
+              legendLayout={legendLayout}
+              legendHoverBehavior={legendHoverBehavior}
+              legendClickBehavior={legendClickBehavior}
+              legendHighlightedCategory={legendHighlightedCategory}
+              legendIsolatedCategories={legendIsolatedCategories}
+              foregroundGraphics={composeOverlays(
+                resolvedForeground,
+                wrapWithCustomLayoutSelection(
+                  storeRef.current?.customLayoutOverlays,
+                  layoutSelection ?? null
+                )
+              )}
+              annotations={annotations}
+              onAnnotationActivate={onAnnotationActivate}
+              onObservation={annotationObservationCallback ?? onObservation}
+              chartId={chartId}
+              chartType="StreamNetworkFrame"
+              autoPlaceAnnotations={autoPlaceAnnotations}
+              svgAnnotationRules={svgAnnotationRules}
+              annotationFrame={annotationFrame}
+            />
+
+            {/* HTML marks: a real-DOM layer above the canvas + SVG overlays, read
           straight from the store (same render-time read as customLayoutOverlays).
           `pointer-events: none` keeps the canvas authoritative for hit-testing. */}
-        <NetworkHtmlMarksLayer
-          marks={store?.customLayoutHtmlMarks}
-          margin={margin}
-          selection={layoutSelection ?? null}
-        />
+            <NetworkHtmlMarksLayer
+              marks={store?.customLayoutHtmlMarks}
+              margin={margin}
+              selection={layoutSelection ?? null}
+            />
 
-        <FocusRing
-          active={kbFocusIndexRef.current >= 0}
-          hoverPoint={hoverData}
-          margin={margin}
-          size={size}
-          shape={
-            focusedNavPointRef.current?.shape as
-              | "circle"
-              | "rect"
-              | "wedge"
-              | undefined
-          }
-          width={focusedNavPointRef.current?.w}
-          height={focusedNavPointRef.current?.h}
-        />
+            <FocusRing
+              active={kbFocusIndexRef.current >= 0}
+              hoverPoint={hoverData}
+              margin={margin}
+              size={size}
+              shape={
+                focusedNavPointRef.current?.shape as
+                  | "circle"
+                  | "rect"
+                  | "wedge"
+                  | undefined
+              }
+              width={focusedNavPointRef.current?.w}
+              height={focusedNavPointRef.current?.h}
+            />
 
-        {tooltipElement}
+            {tooltipElement}
 
-        {staleness?.showBadge && (
-          <StalenessBadge
-            isStale={isStale}
-            position={staleness.badgePosition}
-          />
-        )}
-      </div>
-      {/* end role="img" */}
-    </div>
+            {staleness?.showBadge && (
+              <StalenessBadge
+                isStale={isStale}
+                position={staleness.badgePosition}
+              />
+            )}
+          </div>
+          {/* end role="img" */}
+        </div>
+      )
+    }
   )
-}))
+)
 
 StreamNetworkFrame.displayName = "StreamNetworkFrame"
 export default StreamNetworkFrame

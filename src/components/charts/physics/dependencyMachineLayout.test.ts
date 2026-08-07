@@ -8,7 +8,10 @@
  * plan (several lanes there have 2–3 tasks at the same depth).
  */
 import { describe, expect, it } from "vitest"
-import { compileDependencyMachine, routeDependencyTracks } from "./dependencyMachine"
+import {
+  compileDependencyMachine,
+  routeDependencyTracks
+} from "./dependencyMachine"
 
 /** Two Data tasks at depth 1, three Quality tasks at depth 1. */
 const TASKS = [
@@ -68,7 +71,9 @@ describe("routeDependencyTracks task placement", () => {
 
   it("keeps a stacked group inside its level band", () => {
     const { tracks } = layout({ width: 900, height: 620 })
-    const quality = tracks.tasks.filter((task) => task.lane === "Quality" && task.level === 1)
+    const quality = tracks.tasks.filter(
+      (task) => task.lane === "Quality" && task.level === 1
+    )
     expect(quality).toHaveLength(3)
 
     const singles = tracks.tasks.filter((task) => task.lane === "Product")
@@ -101,7 +106,9 @@ describe("routeDependencyTracks task placement", () => {
 
   it("holds at a cramped size", () => {
     const { tracks } = layout({ width: 360, height: 320 })
-    const quality = tracks.tasks.filter((task) => task.lane === "Quality" && task.level === 1)
+    const quality = tracks.tasks.filter(
+      (task) => task.lane === "Quality" && task.level === 1
+    )
     for (let i = 0; i < quality.length; i += 1) {
       for (let j = i + 1; j < quality.length; j += 1) {
         expect(overlaps(quality[i], quality[j])).toBe(false)

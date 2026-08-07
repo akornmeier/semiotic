@@ -24,7 +24,7 @@ export type {
   BumpChartProps,
   RankedBumpData,
   RankedBumpDatum,
-  RankBumpDataOptions,
+  RankBumpDataOptions
 } from "./xy/BumpChart"
 
 export { AreaChart } from "./xy/AreaChart"
@@ -32,7 +32,7 @@ export type { AreaChartProps, SemanticGradientStop } from "./xy/AreaChart"
 export type {
   GradientConfig,
   GradientStop,
-  SemanticGradientInput,
+  SemanticGradientInput
 } from "./shared/gradient"
 
 export { DifferenceChart } from "./xy/DifferenceChart"
@@ -54,10 +54,19 @@ export { MinimapChart } from "./xy/MinimapChart"
 export type { MinimapChartProps, MinimapConfig } from "./xy/MinimapChart"
 
 export { QuadrantChart } from "./xy/QuadrantChart"
-export type { QuadrantChartProps, QuadrantsConfig, QuadrantsConfigOverride, QuadrantConfig, CenterlineStyle } from "./xy/QuadrantChart"
+export type {
+  QuadrantChartProps,
+  QuadrantsConfig,
+  QuadrantsConfigOverride,
+  QuadrantConfig,
+  CenterlineStyle
+} from "./xy/QuadrantChart"
 
 export { MultiAxisLineChart } from "./xy/MultiAxisLineChart"
-export type { MultiAxisLineChartProps, MultiAxisSeriesConfig } from "./xy/MultiAxisLineChart"
+export type {
+  MultiAxisLineChartProps,
+  MultiAxisSeriesConfig
+} from "./xy/MultiAxisLineChart"
 
 export { CandlestickChart } from "./xy/CandlestickChart"
 export type { CandlestickChartProps } from "./xy/CandlestickChart"
@@ -138,7 +147,10 @@ export { SankeyDiagram } from "./network/SankeyDiagram"
 export type { SankeyDiagramProps } from "./network/SankeyDiagram"
 
 export { ProcessSankey } from "./network/ProcessSankey"
-export type { ProcessSankeyProps, ProcessSankeyTick } from "./network/ProcessSankey"
+export type {
+  ProcessSankeyProps,
+  ProcessSankeyTick
+} from "./network/ProcessSankey"
 
 // ProcessSankey temporal-validation primitives. Surfaced so external
 // code (data pipelines, AI agents constructing graphs, server-side
@@ -149,7 +161,7 @@ export {
   validateProcessSankey,
   formatProcessSankeyIssue,
   inventoryAtTime,
-  toProcessSankeyTime,
+  toProcessSankeyTime
 } from "./network/processSankey/algorithm"
 export type {
   ProcessSankeyNode as ProcessSankeyValidatorNode,
@@ -157,7 +169,7 @@ export type {
   ProcessSankeyIssue,
   InventoryEdge,
   InventoryAtTimeOptions,
-  ProcessSankeyTimeLike,
+  ProcessSankeyTimeLike
 } from "./network/processSankey/algorithm"
 
 export { TreeDiagram } from "./network/TreeDiagram"
@@ -178,8 +190,16 @@ export type { OrbitDiagramProps, OrbitNode } from "./network/OrbitDiagram"
 export { RealtimeLineChart } from "./realtime/RealtimeLineChart"
 export type { RealtimeLineChartProps } from "./realtime/RealtimeLineChart"
 
-export { RealtimeTemporalHistogram, RealtimeHistogram, TemporalHistogram } from "./realtime/RealtimeHistogram"
-export type { RealtimeTemporalHistogramProps, RealtimeHistogramProps, TemporalHistogramProps } from "./realtime/RealtimeHistogram"
+export {
+  RealtimeTemporalHistogram,
+  RealtimeHistogram,
+  TemporalHistogram
+} from "./realtime/RealtimeHistogram"
+export type {
+  RealtimeTemporalHistogramProps,
+  RealtimeHistogramProps,
+  TemporalHistogramProps
+} from "./realtime/RealtimeHistogram"
 
 export { RealtimeSwarmChart } from "./realtime/RealtimeSwarmChart"
 export type { RealtimeSwarmChartProps } from "./realtime/RealtimeSwarmChart"
@@ -342,16 +362,19 @@ export type {
   MobileInteractionConfig,
   MobileInteractionProp,
   MobileStandardControlsMode,
-  ResolvedMobileInteractionConfig,
+  ResolvedMobileInteractionConfig
 } from "./shared/types"
-export { responsiveRuleMatches, resolveResponsiveRules } from "./shared/responsiveRules"
+export {
+  responsiveRuleMatches,
+  resolveResponsiveRules
+} from "./shared/responsiveRules"
 export type {
   ResponsiveOrientation,
   ResponsiveRuleCondition,
   ResponsiveRuleContext,
   ResponsiveRule,
   ResponsiveRuleMatch,
-  ResponsiveRuleResult,
+  ResponsiveRuleResult
 } from "./shared/responsiveRules"
 
 // Shared hooks for building custom chart wrappers
@@ -381,11 +404,7 @@ export {
 export { darkenColor, lightenColor } from "./shared/colorManipulation"
 
 // Tooltip utilities
-export {
-  Tooltip,
-  MultiLineTooltip,
-  normalizeTooltip
-} from "../Tooltip/Tooltip"
+export { Tooltip, MultiLineTooltip, normalizeTooltip } from "../Tooltip/Tooltip"
 
 export type {
   TooltipProp,
@@ -400,22 +419,37 @@ export type { HatchPatternOptions } from "./shared/hatchPattern"
 
 // Declarative hatch-fill descriptor — resolves to a CanvasPattern (canvas) or
 // an SVG <pattern> (SSR/overlay). Usable anywhere a `style.fill` is accepted.
-export { isHatchFill, hatchPatternDef, resolveSvgFill, hatchFillId } from "./shared/hatchFill"
+export {
+  isHatchFill,
+  hatchPatternDef,
+  resolveSvgFill,
+  hatchFillId
+} from "./shared/hatchFill"
 export type { HatchFill } from "./shared/hatchFill"
 
 // Declarative, threshold-aware style rules (all chart families' `styleRules`).
 export {
-  resolveStyleRules, matchesThreshold, ruleMatches, makeRuleValueResolver,
-  makeXYRuleContext, makeNodeRuleContext, composeStyleRules, makeStyleRuleStyleFn,
+  resolveStyleRules,
+  matchesThreshold,
+  ruleMatches,
+  makeRuleValueResolver,
+  makeXYRuleContext,
+  makeNodeRuleContext,
+  composeStyleRules,
+  makeStyleRuleStyleFn
 } from "./shared/styleRules"
 export type {
   StyleRule,
   StyleRuleStyle,
   StyleRuleThreshold,
   StyleRuleContext,
-  StyleRulePredicate,
+  StyleRulePredicate
 } from "./shared/styleRules"
 
 // Shared annotation-label renderer (halo / semitransparent box backdrops).
 export { AnnotationLabel, estimateLabelWidth } from "./shared/AnnotationLabel"
-export type { AnnotationLabelBackground, AnnotationLabelBackgroundConfig, AnnotationLabelProps } from "./shared/AnnotationLabel"
+export type {
+  AnnotationLabelBackground,
+  AnnotationLabelBackgroundConfig,
+  AnnotationLabelProps
+} from "./shared/AnnotationLabel"

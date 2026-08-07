@@ -26,14 +26,16 @@ export interface SVGHatchOptions {
  * Create an SVG <pattern> element for diagonal hatch fills.
  * Place inside <defs> and reference with fill="url(#id)".
  */
-export function createSVGHatchPattern(options: SVGHatchOptions): React.ReactElement {
+export function createSVGHatchPattern(
+  options: SVGHatchOptions
+): React.ReactElement {
   const {
     id,
     background = "transparent",
     stroke = "#000",
     lineWidth = 1.5,
     spacing = 6,
-    angle = 45,
+    angle = 45
   } = options
 
   const size = Math.max(8, Math.ceil(spacing * 2))
@@ -52,12 +54,18 @@ export function createSVGHatchPattern(options: SVGHatchOptions): React.ReactElem
       )}
       {/* Draw parallel lines — when rotated by patternTransform, they become diagonal */}
       <line
-        x1={0} y1={0} x2={0} y2={size}
+        x1={0}
+        y1={0}
+        x2={0}
+        y2={size}
         stroke={stroke}
         strokeWidth={lineWidth}
       />
       <line
-        x1={spacing} y1={0} x2={spacing} y2={size}
+        x1={spacing}
+        y1={0}
+        x2={spacing}
+        y2={size}
         stroke={stroke}
         strokeWidth={lineWidth}
       />

@@ -5,12 +5,13 @@ import "@testing-library/jest-dom/vitest"
 // it never fires in tests. Individual tests that need to drive resize
 // events typically install a richer mock on top of this no-op.
 if (typeof globalThis.ResizeObserver === "undefined") {
-  globalThis.ResizeObserver = class NoopResizeObserver implements ResizeObserver {
-    constructor(_callback?: ResizeObserverCallback) {}
-    observe() {}
-    unobserve() {}
-    disconnect() {}
-  } as typeof ResizeObserver
+  globalThis.ResizeObserver =
+    class NoopResizeObserver implements ResizeObserver {
+      constructor(_callback?: ResizeObserverCallback) {}
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+    } as typeof ResizeObserver
 }
 
 // JSDOM does not implement a full Canvas 2D context. Provide stubs for
@@ -51,10 +52,12 @@ const canvasMethods = [
   "fillText",
   "strokeText",
   "transform",
-  "resetTransform",
+  "resetTransform"
 ] as const
 
-function createCanvasContextStub(canvas: HTMLCanvasElement): Partial<CanvasRenderingContext2D> {
+function createCanvasContextStub(
+  canvas: HTMLCanvasElement
+): Partial<CanvasRenderingContext2D> {
   const ctx: Partial<CanvasRenderingContext2D> & Record<string, unknown> = {
     canvas,
     fillStyle: "#000",
@@ -63,7 +66,7 @@ function createCanvasContextStub(canvas: HTMLCanvasElement): Partial<CanvasRende
     lineWidth: 1,
     font: "10px sans-serif",
     textAlign: "start",
-    textBaseline: "alphabetic",
+    textBaseline: "alphabetic"
   }
   const methodBag = ctx as Record<string, unknown>
   for (const method of canvasMethods) {
@@ -77,11 +80,11 @@ function createCanvasContextStub(canvas: HTMLCanvasElement): Partial<CanvasRende
             ? () => ({ addColorStop: () => {} })
             : method === "createPattern"
               ? () => null
-            : method === "getLineDash"
-              ? () => []
-              : method === "isPointInPath"
-                ? () => false
-                : () => {}
+              : method === "getLineDash"
+                ? () => []
+                : method === "isPointInPath"
+                  ? () => false
+                  : () => {}
   }
   return ctx
 }
@@ -90,7 +93,7 @@ function createCanvasContextStub(canvas: HTMLCanvasElement): Partial<CanvasRende
 if (typeof HTMLCanvasElement !== "undefined") {
   const patchedGetContext = function (
     this: HTMLCanvasElement,
-    contextId: string,
+    contextId: string
   ) {
     if (contextId !== "2d") return null
     return createCanvasContextStub(this) as CanvasRenderingContext2D

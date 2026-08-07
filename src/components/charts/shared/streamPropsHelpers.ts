@@ -26,7 +26,12 @@ import type {
 } from "./semanticInteractions"
 import { normalizeTooltip, type TooltipProp } from "../../Tooltip/Tooltip"
 import type { HoverData } from "../../realtime/types"
-import type { HoverHighlightMode, LinkedHoverProp, SelectionConfig, ResolvedMobileInteractionConfig } from "./types"
+import type {
+  HoverHighlightMode,
+  LinkedHoverProp,
+  SelectionConfig,
+  ResolvedMobileInteractionConfig
+} from "./types"
 import type { OnObservationCallback } from "../../store/ObservationStore"
 import type { AnimateProp } from "../../stream/pipelineTransitionUtils"
 import type { AutoPlaceAnnotations } from "../../recipes/annotationLayout"
@@ -78,8 +83,20 @@ export interface BaseMetadataProps {
   autoPlaceAnnotations?: AutoPlaceAnnotations
 }
 
-export function buildBaseMetadataProps(input: BaseMetadataProps): BaseMetadataProps {
-  const { title, description, summary, accessibleTable, className, animate, maxDevicePixelRatio, axisExtent, autoPlaceAnnotations } = input
+export function buildBaseMetadataProps(
+  input: BaseMetadataProps
+): BaseMetadataProps {
+  const {
+    title,
+    description,
+    summary,
+    accessibleTable,
+    className,
+    animate,
+    maxDevicePixelRatio,
+    axisExtent,
+    autoPlaceAnnotations
+  } = input
   // Returning `BaseMetadataProps` rather than `Record<string, unknown>`
   // preserves per-key types on the spread site, so a typo like
   // `{ titel }` in this helper body would fail the return contract
@@ -92,9 +109,11 @@ export function buildBaseMetadataProps(input: BaseMetadataProps): BaseMetadataPr
   if (accessibleTable !== undefined) out.accessibleTable = accessibleTable
   if (className) out.className = className
   if (animate != null) out.animate = animate
-  if (maxDevicePixelRatio !== undefined) out.maxDevicePixelRatio = maxDevicePixelRatio
+  if (maxDevicePixelRatio !== undefined)
+    out.maxDevicePixelRatio = maxDevicePixelRatio
   if (axisExtent !== undefined) out.axisExtent = axisExtent
-  if (autoPlaceAnnotations !== undefined) out.autoPlaceAnnotations = autoPlaceAnnotations
+  if (autoPlaceAnnotations !== undefined)
+    out.autoPlaceAnnotations = autoPlaceAnnotations
   return out
 }
 
@@ -123,7 +142,9 @@ export function buildCustomBehaviorProps(input: {
   linkedHover?: LinkedHoverProp
   selection?: SelectionConfig
   onObservation?: OnObservationCallback
-  onClick?: ((datum: Datum, position: { x: number; y: number }) => void) | undefined
+  onClick?:
+    | ((datum: Datum, position: { x: number; y: number }) => void)
+    | undefined
   hoverRadius?: number
   hoverHighlight?: HoverHighlightMode
   forceHoverBehavior?: boolean
@@ -158,7 +179,7 @@ export function buildCustomBehaviorProps(input: {
     mobileInteraction,
     customHoverBehavior,
     customClickBehavior,
-    linkedHoverInClickPredicate = true,
+    linkedHoverInClickPredicate = true
   } = input
   const out: {
     customHoverBehavior?: SemanticHoverBehavior
@@ -174,17 +195,26 @@ export function buildCustomBehaviorProps(input: {
         24
       )
     : hoverRadius
-  if (forceHoverBehavior || linkedHover || onObservation || onClick || hoverHighlight) {
+  if (
+    forceHoverBehavior ||
+    linkedHover ||
+    onObservation ||
+    onClick ||
+    hoverHighlight
+  ) {
     out.customHoverBehavior = customHoverBehavior
   }
   const clickPredicate = linkedHoverInClickPredicate
-    ? (onObservation || onClick || linkedHover)
-    : (onObservation || onClick)
+    ? onObservation || onClick || linkedHover
+    : onObservation || onClick
   const mobileClickPredicate =
     mobileInteraction?.enabled &&
     (mobileInteraction.tapToSelect || mobileInteraction.tapToLockTooltip) &&
     (linkedHover || hoverHighlight || selection)
-  if (customClickBehavior && (forceClickBehavior || clickPredicate || mobileClickPredicate)) {
+  if (
+    customClickBehavior &&
+    (forceClickBehavior || clickPredicate || mobileClickPredicate)
+  ) {
     out.customClickBehavior = customClickBehavior
   }
   if (mobileHoverRadius != null) {
@@ -219,7 +249,8 @@ export function buildTooltipProps(input: {
   const tooltipContent: FrameTooltipContent =
     tooltip === false
       ? () => null
-      : (normalizeTooltip(tooltip) as FrameTooltipContent | false) || defaultTooltipContent
+      : (normalizeTooltip(tooltip) as FrameTooltipContent | false) ||
+        defaultTooltipContent
   return { tooltipContent }
 }
 

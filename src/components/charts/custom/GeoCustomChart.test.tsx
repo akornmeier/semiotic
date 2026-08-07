@@ -12,8 +12,13 @@ vi.mock("../../stream/StreamGeoFrame", () => ({
   __esModule: true,
   default: React.forwardRef((props: StreamGeoFrameProps, _ref: unknown) => {
     lastGeoFrameProps = props
-    return <div className="stream-geo-frame"><canvas /><svg /></div>
-  }),
+    return (
+      <div className="stream-geo-frame">
+        <canvas />
+        <svg />
+      </div>
+    )
+  })
 }))
 
 describe("GeoCustomChart", () => {
@@ -27,15 +32,20 @@ describe("GeoCustomChart", () => {
   afterEach(() => cleanup())
 
   const layout: GeoCustomLayout = (ctx) => ({
-    nodes: [{
-      type: "geoarea",
-      pathData: "M0,5L5,0L10,5L5,10Z",
-      centroid: [5, 5],
-      bounds: [[0, 0], [10, 10]],
-      screenArea: 50,
-      style: { fill: ctx.resolveColor("tile") },
-      datum: ctx.points[0] ?? null,
-    }],
+    nodes: [
+      {
+        type: "geoarea",
+        pathData: "M0,5L5,0L10,5L5,10Z",
+        centroid: [5, 5],
+        bounds: [
+          [0, 0],
+          [10, 10]
+        ],
+        screenArea: 50,
+        style: { fill: ctx.resolveColor("tile") },
+        datum: ctx.points[0] ?? null
+      }
+    ]
   })
 
   it("forwards the custom layout, projection, and data", () => {
@@ -124,7 +134,7 @@ describe("GeoCustomChart", () => {
       description: "Geo description",
       summary: "Geo summary",
       accessibleTable: false,
-      animate: false,
+      animate: false
     })
   })
 })

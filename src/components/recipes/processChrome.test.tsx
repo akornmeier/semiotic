@@ -15,16 +15,35 @@ describe("processChrome", () => {
         midY: 88,
         stages: [
           { id: "code", label: "Coding", x0: 12, x1: 54, x: 33, width: 42 },
-          { id: "review", label: "Integration Review", x0: 54, x1: 96, x: 75, width: 42, capacity: 4 },
-          { id: "done", label: "Merged", x0: 96, x1: 138, x: 117, width: 42, absorb: true },
-        ],
-      }),
+          {
+            id: "review",
+            label: "Integration Review",
+            x0: 54,
+            x1: 96,
+            x: 75,
+            width: 42,
+            capacity: 4
+          },
+          {
+            id: "done",
+            label: "Merged",
+            x0: 96,
+            x1: 138,
+            x: 117,
+            width: 42,
+            absorb: true
+          }
+        ]
+      })
     )
 
     const review = container.querySelector("[data-stage='review']")
-    const labelBg = review?.querySelector(".semiotic-process-chrome__stage-label-bg")
+    const labelBg = review?.querySelector(
+      ".semiotic-process-chrome__stage-label-bg"
+    )
     const label = review?.querySelector(".semiotic-process-chrome__stage-label")
-    const renderedLabel = label?.childNodes[label.childNodes.length - 1]?.textContent
+    const renderedLabel =
+      label?.childNodes[label.childNodes.length - 1]?.textContent
 
     expect(labelBg).toBeTruthy()
     expect(Number(labelBg?.getAttribute("width"))).toBeLessThanOrEqual(34)

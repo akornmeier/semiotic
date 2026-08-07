@@ -10,10 +10,17 @@ interface DataSummaryState {
 
 const DataSummaryContext = React.createContext<DataSummaryState | null>(null)
 
-export function DataSummaryProvider({ children }: { children: React.ReactNode }) {
+export function DataSummaryProvider({
+  children
+}: {
+  children: React.ReactNode
+}) {
   const [visible, setVisible] = React.useState(false)
-  const toggle = React.useCallback(() => setVisible(v => !v), [])
-  const value = React.useMemo(() => ({ visible, setVisible, toggle }), [visible, toggle])
+  const toggle = React.useCallback(() => setVisible((v) => !v), [])
+  const value = React.useMemo(
+    () => ({ visible, setVisible, toggle }),
+    [visible, toggle]
+  )
   return (
     <DataSummaryContext.Provider value={value}>
       {children}

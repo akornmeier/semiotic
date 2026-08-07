@@ -4,7 +4,10 @@ import type { RectSceneNode } from "../types"
 import type { OrdinalSceneContext } from "./types"
 import type { Datum } from "../../charts/shared/datumTypes"
 
-export function buildBarScene(ctx: OrdinalSceneContext, _layout: OrdinalLayout): OrdinalSceneNode[] {
+export function buildBarScene(
+  ctx: OrdinalSceneContext,
+  _layout: OrdinalLayout
+): OrdinalSceneNode[] {
   const { scales, columns, config, getR, getStack, resolvePieceStyle } = ctx
   const { r: rScale, projection } = scales
   const nodes: OrdinalSceneNode[] = []
@@ -72,32 +75,44 @@ export function buildBarScene(ctx: OrdinalSceneContext, _layout: OrdinalLayout):
       }
 
       if (isVertical) {
-        const actualY = val >= 0
-          ? rScale(posOffset + val)
-          : rScale(negOffset)
-        const actualH = val >= 0
-          ? rScale(posOffset) - rScale(posOffset + val)
-          : rScale(negOffset + val) - rScale(negOffset)
+        const actualY = val >= 0 ? rScale(posOffset + val) : rScale(negOffset)
+        const actualH =
+          val >= 0
+            ? rScale(posOffset) - rScale(posOffset + val)
+            : rScale(negOffset + val) - rScale(negOffset)
 
-        nodes.push(buildRectNode(
-          col.x, actualY, col.width, Math.abs(actualH),
-          style, aggDatum, stackKey
-        ))
+        nodes.push(
+          buildRectNode(
+            col.x,
+            actualY,
+            col.width,
+            Math.abs(actualH),
+            style,
+            aggDatum,
+            stackKey
+          )
+        )
 
         if (val >= 0) posOffset += val
         else negOffset += val
       } else if (isHorizontal) {
-        const actualX = val >= 0
-          ? rScale(posOffset)
-          : rScale(negOffset + val)
-        const actualW = val >= 0
-          ? rScale(posOffset + val) - rScale(posOffset)
-          : rScale(negOffset) - rScale(negOffset + val)
+        const actualX = val >= 0 ? rScale(posOffset) : rScale(negOffset + val)
+        const actualW =
+          val >= 0
+            ? rScale(posOffset + val) - rScale(posOffset)
+            : rScale(negOffset) - rScale(negOffset + val)
 
-        nodes.push(buildRectNode(
-          actualX, col.x, Math.abs(actualW), col.width,
-          style, aggDatum, stackKey
-        ))
+        nodes.push(
+          buildRectNode(
+            actualX,
+            col.x,
+            Math.abs(actualW),
+            col.width,
+            style,
+            aggDatum,
+            stackKey
+          )
+        )
 
         if (val >= 0) posOffset += val
         else negOffset += val
@@ -106,7 +121,10 @@ export function buildBarScene(ctx: OrdinalSceneContext, _layout: OrdinalLayout):
   }
 
   const isV = projection === "vertical"
-  const r = config.roundedTop && config.roundedTop > 0 ? Math.max(0, config.roundedTop) : 0
+  const r =
+    config.roundedTop && config.roundedTop > 0
+      ? Math.max(0, config.roundedTop)
+      : 0
 
   // Tag every segment with its tip edge (away from baseline) and the optional
   // gradient. roundedEdge is set unconditionally so gradients resolve orientation
@@ -137,18 +155,20 @@ export function buildBarScene(ctx: OrdinalSceneContext, _layout: OrdinalLayout):
     }
     for (const rects of byCat.values()) {
       if (rects.length === 0) continue
-      const positive = rects.filter(n => (n.datum?.__aggregateValue ?? 0) >= 0)
-      const negative = rects.filter(n => (n.datum?.__aggregateValue ?? 0) < 0)
+      const positive = rects.filter(
+        (n) => (n.datum?.__aggregateValue ?? 0) >= 0
+      )
+      const negative = rects.filter((n) => (n.datum?.__aggregateValue ?? 0) < 0)
       if (positive.length > 0) {
         const topmost = isV
-          ? positive.reduce((a, b) => a.y < b.y ? a : b)
-          : positive.reduce((a, b) => (a.x + a.w) > (b.x + b.w) ? a : b)
+          ? positive.reduce((a, b) => (a.y < b.y ? a : b))
+          : positive.reduce((a, b) => (a.x + a.w > b.x + b.w ? a : b))
         topmost.roundedTop = r
       }
       if (negative.length > 0) {
         const bottommost = isV
-          ? negative.reduce((a, b) => (a.y + a.h) > (b.y + b.h) ? a : b)
-          : negative.reduce((a, b) => a.x < b.x ? a : b)
+          ? negative.reduce((a, b) => (a.y + a.h > b.y + b.h ? a : b))
+          : negative.reduce((a, b) => (a.x < b.x ? a : b))
         bottommost.roundedTop = r
       }
     }
@@ -157,7 +177,10 @@ export function buildBarScene(ctx: OrdinalSceneContext, _layout: OrdinalLayout):
   return nodes
 }
 
-export function buildClusterBarScene(ctx: OrdinalSceneContext, _layout: OrdinalLayout): OrdinalSceneNode[] {
+export function buildClusterBarScene(
+  ctx: OrdinalSceneContext,
+  _layout: OrdinalLayout
+): OrdinalSceneNode[] {
   const { scales, columns, config, getR, getGroup, resolvePieceStyle } = ctx
   const { r: rScale, projection } = scales
   const nodes: OrdinalSceneNode[] = []
@@ -201,18 +224,32 @@ export function buildClusterBarScene(ctx: OrdinalSceneContext, _layout: OrdinalL
           const barX = col.x + gi * subWidth + innerPad / 2
           const zeroY = rScale(0)
           const valY = rScale(val)
-          nodes.push(buildRectNode(
-            barX, Math.min(zeroY, valY), barWidth, Math.abs(zeroY - valY),
-            style, d, groupKeys[gi]
-          ))
+          nodes.push(
+            buildRectNode(
+              barX,
+              Math.min(zeroY, valY),
+              barWidth,
+              Math.abs(zeroY - valY),
+              style,
+              d,
+              groupKeys[gi]
+            )
+          )
         } else {
           const barY = col.x + gi * subWidth + innerPad / 2
           const zeroX = rScale(0)
           const valX = rScale(val)
-          nodes.push(buildRectNode(
-            Math.min(zeroX, valX), barY, Math.abs(valX - zeroX), barWidth,
-            style, d, groupKeys[gi]
-          ))
+          nodes.push(
+            buildRectNode(
+              Math.min(zeroX, valX),
+              barY,
+              Math.abs(valX - zeroX),
+              barWidth,
+              style,
+              d,
+              groupKeys[gi]
+            )
+          )
         }
       }
     }
@@ -223,7 +260,10 @@ export function buildClusterBarScene(ctx: OrdinalSceneContext, _layout: OrdinalL
   // we want gradients running from tip → base regardless of orientation or
   // sign. Setting this unconditionally (not only when roundedTop > 0) keeps
   // gradient direction resolvable without roundedTop being set.
-  const r = config.roundedTop && config.roundedTop > 0 ? Math.max(0, config.roundedTop) : 0
+  const r =
+    config.roundedTop && config.roundedTop > 0
+      ? Math.max(0, config.roundedTop)
+      : 0
   for (const n of nodes) {
     if (n.type !== "rect") continue
     if (n.datum == null) continue

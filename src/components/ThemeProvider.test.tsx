@@ -1,15 +1,17 @@
 import React from "react"
 import { act, render, screen } from "@testing-library/react"
 import { vi } from "vitest"
-import { ThemeProvider, useTheme, DARK_THEME, HIGH_CONTRAST_THEME, LIGHT_THEME } from "./ThemeProvider"
+import {
+  ThemeProvider,
+  useTheme,
+  DARK_THEME,
+  HIGH_CONTRAST_THEME,
+  LIGHT_THEME
+} from "./ThemeProvider"
 import type { SemioticTheme } from "./ThemeProvider"
 import { themeToCSSVariables } from "./store/themeSerialization"
 
-function ThemeProbe({
-  seen
-}: {
-  seen: SemioticTheme[]
-}) {
+function ThemeProbe({ seen }: { seen: SemioticTheme[] }) {
   const theme = useTheme()
   seen.push(theme)
   return <span data-testid="theme-mode">{theme.mode}</span>
@@ -28,10 +30,16 @@ function installForcedColorsMock(initialMatches: boolean) {
       matches,
       media: query,
       onchange: null,
-      addEventListener: (_type: string, listener: (event: MediaQueryListEvent) => void) => {
+      addEventListener: (
+        _type: string,
+        listener: (event: MediaQueryListEvent) => void
+      ) => {
         listeners.add(listener)
       },
-      removeEventListener: (_type: string, listener: (event: MediaQueryListEvent) => void) => {
+      removeEventListener: (
+        _type: string,
+        listener: (event: MediaQueryListEvent) => void
+      ) => {
         listeners.delete(listener)
       },
       addListener: (listener: (event: MediaQueryListEvent) => void) => {
@@ -40,7 +48,7 @@ function installForcedColorsMock(initialMatches: boolean) {
       removeListener: (listener: (event: MediaQueryListEvent) => void) => {
         listeners.delete(listener)
       },
-      dispatchEvent: () => true,
+      dispatchEvent: () => true
     }))
   })
 
@@ -55,7 +63,7 @@ function installForcedColorsMock(initialMatches: boolean) {
       Object.defineProperty(window, "matchMedia", {
         configurable: true,
         writable: true,
-        value: original,
+        value: original
       })
     }
   }
@@ -72,7 +80,7 @@ describe("ThemeProvider", () => {
     )
 
     expect(seen[0]).toBe(DARK_THEME)
-    expect(seen.map(theme => theme.mode)).toEqual(["dark"])
+    expect(seen.map((theme) => theme.mode)).toEqual(["dark"])
   })
 
   it.each([
@@ -103,9 +111,15 @@ describe("ThemeProvider", () => {
     )
 
     const wrapper = container.firstElementChild as HTMLElement
-    expect(wrapper.style.getPropertyValue("--semiotic-bg")).toBe(DARK_THEME.colors.background)
-    expect(wrapper.style.getPropertyValue("--semiotic-text")).toBe(DARK_THEME.colors.text)
-    expect(wrapper.style.getPropertyValue("--semiotic-cell-border")).toBe(DARK_THEME.colors.border)
+    expect(wrapper.style.getPropertyValue("--semiotic-bg")).toBe(
+      DARK_THEME.colors.background
+    )
+    expect(wrapper.style.getPropertyValue("--semiotic-text")).toBe(
+      DARK_THEME.colors.text
+    )
+    expect(wrapper.style.getPropertyValue("--semiotic-cell-border")).toBe(
+      DARK_THEME.colors.border
+    )
     expect(wrapper.style.getPropertyValue("--semiotic-category-1")).toBe(
       DARK_THEME.colors.categorical[0]
     )
@@ -140,9 +154,9 @@ describe("ThemeProvider", () => {
     expect(wrapper.style.getPropertyValue("--semiotic-tick-font-size")).toBe(
       `${DARK_THEME.typography.tickSize}px`
     )
-    expect(wrapper.style.getPropertyValue("--semiotic-axis-label-font-size")).toBe(
-      `${DARK_THEME.typography.labelSize}px`
-    )
+    expect(
+      wrapper.style.getPropertyValue("--semiotic-axis-label-font-size")
+    ).toBe(`${DARK_THEME.typography.labelSize}px`)
   })
 
   it("initializes partial object themes against their mode base", () => {
@@ -152,7 +166,7 @@ describe("ThemeProvider", () => {
       <ThemeProvider
         theme={{
           mode: "dark",
-          colors: { categorical: ["#111111", "#222222"] },
+          colors: { categorical: ["#111111", "#222222"] }
         }}
       >
         <ThemeProbe seen={seen} />

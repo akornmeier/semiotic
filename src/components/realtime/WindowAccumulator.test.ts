@@ -2,7 +2,7 @@ import {
   WindowAccumulator,
   statValue,
   bandBounds,
-  type AggregatedWindow,
+  type AggregatedWindow
 } from "./WindowAccumulator"
 
 function byStart(rows: AggregatedWindow[]) {
@@ -38,7 +38,12 @@ describe("WindowAccumulator — tumbling", () => {
     const ordered = new WindowAccumulator({ size: 10 })
     const shuffled = new WindowAccumulator({ size: 10 })
     const events: [number, number][] = [
-      [1, 5], [3, 7], [12, 2], [25, 9], [8, 1], [22, 4],
+      [1, 5],
+      [3, 7],
+      [12, 2],
+      [25, 9],
+      [8, 1],
+      [22, 4]
     ]
     events.forEach(([t, v]) => ordered.push(t, v))
     ;[...events].reverse().forEach(([t, v]) => shuffled.push(t, v))
@@ -53,8 +58,8 @@ describe("WindowAccumulator — tumbling", () => {
 
     acc.push(11, 1) // watermark 11 → [0,10) now complete, [10,20) partial
     const rows = acc.emit()
-    expect(rows.find(r => r.start === 0)!.partial).toBe(false)
-    expect(rows.find(r => r.start === 10)!.partial).toBe(true)
+    expect(rows.find((r) => r.start === 0)!.partial).toBe(false)
+    expect(rows.find((r) => r.start === 10)!.partial).toBe(true)
   })
 
   it("defaults to tumbling when no window type is given", () => {
@@ -72,9 +77,9 @@ describe("WindowAccumulator — hopping", () => {
     acc.push(7, 3)
     // windows containing t=7: starts in (7-10, 7] multiples of 5 → 0 and 5
     const rows = acc.emit()
-    const starts = rows.map(r => r.start).sort((a, b) => a - b)
+    const starts = rows.map((r) => r.start).sort((a, b) => a - b)
     expect(starts).toEqual([0, 5])
-    rows.forEach(r => {
+    rows.forEach((r) => {
       expect(r.count).toBe(1)
       expect(r.sum).toBe(3)
     })
@@ -85,8 +90,8 @@ describe("WindowAccumulator — hopping", () => {
     acc.push(2, 10) // in [0,10) only (start 0; start -5 excluded as negative? k from floor((2-10)/5)+1 = -1, to floor(2/5)=0)
     acc.push(7, 20) // in [0,10) and [5,15)
     const rows = acc.emit()
-    const w0 = rows.find(r => r.start === 0)!
-    const w5 = rows.find(r => r.start === 5)!
+    const w0 = rows.find((r) => r.start === 0)!
+    const w5 = rows.find((r) => r.start === 5)!
     expect(w0.count).toBe(2) // both events
     expect(w0.sum).toBe(30)
     expect(w5.count).toBe(1) // only t=7
@@ -147,7 +152,7 @@ describe("WindowAccumulator — session", () => {
     acc.push(10, 6)
     const rows = acc.emit()
     // {0}, and {6,10,12,15,20} merged
-    const big = rows.find(r => r.start === 6)!
+    const big = rows.find((r) => r.start === 6)!
     expect(big.end).toBe(20)
     expect(big.count).toBe(5) // 6,10,12,15,20 events: values 5,6,3,4,2
     expect(big.sum).toBe(20)
@@ -156,7 +161,13 @@ describe("WindowAccumulator — session", () => {
   it("is order-independent for sessions", () => {
     const a = new WindowAccumulator({ window: "session", gap: 5, size: 0 })
     const b = new WindowAccumulator({ window: "session", gap: 5, size: 0 })
-    const events: [number, number][] = [[0, 1], [3, 2], [20, 3], [22, 4], [10, 5]]
+    const events: [number, number][] = [
+      [0, 1],
+      [3, 2],
+      [20, 3],
+      [22, 4],
+      [10, 5]
+    ]
     events.forEach(([t, v]) => a.push(t, v))
     ;[...events].reverse().forEach(([t, v]) => b.push(t, v))
     expect(byStart(a.emit())).toEqual(byStart(b.emit()))
@@ -169,15 +180,20 @@ describe("WindowAccumulator — retention", () => {
     for (let t = 0; t < 100; t += 10) acc.push(t, 1)
     const rows = acc.emit()
     expect(rows).toHaveLength(3)
-    expect(rows.map(r => r.start)).toEqual([70, 80, 90])
+    expect(rows.map((r) => r.start)).toEqual([70, 80, 90])
   })
 
   it("prunes the oldest sessions", () => {
-    const acc = new WindowAccumulator({ window: "session", gap: 1, size: 0, retain: 2 })
+    const acc = new WindowAccumulator({
+      window: "session",
+      gap: 1,
+      size: 0,
+      retain: 2
+    })
     for (let t = 0; t < 50; t += 10) acc.push(t, 1) // each isolated session
     const rows = acc.emit()
     expect(rows).toHaveLength(2)
-    expect(rows.map(r => r.start)).toEqual([30, 40])
+    expect(rows.map((r) => r.start)).toEqual([30, 40])
   })
 })
 
@@ -203,8 +219,15 @@ describe("WindowAccumulator — hygiene", () => {
 
 describe("statValue / bandBounds", () => {
   const w: AggregatedWindow = {
-    start: 0, end: 10, count: 4, mean: 10, sum: 40,
-    min: 6, max: 16, stddev: 2, partial: false,
+    start: 0,
+    end: 10,
+    count: 4,
+    mean: 10,
+    sum: 40,
+    min: 6,
+    max: 16,
+    stddev: 2,
+    partial: false
   }
 
   it("reads each stat", () => {

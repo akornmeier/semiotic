@@ -31,7 +31,11 @@ export interface PolarOptions {
  * Convert a polar `(angle, radius)` to Cartesian `(x, y)` in the kit's
  * convention (0 = up, clockwise). Inverse of {@link xyToAngle}.
  */
-export function polarToXY(angle: number, radius: number, opts?: PolarOptions): Point {
+export function polarToXY(
+  angle: number,
+  radius: number,
+  opts?: PolarOptions
+): Point {
   const cx = opts?.center?.x ?? 0
   const cy = opts?.center?.y ?? 0
   return { x: cx + Math.sin(angle) * radius, y: cy - Math.cos(angle) * radius }
@@ -62,7 +66,7 @@ export interface AngleScaleOptions {
  */
 export function angleScale(
   domain: readonly [number, number],
-  opts?: AngleScaleOptions,
+  opts?: AngleScaleOptions
 ): (value: number) => number {
   const [d0, d1] = domain
   const span = d1 - d0 || 1
@@ -77,7 +81,7 @@ export function angleScale(
  */
 export function radiusScale(
   domain: readonly [number, number],
-  range: readonly [number, number],
+  range: readonly [number, number]
 ): (value: number) => number {
   const [d0, d1] = domain
   const [r0, r1] = range
@@ -106,7 +110,7 @@ export function ringArcPath(
   endAngle: number,
   innerRadius: number,
   outerRadius: number,
-  opts?: RingArcOptions,
+  opts?: RingArcOptions
 ): string {
   const center = opts?.center
   const p = (a: number, r: number) => {

@@ -8,14 +8,18 @@ function mockMatchMedia(matches: boolean) {
   const listeners: MediaQueryListener[] = []
   const mql = {
     matches,
-    addEventListener: (_event: string, fn: MediaQueryListener) => { listeners.push(fn) },
+    addEventListener: (_event: string, fn: MediaQueryListener) => {
+      listeners.push(fn)
+    },
     removeEventListener: (_event: string, fn: MediaQueryListener) => {
       const idx = listeners.indexOf(fn)
       if (idx >= 0) listeners.splice(idx, 1)
-    },
+    }
   } as unknown as MediaQueryList
   const original = window.matchMedia
-  window.matchMedia = vi.fn().mockReturnValue(mql) as unknown as typeof window.matchMedia
+  window.matchMedia = vi
+    .fn()
+    .mockReturnValue(mql) as unknown as typeof window.matchMedia
   return {
     mql,
     listeners,

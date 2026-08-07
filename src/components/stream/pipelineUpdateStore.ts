@@ -21,15 +21,15 @@ export interface UpdateResultStore {
 
 const stylePaintPending = new WeakMap<object, boolean>()
 
-function getLastUpdateResult(
-  this: { updateResults: PipelineUpdateResultSource }
-): UpdateResult {
+function getLastUpdateResult(this: {
+  updateResults: PipelineUpdateResultSource
+}): UpdateResult {
   return this.updateResults.last
 }
 
-function getUpdateSnapshot(
-  this: { updateResults: PipelineUpdateResultSource }
-): UpdateResult {
+function getUpdateSnapshot(this: {
+  updateResults: PipelineUpdateResultSource
+}): UpdateResult {
   return this.updateResults.last
 }
 

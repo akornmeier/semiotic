@@ -16,7 +16,11 @@ import type {
 } from "../realtime/types"
 import type { Datum } from "../charts/shared/datumTypes"
 import type { HatchFill } from "../charts/shared/hatchFill"
-import type { ColorGradientInput, GradientConfig, GradientInput } from "../charts/shared/gradient"
+import type {
+  ColorGradientInput,
+  GradientConfig,
+  GradientInput
+} from "../charts/shared/gradient"
 import type { CoercibleNumber } from "./accessorUtils"
 import type { AutoPlaceAnnotations } from "../recipes/annotationLayout"
 import type { SymbolName } from "./symbolPath"
@@ -24,9 +28,16 @@ import type { GlyphDef } from "./glyphDef"
 import type { SceneRenderMode } from "./sceneRenderBackendTypes"
 import type { StreamSemanticInteractionProps } from "./streamSemanticTypes"
 import type { XYFrameAxisConfig } from "./xyFrameAxisTypes"
-export type { SceneRenderBackend, SceneRenderMode } from "./sceneRenderBackendTypes"
+export type {
+  SceneRenderBackend,
+  SceneRenderMode
+} from "./sceneRenderBackendTypes"
 export type { ThemeSemanticColors } from "./streamThemeTypes"
-export type { AxisTickFormat, AxisTickFormatter, XYFrameAxisConfig } from "./xyFrameAxisTypes"
+export type {
+  AxisTickFormat,
+  AxisTickFormatter,
+  XYFrameAxisConfig
+} from "./xyFrameAxisTypes"
 
 export type SceneDatum = Datum | null
 export type SeriesDatum = Datum[] | null
@@ -81,12 +92,16 @@ export interface StalenessConfig {
    * `true` uses the default per-band opacities; pass an object to override
    * the band thresholds or opacities.
    */
-  graded?: boolean | {
-    /** Multiples of `threshold` marking each band edge (see LifecycleBandThresholds). */
-    thresholds?: import("../realtime/lifecycleBands").LifecycleBandThresholds
-    /** Per-band canvas alpha override. Missing bands use the defaults. */
-    opacities?: Partial<Record<import("../realtime/lifecycleBands").LifecycleBand, number>>
-  }
+  graded?:
+    | boolean
+    | {
+        /** Multiples of `threshold` marking each band edge (see LifecycleBandThresholds). */
+        thresholds?: import("../realtime/lifecycleBands").LifecycleBandThresholds
+        /** Per-band canvas alpha override. Missing bands use the defaults. */
+        opacities?: Partial<
+          Record<import("../realtime/lifecycleBands").LifecycleBand, number>
+        >
+      }
 }
 
 // ── Marginal graphics ─────────────────────────────────────────────────
@@ -584,7 +599,9 @@ export interface FrameGraphicsContext<S = StreamScales> {
 
 /** A foreground/background graphics value: static SVG, or a function of the
  *  frame's geometry + resolved scales. */
-export type FrameGraphicsProp<S = StreamScales> = ReactNode | ((ctx: FrameGraphicsContext<S>) => ReactNode)
+export type FrameGraphicsProp<S = StreamScales> =
+  | ReactNode
+  | ((ctx: FrameGraphicsContext<S>) => ReactNode)
 
 export interface StreamLayout {
   width: number
@@ -645,8 +662,9 @@ export interface BandConfig<T = Datum> {
 
 // ── StreamXYFrame props ────────────────────────────────────────────────
 
-export interface StreamXYFrameProps<T = Datum>
-  extends StreamSemanticInteractionProps<HoverData> {
+export interface StreamXYFrameProps<
+  T = Datum
+> extends StreamSemanticInteractionProps<HoverData> {
   // ── Chart type ───────────────────────────────────
   chartType: StreamChartType
   runtimeMode?: RuntimeMode
@@ -827,7 +845,11 @@ export interface StreamXYFrameProps<T = Datum>
   yLabel?: string
   /** Label for the right Y axis (dual-axis charts) */
   yLabelRight?: string
-  xFormat?: (d: number | Date | string, index?: number, allTicks?: number[]) => string | ReactNode
+  xFormat?: (
+    d: number | Date | string,
+    index?: number,
+    allTicks?: number[]
+  ) => string | ReactNode
   yFormat?: (d: number | Date | string) => string | ReactNode
   /** Axis extent mode. `"nice"` (default) uses d3-scale's rounded
    *  tick generator — round tick labels at the cost of ticks not
@@ -861,7 +883,9 @@ export interface StreamXYFrameProps<T = Datum>
     snapDuring?: boolean
   }
   /** Callback when brush selection changes. Called with data-space extent, or null when cleared. */
-  onBrush?: (extent: { x: [number, number]; y: [number, number] } | null) => void
+  onBrush?: (
+    extent: { x: [number, number]; y: [number, number] } | null
+  ) => void
 
   // ── Point identification (for point-anchored annotations) ──
   /** Accessor for unique point IDs used by point-anchored annotations */
@@ -989,7 +1013,9 @@ export interface StreamXYFrameProps<T = Datum>
   /** Resolved shared selection projected into `LayoutContext.selection`. Kept off
    *  the rebuild path — a change restyles (if the layout returned `restyle`) or
    *  rebuilds, never re-ingests. */
-  layoutSelection?: import("./customLayoutSelection").CustomLayoutSelection | null
+  layoutSelection?:
+    | import("./customLayoutSelection").CustomLayoutSelection
+    | null
 }
 
 // ── StreamXYFrame ref handle ───────────────────────────────────────────
@@ -1013,7 +1039,9 @@ export interface StreamXYFrameHandle<T = Datum> {
   getCustomLayout(): import("./customLayout").LayoutResult | null
   /** The latest custom-layout failure, if any. Cleared by the next successful
    * layout, by removing the custom layout, or by `clear()`. */
-  getLayoutFailure(): import("./customLayoutFailure").CustomLayoutFailureDiagnostic | null
+  getLayoutFailure():
+    | import("./customLayoutFailure").CustomLayoutFailureDiagnostic
+    | null
 }
 
 // ── Canvas renderer function type ──────────────────────────────────────

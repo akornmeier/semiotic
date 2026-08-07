@@ -12,9 +12,16 @@ let lastXYFrameProps = {} as CapturedXYFrameProps
 vi.mock("../../stream/StreamXYFrame", () => {
   return {
     __esModule: true,
-    default: React.forwardRef<Partial<StreamXYFrameHandle>, CapturedXYFrameProps>((props, _ref) => {
+    default: React.forwardRef<
+      Partial<StreamXYFrameHandle>,
+      CapturedXYFrameProps
+    >((props, _ref) => {
       lastXYFrameProps = props
-      return <div className="stream-xy-frame"><svg /></div>
+      return (
+        <div className="stream-xy-frame">
+          <svg />
+        </div>
+      )
     })
   }
 })
@@ -93,7 +100,11 @@ describe("LineChart", () => {
       ]
       render(
         <TooltipProvider>
-          <LineChart data={multiSeriesData} lineBy="series" showLegend={false} />
+          <LineChart
+            data={multiSeriesData}
+            lineBy="series"
+            showLegend={false}
+          />
         </TooltipProvider>
       )
       expect(lastXYFrameProps.groupAccessor).toBe("series")
@@ -104,8 +115,20 @@ describe("LineChart", () => {
         <TooltipProvider>
           <LineChart
             data={[
-              { label: "A", coordinates: [{ x: 1, y: 10 }, { x: 2, y: 20 }] },
-              { label: "B", coordinates: [{ x: 1, y: 15 }, { x: 2, y: 25 }] },
+              {
+                label: "A",
+                coordinates: [
+                  { x: 1, y: 10 },
+                  { x: 2, y: 20 }
+                ]
+              },
+              {
+                label: "B",
+                coordinates: [
+                  { x: 1, y: 15 },
+                  { x: 2, y: 25 }
+                ]
+              }
             ]}
             showLegend={false}
           />
@@ -113,9 +136,9 @@ describe("LineChart", () => {
       )
 
       expect(lastXYFrameProps.groupAccessor).toBe("__lineObjectSeries")
-      expect(new Set(lastXYFrameProps.data.map((d: Datum) => d.__lineObjectSeries))).toEqual(
-        new Set(["line-0", "line-1"])
-      )
+      expect(
+        new Set(lastXYFrameProps.data.map((d: Datum) => d.__lineObjectSeries))
+      ).toEqual(new Set(["line-0", "line-1"]))
     })
 
     it("uses a parent string lineBy value as the line-object group identity", () => {
@@ -123,8 +146,20 @@ describe("LineChart", () => {
         <TooltipProvider>
           <LineChart
             data={[
-              { series: "north", coordinates: [{ x: 1, y: 10 }, { x: 2, y: 20 }] },
-              { series: "south", coordinates: [{ x: 1, y: 15 }, { x: 2, y: 25 }] },
+              {
+                series: "north",
+                coordinates: [
+                  { x: 1, y: 10 },
+                  { x: 2, y: 20 }
+                ]
+              },
+              {
+                series: "south",
+                coordinates: [
+                  { x: 1, y: 15 },
+                  { x: 2, y: 25 }
+                ]
+              }
             ]}
             lineBy="series"
             showLegend={false}
@@ -133,10 +168,14 @@ describe("LineChart", () => {
       )
 
       expect(lastXYFrameProps.groupAccessor).toBe("__lineObjectSeries")
-      expect(new Set(lastXYFrameProps.data.map((d: Datum) => d.__lineObjectSeries))).toEqual(
-        new Set(["north", "south"])
-      )
-      expect(lastXYFrameProps.data.every((d: Datum) => d.series === d.__lineObjectSeries)).toBe(true)
+      expect(
+        new Set(lastXYFrameProps.data.map((d: Datum) => d.__lineObjectSeries))
+      ).toEqual(new Set(["north", "south"]))
+      expect(
+        lastXYFrameProps.data.every(
+          (d: Datum) => d.series === d.__lineObjectSeries
+        )
+      ).toBe(true)
     })
 
     it("uses a parent function lineBy value as the line-object group identity", () => {
@@ -145,8 +184,22 @@ describe("LineChart", () => {
         <TooltipProvider>
           <LineChart
             data={[
-              { region: "west", metric: "sales", coordinates: [{ x: 1, y: 10 }, { x: 2, y: 20 }] },
-              { region: "east", metric: "sales", coordinates: [{ x: 1, y: 15 }, { x: 2, y: 25 }] },
+              {
+                region: "west",
+                metric: "sales",
+                coordinates: [
+                  { x: 1, y: 10 },
+                  { x: 2, y: 20 }
+                ]
+              },
+              {
+                region: "east",
+                metric: "sales",
+                coordinates: [
+                  { x: 1, y: 15 },
+                  { x: 2, y: 25 }
+                ]
+              }
             ]}
             lineBy={lineBy}
             showLegend={false}
@@ -154,18 +207,20 @@ describe("LineChart", () => {
         </TooltipProvider>
       )
 
-      expect(lineBy).toHaveBeenCalledWith(expect.objectContaining({ region: "west", metric: "sales" }))
-      expect(lastXYFrameProps.groupAccessor).toBe("__lineObjectSeries")
-      expect(new Set(lastXYFrameProps.data.map((d: Datum) => d.__lineObjectSeries))).toEqual(
-        new Set(["west:sales", "east:sales"])
+      expect(lineBy).toHaveBeenCalledWith(
+        expect.objectContaining({ region: "west", metric: "sales" })
       )
+      expect(lastXYFrameProps.groupAccessor).toBe("__lineObjectSeries")
+      expect(
+        new Set(lastXYFrameProps.data.map((d: Datum) => d.__lineObjectSeries))
+      ).toEqual(new Set(["west:sales", "east:sales"]))
     })
 
     it("uses lineBy as the categorical color accessor when colorBy is omitted", () => {
       const multiSeriesData = [
         { x: 1, y: 10, series: "A" },
         { x: 2, y: 20, series: "A" },
-        { x: 1, y: 15, series: "B" },
+        { x: 1, y: 15, series: "B" }
       ]
       render(
         <TooltipProvider>
@@ -279,7 +334,7 @@ describe("LineChart", () => {
           <LineChart
             data={[
               { x: 1, y: 10, lo: 5, hi: 15 },
-              { x: 2, y: 20, lo: 12, hi: 28 },
+              { x: 2, y: 20, lo: 12, hi: 28 }
             ]}
             band={{ y0Accessor: "lo", y1Accessor: "hi" }}
           />
@@ -290,11 +345,15 @@ describe("LineChart", () => {
       // the default tooltip against that enriched shape.
       const node = tooltipFn({
         data: {
-          x: 1, y: 10, lo: 5, hi: 15,
+          x: 1,
+          y: 10,
+          lo: 5,
+          hi: 15,
           band: { y0: 5, y1: 15 },
-          bands: [{ y0: 5, y1: 15 }],
+          bands: [{ y0: 5, y1: 15 }]
         },
-        x: 0, y: 0,
+        x: 0,
+        y: 0
       })
       const { container } = render(<TooltipProvider>{node}</TooltipProvider>)
       expect(container.textContent).toContain("lo:")
@@ -310,7 +369,7 @@ describe("LineChart", () => {
             data={[{ x: 1, y: 50, p10: 30, p25: 40, p75: 60, p90: 70 }]}
             band={[
               { y0Accessor: "p10", y1Accessor: "p90" },
-              { y0Accessor: "p25", y1Accessor: "p75" },
+              { y0Accessor: "p25", y1Accessor: "p75" }
             ]}
           />
         </TooltipProvider>
@@ -318,11 +377,16 @@ describe("LineChart", () => {
       const tooltipFn = lastXYFrameProps.tooltipContent
       const node = tooltipFn({
         data: {
-          x: 1, y: 50,
+          x: 1,
+          y: 50,
           band: { y0: 30, y1: 70 },
-          bands: [{ y0: 30, y1: 70 }, { y0: 40, y1: 60 }],
+          bands: [
+            { y0: 30, y1: 70 },
+            { y0: 40, y1: 60 }
+          ]
         },
-        x: 0, y: 0,
+        x: 0,
+        y: 0
       })
       const { container } = render(<TooltipProvider>{node}</TooltipProvider>)
       // Each band emits one row pair labeled by its accessor names.
@@ -338,19 +402,22 @@ describe("LineChart", () => {
           <LineChart
             data={[
               { x: 1, y: 10, lo: 5, hi: 15 },
-              { x: 2, y: 20, lo: 12, hi: 28 },
+              { x: 2, y: 20, lo: 12, hi: 28 }
             ]}
             band={{ y0Accessor: "lo", y1Accessor: "hi" }}
           />
         </TooltipProvider>
       )
-      expect(lastXYFrameProps.band).toEqual({ y0Accessor: "lo", y1Accessor: "hi" })
+      expect(lastXYFrameProps.band).toEqual({
+        y0Accessor: "lo",
+        y1Accessor: "hi"
+      })
     })
 
     it("forwards an array of bands to the frame", () => {
       const bands = [
         { y0Accessor: "p10", y1Accessor: "p90" },
-        { y0Accessor: "p25", y1Accessor: "p75" },
+        { y0Accessor: "p25", y1Accessor: "p75" }
       ]
       render(
         <TooltipProvider>
@@ -373,13 +440,13 @@ describe("LineChart", () => {
     })
 
     it("forwards forecast config by setting groupAccessor to segment field", () => {
-      const tsData = Array.from({ length: 10 }, (_, i) => ({ x: i, y: Math.random() * 100 }))
+      const tsData = Array.from({ length: 10 }, (_, i) => ({
+        x: i,
+        y: Math.random() * 100
+      }))
       render(
         <TooltipProvider>
-          <LineChart
-            data={tsData}
-            forecast={{ trainEnd: 7, steps: 3 }}
-          />
+          <LineChart data={tsData} forecast={{ trainEnd: 7, steps: 3 }} />
         </TooltipProvider>
       )
       // When forecast is active and lineBy is not provided, groupAccessor should be the segment field
@@ -390,13 +457,17 @@ describe("LineChart", () => {
       const fcData = [
         { x: 0, y: 50, upper: 60, lower: 40 },
         { x: 1, y: 55, upper: 65, lower: 45 },
-        { x: 2, y: 60, upper: 70, lower: 50 },
+        { x: 2, y: 60, upper: 70, lower: 50 }
       ]
       render(
         <TooltipProvider>
           <LineChart
             data={fcData}
-            forecast={{ trainEnd: 1, upperBounds: "upper", lowerBounds: "lower" }}
+            forecast={{
+              trainEnd: 1,
+              upperBounds: "upper",
+              lowerBounds: "lower"
+            }}
             yExtent={[0, 100]}
           />
         </TooltipProvider>
@@ -414,13 +485,17 @@ describe("LineChart", () => {
       const fcData = [
         { x: 0, y: 50, upper: 60, lower: 40 },
         { x: 1, y: 55, upper: 65, lower: 45 },
-        { x: 2, y: 60, upper: 70, lower: 50 },
+        { x: 2, y: 60, upper: 70, lower: 50 }
       ]
       render(
         <TooltipProvider>
           <LineChart
             data={fcData}
-            forecast={{ trainEnd: 1, upperBounds: "upper", lowerBounds: "lower" }}
+            forecast={{
+              trainEnd: 1,
+              upperBounds: "upper",
+              lowerBounds: "lower"
+            }}
             yExtent={[undefined, undefined]}
           />
         </TooltipProvider>
@@ -436,13 +511,17 @@ describe("LineChart", () => {
       const fcData = [
         { x: 0, y: 50, upper: 60, lower: 40 },
         { x: 1, y: 55, upper: 65, lower: 45 },
-        { x: 2, y: 60, upper: 70, lower: 50 },
+        { x: 2, y: 60, upper: 70, lower: 50 }
       ]
       render(
         <TooltipProvider>
           <LineChart
             data={fcData}
-            forecast={{ trainEnd: 1, upperBounds: "upper", lowerBounds: "lower" }}
+            forecast={{
+              trainEnd: 1,
+              upperBounds: "upper",
+              lowerBounds: "lower"
+            }}
             yExtent={[0, undefined]}
           />
         </TooltipProvider>
@@ -474,7 +553,7 @@ describe("LineChart", () => {
       expect(lastXYFrameProps.hoverAnnotation).toBe(false)
     })
 
-    it("forwards axisExtent=\"exact\" to the frame", () => {
+    it('forwards axisExtent="exact" to the frame', () => {
       // LineChart uses a manual thread-through (not buildBaseMetadataProps);
       // verify the explicit branch reaches the frame.
       render(
@@ -508,33 +587,49 @@ describe("LineChart", () => {
     const gapData = [
       { x: 1, y: 10, series: "A" },
       { x: 2, y: null, series: "A" },
-      { x: 3, y: 15, series: "A" },
+      { x: 3, y: 15, series: "A" }
     ]
 
     it("splits data into segments when gapStrategy is 'break'", () => {
       render(
         <TooltipProvider>
-          <LineChart data={gapData} xAccessor="x" yAccessor="y" lineBy="series" gapStrategy="break" />
+          <LineChart
+            data={gapData}
+            xAccessor="x"
+            yAccessor="y"
+            lineBy="series"
+            gapStrategy="break"
+          />
         </TooltipProvider>
       )
       // With "break", the null entry is removed and data is split into segments.
       // The flattened data forwarded to StreamXYFrame should exclude null points.
       const forwarded = lastXYFrameProps.data as Datum[]
-      expect(forwarded.every((d: Datum) => d.y !== null && d.y !== undefined)).toBe(true)
+      expect(
+        forwarded.every((d: Datum) => d.y !== null && d.y !== undefined)
+      ).toBe(true)
       expect(forwarded.length).toBe(2)
     })
 
     it("replaces nulls with zero when gapStrategy is 'zero'", () => {
       render(
         <TooltipProvider>
-          <LineChart data={gapData} xAccessor="x" yAccessor="y" lineBy="series" gapStrategy="zero" />
+          <LineChart
+            data={gapData}
+            xAccessor="x"
+            yAccessor="y"
+            lineBy="series"
+            gapStrategy="zero"
+          />
         </TooltipProvider>
       )
       const forwarded = lastXYFrameProps.data as Datum[]
       // All 3 points should be present
       expect(forwarded.length).toBe(3)
       // No null y values should remain
-      expect(forwarded.every((d: Datum) => d.y !== null && d.y !== undefined)).toBe(true)
+      expect(
+        forwarded.every((d: Datum) => d.y !== null && d.y !== undefined)
+      ).toBe(true)
       // The formerly-null entry (x=2) should now be 0
       const replaced = forwarded.find((d: Datum) => d.x === 2)
       expect(replaced).toBeDefined()
@@ -544,13 +639,21 @@ describe("LineChart", () => {
     it("filters out null entries when gapStrategy is 'interpolate'", () => {
       render(
         <TooltipProvider>
-          <LineChart data={gapData} xAccessor="x" yAccessor="y" lineBy="series" gapStrategy="interpolate" />
+          <LineChart
+            data={gapData}
+            xAccessor="x"
+            yAccessor="y"
+            lineBy="series"
+            gapStrategy="interpolate"
+          />
         </TooltipProvider>
       )
       const forwarded = lastXYFrameProps.data as Datum[]
       // Interpolate filters out null points so the line connects across gaps
       expect(forwarded.length).toBe(2)
-      expect(forwarded.every((d: Datum) => d.y !== null && d.y !== undefined)).toBe(true)
+      expect(
+        forwarded.every((d: Datum) => d.y !== null && d.y !== undefined)
+      ).toBe(true)
     })
   })
 
@@ -561,7 +664,7 @@ describe("LineChart", () => {
       { x: 3, y: 30, series: "A" },
       { x: 1, y: 15, series: "B" },
       { x: 2, y: 25, series: "B" },
-      { x: 3, y: 35, series: "B" },
+      { x: 3, y: 35, series: "B" }
     ]
 
     it("generates annotations when directLabel is true", () => {
@@ -606,7 +709,7 @@ describe("LineChart", () => {
       { x: 1, y: 10, series: "A" },
       { x: 2, y: 12, series: "A" },
       { x: 1, y: 8, series: "B" },
-      { x: 2, y: 11, series: "B" },
+      { x: 2, y: 11, series: "B" }
     ]
     render(
       <TooltipProvider>
@@ -615,20 +718,26 @@ describe("LineChart", () => {
           lineBy="series"
           colorBy="series"
           legend={{
-            legendGroups: [{
-              label: "Context",
-              type: "line",
-              styleFn: () => ({ stroke: "#111" }),
-              items: [{ label: "Target" }],
-            }],
+            legendGroups: [
+              {
+                label: "Context",
+                type: "line",
+                styleFn: () => ({ stroke: "#111" }),
+                items: [{ label: "Target" }]
+              }
+            ]
           }}
         />
       </TooltipProvider>
     )
 
     expect(lastXYFrameProps.legend.legendGroups).toHaveLength(2)
-    expect(lastXYFrameProps.legend.legendGroups[0].items.map(item => item.label)).toEqual(["A", "B"])
-    expect(lastXYFrameProps.legend.legendGroups[1].items[0].label).toBe("Target")
+    expect(
+      lastXYFrameProps.legend.legendGroups[0].items.map((item) => item.label)
+    ).toEqual(["A", "B"])
+    expect(lastXYFrameProps.legend.legendGroups[1].items[0].label).toBe(
+      "Target"
+    )
   })
 
   describe("empty and loading states", () => {
@@ -701,7 +810,9 @@ describe("LineChart", () => {
 
     it('accepts tooltip={{ mode: "multi", content }} for a custom multi renderer', () => {
       const content = (d: Record<string, unknown>) => (
-        <div data-testid="custom-multi">{String((d.allSeries as unknown[])?.length ?? 0)}</div>
+        <div data-testid="custom-multi">
+          {String((d.allSeries as unknown[])?.length ?? 0)}
+        </div>
       )
       render(
         <TooltipProvider>
@@ -750,8 +861,10 @@ describe("LineChart", () => {
 
   describe("fillArea string array", () => {
     const multiData = [
-      { x: 1, y: 10, s: "A" }, { x: 2, y: 20, s: "A" },
-      { x: 1, y: 8, s: "B" }, { x: 2, y: 12, s: "B" },
+      { x: 1, y: 10, s: "A" },
+      { x: 2, y: 20, s: "A" },
+      { x: 1, y: 8, s: "B" },
+      { x: 2, y: 12, s: "B" }
     ]
 
     it('sets chartType to "mixed" when fillArea is a string array', () => {
@@ -787,7 +900,12 @@ describe("LineChart", () => {
 
   describe("lineGradient", () => {
     it("passes lineGradient to the frame", () => {
-      const grad = { stops: [{ offset: 0, color: "blue" }, { offset: 1, color: "red" }] }
+      const grad = {
+        stops: [
+          { offset: 0, color: "blue" },
+          { offset: 1, color: "red" }
+        ]
+      }
       render(
         <TooltipProvider>
           <LineChart data={sampleData} lineGradient={grad} />
@@ -860,7 +978,11 @@ describe("LineChart", () => {
     it("top-level stroke wins over color-derived stroke for default coloring", () => {
       render(
         <TooltipProvider>
-          <LineChart data={sampleData} color="#fromColorProp" stroke="#fromStrokeProp" />
+          <LineChart
+            data={sampleData}
+            color="#fromColorProp"
+            stroke="#fromStrokeProp"
+          />
         </TooltipProvider>
       )
       const style = lastXYFrameProps.lineStyle({}, "default")
@@ -900,9 +1022,10 @@ describe("LineChart", () => {
       // frame would never receive the data.
       expect(lastXYFrameProps).not.toBeNull()
       expect(lastXYFrameProps.data).toEqual(sampleData)
-      const hookErr = errSpy.mock.calls.some((c) =>
-        String(c[0]).includes("Rendered more hooks") ||
-        String(c[0]).includes("change in the order of Hooks")
+      const hookErr = errSpy.mock.calls.some(
+        (c) =>
+          String(c[0]).includes("Rendered more hooks") ||
+          String(c[0]).includes("change in the order of Hooks")
       )
       expect(hookErr).toBe(false)
     } finally {

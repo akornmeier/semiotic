@@ -18,29 +18,33 @@ const pushedSpawns: Array<{ datum?: Datum }> = []
 vi.mock("../../stream/physics/StreamPhysicsFrame", () => ({
   default: React.forwardRef((props: StreamPhysicsFrameProps, ref) => {
     capturedProps = props
-    React.useImperativeHandle(ref, () => ({
-      clear: () => undefined,
-      pushMany: (spawns: Array<{ datum?: Datum }>) => {
-        pushedSpawns.push(...spawns)
-      },
-      settle: () => undefined,
-    }) as unknown as StreamPhysicsFrameHandle)
+    React.useImperativeHandle(
+      ref,
+      () =>
+        ({
+          clear: () => undefined,
+          pushMany: (spawns: Array<{ datum?: Datum }>) => {
+            pushedSpawns.push(...spawns)
+          },
+          settle: () => undefined
+        }) as unknown as StreamPhysicsFrameHandle
+    )
     return <div data-testid="stream-physics-frame" />
-  }),
+  })
 }))
 
 type Row = { id: string; label: string; lane: string; deps: string[] }
 
 const data: Row[] = [
   { id: "a", label: "Alpha", lane: "Planning", deps: [] },
-  { id: "b", label: "Bravo", lane: "Delivery", deps: ["a"] },
+  { id: "b", label: "Bravo", lane: "Delivery", deps: ["a"] }
 ]
 
 const accessors = {
   taskIDAccessor: "id",
   labelAccessor: "label",
   laneAccessor: "lane",
-  dependencyAccessor: "deps",
+  dependencyAccessor: "deps"
 } as const
 
 function physicsHover(): PhysicsHoverData {
@@ -50,7 +54,7 @@ function physicsHover(): PhysicsHoverData {
     sourceID: "a",
     targetID: "b",
     route: [],
-    sourceDatum: data[0],
+    sourceDatum: data[0]
   }
   return {
     __semioticHoverData: true,
@@ -59,11 +63,13 @@ function physicsHover(): PhysicsHoverData {
     id: "dependency-ball:a->b",
     type: "body",
     x: 100,
-    y: 80,
+    y: 80
   } as unknown as PhysicsHoverData
 }
 
-function renderChart(tooltip?: React.ComponentProps<typeof ChainReactionChart>["tooltip"]) {
+function renderChart(
+  tooltip?: React.ComponentProps<typeof ChainReactionChart>["tooltip"]
+) {
   return render(
     <ChainReactionChart
       data={data}
@@ -72,7 +78,7 @@ function renderChart(tooltip?: React.ComponentProps<typeof ChainReactionChart>["
       width={400}
       height={300}
       tooltip={tooltip}
-    />,
+    />
   )
 }
 
@@ -85,7 +91,9 @@ describe("ChainReactionChart tooltip contract", () => {
   it("provides its chart-specific default for omitted and true tooltips", () => {
     const view = renderChart()
     let content = capturedProps?.tooltipContent?.(physicsHover())
-    expect(render(<>{content}</>).container.textContent).toContain("Alpha → Bravo")
+    expect(render(<>{content}</>).container.textContent).toContain(
+      "Alpha → Bravo"
+    )
     expect(capturedProps?.enableHover).toBe(true)
 
     view.rerender(
@@ -96,10 +104,12 @@ describe("ChainReactionChart tooltip contract", () => {
         width={400}
         height={300}
         tooltip
-      />,
+      />
     )
     content = capturedProps?.tooltipContent?.(physicsHover())
-    expect(render(<>{content}</>).container.textContent).toContain("Dependency in flight")
+    expect(render(<>{content}</>).container.textContent).toContain(
+      "Dependency in flight"
+    )
   })
 
   it("normalizes declarative configs against the authored source row", () => {
@@ -115,11 +125,15 @@ describe("ChainReactionChart tooltip contract", () => {
   it("passes the authored source row to custom callbacks with one chrome root", () => {
     const custom = vi.fn((datum: Datum) => <div>{String(datum.label)}</div>)
     renderChart(custom)
-    const tooltip = render(<>{capturedProps?.tooltipContent?.(physicsHover())}</>)
+    const tooltip = render(
+      <>{capturedProps?.tooltipContent?.(physicsHover())}</>
+    )
 
     expect(custom).toHaveBeenCalledWith(data[0])
     expect(tooltip.container.textContent).toBe("Alpha")
-    expect(tooltip.container.querySelectorAll(".semiotic-tooltip")).toHaveLength(1)
+    expect(
+      tooltip.container.querySelectorAll(".semiotic-tooltip")
+    ).toHaveLength(1)
   })
 
   it("preserves the authored source row on emitted dependency bodies", () => {
@@ -132,7 +146,7 @@ describe("ChainReactionChart tooltip contract", () => {
         mode="snapshot"
         width={400}
         height={300}
-      />,
+      />
     )
     act(() => ref.current?.completeTask("a"))
 
@@ -140,7 +154,7 @@ describe("ChainReactionChart tooltip contract", () => {
     expect(pushedSpawns[0].datum).toMatchObject({
       sourceID: "a",
       targetID: "b",
-      sourceDatum: data[0],
+      sourceDatum: data[0]
     })
   })
 
@@ -154,7 +168,9 @@ describe("ChainReactionChart tooltip contract", () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {})
     try {
       renderChart("multi")
-      const tooltip = render(<>{capturedProps?.tooltipContent?.(physicsHover())}</>)
+      const tooltip = render(
+        <>{capturedProps?.tooltipContent?.(physicsHover())}</>
+      )
       expect(tooltip.container.textContent).toContain("Alpha")
       expect(tooltip.container.textContent).toContain("Planning")
     } finally {

@@ -7,10 +7,7 @@ import type {
   PhysicsObservationEvent,
   PhysicsPipelineConfig
 } from "./PhysicsPipelineStore"
-import {
-  regionBoundaryColliders,
-  regionSensorId
-} from "./physicsRegionRuntime"
+import { regionBoundaryColliders, regionSensorId } from "./physicsRegionRuntime"
 import type { StreamPhysicsRegionEffect } from "./StreamPhysicsTypes"
 
 interface PhysicsFramePipelineConfigOptions {
@@ -85,9 +82,7 @@ export function resolvePhysicsFramePipelineConfig({
         exitType: "physics-proximity-exit"
       }
     ])
-  ) as NonNullable<
-    NonNullable<PhysicsPipelineConfig["observation"]>["sensors"]
-  >
+  ) as NonNullable<NonNullable<PhysicsPipelineConfig["observation"]>["sensors"]>
   const previousObservation = effectiveConfig?.observation
   const hasRegionWiring = regionEffects.length > 0
   const hasExtraColliders =

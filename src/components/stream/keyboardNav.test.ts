@@ -36,8 +36,18 @@ describe("extractXYNavPoints", () => {
     const result = extractXYNavPoints(asXY(scene))
     expect(result).toHaveLength(2)
     // Should be sorted by x
-    expect(result[0]).toMatchObject({ x: 10, y: 20, datum: { id: 2 }, shape: "circle" })
-    expect(result[1]).toMatchObject({ x: 50, y: 30, datum: { id: 1 }, shape: "circle" })
+    expect(result[0]).toMatchObject({
+      x: 10,
+      y: 20,
+      datum: { id: 2 },
+      shape: "circle"
+    })
+    expect(result[1]).toMatchObject({
+      x: 50,
+      y: 30,
+      datum: { id: 1 },
+      shape: "circle"
+    })
   })
 
   it("extracts points from a line scene with group", () => {
@@ -45,14 +55,28 @@ describe("extractXYNavPoints", () => {
       {
         type: "line",
         group: "seriesA",
-        path: [[0, 100], [50, 50], [100, 0]] as [number, number][],
+        path: [
+          [0, 100],
+          [50, 50],
+          [100, 0]
+        ] as [number, number][],
         datum: [{ t: 0 }, { t: 1 }, { t: 2 }]
       }
     ]
     const result = extractXYNavPoints(asXY(scene))
     expect(result).toHaveLength(3)
-    expect(result[0]).toMatchObject({ x: 0, y: 100, datum: { t: 0 }, group: "seriesA" })
-    expect(result[2]).toMatchObject({ x: 100, y: 0, datum: { t: 2 }, group: "seriesA" })
+    expect(result[0]).toMatchObject({
+      x: 0,
+      y: 100,
+      datum: { t: 0 },
+      group: "seriesA"
+    })
+    expect(result[2]).toMatchObject({
+      x: 100,
+      y: 0,
+      datum: { t: 2 },
+      group: "seriesA"
+    })
   })
 
   it("defaults group to _default for lines without group", () => {
@@ -68,9 +92,7 @@ describe("extractXYNavPoints", () => {
   })
 
   it("handles line with non-array datum gracefully", () => {
-    const scene = [
-      { type: "line", path: [[10, 20]], datum: d("not-an-array") }
-    ]
+    const scene = [{ type: "line", path: [[10, 20]], datum: d("not-an-array") }]
     const result = extractXYNavPoints(asXY(scene))
     expect(result).toHaveLength(0)
   })
@@ -80,15 +102,31 @@ describe("extractXYNavPoints", () => {
       {
         type: "area",
         group: "areaGroup",
-        topPath: [[10, 80], [50, 40]] as [number, number][],
-        bottomPath: [[10, 100], [50, 100]] as [number, number][],
+        topPath: [
+          [10, 80],
+          [50, 40]
+        ] as [number, number][],
+        bottomPath: [
+          [10, 100],
+          [50, 100]
+        ] as [number, number][],
         datum: [{ v: "a" }, { v: "b" }]
       }
     ]
     const result = extractXYNavPoints(asXY(scene))
     expect(result).toHaveLength(2)
-    expect(result[0]).toMatchObject({ x: 10, y: 80, datum: { v: "a" }, group: "areaGroup" })
-    expect(result[1]).toMatchObject({ x: 50, y: 40, datum: { v: "b" }, group: "areaGroup" })
+    expect(result[0]).toMatchObject({
+      x: 10,
+      y: 80,
+      datum: { v: "a" },
+      group: "areaGroup"
+    })
+    expect(result[1]).toMatchObject({
+      x: 50,
+      y: 40,
+      datum: { v: "b" },
+      group: "areaGroup"
+    })
   })
 
   it("handles area with non-array datum gracefully", () => {
@@ -105,7 +143,14 @@ describe("extractXYNavPoints", () => {
     ]
     const result = extractXYNavPoints(asXY(scene))
     expect(result).toHaveLength(1)
-    expect(result[0]).toMatchObject({ x: 40, y: 40, datum: { cat: "A" }, shape: "rect", w: 40, h: 60 })
+    expect(result[0]).toMatchObject({
+      x: 40,
+      y: 40,
+      datum: { cat: "A" },
+      shape: "rect",
+      w: 40,
+      h: 60
+    })
   })
 
   it("extracts center of heatcell nodes", () => {
@@ -114,7 +159,14 @@ describe("extractXYNavPoints", () => {
     ]
     const result = extractXYNavPoints(asXY(scene))
     expect(result).toHaveLength(1)
-    expect(result[0]).toMatchObject({ x: 10, y: 10, datum: { val: 5 }, shape: "rect", w: 20, h: 20 })
+    expect(result[0]).toMatchObject({
+      x: 10,
+      y: 10,
+      datum: { val: 5 },
+      shape: "rect",
+      w: 20,
+      h: 20
+    })
   })
 
   it("returns empty array for empty scene", () => {
@@ -133,7 +185,7 @@ describe("extractXYNavPoints", () => {
       { type: "point", x: 5, y: 99, datum: d("C") }
     ]
     const result = extractXYNavPoints(asXY(scene))
-    expect(result.map(p => idOf(p.datum))).toEqual(["C", "A", "B"])
+    expect(result.map((p) => idOf(p.datum))).toEqual(["C", "A", "B"])
   })
 
   it("handles mixed node types in a single scene", () => {
@@ -158,8 +210,24 @@ describe("extractXYNavPoints", () => {
 describe("extractOrdinalNavPoints", () => {
   it("extracts center of bar (rect) nodes with group", () => {
     const scene = [
-      { type: "rect", x: 0, y: 10, w: 30, h: 80, datum: { cat: "A" }, group: "stack1" },
-      { type: "rect", x: 40, y: 20, w: 30, h: 70, datum: { cat: "B" }, group: "stack2" }
+      {
+        type: "rect",
+        x: 0,
+        y: 10,
+        w: 30,
+        h: 80,
+        datum: { cat: "A" },
+        group: "stack1"
+      },
+      {
+        type: "rect",
+        x: 40,
+        y: 20,
+        w: 30,
+        h: 70,
+        datum: { cat: "B" },
+        group: "stack2"
+      }
     ]
     const result = extractOrdinalNavPoints(asOrd(scene))
     expect(result).toHaveLength(2)
@@ -176,12 +244,15 @@ describe("extractOrdinalNavPoints", () => {
   })
 
   it("extracts swarm (point) nodes", () => {
-    const scene = [
-      { type: "point", x: 25, y: 60, datum: { val: 3 } }
-    ]
+    const scene = [{ type: "point", x: 25, y: 60, datum: { val: 3 } }]
     const result = extractOrdinalNavPoints(asOrd(scene))
     expect(result).toHaveLength(1)
-    expect(result[0]).toMatchObject({ x: 25, y: 60, datum: { val: 3 }, shape: "circle" })
+    expect(result[0]).toMatchObject({
+      x: 25,
+      y: 60,
+      datum: { val: 3 },
+      shape: "circle"
+    })
   })
 
   it("extracts pie (wedge) nodes using arc midpoint", () => {
@@ -252,11 +323,17 @@ describe("extractOrdinalNavPoints", () => {
 
   it("skips wedge nodes with null cx", () => {
     const scene = [
-      { type: "wedge", cx: null, cy: 50, startAngle: 0, endAngle: Math.PI, datum: { skip: true } }
+      {
+        type: "wedge",
+        cx: null,
+        cy: 50,
+        startAngle: 0,
+        endAngle: Math.PI,
+        datum: { skip: true }
+      }
     ]
     expect(extractOrdinalNavPoints(asOrd(scene))).toEqual([])
   })
-
 })
 
 describe("extractNetworkNavPoints", () => {
@@ -282,9 +359,7 @@ describe("extractNetworkNavPoints", () => {
   })
 
   it("extracts arc nodes (chord layout)", () => {
-    const scene = [
-      { type: "arc", cx: 200, cy: 200, datum: { id: "group1" } }
-    ]
+    const scene = [{ type: "arc", cx: 200, cy: 200, datum: { id: "group1" } }]
     const result = extractNetworkNavPoints(asNet(scene))
     expect(result).toHaveLength(1)
     expect(result[0]).toMatchObject({ x: 200, y: 200, group: "group1" })
@@ -320,9 +395,7 @@ describe("extractNetworkNavPoints", () => {
   })
 
   it("skips arc nodes with null cx", () => {
-    const scene = [
-      { type: "arc", cx: null, cy: 200, datum: { id: "skip" } }
-    ]
+    const scene = [{ type: "arc", cx: null, cy: 200, datum: { id: "skip" } }]
     expect(extractNetworkNavPoints(asNet(scene))).toEqual([])
   })
 
@@ -334,7 +407,7 @@ describe("extractNetworkNavPoints", () => {
     const scene = [
       { type: "circle", cx: -10000, cy: -10000, r: 0, datum: { id: "Alice" } },
       { type: "circle", cx: -10000, cy: -10000, r: 0, datum: { id: "Bob" } },
-      { type: "circle", cx: 50, cy: 50, r: 8, datum: { id: "visible" } },
+      { type: "circle", cx: 50, cy: 50, r: 8, datum: { id: "visible" } }
     ]
     const result = extractNetworkNavPoints(asNet(scene))
     expect(result).toHaveLength(1)
@@ -343,8 +416,15 @@ describe("extractNetworkNavPoints", () => {
 
   it("skips zero-area rect nodes", () => {
     const scene = [
-      { type: "rect", x: -10000, y: -10000, w: 0, h: 0, datum: { id: "hidden" } },
-      { type: "rect", x: 0, y: 0, w: 20, h: 30, datum: { id: "visible" } },
+      {
+        type: "rect",
+        x: -10000,
+        y: -10000,
+        w: 0,
+        h: 0,
+        datum: { id: "hidden" }
+      },
+      { type: "rect", x: 0, y: 0, w: 20, h: 30, datum: { id: "visible" } }
     ]
     const result = extractNetworkNavPoints(asNet(scene))
     expect(result).toHaveLength(1)
@@ -359,7 +439,7 @@ describe("extractNetworkNavPoints", () => {
     ]
     const result = extractNetworkNavPoints(asNet(scene))
     expect(result).toHaveLength(3)
-    expect(result[0].x).toBe(5)   // rect center
+    expect(result[0].x).toBe(5) // rect center
     expect(result[1].x).toBe(150) // arc
     expect(result[2].x).toBe(300) // circle
   })
@@ -432,7 +512,6 @@ describe("nextIndex", () => {
     expect(nextIndex("PageDown", 0, 5)).toBe(1)
     expect(nextIndex("PageUp", 2, 5)).toBe(1)
   })
-
 })
 
 describe("extractGeoNavPoints", () => {
@@ -443,13 +522,28 @@ describe("extractGeoNavPoints", () => {
     ]
     const result = extractGeoNavPoints(asGeo(scene))
     expect(result).toHaveLength(2)
-    expect(result[0]).toMatchObject({ x: 50, y: 150, datum: { name: "city2" }, shape: "circle" })
-    expect(result[1]).toMatchObject({ x: 100, y: 200, datum: { name: "city1" }, shape: "circle" })
+    expect(result[0]).toMatchObject({
+      x: 50,
+      y: 150,
+      datum: { name: "city2" },
+      shape: "circle"
+    })
+    expect(result[1]).toMatchObject({
+      x: 100,
+      y: 200,
+      datum: { name: "city1" },
+      shape: "circle"
+    })
   })
 
   it("extracts geoarea nodes at the centroid, carrying the path for a shape focus ring", () => {
     const scene = [
-      { type: "geoarea", centroid: [300, 200], pathData: "M0,0 L10,0 L10,10 Z", datum: { properties: { name: "France" } } }
+      {
+        type: "geoarea",
+        centroid: [300, 200],
+        pathData: "M0,0 L10,0 L10,10 Z",
+        datum: { properties: { name: "France" } }
+      }
     ]
     const result = extractGeoNavPoints(asGeo(scene))
     expect(result).toHaveLength(1)
@@ -458,7 +552,7 @@ describe("extractGeoNavPoints", () => {
       y: 200,
       datum: { properties: { name: "France" } },
       shape: "geoarea",
-      pathData: "M0,0 L10,0 L10,10 Z",
+      pathData: "M0,0 L10,0 L10,10 Z"
     })
   })
 
@@ -467,13 +561,40 @@ describe("extractGeoNavPoints", () => {
     // scene the frame emits carries these exact fields.
     const scene: GeoSceneNode[] = [
       // Graticule: emitted as a geoarea with interactive:false and datum:null.
-      { type: "geoarea", centroid: [400, 300], pathData: "M0,0 L800,600", bounds: [[0, 0], [800, 600]], screenArea: 0, style: {}, datum: null, interactive: false },
-      { type: "geoarea", centroid: [300, 200], pathData: "M0,0 L10,0 L10,10 Z", bounds: [[0, 0], [10, 10]], screenArea: 100, style: {}, datum: { properties: { name: "France" } }, interactive: true }
+      {
+        type: "geoarea",
+        centroid: [400, 300],
+        pathData: "M0,0 L800,600",
+        bounds: [
+          [0, 0],
+          [800, 600]
+        ],
+        screenArea: 0,
+        style: {},
+        datum: null,
+        interactive: false
+      },
+      {
+        type: "geoarea",
+        centroid: [300, 200],
+        pathData: "M0,0 L10,0 L10,10 Z",
+        bounds: [
+          [0, 0],
+          [10, 10]
+        ],
+        screenArea: 100,
+        style: {},
+        datum: { properties: { name: "France" } },
+        interactive: true
+      }
     ]
     const result = extractGeoNavPoints(asGeo(scene))
     // Only the interactive, data-backed area is navigable.
     expect(result).toHaveLength(1)
-    expect(result[0]).toMatchObject({ shape: "geoarea", datum: { properties: { name: "France" } } })
+    expect(result[0]).toMatchObject({
+      shape: "geoarea",
+      datum: { properties: { name: "France" } }
+    })
   })
 
   it("returns empty array for empty scene", () => {
@@ -482,16 +603,21 @@ describe("extractGeoNavPoints", () => {
 
   it("ignores non-navigable node types", () => {
     const scene = [
-      { type: "line", path: [[0, 0], [100, 100]], datum: {} },
+      {
+        type: "line",
+        path: [
+          [0, 0],
+          [100, 100]
+        ],
+        datum: {}
+      },
       { type: "graticule", pathData: "M...", datum: null }
     ]
     expect(extractGeoNavPoints(asGeo(scene))).toEqual([])
   })
 
   it("skips point nodes with null x", () => {
-    const scene = [
-      { type: "point", x: null, y: 100, datum: { id: "skip" } }
-    ]
+    const scene = [{ type: "point", x: null, y: 100, datum: { id: "skip" } }]
     expect(extractGeoNavPoints(asGeo(scene))).toEqual([])
   })
 })
@@ -524,7 +650,7 @@ describe("buildNavGraph", () => {
       { x: 0, y: 10, datum: d("a1"), group: "A" },
       { x: 0, y: 50, datum: d("b1"), group: "B" },
       { x: 10, y: 15, datum: d("a2"), group: "A" },
-      { x: 10, y: 55, datum: d("b2"), group: "B" },
+      { x: 10, y: 55, datum: d("b2"), group: "B" }
     ]
     const graph = buildNavGraph(points)
     expect(graph.groups).toHaveLength(2)
@@ -535,7 +661,7 @@ describe("buildNavGraph", () => {
   it("sorts within-group points by x", () => {
     const points: NavPoint[] = [
       { x: 50, y: 10, datum: d("a2"), group: "A" },
-      { x: 10, y: 10, datum: d("a1"), group: "A" },
+      { x: 10, y: 10, datum: d("a1"), group: "A" }
     ]
     const graph = buildNavGraph(points)
     const groupA = graph.byGroup.get("A")!
@@ -546,7 +672,7 @@ describe("buildNavGraph", () => {
   it("sorts groups by first-point y (top to bottom)", () => {
     const points: NavPoint[] = [
       { x: 0, y: 100, datum: d("b"), group: "bottom" },
-      { x: 0, y: 10, datum: d("t"), group: "top" },
+      { x: 0, y: 10, datum: d("t"), group: "top" }
     ]
     const graph = buildNavGraph(points)
     expect(graph.groups[0]).toBe("top")
@@ -556,7 +682,7 @@ describe("buildNavGraph", () => {
   it("defaults missing group to _default", () => {
     const points: NavPoint[] = [
       { x: 0, y: 0, datum: d("a") },
-      { x: 10, y: 10, datum: d("b") },
+      { x: 10, y: 10, datum: d("b") }
     ]
     const graph = buildNavGraph(points)
     expect(graph.groups).toEqual(["_default"])
@@ -567,7 +693,7 @@ describe("buildNavGraph", () => {
     const points: NavPoint[] = [
       { x: 50, y: 10, datum: d("a"), group: "A" },
       { x: 10, y: 20, datum: d("b"), group: "B" },
-      { x: 30, y: 15, datum: d("c"), group: "A" },
+      { x: 30, y: 15, datum: d("c"), group: "A" }
     ]
     const graph = buildNavGraph(points)
     expect(graph.flat).toHaveLength(3)
@@ -582,7 +708,7 @@ describe("resolvePosition", () => {
     const points: NavPoint[] = [
       { x: 0, y: 10, datum: d("a1"), group: "A" },
       { x: 0, y: 50, datum: d("b1"), group: "B" },
-      { x: 10, y: 15, datum: d("a2"), group: "A" },
+      { x: 10, y: 15, datum: d("a2"), group: "A" }
     ]
     const graph = buildNavGraph(points)
 
@@ -609,15 +735,17 @@ describe("nextGraphIndex — XY series navigation", () => {
     { x: 100, y: 10, datum: d("t2"), group: "top" },
     { x: 0, y: 50, datum: d("b0"), group: "bottom" },
     { x: 50, y: 50, datum: d("b1"), group: "bottom" },
-    { x: 100, y: 50, datum: d("b2"), group: "bottom" },
+    { x: 100, y: 50, datum: d("b2"), group: "bottom" }
   ]
 
-  function getGraph() { return buildNavGraph(points) }
+  function getGraph() {
+    return buildNavGraph(points)
+  }
 
   it("ArrowRight moves within the same series", () => {
     const graph = getGraph()
     // Start at t0 (group "top", index 0)
-    const t0idx = graph.flat.findIndex(p => idOf(p.datum) === "t0")
+    const t0idx = graph.flat.findIndex((p) => idOf(p.datum) === "t0")
     const pos = resolvePosition(graph, t0idx)
     const nextIdx = nextGraphIndex("ArrowRight", pos, graph)!
     expect(idOf(graph.flat[nextIdx].datum)).toBe("t1")
@@ -625,7 +753,7 @@ describe("nextGraphIndex — XY series navigation", () => {
 
   it("ArrowLeft moves back within the same series", () => {
     const graph = getGraph()
-    const t1idx = graph.flat.findIndex(p => idOf(p.datum) === "t1")
+    const t1idx = graph.flat.findIndex((p) => idOf(p.datum) === "t1")
     const pos = resolvePosition(graph, t1idx)
     const nextIdx = nextGraphIndex("ArrowLeft", pos, graph)!
     expect(idOf(graph.flat[nextIdx].datum)).toBe("t0")
@@ -633,7 +761,7 @@ describe("nextGraphIndex — XY series navigation", () => {
 
   it("ArrowRight at end of series stays put", () => {
     const graph = getGraph()
-    const t2idx = graph.flat.findIndex(p => idOf(p.datum) === "t2")
+    const t2idx = graph.flat.findIndex((p) => idOf(p.datum) === "t2")
     const pos = resolvePosition(graph, t2idx)
     const nextIdx = nextGraphIndex("ArrowRight", pos, graph)!
     expect(nextIdx).toBe(t2idx) // stays at end
@@ -641,7 +769,7 @@ describe("nextGraphIndex — XY series navigation", () => {
 
   it("ArrowDown switches to the nearest point in the next series", () => {
     const graph = getGraph()
-    const t1idx = graph.flat.findIndex(p => idOf(p.datum) === "t1")
+    const t1idx = graph.flat.findIndex((p) => idOf(p.datum) === "t1")
     const pos = resolvePosition(graph, t1idx)
     const nextIdx = nextGraphIndex("ArrowDown", pos, graph)!
     // Should jump to bottom series at x=50
@@ -650,7 +778,7 @@ describe("nextGraphIndex — XY series navigation", () => {
 
   it("ArrowUp switches to the nearest point in the previous series", () => {
     const graph = getGraph()
-    const b2idx = graph.flat.findIndex(p => idOf(p.datum) === "b2")
+    const b2idx = graph.flat.findIndex((p) => idOf(p.datum) === "b2")
     const pos = resolvePosition(graph, b2idx)
     const nextIdx = nextGraphIndex("ArrowUp", pos, graph)!
     // Should jump to top series at x=100
@@ -659,7 +787,7 @@ describe("nextGraphIndex — XY series navigation", () => {
 
   it("ArrowDown at last group stays put", () => {
     const graph = getGraph()
-    const b0idx = graph.flat.findIndex(p => idOf(p.datum) === "b0")
+    const b0idx = graph.flat.findIndex((p) => idOf(p.datum) === "b0")
     const pos = resolvePosition(graph, b0idx)
     const nextIdx = nextGraphIndex("ArrowDown", pos, graph)!
     expect(nextIdx).toBe(b0idx) // already at last group
@@ -667,7 +795,7 @@ describe("nextGraphIndex — XY series navigation", () => {
 
   it("ArrowUp at first group stays put", () => {
     const graph = getGraph()
-    const t0idx = graph.flat.findIndex(p => idOf(p.datum) === "t0")
+    const t0idx = graph.flat.findIndex((p) => idOf(p.datum) === "t0")
     const pos = resolvePosition(graph, t0idx)
     const nextIdx = nextGraphIndex("ArrowUp", pos, graph)!
     expect(nextIdx).toBe(t0idx) // already at first group
@@ -702,7 +830,7 @@ describe("nextGraphIndex — single series falls back to within-group", () => {
   const points: NavPoint[] = [
     { x: 0, y: 10, datum: d("a"), group: "only" },
     { x: 50, y: 20, datum: d("b"), group: "only" },
-    { x: 100, y: 30, datum: d("c"), group: "only" },
+    { x: 100, y: 30, datum: d("c"), group: "only" }
   ]
 
   it("ArrowRight moves forward", () => {
@@ -729,13 +857,13 @@ describe("nextNetworkIndex — spatial navigation + edge following", () => {
     { type: "circle", cx: 0, cy: 0, r: 5, datum: { id: "A" } },
     { type: "circle", cx: 100, cy: 0, r: 5, datum: { id: "B" } },
     { type: "circle", cx: 0, cy: 100, r: 5, datum: { id: "C" } },
-    { type: "circle", cx: 100, cy: 100, r: 5, datum: { id: "D" } },
+    { type: "circle", cx: 100, cy: 100, r: 5, datum: { id: "D" } }
   ]
   const edges = [
     { source: "A", target: "B" },
     { source: "A", target: "C" },
     { source: "B", target: "D" },
-    { source: "C", target: "D" },
+    { source: "C", target: "D" }
   ]
 
   function setup() {
@@ -747,7 +875,7 @@ describe("nextNetworkIndex — spatial navigation + edge following", () => {
 
   it("ArrowRight moves to nearest node to the right", () => {
     const { graph, neighborIdx } = setup()
-    const aIdx = graph.flat.findIndex(p => idOf(p.datum) === "A")
+    const aIdx = graph.flat.findIndex((p) => idOf(p.datum) === "A")
     const pos = resolvePosition(graph, aIdx)
     const next = nextNetworkIndex("ArrowRight", pos, graph, edges, neighborIdx)!
     // From A (0,0), rightward should find B (100,0) — same y, only candidate
@@ -756,7 +884,7 @@ describe("nextNetworkIndex — spatial navigation + edge following", () => {
 
   it("ArrowLeft moves to nearest node to the left", () => {
     const { graph, neighborIdx } = setup()
-    const bIdx = graph.flat.findIndex(p => idOf(p.datum) === "B")
+    const bIdx = graph.flat.findIndex((p) => idOf(p.datum) === "B")
     const pos = resolvePosition(graph, bIdx)
     const next = nextNetworkIndex("ArrowLeft", pos, graph, edges, neighborIdx)!
     // From B (100,0), leftward should find A (0,0)
@@ -765,7 +893,7 @@ describe("nextNetworkIndex — spatial navigation + edge following", () => {
 
   it("ArrowDown moves to nearest node below", () => {
     const { graph, neighborIdx } = setup()
-    const aIdx = graph.flat.findIndex(p => idOf(p.datum) === "A")
+    const aIdx = graph.flat.findIndex((p) => idOf(p.datum) === "A")
     const pos = resolvePosition(graph, aIdx)
     const next = nextNetworkIndex("ArrowDown", pos, graph, edges, neighborIdx)!
     // From A (0,0), down should find C (0,100) — same x
@@ -774,7 +902,7 @@ describe("nextNetworkIndex — spatial navigation + edge following", () => {
 
   it("ArrowUp moves to nearest node above", () => {
     const { graph, neighborIdx } = setup()
-    const cIdx = graph.flat.findIndex(p => idOf(p.datum) === "C")
+    const cIdx = graph.flat.findIndex((p) => idOf(p.datum) === "C")
     const pos = resolvePosition(graph, cIdx)
     const next = nextNetworkIndex("ArrowUp", pos, graph, edges, neighborIdx)!
     // From C (0,100), up should find A (0,0)
@@ -783,7 +911,7 @@ describe("nextNetworkIndex — spatial navigation + edge following", () => {
 
   it("Enter follows edge to connected neighbor and resets cycle", () => {
     const { graph, neighborIdx } = setup()
-    const aIdx = graph.flat.findIndex(p => idOf(p.datum) === "A")
+    const aIdx = graph.flat.findIndex((p) => idOf(p.datum) === "A")
 
     // Enter from A — connected to B and C
     const pos1 = resolvePosition(graph, aIdx)
@@ -804,7 +932,7 @@ describe("nextNetworkIndex — spatial navigation + edge following", () => {
   it("neighborIdx resets after spatial arrow move", () => {
     const { graph, neighborIdx } = setup()
     neighborIdx.current = 5 // simulate stale state from previous node
-    const bIdx = graph.flat.findIndex(p => idOf(p.datum) === "B")
+    const bIdx = graph.flat.findIndex((p) => idOf(p.datum) === "B")
     const posB = resolvePosition(graph, bIdx)
     nextNetworkIndex("ArrowDown", posB, graph, edges, neighborIdx)
     expect(neighborIdx.current).toBe(-1)
@@ -812,7 +940,7 @@ describe("nextNetworkIndex — spatial navigation + edge following", () => {
 
   it("stays put when no node in arrow direction", () => {
     const { graph, neighborIdx } = setup()
-    const aIdx = graph.flat.findIndex(p => idOf(p.datum) === "A")
+    const aIdx = graph.flat.findIndex((p) => idOf(p.datum) === "A")
     const pos = resolvePosition(graph, aIdx)
     // A is at (0,0) — nothing to the left or above
     const next = nextNetworkIndex("ArrowLeft", pos, graph, edges, neighborIdx)!

@@ -1,7 +1,9 @@
 import { NetworkPipelineStore } from "./NetworkPipelineStore"
 import type { NetworkPipelineConfig } from "./networkTypes"
 
-function makeConfig(overrides: Partial<NetworkPipelineConfig> = {}): NetworkPipelineConfig {
+function makeConfig(
+  overrides: Partial<NetworkPipelineConfig> = {}
+): NetworkPipelineConfig {
   return {
     chartType: "sankey",
     orientation: "horizontal",
@@ -29,17 +31,21 @@ describe("NetworkPipelineStore", () => {
     })
 
     it("creates particle pool for sankey with showParticles", () => {
-      const store = new NetworkPipelineStore(makeConfig({
-        chartType: "sankey",
-        showParticles: true
-      }))
+      const store = new NetworkPipelineStore(
+        makeConfig({
+          chartType: "sankey",
+          showParticles: true
+        })
+      )
       expect(store.particlePool).not.toBeNull()
     })
 
     it("does not create particle pool for force layout", () => {
-      const store = new NetworkPipelineStore(makeConfig({
-        chartType: "force"
-      }))
+      const store = new NetworkPipelineStore(
+        makeConfig({
+          chartType: "force"
+        })
+      )
       expect(store.particlePool).toBeNull()
     })
   })
@@ -51,7 +57,10 @@ describe("NetworkPipelineStore", () => {
       const store = new NetworkPipelineStore(makeConfig())
       store.ingestBounded(
         [{ id: "A" }, { id: "B" }, { id: "C" }],
-        [{ source: "A", target: "B", value: 10 }, { source: "B", target: "C", value: 5 }],
+        [
+          { source: "A", target: "B", value: 10 },
+          { source: "B", target: "C", value: 5 }
+        ],
         [600, 400]
       )
       expect(store.nodes.size).toBe(3)
@@ -60,9 +69,11 @@ describe("NetworkPipelineStore", () => {
     })
 
     it("resolves node IDs via accessors", () => {
-      const store = new NetworkPipelineStore(makeConfig({
-        nodeIDAccessor: "name"
-      }))
+      const store = new NetworkPipelineStore(
+        makeConfig({
+          nodeIDAccessor: "name"
+        })
+      )
       store.ingestBounded(
         [{ name: "X" }, { name: "Y" }],
         [{ source: "X", target: "Y", value: 7 }],
@@ -76,7 +87,7 @@ describe("NetworkPipelineStore", () => {
       const store = new NetworkPipelineStore(makeConfig())
       store.ingestBounded(
         [{ id: "A" }, { id: "B" }],
-        [{ source: "A", target: "B" }],  // no value
+        [{ source: "A", target: "B" }], // no value
         [600, 400]
       )
       // Bounded ingestion keys edges by source\0target\0index
@@ -93,7 +104,7 @@ describe("NetworkPipelineStore", () => {
     it("creates nodes automatically when only edges are provided (bounded)", () => {
       const store = new NetworkPipelineStore(makeConfig())
       store.ingestBounded(
-        [],  // no nodes!
+        [], // no nodes!
         [
           { source: "A", target: "B", value: 10 },
           { source: "B", target: "C", value: 5 }
@@ -129,7 +140,9 @@ describe("NetworkPipelineStore", () => {
 
   describe("layout dispatch", () => {
     it("runs sankey layout and sets node positions", () => {
-      const store = new NetworkPipelineStore(makeConfig({ chartType: "sankey" }))
+      const store = new NetworkPipelineStore(
+        makeConfig({ chartType: "sankey" })
+      )
       store.ingestBounded(
         [{ id: "A" }, { id: "B" }],
         [{ source: "A", target: "B", value: 10 }],
@@ -144,10 +157,12 @@ describe("NetworkPipelineStore", () => {
     })
 
     it("runs force layout and assigns positions", () => {
-      const store = new NetworkPipelineStore(makeConfig({
-        chartType: "force",
-        iterations: 10
-      }))
+      const store = new NetworkPipelineStore(
+        makeConfig({
+          chartType: "force",
+          iterations: 10
+        })
+      )
       store.ingestBounded(
         [{ id: "A" }, { id: "B" }, { id: "C" }],
         [
@@ -164,14 +179,15 @@ describe("NetworkPipelineStore", () => {
         expect(typeof node.y).toBe("number")
       }
     })
-
   })
 
   // ── Scene generation ───────────────────────────────────────────────
 
   describe("scene generation", () => {
     it("builds scene nodes and edges for sankey", () => {
-      const store = new NetworkPipelineStore(makeConfig({ chartType: "sankey" }))
+      const store = new NetworkPipelineStore(
+        makeConfig({ chartType: "sankey" })
+      )
       store.ingestBounded(
         [{ id: "A" }, { id: "B" }],
         [{ source: "A", target: "B", value: 10 }],
@@ -187,10 +203,12 @@ describe("NetworkPipelineStore", () => {
     })
 
     it("builds scene nodes for force layout (circles)", () => {
-      const store = new NetworkPipelineStore(makeConfig({
-        chartType: "force",
-        iterations: 10
-      }))
+      const store = new NetworkPipelineStore(
+        makeConfig({
+          chartType: "force",
+          iterations: 10
+        })
+      )
       store.ingestBounded(
         [{ id: "A" }, { id: "B" }],
         [{ source: "A", target: "B", value: 1 }],
@@ -210,7 +228,11 @@ describe("NetworkPipelineStore", () => {
   describe("streaming updates", () => {
     it("ingestEdge returns true on first edge (triggers layout)", () => {
       const store = new NetworkPipelineStore(makeConfig())
-      const needsLayout = store.ingestEdge({ source: "A", target: "B", value: 10 })
+      const needsLayout = store.ingestEdge({
+        source: "A",
+        target: "B",
+        value: 10
+      })
       expect(needsLayout).toBe(true)
     })
 
@@ -222,15 +244,17 @@ describe("NetworkPipelineStore", () => {
     })
 
     it("ingestEdge triggers relayout when tension exceeds threshold", () => {
-      const store = new NetworkPipelineStore(makeConfig({
-        tensionConfig: {
-          weightChange: 0.1,
-          newEdge: 0.5,
-          newNode: 1.0,
-          threshold: 3.0,
-          transitionDuration: 0
-        }
-      }))
+      const store = new NetworkPipelineStore(
+        makeConfig({
+          tensionConfig: {
+            weightChange: 0.1,
+            newEdge: 0.5,
+            newNode: 1.0,
+            threshold: 3.0,
+            transitionDuration: 0
+          }
+        })
+      )
       // First edge: always returns true (isFirst)
       store.ingestEdge({ source: "A", target: "B", value: 1 })
       // Reset tension to simulate a prior layout
@@ -256,7 +280,6 @@ describe("NetworkPipelineStore", () => {
       expect(store.addedNodes.size).toBe(2)
       expect(store.removedNodes.size).toBe(0)
     })
-
   })
 
   // ── Empty data handling ────────────────────────────────────────────
@@ -314,15 +337,19 @@ describe("NetworkPipelineStore", () => {
     })
 
     it("updateConfig creates particle pool on demand", () => {
-      const store = new NetworkPipelineStore(makeConfig({
-        chartType: "sankey",
-        showParticles: false
-      }))
+      const store = new NetworkPipelineStore(
+        makeConfig({
+          chartType: "sankey",
+          showParticles: false
+        })
+      )
       expect(store.particlePool).toBeNull()
-      store.updateConfig(makeConfig({
-        chartType: "sankey",
-        showParticles: true
-      }))
+      store.updateConfig(
+        makeConfig({
+          chartType: "sankey",
+          showParticles: true
+        })
+      )
       expect(store.particlePool).not.toBeNull()
     })
   })
@@ -339,7 +366,9 @@ describe("NetworkPipelineStore", () => {
     })
 
     it("is null for a small force graph (below the threshold)", () => {
-      const store = new NetworkPipelineStore(makeConfig({ chartType: "force", iterations: 1 }))
+      const store = new NetworkPipelineStore(
+        makeConfig({ chartType: "force", iterations: 1 })
+      )
       const { nodes, edges } = makeForceGraph(3)
       store.ingestBounded(nodes, edges, [600, 400])
       store.buildScene([600, 400])
@@ -347,7 +376,9 @@ describe("NetworkPipelineStore", () => {
     })
 
     it("builds an index once the scene exceeds the circle-node threshold", () => {
-      const store = new NetworkPipelineStore(makeConfig({ chartType: "force", iterations: 1 }))
+      const store = new NetworkPipelineStore(
+        makeConfig({ chartType: "force", iterations: 1 })
+      )
       const { nodes, edges } = makeForceGraph(520)
       store.ingestBounded(nodes, edges, [600, 400])
       store.buildScene([600, 400])
@@ -359,7 +390,9 @@ describe("NetworkPipelineStore", () => {
     })
 
     it("invalidates the lazily-cached index after clear()", () => {
-      const store = new NetworkPipelineStore(makeConfig({ chartType: "force", iterations: 1 }))
+      const store = new NetworkPipelineStore(
+        makeConfig({ chartType: "force", iterations: 1 })
+      )
       const { nodes, edges } = makeForceGraph(520)
       store.ingestBounded(nodes, edges, [600, 400])
       store.buildScene([600, 400])
@@ -373,8 +406,14 @@ describe("NetworkPipelineStore", () => {
   // ── Materialized array cache (per-frame allocation avoidance) ────────
   describe("node/edge array cache", () => {
     it("reuses the arrays across reads until a topology change, then rebuilds", () => {
-      const store = new NetworkPipelineStore(makeConfig({ chartType: "force", iterations: 1 }))
-      store.ingestBounded([{ id: "A" }, { id: "B" }], [{ source: "A", target: "B", value: 1 }], [600, 400])
+      const store = new NetworkPipelineStore(
+        makeConfig({ chartType: "force", iterations: 1 })
+      )
+      store.ingestBounded(
+        [{ id: "A" }, { id: "B" }],
+        [{ source: "A", target: "B", value: 1 }],
+        [600, 400]
+      )
 
       const nodes1 = store.nodesArray
       const edges1 = store.edgesArray
@@ -394,8 +433,14 @@ describe("NetworkPipelineStore", () => {
     })
 
     it("stays consistent with the underlying maps", () => {
-      const store = new NetworkPipelineStore(makeConfig({ chartType: "force", iterations: 1 }))
-      store.ingestBounded([{ id: "A" }, { id: "B" }], [{ source: "A", target: "B", value: 1 }], [600, 400])
+      const store = new NetworkPipelineStore(
+        makeConfig({ chartType: "force", iterations: 1 })
+      )
+      store.ingestBounded(
+        [{ id: "A" }, { id: "B" }],
+        [{ source: "A", target: "B", value: 1 }],
+        [600, 400]
+      )
       expect(store.nodesArray.length).toBe(store.nodes.size)
       expect(store.edgesArray.length).toBe(store.edges.size)
 
@@ -407,5 +452,4 @@ describe("NetworkPipelineStore", () => {
   })
 
   // ── getLayoutData ──────────────────────────────────────────────────
-
 })

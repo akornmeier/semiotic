@@ -18,9 +18,17 @@
 import * as React from "react"
 import { useRef, useEffect } from "react"
 import { select as d3Select } from "d3-selection"
-import { brushX as d3BrushX, brushY as d3BrushY, type BrushBehavior, type D3BrushEvent } from "d3-brush"
+import {
+  brushX as d3BrushX,
+  brushY as d3BrushY,
+  type BrushBehavior,
+  type D3BrushEvent
+} from "d3-brush"
 import type { OrdinalScales } from "./ordinalTypes"
-import { useBrushAccessibility, type BrushKeyboardAction } from "./brushAccessibility"
+import {
+  useBrushAccessibility,
+  type BrushKeyboardAction
+} from "./brushAccessibility"
 
 export interface OrdinalBrushOverlayProps {
   width: number
@@ -73,23 +81,30 @@ export function OrdinalBrushOverlay({
       onBrushRef.current(null)
       return
     }
-    const horizontalAction = action.direction === "left" || action.direction === "right"
+    const horizontalAction =
+      action.direction === "left" || action.direction === "right"
     if (horizontalAction !== !!isHorizontalRef.current) return
     const domain = s.r.domain() as [number, number]
     const [minimum, maximum] = [Math.min(...domain), Math.max(...domain)]
     const amount = (maximum - minimum) / 20
-    const existing = activeBrushExtentRef.current?.r ?? [
-      minimum + (maximum - minimum) * 0.4,
-      minimum + (maximum - minimum) * 0.6,
-    ] as [number, number]
-    const direction = action.direction === "left" || action.direction === "down" ? -1 : 1
+    const existing =
+      activeBrushExtentRef.current?.r ??
+      ([
+        minimum + (maximum - minimum) * 0.4,
+        minimum + (maximum - minimum) * 0.6
+      ] as [number, number])
+    const direction =
+      action.direction === "left" || action.direction === "down" ? -1 : 1
     let [start, end] = existing
     if (action.resize) {
       if (direction < 0) start = Math.max(minimum, start - amount)
       else end = Math.min(maximum, end + amount)
     } else {
       const range = end - start
-      start = Math.max(minimum, Math.min(maximum - range, start + direction * amount))
+      start = Math.max(
+        minimum,
+        Math.min(maximum - range, start + direction * amount)
+      )
       end = start + range
     }
     const extent = { r: [start, end] as [number, number] }
@@ -102,7 +117,7 @@ export function OrdinalBrushOverlay({
   }
   const brushA11y = useBrushAccessibility({
     label: "Ordinal value range brush",
-    onAction: handleKeyboardAction,
+    onAction: handleKeyboardAction
   })
 
   useEffect(() => {
@@ -112,7 +127,10 @@ export function OrdinalBrushOverlay({
 
     // Horizontal: r maps to x → brushX. Vertical: r maps to y → brushY.
     const brushFn = isHorizontal ? d3BrushX() : d3BrushY()
-    brushFn.extent([[0, 0], [width, height]])
+    brushFn.extent([
+      [0, 0],
+      [width, height]
+    ])
 
     brushFn.on("brush end", (event: D3BrushEvent<unknown>) => {
       if (isProgrammaticMoveRef.current) return
@@ -195,7 +213,11 @@ export function OrdinalBrushOverlay({
     >
       <title>{brushA11y.svgProps["aria-label"]}</title>
       <desc id={brushA11y.descriptionId}>{brushA11y.description}</desc>
-      <g className="brush-g" transform={`translate(${margin.left},${margin.top})`} style={{ pointerEvents: "all" }} />
+      <g
+        className="brush-g"
+        transform={`translate(${margin.left},${margin.top})`}
+        style={{ pointerEvents: "all" }}
+      />
     </svg>
   )
 }

@@ -35,7 +35,17 @@ export interface NormalizedLinkedBrush {
  * - `{ name: "hl", fields: ["category"] }` → as-is
  */
 export function normalizeLinkedHover(
-  prop: boolean | string | { name?: string; fields?: string[]; mode?: "field" | "x-position" | "series"; xField?: string; seriesField?: string } | undefined,
+  prop:
+    | boolean
+    | string
+    | {
+        name?: string
+        fields?: string[]
+        mode?: "field" | "x-position" | "series"
+        xField?: string
+        seriesField?: string
+      }
+    | undefined,
   fallbackFields?: string[]
 ): NormalizedLinkedHover | null {
   if (!prop) return null
@@ -50,7 +60,7 @@ export function normalizeLinkedHover(
     fields: prop.fields || fallbackFields || [],
     mode: prop.mode,
     xField: prop.xField,
-    seriesField: prop.seriesField,
+    seriesField: prop.seriesField
   }
 }
 
@@ -111,7 +121,7 @@ export const DEFAULT_SELECTION_OPACITY = 0.5
 export function wrapStyleWithSelection<TArgs extends unknown[]>(
   baseStyleFn: (d: Datum, ...args: TArgs) => Datum,
   selectionHook: SelectionHookResult | null,
-  config?: SelectionStyleConfig,
+  config?: SelectionStyleConfig
 ): (d: Datum, ...args: TArgs) => Datum {
   if (!selectionHook) return baseStyleFn
 
@@ -126,7 +136,8 @@ export function wrapStyleWithSelection<TArgs extends unknown[]>(
         }
       } else {
         // Unselected: dim the element
-        const dimOpacity = config?.unselectedOpacity ?? DEFAULT_SELECTION_OPACITY
+        const dimOpacity =
+          config?.unselectedOpacity ?? DEFAULT_SELECTION_OPACITY
         style.opacity = dimOpacity
         style.fillOpacity = dimOpacity
         style.strokeOpacity = dimOpacity

@@ -25,23 +25,23 @@ describe("defineChartRecipe", () => {
           role: "category",
           field: "category",
           required: true,
-          semanticType: "nominal",
+          semanticType: "nominal"
         },
         {
           role: "value",
           field: "value",
           required: true,
-          semanticType: "quantitative",
-        },
+          semanticType: "quantitative"
+        }
       ],
       intents: ["part-to-whole"],
       designContract: {
-        whyCustom: "Repeated units make composition concrete.",
+        whyCustom: "Repeated units make composition concrete."
       },
       accessibility: {
         keyboardNavigation: "required",
-        navigationGranularity: "category",
-      },
+        navigationGranularity: "category"
+      }
     }
 
     expect(defineChartRecipe(recipe)).toBe(recipe)
@@ -61,51 +61,53 @@ describe("defineChartRecipe", () => {
           role: "category",
           field: "category",
           required: true,
-          semanticType: "nominal",
-        },
+          semanticType: "nominal"
+        }
       ],
       encodings: [
         {
           channel: "count",
           role: "value",
-          meaning: "Each unit represents one normalized share.",
-        },
+          meaning: "Each unit represents one normalized share."
+        }
       ],
       intents: [
         {
           id: "part-to-whole",
           strength: "primary",
-          rationale: "The unit count shows composition.",
-        },
+          rationale: "The unit count shows composition."
+        }
       ],
       reception: {
         channels: ["visual", "screen-reader", "agent"],
         strengths: ["memorable"],
-        risks: ["false precision"],
+        risks: ["false precision"]
       },
       designContract: {
         whyCustom: "Repeated units make composition concrete.",
-        misuse: ["too many units"],
+        misuse: ["too many units"]
       },
       accessibility: {
         accessibleTable: "required",
-        navigationGranularity: "category",
+        navigationGranularity: "category"
       },
       description: () => ({
         text: "A waffle chart.",
-        levels: { l1: "A waffle chart." },
+        levels: { l1: "A waffle chart." }
       }),
       navigation: () => ({
         id: "root",
         role: "chart",
         label: "A waffle chart.",
-        level: 1,
-      }),
+        level: 1
+      })
     })
 
     expect(recipe.layout).toEqual({ id: "semiotic.layout.waffle" })
     expect(recipe.reception?.channels).toContain("agent")
-    expect(recipe.description?.({ data: [], config: {} }).levels?.l1).toBe("A waffle chart.")
+    expect(recipe.description?.({ data: [], config: {} }).levels?.l1).toBe(
+      "A waffle chart."
+    )
   })
 
   it("rejects recipes without an id or data roles", () => {
@@ -117,8 +119,8 @@ describe("defineChartRecipe", () => {
         dataRoles: [{ role: "value", semanticType: "quantitative" }],
         intents: ["explanation"],
         designContract: { whyCustom: "Test" },
-        accessibility: {},
-      } as unknown as ChartRecipe),
+        accessibility: {}
+      } as unknown as ChartRecipe)
     ).toThrow(/non-empty id/)
 
     expect(() =>
@@ -130,8 +132,8 @@ describe("defineChartRecipe", () => {
         dataRoles: [],
         intents: ["explanation"],
         designContract: { whyCustom: "Test" },
-        accessibility: {},
-      }),
+        accessibility: {}
+      })
     ).toThrow(/at least one data role/)
   })
 
@@ -144,21 +146,21 @@ describe("defineChartRecipe", () => {
       dataRoles: [{ role: "value", semanticType: "quantitative" as const }],
       intents: ["explanation"],
       designContract: { whyCustom: "Test portability." },
-      accessibility: {},
+      accessibility: {}
     }
     expect(() =>
       defineChartRecipe({
         ...base,
         layout: waffleLayout,
-        layoutConfigSchema: { type: "object" },
-      }),
+        layoutConfigSchema: { type: "object" }
+      })
     ).toThrow(/registered layout/)
     expect(() =>
       defineChartRecipe({
         ...base,
         layout: { id: "semiotic.layout.test" },
-        layoutConfigSchema: { validate: () => true },
-      }),
+        layoutConfigSchema: { validate: () => true }
+      })
     ).toThrow(/not JSON-safe/)
   })
 
@@ -173,16 +175,16 @@ describe("defineChartRecipe", () => {
         {
           role: "category",
           accessor: "categoryAccessor",
-          semanticType: "nominal",
-        },
+          semanticType: "nominal"
+        }
       ],
       intents: ["part-to-whole"],
       designContract: {
-        whyCustom: "Repeated units make composition concrete.",
+        whyCustom: "Repeated units make composition concrete."
       },
       accessibility: {
-        navigationGranularity: "category",
-      },
+        navigationGranularity: "category"
+      }
     })
 
     expect(recipe.layout).toBe(waffleLayout)

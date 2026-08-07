@@ -32,7 +32,9 @@ describe("StreamNetworkFrame worker force layout", () => {
 
   it("shows an internal loading state and applies worker positions", async () => {
     let resolveWorker:
-      | ((value: { positions: Record<string, { x: number; y: number }> }) => void)
+      | ((value: {
+          positions: Record<string, { x: number; y: number }>
+        }) => void)
       | undefined
     runWorker.mockImplementation(
       () =>
@@ -158,7 +160,9 @@ describe("StreamNetworkFrame worker force layout", () => {
 
   it("invalidates a pending worker response when execution switches to sync", async () => {
     let resolveWorker:
-      | ((value: { positions: Record<string, { x: number; y: number }> }) => void)
+      | ((value: {
+          positions: Record<string, { x: number; y: number }>
+        }) => void)
       | undefined
     runWorker.mockImplementation(
       () =>
@@ -190,7 +194,9 @@ describe("StreamNetworkFrame worker force layout", () => {
       />
     )
     await waitFor(() => {
-      expect(onState.mock.calls.filter(([state]) => state === "ready")).toHaveLength(1)
+      expect(
+        onState.mock.calls.filter(([state]) => state === "ready")
+      ).toHaveLength(1)
     })
 
     await act(async () => {

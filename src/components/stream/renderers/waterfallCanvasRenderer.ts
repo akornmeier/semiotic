@@ -9,7 +9,12 @@ import { resolveCSSColor } from "./resolveCSSColor"
  * so the rendering is identical to the bar renderer.
  * Connector lines between bars are handled separately if needed.
  */
-export const waterfallCanvasRenderer: StreamRendererFn = (ctx, nodes, scales, layout) => {
+export const waterfallCanvasRenderer: StreamRendererFn = (
+  ctx,
+  nodes,
+  scales,
+  layout
+) => {
   // Render the bar segments
   barCanvasRenderer(ctx, nodes, scales, layout)
 

@@ -40,7 +40,7 @@ describe("equidistantTicks", () => {
     expect((ticks[3] as Date).getTime()).toBe(t1)
     // Middle ticks are at 1/3 and 2/3 of the range
     const expectedMid1 = t0 + (t1 - t0) / 3
-    const expectedMid2 = t0 + 2 * (t1 - t0) / 3
+    const expectedMid2 = t0 + (2 * (t1 - t0)) / 3
     expect((ticks[1] as Date).getTime()).toBeCloseTo(expectedMid1, -2)
     expect((ticks[2] as Date).getTime()).toBeCloseTo(expectedMid2, -2)
   })

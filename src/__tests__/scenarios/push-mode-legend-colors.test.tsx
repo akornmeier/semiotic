@@ -73,14 +73,14 @@ afterEach(() => {
 // wait on the observable DOM rather than guessing at a sleep interval.
 async function readLegendSwatches(
   container: HTMLElement,
-  expectedCount: number,
+  expectedCount: number
 ): Promise<string[]> {
   await waitFor(
     () => {
       const items = container.querySelectorAll(".legend-item g[aria-label]")
       expect(items.length).toBe(expectedCount)
     },
-    { timeout: 2000 },
+    { timeout: 2000 }
   )
   const swatches: string[] = []
   for (const item of container.querySelectorAll(".legend-item g[aria-label]")) {
@@ -136,17 +136,19 @@ describe("push-mode legend color regression", () => {
               />
             </ThemeProvider>
           </CategoryColorProvider>
-        </TooltipProvider>,
+        </TooltipProvider>
       )
 
       act(() => {
         ref.current!.pushMany([
           { x: 0, y: 0, cat: "A" },
-          { x: 1, y: 1, cat: "B" },
+          { x: 1, y: 1, cat: "B" }
         ])
       })
 
-      const swatches = (await readLegendSwatches(container, 2)).map(normalizeColor)
+      const swatches = (await readLegendSwatches(container, 2)).map(
+        normalizeColor
+      )
       expect(swatches).toEqual([providerColors.A, providerColors.B])
     })
 
@@ -168,20 +170,24 @@ describe("push-mode legend color regression", () => {
               height={200}
             />
           </ThemeProvider>
-        </TooltipProvider>,
+        </TooltipProvider>
       )
 
       act(() => {
         ref.current!.pushMany([
           { x: 0, y: 0, cat: "A" },
-          { x: 1, y: 1, cat: "B" },
+          { x: 1, y: 1, cat: "B" }
         ])
       })
 
-      const swatches = (await readLegendSwatches(container, 2)).map(normalizeColor)
+      const swatches = (await readLegendSwatches(container, 2)).map(
+        normalizeColor
+      )
       expect(swatches).toEqual([scheme[0], scheme[1]])
       // Confirm theme palette and STREAMING_PALETTE are not bleeding through.
-      expect(swatches[0]).not.toBe(normalizeColor(ITALIAN_LIGHT.colors!.categorical![0]))
+      expect(swatches[0]).not.toBe(
+        normalizeColor(ITALIAN_LIGHT.colors!.categorical![0])
+      )
       expect(swatches[0]).not.toBe(normalizeColor(STREAMING_PALETTE[0]))
     })
 
@@ -200,17 +206,19 @@ describe("push-mode legend color regression", () => {
             width={300}
             height={200}
           />
-        </TooltipProvider>,
+        </TooltipProvider>
       )
 
       act(() => {
         ref.current!.pushMany([
           { x: 0, y: 0, cat: "A" },
-          { x: 1, y: 1, cat: "B" },
+          { x: 1, y: 1, cat: "B" }
         ])
       })
 
-      const swatches = (await readLegendSwatches(container, 2)).map(normalizeColor)
+      const swatches = (await readLegendSwatches(container, 2)).map(
+        normalizeColor
+      )
       expect(swatches).toHaveLength(2)
       expect(swatches[0]).not.toBe(swatches[1])
     })
@@ -231,18 +239,21 @@ describe("push-mode legend color regression", () => {
               height={200}
             />
           </ThemeProvider>
-        </TooltipProvider>,
+        </TooltipProvider>
       )
 
       act(() => {
         ref.current!.pushMany([
           { x: 0, y: 0, cat: "A" },
-          { x: 1, y: 1, cat: "B" },
+          { x: 1, y: 1, cat: "B" }
         ])
       })
 
-      const swatches = (await readLegendSwatches(container, 2)).map(normalizeColor)
-      const themePalette = ITALIAN_LIGHT.colors!.categorical!.map(normalizeColor)
+      const swatches = (await readLegendSwatches(container, 2)).map(
+        normalizeColor
+      )
+      const themePalette =
+        ITALIAN_LIGHT.colors!.categorical!.map(normalizeColor)
       expect(swatches).toEqual([themePalette[0], themePalette[1]])
       // STREAMING_PALETTE must not be the source here.
       expect(swatches[0]).not.toBe(normalizeColor(STREAMING_PALETTE[0]))
@@ -268,18 +279,21 @@ describe("push-mode legend color regression", () => {
             width={300}
             height={200}
           />
-        </TooltipProvider>,
+        </TooltipProvider>
       )
 
       act(() => {
         ref.current!.pushMany([
           { x: 0, y: 0, cat: "A" },
-          { x: 1, y: 1, cat: "B" },
+          { x: 1, y: 1, cat: "B" }
         ])
       })
 
-      const swatches = (await readLegendSwatches(container, 2)).map(normalizeColor)
-      const defaultPalette = LIGHT_THEME.colors!.categorical!.map(normalizeColor)
+      const swatches = (await readLegendSwatches(container, 2)).map(
+        normalizeColor
+      )
+      const defaultPalette =
+        LIGHT_THEME.colors!.categorical!.map(normalizeColor)
       expect(swatches).toEqual([defaultPalette[0], defaultPalette[1]])
     })
   })
@@ -295,7 +309,7 @@ describe("push-mode legend color regression", () => {
       pointIdAccessor: "id" as const,
       showLegend: true,
       width: 300,
-      height: 200,
+      height: 200
     }
 
     it("provider category map wins over every other source", async () => {
@@ -312,17 +326,19 @@ describe("push-mode legend color regression", () => {
               />
             </ThemeProvider>
           </CategoryColorProvider>
-        </TooltipProvider>,
+        </TooltipProvider>
       )
 
       act(() => {
         ref.current!.pushMany([
           { id: "a", lon: 0, lat: 0, size: 5, cat: "A" },
-          { id: "b", lon: 10, lat: 10, size: 5, cat: "B" },
+          { id: "b", lon: 10, lat: 10, size: 5, cat: "B" }
         ])
       })
 
-      const swatches = (await readLegendSwatches(container, 2)).map(normalizeColor)
+      const swatches = (await readLegendSwatches(container, 2)).map(
+        normalizeColor
+      )
       expect(swatches).toEqual([providerColors.A, providerColors.B])
     })
 
@@ -338,19 +354,23 @@ describe("push-mode legend color regression", () => {
               colorScheme={scheme}
             />
           </ThemeProvider>
-        </TooltipProvider>,
+        </TooltipProvider>
       )
 
       act(() => {
         ref.current!.pushMany([
           { id: "a", lon: 0, lat: 0, size: 5, cat: "A" },
-          { id: "b", lon: 10, lat: 10, size: 5, cat: "B" },
+          { id: "b", lon: 10, lat: 10, size: 5, cat: "B" }
         ])
       })
 
-      const swatches = (await readLegendSwatches(container, 2)).map(normalizeColor)
+      const swatches = (await readLegendSwatches(container, 2)).map(
+        normalizeColor
+      )
       expect(swatches).toEqual([scheme[0], scheme[1]])
-      expect(swatches[0]).not.toBe(normalizeColor(ITALIAN_LIGHT.colors!.categorical![0]))
+      expect(swatches[0]).not.toBe(
+        normalizeColor(ITALIAN_LIGHT.colors!.categorical![0])
+      )
       expect(swatches[0]).not.toBe(normalizeColor(STREAMING_PALETTE[0]))
     })
 
@@ -363,17 +383,19 @@ describe("push-mode legend color regression", () => {
             {...baseProps}
             colorScheme="category10"
           />
-        </TooltipProvider>,
+        </TooltipProvider>
       )
 
       act(() => {
         ref.current!.pushMany([
           { id: "a", lon: 0, lat: 0, size: 5, cat: "A" },
-          { id: "b", lon: 10, lat: 10, size: 5, cat: "B" },
+          { id: "b", lon: 10, lat: 10, size: 5, cat: "B" }
         ])
       })
 
-      const swatches = (await readLegendSwatches(container, 2)).map(normalizeColor)
+      const swatches = (await readLegendSwatches(container, 2)).map(
+        normalizeColor
+      )
       expect(swatches).toHaveLength(2)
       expect(swatches[0]).not.toBe(swatches[1])
     })
@@ -385,18 +407,21 @@ describe("push-mode legend color regression", () => {
           <ThemeProvider theme={ITALIAN_LIGHT}>
             <ProportionalSymbolMap ref={ref} {...baseProps} />
           </ThemeProvider>
-        </TooltipProvider>,
+        </TooltipProvider>
       )
 
       act(() => {
         ref.current!.pushMany([
           { id: "a", lon: 0, lat: 0, size: 5, cat: "A" },
-          { id: "b", lon: 10, lat: 10, size: 5, cat: "B" },
+          { id: "b", lon: 10, lat: 10, size: 5, cat: "B" }
         ])
       })
 
-      const swatches = (await readLegendSwatches(container, 2)).map(normalizeColor)
-      const themePalette = ITALIAN_LIGHT.colors!.categorical!.map(normalizeColor)
+      const swatches = (await readLegendSwatches(container, 2)).map(
+        normalizeColor
+      )
+      const themePalette =
+        ITALIAN_LIGHT.colors!.categorical!.map(normalizeColor)
       expect(swatches).toEqual([themePalette[0], themePalette[1]])
       expect(swatches[0]).not.toBe(normalizeColor(STREAMING_PALETTE[0]))
     })
@@ -406,18 +431,21 @@ describe("push-mode legend color regression", () => {
       const { container } = render(
         <TooltipProvider>
           <ProportionalSymbolMap ref={ref} {...baseProps} />
-        </TooltipProvider>,
+        </TooltipProvider>
       )
 
       act(() => {
         ref.current!.pushMany([
           { id: "a", lon: 0, lat: 0, size: 5, cat: "A" },
-          { id: "b", lon: 10, lat: 10, size: 5, cat: "B" },
+          { id: "b", lon: 10, lat: 10, size: 5, cat: "B" }
         ])
       })
 
-      const swatches = (await readLegendSwatches(container, 2)).map(normalizeColor)
-      const defaultPalette = LIGHT_THEME.colors!.categorical!.map(normalizeColor)
+      const swatches = (await readLegendSwatches(container, 2)).map(
+        normalizeColor
+      )
+      const defaultPalette =
+        LIGHT_THEME.colors!.categorical!.map(normalizeColor)
       expect(swatches).toEqual([defaultPalette[0], defaultPalette[1]])
     })
   })

@@ -109,7 +109,13 @@ export function unitize(value: number, options: UnitizeOptions): UnitizeResult {
   const maxUnits = options.maxUnits ?? Infinity
   const minFraction = options.minFraction ?? 0
   if (!(unit > 0) || !(maxUnits > 0) || total <= 0) {
-    return { units: [], unit: unit > 0 ? unit : 0, total, shown: 0, overflow: total > 0 && !(maxUnits > 0) }
+    return {
+      units: [],
+      unit: unit > 0 ? unit : 0,
+      total,
+      shown: 0,
+      overflow: total > 0 && !(maxUnits > 0)
+    }
   }
 
   const exactCount = total / unit
@@ -123,7 +129,13 @@ export function unitize(value: number, options: UnitizeOptions): UnitizeResult {
     const end = Math.min(total, start + unit)
     let fraction = Math.min(1, Math.max(0, (end - start) / unit))
     if (1 - fraction < EPSILON) fraction = 1
-    units.push({ index, fraction, start, end: start + fraction * unit, value: fraction * unit })
+    units.push({
+      index,
+      fraction,
+      start,
+      end: start + fraction * unit,
+      value: fraction * unit
+    })
   }
 
   const last = units[units.length - 1]
@@ -153,7 +165,7 @@ export function unitize(value: number, options: UnitizeOptions): UnitizeResult {
 export function unitizeRange(
   value: number,
   rangeValue: number,
-  options: UnitizeOptions,
+  options: UnitizeOptions
 ): UnitizeRangeResult {
   const base = unitize(value, options)
   const rangeTotal = Math.max(sanitize(rangeValue), base.total)
@@ -163,7 +175,10 @@ export function unitizeRange(
 
   // The range tally never drops its own sliver — a scenario endpoint is the
   // whole point of drawing it — but it honors the cap.
-  const full = unitize(rangeTotal, { unit: options.unit, maxUnits: options.maxUnits })
+  const full = unitize(rangeTotal, {
+    unit: options.unit,
+    maxUnits: options.maxUnits
+  })
 
   // Where the base value lands, derived from `total` (not the kept units) so
   // a `minFraction`-dropped sliver zone is never repainted as projection.
@@ -181,7 +196,7 @@ export function unitizeRange(
           ...sign,
           startFraction: boundaryFraction,
           start: sign.index * full.unit + boundaryFraction * full.unit,
-          value: (sign.fraction - boundaryFraction) * full.unit,
+          value: (sign.fraction - boundaryFraction) * full.unit
         })
       }
       continue
@@ -193,6 +208,6 @@ export function unitizeRange(
     ...base,
     overflow: base.overflow || full.overflow,
     rangeUnits,
-    rangeTotal,
+    rangeTotal
   }
 }

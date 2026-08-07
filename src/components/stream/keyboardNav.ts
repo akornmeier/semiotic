@@ -122,7 +122,10 @@ export function buildNavGraph(points: NavPoint[]): NavGraph {
  * Resolve the current NavPosition from a flat index.
  * Clamps to valid range if the index is stale (e.g. scene changed between key presses).
  */
-export function resolvePosition(graph: NavGraph, flatIndex: number): NavPosition {
+export function resolvePosition(
+  graph: NavGraph,
+  flatIndex: number
+): NavPosition {
   if (graph.flat.length === 0) {
     return { flatIndex: -1, group: "_default", indexInGroup: -1 }
   }
@@ -207,7 +210,11 @@ export function nextGraphIndex(
 }
 
 /** Find the point in targetGroup nearest to the reference point by x. */
-function findNearestInGroup(graph: NavGraph, targetGroup: string, ref: NavPoint): number {
+function findNearestInGroup(
+  graph: NavGraph,
+  targetGroup: string,
+  ref: NavPoint
+): number {
   const targetPoints = graph.byGroup.get(targetGroup)!
   let bestIdx = 0
   let bestDist = Math.abs(targetPoints[0].x - ref.x)
@@ -234,12 +241,24 @@ export function extractXYNavPoints(scene: SceneNode[]): NavPoint[] {
   for (const node of scene) {
     switch (node.type) {
       case "point":
-        points.push({ x: node.x, y: node.y, datum: node.datum, shape: "circle", group: "_default" })
+        points.push({
+          x: node.x,
+          y: node.y,
+          datum: node.datum,
+          shape: "circle",
+          group: "_default"
+        })
         break
 
       case "symbol":
         if (node.size <= 0) break
-        points.push({ x: node.x, y: node.y, datum: node.datum, shape: "circle", group: "_default" })
+        points.push({
+          x: node.x,
+          y: node.y,
+          datum: node.datum,
+          shape: "circle",
+          group: "_default"
+        })
         break
 
       case "glyph": {
@@ -263,7 +282,13 @@ export function extractXYNavPoints(scene: SceneNode[]): NavPoint[] {
         const data = Array.isArray(line.datum) ? line.datum : []
         const group = line.group ?? "_default"
         for (let i = 0; i < line.path.length && i < data.length; i++) {
-          points.push({ x: line.path[i][0], y: line.path[i][1], datum: data[i], shape: "circle", group })
+          points.push({
+            x: line.path[i][0],
+            y: line.path[i][1],
+            datum: data[i],
+            shape: "circle",
+            group
+          })
         }
         break
       }
@@ -273,7 +298,13 @@ export function extractXYNavPoints(scene: SceneNode[]): NavPoint[] {
         const data = Array.isArray(area.datum) ? area.datum : []
         const group = area.group ?? "_default"
         for (let i = 0; i < area.topPath.length && i < data.length; i++) {
-          points.push({ x: area.topPath[i][0], y: area.topPath[i][1], datum: data[i], shape: "circle", group })
+          points.push({
+            x: area.topPath[i][0],
+            y: area.topPath[i][1],
+            datum: data[i],
+            shape: "circle",
+            group
+          })
         }
         break
       }
@@ -336,10 +367,22 @@ export function extractOrdinalNavPoints(scene: OrdinalSceneNode[]): NavPoint[] {
         group: node.group ?? category
       })
     } else if (node.type === "point") {
-      points.push({ x: node.x, y: node.y, datum: node.datum, shape: "circle", group: "_default" })
+      points.push({
+        x: node.x,
+        y: node.y,
+        datum: node.datum,
+        shape: "circle",
+        group: "_default"
+      })
     } else if (node.type === "symbol") {
       if (node.size <= 0) continue
-      points.push({ x: node.x, y: node.y, datum: node.datum, shape: "circle", group: "_default" })
+      points.push({
+        x: node.x,
+        y: node.y,
+        datum: node.datum,
+        shape: "circle",
+        group: "_default"
+      })
     } else if (node.type === "glyph") {
       if (node.size <= 0 || node.datum == null) continue
       const geometry = glyphHitGeometry(node.glyph, node.size)
@@ -387,7 +430,13 @@ export function extractNetworkNavPoints(scene: NetworkSceneNode[]): NavPoint[] {
   for (const node of scene) {
     if (node.type === "circle" && node.cx != null) {
       if (node.r <= 0) continue
-      points.push({ x: node.cx, y: node.cy, datum: node.datum, shape: "circle", group: node.datum?.id ?? "_default" })
+      points.push({
+        x: node.cx,
+        y: node.cy,
+        datum: node.datum,
+        shape: "circle",
+        group: node.datum?.id ?? "_default"
+      })
     } else if (node.type === "rect" && node.x != null) {
       if (node.w <= 0 || node.h <= 0) continue
       points.push({
@@ -400,10 +449,22 @@ export function extractNetworkNavPoints(scene: NetworkSceneNode[]): NavPoint[] {
         group: node.datum?.id ?? "_default"
       })
     } else if (node.type === "arc" && node.cx != null) {
-      points.push({ x: node.cx, y: node.cy, datum: node.datum, shape: "circle", group: node.datum?.id ?? "_default" })
+      points.push({
+        x: node.cx,
+        y: node.cy,
+        datum: node.datum,
+        shape: "circle",
+        group: node.datum?.id ?? "_default"
+      })
     } else if (node.type === "symbol" && node.cx != null) {
       if (node.size <= 0) continue
-      points.push({ x: node.cx, y: node.cy, datum: node.datum, shape: "circle", group: node.datum?.id ?? "_default" })
+      points.push({
+        x: node.cx,
+        y: node.cy,
+        datum: node.datum,
+        shape: "circle",
+        group: node.datum?.id ?? "_default"
+      })
     } else if (node.type === "glyph" && node.cx != null) {
       if (node.size <= 0 || node.datum == null) continue
       const geometry = glyphHitGeometry(node.glyph, node.size)
@@ -449,8 +510,16 @@ export function nextNetworkIndex(
     case "ArrowLeft":
     case "ArrowDown":
     case "ArrowUp": {
-      const dir = key === "ArrowRight" ? "right" : key === "ArrowLeft" ? "left" : key === "ArrowDown" ? "down" : "up"
-      const target = findNearestSpatial(graph, currentPoint, dir) ?? pos.flatIndex
+      const dir =
+        key === "ArrowRight"
+          ? "right"
+          : key === "ArrowLeft"
+            ? "left"
+            : key === "ArrowDown"
+              ? "down"
+              : "up"
+      const target =
+        findNearestSpatial(graph, currentPoint, dir) ?? pos.flatIndex
       if (target !== pos.flatIndex) neighborIndexRef.current = -1
       return target
     }
@@ -501,10 +570,18 @@ function findNearestSpatial(
     // Use a cone: primary axis delta must exceed cross-axis delta
     let inDirection = false
     switch (direction) {
-      case "right": inDirection = dx > 0 && Math.abs(dx) >= Math.abs(dy); break
-      case "left":  inDirection = dx < 0 && Math.abs(dx) >= Math.abs(dy); break
-      case "down":  inDirection = dy > 0 && Math.abs(dy) >= Math.abs(dx); break
-      case "up":    inDirection = dy < 0 && Math.abs(dy) >= Math.abs(dx); break
+      case "right":
+        inDirection = dx > 0 && Math.abs(dx) >= Math.abs(dy)
+        break
+      case "left":
+        inDirection = dx < 0 && Math.abs(dx) >= Math.abs(dy)
+        break
+      case "down":
+        inDirection = dy > 0 && Math.abs(dy) >= Math.abs(dx)
+        break
+      case "up":
+        inDirection = dy < 0 && Math.abs(dy) >= Math.abs(dx)
+        break
     }
 
     if (!inDirection) continue
@@ -519,7 +596,9 @@ function findNearestSpatial(
 }
 
 /** Collect neighbor node ids from edge list for a given node. */
-type EdgeLike = NetworkSceneEdge | { source?: unknown; target?: unknown; datum?: Datum | null }
+type EdgeLike =
+  | NetworkSceneEdge
+  | { source?: unknown; target?: unknown; datum?: Datum | null }
 
 function getLinkedId(value: unknown): unknown {
   if (typeof value === "object" && value !== null && "id" in value) {
@@ -538,7 +617,8 @@ function collectNeighborIds(nodeId: string, edges: EdgeLike[]): string[] {
     const hasSrc = srcRaw != null
     const hasTgt = tgtRaw != null
     if (hasSrc && String(srcRaw) === nid && hasTgt) ids.push(String(tgtRaw))
-    else if (hasTgt && String(tgtRaw) === nid && hasSrc) ids.push(String(srcRaw))
+    else if (hasTgt && String(tgtRaw) === nid && hasSrc)
+      ids.push(String(srcRaw))
   }
   return ids
 }
@@ -564,9 +644,13 @@ export function extractGeoNavPoints(scene: GeoSceneNode[]): NavPoint[] {
         datum: node.datum,
         shape: "rect",
         w: geometry.halfWidth * 2,
-        h: geometry.halfHeight * 2,
+        h: geometry.halfHeight * 2
       })
-    } else if (node.type === "geoarea" && node.centroid && node.interactive !== false) {
+    } else if (
+      node.type === "geoarea" &&
+      node.centroid &&
+      node.interactive !== false
+    ) {
       // Skip non-interactive areas (e.g. the graticule, `datum: null`) so
       // keyboard nav lands only on hit-testable shapes — mirrors the
       // `interactive === false` skip in CanvasHitTester. Without this, the
@@ -578,7 +662,7 @@ export function extractGeoNavPoints(scene: GeoSceneNode[]): NavPoint[] {
         y: node.centroid[1],
         datum: node.datum,
         shape: "geoarea",
-        pathData: node.pathData,
+        pathData: node.pathData
       })
     }
   }
@@ -635,6 +719,6 @@ export function navPointToHover(point: NavPoint): HoverData {
     data: rawDatum,
     x: point.x,
     y: point.y,
-    __semioticHoverData: true,
+    __semioticHoverData: true
   }
 }

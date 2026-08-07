@@ -200,7 +200,12 @@ export interface TokenEncodingSuggestion {
 export interface SuggestTokenEncodingInput {
   taskIntent: TokenTaskIntent
   dataType?:
-    "count" | "measure" | "distribution" | "probability" | "risk" | "category"
+    | "count"
+    | "measure"
+    | "distribution"
+    | "probability"
+    | "risk"
+    | "category"
   audience?: "expert" | "general-public" | "internal"
   precisionNeed?: "low" | "medium" | "high"
   availableSpace?: "small" | "medium" | "large"
@@ -253,7 +258,7 @@ export function normalizeTokenEncoding(encoding: TokenEncoding): TokenEncoding {
   return {
     ...encoding,
     ...(unitValue != null && { unitValue }),
-    ...(icon != null && { icon }),
+    ...(icon != null && { icon })
   }
 }
 
@@ -381,7 +386,9 @@ export function generateTokens<D = unknown>(
     }
   } else if (normalizedEncoding.countStrategy === "fixed-denominator") {
     denominator = Math.floor(
-      nonNegativeFinite(normalized.denominator ?? normalizedEncoding.denominator)
+      nonNegativeFinite(
+        normalized.denominator ?? normalizedEncoding.denominator
+      )
     )
     numerator = nonNegativeFinite(
       normalized.numerator ?? normalizedEncoding.numerator ?? normalized.value
@@ -404,7 +411,9 @@ export function generateTokens<D = unknown>(
     const samples = readSamples(normalized).sort((a, b) => a - b)
     const desired = Math.max(0, Math.floor(normalizedEncoding.tokenCount ?? 50))
     const count =
-      samples.length > 0 ? Math.min(desired, maxTokenCount(normalizedEncoding)) : 0
+      samples.length > 0
+        ? Math.min(desired, maxTokenCount(normalizedEncoding))
+        : 0
     tokens = Array.from({ length: count }, (_, index) => {
       const quantile = (index + 0.5) / count
       const sample = quantileSorted(samples, quantile)
@@ -546,7 +555,8 @@ export function layoutTokenGrid<D = unknown>(
       row = Math.floor(index / columns)
       column = index % columns
     }
-    if (options.columnDirection === "left") column = columnReference - 1 - column
+    if (options.columnDirection === "left")
+      column = columnReference - 1 - column
     if (options.rowDirection === "up") row = rowReference - 1 - row
     return {
       ...token,
@@ -568,7 +578,8 @@ export function diagnoseTokenEncoding(
   const maxRecommended =
     context.maxRecommendedTokens ??
     (strategy === "fixed-denominator" &&
-    nonNegativeFinite(encoding.denominator) <= FIXED_DENOMINATOR_MAX_RECOMMENDED_TOKENS
+    nonNegativeFinite(encoding.denominator) <=
+      FIXED_DENOMINATOR_MAX_RECOMMENDED_TOKENS
       ? FIXED_DENOMINATOR_MAX_RECOMMENDED_TOKENS
       : DEFAULT_MAX_RECOMMENDED_TOKENS)
 
@@ -711,12 +722,17 @@ export function tokenTaskIntentToCapabilityIntents(
   const normalized = normalizeIntent(intent)
   if (normalized === "precise-comparison") return ["compare-categories", "rank"]
   if (normalized === "probability-estimation") return ["distribution"]
-  if (normalized === "risk-communication") return ["part-to-whole", "distribution"]
-  if (normalized === "frequency-reasoning") return ["distribution", "compare-categories"]
+  if (normalized === "risk-communication")
+    return ["part-to-whole", "distribution"]
+  if (normalized === "frequency-reasoning")
+    return ["distribution", "compare-categories"]
   if (normalized === "memory" || normalized === "editorial-engagement") {
     return ["compare-categories"]
   }
-  if (normalized === "public-explanation" || normalized === "support-decision") {
+  if (
+    normalized === "public-explanation" ||
+    normalized === "support-decision"
+  ) {
     return ["distribution", "compare-categories"]
   }
   return ["compare-categories"]
@@ -824,8 +840,7 @@ export function suggestTokenEncoding(
         input.dataType === "distribution" ? "quantile" : "unitized",
       unitValue: input.dataType === "distribution" ? undefined : 1,
       tokenCount: count,
-      layout:
-        input.dataType === "distribution" ? "dotplot" : "bar-segment",
+      layout: input.dataType === "distribution" ? "dotplot" : "bar-segment",
       labelPolicy: "text-plus-token",
       unitMeaning:
         input.dataType === "distribution"

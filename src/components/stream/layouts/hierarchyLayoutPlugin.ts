@@ -9,7 +9,7 @@ import {
   type HierarchyNode,
   type HierarchyRectangularNode,
   type HierarchyCircularNode,
-  type HierarchyPointNode,
+  type HierarchyPointNode
 } from "d3-hierarchy"
 import type {
   NetworkLayoutPlugin,
@@ -25,11 +25,16 @@ import { resolveChildrenAccessor, resolveNodeId } from "./hierarchyUtils"
 import {
   buildTreeScene,
   buildRectScene,
-  buildCircleScene,
+  buildCircleScene
 } from "./hierarchySceneBuilders"
 import type { Datum } from "../../charts/shared/datumTypes"
 
-type HierarchyLayoutType = "tree" | "cluster" | "treemap" | "circlepack" | "partition"
+type HierarchyLayoutType =
+  | "tree"
+  | "cluster"
+  | "treemap"
+  | "circlepack"
+  | "partition"
 
 /**
  * Hierarchy layout plugin — handles tree, cluster, treemap, circlepack, and partition layouts.
@@ -67,11 +72,12 @@ export const hierarchyLayoutPlugin: NetworkLayoutPlugin = {
     const layoutType = config.chartType as HierarchyLayoutType
     const childrenAccessor = resolveChildrenAccessor(config.childrenAccessor)
     const rawSum = config.hierarchySum
-    const hierarchySum = typeof rawSum === "function"
-      ? rawSum
-      : typeof rawSum === "string"
-        ? (d: Datum) => Number(d[rawSum]) || 0
-        : (d: Datum) => Number(d.value) || 0
+    const hierarchySum =
+      typeof rawSum === "function"
+        ? rawSum
+        : typeof rawSum === "string"
+          ? (d: Datum) => Number(d[rawSum]) || 0
+          : (d: Datum) => Number(d.value) || 0
 
     // Build d3 hierarchy from the root data
     const root = d3Hierarchy<Datum>(hierarchyRoot, childrenAccessor)
@@ -193,7 +199,14 @@ export const hierarchyLayoutPlugin: NetworkLayoutPlugin = {
     switch (layoutType) {
       case "tree":
       case "cluster":
-        return buildTreeScene(nodes, edges, config, size, nodeStyleFn, edgeStyleFn)
+        return buildTreeScene(
+          nodes,
+          edges,
+          config,
+          size,
+          nodeStyleFn,
+          edgeStyleFn
+        )
       case "treemap":
       case "partition":
         return buildRectScene(nodes, config, size, nodeStyleFn)
@@ -279,9 +292,7 @@ function computeCirclepackLayout(
 ): void {
   const padding = config.padding ?? 4
 
-  const layout = d3Pack<Datum>()
-    .size([width, height])
-    .padding(padding)
+  const layout = d3Pack<Datum>().size([width, height]).padding(padding)
 
   layout(root)
 }

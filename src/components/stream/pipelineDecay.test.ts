@@ -1,11 +1,17 @@
 import { describe, expect, it } from "vitest"
-import { applyDecay, buildDatumIndexMap, computeDecayOpacity } from "./pipelineDecay"
+import {
+  applyDecay,
+  buildDatumIndexMap,
+  computeDecayOpacity
+} from "./pipelineDecay"
 import type { SceneNode } from "./types"
 
 describe("pipelineDecay", () => {
   it("computeDecayOpacity linear ramps newest→1 and oldest→min", () => {
     expect(computeDecayOpacity({ type: "linear" }, 9, 10)).toBeCloseTo(1, 5)
-    expect(computeDecayOpacity({ type: "linear", minOpacity: 0.2 }, 0, 10)).toBeCloseTo(0.2, 5)
+    expect(
+      computeDecayOpacity({ type: "linear", minOpacity: 0.2 }, 0, 10)
+    ).toBeCloseTo(0.2, 5)
   })
 
   it("returns full opacity for a single-item buffer", () => {
@@ -17,16 +23,23 @@ describe("pipelineDecay", () => {
   it("exponential keeps the buffer-sized default half-life", () => {
     const bufferSize = 11 // extent = 10; default halfLife = bufferSize / 2
     const age = bufferSize - 1 - 5
-    expect(computeDecayOpacity({ type: "exponential", minOpacity: 0 }, 5, bufferSize)).toBeCloseTo(
-      Math.pow(0.5, age / (bufferSize / 2)),
-      5
-    )
+    expect(
+      computeDecayOpacity({ type: "exponential", minOpacity: 0 }, 5, bufferSize)
+    ).toBeCloseTo(Math.pow(0.5, age / (bufferSize / 2)), 5)
   })
 
   it("step keeps the buffer-sized default threshold", () => {
     const bufferSize = 11 // default threshold = bufferSize * 0.5 = 5.5
-    expect(computeDecayOpacity({ type: "step", minOpacity: 0.2 }, bufferSize - 1, bufferSize)).toBe(1)
-    expect(computeDecayOpacity({ type: "step", minOpacity: 0.2 }, 0, bufferSize)).toBe(0.2)
+    expect(
+      computeDecayOpacity(
+        { type: "step", minOpacity: 0.2 },
+        bufferSize - 1,
+        bufferSize
+      )
+    ).toBe(1)
+    expect(
+      computeDecayOpacity({ type: "step", minOpacity: 0.2 }, 0, bufferSize)
+    ).toBe(0.2)
   })
 
   it("buildDatumIndexMap preserves buffer order indices", () => {
@@ -54,6 +67,8 @@ describe("pipelineDecay", () => {
     ]
     applyDecay({ type: "linear", minOpacity: 0.1 }, nodes, data, map)
     // newest point (index 1 of 2) should be near full opacity
-    expect((nodes[0] as { style?: { opacity?: number } }).style?.opacity).toBeCloseTo(1, 5)
+    expect(
+      (nodes[0] as { style?: { opacity?: number } }).style?.opacity
+    ).toBeCloseTo(1, 5)
   })
 })

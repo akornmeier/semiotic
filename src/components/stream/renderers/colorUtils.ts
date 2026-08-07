@@ -18,7 +18,10 @@
  * The prior fillStyle is restored so this is callable from the middle of a
  * draw without disturbing in-progress paint state.
  */
-export function parseCanvasColor(ctx: CanvasRenderingContext2D, color: string): [number, number, number] {
+export function parseCanvasColor(
+  ctx: CanvasRenderingContext2D,
+  color: string
+): [number, number, number] {
   const prev = ctx.fillStyle
   // Force a known sentinel before trying the user's color so we can detect
   // silent rejections. The browser ignores invalid CSS color assignments
@@ -32,7 +35,7 @@ export function parseCanvasColor(ctx: CanvasRenderingContext2D, color: string): 
     ctx.fillStyle = color
   } catch {
     ctx.fillStyle = prev
-    return [78, 121, 167]  // fallback: semiotic primary
+    return [78, 121, 167] // fallback: semiotic primary
   }
   const normalized = ctx.fillStyle
   ctx.fillStyle = prev
@@ -41,7 +44,10 @@ export function parseCanvasColor(ctx: CanvasRenderingContext2D, color: string): 
   if (typeof normalized !== "string") return [78, 121, 167]
   // Sentinel unchanged means the browser rejected the user's color. Only
   // treat this as rejection if the input wasn't literally the sentinel.
-  if (normalized.toLowerCase() === SENTINEL && color.trim().toLowerCase() !== SENTINEL) {
+  if (
+    normalized.toLowerCase() === SENTINEL &&
+    color.trim().toLowerCase() !== SENTINEL
+  ) {
     return [78, 121, 167]
   }
 
@@ -50,7 +56,7 @@ export function parseCanvasColor(ctx: CanvasRenderingContext2D, color: string): 
     return [
       parseInt(normalized.slice(1, 3), 16),
       parseInt(normalized.slice(3, 5), 16),
-      parseInt(normalized.slice(5, 7), 16),
+      parseInt(normalized.slice(5, 7), 16)
     ]
   }
   const m = normalized.match(/(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/)

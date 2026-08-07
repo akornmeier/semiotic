@@ -55,9 +55,7 @@ export interface StreamChartCapability {
   buildProps: (schema: StreamSchema) => Record<string, unknown>
 }
 
-export type StreamIntentScorer =
-  | number
-  | ((schema: StreamSchema) => number)
+export type StreamIntentScorer = number | ((schema: StreamSchema) => number)
 
 export interface StreamSuggestion {
   component: string

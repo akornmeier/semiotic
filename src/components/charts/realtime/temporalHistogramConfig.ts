@@ -4,11 +4,12 @@ import type { ChartAccessor } from "../shared/types"
 function readNumericValue<TDatum extends Datum>(
   datum: TDatum,
   accessor: ChartAccessor<TDatum, number> | undefined,
-  fallback: string,
+  fallback: string
 ): number | null {
-  const raw: unknown = typeof accessor === "function"
-    ? accessor(datum)
-    : datum[(accessor ?? fallback) as keyof TDatum]
+  const raw: unknown =
+    typeof accessor === "function"
+      ? accessor(datum)
+      : datum[(accessor ?? fallback) as keyof TDatum]
   if (raw == null) return null
   if (raw instanceof Date) return raw.getTime()
   if (typeof raw === "string" && raw.trim() === "") return null
@@ -23,7 +24,7 @@ export function resolveDownwardHistogramExtent<TDatum extends Datum>({
   timeAccessor,
   binSize,
   valueExtent,
-  extentPadding,
+  extentPadding
 }: {
   data: readonly TDatum[] | undefined
   valueAccessor: ChartAccessor<TDatum, number> | undefined

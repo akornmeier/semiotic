@@ -12,9 +12,16 @@ import type { AreasProp } from "../../geo/useReferenceAreas"
 let lastGeoFrameProps = {} as CapturedGeoFrameProps
 vi.mock("../../stream/StreamGeoFrame", () => ({
   __esModule: true,
-  default: React.forwardRef<Partial<StreamGeoFrameHandle>, CapturedGeoFrameProps>((props, _ref) => {
+  default: React.forwardRef<
+    Partial<StreamGeoFrameHandle>,
+    CapturedGeoFrameProps
+  >((props, _ref) => {
     lastGeoFrameProps = props
-    return <div className="stream-geo-frame"><svg /></div>
+    return (
+      <div className="stream-geo-frame">
+        <svg />
+      </div>
+    )
   })
 }))
 
@@ -25,9 +32,54 @@ vi.mock("../../geo/useReferenceAreas", () => ({
 }))
 
 const sampleAreas: AreasProp = [
-  { type: "Feature", properties: { name: "CountryA", gdp: 100 }, geometry: { type: "Polygon", coordinates: [[[0,0],[1,0],[1,1],[0,1],[0,0]]] } },
-  { type: "Feature", properties: { name: "CountryB", gdp: 200 }, geometry: { type: "Polygon", coordinates: [[[2,0],[3,0],[3,1],[2,1],[2,0]]] } },
-  { type: "Feature", properties: { name: "CountryC", gdp: 50 }, geometry: { type: "Polygon", coordinates: [[[4,0],[5,0],[5,1],[4,1],[4,0]]] } },
+  {
+    type: "Feature",
+    properties: { name: "CountryA", gdp: 100 },
+    geometry: {
+      type: "Polygon",
+      coordinates: [
+        [
+          [0, 0],
+          [1, 0],
+          [1, 1],
+          [0, 1],
+          [0, 0]
+        ]
+      ]
+    }
+  },
+  {
+    type: "Feature",
+    properties: { name: "CountryB", gdp: 200 },
+    geometry: {
+      type: "Polygon",
+      coordinates: [
+        [
+          [2, 0],
+          [3, 0],
+          [3, 1],
+          [2, 1],
+          [2, 0]
+        ]
+      ]
+    }
+  },
+  {
+    type: "Feature",
+    properties: { name: "CountryC", gdp: 50 },
+    geometry: {
+      type: "Polygon",
+      coordinates: [
+        [
+          [4, 0],
+          [5, 0],
+          [5, 1],
+          [4, 1],
+          [4, 0]
+        ]
+      ]
+    }
+  }
 ]
 
 const Wrapper = ({ children }: { children: React.ReactNode }) => (
@@ -68,14 +120,22 @@ describe("ChoroplethMap", () => {
     it("renders without error when loading transitions to false", () => {
       const { rerender, container } = render(
         <Wrapper>
-          <ChoroplethMap areas={sampleAreas} valueAccessor="gdp" loading={true} />
+          <ChoroplethMap
+            areas={sampleAreas}
+            valueAccessor="gdp"
+            loading={true}
+          />
         </Wrapper>
       )
       expect(container.querySelector(".semiotic-loading-bar")).toBeTruthy()
 
       rerender(
         <Wrapper>
-          <ChoroplethMap areas={sampleAreas} valueAccessor="gdp" loading={false} />
+          <ChoroplethMap
+            areas={sampleAreas}
+            valueAccessor="gdp"
+            loading={false}
+          />
         </Wrapper>
       )
       expect(container.querySelector(".stream-geo-frame")).toBeTruthy()
@@ -100,7 +160,11 @@ describe("ChoroplethMap", () => {
     it("applies custom areaOpacity to fillOpacity", () => {
       render(
         <Wrapper>
-          <ChoroplethMap areas={sampleAreas} valueAccessor="gdp" areaOpacity={0.55} />
+          <ChoroplethMap
+            areas={sampleAreas}
+            valueAccessor="gdp"
+            areaOpacity={0.55}
+          />
         </Wrapper>
       )
       const style = lastGeoFrameProps.areaStyle(sampleAreas[0])
@@ -114,7 +178,11 @@ describe("ChoroplethMap", () => {
     it("forwards projection", () => {
       render(
         <Wrapper>
-          <ChoroplethMap areas={sampleAreas} valueAccessor="gdp" projection="mercator" />
+          <ChoroplethMap
+            areas={sampleAreas}
+            valueAccessor="gdp"
+            projection="mercator"
+          />
         </Wrapper>
       )
       expect(lastGeoFrameProps.projection).toBe("mercator")
@@ -132,7 +200,12 @@ describe("ChoroplethMap", () => {
     it("forwards size from width and height", () => {
       render(
         <Wrapper>
-          <ChoroplethMap areas={sampleAreas} valueAccessor="gdp" width={800} height={500} />
+          <ChoroplethMap
+            areas={sampleAreas}
+            valueAccessor="gdp"
+            width={800}
+            height={500}
+          />
         </Wrapper>
       )
       expect(lastGeoFrameProps.size).toEqual([800, 500])
@@ -141,17 +214,32 @@ describe("ChoroplethMap", () => {
     it("uses compact margins in sparkline mode", () => {
       render(
         <Wrapper>
-          <ChoroplethMap areas={sampleAreas} valueAccessor="gdp" mode="sparkline" width={118} height={36} />
+          <ChoroplethMap
+            areas={sampleAreas}
+            valueAccessor="gdp"
+            mode="sparkline"
+            width={118}
+            height={36}
+          />
         </Wrapper>
       )
-      expect(lastGeoFrameProps.margin).toEqual({ top: 2, bottom: 2, left: 0, right: 0 })
+      expect(lastGeoFrameProps.margin).toEqual({
+        top: 2,
+        bottom: 2,
+        left: 0,
+        right: 0
+      })
       expect(lastGeoFrameProps.enableHover).toBe(false)
     })
 
     it("forwards title", () => {
       render(
         <Wrapper>
-          <ChoroplethMap areas={sampleAreas} valueAccessor="gdp" title="GDP Map" />
+          <ChoroplethMap
+            areas={sampleAreas}
+            valueAccessor="gdp"
+            title="GDP Map"
+          />
         </Wrapper>
       )
       expect(lastGeoFrameProps.title).toBe("GDP Map")
@@ -180,7 +268,11 @@ describe("ChoroplethMap", () => {
           <ChoroplethMap areas={sampleAreas} valueAccessor="gdp" />
         </Wrapper>
       )
-      const nullFeature = { type: "Feature", properties: { name: "NoData" }, geometry: {} }
+      const nullFeature = {
+        type: "Feature",
+        properties: { name: "NoData" },
+        geometry: {}
+      }
       const style = lastGeoFrameProps.areaStyle(nullFeature)
       expect(style.fill).toBe("#ccc")
     })
@@ -188,7 +280,10 @@ describe("ChoroplethMap", () => {
     it("supports function valueAccessor", () => {
       render(
         <Wrapper>
-          <ChoroplethMap areas={sampleAreas} valueAccessor={(d: Datum) => d.properties.gdp * 2} />
+          <ChoroplethMap
+            areas={sampleAreas}
+            valueAccessor={(d: Datum) => d.properties.gdp * 2}
+          />
         </Wrapper>
       )
       const style = lastGeoFrameProps.areaStyle(sampleAreas[0])
@@ -212,7 +307,11 @@ describe("ChoroplethMap", () => {
     it("defaults zoomable to true with tileURL", () => {
       render(
         <Wrapper>
-          <ChoroplethMap areas={sampleAreas} valueAccessor="gdp" tileURL="https://tile/{z}/{x}/{y}.png" />
+          <ChoroplethMap
+            areas={sampleAreas}
+            valueAccessor="gdp"
+            tileURL="https://tile/{z}/{x}/{y}.png"
+          />
         </Wrapper>
       )
       expect(lastGeoFrameProps.zoomable).toBe(true)

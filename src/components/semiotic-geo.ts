@@ -7,7 +7,12 @@ import StreamGeoFrame from "./stream/StreamGeoFrame"
 
 export { StreamGeoFrame }
 
-export { Tooltip, TooltipRoot, MultiLineTooltip, markTooltipChrome } from "./Tooltip/Tooltip"
+export {
+  Tooltip,
+  TooltipRoot,
+  MultiLineTooltip,
+  markTooltipChrome
+} from "./Tooltip/Tooltip"
 export type {
   TooltipProp,
   TooltipConfig,
@@ -15,7 +20,7 @@ export type {
   MultiLineTooltipConfig,
   MultiTooltipConfig,
   TooltipRootProps,
-  TooltipChromeMode,
+  TooltipChromeMode
 } from "./Tooltip/Tooltip"
 
 // Chart HOCs
@@ -24,19 +29,30 @@ export { ProportionalSymbolMap } from "./charts/geo/ProportionalSymbolMap"
 export { FlowMap } from "./charts/geo/FlowMap"
 export { DistanceCartogram } from "./charts/geo/DistanceCartogram"
 export { GeoCustomChart } from "./charts/custom/GeoCustomChart"
-export { responsiveRuleMatches, resolveResponsiveRules } from "./charts/shared/responsiveRules"
+export {
+  responsiveRuleMatches,
+  resolveResponsiveRules
+} from "./charts/shared/responsiveRules"
 export type {
   ResponsiveOrientation,
   ResponsiveRuleCondition,
   ResponsiveRuleContext,
   ResponsiveRule,
   ResponsiveRuleMatch,
-  ResponsiveRuleResult,
+  ResponsiveRuleResult
 } from "./charts/shared/responsiveRules"
 
 // Custom-layout hit targets — make overlay-drawn geographic marks navigable.
-export { geoHitTarget, geoAreaHitTarget, hitTargetPoint, DEFAULT_HIT_RADIUS } from "./stream/hitTarget"
-export type { GeoAreaHitTargetProps, HitTargetPointProps } from "./stream/hitTarget"
+export {
+  geoHitTarget,
+  geoAreaHitTarget,
+  hitTargetPoint,
+  DEFAULT_HIT_RADIUS
+} from "./stream/hitTarget"
+export type {
+  GeoAreaHitTargetProps,
+  HitTargetPointProps
+} from "./stream/hitTarget"
 // glyph — projected composite pictograms standing on the map.
 export { glyphPlacement, glyphExtent } from "./stream/glyphDef"
 export type { GlyphDef, GlyphPart } from "./stream/glyphDef"
@@ -48,7 +64,7 @@ export type {
   LegendGroup,
   LegendItem,
   LegendLayout,
-  LegendValue,
+  LegendValue
 } from "./types/legendTypes"
 
 // Stream Frame types
@@ -73,7 +89,7 @@ export type {
 // is also available from `semiotic/recipes`.
 export {
   geographicGridLayout,
-  gridifyGeographicPoints,
+  gridifyGeographicPoints
 } from "./recipes/geographicGrid"
 export type {
   GeographicGridConfig,
@@ -81,19 +97,19 @@ export type {
   GeographicGridShape,
   GeographicGridSource,
   GridifiedGeographicPoint,
-  GridifyGeographicPointsOptions,
+  GridifyGeographicPointsOptions
 } from "./recipes/geographicGrid"
 // Projected polygon masks sampled onto a regular dot/pixel lattice.
 export {
   geographicDotGridLayout,
-  sampleGeographicDotGrid,
+  sampleGeographicDotGrid
 } from "./recipes/geographicDotGrid"
 export type {
   GeographicDotGridAccessor,
   GeographicDotGridConfig,
   GeographicDotGridDatum,
   GeographicDotGridSampleOptions,
-  GeographicDotGridShape,
+  GeographicDotGridShape
 } from "./recipes/geographicDotGrid"
 export type {
   CustomLayoutFailureDiagnostic,
@@ -118,7 +134,25 @@ export type { DistanceCartogramProps } from "./charts/geo/DistanceCartogram"
 export type { GeoCustomChartProps } from "./charts/custom/GeoCustomChart"
 
 // Declarative threshold-aware feature/point style rules (ChoroplethMap/ProportionalSymbolMap `styleRules`) + hatch fills.
-export { resolveStyleRules, matchesThreshold, ruleMatches, makeRuleValueResolver, makeNodeRuleContext, composeStyleRules } from "./charts/shared/styleRules"
-export type { StyleRule, StyleRuleStyle, StyleRuleThreshold, StyleRuleContext, StyleRulePredicate } from "./charts/shared/styleRules"
-export { isHatchFill, hatchPatternDef, resolveSvgFill, hatchFillId } from "./charts/shared/hatchFill"
+export {
+  resolveStyleRules,
+  matchesThreshold,
+  ruleMatches,
+  makeRuleValueResolver,
+  makeNodeRuleContext,
+  composeStyleRules
+} from "./charts/shared/styleRules"
+export type {
+  StyleRule,
+  StyleRuleStyle,
+  StyleRuleThreshold,
+  StyleRuleContext,
+  StyleRulePredicate
+} from "./charts/shared/styleRules"
+export {
+  isHatchFill,
+  hatchPatternDef,
+  resolveSvgFill,
+  hatchFillId
+} from "./charts/shared/hatchFill"
 export type { HatchFill } from "./charts/shared/hatchFill"

@@ -97,20 +97,18 @@ describe("physics annotation helpers", () => {
   })
 
   it("feeds sensor annotations into semantic store observations", () => {
-    const colliders = collidersFromPhysicsAnnotations(
-      [
-        {
-          id: "window-threshold",
-          label: "Window threshold",
-          x: 10,
-          y: 0,
-          y1: 0,
-          y2: 30,
-          physics: "sensor",
-          thickness: 12
-        }
-      ]
-    )
+    const colliders = collidersFromPhysicsAnnotations([
+      {
+        id: "window-threshold",
+        label: "Window threshold",
+        x: 10,
+        y: 0,
+        y1: 0,
+        y2: 30,
+        physics: "sensor",
+        thickness: 12
+      }
+    ])
     const observations: string[] = []
     const store = new PhysicsPipelineStore({
       fixedDt: 1 / 60,
@@ -195,7 +193,13 @@ describe("physics annotation helpers", () => {
     expect(
       summarizePhysicsAnnotations(
         [
-          { id: "watermark", label: "Watermark", x: 10, y: 20, physics: "barrier" },
+          {
+            id: "watermark",
+            label: "Watermark",
+            x: 10,
+            y: 20,
+            physics: "barrier"
+          },
           { id: "sensor", label: "Sensor", x: 30, y: 40, physics: "sensor" },
           { id: "gutter", label: "Late gutter", x: 50, y: 60 }
         ],

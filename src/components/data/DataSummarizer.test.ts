@@ -7,7 +7,7 @@ describe("summarizeData", () => {
       { x: 1, y: 10 },
       { x: 2, y: 20 },
       { x: 3, y: 30 },
-      { x: 4, y: 40 },
+      { x: 4, y: 40 }
     ]
     const summary = summarizeData(data)
     expect(summary.rowCount).toBe(4)
@@ -26,7 +26,7 @@ describe("summarizeData", () => {
       { category: "A" },
       { category: "A" },
       { category: "B" },
-      { category: "C" },
+      { category: "C" }
     ]
     const summary = summarizeData(data)
     const c = summary.fields.category

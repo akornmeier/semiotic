@@ -31,7 +31,9 @@ function extractVar(value: string): { name: string; fallback?: string } | null {
   }
   const name = inner.slice(0, commaIdx).trim()
   const fallback = inner.slice(commaIdx + 1).trim()
-  return name.startsWith("--") ? { name, fallback: fallback || undefined } : null
+  return name.startsWith("--")
+    ? { name, fallback: fallback || undefined }
+    : null
 }
 
 interface CacheEntry {
@@ -116,7 +118,7 @@ function ensureGlobalObserver(): void {
         "data-semiotic-theme",
         "data-semiotic-theme-mode"
       ],
-      subtree: true,
+      subtree: true
     })
   }
 
@@ -126,7 +128,9 @@ function ensureGlobalObserver(): void {
       installedMqlHandler = () => invalidateAndNotify()
       if (typeof installedMql.addEventListener === "function") {
         installedMql.addEventListener("change", installedMqlHandler)
-      } else if (typeof (installedMql as LegacyMediaQueryList).addListener === "function") {
+      } else if (
+        typeof (installedMql as LegacyMediaQueryList).addListener === "function"
+      ) {
         // Safari 14 fallback
         ;(installedMql as LegacyMediaQueryList).addListener(installedMqlHandler)
       }
@@ -227,8 +231,13 @@ export function _resetCSSColorCacheForTest(): void {
   if (installedMql && installedMqlHandler) {
     if (typeof installedMql.removeEventListener === "function") {
       installedMql.removeEventListener("change", installedMqlHandler)
-    } else if (typeof (installedMql as LegacyMediaQueryList).removeListener === "function") {
-      ;(installedMql as LegacyMediaQueryList).removeListener(installedMqlHandler)
+    } else if (
+      typeof (installedMql as LegacyMediaQueryList).removeListener ===
+      "function"
+    ) {
+      ;(installedMql as LegacyMediaQueryList).removeListener(
+        installedMqlHandler
+      )
     }
     installedMql = null
     installedMqlHandler = null

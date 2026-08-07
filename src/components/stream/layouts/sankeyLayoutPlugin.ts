@@ -29,7 +29,7 @@ const sankeyOrientHash = {
   left: sankeyLeft,
   right: sankeyRight,
   center: sankeyCenter,
-  justify: sankeyJustify,
+  justify: sankeyJustify
 } as const
 
 type SankeyNodeRef = { id: string }
@@ -98,9 +98,15 @@ export const sankeyLayoutPlugin: NetworkLayoutPlugin = {
 
     let frameExtent: [[number, number], [number, number]]
     if (direction === "down") {
-      frameExtent = [[0, 0], [size[1], size[0]]]
+      frameExtent = [
+        [0, 0],
+        [size[1], size[0]]
+      ]
     } else {
-      frameExtent = [[0, 0], [size[0], size[1]]]
+      frameExtent = [
+        [0, 0],
+        [size[0], size[1]]
+      ]
     }
 
     const sankey = sankeyCircular()
@@ -124,7 +130,10 @@ export const sankeyLayoutPlugin: NetworkLayoutPlugin = {
     // the requested extent. Compute the actual bounding box of everything
     // and scale/translate to fit within [0, width] x [0, height].
     {
-      let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity
+      let minX = Infinity,
+        maxX = -Infinity,
+        minY = Infinity,
+        maxY = -Infinity
 
       // Node bounds
       for (const sn of sankeyNodes) {
@@ -138,11 +147,13 @@ export const sankeyLayoutPlugin: NetworkLayoutPlugin = {
       for (const se of sankeyEdges as SankeyComputedEdge[]) {
         if (!se.circular || !se.circularPathData) continue
         const cpd = se.circularPathData
-        const cw = ((se._circularWidth ?? se.width ?? 0) / 2)
+        const cw = (se._circularWidth ?? se.width ?? 0) / 2
         if (cpd.leftFullExtent - cw < minX) minX = cpd.leftFullExtent - cw
         if (cpd.rightFullExtent + cw > maxX) maxX = cpd.rightFullExtent + cw
-        if (cpd.verticalFullExtent - cw < minY) minY = cpd.verticalFullExtent - cw
-        if (cpd.verticalFullExtent + cw > maxY) maxY = cpd.verticalFullExtent + cw
+        if (cpd.verticalFullExtent - cw < minY)
+          minY = cpd.verticalFullExtent - cw
+        if (cpd.verticalFullExtent + cw > maxY)
+          maxY = cpd.verticalFullExtent + cw
       }
 
       const bboxW = maxX - minX
@@ -150,7 +161,11 @@ export const sankeyLayoutPlugin: NetworkLayoutPlugin = {
       const targetW = size[0]
       const targetH = size[1]
 
-      if (bboxW > 0 && bboxH > 0 && (minX < 0 || minY < 0 || maxX > targetW || maxY > targetH)) {
+      if (
+        bboxW > 0 &&
+        bboxH > 0 &&
+        (minX < 0 || minY < 0 || maxX > targetW || maxY > targetH)
+      ) {
         const scaleX = targetW / bboxW
         const scaleY = targetH / bboxH
         const scale = Math.min(scaleX, scaleY)
@@ -186,8 +201,10 @@ export const sankeyLayoutPlugin: NetworkLayoutPlugin = {
             cpd.verticalFullExtent = cpd.verticalFullExtent * scale + offsetY
             cpd.rightInnerExtent = cpd.rightInnerExtent * scale + offsetX
             cpd.leftInnerExtent = cpd.leftInnerExtent * scale + offsetX
-            cpd.verticalRightInnerExtent = cpd.verticalRightInnerExtent * scale + offsetY
-            cpd.verticalLeftInnerExtent = cpd.verticalLeftInnerExtent * scale + offsetY
+            cpd.verticalRightInnerExtent =
+              cpd.verticalRightInnerExtent * scale + offsetY
+            cpd.verticalLeftInnerExtent =
+              cpd.verticalLeftInnerExtent * scale + offsetY
             cpd.rightSmallArcRadius *= scale
             cpd.rightLargeArcRadius *= scale
             cpd.leftSmallArcRadius *= scale
@@ -255,8 +272,18 @@ export const sankeyLayoutPlugin: NetworkLayoutPlugin = {
         original.circularPathData = se.circularPathData
         original._circularWidth = se._circularWidth
         original._circularStub = se._circularStub
-        ;(original as RealtimeEdge & { path?: string; circularLinkType?: string }).path = se.path
-        ;(original as RealtimeEdge & { path?: string; circularLinkType?: string }).circularLinkType = se.circularLinkType
+        ;(
+          original as RealtimeEdge & {
+            path?: string
+            circularLinkType?: string
+          }
+        ).path = se.path
+        ;(
+          original as RealtimeEdge & {
+            path?: string
+            circularLinkType?: string
+          }
+        ).circularLinkType = se.circularLinkType
         original.direction = direction
 
         // Resolve source/target to node references
@@ -292,9 +319,9 @@ export const sankeyLayoutPlugin: NetworkLayoutPlugin = {
     // from the modulo lookup below.
     const palette = Array.isArray(config.colorScheme)
       ? config.colorScheme
-      : (config.themeCategorical && config.themeCategorical.length > 0
-          ? config.themeCategorical
-          : (schemeCategory10 as readonly string[]))
+      : config.themeCategorical && config.themeCategorical.length > 0
+        ? config.themeCategorical
+        : (schemeCategory10 as readonly string[])
     const nodeColorMap = new Map<string, string>()
     nodes.forEach((n, i) => {
       nodeColorMap.set(n.id, palette[i % palette.length])
@@ -314,7 +341,9 @@ export const sankeyLayoutPlugin: NetworkLayoutPlugin = {
       const h = node.y1 - node.y0
       if (w <= 0 || h <= 0) continue
 
-      const userStyle = nodeStyleFn ? nodeStyleFn(wrapWithDataHint(node, "nodeStyle")) : {}
+      const userStyle = nodeStyleFn
+        ? nodeStyleFn(wrapWithDataHint(node, "nodeStyle"))
+        : {}
       const style: Style = {
         fill: userStyle.fill || nodeColorMap.get(node.id) || "#4d430c",
         stroke: userStyle.stroke,
@@ -323,7 +352,12 @@ export const sankeyLayoutPlugin: NetworkLayoutPlugin = {
       }
 
       // Track the resolved fill per node so edges can inherit the actual rendered color
-      resolvedNodeFills.set(node.id, (typeof style.fill === "string" ? style.fill : null) || nodeColorMap.get(node.id) || "#4d430c")
+      resolvedNodeFills.set(
+        node.id,
+        (typeof style.fill === "string" ? style.fill : null) ||
+          nodeColorMap.get(node.id) ||
+          "#4d430c"
+      )
 
       if (direction === "down") {
         sceneNodes.push({
@@ -371,24 +405,41 @@ export const sankeyLayoutPlugin: NetworkLayoutPlugin = {
       // Fallback order matches other Network edge defaults (tree / force /
       // connector): theme border (chart chrome) first, then secondary, then
       // hardcoded #999.
-      let fill = config.themeSemantic?.border || config.themeSemantic?.secondary || "#999"
+      let fill =
+        config.themeSemantic?.border ||
+        config.themeSemantic?.secondary ||
+        "#999"
       if (typeof edgeColorBy === "function") {
         fill = edgeColorBy(edge) || fill
       } else if (edgeColorBy === "target") {
-        fill = resolvedNodeFills.get(targetNode.id) || nodeColorMap.get(targetNode.id) || fill
+        fill =
+          resolvedNodeFills.get(targetNode.id) ||
+          nodeColorMap.get(targetNode.id) ||
+          fill
       } else {
         // "source" (default) or any other value
-        fill = resolvedNodeFills.get(sourceNode.id) || nodeColorMap.get(sourceNode.id) || fill
+        fill =
+          resolvedNodeFills.get(sourceNode.id) ||
+          nodeColorMap.get(sourceNode.id) ||
+          fill
       }
 
-      const userStyle = edgeStyleFn ? edgeStyleFn(wrapWithDataHint(edge, "edgeStyle")) : {}
+      const userStyle = edgeStyleFn
+        ? edgeStyleFn(wrapWithDataHint(edge, "edgeStyle"))
+        : {}
 
       // Stub circular edges: two separate fading rectangles
       if (edge._circularStub && edge.circular && edge.circularPathData) {
         const cpd = edge.circularPathData
         const hw = edge.sankeyWidth / 2
-        const stubLen = Math.max(15, Math.min(40, (cpd.rightFullExtent - cpd.sourceX) * 0.33))
-        const stubLenT = Math.max(15, Math.min(40, (cpd.targetX - cpd.leftFullExtent) * 0.33))
+        const stubLen = Math.max(
+          15,
+          Math.min(40, (cpd.rightFullExtent - cpd.sourceX) * 0.33)
+        )
+        const stubLenT = Math.max(
+          15,
+          Math.min(40, (cpd.targetX - cpd.leftFullExtent) * 0.33)
+        )
 
         const edgeFill = userStyle.fill || fill
 
@@ -401,10 +452,16 @@ export const sankeyLayoutPlugin: NetworkLayoutPlugin = {
             fill: edgeFill,
             fillOpacity: userStyle.fillOpacity ?? edgeOpacity,
             stroke: "none",
-            opacity: userStyle.opacity,
+            opacity: userStyle.opacity
           },
           datum: edge,
-          _gradient: { direction: "right", from: 1, to: 0, x0: cpd.sourceX, x1: cpd.sourceX + stubLen }
+          _gradient: {
+            direction: "right",
+            from: 1,
+            to: 0,
+            x0: cpd.sourceX,
+            x1: cpd.sourceX + stubLen
+          }
         } as GradientBezierEdge)
 
         // Inbound stub (fades in)
@@ -416,10 +473,16 @@ export const sankeyLayoutPlugin: NetworkLayoutPlugin = {
             fill: edgeFill,
             fillOpacity: userStyle.fillOpacity ?? edgeOpacity,
             stroke: "none",
-            opacity: userStyle.opacity,
+            opacity: userStyle.opacity
           },
           datum: edge,
-          _gradient: { direction: "left", from: 0, to: 1, x0: cpd.targetX - stubLenT, x1: cpd.targetX }
+          _gradient: {
+            direction: "left",
+            from: 0,
+            to: 1,
+            x0: cpd.targetX - stubLenT,
+            x1: cpd.targetX
+          }
         } as GradientBezierEdge)
 
         continue
@@ -439,7 +502,7 @@ export const sankeyLayoutPlugin: NetworkLayoutPlugin = {
         fillOpacity: userStyle.fillOpacity ?? edgeOpacity,
         stroke: userStyle.stroke || "none",
         strokeWidth: userStyle.strokeWidth,
-        opacity: userStyle.opacity,
+        opacity: userStyle.opacity
       }
 
       sceneEdges.push({
@@ -500,4 +563,3 @@ export const sankeyLayoutPlugin: NetworkLayoutPlugin = {
     return { sceneNodes, sceneEdges, labels }
   }
 }
-

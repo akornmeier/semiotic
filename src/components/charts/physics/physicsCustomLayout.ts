@@ -61,10 +61,7 @@ function mergeLayoutConfig(
     ...sensor,
     sensor: true
   }))
-  const generatedColliders = [
-    ...(result.colliders ?? []),
-    ...sensors
-  ]
+  const generatedColliders = [...(result.colliders ?? []), ...sensors]
   const colliders = [
     ...(baseConfig.colliders ?? []),
     ...(resultConfig.colliders ?? []),
@@ -158,7 +155,7 @@ export function resolveCustomLayout<
     config: (options.layoutConfig ?? {}) as TConfig,
     world: new PhysicsPipelineStore(baseConfig)
   }
-  const result = options.skipLayout ? {} : options.layout(context) ?? {}
+  const result = options.skipLayout ? {} : (options.layout(context) ?? {})
   const spawns = attachInitialConstraints(
     [...(result.initialSpawns ?? result.bodies ?? [])],
     result.constraints

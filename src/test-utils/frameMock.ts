@@ -1,4 +1,3 @@
-
 import * as React from "react"
 import type { StreamXYFrameProps } from "../components/stream/types"
 import type { StreamOrdinalFrameProps } from "../components/stream/ordinalTypes"
@@ -25,19 +24,24 @@ export function createFrameMock<TProps extends object>(className: string) {
     __esModule: true,
     default: (props: TProps) => {
       lastProps = props
-      return React.createElement("div", { className }, React.createElement("svg"))
-    },
+      return React.createElement(
+        "div",
+        { className },
+        React.createElement("svg")
+      )
+    }
   })
 
   return {
     factory,
     getLastProps: () => {
-      if (!lastProps) throw new Error(`No ${className} props have been captured`)
+      if (!lastProps)
+        throw new Error(`No ${className} props have been captured`)
       return lastProps
     },
     reset: () => {
       lastProps = null
-    },
+    }
   }
 }
 
@@ -58,14 +62,19 @@ export function createFrameMock<TProps extends object>(className: string) {
  * })
  * ```
  */
-export const ordinalFrameMock = createFrameMock<StreamOrdinalFrameProps>("stream-ordinal-frame")
+export const ordinalFrameMock = createFrameMock<StreamOrdinalFrameProps>(
+  "stream-ordinal-frame"
+)
 
 /**
  * Pre-built mock for StreamNetworkFrame.
  */
-export const networkFrameMock = createFrameMock<StreamNetworkFrameProps>("stream-network-frame")
+export const networkFrameMock = createFrameMock<StreamNetworkFrameProps>(
+  "stream-network-frame"
+)
 
 /**
  * Pre-built mock for StreamXYFrame.
  */
-export const xyFrameMock = createFrameMock<StreamXYFrameProps>("stream-xy-frame")
+export const xyFrameMock =
+  createFrameMock<StreamXYFrameProps>("stream-xy-frame")

@@ -32,10 +32,18 @@ interface FieldObservation {
   fractional: number
 }
 
-function observeField(data: ReadonlyArray<Datum>, field: string): FieldObservation {
+function observeField(
+  data: ReadonlyArray<Datum>,
+  field: string
+): FieldObservation {
   const out: FieldObservation = {
-    numbers: [], missing: 0, nonFinite: 0, nonNumeric: 0,
-    zero: 0, negative: 0, fractional: 0,
+    numbers: [],
+    missing: 0,
+    nonFinite: 0,
+    nonNumeric: 0,
+    zero: 0,
+    negative: 0,
+    fractional: 0
   }
   for (const row of data) {
     const raw = row?.[field]
@@ -84,7 +92,10 @@ function observeField(data: ReadonlyArray<Datum>, field: string): FieldObservati
 }
 
 /** Linear-interpolation quantile over a pre-sorted array. */
-export function quantile(sorted: ReadonlyArray<number>, p: number): number | undefined {
+export function quantile(
+  sorted: ReadonlyArray<number>,
+  p: number
+): number | undefined {
   if (sorted.length === 0) return undefined
   const index = (sorted.length - 1) * p
   const lower = Math.floor(index)
@@ -97,7 +108,7 @@ export function quantile(sorted: ReadonlyArray<number>, p: number): number | und
 /** Profile invalid/missing numeric candidates without silently dropping them. */
 export function profileNumericFields(
   data: ReadonlyArray<Datum> | null | undefined,
-  options: ProfileNumericFieldsOptions = {},
+  options: ProfileNumericFieldsOptions = {}
 ): Readonly<Record<string, NumericFieldProfile>> {
   if (!Array.isArray(data) || data.length === 0) return {}
   const keys = new Set<string>()
@@ -115,9 +126,10 @@ export function profileNumericFields(
       if (value < min) min = value
       if (value > max) max = value
     }
-    const sorted = options.quantiles === false
-      ? undefined
-      : [...observation.numbers].sort((a, b) => a - b)
+    const sorted =
+      options.quantiles === false
+        ? undefined
+        : [...observation.numbers].sort((a, b) => a - b)
     profiles[field] = {
       field,
       observedCount: data.length - observation.missing,
@@ -135,12 +147,12 @@ export function profileNumericFields(
               ? {
                   q1: quantile(sorted, 0.25),
                   median: quantile(sorted, 0.5),
-                  q3: quantile(sorted, 0.75),
+                  q3: quantile(sorted, 0.75)
                 }
               : {}),
-            max,
+            max
           }
-        : {}),
+        : {})
     }
   }
   return profiles

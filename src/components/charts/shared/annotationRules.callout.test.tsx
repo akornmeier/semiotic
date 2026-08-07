@@ -10,11 +10,11 @@ const rules = createDefaultAnnotationRules("xy")
 const ctx: AnnotationContext = {
   scales: {
     x: scaleLinear().domain([0, 10]).range([0, 200]),
-    y: scaleLinear().domain([0, 10]).range([200, 0]),
+    y: scaleLinear().domain([0, 10]).range([200, 0])
   } as AnnotationContext["scales"],
   width: 200,
   height: 200,
-  frameType: "xy",
+  frameType: "xy"
 }
 
 const render = (annotation: Datum) =>
@@ -22,14 +22,27 @@ const render = (annotation: Datum) =>
 
 describe("default callout annotation rules", () => {
   it("renders the public callout-circle type with its subject radius", () => {
-    const html = render({ type: "callout-circle", x: 5, y: 5, label: "Peak", radius: 18 })
+    const html = render({
+      type: "callout-circle",
+      x: 5,
+      y: 5,
+      label: "Peak",
+      radius: 18
+    })
     expect(html).toContain("annotation-subject")
     expect(html).toContain('<circle r="18"')
     expect(html).toContain("Peak")
   })
 
   it("renders the public callout-rect type with its subject dimensions", () => {
-    const html = render({ type: "callout-rect", x: 5, y: 5, label: "Window", width: 40, height: 24 })
+    const html = render({
+      type: "callout-rect",
+      x: 5,
+      y: 5,
+      label: "Window",
+      width: 40,
+      height: 24
+    })
     expect(html).toContain("annotation-subject")
     expect(html).toContain('width="40"')
     expect(html).toContain('height="24"')
@@ -43,7 +56,7 @@ describe("default callout annotation rules", () => {
       label: "Withdrawn",
       disable: ["connector"],
       opacity: 0.35,
-      strokeDasharray: "4 4",
+      strokeDasharray: "4 4"
     })
     expect(html).not.toContain("annotation-connector")
     expect(html).toContain('opacity="0.35"')

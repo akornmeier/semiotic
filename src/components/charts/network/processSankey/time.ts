@@ -11,7 +11,7 @@ export type ProcessSankeyTimeLike = number | Date | string
  * `null`/`undefined` → `NaN` so callers can gate with `Number.isFinite`.
  */
 export function toProcessSankeyTime(
-  value: ProcessSankeyTimeLike | null | undefined,
+  value: ProcessSankeyTimeLike | null | undefined
 ): number {
   if (value == null) return NaN
   if (value instanceof Date) return value.getTime()

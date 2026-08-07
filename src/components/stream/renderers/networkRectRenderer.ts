@@ -21,7 +21,9 @@ export function networkRectRenderer(
       ctx.globalAlpha = r.style.opacity
     }
 
-    paintNetworkFill(ctx, r.style, "#007bff", () => ctx.fillRect(r.x, r.y, r.w, r.h))
+    paintNetworkFill(ctx, r.style, "#007bff", () =>
+      ctx.fillRect(r.x, r.y, r.w, r.h)
+    )
     paintNetworkStroke(ctx, r.style, () => ctx.strokeRect(r.x, r.y, r.w, r.h))
 
     // Pulse overlay

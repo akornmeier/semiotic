@@ -96,7 +96,7 @@ function bundleGuidance(component: string): ChartClinicBundleGuidance {
   const metadata = CHART_CLINIC_METADATA[component]
   if (!metadata) {
     return {
-      note: "Unknown chart component: no package or server guidance can be determined.",
+      note: "Unknown chart component: no package or server guidance can be determined."
     }
   }
 
@@ -107,21 +107,23 @@ function bundleGuidance(component: string): ChartClinicBundleGuidance {
     ...(metadata.docsRoute ? { docsRoute: metadata.docsRoute } : {}),
     note: metadata.pilot
       ? "This chart is in the ChartDefinition pilot. Its module and server support are explicit; existing family facades remain compatible."
-      : "Use the family facade today. Granular chart modules are a later package-boundary migration, so this recommendation does not claim a smaller per-chart bundle.",
+      : "Use the family facade today. Granular chart modules are a later package-boundary migration, so this recommendation does not claim a smaller per-chart bundle."
   }
 }
 
-function revisionStatus(input?: ChartClinicRevisionInput): ChartClinicRevisionStatus {
+function revisionStatus(
+  input?: ChartClinicRevisionInput
+): ChartClinicRevisionStatus {
   if (!input) return { state: "not-observed", pending: [] }
 
-  const pending = (Object.keys(input.revisions) as Array<keyof RevisionSet>).filter(
-    (key) => input.revisions[key] > (input.consumed?.[key] ?? 0),
-  )
+  const pending = (
+    Object.keys(input.revisions) as Array<keyof RevisionSet>
+  ).filter((key) => input.revisions[key] > (input.consumed?.[key] ?? 0))
   return {
     state: pending.length === 0 ? "fully-consumed" : "pending-consumption",
     revisions: { ...input.revisions },
     ...(input.consumed ? { consumed: { ...input.consumed } } : {}),
-    pending,
+    pending
   }
 }
 
@@ -131,11 +133,19 @@ function sceneSummary(evidence: RenderEvidence): ChartClinicSceneSummary {
     frameType: evidence.frameType,
     markCount: evidence.markCount,
     markCountByType: { ...evidence.markCountByType },
-    ...(evidence.xDomain ? { xDomain: [...evidence.xDomain] as [number, number] } : {}),
-    ...(evidence.yDomain ? { yDomain: [...evidence.yDomain] as [number, number] } : {}),
+    ...(evidence.xDomain
+      ? { xDomain: [...evidence.xDomain] as [number, number] }
+      : {}),
+    ...(evidence.yDomain
+      ? { yDomain: [...evidence.yDomain] as [number, number] }
+      : {}),
     ...(evidence.categories ? { categories: [...evidence.categories] } : {}),
-    ...(evidence.nodeCount !== undefined ? { nodeCount: evidence.nodeCount } : {}),
-    ...(evidence.edgeCount !== undefined ? { edgeCount: evidence.edgeCount } : {}),
+    ...(evidence.nodeCount !== undefined
+      ? { nodeCount: evidence.nodeCount }
+      : {}),
+    ...(evidence.edgeCount !== undefined
+      ? { edgeCount: evidence.edgeCount }
+      : {})
   }
 }
 
@@ -152,11 +162,11 @@ function deterministicConfig(config: ChartConfig): ChartClinicConfig {
  */
 export function inspectChart(
   input: ChartClinicInput,
-  options: ChartClinicOptions = {},
+  options: ChartClinicOptions = {}
 ): ChartClinicReport {
   const prepared = prepareChart(
     { component: input.component, props: input.props ?? {} },
-    { repair: false },
+    { repair: false }
   )
   const reasons = [...prepared.reasons]
   let evidence: RenderEvidence | undefined
@@ -174,21 +184,28 @@ export function inspectChart(
         if (!reasons.includes(warning)) reasons.push(warning)
       }
     } catch {
-      reasons.push("RENDER_FAILED: static evidence could not be produced for this configuration.")
+      reasons.push(
+        "RENDER_FAILED: static evidence could not be produced for this configuration."
+      )
     }
   }
 
-  const ok = prepared.ok && !evidence?.empty && !reasons.some((reason) => reason.startsWith("RENDER_FAILED"))
+  const ok =
+    prepared.ok &&
+    !evidence?.empty &&
+    !reasons.some((reason) => reason.startsWith("RENDER_FAILED"))
   return {
     mode: "read-only",
     component: input.component,
-    ...(prepared.config ? { normalizedConfig: deterministicConfig(prepared.config) } : {}),
+    ...(prepared.config
+      ? { normalizedConfig: deterministicConfig(prepared.config) }
+      : {}),
     validation: prepared.validation,
     diagnostics: prepared.diagnostics,
     ...(evidence ? { evidence, scene: sceneSummary(evidence) } : {}),
     revisions: revisionStatus(input.revision),
     bundle: bundleGuidance(input.component),
     reasons: ok ? [] : reasons,
-    ok,
+    ok
   }
 }

@@ -1,7 +1,12 @@
 import { vi } from "vitest"
 import { heatmapCanvasRenderer } from "./heatmapCanvasRenderer"
 import { scaleLinear } from "d3-scale"
-import type { HeatcellSceneNode, SceneNode, StreamScales, StreamLayout } from "../types"
+import type {
+  HeatcellSceneNode,
+  SceneNode,
+  StreamScales,
+  StreamLayout
+} from "../types"
 import { createMockCanvasContext as _createCtx } from "../../../test-utils/canvasMock"
 
 function createMockCanvasContext() {
@@ -19,7 +24,9 @@ function makeLayout(): StreamLayout {
   return { width: 500, height: 300 }
 }
 
-function makeHeatcellNode(overrides: Partial<HeatcellSceneNode> = {}): HeatcellSceneNode {
+function makeHeatcellNode(
+  overrides: Partial<HeatcellSceneNode> = {}
+): HeatcellSceneNode {
   return {
     type: "heatcell",
     x: 10,
@@ -156,7 +163,9 @@ describe("heatmapCanvasRenderer", () => {
     const ctx = createMockCanvasContext()
     const pointNode: SceneNode = {
       type: "point",
-      x: 0, y: 0, r: 5,
+      x: 0,
+      y: 0,
+      r: 5,
       style: { fill: "#ccc" },
       datum: {}
     }

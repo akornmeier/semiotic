@@ -25,12 +25,12 @@ function makeStubScales(): StreamScales {
   const x = Object.assign((v: number) => v * 3, {
     ticks: () => [0, 250, 500, 750, 1000],
     domain: () => [0, 100],
-    range: () => [0, 300],
+    range: () => [0, 300]
   })
   const y = Object.assign((v: number) => 200 - (v / 10000) * 200, {
     ticks: () => [0, 200000, 400000, 600000, 800000],
     domain: () => [0, 10000],
-    range: () => [200, 0],
+    range: () => [200, 0]
   })
   return { x, y } as unknown as StreamScales
 }
@@ -40,7 +40,7 @@ const baseProps = {
   height: 200,
   totalWidth: 360,
   totalHeight: 240,
-  margin: { top: 10, right: 20, bottom: 30, left: 40 },
+  margin: { top: 10, right: 20, bottom: 30, left: 40 }
 }
 
 describe("tickValues on XY axes", () => {
@@ -48,12 +48,12 @@ describe("tickValues on XY axes", () => {
     const x = Object.assign((v: number) => v * 30, {
       ticks: () => [0, 20, 40, 60, 80],
       domain: () => [1, 9],
-      range: () => [30, 270],
+      range: () => [30, 270]
     })
     const y = Object.assign((v: number) => 200 - v / 3, {
       ticks: () => [0, 200, 400, 600],
       domain: () => [0, 563],
-      range: () => [200, 0],
+      range: () => [200, 0]
     })
     const { container } = render(
       <SVGOverlay
@@ -61,15 +61,14 @@ describe("tickValues on XY axes", () => {
         scales={{ x, y } as unknown as StreamScales}
         showAxes={true}
         axisExtent="exact"
-        axes={[
-          { orient: "bottom" },
-          { orient: "left", extent: "nice" },
-        ]}
-      />,
+        axes={[{ orient: "bottom" }, { orient: "left", extent: "nice" }]}
+      />
     )
 
-    const xText = container.querySelector('[data-orient="bottom"]')?.textContent ?? ""
-    const yText = container.querySelector('[data-orient="left"]')?.textContent ?? ""
+    const xText =
+      container.querySelector('[data-orient="bottom"]')?.textContent ?? ""
+    const yText =
+      container.querySelector('[data-orient="left"]')?.textContent ?? ""
     // Bottom inherits chart-level exact: literal 1/9 bounds with equidistant ticks.
     expect(xText).toContain("1")
     expect(xText).toContain("3")
@@ -92,9 +91,9 @@ describe("tickValues on XY axes", () => {
           // can substring-test the bottom axis's 10/40/70 against the
           // whole container content without false positives.
           { orient: "left", tickValues: [3000, 5000, 7000] },
-          { orient: "bottom", tickValues: [10, 40, 70] },
+          { orient: "bottom", tickValues: [10, 40, 70] }
         ]}
-      />,
+      />
     )
     const textContent = container.textContent ?? ""
     // User-supplied bottom-axis values present.
@@ -114,9 +113,9 @@ describe("tickValues on XY axes", () => {
         showAxes={true}
         axes={[
           { orient: "left", tickValues: [3000, 5000, 7000] },
-          { orient: "bottom" },
+          { orient: "bottom" }
         ]}
-      />,
+      />
     )
     const textContent = container.textContent ?? ""
     expect(textContent).toContain("3000")
@@ -137,11 +136,11 @@ describe("tickValues on XY axes", () => {
           {
             orient: "left",
             tickValues: [3000, 5000, 7000],
-            tickFormat: (d: number) => `$${d / 1000}k`,
+            tickFormat: (d: number) => `$${d / 1000}k`
           },
-          { orient: "bottom" },
+          { orient: "bottom" }
         ]}
-      />,
+      />
     )
     const textContent = container.textContent ?? ""
     expect(textContent).toContain("$3k")
@@ -161,9 +160,9 @@ describe("tickValues on XY axes", () => {
         axisExtent="exact"
         axes={[
           { orient: "left", tickValues: [3300, 5500, 7700] },
-          { orient: "bottom", tickValues: [11, 44, 77] },
+          { orient: "bottom", tickValues: [11, 44, 77] }
         ]}
-      />,
+      />
     )
     const textContent = container.textContent ?? ""
     expect(textContent).toContain("3300")

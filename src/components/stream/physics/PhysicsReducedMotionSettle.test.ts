@@ -52,7 +52,10 @@ describe("reduced-motion settle admits paced arrivals", () => {
     const { store, layout } = pacedStore(48)
     store.settleWithObservations()
 
-    const projected = layout.projectionRows.reduce((sum, row) => sum + row.value, 0)
+    const projected = layout.projectionRows.reduce(
+      (sum, row) => sum + row.value,
+      0
+    )
     expect(store.readBodies()).toHaveLength(projected)
   })
 

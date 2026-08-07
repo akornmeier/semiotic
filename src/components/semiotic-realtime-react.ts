@@ -11,15 +11,17 @@ export { useStreamStatus } from "./charts/shared/useStreamStatus"
 export type {
   StreamStatus,
   StreamStatusOptions,
-  StreamStatusResult,
+  StreamStatusResult
 } from "./charts/shared/useStreamStatus"
 
 // Controlled-data companion to useStreamStatus — mirrors a React array into a
 // push-API chart's buffer with minimal add/update/remove/clear operations.
-export { useSyncedPushData, syncPushBuffer } from "./charts/shared/useSyncedPushData"
+export {
+  useSyncedPushData,
+  syncPushBuffer
+} from "./charts/shared/useSyncedPushData"
 export type {
   SyncedPushHandle,
   SyncedPushDataOptions,
-  PushIdAccessor,
+  PushIdAccessor
 } from "./charts/shared/useSyncedPushData"
-

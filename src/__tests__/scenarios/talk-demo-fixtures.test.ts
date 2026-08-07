@@ -35,9 +35,7 @@ describe("talk demo offline fixtures", () => {
     expect(types).toContain("nav-node-focused")
     expect(
       events.some(
-        (event) =>
-          event.type === "chart-edited" &&
-          event.meta?.beat === "scale"
+        (event) => event.type === "chart-edited" && event.meta?.beat === "scale"
       )
     ).toBe(true)
     expect(
@@ -48,7 +46,9 @@ describe("talk demo offline fixtures", () => {
       )
     ).toBe(true)
     const groundingAnswer = events.find(
-      (event): event is Extract<
+      (
+        event
+      ): event is Extract<
         ConversationArcEvent,
         { type: "interrogation-answered" }
       > => event.type === "interrogation-answered"
@@ -56,12 +56,15 @@ describe("talk demo offline fixtures", () => {
     expect(groundingAnswer).toMatchObject({
       meta: {
         source: "offline-grounding-replay",
-        pixelsSeen: false,
-      },
+        pixelsSeen: false
+      }
     })
     expect(groundingAnswer?.latencyMs ?? 0).toBeGreaterThan(0)
     expect(events.map(({ timestamp }) => timestamp)).toEqual(
-      events.map(({ timestamp }) => timestamp).slice().sort((a, b) => a - b)
+      events
+        .map(({ timestamp }) => timestamp)
+        .slice()
+        .sort((a, b) => a - b)
     )
   })
 
@@ -83,8 +86,8 @@ describe("talk demo offline fixtures", () => {
         props: {
           data: fixture.data,
           xAccessor: fixture.categoryAccessor,
-          yAccessor: fixture.valueAccessor,
-        },
+          yAccessor: fixture.valueAccessor
+        }
       },
       { data: fixture.data }
     )
@@ -106,7 +109,7 @@ describe("talk demo offline fixtures", () => {
     const suggestions = suggestCharts(fixture.data, {
       intent: ["distribution", "compare-categories"],
       includeVariants: false,
-      maxResults: shown.components.length,
+      maxResults: shown.components.length
     })
     expect(shown.components).toEqual(
       suggestions.map(({ component }) => component)
@@ -115,7 +118,9 @@ describe("talk demo offline fixtures", () => {
     expect(shown.audience).toBe("general")
 
     const evidenceEvents = events.filter(
-      (event): event is Extract<ConversationArcEvent, { type: "render-evidence" }> =>
+      (
+        event
+      ): event is Extract<ConversationArcEvent, { type: "render-evidence" }> =>
         event.type === "render-evidence"
     )
     for (const event of evidenceEvents) {
@@ -129,13 +134,13 @@ describe("talk demo offline fixtures", () => {
           height: 320,
           ...(event.component === "RidgelinePlot"
             ? { bins: 40, amplitude: 1.5 }
-            : {}),
+            : {})
         }
       )
       expect(event).toMatchObject({
         markCount: evidence.markCount,
         empty: evidence.empty,
-        warnings: evidence.warnings,
+        warnings: evidence.warnings
       })
     }
   })
@@ -151,13 +156,17 @@ describe("talk demo offline fixtures", () => {
     }>("trust-loop-proposals.json")
 
     expect(fixture.data).toHaveLength(4)
-    expect(fixture.proposals.filter(({ expected }) => expected === "accepted")).toHaveLength(1)
-    expect(fixture.proposals.filter(({ expected }) => expected === "refused")).toHaveLength(3)
+    expect(
+      fixture.proposals.filter(({ expected }) => expected === "accepted")
+    ).toHaveLength(1)
+    expect(
+      fixture.proposals.filter(({ expected }) => expected === "refused")
+    ).toHaveLength(3)
     for (const proposal of fixture.proposals) {
       const result = prepareChart(
         {
           ...proposal.input,
-          props: { ...proposal.input.props, data: fixture.data },
+          props: { ...proposal.input.props, data: fixture.data }
         },
         { data: fixture.data }
       )
@@ -183,14 +192,12 @@ describe("talk demo offline fixtures", () => {
     expect(new Set(bimodal.data.map(({ service }) => service))).toEqual(
       new Set(["ingest", "query", "export"])
     )
-    expect(stale.stream.values.length).toBeGreaterThan(stale.stream.annotationIndex + 6)
+    expect(stale.stream.values.length).toBeGreaterThan(
+      stale.stream.annotationIndex + 6
+    )
     expect(
-      [0, 2, 3, 6].map(
-        (ticks) =>
-          bandFromAge(
-            ticks * stale.stream.tickMs,
-            stale.stream.annotationTtlMs
-          )
+      [0, 2, 3, 6].map((ticks) =>
+        bandFromAge(ticks * stale.stream.tickMs, stale.stream.annotationTtlMs)
       )
     ).toEqual(["fresh", "aging", "stale", "expired"])
   })
@@ -200,11 +207,13 @@ describe("talk demo offline fixtures", () => {
       "conference-arc.json",
       "trust-loop-proposals.json",
       "bimodal-latency.json",
-      "stale-notes.json",
+      "stale-notes.json"
     ].map((name) => readFixture<unknown>(name))
 
     expect(
-      stringsIn(fixtures).filter((value) => /^(?:https?|wss?):\/\//i.test(value))
+      stringsIn(fixtures).filter((value) =>
+        /^(?:https?|wss?):\/\//i.test(value)
+      )
     ).toEqual([])
   })
 })

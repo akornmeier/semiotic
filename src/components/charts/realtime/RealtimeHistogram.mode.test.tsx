@@ -13,14 +13,18 @@ import { TooltipProvider } from "../../store/TooltipStore"
 let lastXYFrameProps = {} as CapturedXYFrameProps
 vi.mock("../../stream/StreamXYFrame", () => ({
   __esModule: true,
-  default: React.forwardRef<Partial<StreamXYFrameHandle>, CapturedXYFrameProps>((props, _ref) => {
-    lastXYFrameProps = props
-    return <div className="stream-xy-frame" />
-  }),
+  default: React.forwardRef<Partial<StreamXYFrameHandle>, CapturedXYFrameProps>(
+    (props, _ref) => {
+      lastXYFrameProps = props
+      return <div className="stream-xy-frame" />
+    }
+  )
 }))
 
 describe("RealtimeHistogram — chart mode resolution", () => {
-  beforeEach(() => { lastXYFrameProps = {} as CapturedXYFrameProps })
+  beforeEach(() => {
+    lastXYFrameProps = {} as CapturedXYFrameProps
+  })
 
   it("sparkline mode shrinks size and turns axes off", () => {
     // Regression: before the fix only dimensions were threaded through

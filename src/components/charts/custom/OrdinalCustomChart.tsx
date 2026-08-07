@@ -4,14 +4,17 @@ import { forwardRef, useMemo } from "react"
 import StreamOrdinalFrame from "../../stream/StreamOrdinalFrame"
 import type {
   StreamOrdinalFrameProps,
-  StreamOrdinalFrameHandle,
+  StreamOrdinalFrameHandle
 } from "../../stream/ordinalTypes"
 import type { RealtimeFrameHandle } from "../../realtime/types"
 import type { OrdinalCustomLayout } from "../../stream/ordinalCustomLayout"
 import type { Datum } from "../shared/datumTypes"
 import type { BaseChartProps, ChartAccessor } from "../shared/types"
 import { SafeRender } from "../shared/withChartWrapper"
-import { buildBaseMetadataProps, buildCustomBehaviorProps } from "../shared/streamPropsHelpers"
+import {
+  buildBaseMetadataProps,
+  buildCustomBehaviorProps
+} from "../shared/streamPropsHelpers"
 import { useCustomChartSetup } from "../shared/useCustomChartSetup"
 import type { ChartRecipe } from "../../ai/chartRecipes"
 import { normalizeTooltip, type TooltipProp } from "../../Tooltip/Tooltip"
@@ -53,9 +56,12 @@ export interface OrdinalCustomChartProps<
   showGrid?: boolean
   annotations?: Datum[]
   /** Additional StreamOrdinalFrame props for advanced customization. */
-  frameProps?: Partial<Omit<StreamOrdinalFrameProps,
-    "data" | "chartType" | "size" | "customLayout" | "layoutConfig"
-  >>
+  frameProps?: Partial<
+    Omit<
+      StreamOrdinalFrameProps,
+      "data" | "chartType" | "size" | "customLayout" | "layoutConfig"
+    >
+  >
 }
 
 /**
@@ -93,7 +99,10 @@ export interface OrdinalCustomChartProps<
 export const OrdinalCustomChart = forwardRef(function OrdinalCustomChart<
   TDatum extends Datum = Datum,
   TConfig extends object = Record<string, unknown>
->(props: OrdinalCustomChartProps<TDatum, TConfig>, ref: React.Ref<RealtimeFrameHandle>) {
+>(
+  props: OrdinalCustomChartProps<TDatum, TConfig>,
+  ref: React.Ref<RealtimeFrameHandle>
+) {
   const {
     data,
     layout,
@@ -119,7 +128,7 @@ export const OrdinalCustomChart = forwardRef(function OrdinalCustomChart<
     loading,
     loadingContent,
     emptyContent,
-    frameProps = {},
+    frameProps = {}
   } = props
 
   // Shared setup pipeline — same one BarChart/SwarmPlot/etc. use. Provides:
@@ -129,36 +138,37 @@ export const OrdinalCustomChart = forwardRef(function OrdinalCustomChart<
   //     customClickBehavior fields the frame consumes (the bare props don't
   //     exist on StreamOrdinalFrameProps)
   //   - setup.margin: merged user margin + chart-mode default
-  const { frameRef, resolved, safeData, setup, earlyReturn } = useCustomChartSetup<StreamOrdinalFrameHandle>({
-    imperativeRef: ref,
-    imperativeVariant: "xy",
-    chartTypeLabel: "OrdinalCustomChart",
-    unwrapData: true,
-    data,
-    colorBy,
-    colorScheme,
-    selection,
-    linkedHover,
-    onObservation,
-    onClick,
-    chartId,
-    loading,
-    loadingContent,
-    emptyContent,
-    margin: userMargin,
-    width: props.width,
-    height: props.height,
-    showGrid: props.showGrid,
-    enableHover: props.enableHover,
-    title: props.title,
-    description: props.description,
-    summary: props.summary,
-    accessibleTable: props.accessibleTable,
-    mode: props.mode,
-    mobileInteraction: props.mobileInteraction,
-    mobileSemantics: props.mobileSemantics,
-    responsiveRules: props.responsiveRules,
-  })
+  const { frameRef, resolved, safeData, setup, earlyReturn } =
+    useCustomChartSetup<StreamOrdinalFrameHandle>({
+      imperativeRef: ref,
+      imperativeVariant: "xy",
+      chartTypeLabel: "OrdinalCustomChart",
+      unwrapData: true,
+      data,
+      colorBy,
+      colorScheme,
+      selection,
+      linkedHover,
+      onObservation,
+      onClick,
+      chartId,
+      loading,
+      loadingContent,
+      emptyContent,
+      margin: userMargin,
+      width: props.width,
+      height: props.height,
+      showGrid: props.showGrid,
+      enableHover: props.enableHover,
+      title: props.title,
+      description: props.description,
+      summary: props.summary,
+      accessibleTable: props.accessibleTable,
+      mode: props.mode,
+      mobileInteraction: props.mobileInteraction,
+      mobileSemantics: props.mobileSemantics,
+      responsiveRules: props.responsiveRules
+    })
 
   // Project the resolved shared selection into the layout (ctx.selection) + the
   // overlay context. Must run before the early return (rules-of-hooks).
@@ -171,7 +181,16 @@ export const OrdinalCustomChart = forwardRef(function OrdinalCustomChart<
 
   if (earlyReturn) return earlyReturn
 
-  const { width, height, enableHover, showGrid, title, description, summary, accessibleTable } = resolved
+  const {
+    width,
+    height,
+    enableHover,
+    showGrid,
+    title,
+    description,
+    summary,
+    accessibleTable
+  } = resolved
 
   const streamProps: StreamOrdinalFrameProps = {
     chartType: "custom",
@@ -199,7 +218,17 @@ export const OrdinalCustomChart = forwardRef(function OrdinalCustomChart<
     showAxes,
     showGrid,
     annotations,
-    ...buildBaseMetadataProps({ title, description, summary, accessibleTable, className, animate: props.animate, maxDevicePixelRatio: props.maxDevicePixelRatio, axisExtent: props.axisExtent, autoPlaceAnnotations: props.autoPlaceAnnotations }),
+    ...buildBaseMetadataProps({
+      title,
+      description,
+      summary,
+      accessibleTable,
+      className,
+      animate: props.animate,
+      maxDevicePixelRatio: props.maxDevicePixelRatio,
+      axisExtent: props.axisExtent,
+      autoPlaceAnnotations: props.autoPlaceAnnotations
+    }),
     ...(tooltip === false
       ? { tooltipContent: () => null }
       : normalizedTooltip
@@ -216,13 +245,17 @@ export const OrdinalCustomChart = forwardRef(function OrdinalCustomChart<
       hoverHighlight: false,
       mobileInteraction: setup.mobileInteraction,
       customHoverBehavior: setup.customHoverBehavior,
-      customClickBehavior: setup.customClickBehavior,
+      customClickBehavior: setup.customClickBehavior
     }),
-    ...frameProps,
+    ...frameProps
   }
 
   return (
-    <SafeRender componentName="OrdinalCustomChart" width={width} height={height}>
+    <SafeRender
+      componentName="OrdinalCustomChart"
+      width={width}
+      height={height}
+    >
       <StreamOrdinalFrame ref={frameRef} {...streamProps} />
     </SafeRender>
   )
@@ -231,9 +264,11 @@ export const OrdinalCustomChart = forwardRef(function OrdinalCustomChart<
     TDatum extends Datum = Datum,
     TConfig extends object = Record<string, unknown>
   >(
-    props: OrdinalCustomChartProps<TDatum, TConfig> & React.RefAttributes<RealtimeFrameHandle>
+    props: OrdinalCustomChartProps<TDatum, TConfig> &
+      React.RefAttributes<RealtimeFrameHandle>
   ): React.ReactElement | null
   displayName?: string
 }
 
-;(OrdinalCustomChart as { displayName?: string }).displayName = "OrdinalCustomChart"
+;(OrdinalCustomChart as { displayName?: string }).displayName =
+  "OrdinalCustomChart"

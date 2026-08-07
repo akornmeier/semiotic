@@ -51,10 +51,16 @@ export interface CrucibleControls {
 export type CrucibleSnapshotAt = number | { phaseId: string; progress?: number }
 
 export type CrucibleColorBy<TDatum extends Datum = Datum> =
-  "category" | "status" | "outlet" | "product" | ChartAccessor<TDatum, string>
+  | "category"
+  | "status"
+  | "outlet"
+  | "product"
+  | ChartAccessor<TDatum, string>
 
 export interface CrucibleChartProps<TDatum extends Datum = Datum>
-  extends Omit<BaseChartProps, "margin" | "onClick" | "selection">, PhysicsSharedChartProps {
+  extends
+    Omit<BaseChartProps, "margin" | "onClick" | "selection">,
+    PhysicsSharedChartProps {
   /** Controlled, bounded source charge. CrucibleChart has no live push API. */
   data: TDatum[]
   /** Ordered furnace program. Every phase must have a unique id and duration. */

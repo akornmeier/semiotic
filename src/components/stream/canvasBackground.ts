@@ -42,7 +42,7 @@ export function resolveCanvasBackground(
   const {
     background,
     hasBackgroundGraphics = false,
-    themeBackground = "",
+    themeBackground = ""
   } = options
 
   if (background === "transparent" || hasBackgroundGraphics) return null
@@ -72,7 +72,7 @@ export function paintCanvasBackground(
   const effective = resolveCanvasBackground({
     background,
     hasBackgroundGraphics,
-    themeBackground,
+    themeBackground
   })
   if (!effective) return false
 

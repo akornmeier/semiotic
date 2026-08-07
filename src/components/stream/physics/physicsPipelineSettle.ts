@@ -41,9 +41,7 @@ export interface PhysicsSettleHost {
     events: PhysicsKernelEvent[],
     observations?: PhysicsObservationEvent[]
   ) => void
-  observeSensorTransitions: (
-    observations?: PhysicsObservationEvent[]
-  ) => void
+  observeSensorTransitions: (observations?: PhysicsObservationEvent[]) => void
   refreshQuiescence: (deltaSeconds: number, spawnedCount: number) => void
 }
 

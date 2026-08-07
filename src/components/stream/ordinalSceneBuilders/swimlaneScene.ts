@@ -1,5 +1,9 @@
 import { buildRectNode } from "../SceneGraph"
-import type { OrdinalSceneNode, OrdinalLayout, RectSceneNode } from "../ordinalTypes"
+import type {
+  OrdinalSceneNode,
+  OrdinalLayout,
+  RectSceneNode
+} from "../ordinalTypes"
 import type { OrdinalSceneContext } from "./types"
 
 /**
@@ -11,7 +15,10 @@ import type { OrdinalSceneContext } from "./types"
  * multiple items with the same subcategory can appear in the same lane —
  * they simply stack sequentially.
  */
-export function buildSwimlaneScene(ctx: OrdinalSceneContext, _layout: OrdinalLayout): OrdinalSceneNode[] {
+export function buildSwimlaneScene(
+  ctx: OrdinalSceneContext,
+  _layout: OrdinalLayout
+): OrdinalSceneNode[] {
   const { scales, columns, getR, getStack, resolvePieceStyle } = ctx
   const { r: rScale, projection } = scales
   const nodes: OrdinalSceneNode[] = []
@@ -21,7 +28,9 @@ export function buildSwimlaneScene(ctx: OrdinalSceneContext, _layout: OrdinalLay
   // left→right, so the gradient axis pivots on the "left" edge; vertical
   // lanes grow bottom→top, pivoting on "bottom". roundedEdge alone doesn't
   // round corners (the canvas renderer only rounds when roundedTop > 0).
-  const gradientEdge: RectSceneNode["roundedEdge"] = isHorizontal ? "left" : "bottom"
+  const gradientEdge: RectSceneNode["roundedEdge"] = isHorizontal
+    ? "left"
+    : "bottom"
 
   // ── Track ────────────────────────────────────────────────────────────
   // Optional rect drawn behind each lane spanning the full value-axis
@@ -31,8 +40,10 @@ export function buildSwimlaneScene(ctx: OrdinalSceneContext, _layout: OrdinalLay
   // extentPadding so the track aligns with the axis ticks).
   const trackFill = ctx.config.trackFill
   if (trackFill) {
-    const trackColor = typeof trackFill === "string" ? trackFill : trackFill.color
-    const trackOpacity = typeof trackFill === "string" ? 1 : (trackFill.opacity ?? 1)
+    const trackColor =
+      typeof trackFill === "string" ? trackFill : trackFill.color
+    const trackOpacity =
+      typeof trackFill === "string" ? 1 : (trackFill.opacity ?? 1)
     const [r0, r1] = rScale.range()
     const trackStart = Math.min(r0, r1)
     const trackLen = Math.abs(r1 - r0)
@@ -40,17 +51,34 @@ export function buildSwimlaneScene(ctx: OrdinalSceneContext, _layout: OrdinalLay
       const trackStyle = { fill: trackColor, opacity: trackOpacity }
       // datum: null so hit-testing returns no payload — track is purely visual.
       const node = isHorizontal
-        ? buildRectNode(trackStart, col.x, trackLen, col.width, trackStyle, null, "__track__")
-        : buildRectNode(col.x, trackStart, col.width, trackLen, trackStyle, null, "__track__")
+        ? buildRectNode(
+            trackStart,
+            col.x,
+            trackLen,
+            col.width,
+            trackStyle,
+            null,
+            "__track__"
+          )
+        : buildRectNode(
+            col.x,
+            trackStart,
+            col.width,
+            trackLen,
+            trackStyle,
+            null,
+            "__track__"
+          )
       nodes.push(node)
     }
   }
 
   // Rounded-corner radius applied to the outermost ends of each lane (left
   // and right for horizontal, top and bottom for vertical). 0 disables.
-  const cornerR = ctx.config.roundedTop && ctx.config.roundedTop > 0
-    ? Math.max(0, ctx.config.roundedTop)
-    : 0
+  const cornerR =
+    ctx.config.roundedTop && ctx.config.roundedTop > 0
+      ? Math.max(0, ctx.config.roundedTop)
+      : 0
 
   for (const col of Object.values(columns)) {
     // Each piece becomes its own rect, stacked sequentially within the lane.
@@ -70,15 +98,25 @@ export function buildSwimlaneScene(ctx: OrdinalSceneContext, _layout: OrdinalLay
         const x0 = rScale(offset)
         const x1 = rScale(offset + val)
         node = buildRectNode(
-          x0, col.x, x1 - x0, col.width,
-          style, d, subcategory
+          x0,
+          col.x,
+          x1 - x0,
+          col.width,
+          style,
+          d,
+          subcategory
         )
       } else {
         const y0 = rScale(offset + val)
         const y1 = rScale(offset)
         node = buildRectNode(
-          col.x, y0, col.width, y1 - y0,
-          style, d, subcategory
+          col.x,
+          y0,
+          col.width,
+          y1 - y0,
+          style,
+          d,
+          subcategory
         )
       }
 
@@ -102,7 +140,12 @@ export function buildSwimlaneScene(ctx: OrdinalSceneContext, _layout: OrdinalLay
       const last = lanePieces[lanePieces.length - 1]
       if (lanePieces.length === 1) {
         // Round all four corners on the single piece.
-        first.cornerRadii = { tl: cornerR, tr: cornerR, br: cornerR, bl: cornerR }
+        first.cornerRadii = {
+          tl: cornerR,
+          tr: cornerR,
+          br: cornerR,
+          bl: cornerR
+        }
       } else if (isHorizontal) {
         // Horizontal lane: leftmost piece rounds left side, rightmost rounds right side.
         first.cornerRadii = { tl: cornerR, bl: cornerR }

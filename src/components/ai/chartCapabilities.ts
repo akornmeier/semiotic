@@ -1,7 +1,7 @@
 import type { ChartCapability } from "./chartCapabilityTypes"
 import {
   registerNumericContracts,
-  unregisterNumericContracts,
+  unregisterNumericContracts
 } from "../data/numericContracts"
 import {
   getRegisteredRecipeCapabilities,

@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest"
 import type { ProcessSankeyBandSpec } from "./streamingLayout"
-import { staggerProcessSankeyLabels, staggerVerticalProcessSankeyLabels } from "./labelPlacement"
+import {
+  staggerProcessSankeyLabels,
+  staggerVerticalProcessSankeyLabels
+} from "./labelPlacement"
 
 function band(id: string, labelX: number, labelY = 100): ProcessSankeyBandSpec {
   return {
@@ -10,16 +13,20 @@ function band(id: string, labelX: number, labelY = 100): ProcessSankeyBandSpec {
     rawDatum: { id },
     labelX,
     labelY,
-    labelText: id,
+    labelText: id
   }
 }
 
 describe("staggerProcessSankeyLabels", () => {
   it("stacks colliding labels only within the same reused row", () => {
     const result = staggerProcessSankeyLabels(
-      [band("Low pass", 205), band("Lunar surface", 210), band("Recovery", 380)],
+      [
+        band("Low pass", 205),
+        band("Lunar surface", 210),
+        band("Recovery", 380)
+      ],
       { "Low pass": 1, "Lunar surface": 1, Recovery: 1 },
-      300,
+      300
     )
 
     expect(result[1].labelY - result[0].labelY).toBeGreaterThanOrEqual(16)
@@ -30,7 +37,7 @@ describe("staggerProcessSankeyLabels", () => {
     const result = staggerProcessSankeyLabels(
       [band("A", 100), band("B", 101)],
       { A: 0, B: 1 },
-      300,
+      300
     )
     expect(result[1].labelY - result[0].labelY).toBeGreaterThanOrEqual(16)
   })
@@ -39,7 +46,7 @@ describe("staggerProcessSankeyLabels", () => {
     const result = staggerProcessSankeyLabels(
       [band("A", 100, 80), band("B", 101, 120)],
       { A: 0, B: 1 },
-      300,
+      300
     )
     expect(result.map((item) => item.labelY)).toEqual([80, 120])
   })
@@ -52,6 +59,8 @@ describe("staggerProcessSankeyLabels", () => {
     const result = staggerVerticalProcessSankeyLabels([first, second], 300, 400)
 
     expect(result[0].labelY - result[1].labelY).toBeGreaterThanOrEqual(14)
-    expect(result.every((item) => item.labelX === 80 || item.labelX === 90)).toBe(true)
+    expect(
+      result.every((item) => item.labelX === 80 || item.labelX === 90)
+    ).toBe(true)
   })
 })

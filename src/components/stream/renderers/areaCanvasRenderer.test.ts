@@ -6,7 +6,7 @@ import { areaCanvasRenderer } from "./areaCanvasRenderer"
 
 const scales: StreamScales = {
   x: scaleLinear().domain([0, 100]).range([0, 100]),
-  y: scaleLinear().domain([0, 100]).range([100, 0]),
+  y: scaleLinear().domain([0, 100]).range([100, 0])
 }
 const layout: StreamLayout = { width: 100, height: 100 }
 
@@ -17,31 +17,41 @@ describe("areaCanvasRenderer semantic top stroke", () => {
     const curveCallsAtStroke: number[] = []
     ;(ctx.stroke as ReturnType<typeof vi.fn>).mockImplementation(() => {
       strokeStyles.push(ctx.strokeStyle as string)
-      curveCallsAtStroke.push((ctx.bezierCurveTo as ReturnType<typeof vi.fn>).mock.calls.length)
+      curveCallsAtStroke.push(
+        (ctx.bezierCurveTo as ReturnType<typeof vi.fn>).mock.calls.length
+      )
     })
     const node: AreaSceneNode = {
       type: "area",
-      topPath: [[0, 90], [50, 40], [100, 10]],
-      bottomPath: [[0, 100], [50, 100], [100, 100]],
+      topPath: [
+        [0, 90],
+        [50, 40],
+        [100, 10]
+      ],
+      bottomPath: [
+        [0, 100],
+        [50, 100],
+        [100, 100]
+      ],
       rawValues: [10, 50, 90],
       colorThresholds: [
         { value: 40, color: "#warning", thresholdType: "greater" },
-        { value: 70, color: "#critical", thresholdType: "greater" },
+        { value: 70, color: "#critical", thresholdType: "greater" }
       ],
       strokeColorBands: [
         { y: 60, height: 40 },
         { y: 30, height: 30, color: "#warning" },
-        { y: 0, height: 30, color: "#critical" },
+        { y: 0, height: 30, color: "#critical" }
       ],
       strokeGradient: {
         stops: [
           { offset: 0, color: "#111111" },
-          { offset: 1, color: "#eeeeee" },
-        ],
+          { offset: 1, color: "#eeeeee" }
+        ]
       },
       curve: "monotoneX",
       style: { fill: "#base", stroke: "#base", strokeWidth: 3 },
-      datum: [],
+      datum: []
     }
 
     areaCanvasRenderer(ctx, [node], scales, layout)

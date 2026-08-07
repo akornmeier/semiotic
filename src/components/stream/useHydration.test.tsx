@@ -23,13 +23,25 @@ import { act } from "react"
 import { describe, it, expect, beforeEach, afterEach } from "vitest"
 import { useHydration, useWasHydratingFromSSR } from "./useHydration"
 
-function Probe({ onResult }: { onResult: (v: { hydrated: boolean; ssr: boolean }) => void }) {
+function Probe({
+  onResult
+}: {
+  onResult: (v: { hydrated: boolean; ssr: boolean }) => void
+}) {
   const hydrated = useHydration()
   const ssr = useWasHydratingFromSSR()
   React.useEffect(() => {
     onResult({ hydrated, ssr })
   }, [hydrated, ssr, onResult])
-  return <div data-testid="probe" data-hydrated={String(hydrated)} data-ssr={String(ssr)}>probe</div>
+  return (
+    <div
+      data-testid="probe"
+      data-hydrated={String(hydrated)}
+      data-ssr={String(ssr)}
+    >
+      probe
+    </div>
+  )
 }
 
 describe("useHydration / useWasHydratingFromSSR", () => {
@@ -57,9 +69,14 @@ describe("useHydration / useWasHydratingFromSSR", () => {
     container.innerHTML = html
 
     const results: Array<{ hydrated: boolean; ssr: boolean }> = []
-    const rootBox: { current: ReturnType<typeof hydrateRoot> | null } = { current: null }
+    const rootBox: { current: ReturnType<typeof hydrateRoot> | null } = {
+      current: null
+    }
     act(() => {
-      rootBox.current = hydrateRoot(container, <Probe onResult={(r) => results.push(r)} />)
+      rootBox.current = hydrateRoot(
+        container,
+        <Probe onResult={(r) => results.push(r)} />
+      )
     })
 
     // After hydration, `hydrated` is true and `wasHydratingFromSSR`
@@ -78,7 +95,9 @@ describe("useHydration / useWasHydratingFromSSR", () => {
     // captures the CSR snapshot (`false`) on first render.
     const { createRoot } = await import("react-dom/client")
     const results: Array<{ hydrated: boolean; ssr: boolean }> = []
-    const rootBox: { current: ReturnType<typeof createRoot> | null } = { current: null }
+    const rootBox: { current: ReturnType<typeof createRoot> | null } = {
+      current: null
+    }
     act(() => {
       rootBox.current = createRoot(container)
       rootBox.current!.render(<Probe onResult={(r) => results.push(r)} />)

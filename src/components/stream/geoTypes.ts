@@ -36,10 +36,7 @@ import type { OnAnnotationActivateCallback } from "../charts/shared/annotationAc
 
 // ── Projection prop ──────────────────────────────────────────────────
 
-export type ProjectionProp =
-  | GeoProjection
-  | ProjectionName
-  | ProjectionConfig
+export type ProjectionProp = GeoProjection | ProjectionName | ProjectionConfig
 
 export type ProjectionName =
   | "mercator"

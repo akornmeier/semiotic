@@ -1,5 +1,11 @@
 import * as React from "react"
-import { useRef, useImperativeHandle, forwardRef, useCallback, useMemo } from "react"
+import {
+  useRef,
+  useImperativeHandle,
+  forwardRef,
+  useCallback,
+  useMemo
+} from "react"
 import StreamXYFrame from "../../stream/StreamXYFrame"
 import type {
   ArrowOfTime,
@@ -16,12 +22,24 @@ import type {
 } from "../../stream/types"
 import type { RealtimeFrameHandle } from "../../realtime/types"
 import type { ReactNode } from "react"
-import { useChartSelection, useChartMode, useChartLegendAndMargin } from "../shared/hooks"
+import {
+  useChartSelection,
+  useChartMode,
+  useChartLegendAndMargin
+} from "../shared/hooks"
 import type { LegendInteractionMode, LegendPosition } from "../shared/hooks"
-import type { ChartMode, ChartAccessor, SelectionConfig, MobileInteractionProp } from "../shared/types"
+import type {
+  ChartMode,
+  ChartAccessor,
+  SelectionConfig,
+  MobileInteractionProp
+} from "../shared/types"
 import type { OnObservationCallback } from "../../store/ObservationStore"
 import { buildHistogramTooltip } from "./defaultRealtimeTooltip"
-import { renderLoadingState, renderEmptyState } from "../shared/withChartWrapper"
+import {
+  renderLoadingState,
+  renderEmptyState
+} from "../shared/withChartWrapper"
 import { normalizeLinkedBrush } from "../shared/selectionUtils"
 import { useBrushSelection } from "../../store/useSelection"
 import { resolveRealtimeWindowSize } from "./resolveWindowSize"
@@ -123,7 +141,11 @@ export interface RealtimeHistogramProps<TDatum extends Datum = Datum> {
   /** Opt into automatic placement for note-like annotations without manual offsets. */
   autoPlaceAnnotations?: AutoPlaceAnnotations
   /** SVG annotation render function */
-  svgAnnotationRules?: (annotation: Datum, index: number, context: AnnotationContext) => ReactNode
+  svgAnnotationRules?: (
+    annotation: Datum,
+    index: number,
+    context: AnnotationContext
+  ) => ReactNode
   /** Custom formatter for time axis ticks */
   tickFormatTime?: (value: number) => string
   /** Custom formatter for value axis ticks */
@@ -149,16 +171,21 @@ export interface RealtimeHistogramProps<TDatum extends Datum = Datum> {
   /** Custom content to render when data is empty. Set to `false` to disable empty state. */
   emptyContent?: ReactNode | false
   /** Brush configuration. `true` defaults to `{ dimension: "x", snap: "bin" }`. */
-  brush?: boolean | "x" | {
-    dimension?: "x" | "y" | "xy"
-    snap?: "continuous" | "bin"
-    /** Actual bin boundary values for data-driven snapping (auto-populated from histogram bins when omitted) */
-    binBoundaries?: number[]
-    /** When true, snap during drag (not just on release). Default false. */
-    snapDuring?: boolean
-  }
+  brush?:
+    | boolean
+    | "x"
+    | {
+        dimension?: "x" | "y" | "xy"
+        snap?: "continuous" | "bin"
+        /** Actual bin boundary values for data-driven snapping (auto-populated from histogram bins when omitted) */
+        binBoundaries?: number[]
+        /** When true, snap during drag (not just on release). Default false. */
+        snapDuring?: boolean
+      }
   /** Callback when brush selection changes. Called with data-space extent, or null when cleared. */
-  onBrush?: (extent: { x: [number, number]; y: [number, number] } | null) => void
+  onBrush?: (
+    extent: { x: [number, number]; y: [number, number] } | null
+  ) => void
   /** Linked brush for cross-chart coordination via LinkedCharts */
   linkedBrush?: string | { name: string; xField?: string; yField?: string }
   /** Visual emphasis level for dashboard hierarchy. "primary" spans two columns in ChartGrid. */
@@ -208,119 +235,134 @@ export interface RealtimeHistogramProps<TDatum extends Datum = Datum> {
  * />
  * ```
  */
-export const RealtimeHistogram = forwardRef(
-  function RealtimeHistogram<TDatum extends Datum = Datum>(props: RealtimeHistogramProps<TDatum>, ref: React.Ref<RealtimeFrameHandle>) {
-    // Thread mode-aware dimensions and axes through so `sparkline` and
-    // `context` strip the appropriate chrome.
-    const resolved = useChartMode(props.mode, {
-      width: props.size?.[0] ?? props.width,
-      height: props.size?.[1] ?? props.height,
-      showAxes: props.showAxes,
-      showLegend: props.showLegend,
-      enableHover: props.enableHover != null ? !!props.enableHover : undefined,
-      linkedHover: props.linkedHover,
-      mobileInteraction: props.mobileInteraction,
-      mobileSemantics: props.mobileSemantics,
-      responsiveRules: props.responsiveRules,
-    })
+export const RealtimeHistogram = forwardRef(function RealtimeHistogram<
+  TDatum extends Datum = Datum
+>(props: RealtimeHistogramProps<TDatum>, ref: React.Ref<RealtimeFrameHandle>) {
+  // Thread mode-aware dimensions and axes through so `sparkline` and
+  // `context` strip the appropriate chrome.
+  const resolved = useChartMode(props.mode, {
+    width: props.size?.[0] ?? props.width,
+    height: props.size?.[1] ?? props.height,
+    showAxes: props.showAxes,
+    showLegend: props.showLegend,
+    enableHover: props.enableHover != null ? !!props.enableHover : undefined,
+    linkedHover: props.linkedHover,
+    mobileInteraction: props.mobileInteraction,
+    mobileSemantics: props.mobileSemantics,
+    responsiveRules: props.responsiveRules
+  })
 
-    const {
-      binSize,
-      size,
-      margin: userMargin,
-      className,
-      arrowOfTime = "right",
-      windowMode = "sliding",
-      windowSize: windowSizeProp,
-      data,
-      timeAccessor,
-      valueAccessor,
-      direction = "up",
-      timeExtent,
-      valueExtent,
-      extentPadding,
-      categoryAccessor,
-      colors,
-      fill,
-      stroke,
-      strokeWidth,
-      opacity,
-      gap,
-      background,
-      tooltipContent,
-      tooltip,
-      onHover,
-      annotations,
-      autoPlaceAnnotations,
-      svgAnnotationRules,
-      tickFormatTime,
-      tickFormatValue,
-      linkedHover,
-      selection,
-      decay,
-      pulse,
-      staleness,
-      transition,
-      onObservation,
-      chartId,
-      loading,
-      loadingContent,
-      emptyContent,
-      emphasis,
-      legendPosition: legendPositionProp,
-      legend: additionalLegend,
-      brush: brushProp,
-      onBrush: userOnBrush,
-      linkedBrush,
-    } = props
+  const {
+    binSize,
+    size,
+    margin: userMargin,
+    className,
+    arrowOfTime = "right",
+    windowMode = "sliding",
+    windowSize: windowSizeProp,
+    data,
+    timeAccessor,
+    valueAccessor,
+    direction = "up",
+    timeExtent,
+    valueExtent,
+    extentPadding,
+    categoryAccessor,
+    colors,
+    fill,
+    stroke,
+    strokeWidth,
+    opacity,
+    gap,
+    background,
+    tooltipContent,
+    tooltip,
+    onHover,
+    annotations,
+    autoPlaceAnnotations,
+    svgAnnotationRules,
+    tickFormatTime,
+    tickFormatValue,
+    linkedHover,
+    selection,
+    decay,
+    pulse,
+    staleness,
+    transition,
+    onObservation,
+    chartId,
+    loading,
+    loadingContent,
+    emptyContent,
+    emphasis,
+    legendPosition: legendPositionProp,
+    legend: additionalLegend,
+    brush: brushProp,
+    onBrush: userOnBrush,
+    linkedBrush
+  } = props
 
-    const showAxes = resolved.showAxes
-    const enableHover = resolved.enableHover
-    const resolvedSize: [number, number] = size ?? [resolved.width, resolved.height]
-    const histogramColorScale = useMemo(
-      () => colors
+  const showAxes = resolved.showAxes
+  const enableHover = resolved.enableHover
+  const resolvedSize: [number, number] = size ?? [
+    resolved.width,
+    resolved.height
+  ]
+  const histogramColorScale = useMemo(
+    () =>
+      colors
         ? (category: string) => colors[category] ?? fill ?? "#999"
         : undefined,
-      [colors, fill],
-    )
-    const { legend, margin, legendPosition } = useChartLegendAndMargin({
-      data: data ?? [],
-      colorBy: categoryAccessor,
-      colorScale: histogramColorScale,
-      showLegend: resolved.showLegend,
-      legendPosition: legendPositionProp,
-      userMargin,
-      defaults: resolved.marginDefaults,
-      additionalLegend,
-      chartWidth: resolvedSize[0],
-      // Reserve the bottom-axis band a bottom legend is placed beyond.
-      axisChrome: { hasAxis: resolved.showAxes !== false },
-    })
-    // See RealtimeLineChart for the data-space-vs-pixel-space tooltip rationale.
-    const resolvedTooltip = tooltipContent ?? resolveTooltipContent({
+    [colors, fill]
+  )
+  const { legend, margin, legendPosition } = useChartLegendAndMargin({
+    data: data ?? [],
+    colorBy: categoryAccessor,
+    colorScale: histogramColorScale,
+    showLegend: resolved.showLegend,
+    legendPosition: legendPositionProp,
+    userMargin,
+    defaults: resolved.marginDefaults,
+    additionalLegend,
+    chartWidth: resolvedSize[0],
+    // Reserve the bottom-axis band a bottom legend is placed beyond.
+    axisChrome: { hasAxis: resolved.showAxes !== false }
+  })
+  // See RealtimeLineChart for the data-space-vs-pixel-space tooltip rationale.
+  const resolvedTooltip =
+    tooltipContent ??
+    resolveTooltipContent({
       tooltip,
-      defaultTooltipContent: buildHistogramTooltip({ timeAccessor, valueAccessor }),
+      defaultTooltipContent: buildHistogramTooltip({
+        timeAccessor,
+        valueAccessor
+      })
     }).tooltipContent
 
-    const frameRef = useRef<StreamXYFrameHandle>(null)
+  const frameRef = useRef<StreamXYFrameHandle>(null)
 
-    // ── Linked hover via shared hook ──
-    const { customHoverBehavior: linkedHoverBehavior } = useChartSelection({
-      selection, linkedHover, unwrapData: true,
-      onObservation, chartType: "RealtimeHistogram", chartId
-    })
+  // ── Linked hover via shared hook ──
+  const { customHoverBehavior: linkedHoverBehavior } = useChartSelection({
+    selection,
+    linkedHover,
+    unwrapData: true,
+    onObservation,
+    chartType: "RealtimeHistogram",
+    chartId
+  })
 
-    const combinedHoverBehavior = useCallback(
-      (d: HoverData | null) => {
-        if (onHover) onHover(d)
-        linkedHoverBehavior(d)
-      },
-      [onHover, linkedHoverBehavior]
-    )
+  const combinedHoverBehavior = useCallback(
+    (d: HoverData | null) => {
+      if (onHover) onHover(d)
+      linkedHoverBehavior(d)
+    },
+    [onHover, linkedHoverBehavior]
+  )
 
-    // ── Brush wiring ──
-    // Normalize brush prop: true defaults to x-dimension with bin snapping
-    const normalizedBrush = brushProp === true
+  // ── Brush wiring ──
+  // Normalize brush prop: true defaults to x-dimension with bin snapping
+  const normalizedBrush =
+    brushProp === true
       ? { dimension: "x" as const, snap: "bin" as const }
       : brushProp === "x"
         ? { dimension: "x" as const }
@@ -328,67 +370,72 @@ export const RealtimeHistogram = forwardRef(
           ? brushProp
           : undefined
 
-    // LinkedBrush integration via selection store
-    const brushConfig = normalizeLinkedBrush(linkedBrush)
-    const timeField = typeof timeAccessor === "string" ? timeAccessor : "time"
+  // LinkedBrush integration via selection store
+  const brushConfig = normalizeLinkedBrush(linkedBrush)
+  const timeField = typeof timeAccessor === "string" ? timeAccessor : "time"
 
-    const brushHook = useBrushSelection({
-      name: brushConfig?.name || "__unused_hist_brush__",
-      xField: brushConfig?.xField || timeField,
-      ...(brushConfig?.yField ? { yField: brushConfig.yField } : {})
-    })
+  const brushHook = useBrushSelection({
+    name: brushConfig?.name || "__unused_hist_brush__",
+    xField: brushConfig?.xField || timeField,
+    ...(brushConfig?.yField ? { yField: brushConfig.yField } : {})
+  })
 
-    // Stabilize with ref to avoid BrushOverlay re-creation
-    const brushInteractionRef = useRef(brushHook.brushInteraction)
-    brushInteractionRef.current = brushHook.brushInteraction
+  // Stabilize with ref to avoid BrushOverlay re-creation
+  const brushInteractionRef = useRef(brushHook.brushInteraction)
+  brushInteractionRef.current = brushHook.brushInteraction
 
-    const combinedOnBrush = useCallback(
-      (extent: { x: [number, number]; y: [number, number] } | null) => {
-        // Fire user callback
-        if (userOnBrush) userOnBrush(extent)
+  const combinedOnBrush = useCallback(
+    (extent: { x: [number, number]; y: [number, number] } | null) => {
+      // Fire user callback
+      if (userOnBrush) userOnBrush(extent)
 
-        // Fire observation event
-        if (onObservation) {
-          if (extent) {
-            onObservation({
-              type: "brush",
-              extent,
-              timestamp: Date.now(),
-              chartType: "RealtimeHistogram",
-              chartId
-            })
-          } else {
-            onObservation({
-              type: "brush-end",
-              timestamp: Date.now(),
-              chartType: "RealtimeHistogram",
-              chartId
-            })
-          }
+      // Fire observation event
+      if (onObservation) {
+        if (extent) {
+          onObservation({
+            type: "brush",
+            extent,
+            timestamp: Date.now(),
+            chartType: "RealtimeHistogram",
+            chartId
+          })
+        } else {
+          onObservation({
+            type: "brush-end",
+            timestamp: Date.now(),
+            chartType: "RealtimeHistogram",
+            chartId
+          })
         }
+      }
 
-        // Update selection store for linkedBrush
-        if (brushConfig) {
-          const bi = brushInteractionRef.current
-          if (!extent) {
-            bi.end(null)
-          } else if (bi.brush === "xBrush") {
-            bi.end(extent.x)
-          } else if (bi.brush === "yBrush") {
-            bi.end(extent.y)
-          } else {
-            bi.end([[extent.x[0], extent.y[0]], [extent.x[1], extent.y[1]]])
-          }
+      // Update selection store for linkedBrush
+      if (brushConfig) {
+        const bi = brushInteractionRef.current
+        if (!extent) {
+          bi.end(null)
+        } else if (bi.brush === "xBrush") {
+          bi.end(extent.x)
+        } else if (bi.brush === "yBrush") {
+          bi.end(extent.y)
+        } else {
+          bi.end([
+            [extent.x[0], extent.y[0]],
+            [extent.x[1], extent.y[1]]
+          ])
         }
-      },
-      [userOnBrush, onObservation, chartId, brushConfig]
-    )
+      }
+    },
+    [userOnBrush, onObservation, chartId, brushConfig]
+  )
 
-    // `[]` deps so the handle stays referentially stable across renders —
-    // see `useFrameImperativeHandle` for the regression class this
-    // prevents (callback refs that pre-seed data re-firing their seed
-    // on every parent re-render).
-    useImperativeHandle(ref, () => ({
+  // `[]` deps so the handle stays referentially stable across renders —
+  // see `useFrameImperativeHandle` for the regression class this
+  // prevents (callback refs that pre-seed data re-firing their seed
+  // on every parent re-render).
+  useImperativeHandle(
+    ref,
+    () => ({
       push: (point) => frameRef.current?.push(point),
       pushMany: (points) => frameRef.current?.pushMany(points),
       remove: (id) => frameRef.current?.remove(id) ?? [],
@@ -396,99 +443,125 @@ export const RealtimeHistogram = forwardRef(
       clear: () => frameRef.current?.clear(),
       getData: () => frameRef.current?.getData() ?? [],
       getScales: () => frameRef.current?.getScales() ?? null
-    }), [])
+    }),
+    []
+  )
 
-    // ── Loading / empty states (computed early, returned after all hooks) ───
-    const loadingEl = renderLoadingState(loading, resolvedSize[0], resolvedSize[1], loadingContent)
-    const emptyEl = !loadingEl ? renderEmptyState(data, resolvedSize[0], resolvedSize[1], emptyContent) : null
+  // ── Loading / empty states (computed early, returned after all hooks) ───
+  const loadingEl = renderLoadingState(
+    loading,
+    resolvedSize[0],
+    resolvedSize[1],
+    loadingContent
+  )
+  const emptyEl = !loadingEl
+    ? renderEmptyState(data, resolvedSize[0], resolvedSize[1], emptyContent)
+    : null
 
-    const barStyle: BarStyle = {}
-    if (fill != null) barStyle.fill = fill
-    if (stroke != null) barStyle.stroke = stroke
-    if (strokeWidth != null) barStyle.strokeWidth = strokeWidth
-    if (opacity != null) barStyle.opacity = opacity
-    if (gap != null) barStyle.gap = gap
+  const barStyle: BarStyle = {}
+  if (fill != null) barStyle.fill = fill
+  if (stroke != null) barStyle.stroke = stroke
+  if (strokeWidth != null) barStyle.strokeWidth = strokeWidth
+  if (opacity != null) barStyle.opacity = opacity
+  if (gap != null) barStyle.gap = gap
 
-    const resolvedClassName = emphasis
-      ? `${className || ""} semiotic-emphasis-${emphasis}`.trim()
-      : className
+  const resolvedClassName = emphasis
+    ? `${className || ""} semiotic-emphasis-${emphasis}`.trim()
+    : className
 
-    const windowSize = resolveRealtimeWindowSize(windowSizeProp, data)
-    const resolvedValueExtent = useMemo(() => {
-      if (direction !== "down") return valueExtent
-      return resolveDownwardHistogramExtent({
-        data: data as TDatum[] | undefined,
-        valueAccessor,
-        timeAccessor,
-        binSize,
-        valueExtent,
-        extentPadding,
-      })
-    }, [direction, data, valueAccessor, timeAccessor, binSize, valueExtent, extentPadding])
+  const windowSize = resolveRealtimeWindowSize(windowSizeProp, data)
+  const resolvedValueExtent = useMemo(() => {
+    if (direction !== "down") return valueExtent
+    return resolveDownwardHistogramExtent({
+      data: data as TDatum[] | undefined,
+      valueAccessor,
+      timeAccessor,
+      binSize,
+      valueExtent,
+      extentPadding
+    })
+  }, [
+    direction,
+    data,
+    valueAccessor,
+    timeAccessor,
+    binSize,
+    valueExtent,
+    extentPadding
+  ])
 
-    // ── Loading / empty guards (deferred to after all hooks) ───────────────
-    if (loadingEl) return loadingEl
-    if (emptyEl) return emptyEl
+  // ── Loading / empty guards (deferred to after all hooks) ───────────────
+  if (loadingEl) return loadingEl
+  if (emptyEl) return emptyEl
 
-    return (
-      <StreamXYFrame
-        ref={frameRef}
-        chartType="bar"
-        runtimeMode="streaming"
-        size={resolvedSize}
-        maxDevicePixelRatio={props.maxDevicePixelRatio}
-        margin={margin}
-        className={resolvedClassName}
-        arrowOfTime={arrowOfTime}
-        windowMode={windowMode}
-        windowSize={windowSize}
-        data={data}
-        timeAccessor={timeAccessor}
-        valueAccessor={valueAccessor}
-        xExtent={timeExtent}
-        yExtent={resolvedValueExtent}
-        extentPadding={extentPadding}
-        binSize={binSize}
-        categoryAccessor={categoryAccessor}
-        barColors={colors}
-        barStyle={barStyle}
-        showAxes={showAxes}
-        background={background}
-        hoverAnnotation={enableHover}
-        tooltipContent={resolvedTooltip}
-        {...buildCustomBehaviorProps({
-          linkedHover,
-          selection,
-          onObservation,
-          forceHoverBehavior: true,
-          mobileInteraction: resolved.mobileInteraction,
-          customHoverBehavior: combinedHoverBehavior as (d: Datum | null) => void,
-        })}
-        annotations={annotations}
-        autoPlaceAnnotations={autoPlaceAnnotations}
-        svgAnnotationRules={svgAnnotationRules}
-        tickFormatTime={tickFormatTime}
-        tickFormatValue={tickFormatValue}
-        decay={decay}
-        pulse={pulse}
-        staleness={staleness}
-        transition={transition}
-        pointIdAccessor={props.pointIdAccessor}
-        legend={legend}
-        legendPosition={legendPosition}
-        brush={normalizedBrush || (linkedBrush ? { dimension: "x" as const } : undefined)}
-        onBrush={(normalizedBrush || linkedBrush) ? combinedOnBrush : undefined}
-      />
-    )
-  }
-) as unknown as {
-  <TDatum extends Datum = Datum>(props: RealtimeHistogramProps<TDatum> & React.RefAttributes<RealtimeFrameHandle>): React.ReactElement | null
+  return (
+    <StreamXYFrame
+      ref={frameRef}
+      chartType="bar"
+      runtimeMode="streaming"
+      size={resolvedSize}
+      maxDevicePixelRatio={props.maxDevicePixelRatio}
+      margin={margin}
+      className={resolvedClassName}
+      arrowOfTime={arrowOfTime}
+      windowMode={windowMode}
+      windowSize={windowSize}
+      data={data}
+      timeAccessor={timeAccessor}
+      valueAccessor={valueAccessor}
+      xExtent={timeExtent}
+      yExtent={resolvedValueExtent}
+      extentPadding={extentPadding}
+      binSize={binSize}
+      categoryAccessor={categoryAccessor}
+      barColors={colors}
+      barStyle={barStyle}
+      showAxes={showAxes}
+      background={background}
+      hoverAnnotation={enableHover}
+      tooltipContent={resolvedTooltip}
+      {...buildCustomBehaviorProps({
+        linkedHover,
+        selection,
+        onObservation,
+        forceHoverBehavior: true,
+        mobileInteraction: resolved.mobileInteraction,
+        customHoverBehavior: combinedHoverBehavior as (d: Datum | null) => void
+      })}
+      annotations={annotations}
+      autoPlaceAnnotations={autoPlaceAnnotations}
+      svgAnnotationRules={svgAnnotationRules}
+      tickFormatTime={tickFormatTime}
+      tickFormatValue={tickFormatValue}
+      decay={decay}
+      pulse={pulse}
+      staleness={staleness}
+      transition={transition}
+      pointIdAccessor={props.pointIdAccessor}
+      legend={legend}
+      legendPosition={legendPosition}
+      brush={
+        normalizedBrush ||
+        (linkedBrush ? { dimension: "x" as const } : undefined)
+      }
+      onBrush={normalizedBrush || linkedBrush ? combinedOnBrush : undefined}
+    />
+  )
+}) as unknown as {
+  <TDatum extends Datum = Datum>(
+    props: RealtimeHistogramProps<TDatum> &
+      React.RefAttributes<RealtimeFrameHandle>
+  ): React.ReactElement | null
   displayName?: string
 }
 RealtimeHistogram.displayName = "RealtimeHistogram"
 
-export interface TemporalHistogramProps<TDatum extends Datum = Datum>
-  extends Omit<RealtimeHistogramProps<TDatum>, "data" | "windowSize" | "windowMode"> {
+export interface TemporalHistogramProps<
+  TDatum extends Datum = Datum
+> extends Omit<
+  RealtimeHistogramProps<TDatum>,
+  "data" | "windowSize" | "windowMode"
+> {
   /** Static data array for a bounded temporal histogram. */
   data: TDatum[]
 }
@@ -498,8 +571,15 @@ export interface TemporalHistogramProps<TDatum extends Datum = Datum>
  * bounded array rather than a ref-driven stream; the realtime push API is not
  * part of this public surface.
  */
-export function TemporalHistogram<TDatum extends Datum = Datum>(props: TemporalHistogramProps<TDatum>) {
-  return <RealtimeHistogram {...(props as RealtimeHistogramProps<TDatum>)} windowMode="growing" />
+export function TemporalHistogram<TDatum extends Datum = Datum>(
+  props: TemporalHistogramProps<TDatum>
+) {
+  return (
+    <RealtimeHistogram
+      {...(props as RealtimeHistogramProps<TDatum>)}
+      windowMode="growing"
+    />
+  )
 }
 TemporalHistogram.displayName = "TemporalHistogram"
 
@@ -509,4 +589,5 @@ TemporalHistogram.displayName = "TemporalHistogram"
 export const RealtimeTemporalHistogram = RealtimeHistogram
 /** @deprecated Use `RealtimeHistogramProps` instead. Same component, just the
  *  pre-rename type alias. */
-export type RealtimeTemporalHistogramProps<TDatum extends Datum = Datum> = RealtimeHistogramProps<TDatum>
+export type RealtimeTemporalHistogramProps<TDatum extends Datum = Datum> =
+  RealtimeHistogramProps<TDatum>

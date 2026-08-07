@@ -19,10 +19,7 @@ export class IncrementalExtent {
     }
   }
 
-  recalculate<T>(
-    values: Iterable<T>,
-    accessor?: (v: T) => number
-  ): void {
+  recalculate<T>(values: Iterable<T>, accessor?: (v: T) => number): void {
     this._min = Infinity
     this._max = -Infinity
     for (const v of values) {

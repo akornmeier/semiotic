@@ -8,7 +8,10 @@ export function getMinMax(values: ReadonlyArray<number>): [number, number] {
   return [min, max]
 }
 
-export function getMin(values: ReadonlyArray<number>, fallback = Infinity): number {
+export function getMin(
+  values: ReadonlyArray<number>,
+  fallback = Infinity
+): number {
   let min = fallback
   for (const value of values) {
     if (value < min) min = value
@@ -16,7 +19,10 @@ export function getMin(values: ReadonlyArray<number>, fallback = Infinity): numb
   return min
 }
 
-export function getMax(values: ReadonlyArray<number>, fallback = -Infinity): number {
+export function getMax(
+  values: ReadonlyArray<number>,
+  fallback = -Infinity
+): number {
   let max = fallback
   for (const value of values) {
     if (value > max) max = value

@@ -1,6 +1,10 @@
 import { scaleLinear } from "d3-scale"
 import { buildRectNode } from "../SceneGraph"
-import type { OrdinalSceneNode, OrdinalLayout, TrapezoidSceneNode } from "../ordinalTypes"
+import type {
+  OrdinalSceneNode,
+  OrdinalLayout,
+  TrapezoidSceneNode
+} from "../ordinalTypes"
 import type { OrdinalSceneContext } from "./types"
 import type { Datum } from "../../charts/shared/datumTypes"
 
@@ -27,7 +31,10 @@ import type { Datum } from "../../charts/shared/datumTypes"
  * NOTE: FunnelChart HOC uses projection="horizontal" so the ordinal band
  * scale maps to layout.height (y-axis). col.x = y-position, col.width = band height.
  */
-export function buildFunnelScene(ctx: OrdinalSceneContext, layout: OrdinalLayout): OrdinalSceneNode[] {
+export function buildFunnelScene(
+  ctx: OrdinalSceneContext,
+  layout: OrdinalLayout
+): OrdinalSceneNode[] {
   const { columns, getR, getStack, resolvePieceStyle } = ctx
   const nodes: OrdinalSceneNode[] = []
   const centerX = layout.width / 2
@@ -35,7 +42,7 @@ export function buildFunnelScene(ctx: OrdinalSceneContext, layout: OrdinalLayout
 
   // Get steps in ordinal domain order (top to bottom)
   const domain = ctx.scales.o.domain()
-  const orderedColumns = domain.map(name => columns[name]).filter(Boolean)
+  const orderedColumns = domain.map((name) => columns[name]).filter(Boolean)
   if (orderedColumns.length === 0) return nodes
 
   // Discover category keys (from stackBy/groupBy accessor)
@@ -50,11 +57,12 @@ export function buildFunnelScene(ctx: OrdinalSceneContext, layout: OrdinalLayout
       }
     }
   }
-  const hasMultipleCategories = categoryKeys.length > 1 && categoryKeys[0] !== "_default"
+  const hasMultipleCategories =
+    categoryKeys.length > 1 && categoryKeys[0] !== "_default"
 
   // Compute per-step, per-category aggregated values
   interface StepData {
-    col: typeof orderedColumns[0]
+    col: (typeof orderedColumns)[0]
     groups: Map<string, { total: number; pieces: Datum[] }>
     stepTotal: number
   }
@@ -110,13 +118,18 @@ export function buildFunnelScene(ctx: OrdinalSceneContext, layout: OrdinalLayout
   // Width scale — single-category bars span up to ~90% of full width (centered),
   // multi-category bars span up to ~95% of half-width (one side of center axis)
   const halfWidth = centerX
-  const maxBarWidth = hasMultipleCategories ? halfWidth * 0.95 : layout.width * 0.9
-  const widthScale = scaleLinear().domain([0, globalMax]).range([0, maxBarWidth])
+  const maxBarWidth = hasMultipleCategories
+    ? halfWidth * 0.95
+    : layout.width * 0.9
+  const widthScale = scaleLinear()
+    .domain([0, globalMax])
+    .range([0, maxBarWidth])
 
   const connectorOpacity = ctx.config.connectorOpacity ?? 0.3
   const barHeightRatio = 0.55
 
-  let prevBars: Map<string, { x: number; y: number; w: number; h: number }> = new Map()
+  let prevBars: Map<string, { x: number; y: number; w: number; h: number }> =
+    new Map()
 
   for (let si = 0; si < steps.length; si++) {
     const step = steps[si]
@@ -128,7 +141,10 @@ export function buildFunnelScene(ctx: OrdinalSceneContext, layout: OrdinalLayout
     const barH = rowH * barHeightRatio
     const barY = rowY + (rowH - barH) / 2
 
-    const currentBars = new Map<string, { x: number; y: number; w: number; h: number }>()
+    const currentBars = new Map<
+      string,
+      { x: number; y: number; w: number; h: number }
+    >()
 
     if (!hasMultipleCategories) {
       // Single category: centered bar
@@ -142,7 +158,7 @@ export function buildFunnelScene(ctx: OrdinalSceneContext, layout: OrdinalLayout
       const datum = step.groups.get(catKey)?.pieces[0] ?? col.pieceData[0]
       const styleKey = isRealCategory ? catKey : col.name
       const style = resolvePieceStyle(datum, styleKey)
-      const pct = firstStepTotal > 0 ? (val / firstStepTotal * 100) : 0
+      const pct = firstStepTotal > 0 ? (val / firstStepTotal) * 100 : 0
 
       const labelData: Datum = {
         ...datum,
@@ -150,7 +166,7 @@ export function buildFunnelScene(ctx: OrdinalSceneContext, layout: OrdinalLayout
         __funnelPercent: pct,
         __funnelStep: col.name,
         __funnelIsFirstStep: isFirstStep,
-        category: isRealCategory ? catKey : col.name,
+        category: isRealCategory ? catKey : col.name
       }
 
       if (showLabels) {
@@ -163,7 +179,9 @@ export function buildFunnelScene(ctx: OrdinalSceneContext, layout: OrdinalLayout
         labelData.__funnelBarW = barW
       }
 
-      nodes.push(buildRectNode(barX, barY, barW, barH, style, labelData, styleKey))
+      nodes.push(
+        buildRectNode(barX, barY, barW, barH, style, labelData, styleKey)
+      )
       currentBars.set(catKey, { x: barX, y: barY, w: barW, h: barH })
     } else {
       // Multi-category: mirror around center
@@ -191,7 +209,7 @@ export function buildFunnelScene(ctx: OrdinalSceneContext, layout: OrdinalLayout
 
         const style = resolvePieceStyle(group.pieces[0], catKey)
         const catFirstTotal = catFirstTotals.get(catKey) ?? group.total
-        const pct = catFirstTotal > 0 ? (group.total / catFirstTotal * 100) : 0
+        const pct = catFirstTotal > 0 ? (group.total / catFirstTotal) * 100 : 0
 
         const labelData: Datum = {
           ...group.pieces[0],
@@ -201,7 +219,7 @@ export function buildFunnelScene(ctx: OrdinalSceneContext, layout: OrdinalLayout
           __funnelIsFirstStep: isFirstStep,
           __aggregateValue: group.total,
           __pieceCount: group.pieces.length,
-          category: catKey,
+          category: catKey
         }
 
         if (showLabels) {
@@ -218,7 +236,9 @@ export function buildFunnelScene(ctx: OrdinalSceneContext, layout: OrdinalLayout
           labelData.__funnelBarW = barW
         }
 
-        nodes.push(buildRectNode(barX, barY, barW, barH, style, labelData, catKey))
+        nodes.push(
+          buildRectNode(barX, barY, barW, barH, style, labelData, catKey)
+        )
         currentBars.set(catKey, { x: barX, y: barY, w: barW, h: barH })
       }
     }
@@ -244,15 +264,15 @@ export function buildFunnelScene(ctx: OrdinalSceneContext, layout: OrdinalLayout
             [prev.x, prev.y + prev.h],
             [prev.x + prev.w, prev.y + prev.h],
             [curr.x + curr.w, curr.y],
-            [curr.x, curr.y],
+            [curr.x, curr.y]
           ],
           style: {
             // Funnel connector body: step fill > theme secondary > hardcoded #999.
             fill: style.fill || ctx.config.themeSemantic?.secondary || "#999",
-            opacity: connectorOpacity,
+            opacity: connectorOpacity
           },
           datum: step.groups.get(key)?.pieces[0] ?? col.pieceData[0],
-          category: key === "_default" ? col.name : key,
+          category: key === "_default" ? col.name : key
         }
         nodes.push(trapezoid)
       }

@@ -7,7 +7,7 @@ import {
   AGG_LOWER,
   AGG_UPPER,
   AGG_COUNT,
-  AGG_PARTIAL,
+  AGG_PARTIAL
 } from "./aggregate"
 
 describe("createAccumulator", () => {
@@ -52,10 +52,18 @@ describe("aggregatedRows", () => {
     const acc = createAccumulator({ size: 10 })!
     acc.push(2, 10)
     acc.push(6, 20)
-    expect(aggregatedRows(acc, { size: 10, stat: "sum" })[0][AGG_VALUE]).toBe(30)
-    expect(aggregatedRows(acc, { size: 10, stat: "max" })[0][AGG_VALUE]).toBe(20)
-    expect(aggregatedRows(acc, { size: 10, stat: "min" })[0][AGG_VALUE]).toBe(10)
-    expect(aggregatedRows(acc, { size: 10, stat: "count" })[0][AGG_VALUE]).toBe(2)
+    expect(aggregatedRows(acc, { size: 10, stat: "sum" })[0][AGG_VALUE]).toBe(
+      30
+    )
+    expect(aggregatedRows(acc, { size: 10, stat: "max" })[0][AGG_VALUE]).toBe(
+      20
+    )
+    expect(aggregatedRows(acc, { size: 10, stat: "min" })[0][AGG_VALUE]).toBe(
+      10
+    )
+    expect(aggregatedRows(acc, { size: 10, stat: "count" })[0][AGG_VALUE]).toBe(
+      2
+    )
   })
 
   it("emits band bounds only when a band is configured", () => {
@@ -70,7 +78,12 @@ describe("aggregatedRows", () => {
     expect(minmax[AGG_LOWER]).toBe(10)
     expect(minmax[AGG_UPPER]).toBe(20)
 
-    const stddev = aggregatedRows(acc, { size: 10, stat: "mean", band: "stddev", sigma: 1 })[0]
+    const stddev = aggregatedRows(acc, {
+      size: 10,
+      stat: "mean",
+      band: "stddev",
+      sigma: 1
+    })[0]
     // mean 15, population σ of {10,20} = 5
     expect(stddev[AGG_LOWER]).toBeCloseTo(10, 9)
     expect(stddev[AGG_UPPER]).toBeCloseTo(20, 9)

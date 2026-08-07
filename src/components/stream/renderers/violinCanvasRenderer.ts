@@ -1,4 +1,9 @@
-import type { OrdinalSceneNode, OrdinalScales, OrdinalLayout, ViolinSceneNode } from "../ordinalTypes"
+import type {
+  OrdinalSceneNode,
+  OrdinalScales,
+  OrdinalLayout,
+  ViolinSceneNode
+} from "../ordinalTypes"
 import { resolveCSSColor } from "./resolveCSSColor"
 import { resolveCanvasFill } from "./canvasRenderHelpers"
 
@@ -8,7 +13,9 @@ export const violinCanvasRenderer = (
   _scales: OrdinalScales,
   _layout: OrdinalLayout
 ): void => {
-  const violinNodes = nodes.filter((n): n is ViolinSceneNode => n.type === "violin")
+  const violinNodes = nodes.filter(
+    (n): n is ViolinSceneNode => n.type === "violin"
+  )
 
   for (const node of violinNodes) {
     ctx.save()
@@ -26,7 +33,8 @@ export const violinCanvasRenderer = (
 
     ctx.globalAlpha = 1
     if (node.style.stroke && node.style.stroke !== "none") {
-      ctx.strokeStyle = resolveCSSColor(ctx, node.style.stroke) || node.style.stroke
+      ctx.strokeStyle =
+        resolveCSSColor(ctx, node.style.stroke) || node.style.stroke
       ctx.lineWidth = node.style.strokeWidth || 1
       ctx.stroke(path)
     }

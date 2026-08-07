@@ -14,14 +14,16 @@ function makeConfig(overrides: Partial<PipelineConfig> = {}): PipelineConfig {
 
 describe("PipelineStore — Streaming Heatmap", () => {
   it("produces heatcell nodes with count aggregation", () => {
-    const store = new PipelineStore(makeConfig({
-      heatmapAggregation: "count",
-      heatmapXBins: 5,
-      heatmapYBins: 5,
-      xAccessor: "x",
-      yAccessor: "y",
-      valueAccessor: "value"
-    }))
+    const store = new PipelineStore(
+      makeConfig({
+        heatmapAggregation: "count",
+        heatmapXBins: 5,
+        heatmapYBins: 5,
+        xAccessor: "x",
+        yAccessor: "y",
+        valueAccessor: "value"
+      })
+    )
 
     // Push data clustered in a few bins
     const data = [
@@ -33,7 +35,7 @@ describe("PipelineStore — Streaming Heatmap", () => {
     store.ingest({ inserts: data, bounded: false })
     store.computeScene({ width: 100, height: 100 })
 
-    const heatcells = store.scene.filter(n => n.type === "heatcell")
+    const heatcells = store.scene.filter((n) => n.type === "heatcell")
     expect(heatcells.length).toBeGreaterThan(0)
 
     // Each cell should have count in datum
@@ -43,14 +45,16 @@ describe("PipelineStore — Streaming Heatmap", () => {
   })
 
   it("produces heatcell nodes with sum aggregation", () => {
-    const store = new PipelineStore(makeConfig({
-      heatmapAggregation: "sum",
-      heatmapXBins: 5,
-      heatmapYBins: 5,
-      xAccessor: "x",
-      yAccessor: "y",
-      valueAccessor: "value"
-    }))
+    const store = new PipelineStore(
+      makeConfig({
+        heatmapAggregation: "sum",
+        heatmapXBins: 5,
+        heatmapYBins: 5,
+        xAccessor: "x",
+        yAccessor: "y",
+        valueAccessor: "value"
+      })
+    )
 
     // Two points at the same coordinates share a bin; third point is distant
     const data = [
@@ -61,7 +65,7 @@ describe("PipelineStore — Streaming Heatmap", () => {
     store.ingest({ inserts: data, bounded: false })
     store.computeScene({ width: 100, height: 100 })
 
-    const heatcells = store.scene.filter(n => n.type === "heatcell")
+    const heatcells = store.scene.filter((n) => n.type === "heatcell")
     expect(heatcells.length).toBeGreaterThan(0)
 
     // Verify all data points are accounted for and sum aggregation is correct
@@ -79,14 +83,16 @@ describe("PipelineStore — Streaming Heatmap", () => {
   })
 
   it("produces heatcell nodes with mean aggregation", () => {
-    const store = new PipelineStore(makeConfig({
-      heatmapAggregation: "mean",
-      heatmapXBins: 5,
-      heatmapYBins: 5,
-      xAccessor: "x",
-      yAccessor: "y",
-      valueAccessor: "value"
-    }))
+    const store = new PipelineStore(
+      makeConfig({
+        heatmapAggregation: "mean",
+        heatmapXBins: 5,
+        heatmapYBins: 5,
+        xAccessor: "x",
+        yAccessor: "y",
+        valueAccessor: "value"
+      })
+    )
 
     // Two identical-coordinate points share a bin; verify mean = (10+20)/2 = 15
     const data = [
@@ -97,7 +103,7 @@ describe("PipelineStore — Streaming Heatmap", () => {
     store.ingest({ inserts: data, bounded: false })
     store.computeScene({ width: 100, height: 100 })
 
-    const heatcells = store.scene.filter(n => n.type === "heatcell")
+    const heatcells = store.scene.filter((n) => n.type === "heatcell")
     expect(heatcells.length).toBeGreaterThan(0)
 
     // Verify aggregation values across all cells
@@ -105,31 +111,38 @@ describe("PipelineStore — Streaming Heatmap", () => {
     expect(totalCount).toBe(3) // all 3 data points accounted for
 
     // For mean aggregation, a cell with count > 1 should have a mean value
-    const multiCell = heatcells.find(c => (c.datum?.count ?? 0) > 1)
+    const multiCell = heatcells.find((c) => (c.datum?.count ?? 0) > 1)
     if (multiCell) {
       // cell.value = sum / count (mean aggregation)
-      expect(multiCell.datum!.value).toBeCloseTo(multiCell.datum!.sum / multiCell.datum!.count, 5)
+      expect(multiCell.datum!.value).toBeCloseTo(
+        multiCell.datum!.sum / multiCell.datum!.count,
+        5
+      )
     }
   })
 
   it("produces no cells for empty data", () => {
-    const store = new PipelineStore(makeConfig({
-      heatmapAggregation: "count",
-      heatmapXBins: 5,
-      heatmapYBins: 5
-    }))
+    const store = new PipelineStore(
+      makeConfig({
+        heatmapAggregation: "count",
+        heatmapXBins: 5,
+        heatmapYBins: 5
+      })
+    )
 
     store.computeScene({ width: 100, height: 100 })
     expect(store.scene.length).toBe(0)
   })
 
   it("falls back to bounded heatmap when no aggregation specified", () => {
-    const store = new PipelineStore(makeConfig({
-      // No heatmapAggregation — uses bounded heatmap path
-      xAccessor: "x",
-      yAccessor: "y",
-      valueAccessor: "value"
-    }))
+    const store = new PipelineStore(
+      makeConfig({
+        // No heatmapAggregation — uses bounded heatmap path
+        xAccessor: "x",
+        yAccessor: "y",
+        valueAccessor: "value"
+      })
+    )
 
     const data = [
       { x: 0, y: 0, value: 1 },
@@ -140,20 +153,22 @@ describe("PipelineStore — Streaming Heatmap", () => {
     store.ingest({ inserts: data, bounded: true })
     store.computeScene({ width: 100, height: 100 })
 
-    const heatcells = store.scene.filter(n => n.type === "heatcell")
+    const heatcells = store.scene.filter((n) => n.type === "heatcell")
     expect(heatcells.length).toBe(4)
   })
 
   it("heatcell nodes include showValues and value when showValues enabled", () => {
-    const store = new PipelineStore(makeConfig({
-      heatmapAggregation: "count",
-      heatmapXBins: 5,
-      heatmapYBins: 5,
-      xAccessor: "x",
-      yAccessor: "y",
-      valueAccessor: "value",
-      showValues: true
-    }))
+    const store = new PipelineStore(
+      makeConfig({
+        heatmapAggregation: "count",
+        heatmapXBins: 5,
+        heatmapYBins: 5,
+        xAccessor: "x",
+        yAccessor: "y",
+        valueAccessor: "value",
+        showValues: true
+      })
+    )
 
     const data = [
       { x: 1, y: 1, value: 10 },
@@ -163,7 +178,7 @@ describe("PipelineStore — Streaming Heatmap", () => {
     store.ingest({ inserts: data, bounded: false })
     store.computeScene({ width: 100, height: 100 })
 
-    const heatcells = store.scene.filter(n => n.type === "heatcell")
+    const heatcells = store.scene.filter((n) => n.type === "heatcell")
     expect(heatcells.length).toBeGreaterThan(0)
 
     for (const cell of heatcells) {
@@ -174,14 +189,16 @@ describe("PipelineStore — Streaming Heatmap", () => {
   })
 
   it("heatcell nodes omit showValues fields when showValues not set", () => {
-    const store = new PipelineStore(makeConfig({
-      heatmapAggregation: "count",
-      heatmapXBins: 5,
-      heatmapYBins: 5,
-      xAccessor: "x",
-      yAccessor: "y",
-      valueAccessor: "value"
-    }))
+    const store = new PipelineStore(
+      makeConfig({
+        heatmapAggregation: "count",
+        heatmapXBins: 5,
+        heatmapYBins: 5,
+        xAccessor: "x",
+        yAccessor: "y",
+        valueAccessor: "value"
+      })
+    )
 
     const data = [
       { x: 1, y: 1, value: 10 },
@@ -190,7 +207,7 @@ describe("PipelineStore — Streaming Heatmap", () => {
     store.ingest({ inserts: data, bounded: false })
     store.computeScene({ width: 100, height: 100 })
 
-    const heatcells = store.scene.filter(n => n.type === "heatcell")
+    const heatcells = store.scene.filter((n) => n.type === "heatcell")
     expect(heatcells.length).toBeGreaterThan(0)
 
     for (const cell of heatcells) {
@@ -201,14 +218,16 @@ describe("PipelineStore — Streaming Heatmap", () => {
   })
 
   it("cell dimensions respect bin count", () => {
-    const store = new PipelineStore(makeConfig({
-      heatmapAggregation: "count",
-      heatmapXBins: 10,
-      heatmapYBins: 10,
-      xAccessor: "x",
-      yAccessor: "y",
-      valueAccessor: "value"
-    }))
+    const store = new PipelineStore(
+      makeConfig({
+        heatmapAggregation: "count",
+        heatmapXBins: 10,
+        heatmapYBins: 10,
+        xAccessor: "x",
+        yAccessor: "y",
+        valueAccessor: "value"
+      })
+    )
 
     // Spread data across the range
     const data = Array.from({ length: 50 }, (_, i) => ({
@@ -219,7 +238,7 @@ describe("PipelineStore — Streaming Heatmap", () => {
     store.ingest({ inserts: data, bounded: false })
     store.computeScene({ width: 200, height: 200 })
 
-    const heatcells = store.scene.filter(n => n.type === "heatcell")
+    const heatcells = store.scene.filter((n) => n.type === "heatcell")
     expect(heatcells.length).toBeGreaterThan(0)
 
     // Each cell should have width = 200/10 = 20

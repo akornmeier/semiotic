@@ -150,9 +150,18 @@ export type { AnnotationAnchor } from "../realtime/types"
 // or surfacing staleness bands instead of binary live/stale (future).
 // Imported locally because `annotationFreshnessFor` wraps it.
 import { bandFromAge } from "../realtime/lifecycleBands"
-import type { LifecycleBand, LifecycleBandThresholds } from "../realtime/lifecycleBands"
-export { bandFromAge, DEFAULT_LIFECYCLE_THRESHOLDS } from "../realtime/lifecycleBands"
-export type { LifecycleBand, LifecycleBandThresholds } from "../realtime/lifecycleBands"
+import type {
+  LifecycleBand,
+  LifecycleBandThresholds
+} from "../realtime/lifecycleBands"
+export {
+  bandFromAge,
+  DEFAULT_LIFECYCLE_THRESHOLDS
+} from "../realtime/lifecycleBands"
+export type {
+  LifecycleBand,
+  LifecycleBandThresholds
+} from "../realtime/lifecycleBands"
 
 /**
  * Editorial standing of an annotation in a multiplayer conversation —
@@ -166,7 +175,11 @@ export type { LifecycleBand, LifecycleBandThresholds } from "../realtime/lifecyc
  * - `"disputed"` — contested; under review.
  * - `"retracted"` — withdrawn; treat like an expired note.
  */
-export type AnnotationStatus = "proposed" | "accepted" | "disputed" | "retracted"
+export type AnnotationStatus =
+  | "proposed"
+  | "accepted"
+  | "disputed"
+  | "retracted"
 
 /**
  * Lifecycle state for an annotation. Lives on `annotation.lifecycle`.
@@ -293,8 +306,8 @@ export function withCurrentProvenance<T extends object>(
     provenance: {
       ...existing,
       ...rest,
-      createdAt: rest.createdAt ?? existing?.createdAt ?? currentTimestamp(),
-    },
+      createdAt: rest.createdAt ?? existing?.createdAt ?? currentTimestamp()
+    }
   } as Annotated<T>
 }
 
@@ -419,7 +432,7 @@ export function computeAnnotationFreshness<T>(
     const freshness = annotationFreshnessFor(a, nowMs, options.thresholds)
     return {
       ...a,
-      lifecycle: { ...a.lifecycle, freshness },
+      lifecycle: { ...a.lifecycle, freshness }
     }
   })
 }
@@ -453,14 +466,14 @@ const DEFAULT_OPACITY: Record<AnnotationFreshness, number | null> = {
   fresh: null,
   aging: 0.55,
   stale: 0.35,
-  expired: 0.2,
+  expired: 0.2
 }
 
 const DEFAULT_DASHARRAY: Record<AnnotationFreshness, string | null> = {
   fresh: null,
   aging: null,
   stale: "4 4",
-  expired: "2 4",
+  expired: "2 4"
 }
 
 function pick<V>(
@@ -497,11 +510,19 @@ export function applyAnnotationLifecycle<T>(
 
   const out: Annotated<T>[] = []
   for (const annotation of annotations) {
-    const freshness = annotationFreshnessFor(annotation, nowMs, options.thresholds)
+    const freshness = annotationFreshnessFor(
+      annotation,
+      nowMs,
+      options.thresholds
+    )
     if (freshness === "expired" && !showExpired) continue
 
     const opacity = pick(options.opacity, DEFAULT_OPACITY, freshness)
-    const dashArray = pick(options.strokeDasharray, DEFAULT_DASHARRAY, freshness)
+    const dashArray = pick(
+      options.strokeDasharray,
+      DEFAULT_DASHARRAY,
+      freshness
+    )
     const suffix = options.labelSuffix?.[freshness]
 
     const next: Annotated<T> & {
@@ -511,7 +532,7 @@ export function applyAnnotationLifecycle<T>(
       anchor?: AnnotationAnchor
     } = {
       ...annotation,
-      lifecycle: { ...annotation.lifecycle, freshness },
+      lifecycle: { ...annotation.lifecycle, freshness }
     }
 
     // Only fill the prop when the caller hasn't already set it on the
@@ -519,7 +540,10 @@ export function applyAnnotationLifecycle<T>(
     if (opacity != null && (next as { opacity?: number }).opacity == null) {
       next.opacity = opacity
     }
-    if (dashArray != null && (next as { strokeDasharray?: string }).strokeDasharray == null) {
+    if (
+      dashArray != null &&
+      (next as { strokeDasharray?: string }).strokeDasharray == null
+    ) {
       next.strokeDasharray = dashArray
     }
     if (suffix && typeof (next as { label?: string }).label === "string") {
@@ -531,7 +555,10 @@ export function applyAnnotationLifecycle<T>(
     // not `ann.lifecycle.anchor`) picks up the requested mode. The
     // top-level field still wins if a caller set it explicitly.
     const lifecycleAnchor = annotation.lifecycle?.anchor
-    if (lifecycleAnchor && (next as { anchor?: AnnotationAnchor }).anchor == null) {
+    if (
+      lifecycleAnchor &&
+      (next as { anchor?: AnnotationAnchor }).anchor == null
+    ) {
       next.anchor = lifecycleAnchor
     }
 
@@ -579,21 +606,21 @@ const DEFAULT_STATUS_OPACITY: Record<AnnotationStatus, number | null> = {
   proposed: 0.7,
   accepted: null,
   disputed: 0.7,
-  retracted: 0.25,
+  retracted: 0.25
 }
 
 const DEFAULT_STATUS_DASHARRAY: Record<AnnotationStatus, string | null> = {
   proposed: "3 3",
   accepted: null,
   disputed: "2 3",
-  retracted: "2 4",
+  retracted: "2 4"
 }
 
 const DEFAULT_STATUS_SUFFIX: Record<AnnotationStatus, string> = {
   proposed: " (proposed)",
   accepted: "",
   disputed: " (?)",
-  retracted: "",
+  retracted: ""
 }
 
 function pickStatus<V>(
@@ -622,11 +649,13 @@ export function filterAnnotationsByStatus<T>(
   const supersededIds = new Set<string>()
   for (const a of annotations) {
     const target = a?.lifecycle?.supersedes
-    if (target && a?.lifecycle?.status !== "retracted") supersededIds.add(target)
+    if (target && a?.lifecycle?.status !== "retracted")
+      supersededIds.add(target)
   }
 
   return annotations.filter((annotation) => {
-    if (annotation?.lifecycle?.status === "retracted" && !showRetracted) return false
+    if (annotation?.lifecycle?.status === "retracted" && !showRetracted)
+      return false
     const myId = annotation?.provenance?.stableId
     return !(myId && supersededIds.has(myId) && !showSuperseded)
   })
@@ -666,9 +695,18 @@ export function applyAnnotationStatus<T>(
       continue
     }
 
-    const opacityFactor = pickStatus(options.opacity, DEFAULT_STATUS_OPACITY, status)
-    const dashArray = pickStatus(options.strokeDasharray, DEFAULT_STATUS_DASHARRAY, status)
-    const suffix = options.labelSuffix?.[status] ?? DEFAULT_STATUS_SUFFIX[status]
+    const opacityFactor = pickStatus(
+      options.opacity,
+      DEFAULT_STATUS_OPACITY,
+      status
+    )
+    const dashArray = pickStatus(
+      options.strokeDasharray,
+      DEFAULT_STATUS_DASHARRAY,
+      status
+    )
+    const suffix =
+      options.labelSuffix?.[status] ?? DEFAULT_STATUS_SUFFIX[status]
 
     const next: Annotated<T> & {
       opacity?: number
@@ -677,12 +715,16 @@ export function applyAnnotationStatus<T>(
     } = { ...annotation }
 
     if (opacityFactor != null) {
-      const existing = typeof (next as { opacity?: number }).opacity === "number"
-        ? (next as { opacity: number }).opacity
-        : 1
+      const existing =
+        typeof (next as { opacity?: number }).opacity === "number"
+          ? (next as { opacity: number }).opacity
+          : 1
       next.opacity = existing * opacityFactor
     }
-    if (dashArray != null && (next as { strokeDasharray?: string }).strokeDasharray == null) {
+    if (
+      dashArray != null &&
+      (next as { strokeDasharray?: string }).strokeDasharray == null
+    ) {
       next.strokeDasharray = dashArray
     }
     if (suffix && typeof (next as { label?: string }).label === "string") {

@@ -53,7 +53,10 @@ export class GeoParticlePool {
     }
   }
 
-  spawn(lineIndex: number, random: () => number = Math.random): GeoParticle | null {
+  spawn(
+    lineIndex: number,
+    random: () => number = Math.random
+  ): GeoParticle | null {
     for (let i = 0; i < this.capacity; i++) {
       const p = this.particles[i]
       if (!p.active) {
@@ -111,7 +114,10 @@ export class GeoParticlePool {
   countForLine(lineIndex: number): number {
     let count = 0
     for (let i = 0; i < this.capacity; i++) {
-      if (this.particles[i].active && this.particles[i].lineIndex === lineIndex) {
+      if (
+        this.particles[i].active &&
+        this.particles[i].lineIndex === lineIndex
+      ) {
         count++
       }
     }
@@ -146,7 +152,10 @@ function polylineLength(path: [number, number][]): number {
   return len
 }
 
-function evaluatePolyline(path: [number, number][], dist: number): PolylinePoint {
+function evaluatePolyline(
+  path: [number, number][],
+  dist: number
+): PolylinePoint {
   let accumulated = 0
   for (let i = 1; i < path.length; i++) {
     const dx = path[i][0] - path[i - 1][0]

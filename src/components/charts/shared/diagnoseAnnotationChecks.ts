@@ -2,7 +2,7 @@ import { annotationBudget } from "../../recipes/annotationDensity"
 import {
   annotationDrawsConnector,
   annotationType,
-  isNoteAnnotation,
+  isNoteAnnotation
 } from "./annotationTypes"
 import type { Datum } from "./datumTypes"
 import type { Diagnosis } from "./diagnoseTypes"
@@ -31,7 +31,8 @@ export function checkInteractiveAnnotationIds(
     out.push({
       severity: "warning",
       code: "ANNOTATION_INTERACTIVE_ID",
-      message: "An interactive widget annotation has no stable id, so its activation cannot be normalized or replayed reliably.",
+      message:
+        "An interactive widget annotation has no stable id, so its activation cannot be normalized or replayed reliably.",
       fix: "Add id, stableId, or provenance.stableId to the widget annotation. Do not identify interactive annotations by array index."
     })
   }
@@ -51,7 +52,9 @@ export function checkAnnotationConnectors(
   props: Datum,
   out: Diagnosis[]
 ): void {
-  const anns = Array.isArray(props.annotations) ? (props.annotations as Datum[]) : null
+  const anns = Array.isArray(props.annotations)
+    ? (props.annotations as Datum[])
+    : null
   if (!anns) return
   for (const a of anns) {
     if (!a || typeof a !== "object") continue
@@ -62,7 +65,12 @@ export function checkAnnotationConnectors(
     const dx = typeof a.dx === "number" ? a.dx : 0
     const dy = typeof a.dy === "number" ? a.dy : 0
     const dist = Math.hypot(dx, dy)
-    const label = typeof a.label === "string" ? a.label : typeof a.title === "string" ? a.title : type
+    const label =
+      typeof a.label === "string"
+        ? a.label
+        : typeof a.title === "string"
+          ? a.title
+          : type
     // `text` never draws a connector; label/callout draw one unless disabled.
     const hasConnector = annotationDrawsConnector(a)
 
@@ -71,14 +79,14 @@ export function checkAnnotationConnectors(
         severity: "warning",
         code: "ANNOTATION_FAR_NO_CONNECTOR",
         message: `Annotation "${label}" sits ~${Math.round(dist)}px from its anchor with no connector — a reader can't tell what it refers to.`,
-        fix: `Add a connector (connector: { end: "arrow" }, the label/callout default) or place the note adjacent to its target (smaller dx/dy).`,
+        fix: `Add a connector (connector: { end: "arrow" }, the label/callout default) or place the note adjacent to its target (smaller dx/dy).`
       })
     } else if (hasConnector && dist > VERY_LONG_CONNECTOR_PX) {
       out.push({
         severity: "warning",
         code: "ANNOTATION_LONG_CONNECTOR",
         message: `Annotation "${label}" uses a very long connector (~${Math.round(dist)}px); prefer placing the note adjacent to its target when space allows.`,
-        fix: `Reduce dx/dy so the note sits near its target, or keep the long connector only if proximity is genuinely infeasible.`,
+        fix: `Reduce dx/dy so the note sits near its target, or keep the long connector only if proximity is genuinely infeasible.`
       })
     }
   }
@@ -94,7 +102,9 @@ export function checkAnnotationDensity(
   props: Datum,
   out: Diagnosis[]
 ): void {
-  const anns = Array.isArray(props.annotations) ? (props.annotations as Datum[]) : null
+  const anns = Array.isArray(props.annotations)
+    ? (props.annotations as Datum[])
+    : null
   if (!anns) return
 
   const noteCount = anns.filter(isNoteAnnotation).length
@@ -109,6 +119,6 @@ export function checkAnnotationDensity(
     severity: "warning",
     code: "ANNOTATION_DENSITY",
     message: `${noteCount} note annotations on a ${width}×${height} chart exceed the ~${budget} notes the plot area carries comfortably — the chart may read as cluttered.`,
-    fix: `Mark the essential notes emphasis: "primary" and let density management shed the rest (autoPlaceAnnotations: { density: true }), enable progressive disclosure to reveal secondary notes on hover, or give the chart more room.`,
+    fix: `Mark the essential notes emphasis: "primary" and let density management shed the rest (autoPlaceAnnotations: { density: true }), enable progressive disclosure to reveal secondary notes on hover, or give the chart more room.`
   })
 }

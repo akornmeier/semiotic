@@ -6,7 +6,9 @@ import { createStore } from "./createStore"
 describe("createStore", () => {
   it("ignores updater objects with only inherited enumerable keys", () => {
     type State = { count: number }
-    let setState: ((updater: (current: State) => Partial<State>) => void) | undefined
+    let setState:
+      | ((updater: (current: State) => Partial<State>) => void)
+      | undefined
 
     const [Provider, useStore] = createStore<State>((set) => {
       setState = set

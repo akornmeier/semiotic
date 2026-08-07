@@ -7,28 +7,32 @@ import type { ChartConfig } from "./serverChartConfigShared"
 export const heatmap: ChartConfig = {
   frameType: "xy",
   buildProps: (data, _colorBy, colorScheme, common, rest) => {
-    const frameProps = rest.frameProps && typeof rest.frameProps === "object"
-      ? rest.frameProps as Record<string, unknown>
-      : undefined
+    const frameProps =
+      rest.frameProps && typeof rest.frameProps === "object"
+        ? (rest.frameProps as Record<string, unknown>)
+        : undefined
     const borderWidth = Number.isFinite(rest.cellBorderWidth)
       ? Math.max(0, rest.cellBorderWidth as number)
       : 1
     const cellStyle = () => ({
       stroke: (rest.cellBorderColor as string | undefined) ?? "#fff",
-      strokeWidth: borderWidth,
+      strokeWidth: borderWidth
     })
-    const frameColorScheme = typeof frameProps?.colorScheme === "string"
-      ? frameProps.colorScheme
-      : undefined
+    const frameColorScheme =
+      typeof frameProps?.colorScheme === "string"
+        ? frameProps.colorScheme
+        : undefined
     const effectiveColorScheme = frameColorScheme ?? colorScheme
-    const hasFrameScaleOverride = frameProps != null && Object.hasOwn(frameProps, "heatmapColorScale")
+    const hasFrameScaleOverride =
+      frameProps != null && Object.hasOwn(frameProps, "heatmapColorScale")
     const frameScale = frameProps?.heatmapColorScale
     const heatmapColorScale = hasFrameScaleOverride
       ? typeof frameScale === "function"
-        ? frameScale as (value: number) => string
+        ? (frameScale as (value: number) => string)
         : undefined
-      : effectiveColorScheme === "custom" && typeof rest.customColorScale === "function"
-        ? rest.customColorScale as (value: number) => string
+      : effectiveColorScheme === "custom" &&
+          typeof rest.customColorScale === "function"
+        ? (rest.customColorScale as (value: number) => string)
         : undefined
     return {
       chartType: "heatmap",
@@ -41,8 +45,10 @@ export const heatmap: ChartConfig = {
       // `frameProps.areaStyle` remains the documented final escape hatch.
       areaStyle: cellStyle,
       ...common,
-      ...(effectiveColorScheme !== undefined && { colorScheme: effectiveColorScheme }),
-      ...(heatmapColorScale && { heatmapColorScale }),
+      ...(effectiveColorScheme !== undefined && {
+        colorScheme: effectiveColorScheme
+      }),
+      ...(heatmapColorScale && { heatmapColorScale })
     }
-  },
+  }
 }

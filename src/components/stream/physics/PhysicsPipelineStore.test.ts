@@ -50,9 +50,7 @@ describe("PhysicsPipelineStore", () => {
 
     engine.spawn(circle("adapter-body"))
     engine.step(1 / 60)
-    expect(engine.readState().map((body) => body.id)).toEqual([
-      "adapter-body"
-    ])
+    expect(engine.readState().map((body) => body.id)).toEqual(["adapter-body"])
   })
 
   it("accepts a custom engine adapter factory without changing store semantics", () => {
@@ -119,7 +117,9 @@ describe("PhysicsPipelineStore", () => {
     store.spawnNow({ ...circle("a"), shape: { type: "circle", radius: 10 } })
     store.spawnNow({ ...circle("b"), shape: { type: "circle", radius: 10 } })
     const snapshot = store.snapshot()
-    for (const body of snapshot.world.bodies as Array<{ bodyCollisions?: boolean }>) {
+    for (const body of snapshot.world.bodies as Array<{
+      bodyCollisions?: boolean
+    }>) {
       delete body.bodyCollisions
     }
 
@@ -681,16 +681,13 @@ describe("PhysicsPipelineStore", () => {
     store.spawnNow(circle("existing", 4, 4))
     const controls = store.controls()
 
-    controls.pushMany(
-      [circle("a"), circle("b"), circle("c")],
-      { pacing: { ratePerSec: 2 }, startAt: 0 }
-    )
+    controls.pushMany([circle("a"), circle("b"), circle("c")], {
+      pacing: { ratePerSec: 2 },
+      startAt: 0
+    })
 
     expect(controls.step(0).spawned).toEqual(["a"])
-    expect(store.readBodies().map((body) => body.id)).toEqual([
-      "existing",
-      "a"
-    ])
+    expect(store.readBodies().map((body) => body.id)).toEqual(["existing", "a"])
     expect(store.queueSize()).toBe(2)
 
     expect(controls.step(0.49).spawned).toEqual([])

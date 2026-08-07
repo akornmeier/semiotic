@@ -9,9 +9,16 @@ import { TooltipProvider } from "../../store/TooltipStore"
 // Track all StreamXYFrame render calls to verify main + overview frames
 const xyFrameRenders: CapturedXYFrameProps[] = []
 vi.mock("../../stream/StreamXYFrame", () => {
-  const ForwardRef = React.forwardRef<Partial<StreamXYFrameHandle>, CapturedXYFrameProps>((props, _ref) => {
+  const ForwardRef = React.forwardRef<
+    Partial<StreamXYFrameHandle>,
+    CapturedXYFrameProps
+  >((props, _ref) => {
     xyFrameRenders.push(props)
-    return <div className="stream-xy-frame"><svg /></div>
+    return (
+      <div className="stream-xy-frame">
+        <svg />
+      </div>
+    )
   })
   return {
     __esModule: true,
@@ -28,14 +35,18 @@ describe("MinimapChart", () => {
     // rAF mock: call callback once then become a no-op to avoid infinite recursion
     // from MinimapChart's scale polling loop
     let rafCallCount = 0
-    rafSpy = vi.spyOn(window, "requestAnimationFrame").mockImplementation((cb) => {
-      rafCallCount++
-      if (rafCallCount <= 2) {
-        cb(performance.now())
-      }
-      return rafCallCount
-    })
-    cafSpy = vi.spyOn(window, "cancelAnimationFrame").mockImplementation(() => {})
+    rafSpy = vi
+      .spyOn(window, "requestAnimationFrame")
+      .mockImplementation((cb) => {
+        rafCallCount++
+        if (rafCallCount <= 2) {
+          cb(performance.now())
+        }
+        return rafCallCount
+      })
+    cafSpy = vi
+      .spyOn(window, "cancelAnimationFrame")
+      .mockImplementation(() => {})
   })
   afterEach(() => {
     rafSpy.mockRestore()
@@ -68,12 +79,22 @@ describe("MinimapChart", () => {
     const errSpy = vi.spyOn(console, "error").mockImplementation(() => {})
     try {
       const { rerender } = render(
-        <TooltipProvider><MinimapChart data={[]} /></TooltipProvider>
+        <TooltipProvider>
+          <MinimapChart data={[]} />
+        </TooltipProvider>
       )
       expect(() =>
-        rerender(<TooltipProvider><MinimapChart data={sampleData} /></TooltipProvider>)
+        rerender(
+          <TooltipProvider>
+            <MinimapChart data={sampleData} />
+          </TooltipProvider>
+        )
       ).not.toThrow()
-      expect(errSpy.mock.calls.some((c) => String(c[0]).includes("Rendered more hooks"))).toBe(false)
+      expect(
+        errSpy.mock.calls.some((c) =>
+          String(c[0]).includes("Rendered more hooks")
+        )
+      ).toBe(false)
     } finally {
       errSpy.mockRestore()
     }

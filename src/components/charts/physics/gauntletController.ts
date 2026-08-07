@@ -39,7 +39,11 @@ import {
   type GauntletPropertyDefinition,
   type GauntletViabilityFn
 } from "./gauntletPhysics"
-import { applyGauntletEffect, eventLogItem, recordGauntletEvent } from "./gauntletEffects"
+import {
+  applyGauntletEffect,
+  eventLogItem,
+  recordGauntletEvent
+} from "./gauntletEffects"
 
 export function capacitySnapshotsEqual(
   a: readonly CapacityQueueSnapshot[],
@@ -60,7 +64,9 @@ export function capacitySnapshotsEqual(
 }
 
 /** Build one capacity-queue controller per gate that declares `capacity`. */
-export function buildGauntletCapacityControllers<TDatum extends Datum>(options: {
+export function buildGauntletCapacityControllers<
+  TDatum extends Datum
+>(options: {
   dataKey: string
   gates: GauntletLayout["gates"]
   statesRef: { current: readonly GauntletProjectState<TDatum>[] }
@@ -83,7 +89,9 @@ export function buildGauntletCapacityControllers<TDatum extends Datum>(options: 
         releaseImpulse: { x: 36, y: 0 },
         unitAccessor: (body: PhysicsBodyState) => {
           const wrapped = body.datum as GauntletBodyDatum<TDatum> | undefined
-          const source = wrapped?.sourceDatum as Record<string, unknown> | undefined
+          const source = wrapped?.sourceDatum as
+            | Record<string, unknown>
+            | undefined
           const accessor = gate.capacity?.unitAccessor
           const project = statesRef.current.find(
             (candidate) => candidate.id === wrapped?.projectId
@@ -129,7 +137,11 @@ export function buildGauntletImperativeHandle<TDatum extends Datum>(deps: {
   positiveById: Map<string, GauntletPropertyDefinition>
   negativeById: Map<string, GauntletPropertyDefinition>
   coreBody: GauntletCoreBodyFn<TDatum> | undefined
-  createState: (datum: TDatum, index: number, defaultStartedAt?: number) => GauntletProjectState<TDatum>
+  createState: (
+    datum: TDatum,
+    index: number,
+    defaultStartedAt?: number
+  ) => GauntletProjectState<TDatum>
 }): PhysicsFrameHandle {
   const {
     statesRef,
@@ -176,12 +188,13 @@ export function buildGauntletImperativeHandle<TDatum extends Datum>(deps: {
       const nextSpawns: PhysicsQueuedSpawn[] = []
       const startedAt = elapsedRef.current
       rows.forEach((row) => {
-        const state = createState(
-          row as TDatum,
+        const state = createState(row as TDatum, nextStates.length, startedAt)
+        const placement = resolvePlacement(
+          state,
           nextStates.length,
-          startedAt
+          layout,
+          projectPlacement
         )
-        const placement = resolvePlacement(state, nextStates.length, layout, projectPlacement)
         nextSpawns.push(
           ...buildProjectSpawns(
             state,
@@ -205,18 +218,24 @@ export function buildGauntletImperativeHandle<TDatum extends Datum>(deps: {
       const removed: Datum[] = []
       const bodyIds: string[] = []
       for (const projectId of ids) {
-        const project = statesRef.current.find((state) => state.id === projectId)
+        const project = statesRef.current.find(
+          (state) => state.id === projectId
+        )
         if (!project) continue
         removed.push(project.datum)
         bodyIds.push(
           projectCoreId(project.id),
-          ...project.activePositiveIds.map((propertyId) => projectPositiveId(project.id, propertyId))
+          ...project.activePositiveIds.map((propertyId) =>
+            projectPositiveId(project.id, propertyId)
+          )
         )
         project.negativeIds.forEach((propertyId, index) => {
           bodyIds.push(projectNegativeId(project.id, propertyId, index))
         })
       }
-      statesRef.current = statesRef.current.filter((state) => !ids.includes(state.id))
+      statesRef.current = statesRef.current.filter(
+        (state) => !ids.includes(state.id)
+      )
       setStates(statesRef.current)
       frameRef.current?.remove(bodyIds)
       return removed
@@ -227,7 +246,9 @@ export function buildGauntletImperativeHandle<TDatum extends Datum>(deps: {
       for (const projectId of ids) {
         const old = statesRef.current.find((state) => state.id === projectId)
         if (!old) continue
-        const projectIndex = statesRef.current.findIndex((state) => state.id === projectId)
+        const projectIndex = statesRef.current.findIndex(
+          (state) => state.id === projectId
+        )
         previous.push(old.datum)
         const nextDatum = updater(old.datum) as TDatum
         const nextState = createState(
@@ -243,8 +264,12 @@ export function buildGauntletImperativeHandle<TDatum extends Datum>(deps: {
         )
         frameRef.current?.remove([
           projectCoreId(old.id),
-          ...old.activePositiveIds.map((propertyId) => projectPositiveId(old.id, propertyId)),
-          ...old.negativeIds.map((propertyId, index) => projectNegativeId(old.id, propertyId, index))
+          ...old.activePositiveIds.map((propertyId) =>
+            projectPositiveId(old.id, propertyId)
+          ),
+          ...old.negativeIds.map((propertyId, index) =>
+            projectNegativeId(old.id, propertyId, index)
+          )
         ])
         frameRef.current?.pushMany(
           buildProjectSpawns(
@@ -257,7 +282,9 @@ export function buildGauntletImperativeHandle<TDatum extends Datum>(deps: {
             coreBody
           )
         )
-        statesRef.current = statesRef.current.map((state) => state.id === projectId ? nextState : state)
+        statesRef.current = statesRef.current.map((state) =>
+          state.id === projectId ? nextState : state
+        )
       }
       setStates(statesRef.current)
       return previous
@@ -270,7 +297,8 @@ export function buildGauntletImperativeHandle<TDatum extends Datum>(deps: {
     getData: () => statesRef.current.map((state) => state.datum),
     getScales: () => null,
     getCustomLayout: () => frameRef.current?.snapshot() ?? null,
-    popBodies: (ids, popOptions) => frameRef.current?.popBodies(ids, popOptions) ?? []
+    popBodies: (ids, popOptions) =>
+      frameRef.current?.popBodies(ids, popOptions) ?? []
   }
 }
 
@@ -279,12 +307,19 @@ export function runGauntletTick<TDatum extends Datum>(
   result: PhysicsPipelineTickResult,
   controls: PhysicsPipelineControlSurface,
   deps: {
-    frameProps: { onTick?: (result: PhysicsPipelineTickResult, controls: PhysicsPipelineControlSurface) => void }
+    frameProps: {
+      onTick?: (
+        result: PhysicsPipelineTickResult,
+        controls: PhysicsPipelineControlSurface
+      ) => void
+    }
     elapsedRef: { current: number }
     statesRef: { current: readonly GauntletProjectState<TDatum>[] }
     crashDetection: boolean
     layout: GauntletLayout
-    projectEvents: (project: GauntletProjectState<TDatum>) => readonly GauntletEvent[]
+    projectEvents: (
+      project: GauntletProjectState<TDatum>
+    ) => readonly GauntletEvent[]
     gateById: Map<string, GauntletLayout["gates"][number]>
     capacityEventReady: (
       project: GauntletProjectState<TDatum>,
@@ -298,7 +333,9 @@ export function runGauntletTick<TDatum extends Datum>(
     ) => void
     updateProjectState: (
       projectId: string,
-      updater: (project: GauntletProjectState<TDatum>) => GauntletProjectState<TDatum>
+      updater: (
+        project: GauntletProjectState<TDatum>
+      ) => GauntletProjectState<TDatum>
     ) => void
     viability: GauntletViabilityFn<TDatum> | undefined
     positiveById: Map<string, GauntletPropertyDefinition>
@@ -334,10 +371,13 @@ export function runGauntletTick<TDatum extends Datum>(
     reportCapacity
   } = deps
   frameProps.onTick?.(result, controls)
-  elapsedRef.current = result.elapsedSeconds ?? controls.snapshot().elapsedSeconds
+  elapsedRef.current =
+    result.elapsedSeconds ?? controls.snapshot().elapsedSeconds
   reportCapacity()
   for (const project of statesRef.current) {
-    const core = controls.readBodies().find((body) => body.id === projectCoreId(project.id))
+    const core = controls
+      .readBodies()
+      .find((body) => body.id === projectCoreId(project.id))
     if (!core) continue
     const radius = core.shape.type === "circle" ? core.shape.radius : 28
     if (crashDetection && !project.killed && core.y + radius >= layout.crashY) {
@@ -348,13 +388,11 @@ export function runGauntletTick<TDatum extends Datum>(
       })
       updateProjectState(project.id, (current) => {
         const crashEvent = {
-          appliedAt: Math.max(
-            0,
-            elapsedRef.current - (current.startedAt ?? 0)
-          ),
+          appliedAt: Math.max(0, elapsedRef.current - (current.startedAt ?? 0)),
           id: "gauntlet-crash-line",
           label: "Crash Line",
-          summary: "The project hit the crash threshold; lift and forward motion shut off.",
+          summary:
+            "The project hit the crash threshold; lift and forward motion shut off.",
           time: Math.max(0, elapsedRef.current - (current.startedAt ?? 0))
         }
         return {
@@ -400,7 +438,11 @@ export function runGauntletTick<TDatum extends Datum>(
         }
         if (effect.when && !effect.when(context)) continue
         addBodiesForEffect(projectedForBodies, effect, controls)
-        projectedForBodies = applyGauntletEffect(projectedForBodies, effect, context)
+        projectedForBodies = applyGauntletEffect(
+          projectedForBodies,
+          effect,
+          context
+        )
       }
       const logItem = {
         ...eventLogItem(event, effects),

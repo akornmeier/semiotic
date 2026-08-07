@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest"
-import { linearRegression, polynomialRegression } from "./leastSquaresRegression"
+import {
+  linearRegression,
+  polynomialRegression
+} from "./leastSquaresRegression"
 
 describe("least-squares annotation regression", () => {
   it("matches the historical two-decimal linear fit and point shape", () => {
@@ -22,21 +25,34 @@ describe("least-squares annotation regression", () => {
   })
 
   it("retains the zero-gradient behavior for a vertical input domain", () => {
-    expect(linearRegression([[2, 1], [2, 4], [2, 7]])).toEqual({
-      points: [[2, 4], [2, 4], [2, 4]],
+    expect(
+      linearRegression([
+        [2, 1],
+        [2, 4],
+        [2, 7]
+      ])
+    ).toEqual({
+      points: [
+        [2, 4],
+        [2, 4],
+        [2, 4]
+      ],
       equation: [0, 4]
     })
   })
 
   it("matches quadratic coefficient order, rounding, and fitted points", () => {
     expect(
-      polynomialRegression([
-        [-2, 7.3],
-        [-1, 2.1],
-        [0, 1.2],
-        [1, 3.9],
-        [2, 10.2]
-      ], 2)
+      polynomialRegression(
+        [
+          [-2, 7.3],
+          [-1, 2.1],
+          [0, 1.2],
+          [1, 3.9],
+          [2, 10.2]
+        ],
+        2
+      )
     ).toEqual({
       points: [
         [-2, 7.22],
@@ -52,14 +68,17 @@ describe("least-squares annotation regression", () => {
 
   it("preserves cubic normal-equation operation order", () => {
     expect(
-      polynomialRegression([
-        [-2, -6.2],
-        [-1, 0.4],
-        [0, 1.1],
-        [1, 2.8],
-        [2, 10.7],
-        [3, 31.4]
-      ], 3)
+      polynomialRegression(
+        [
+          [-2, -6.2],
+          [-1, 0.4],
+          [0, 1.1],
+          [1, 2.8],
+          [2, 10.7],
+          [3, 31.4]
+        ],
+        3
+      )
     ).toEqual({
       points: [
         [-2, -6.18],

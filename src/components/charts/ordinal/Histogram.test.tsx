@@ -11,9 +11,16 @@ let lastOrdinalFrameProps = {} as CapturedOrdinalFrameProps
 vi.mock("../../stream/StreamOrdinalFrame", () => {
   return {
     __esModule: true,
-    default: React.forwardRef<Partial<StreamOrdinalFrameHandle>, CapturedOrdinalFrameProps>((props, _ref) => {
+    default: React.forwardRef<
+      Partial<StreamOrdinalFrameHandle>,
+      CapturedOrdinalFrameProps
+    >((props, _ref) => {
       lastOrdinalFrameProps = props
-      return <div className="stream-ordinal-frame"><svg /></div>
+      return (
+        <div className="stream-ordinal-frame">
+          <svg />
+        </div>
+      )
     })
   }
 })
@@ -51,7 +58,9 @@ describe("Histogram", () => {
     // on rows like { value: 12 } because "category" wasn't in the data.
     // The default now synthesizes an "All" bucket for these cases so
     // suggestCharts can route raw-observation data to Histogram cleanly.
-    const observations = Array.from({ length: 30 }, (_, i) => ({ value: i * 2 + (i % 5) }))
+    const observations = Array.from({ length: 30 }, (_, i) => ({
+      value: i * 2 + (i % 5)
+    }))
     const { container } = render(
       <TooltipProvider>
         <Histogram data={observations} valueAccessor="value" />
@@ -63,7 +72,7 @@ describe("Histogram", () => {
       chartType: "histogram",
       data: observations,
       rAccessor: "value",
-      rExtent: [0, 62],
+      rExtent: [0, 62]
     })
     expect(typeof lastOrdinalFrameProps.oAccessor).toBe("function")
     expect(lastOrdinalFrameProps.oAccessor(observations[0])).toBe("All")
@@ -100,7 +109,11 @@ describe("Histogram", () => {
 
     render(
       <TooltipProvider>
-        <Histogram data={customData} categoryAccessor="name" valueAccessor="amount" />
+        <Histogram
+          data={customData}
+          categoryAccessor="name"
+          valueAccessor="amount"
+        />
       </TooltipProvider>
     )
 
@@ -239,7 +252,11 @@ describe("Histogram", () => {
       const ref = React.createRef<React.ElementRef<typeof Histogram>>()
       render(
         <TooltipProvider>
-          <Histogram ref={ref} categoryAccessor="category" valueAccessor="value" />
+          <Histogram
+            ref={ref}
+            categoryAccessor="category"
+            valueAccessor="value"
+          />
         </TooltipProvider>
       )
       expect(ref.current).toBeTruthy()
@@ -253,10 +270,16 @@ describe("Histogram", () => {
       const ref = React.createRef<React.ElementRef<typeof Histogram>>()
       render(
         <TooltipProvider>
-          <Histogram ref={ref} categoryAccessor="category" valueAccessor="value" />
+          <Histogram
+            ref={ref}
+            categoryAccessor="category"
+            valueAccessor="value"
+          />
         </TooltipProvider>
       )
-      expect(() => ref.current!.push({ category: "A", value: 10 })).not.toThrow()
+      expect(() =>
+        ref.current!.push({ category: "A", value: 10 })
+      ).not.toThrow()
       expect(() => ref.current!.clear()).not.toThrow()
       expect(ref.current!.getData()).toEqual([])
     })
@@ -307,9 +330,10 @@ describe("Histogram", () => {
       // The frame must actually render with the data — if a hooks-count error
       // fired, the chart's error boundary would swallow the render.
       expect(lastOrdinalFrameProps.data).toEqual(sampleData)
-      const hookErr = errSpy.mock.calls.some((c) =>
-        String(c[0]).includes("Rendered more hooks") ||
-        String(c[0]).includes("change in the order of Hooks")
+      const hookErr = errSpy.mock.calls.some(
+        (c) =>
+          String(c[0]).includes("Rendered more hooks") ||
+          String(c[0]).includes("change in the order of Hooks")
       )
       expect(hookErr).toBe(false)
     } finally {

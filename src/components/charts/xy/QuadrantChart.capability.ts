@@ -21,8 +21,8 @@ export const QuadrantChartCapability: ChartCapability = {
     // strategy-matrix views (BCG, Eisenhower), not for raw category comparison.
     // The two axes should both be meaningful continuous measures.
     "compare-categories": 2,
-    "correlation": 3,
-    "outlier-detection": 3,
+    correlation: 3,
+    "outlier-detection": 3
   },
 
   buildProps: (profile) => {
@@ -39,13 +39,15 @@ export const QuadrantChartCapability: ChartCapability = {
       yAccessor: yField,
       ...(xCenter !== undefined ? { xCenter } : {}),
       ...(yCenter !== undefined ? { yCenter } : {}),
-      ...(profile.primary.series && (profile.seriesCount ?? 0) <= 6 ? { colorBy: profile.primary.series } : {}),
+      ...(profile.primary.series && (profile.seriesCount ?? 0) <= 6
+        ? { colorBy: profile.primary.series }
+        : {}),
       quadrants: {
         topLeft: { ...DEFAULT_QUADRANTS.topLeft },
         topRight: { ...DEFAULT_QUADRANTS.topRight },
         bottomLeft: { ...DEFAULT_QUADRANTS.bottomLeft },
-        bottomRight: { ...DEFAULT_QUADRANTS.bottomRight },
+        bottomRight: { ...DEFAULT_QUADRANTS.bottomRight }
       }
     }
-  },
+  }
 }

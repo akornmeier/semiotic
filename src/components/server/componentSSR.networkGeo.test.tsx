@@ -23,7 +23,13 @@ import { Treemap } from "../charts/network/Treemap"
 import { CirclePack } from "../charts/network/CirclePack"
 
 // Standalone SSR for equivalence tests
-import { renderXYToStaticSVG, renderOrdinalToStaticSVG, renderNetworkToStaticSVG, renderGeoToStaticSVG, renderChart } from "./renderToStaticSVG"
+import {
+  renderXYToStaticSVG,
+  renderOrdinalToStaticSVG,
+  renderNetworkToStaticSVG,
+  renderGeoToStaticSVG,
+  renderChart
+} from "./renderToStaticSVG"
 import type { Datum } from "../charts/shared/datumTypes"
 
 // ── Helpers ──────────────────────────────────────────────────────────────
@@ -46,28 +52,26 @@ type StaticGeoProps = Parameters<typeof renderGeoToStaticSVG>[0]
 
 // ── Network Chart SSR ──────────────────────────────────────────────────
 
-const networkNodes = [
-  { id: "A" }, { id: "B" }, { id: "C" }, { id: "D" }
-]
+const networkNodes = [{ id: "A" }, { id: "B" }, { id: "C" }, { id: "D" }]
 const networkEdges = [
   { source: "A", target: "B" },
   { source: "B", target: "C" },
   { source: "C", target: "D" },
-  { source: "A", target: "D" },
+  { source: "A", target: "D" }
 ]
 
 const sankeyEdges = [
   { source: "Revenue", target: "Product", value: 80 },
   { source: "Revenue", target: "Services", value: 50 },
   { source: "Product", target: "Profit", value: 60 },
-  { source: "Services", target: "Profit", value: 40 },
+  { source: "Services", target: "Profit", value: 40 }
 ]
 
 const treeData = {
   id: "root",
   children: [
     { id: "A", children: [{ id: "A1" }, { id: "A2" }] },
-    { id: "B", children: [{ id: "B1" }] },
+    { id: "B", children: [{ id: "B1" }] }
   ]
 }
 
@@ -89,11 +93,7 @@ describe("Component SSR — Network Charts", () => {
 
   it("SankeyDiagram renders node rects and edge paths", () => {
     const html = renderComponent(
-      <SankeyDiagram
-        edges={sankeyEdges}
-        width={500}
-        height={300}
-      />
+      <SankeyDiagram edges={sankeyEdges} width={500} height={300} />
     )
 
     expect(html).not.toContain("<canvas")
@@ -106,11 +106,7 @@ describe("Component SSR — Network Charts", () => {
 
   it("renderChart('ProcessSankey', …) renders lifecycle timing stubs in SSR", () => {
     const svg = renderChart("ProcessSankey", {
-      nodes: [
-        { id: "Queue" },
-        { id: "Review" },
-        { id: "Done" },
-      ],
+      nodes: [{ id: "Queue" }, { id: "Review" }, { id: "Done" }],
       edges: [
         {
           source: "Queue",
@@ -119,7 +115,7 @@ describe("Component SSR — Network Charts", () => {
           enteredSystem: 0,
           startTime: 1,
           endTime: 3,
-          exitedSystem: 5,
+          exitedSystem: 5
         },
         {
           source: "Review",
@@ -128,8 +124,8 @@ describe("Component SSR — Network Charts", () => {
           enteredSystem: 1,
           startTime: 3,
           endTime: 5,
-          exitedSystem: 6,
-        },
+          exitedSystem: 6
+        }
       ],
       sourceAccessor: "source",
       targetAccessor: "target",
@@ -141,23 +137,28 @@ describe("Component SSR — Network Charts", () => {
       domain: [0, 6],
       width: 520,
       height: 320,
-      showLegend: false,
+      showLegend: false
     })
 
     expect(svg).toContain("<svg")
     expect(svg).toContain("<path")
-    expect(svg).toContain("opacity=\"0.35\"")
-    expect(svg).toContain("fill-opacity=\"0.86\"")
+    expect(svg).toContain('opacity="0.35"')
+    expect(svg).toContain('fill-opacity="0.86"')
   })
 
   it("renderChart('ProcessSankey', …) preserves temporal axis chrome", () => {
     const svg = renderChart("ProcessSankey", {
       nodes: [{ id: "Queue" }, { id: "Done" }],
-      edges: [{ source: "Queue", target: "Done", value: 4, startTime: 1, endTime: 3 }],
+      edges: [
+        { source: "Queue", target: "Done", value: 4, startTime: 1, endTime: 3 }
+      ],
       domain: [0, 4],
-      axisTicks: [{ date: 1, label: "Start" }, { date: 3, label: "Finish" }],
+      axisTicks: [
+        { date: 1, label: "Start" },
+        { date: 3, label: "Finish" }
+      ],
       width: 500,
-      height: 280,
+      height: 280
     })
     expect(svg).toContain(">Start<")
     expect(svg).toContain(">Finish<")
@@ -173,7 +174,7 @@ describe("Component SSR — Network Charts", () => {
       edges: [{ source: "A", target: "B", value: 2, startTime: 2, endTime: 2 }],
       domain: [0, 4],
       width: 400,
-      height: 240,
+      height: 240
     })
     expect(svg).toContain("<path")
     expect(svg).not.toContain("data invalid")
@@ -182,12 +183,17 @@ describe("Component SSR — Network Charts", () => {
   it("renderChart('ProcessSankey', …) projects its time axis vertically", () => {
     const svg = renderChart("ProcessSankey", {
       nodes: [{ id: "Queue" }, { id: "Done" }],
-      edges: [{ source: "Queue", target: "Done", value: 4, startTime: 1, endTime: 3 }],
+      edges: [
+        { source: "Queue", target: "Done", value: 4, startTime: 1, endTime: 3 }
+      ],
       domain: [0, 4],
-      axisTicks: [{ date: 1, label: "Start" }, { date: 3, label: "Finish" }],
+      axisTicks: [
+        { date: 1, label: "Start" },
+        { date: 3, label: "Finish" }
+      ],
       orientation: "vertical",
       width: 500,
-      height: 500,
+      height: 500
     })
     expect(svg).toContain(">Start<")
     expect(svg).toContain(">Finish<")
@@ -198,31 +204,38 @@ describe("Component SSR — Network Charts", () => {
     const props = {
       nodes: [
         { id: "Feeder", xExtent: [0, 100] },
-        { id: "Main", xExtent: [0, 100] },
+        { id: "Main", xExtent: [0, 100] }
       ],
-      edges: [{
-        id: "feeder-main",
-        source: "Feeder",
-        target: "Main",
-        value: 1,
-        startTime: 96,
-        endTime: 100,
-      }],
+      edges: [
+        {
+          id: "feeder-main",
+          source: "Feeder",
+          target: "Main",
+          value: 1,
+          startTime: 96,
+          endTime: 100
+        }
+      ],
       domain: [0, 100],
       orientation: "vertical",
       packing: "off",
       laneOrder: "insertion",
       width: 600,
       height: 600,
-      margin: 0,
+      margin: 0
     }
     const ribbonStart = (svg: string): number => {
-      const match = svg.match(/<path d="M[^,]+,([^ ]+) C[^"]+" fill="[^"]+" stroke="none"/)
+      const match = svg.match(
+        /<path d="M[^,]+,([^ ]+) C[^"]+" fill="[^"]+" stroke="none"/
+      )
       return Number(match?.[1])
     }
 
     const exact = renderChart("ProcessSankey", props)
-    const smoothed = renderChart("ProcessSankey", { ...props, ribbonMinRun: "auto" })
+    const smoothed = renderChart("ProcessSankey", {
+      ...props,
+      ribbonMinRun: "auto"
+    })
     expect(ribbonStart(exact)).toBe(576)
     expect(ribbonStart(smoothed)).toBeLessThan(ribbonStart(exact))
   })
@@ -231,15 +244,21 @@ describe("Component SSR — Network Charts", () => {
     const svg = renderChart("ProcessSankey", {
       nodes: [
         { id: "LUNAR_ORBIT", label: "Lunar orbit" },
-        { id: "LM_LIFEBOAT", label: "LM lifeboat" },
+        { id: "LM_LIFEBOAT", label: "LM lifeboat" }
       ],
       edges: [
-        { source: "LUNAR_ORBIT", target: "LM_LIFEBOAT", value: 3, startTime: 1, endTime: 3 },
+        {
+          source: "LUNAR_ORBIT",
+          target: "LM_LIFEBOAT",
+          value: 3,
+          startTime: 1,
+          endTime: 3
+        }
       ],
       domain: [0, 4],
       nodeLabel: "label",
       width: 500,
-      height: 280,
+      height: 280
     })
     expect(svg).toContain(">Lunar orbit<")
     expect(svg).toContain(">LM lifeboat<")
@@ -251,21 +270,33 @@ describe("Component SSR — Network Charts", () => {
         { id: "states-before", bond: "us", xExtent: [0, 2] },
         { id: "states-after", bond: "us", xExtent: [8, 10] },
         { id: "territories-before", bond: "us", xExtent: [0, 2] },
-        { id: "territories-after", bond: "us", xExtent: [8, 10] },
+        { id: "territories-after", bond: "us", xExtent: [8, 10] }
       ],
       edges: [
-        { source: "states-before", target: "states-after", value: 4, startTime: 2, endTime: 8 },
-        { source: "territories-before", target: "territories-after", value: 2, startTime: 2, endTime: 8 },
+        {
+          source: "states-before",
+          target: "states-after",
+          value: 4,
+          startTime: 2,
+          endTime: 8
+        },
+        {
+          source: "territories-before",
+          target: "territories-after",
+          value: 2,
+          startTime: 2,
+          endTime: 8
+        }
       ],
       domain: [0, 10],
       width: 500,
       height: 280,
-      laneOrder: "insertion",
+      laneOrder: "insertion"
     }
     const byString = renderChart("ProcessSankey", { ...props, groupBy: "bond" })
     const byFunction = renderChart("ProcessSankey", {
       ...props,
-      groupBy: (node: Datum) => node.bond,
+      groupBy: (node: Datum) => node.bond
     })
 
     expect(byFunction).toBe(byString)
@@ -275,13 +306,19 @@ describe("Component SSR — Network Charts", () => {
     const svg = renderChart("ProcessSankey", {
       nodes: [{ id: "Queue" }, { id: "Review" }, { id: "Done" }],
       edges: [
-        { source: "Queue", target: "Review", value: 4, startTime: 1, endTime: 2 },
-        { source: "Review", target: "Done", value: 4, startTime: 2, endTime: 3 },
+        {
+          source: "Queue",
+          target: "Review",
+          value: 4,
+          startTime: 1,
+          endTime: 2
+        },
+        { source: "Review", target: "Done", value: 4, startTime: 2, endTime: 3 }
       ],
       domain: [0, 4],
       width: 500,
       height: 280,
-      showQualityReadout: true,
+      showQualityReadout: true
     })
     expect(svg).toContain("crossings:")
     expect(svg).toContain("pixel length:")
@@ -291,11 +328,7 @@ describe("Component SSR — Network Charts", () => {
 
   it("TreeDiagram renders nodes and edges", () => {
     const html = renderComponent(
-      <TreeDiagram
-        data={treeData}
-        width={400}
-        height={400}
-      />
+      <TreeDiagram data={treeData} width={400} height={400} />
     )
 
     expect(html).not.toContain("<canvas")
@@ -312,7 +345,7 @@ describe("Component SSR — Network Charts", () => {
           children: [
             { id: "A", value: 30 },
             { id: "B", value: 50 },
-            { id: "C", value: 20 },
+            { id: "C", value: 20 }
           ]
         }}
         width={400}
@@ -333,7 +366,7 @@ describe("Component SSR — Network Charts", () => {
           children: [
             { id: "A", value: 30 },
             { id: "B", value: 50 },
-            { id: "C", value: 20 },
+            { id: "C", value: 20 }
           ]
         }}
         width={400}
@@ -353,11 +386,7 @@ describe("Component SSR — Network Charts", () => {
 describe("Component SSR — Network node inference", () => {
   it("SankeyDiagram with edges-only infers nodes (no explicit nodes prop)", () => {
     const html = renderComponent(
-      <SankeyDiagram
-        edges={sankeyEdges}
-        width={500}
-        height={300}
-      />
+      <SankeyDiagram edges={sankeyEdges} width={500} height={300} />
     )
 
     // Should have rects for each unique node (Revenue, Product, Services, Profit)
@@ -370,11 +399,7 @@ describe("Component SSR — Network node inference", () => {
     // The HOC requires explicit nodes — node inference only happens in standalone SSR.
     // The error boundary catches the validation and renders a helpful message.
     const html = renderComponent(
-      <ForceDirectedGraph
-        edges={networkEdges}
-        width={400}
-        height={400}
-      />
+      <ForceDirectedGraph edges={networkEdges} width={400} height={400} />
     )
 
     expect(html).toContain("ForceDirectedGraph")
@@ -390,7 +415,7 @@ describe("Standalone SSR — Network node inference from edges", () => {
     const svg = renderNetworkToStaticSVG({
       chartType: "sankey",
       edges: sankeyEdges,
-      size: [500, 300],
+      size: [500, 300]
     } as StaticNetworkProps)
 
     expect(svg).toContain("<svg")
@@ -403,9 +428,14 @@ describe("Standalone SSR — Network node inference from edges", () => {
   it("sankey with explicit nodes still works", () => {
     const svg = renderNetworkToStaticSVG({
       chartType: "sankey",
-      nodes: [{ id: "Revenue" }, { id: "Product" }, { id: "Services" }, { id: "Profit" }],
+      nodes: [
+        { id: "Revenue" },
+        { id: "Product" },
+        { id: "Services" },
+        { id: "Profit" }
+      ],
       edges: sankeyEdges,
-      size: [500, 300],
+      size: [500, 300]
     } as StaticNetworkProps)
 
     expect(svg).toContain("<svg")
@@ -417,7 +447,7 @@ describe("Standalone SSR — Network node inference from edges", () => {
     const svg = renderNetworkToStaticSVG({
       chartType: "force",
       edges: networkEdges,
-      size: [400, 400],
+      size: [400, 400]
     } as StaticNetworkProps)
 
     expect(svg).toContain("<svg")
@@ -428,7 +458,7 @@ describe("Standalone SSR — Network node inference from edges", () => {
     const svg = renderNetworkToStaticSVG({
       chartType: "sankey",
       edges: [],
-      size: [500, 300],
+      size: [500, 300]
     } as StaticNetworkProps)
 
     expect(svg).toContain("<svg")
@@ -448,7 +478,7 @@ describe("SSR mark count contracts", () => {
         data,
         xAccessor: "x",
         yAccessor: "y",
-        size: [400, 300],
+        size: [400, 300]
       })
       expect((svg.match(/<circle /g) || []).length).toBe(n)
     }
@@ -458,14 +488,14 @@ describe("SSR mark count contracts", () => {
     for (const n of [2, 5, 8]) {
       const data = Array.from({ length: n }, (_, i) => ({
         category: `Cat${i}`,
-        value: (i + 1) * 10,
+        value: (i + 1) * 10
       }))
       const svg = renderOrdinalToStaticSVG({
         chartType: "bar",
         data,
         oAccessor: "category",
         rAccessor: "value",
-        size: [400, 300],
+        size: [400, 300]
       })
       const rects = (svg.match(/<rect [^>]*fill="#[0-9a-f]{6}"/gi) || []).length
       expect(rects).toBe(n)
@@ -476,7 +506,7 @@ describe("SSR mark count contracts", () => {
     for (const n of [3, 5]) {
       const data = Array.from({ length: n }, (_, i) => ({
         category: `Slice${i}`,
-        value: (i + 1) * 10,
+        value: (i + 1) * 10
       }))
       const svg = renderOrdinalToStaticSVG({
         chartType: "pie",
@@ -484,7 +514,7 @@ describe("SSR mark count contracts", () => {
         oAccessor: "category",
         rAccessor: "value",
         projection: "radial",
-        size: [400, 400],
+        size: [400, 400]
       })
       expect((svg.match(/<path /g) || []).length).toBeGreaterThanOrEqual(n)
     }
@@ -494,12 +524,12 @@ describe("SSR mark count contracts", () => {
     const edges = [
       { source: "A", target: "B", value: 10 },
       { source: "A", target: "C", value: 20 },
-      { source: "B", target: "D", value: 15 },
+      { source: "B", target: "D", value: 15 }
     ]
     const svg = renderNetworkToStaticSVG({
       chartType: "sankey",
       edges,
-      size: [500, 300],
+      size: [500, 300]
     } as StaticNetworkProps)
 
     expect((svg.match(/<path /g) || []).length).toBeGreaterThanOrEqual(3)
@@ -514,24 +544,57 @@ const geoAreas = [
   {
     type: "Feature",
     properties: { name: "CountryA", gdp: 100 },
-    geometry: { type: "Polygon", coordinates: [[[0, 0], [10, 0], [10, 10], [0, 10], [0, 0]]] }
+    geometry: {
+      type: "Polygon",
+      coordinates: [
+        [
+          [0, 0],
+          [10, 0],
+          [10, 10],
+          [0, 10],
+          [0, 0]
+        ]
+      ]
+    }
   },
   {
     type: "Feature",
     properties: { name: "CountryB", gdp: 200 },
-    geometry: { type: "Polygon", coordinates: [[[20, 0], [30, 0], [30, 10], [20, 10], [20, 0]]] }
+    geometry: {
+      type: "Polygon",
+      coordinates: [
+        [
+          [20, 0],
+          [30, 0],
+          [30, 10],
+          [20, 10],
+          [20, 0]
+        ]
+      ]
+    }
   },
   {
     type: "Feature",
     properties: { name: "CountryC", gdp: 50 },
-    geometry: { type: "Polygon", coordinates: [[[40, 0], [50, 0], [50, 10], [40, 10], [40, 0]]] }
-  },
+    geometry: {
+      type: "Polygon",
+      coordinates: [
+        [
+          [40, 0],
+          [50, 0],
+          [50, 10],
+          [40, 10],
+          [40, 0]
+        ]
+      ]
+    }
+  }
 ]
 
 const geoPoints = [
   { lon: 5, lat: 5, population: 1000000 },
   { lon: 25, lat: 5, population: 5000000 },
-  { lon: 45, lat: 5, population: 2000000 },
+  { lon: 45, lat: 5, population: 2000000 }
 ]
 
 const geoLines = [
@@ -539,7 +602,7 @@ const geoLines = [
     coordinates: [
       { lon: 5, lat: 5 },
       { lon: 25, lat: 5 },
-      { lon: 45, lat: 5 },
+      { lon: 45, lat: 5 }
     ]
   }
 ]
@@ -549,7 +612,7 @@ describe("Standalone SSR — Geo Charts (renderGeoToStaticSVG)", () => {
     const svg = renderGeoToStaticSVG({
       areas: geoAreas as StaticGeoProps["areas"],
       projection: "equalEarth",
-      size: [600, 400],
+      size: [600, 400]
     } as StaticGeoProps)
 
     expect(svg).toContain("<svg")
@@ -564,7 +627,7 @@ describe("Standalone SSR — Geo Charts (renderGeoToStaticSVG)", () => {
       xAccessor: "lon",
       yAccessor: "lat",
       projection: "equalEarth",
-      size: [600, 400],
+      size: [600, 400]
     } as StaticGeoProps)
 
     expect(svg).toContain("<svg")
@@ -580,7 +643,7 @@ describe("Standalone SSR — Geo Charts (renderGeoToStaticSVG)", () => {
       yAccessor: "lat",
       lineDataAccessor: "coordinates",
       projection: "equalEarth",
-      size: [600, 400],
+      size: [600, 400]
     } as StaticGeoProps)
 
     expect(svg).toContain("<svg")
@@ -595,7 +658,7 @@ describe("Standalone SSR — Geo Charts (renderGeoToStaticSVG)", () => {
       xAccessor: "lon",
       yAccessor: "lat",
       projection: "equalEarth",
-      size: [600, 400],
+      size: [600, 400]
     } as StaticGeoProps)
 
     expect(svg).toContain("<svg")
@@ -607,7 +670,7 @@ describe("Standalone SSR — Geo Charts (renderGeoToStaticSVG)", () => {
   it("returns empty SVG when no geo data is provided", () => {
     const svg = renderGeoToStaticSVG({
       projection: "equalEarth",
-      size: [600, 400],
+      size: [600, 400]
     } as StaticGeoProps)
 
     expect(svg).toContain("<svg")
@@ -620,7 +683,7 @@ describe("Standalone SSR — Geo Charts (renderGeoToStaticSVG)", () => {
       areas: geoAreas as StaticGeoProps["areas"],
       projection: "equalEarth",
       size: [600, 400],
-      title: "World GDP",
+      title: "World GDP"
     } as StaticGeoProps)
 
     expect(svg).toContain("World GDP")
@@ -631,7 +694,7 @@ describe("Standalone SSR — Geo Charts (renderGeoToStaticSVG)", () => {
       areas: geoAreas as StaticGeoProps["areas"],
       projection: "equalEarth",
       size: [600, 400],
-      className: "my-geo-chart",
+      className: "my-geo-chart"
     } as StaticGeoProps)
 
     expect(svg).toContain("my-geo-chart")
@@ -642,7 +705,7 @@ describe("Standalone SSR — Geo Charts (renderGeoToStaticSVG)", () => {
     const svg = renderGeoToStaticSVG({
       areas: geoAreas as StaticGeoProps["areas"],
       projection: "mercator",
-      size: [600, 400],
+      size: [600, 400]
     } as StaticGeoProps)
 
     expect(svg).toContain("<svg")
@@ -658,13 +721,21 @@ describe("SSR mark count contracts — Geo", () => {
         properties: { name: `Country${i}` },
         geometry: {
           type: "Polygon",
-          coordinates: [[[i * 15, 0], [i * 15 + 10, 0], [i * 15 + 10, 10], [i * 15, 10], [i * 15, 0]]]
+          coordinates: [
+            [
+              [i * 15, 0],
+              [i * 15 + 10, 0],
+              [i * 15 + 10, 10],
+              [i * 15, 10],
+              [i * 15, 0]
+            ]
+          ]
         }
       }))
       const svg = renderGeoToStaticSVG({
         areas: areas as StaticGeoProps["areas"],
         projection: "equalEarth",
-        size: [600, 400],
+        size: [600, 400]
       } as StaticGeoProps)
       expect((svg.match(/<path /g) || []).length).toBe(n)
     }
@@ -674,14 +745,14 @@ describe("SSR mark count contracts — Geo", () => {
     for (const n of [2, 5, 10]) {
       const points = Array.from({ length: n }, (_, i) => ({
         lon: i * 10,
-        lat: i * 5,
+        lat: i * 5
       }))
       const svg = renderGeoToStaticSVG({
         points,
         xAccessor: "lon",
         yAccessor: "lat",
         projection: "equalEarth",
-        size: [600, 400],
+        size: [600, 400]
       } as StaticGeoProps)
       expect((svg.match(/<circle /g) || []).length).toBe(n)
     }
@@ -696,7 +767,7 @@ describe("Component SSR — ConnectedScatterplot", () => {
     { x: 20, y: 40 },
     { x: 30, y: 35 },
     { x: 40, y: 60 },
-    { x: 50, y: 50 },
+    { x: 50, y: 50 }
   ]
 
   it("renders point circles in SSR", () => {
@@ -746,7 +817,10 @@ describe("Component SSR — ConnectedScatterplot", () => {
 
     // Halo lines have stroke="white" + stroke-linecap="round"
     // 5 points = 4 halos
-    const haloLines = countPattern(html, /stroke="white"[^>]*stroke-linecap="round"/g)
+    const haloLines = countPattern(
+      html,
+      /stroke="white"[^>]*stroke-linecap="round"/g
+    )
     expect(haloLines).toBe(4)
   })
 
@@ -762,7 +836,10 @@ describe("Component SSR — ConnectedScatterplot", () => {
     )
 
     // Connecting segments have hex stroke + stroke-linecap="round" (unique to pre-renderer)
-    const viridisSegments = countPattern(html, /stroke="#[0-9a-f]{6}"[^>]*stroke-linecap="round"/gi)
+    const viridisSegments = countPattern(
+      html,
+      /stroke="#[0-9a-f]{6}"[^>]*stroke-linecap="round"/gi
+    )
     expect(viridisSegments).toBe(4) // 4 connecting segments
   })
 
@@ -772,7 +849,7 @@ describe("Component SSR — ConnectedScatterplot", () => {
       { x: 10, y: 20, t: 1 },
       { x: 50, y: 50, t: 5 },
       { x: 20, y: 40, t: 2 },
-      { x: 40, y: 60, t: 4 },
+      { x: 40, y: 60, t: 4 }
     ]
     const html = renderComponent(
       <ConnectedScatterplot
@@ -787,7 +864,9 @@ describe("Component SSR — ConnectedScatterplot", () => {
 
     // Should still render circles and round-capped connecting lines
     expect(countOccurrences(html, "circle")).toBeGreaterThanOrEqual(5)
-    expect(countPattern(html, /stroke-linecap="round"/g)).toBeGreaterThanOrEqual(4)
+    expect(
+      countPattern(html, /stroke-linecap="round"/g)
+    ).toBeGreaterThanOrEqual(4)
   })
 })
 
@@ -798,14 +877,14 @@ describe("Component SSR — QuadrantChart", () => {
     { x: 10, y: 80 },
     { x: 90, y: 90 },
     { x: 20, y: 20 },
-    { x: 80, y: 10 },
+    { x: 80, y: 10 }
   ]
 
   const quadrants = {
     topRight: { label: "Stars", color: "#4caf50" },
     topLeft: { label: "Question Marks", color: "#ff9800" },
     bottomRight: { label: "Cash Cows", color: "#2196f3" },
-    bottomLeft: { label: "Dogs", color: "#f44336" },
+    bottomLeft: { label: "Dogs", color: "#f44336" }
   }
 
   it("renders point circles in SSR", () => {

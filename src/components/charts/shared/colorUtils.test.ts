@@ -4,12 +4,11 @@ import {
   createColorScale,
   getSize,
   DEFAULT_COLORS,
-  resolveExplicitColor,
-  } from "./colorUtils"
+  resolveExplicitColor
+} from "./colorUtils"
 import type { Datum } from "./datumTypes"
 
 // ── COLOR_SCHEMES / DEFAULT_COLORS constants ──────────────────────────────
-
 
 // ── getColor ──────────────────────────────────────────────────────────────
 
@@ -45,14 +44,14 @@ describe("getColor", () => {
   })
 
   it("maps function colorBy result through colorScale when value is a category name", () => {
-    const colorFn = (d: Datum) => d.hours <= 5 ? "Short" : "Long"
-    const scale = (v: string) => v === "Short" ? "#0f0" : "#f00"
+    const colorFn = (d: Datum) => (d.hours <= 5 ? "Short" : "Long")
+    const scale = (v: string) => (v === "Short" ? "#0f0" : "#f00")
     expect(getColor({ hours: 2 }, colorFn, scale)).toBe("#0f0")
     expect(getColor({ hours: 10 }, colorFn, scale)).toBe("#f00")
   })
 
   it("passes through CSS hex colors from function colorBy without colorScale mapping", () => {
-    const colorFn = (d: Datum) => d.active ? "#ff0000" : "#00ff00"
+    const colorFn = (d: Datum) => (d.active ? "#ff0000" : "#00ff00")
     const scale = vi.fn((_v: string) => "#999")
     expect(getColor({ active: true }, colorFn, scale)).toBe("#ff0000")
     expect(scale).not.toHaveBeenCalled()
@@ -78,7 +77,7 @@ describe("getColor", () => {
   })
 
   it("passes through named CSS colors from function colorBy without colorScale mapping", () => {
-    const colorFn = (d: Datum) => d.hot ? "red" : "steelblue"
+    const colorFn = (d: Datum) => (d.hot ? "red" : "steelblue")
     const scale = vi.fn((_v: string) => "#999")
     expect(getColor({ hot: true }, colorFn, scale)).toBe("red")
     expect(getColor({ hot: false }, colorFn, scale)).toBe("steelblue")
@@ -107,7 +106,7 @@ describe("createColorScale", () => {
     { cat: "A", val: 1 },
     { cat: "B", val: 2 },
     { cat: "C", val: 3 },
-    { cat: "A", val: 4 },
+    { cat: "A", val: 4 }
   ]
 
   it("creates an ordinal scale for categorical data with default scheme", () => {
@@ -135,7 +134,11 @@ describe("createColorScale", () => {
   })
 
   it("returns #999 for unknown values with custom array", () => {
-    const scale = createColorScale(categoricalData, "cat", ["#f00", "#0f0", "#00f"])
+    const scale = createColorScale(categoricalData, "cat", [
+      "#f00",
+      "#0f0",
+      "#00f"
+    ])
     expect(scale("Z")).toBe("#999")
   })
 
@@ -166,11 +169,7 @@ describe("createColorScale", () => {
   })
 
   it("uses sequential scale for numeric data with a sequential scheme", () => {
-    const numericData = [
-      { score: 0 },
-      { score: 50 },
-      { score: 100 },
-    ]
+    const numericData = [{ score: 0 }, { score: 50 }, { score: 100 }]
     const scale = createColorScale(numericData, "score", "blues")
     const c0 = scale("0")
     const c100 = scale("100")
@@ -187,12 +186,19 @@ describe("createColorScale", () => {
   })
 
   it("does not resolve inherited object properties as schemes", () => {
-    const scale = createColorScale([{ score: 1 }, { score: 2 }], "score", "toString")
+    const scale = createColorScale(
+      [{ score: 1 }, { score: 2 }],
+      "score",
+      "toString"
+    )
     expect(scale("1")).toBe(DEFAULT_COLORS[0])
   })
 
   it("uses an object-map scheme for exact per-category colors", () => {
-    const scale = createColorScale(categoricalData, "cat", { A: "#f00", B: "#0f0" })
+    const scale = createColorScale(categoricalData, "cat", {
+      A: "#f00",
+      B: "#0f0"
+    })
     expect(scale("A")).toBe("#f00")
     expect(scale("B")).toBe("#0f0")
     expect(scale("C")).toBe("#999") // unmapped
@@ -230,7 +236,10 @@ describe("resolveExplicitColor", () => {
   })
 
   it("rejects non-string and empty-string values", () => {
-    const map = { a: 123, b: () => "#f00", c: {}, d: "", e: "#0f0" } as Record<string, unknown>
+    const map = { a: 123, b: () => "#f00", c: {}, d: "", e: "#0f0" } as Record<
+      string,
+      unknown
+    >
     expect(resolveExplicitColor(map, "a")).toBeUndefined()
     expect(resolveExplicitColor(map, "b")).toBeUndefined()
     expect(resolveExplicitColor(map, "c")).toBeUndefined()

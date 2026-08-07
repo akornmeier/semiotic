@@ -2,7 +2,9 @@ import { describe, it, expect } from "vitest"
 import { PipelineStore } from "./PipelineStore"
 import type { AreaSceneNode } from "./types"
 
-function buildStore(stackOrder: "key" | "input" | "insideOut" | "asc" | "desc" | undefined) {
+function buildStore(
+  stackOrder: "key" | "input" | "insideOut" | "asc" | "desc" | undefined
+) {
   return new PipelineStore({
     chartType: "stackedarea",
     runtimeMode: "bounded",
@@ -14,7 +16,7 @@ function buildStore(stackOrder: "key" | "input" | "insideOut" | "asc" | "desc" |
     stackOrder,
     xAccessor: "t",
     yAccessor: "v",
-    groupAccessor: "group",
+    groupAccessor: "group"
   })
 }
 
@@ -28,11 +30,11 @@ function ingestStreamgraphData(store: PipelineStore) {
   //   total order:  charlie (12) > echo (9) > bravo (6) > delta (3) > alpha (1)
   const data: Record<string, unknown>[] = []
   const profiles = [
-    { group: "alpha",   base: 1,  amp: 0.5 },  // smallest
-    { group: "bravo",   base: 6,  amp: 1.5 },
-    { group: "charlie", base: 12, amp: 2 },    // largest
-    { group: "delta",   base: 3,  amp: 1 },
-    { group: "echo",    base: 9,  amp: 2 },
+    { group: "alpha", base: 1, amp: 0.5 }, // smallest
+    { group: "bravo", base: 6, amp: 1.5 },
+    { group: "charlie", base: 12, amp: 2 }, // largest
+    { group: "delta", base: 3, amp: 1 },
+    { group: "echo", base: 9, amp: 2 }
   ]
   for (let i = 0; i < 20; i++) {
     for (const p of profiles) {
@@ -58,7 +60,13 @@ describe("stackOrder", () => {
   it("default 'key' sorts alphabetically", () => {
     const store = buildStore(undefined)
     ingestStreamgraphData(store)
-    expect(getAreaGroupOrder(store)).toEqual(["alpha", "bravo", "charlie", "delta", "echo"])
+    expect(getAreaGroupOrder(store)).toEqual([
+      "alpha",
+      "bravo",
+      "charlie",
+      "delta",
+      "echo"
+    ])
   })
 
   it("'input' preserves first-seen group order", () => {
@@ -69,14 +77,20 @@ describe("stackOrder", () => {
       { group: "alpha", base: 1 },
       { group: "echo", base: 9 },
       { group: "bravo", base: 6 },
-      { group: "delta", base: 3 },
+      { group: "delta", base: 3 }
     ]
     for (let i = 0; i < 20; i++) {
       for (const p of profiles) data.push({ t: i, group: p.group, v: p.base })
     }
     store.ingest({ inserts: data, bounded: true })
     store.computeScene({ width: 600, height: 200 })
-    expect(getAreaGroupOrder(store)).toEqual(["charlie", "alpha", "echo", "bravo", "delta"])
+    expect(getAreaGroupOrder(store)).toEqual([
+      "charlie",
+      "alpha",
+      "echo",
+      "bravo",
+      "delta"
+    ])
   })
 
   it("'insideOut' places the largest-total group in the middle", () => {
@@ -94,13 +108,25 @@ describe("stackOrder", () => {
     const store = buildStore("desc")
     ingestStreamgraphData(store)
     // Order is by total, not alpha — charlie (largest) first, alpha (smallest) last.
-    expect(getAreaGroupOrder(store)).toEqual(["charlie", "echo", "bravo", "delta", "alpha"])
+    expect(getAreaGroupOrder(store)).toEqual([
+      "charlie",
+      "echo",
+      "bravo",
+      "delta",
+      "alpha"
+    ])
   })
 
   it("'asc' sorts by total ascending — distinct from alpha order", () => {
     const store = buildStore("asc")
     ingestStreamgraphData(store)
-    expect(getAreaGroupOrder(store)).toEqual(["alpha", "delta", "bravo", "echo", "charlie"])
+    expect(getAreaGroupOrder(store)).toEqual([
+      "alpha",
+      "delta",
+      "bravo",
+      "echo",
+      "charlie"
+    ])
   })
 
   it("ties on total break by lexicographic key (stable under streaming)", () => {
@@ -112,10 +138,14 @@ describe("stackOrder", () => {
     // Two groups, identical totals (3 each), inserted in non-alpha order.
     store.ingest({
       inserts: [
-        { t: 0, group: "zeta",  v: 1 }, { t: 1, group: "zeta",  v: 1 }, { t: 2, group: "zeta",  v: 1 },
-        { t: 0, group: "alpha", v: 1 }, { t: 1, group: "alpha", v: 1 }, { t: 2, group: "alpha", v: 1 },
+        { t: 0, group: "zeta", v: 1 },
+        { t: 1, group: "zeta", v: 1 },
+        { t: 2, group: "zeta", v: 1 },
+        { t: 0, group: "alpha", v: 1 },
+        { t: 1, group: "alpha", v: 1 },
+        { t: 2, group: "alpha", v: 1 }
       ],
-      bounded: true,
+      bounded: true
     })
     store.computeScene({ width: 600, height: 200 })
     // Equal totals → alpha-first (lexicographic tie-break) regardless
@@ -144,7 +174,13 @@ describe("stackOrder", () => {
     // typoed/forwards-compat value.
     const store = buildStore("nonsense" as unknown as "key")
     ingestStreamgraphData(store)
-    expect(getAreaGroupOrder(store)).toEqual(["alpha", "bravo", "charlie", "delta", "echo"])
+    expect(getAreaGroupOrder(store)).toEqual([
+      "alpha",
+      "bravo",
+      "charlie",
+      "delta",
+      "echo"
+    ])
   })
 
   it("totals filter for stack ordering matches the stacking pipeline", () => {
@@ -166,18 +202,22 @@ describe("stackOrder", () => {
       stackOrder: "insideOut",
       xAccessor: "t",
       yAccessor: "v",
-      groupAccessor: "group",
+      groupAccessor: "group"
     })
     // Group "ghost" has rows with valid y but Infinity x — the stacking
     // pipeline skips these. If the order-sort total counted them, ghost
     // could shoulder its way into the middle slot.
     const data = [
-      { t: 0, group: "small", v: 1 }, { t: 1, group: "small", v: 1 }, { t: 2, group: "small", v: 1 },
-      { t: 0, group: "real",  v: 5 }, { t: 1, group: "real",  v: 5 }, { t: 2, group: "real",  v: 5 },
+      { t: 0, group: "small", v: 1 },
+      { t: 1, group: "small", v: 1 },
+      { t: 2, group: "small", v: 1 },
+      { t: 0, group: "real", v: 5 },
+      { t: 1, group: "real", v: 5 },
+      { t: 2, group: "real", v: 5 },
       // ghost: huge y values but invalid x — should NOT count toward order.
       { t: Infinity, group: "ghost", v: 100 },
       { t: Infinity, group: "ghost", v: 100 },
-      { t: Infinity, group: "ghost", v: 100 },
+      { t: Infinity, group: "ghost", v: 100 }
     ]
     store.ingest({ inserts: data, bounded: true })
     store.computeScene({ width: 400, height: 200 })
@@ -216,7 +256,7 @@ describe("stackOrder", () => {
       baseline: "zero",
       xAccessor: "t",
       yAccessor: "v",
-      groupAccessor: "group",
+      groupAccessor: "group"
     })
     const data = [
       { t: 0, group: "a", v: 5 },
@@ -226,7 +266,7 @@ describe("stackOrder", () => {
       { t: 0, group: "b", v: 3 },
       { t: 1, group: "b", v: -Infinity }, // should be filtered
       { t: 2, group: "b", v: 4 },
-      { t: 3, group: "b", v: 6 },
+      { t: 3, group: "b", v: 6 }
     ]
     store.ingest({ inserts: data, bounded: true })
     store.computeScene({ width: 400, height: 200 })

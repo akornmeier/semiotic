@@ -15,7 +15,11 @@ import { getMax, getMinMax } from "./minMax"
  */
 
 import { darkenColor, lightenColor } from "./colorManipulation"
-import { fitLinearForForecast, forecastIntervalStats, confidenceZScore } from "./leastSquaresRegression"
+import {
+  fitLinearForForecast,
+  forecastIntervalStats,
+  confidenceZScore
+} from "./leastSquaresRegression"
 
 // ── Config types ───────────────────────────────────────────────────────
 
@@ -172,7 +176,8 @@ export function stampForecastOpacity(
   const maxO = range.max ?? 1
 
   if (conf) {
-    const read = typeof conf === "function" ? conf : (d: Datum) => d[conf] as number
+    const read =
+      typeof conf === "function" ? conf : (d: Datum) => d[conf] as number
     for (const p of points) {
       const c = read(p)
       if (c != null && Number.isFinite(c)) {
@@ -205,16 +210,17 @@ export function stampForecastOpacity(
 
 // ── Helpers ────────────────────────────────────────────────────────────
 
-function readBool(d: Datum, accessor: string | ((d: Datum) => boolean)): boolean {
+function readBool(
+  d: Datum,
+  accessor: string | ((d: Datum) => boolean)
+): boolean {
   if (typeof accessor === "function") return accessor(d)
   return !!d[accessor]
 }
 
 // ── Anomaly annotation builder (standalone, no forecast) ───────────────
 
-export function buildAnomalyAnnotations(
-  config: AnomalyConfig
-): Datum[] {
+export function buildAnomalyAnnotations(config: AnomalyConfig): Datum[] {
   return [
     {
       type: "anomaly-band",
@@ -224,8 +230,8 @@ export function buildAnomalyAnnotations(
       fillOpacity: config.bandOpacity ?? 0.1,
       anomalyColor: config.anomalyColor || "#ef4444",
       anomalyRadius: config.anomalyRadius ?? 6,
-      label: config.label,
-    },
+      label: config.label
+    }
   ]
 }
 
@@ -253,7 +259,7 @@ function buildPrecomputed(
     bandOpacity = 0.15,
     anomalyColor = "#ef4444",
     anomalyRadius = 6,
-    label,
+    label
   } = config
 
   // Tag each datum with segment
@@ -290,14 +296,22 @@ function buildPrecomputed(
     const bridgePoints: Datum[] = []
     for (const [, groupPoints] of groups) {
       for (let j = 0; j < groupPoints.length - 1; j++) {
-        if (groupPoints[j][SEGMENT_FIELD] !== groupPoints[j + 1][SEGMENT_FIELD]) {
+        if (
+          groupPoints[j][SEGMENT_FIELD] !== groupPoints[j + 1][SEGMENT_FIELD]
+        ) {
           // Copy the NEXT point tagged with the CURRENT segment so the previous
           // segment extends forward to the boundary rather than the next segment
           // reaching backward (which would start forecast styling one point early).
-          bridgePoints.push({ ...groupPoints[j + 1], [SEGMENT_FIELD]: groupPoints[j][SEGMENT_FIELD] })
+          bridgePoints.push({
+            ...groupPoints[j + 1],
+            [SEGMENT_FIELD]: groupPoints[j][SEGMENT_FIELD]
+          })
           // Also copy the CURRENT point tagged with the NEXT segment so the next
           // segment extends backward to the boundary (no gap on the other side).
-          bridgePoints.push({ ...groupPoints[j], [SEGMENT_FIELD]: groupPoints[j + 1][SEGMENT_FIELD] })
+          bridgePoints.push({
+            ...groupPoints[j],
+            [SEGMENT_FIELD]: groupPoints[j + 1][SEGMENT_FIELD]
+          })
         }
       }
     }
@@ -306,10 +320,19 @@ function buildPrecomputed(
     // Single-group: scan adjacent pairs directly
     for (let i = 0; i < tagged.length; i++) {
       processedData.push(tagged[i])
-      if (i < tagged.length - 1 && tagged[i][SEGMENT_FIELD] !== tagged[i + 1][SEGMENT_FIELD]) {
+      if (
+        i < tagged.length - 1 &&
+        tagged[i][SEGMENT_FIELD] !== tagged[i + 1][SEGMENT_FIELD]
+      ) {
         // Bridge in both directions so neither segment has a gap
-        processedData.push({ ...tagged[i + 1], [SEGMENT_FIELD]: tagged[i][SEGMENT_FIELD] })
-        processedData.push({ ...tagged[i], [SEGMENT_FIELD]: tagged[i + 1][SEGMENT_FIELD] })
+        processedData.push({
+          ...tagged[i + 1],
+          [SEGMENT_FIELD]: tagged[i][SEGMENT_FIELD]
+        })
+        processedData.push({
+          ...tagged[i],
+          [SEGMENT_FIELD]: tagged[i + 1][SEGMENT_FIELD]
+        })
       }
     }
   }
@@ -321,7 +344,10 @@ function buildPrecomputed(
     const trainBaseCopies: Datum[] = []
     for (const d of processedData) {
       if (d[SEGMENT_FIELD] === "training") {
-        trainBaseCopies.push({ ...d, [SEGMENT_FIELD]: "training-base" as SegmentType })
+        trainBaseCopies.push({
+          ...d,
+          [SEGMENT_FIELD]: "training-base" as SegmentType
+        })
       }
     }
     // Prepend so training-base renders first (beneath the dashed training line)
@@ -350,7 +376,7 @@ function buildPrecomputed(
       lowerAccessor: lowerField,
       fill: color,
       fillOpacity: bandOpacity,
-      label,
+      label
     })
   }
 
@@ -358,12 +384,18 @@ function buildPrecomputed(
   // the forecast-segment points are faded; observed/training stay solid.
   if (config.uncertaintyOpacity || config.confidenceAccessor) {
     const readUpper = upperAcc
-      ? (typeof upperAcc === "function" ? upperAcc : (d: Datum) => d[upperAcc] as number)
+      ? typeof upperAcc === "function"
+        ? upperAcc
+        : (d: Datum) => d[upperAcc] as number
       : () => undefined
     const readLower = lowerAcc
-      ? (typeof lowerAcc === "function" ? lowerAcc : (d: Datum) => d[lowerAcc] as number)
+      ? typeof lowerAcc === "function"
+        ? lowerAcc
+        : (d: Datum) => d[lowerAcc] as number
       : () => undefined
-    const forecastPts = processedData.filter((d) => d[SEGMENT_FIELD] === "forecast")
+    const forecastPts = processedData.filter(
+      (d) => d[SEGMENT_FIELD] === "forecast"
+    )
     stampForecastOpacity(forecastPts, config, readUpper, readLower)
   }
 
@@ -373,7 +405,7 @@ function buildPrecomputed(
     // Build the annotation — support function-based r and style
     const highlightAnn: Datum = {
       type: "highlight",
-      filter: (d: Datum) => readBool(d, isAnomalyAcc!),
+      filter: (d: Datum) => readBool(d, isAnomalyAcc!)
     }
 
     if (anomalyStyleProp) {
@@ -395,7 +427,7 @@ function buildPrecomputed(
         stroke: anomalyColor,
         strokeWidth: 1.5,
         fill: anomalyColor,
-        fillOpacity: 0.7,
+        fillOpacity: 0.7
       }
     }
 
@@ -412,7 +444,7 @@ function buildPrecomputed(
       fillOpacity: anomalyConfig.bandOpacity ?? 0.1,
       anomalyColor: anomalyConfig.anomalyColor || "#ef4444",
       anomalyRadius: anomalyConfig.anomalyRadius ?? 6,
-      label: anomalyConfig.label,
+      label: anomalyConfig.label
     })
   }
 
@@ -434,7 +466,7 @@ function buildAutoForecast(
     confidence = 0.95,
     color = "#6366f1",
     bandOpacity = 0.15,
-    label,
+    label
   } = config
 
   if (trainEnd == null) {
@@ -457,7 +489,9 @@ function buildAutoForecast(
   // Build regression from training data
   const points: [number, number][] = training
     .map((d) => [d[xAccessor], d[yAccessor]] as [number, number])
-    .filter((p) => p[0] != null && p[1] != null && isFinite(p[0]) && isFinite(p[1]))
+    .filter(
+      (p) => p[0] != null && p[1] != null && isFinite(p[0]) && isFinite(p[1])
+    )
     .sort((a, b) => a[0] - b[0])
 
   const annotations: Datum[] = []
@@ -470,20 +504,26 @@ function buildAutoForecast(
       const { se, meanX, ssX } = forecastIntervalStats(points, predict)
       const z = confidenceZScore(confidence)
 
-      const allX = data.map((d) => d[xAccessor] as number).filter((v) => v != null && isFinite(v))
+      const allX = data
+        .map((d) => d[xAccessor] as number)
+        .filter((v) => v != null && isFinite(v))
       const xMax = getMax(allX)
-      const step = points.length > 1 ? (points[n - 1][0] - points[0][0]) / (n - 1) : 1
+      const step =
+        points.length > 1 ? (points[n - 1][0] - points[0][0]) / (n - 1) : 1
 
       for (let i = 1; i <= steps; i++) {
         const fx = xMax + i * step
         const fy = predict(fx)
-        const interval = se * Math.sqrt(1 + 1 / n + (ssX > 0 ? (fx - meanX) ** 2 / ssX : 0)) * z
+        const interval =
+          se *
+          Math.sqrt(1 + 1 / n + (ssX > 0 ? (fx - meanX) ** 2 / ssX : 0)) *
+          z
         forecastPoints.push({
           [xAccessor]: fx,
           [yAccessor]: fy,
           [SEGMENT_FIELD]: "forecast" as SegmentType,
           __forecastUpper: fy + interval,
-          __forecastLower: fy - interval,
+          __forecastLower: fy - interval
         })
       }
 
@@ -502,7 +542,7 @@ function buildAutoForecast(
         lowerAccessor: "__forecastLower",
         fill: color,
         fillOpacity: bandOpacity,
-        label,
+        label
       })
     }
   }
@@ -514,7 +554,7 @@ function buildAutoForecast(
     color: "#94a3b8",
     strokeWidth: 1,
     strokeDasharray: "4,2",
-    label: "Train / Forecast",
+    label: "Train / Forecast"
   })
 
   // Anomaly band (computed from training data only via IQR)
@@ -527,7 +567,7 @@ function buildAutoForecast(
       fillOpacity: anomalyConfig.bandOpacity ?? 0.1,
       anomalyColor: anomalyConfig.anomalyColor || "#ef4444",
       anomalyRadius: anomalyConfig.anomalyRadius ?? 6,
-      label: anomalyConfig.label,
+      label: anomalyConfig.label
     })
   }
 
@@ -538,15 +578,24 @@ function buildAutoForecast(
   processedData.push(...training)
   if (training.length > 0 && observed.length > 0) {
     // Copy last training point into observed segment
-    processedData.push({ ...training[training.length - 1], [SEGMENT_FIELD]: "observed" as SegmentType })
+    processedData.push({
+      ...training[training.length - 1],
+      [SEGMENT_FIELD]: "observed" as SegmentType
+    })
   }
   processedData.push(...observed)
 
   // Observed → Forecast boundary
   if (forecastPoints.length > 0) {
-    const lastObserved = observed.length > 0 ? observed[observed.length - 1] : training[training.length - 1]
+    const lastObserved =
+      observed.length > 0
+        ? observed[observed.length - 1]
+        : training[training.length - 1]
     if (lastObserved) {
-      processedData.push({ ...lastObserved, [SEGMENT_FIELD]: "forecast" as SegmentType })
+      processedData.push({
+        ...lastObserved,
+        [SEGMENT_FIELD]: "forecast" as SegmentType
+      })
     }
     processedData.push(...forecastPoints)
   }
@@ -562,8 +611,13 @@ function buildAutoForecast(
  * `isAnomaly`, `upperBounds`, or `lowerBounds` is provided.
  */
 function isPrecomputedMode(config: ForecastConfig): boolean {
-  return !!(config.isTraining || config.isForecast || config.isAnomaly ||
-    config.upperBounds || config.lowerBounds)
+  return !!(
+    config.isTraining ||
+    config.isForecast ||
+    config.isAnomaly ||
+    config.upperBounds ||
+    config.lowerBounds
+  )
 }
 
 export function buildForecast(
@@ -574,15 +628,26 @@ export function buildForecast(
   anomalyConfig?: AnomalyConfig
 ): ForecastResult {
   if (isPrecomputedMode(forecastConfig)) {
-    return buildPrecomputed(data, xAccessor, yAccessor, forecastConfig, anomalyConfig)
+    return buildPrecomputed(
+      data,
+      xAccessor,
+      yAccessor,
+      forecastConfig,
+      anomalyConfig
+    )
   }
-  return buildAutoForecast(data, xAccessor, yAccessor, forecastConfig, anomalyConfig)
+  return buildAutoForecast(
+    data,
+    xAccessor,
+    yAccessor,
+    forecastConfig,
+    anomalyConfig
+  )
 }
 
 // Re-export color helpers from standalone module (avoids pulling this heavy
 // module into the barrel import graph for consumers who only need color utils)
 export { darkenColor, lightenColor } from "./colorManipulation"
-
 
 // ── Segment-aware line style wrapper ───────────────────────────────────
 
@@ -615,7 +680,7 @@ export function createSegmentLineStyle(
         stroke,
         strokeDasharray: trainDash,
         ...(trainLinecap && { strokeLinecap: trainLinecap }),
-        ...(trainOpacity != null && { strokeOpacity: trainOpacity }),
+        ...(trainOpacity != null && { strokeOpacity: trainOpacity })
       }
     }
     if (segment === "training-base") {
@@ -627,7 +692,7 @@ export function createSegmentLineStyle(
       return {
         ...base,
         stroke,
-        strokeDasharray: undefined,
+        strokeDasharray: undefined
       }
     }
     if (segment === "forecast") {
@@ -639,7 +704,7 @@ export function createSegmentLineStyle(
         ...base,
         stroke: forecastColor,
         strokeDasharray: forecastDash,
-        ...(resolvedOpacity != null && { strokeOpacity: resolvedOpacity }),
+        ...(resolvedOpacity != null && { strokeOpacity: resolvedOpacity })
       }
     }
     return base

@@ -53,7 +53,11 @@ export interface PerFixtureScore {
   intent?: IntentId
   expected?: ReadonlyArray<string>
   topPick?: { component: string; variantKey?: string; score: number }
-  topThree: ReadonlyArray<{ component: string; variantKey?: string; score: number }>
+  topThree: ReadonlyArray<{
+    component: string
+    variantKey?: string
+    score: number
+  }>
   fittingCount: number
   rejectedCount: number
   /** True if the top-3 ranking contained at least one expected component (when expected is provided). */
@@ -92,7 +96,7 @@ export interface ScorecardReport {
  */
 export function runQualityScorecard(
   fixtures: ReadonlyArray<ScorecardFixture>,
-  capabilities: ReadonlyArray<ChartCapability> = getCapabilities(),
+  capabilities: ReadonlyArray<ChartCapability> = getCapabilities()
 ): ScorecardReport {
   const perCapability = new Map<string, PerCapabilityScore>()
   for (const c of capabilities) {
@@ -106,7 +110,7 @@ export function runQualityScorecard(
       expertAgreementCount: 0,
       averageScore: 0,
       caveatCoverage: 0,
-      variantUtilization: 0,
+      variantUtilization: 0
     })
   }
 
@@ -127,7 +131,7 @@ export function runQualityScorecard(
         profile,
         intent: fixture.intent,
         capabilities,
-        maxResults: 40,
+        maxResults: 40
       })
     } catch {
       // A descriptor crashed on this fixture — flag it. Agreement fields keep
@@ -146,7 +150,7 @@ export function runQualityScorecard(
         rejectedCount: 0,
         expertAgreement: hadExpectations ? false : null,
         topPickAgreement: hadExpectations ? false : null,
-        noFitHonored: null,
+        noFitHonored: null
       })
       continue
     }
@@ -156,7 +160,11 @@ export function runQualityScorecard(
     // the same chart, which silently turns the lenient top-3 agreement
     // metric into top-1. Dedupe by component, keeping each chart's
     // best-ranked suggestion.
-    const topThree: Array<{ component: string; variantKey?: string; score: number }> = []
+    const topThree: Array<{
+      component: string
+      variantKey?: string
+      score: number
+    }> = []
     const seenComponents = new Set<string>()
     for (const s of result.fitting) {
       if (seenComponents.has(s.component)) continue
@@ -164,22 +172,24 @@ export function runQualityScorecard(
       topThree.push({
         component: s.component,
         variantKey: s.variant?.key,
-        score: s.score,
+        score: s.score
       })
       if (topThree.length === 3) break
     }
 
-    const expertAgreement = fixture.expected && fixture.expected.length > 0
-      ? topThree.some((t) => fixture.expected!.includes(t.component))
-      : null
+    const expertAgreement =
+      fixture.expected && fixture.expected.length > 0
+        ? topThree.some((t) => fixture.expected!.includes(t.component))
+        : null
 
-    const topPickAgreement = fixture.expected && fixture.expected.length > 0
-      ? topThree.length > 0 && fixture.expected.includes(topThree[0].component)
-      : null
+    const topPickAgreement =
+      fixture.expected && fixture.expected.length > 0
+        ? topThree.length > 0 &&
+          fixture.expected.includes(topThree[0].component)
+        : null
 
-    const noFitHonored = fixture.expectsNoFit === true
-      ? result.fitting.length === 0
-      : null
+    const noFitHonored =
+      fixture.expectsNoFit === true ? result.fitting.length === 0 : null
 
     perFixture.push({
       fixture: fixture.name,
@@ -192,7 +202,7 @@ export function runQualityScorecard(
       rejectedCount: result.rejected.length,
       expertAgreement,
       topPickAgreement,
-      noFitHonored,
+      noFitHonored
     })
 
     // Tally per-capability stats
@@ -201,9 +211,14 @@ export function runQualityScorecard(
       if (!row) continue
       row.fitsOn += 1
       scoreSums.set(s.component, (scoreSums.get(s.component) ?? 0) + s.score)
-      suggestionCount.set(s.component, (suggestionCount.get(s.component) ?? 0) + 1)
-      if (s.caveats.length > 0) caveatCount.set(s.component, (caveatCount.get(s.component) ?? 0) + 1)
-      if (s.variant) variantCount.set(s.component, (variantCount.get(s.component) ?? 0) + 1)
+      suggestionCount.set(
+        s.component,
+        (suggestionCount.get(s.component) ?? 0) + 1
+      )
+      if (s.caveats.length > 0)
+        caveatCount.set(s.component, (caveatCount.get(s.component) ?? 0) + 1)
+      if (s.variant)
+        variantCount.set(s.component, (variantCount.get(s.component) ?? 0) + 1)
     }
     for (const r of result.rejected) {
       const row = perCapability.get(r.component)
@@ -230,30 +245,50 @@ export function runQualityScorecard(
   // Finalize averages
   for (const row of perCapability.values()) {
     const count = suggestionCount.get(row.component) ?? 0
-    row.averageScore = count === 0 ? 0 : (scoreSums.get(row.component) ?? 0) / count
-    row.caveatCoverage = count === 0 ? 0 : (caveatCount.get(row.component) ?? 0) / count
-    row.variantUtilization = count === 0 ? 0 : (variantCount.get(row.component) ?? 0) / count
+    row.averageScore =
+      count === 0 ? 0 : (scoreSums.get(row.component) ?? 0) / count
+    row.caveatCoverage =
+      count === 0 ? 0 : (caveatCount.get(row.component) ?? 0) / count
+    row.variantUtilization =
+      count === 0 ? 0 : (variantCount.get(row.component) ?? 0) / count
   }
 
   // Sort: lowest expertAgreementCount first so weak descriptors surface first.
   // Ties broken by fitsOn (higher = more chances to demonstrate value).
-  const perCapabilitySorted = Array.from(perCapability.values()).sort((a, b) => {
-    const expertDelta = a.expertAgreementCount - b.expertAgreementCount
-    if (expertDelta !== 0) return expertDelta
-    return b.fitsOn - a.fitsOn
-  })
+  const perCapabilitySorted = Array.from(perCapability.values()).sort(
+    (a, b) => {
+      const expertDelta = a.expertAgreementCount - b.expertAgreementCount
+      if (expertDelta !== 0) return expertDelta
+      return b.fitsOn - a.fitsOn
+    }
+  )
 
-  const fixturesWithExpectations = perFixture.filter((f) => f.expertAgreement !== null)
-  const expertAgreementRate = fixturesWithExpectations.length === 0
-    ? 0
-    : fixturesWithExpectations.filter((f) => f.expertAgreement === true).length / fixturesWithExpectations.length
-  const top1AgreementRate = fixturesWithExpectations.length === 0
-    ? 0
-    : fixturesWithExpectations.filter((f) => f.topPickAgreement === true).length / fixturesWithExpectations.length
+  const fixturesWithExpectations = perFixture.filter(
+    (f) => f.expertAgreement !== null
+  )
+  const expertAgreementRate =
+    fixturesWithExpectations.length === 0
+      ? 0
+      : fixturesWithExpectations.filter((f) => f.expertAgreement === true)
+          .length / fixturesWithExpectations.length
+  const top1AgreementRate =
+    fixturesWithExpectations.length === 0
+      ? 0
+      : fixturesWithExpectations.filter((f) => f.topPickAgreement === true)
+          .length / fixturesWithExpectations.length
 
-  const allSuggestionCount = Array.from(suggestionCount.values()).reduce((a, b) => a + b, 0)
-  const allCaveatCount = Array.from(caveatCount.values()).reduce((a, b) => a + b, 0)
-  const allVariantCount = Array.from(variantCount.values()).reduce((a, b) => a + b, 0)
+  const allSuggestionCount = Array.from(suggestionCount.values()).reduce(
+    (a, b) => a + b,
+    0
+  )
+  const allCaveatCount = Array.from(caveatCount.values()).reduce(
+    (a, b) => a + b,
+    0
+  )
+  const allVariantCount = Array.from(variantCount.values()).reduce(
+    (a, b) => a + b,
+    0
+  )
 
   return {
     perCapability: perCapabilitySorted,
@@ -263,8 +298,10 @@ export function runQualityScorecard(
       capabilityCount: capabilities.length,
       expertAgreementRate,
       top1AgreementRate,
-      overallCaveatCoverage: allSuggestionCount === 0 ? 0 : allCaveatCount / allSuggestionCount,
-      overallVariantUtilization: allSuggestionCount === 0 ? 0 : allVariantCount / allSuggestionCount,
-    },
+      overallCaveatCoverage:
+        allSuggestionCount === 0 ? 0 : allCaveatCount / allSuggestionCount,
+      overallVariantUtilization:
+        allSuggestionCount === 0 ? 0 : allVariantCount / allSuggestionCount
+    }
   }
 }

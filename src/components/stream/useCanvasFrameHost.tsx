@@ -16,7 +16,7 @@ import type {
   DependencyList,
   MutableRefObject,
   ReactNode,
-  RefObject,
+  RefObject
 } from "react"
 import type { FrameMargin, UseFrameResult } from "./useFrame"
 import { useHydrationLifecycle } from "./useHydration"
@@ -102,7 +102,7 @@ type FrameCanvasHostInput<TStore extends object> = Omit<
  * Installs common canvas-host lifecycle without absorbing family render work.
  */
 export function useCanvasFrameHost<TStore extends object>(
-  input: UseCanvasFrameHostInput<TStore>,
+  input: UseCanvasFrameHostInput<TStore>
 ): CanvasFrameHostResult {
   const {
     cancelRender,
@@ -110,7 +110,7 @@ export function useCanvasFrameHost<TStore extends object>(
     frameRuntime,
     manageFrameRuntime,
     maxDevicePixelRatio,
-    scheduleRender,
+    scheduleRender
   } = input
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const interactionCanvasRef = useRef<HTMLCanvasElement>(null)
@@ -125,7 +125,7 @@ export function useCanvasFrameHost<TStore extends object>(
     dirtyRef: input.dirtyRef,
     renderFnRef: input.renderFnRef,
     cancelRender: input.cancelRender,
-    cleanup: input.cleanup,
+    cleanup: input.cleanup
   })
 
   // A pause/visibility transition must cancel queued canvas work immediately.
@@ -142,21 +142,19 @@ export function useCanvasFrameHost<TStore extends object>(
       dirtyRef.current = true
       scheduleRender()
     })
-  }, [
-    cancelRender,
-    dirtyRef,
-    frameRuntime,
-    manageFrameRuntime,
-    scheduleRender,
-  ])
+  }, [cancelRender, dirtyRef, frameRuntime, manageFrameRuntime, scheduleRender])
 
   // Page zoom and moving a window between displays can change DPR without
   // changing this frame's CSS dimensions. Mark resolution-only dirty so the
   // family re-rasterizes retained geometry without recomputing the scene.
-  useEffect(() => subscribeToDevicePixelRatioChange(() => {
-    resolutionDirtyRef.current = true
-    scheduleRender()
-  }), [scheduleRender])
+  useEffect(
+    () =>
+      subscribeToDevicePixelRatioChange(() => {
+        resolutionDirtyRef.current = true
+        scheduleRender()
+      }),
+    [scheduleRender]
+  )
 
   // Changing the consumer DPR cap must re-rasterize at the new ceiling even
   // when window.devicePixelRatio is unchanged. Skip the mount frame so we
@@ -193,14 +191,14 @@ export function useCanvasFrameHost<TStore extends object>(
 /** Bind a family-owned store to the common scheduling runtime from useFrame. */
 export function useFrameCanvasHost<TStore extends object>(
   frame: FrameCanvasHost,
-  input: FrameCanvasHostInput<TStore>,
+  input: FrameCanvasHostInput<TStore>
 ): CanvasFrameHostResult {
   return useCanvasFrameHost({
     ...input,
     renderFnRef: frame.renderFnRef,
     scheduleRender: frame.scheduleRender,
     cancelRender: frame.cancelRender,
-    frameRuntime: frame.frameRuntime,
+    frameRuntime: frame.frameRuntime
   })
 }
 
@@ -223,7 +221,7 @@ export function CanvasFrameBackground({
   size,
   margin,
   backdropFill,
-  overflowVisible = false,
+  overflowVisible = false
 }: CanvasFrameBackgroundProps): React.ReactNode {
   if (!children && !backdropFill) return null
   return (
@@ -235,7 +233,7 @@ export function CanvasFrameBackground({
         width: size[0],
         height: size[1],
         pointerEvents: "none",
-        overflow: overflowVisible ? "visible" : undefined,
+        overflow: overflowVisible ? "visible" : undefined
       }}
     >
       {backdropFill && backdropFill !== "transparent" ? (
@@ -248,9 +246,7 @@ export function CanvasFrameBackground({
           fill={backdropFill}
         />
       ) : null}
-      <g transform={`translate(${margin.left},${margin.top})`}>
-        {children}
-      </g>
+      <g transform={`translate(${margin.left},${margin.top})`}>{children}</g>
     </svg>
   )
 }

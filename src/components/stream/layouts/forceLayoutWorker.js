@@ -17,12 +17,12 @@ self.onmessage = (event) => {
       const options = nodeRadii
         ? {
             ...request.options,
-            nodeRadius: (node) => nodeRadii[node.id] ?? 12,
+            nodeRadius: (node) => nodeRadii[node.id] ?? 12
           }
         : request.options
       self.postMessage({
         requestId,
-        positions: forceLayout(request.nodes, request.edges, options),
+        positions: forceLayout(request.nodes, request.edges, options)
       })
       return
     }
@@ -33,8 +33,8 @@ self.onmessage = (event) => {
     self.postMessage({
       requestId,
       positions: Object.fromEntries(
-        nodes.map((node) => [node.id, { x: node.x, y: node.y }]),
-      ),
+        nodes.map((node) => [node.id, { x: node.x, y: node.y }])
+      )
     })
   } catch (error) {
     self.postMessage({
@@ -42,8 +42,8 @@ self.onmessage = (event) => {
       error: {
         message: error instanceof Error ? error.message : String(error),
         name: error instanceof Error ? error.name : "Error",
-        stack: error instanceof Error ? error.stack : undefined,
-      },
+        stack: error instanceof Error ? error.stack : undefined
+      }
     })
   }
 }

@@ -12,9 +12,16 @@ let lastXYFrameProps = {} as CapturedXYFrameProps
 vi.mock("../../stream/StreamXYFrame", () => {
   return {
     __esModule: true,
-    default: React.forwardRef<Partial<StreamXYFrameHandle>, CapturedXYFrameProps>((props, _ref) => {
+    default: React.forwardRef<
+      Partial<StreamXYFrameHandle>,
+      CapturedXYFrameProps
+    >((props, _ref) => {
       lastXYFrameProps = props
-      return <div className="stream-xy-frame"><svg /></div>
+      return (
+        <div className="stream-xy-frame">
+          <svg />
+        </div>
+      )
     })
   }
 })
@@ -59,13 +66,18 @@ describe("ConnectedScatterplot", () => {
       expect(() =>
         rerender(
           <TooltipProvider>
-            <ConnectedScatterplot data={sampleData} xAccessor="x" yAccessor="y" />
+            <ConnectedScatterplot
+              data={sampleData}
+              xAccessor="x"
+              yAccessor="y"
+            />
           </TooltipProvider>
         )
       ).not.toThrow()
-      const hookErr = errSpy.mock.calls.some((c) =>
-        String(c[0]).includes("Rendered more hooks") ||
-        String(c[0]).includes("change in the order of Hooks")
+      const hookErr = errSpy.mock.calls.some(
+        (c) =>
+          String(c[0]).includes("Rendered more hooks") ||
+          String(c[0]).includes("change in the order of Hooks")
       )
       expect(hookErr).toBe(false)
     } finally {
@@ -100,7 +112,11 @@ describe("ConnectedScatterplot", () => {
       const yFn = (d: Datum) => d.y + 1
       render(
         <TooltipProvider>
-          <ConnectedScatterplot data={sampleData} xAccessor={xFn} yAccessor={yFn} />
+          <ConnectedScatterplot
+            data={sampleData}
+            xAccessor={xFn}
+            yAccessor={yFn}
+          />
         </TooltipProvider>
       )
       expect(lastXYFrameProps.xAccessor).toBe(xFn)
@@ -137,7 +153,9 @@ describe("ConnectedScatterplot", () => {
       expect(firstStyle.fill).toBeDefined()
       expect(typeof firstStyle.fill).toBe("string")
       // Last point should have a different viridis color (ends yellow)
-      const lastStyle = lastXYFrameProps.pointStyle(sampleData[sampleData.length - 1])
+      const lastStyle = lastXYFrameProps.pointStyle(
+        sampleData[sampleData.length - 1]
+      )
       expect(lastStyle.fill).toBeDefined()
       expect(firstStyle.fill).not.toBe(lastStyle.fill)
     })
@@ -185,10 +203,20 @@ describe("ConnectedScatterplot", () => {
     it("uses chart-mode margins in sparkline mode", () => {
       render(
         <TooltipProvider>
-          <ConnectedScatterplot data={sampleData} mode="sparkline" width={118} height={36} />
+          <ConnectedScatterplot
+            data={sampleData}
+            mode="sparkline"
+            width={118}
+            height={36}
+          />
         </TooltipProvider>
       )
-      expect(lastXYFrameProps.margin).toEqual({ top: 2, bottom: 2, left: 0, right: 0 })
+      expect(lastXYFrameProps.margin).toEqual({
+        top: 2,
+        bottom: 2,
+        left: 0,
+        right: 0
+      })
     })
 
     it("forwards enableHover", () => {
@@ -203,7 +231,11 @@ describe("ConnectedScatterplot", () => {
     it("forwards xLabel and yLabel", () => {
       render(
         <TooltipProvider>
-          <ConnectedScatterplot data={sampleData} xLabel="GDP" yLabel="Life Expectancy" />
+          <ConnectedScatterplot
+            data={sampleData}
+            xLabel="GDP"
+            yLabel="Life Expectancy"
+          />
         </TooltipProvider>
       )
       expect(lastXYFrameProps.xLabel).toBe("GDP")
@@ -229,10 +261,15 @@ describe("ConnectedScatterplot", () => {
     })
 
     it("forwards user annotations without connected-lines (now canvas-based)", () => {
-      const userAnnotations = [{ type: "react-annotation", x: 2, y: 20, label: "Peak" }]
+      const userAnnotations = [
+        { type: "react-annotation", x: 2, y: 20, label: "Peak" }
+      ]
       render(
         <TooltipProvider>
-          <ConnectedScatterplot data={sampleData} annotations={userAnnotations} />
+          <ConnectedScatterplot
+            data={sampleData}
+            annotations={userAnnotations}
+          />
         </TooltipProvider>
       )
       expect(lastXYFrameProps.annotations.length).toBe(1)
@@ -250,10 +287,16 @@ describe("ConnectedScatterplot", () => {
     it("accepts a forecast prop without crashing", () => {
       render(
         <TooltipProvider>
-          <ConnectedScatterplot data={sampleData} forecast={{ trainEnd: 2, steps: 3 }} />
+          <ConnectedScatterplot
+            data={sampleData}
+            forecast={{ trainEnd: 2, steps: 3 }}
+          />
         </TooltipProvider>
       )
-      expect(lastXYFrameProps).toMatchObject({ chartType: "scatter", data: sampleData })
+      expect(lastXYFrameProps).toMatchObject({
+        chartType: "scatter",
+        data: sampleData
+      })
     })
 
     it("accepts an anomaly prop without crashing", () => {
@@ -262,7 +305,10 @@ describe("ConnectedScatterplot", () => {
           <ConnectedScatterplot data={sampleData} anomaly={{ threshold: 2 }} />
         </TooltipProvider>
       )
-      expect(lastXYFrameProps).toMatchObject({ chartType: "scatter", data: sampleData })
+      expect(lastXYFrameProps).toMatchObject({
+        chartType: "scatter",
+        data: sampleData
+      })
     })
 
     it("forwards data to the frame untouched when forecast/anomaly are unset", () => {

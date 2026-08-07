@@ -20,11 +20,11 @@ export function formatDataAudit(result: DataAuditResult): string {
   const status = result.ok ? "✓ numerically safe" : "✗ numeric hazards found"
   const lines = [
     `${result.component}: ${status}`,
-    `${result.rowCount} rows · ${result.summary.fieldsChecked} numeric fields · ${result.summary.errors} errors · ${result.summary.warnings} warnings`,
+    `${result.rowCount} rows · ${result.summary.fieldsChecked} numeric fields · ${result.summary.errors} errors · ${result.summary.warnings} warnings`
   ]
   for (const item of result.diagnoses) {
     lines.push(
-      `${item.severity === "error" ? "ERROR" : "WARN"} ${item.code}${item.field ? ` [${item.field}]` : ""}: ${item.message}`,
+      `${item.severity === "error" ? "ERROR" : "WARN"} ${item.code}${item.field ? ` [${item.field}]` : ""}: ${item.message}`
     )
     if (item.fix) lines.push(`  Fix: ${item.fix}`)
   }
@@ -42,22 +42,26 @@ function findingTitle(item: DataAuditDiagnosis): string {
 /** Map audit findings directly onto ChartContainer's notification contract. */
 export function toDataAuditNotifications(
   result: DataAuditResult,
-  options: DataAuditNotificationOptions = {},
+  options: DataAuditNotificationOptions = {}
 ): DataAuditChartNotification[] {
-  const max = Number.isFinite(options.max) ? Math.max(0, Math.floor(options.max!)) : 6
+  const max = Number.isFinite(options.max)
+    ? Math.max(0, Math.floor(options.max!))
+    : 6
   const visible = result.diagnoses
     .map((item, diagnosisIndex) => ({ item, diagnosisIndex }))
     .filter(({ item }) => !options.errorsOnly || item.severity === "error")
-  const notifications = visible.slice(0, max).map(({ item, diagnosisIndex }) => ({
-    id: `data-audit:${item.code}:${item.role ?? "chart"}:${item.field ?? "chart"}:${diagnosisIndex}`,
-    level: item.severity,
-    title: item.field
-      ? `${findingTitle(item)} · ${item.field}`
-      : findingTitle(item),
-    message: item.fix ? `${item.message} ${item.fix}` : item.message,
-    source: "Semiotic data audit" as const,
-    dismissible: true as const,
-  }))
+  const notifications = visible
+    .slice(0, max)
+    .map(({ item, diagnosisIndex }) => ({
+      id: `data-audit:${item.code}:${item.role ?? "chart"}:${item.field ?? "chart"}:${diagnosisIndex}`,
+      level: item.severity,
+      title: item.field
+        ? `${findingTitle(item)} · ${item.field}`
+        : findingTitle(item),
+      message: item.fix ? `${item.message} ${item.fix}` : item.message,
+      source: "Semiotic data audit" as const,
+      dismissible: true as const
+    }))
   if (visible.length > max) {
     notifications.push({
       id: "data-audit:overflow:chart",
@@ -65,9 +69,10 @@ export function toDataAuditNotifications(
         ? "error"
         : "warning",
       title: `${visible.length - max} more numeric finding${visible.length - max === 1 ? "" : "s"}`,
-      message: "Run auditData() or diagnoseConfig() to inspect the complete report.",
+      message:
+        "Run auditData() or diagnoseConfig() to inspect the complete report.",
       source: "Semiotic data audit",
-      dismissible: true,
+      dismissible: true
     })
   }
   return notifications
