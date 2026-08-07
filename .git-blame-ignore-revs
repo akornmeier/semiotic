@@ -1,0 +1,4 @@
+# Bulk reformat of src/ with oxfmt (toolchain cleanup, step 4).
+# Mechanical whitespace only — skip when running git blame.
+# Use: git config blame.ignoreRevsFile .git-blame-ignore-revs
+7bf5cb9c9a3d158fa5a2e3db19ad684f58425a57
