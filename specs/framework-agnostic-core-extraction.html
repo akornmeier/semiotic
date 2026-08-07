@@ -1,0 +1,927 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Plan: Framework-Agnostic Core Extraction</title>
+<style>
+  /* ===== VISUAL IDENTITY =====
+     Source of truth for this page AND every image embedded in it. Inline SVG
+     resolves var() against this page, so diagrams reference these roles
+     (never hardcoded hex) and the identity stays synced.
+
+     Tuned for a refactor plan: cool paper, near-black ink, a single teal
+     accent standing for "the seam". */
+  :root {
+    --bg:            #f7f6f3;
+    --paper-2:       #ffffff;
+    --ink:           #17191c;
+    --muted:         #565b63;
+    --soft:          #878d96;
+    --rule:          rgba(23, 25, 28, 0.12);
+    --rule-solid:    #e0ddd7;
+    --accent:        #1f6f6b;
+    --accent-tint:   rgba(31, 111, 107, 0.10);
+
+    --sans:  'Geist', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --mono:  'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    --serif: ui-serif, 'Iowan Old Style', Georgia, 'Times New Roman', serif;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    padding: 4rem 1.5rem 6rem;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 16px;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  main { max-width: 60rem; margin: 0 auto; }
+
+  h1 {
+    font-family: var(--serif);
+    font-size: 2.5rem;
+    font-weight: 400;
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+    margin: 0 0 1rem;
+  }
+  h2 {
+    font-size: 1.25rem;
+    font-weight: 600;
+    letter-spacing: -0.005em;
+    margin: 3.5rem 0 0.75rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid var(--rule);
+  }
+  h3 { font-size: 1.0625rem; font-weight: 600; margin: 2rem 0 0.5rem; }
+  h4 {
+    font-family: var(--mono);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin: 1.5rem 0 0.5rem;
+  }
+  p  { margin: 0 0 1rem; max-width: 46rem; }
+  a  { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 2px; }
+
+  code {
+    font-family: var(--mono);
+    font-size: 0.85em;
+    background: rgba(23, 25, 28, 0.05);
+    border-radius: 4px;
+    padding: 0.1em 0.35em;
+  }
+  pre {
+    background: var(--paper-2);
+    border: 1px solid var(--rule);
+    border-radius: 6px;
+    padding: 1rem 1.25rem;
+    overflow-x: auto;
+    font-size: 0.8125rem;
+    line-height: 1.6;
+  }
+  pre code { background: none; padding: 0; font-size: inherit; }
+
+  /* --- header + metadata --- */
+  header { margin-bottom: 2.5rem; }
+  details.meta {
+    border: 1px solid var(--rule);
+    border-radius: 6px;
+    background: var(--paper-2);
+    padding: 0.625rem 1rem;
+    font-size: 0.8125rem;
+  }
+  details.meta summary {
+    cursor: pointer;
+    font-family: var(--mono);
+    font-size: 0.6875rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  details.meta dl {
+    display: grid;
+    grid-template-columns: 8rem 1fr;
+    gap: 0.25rem 1rem;
+    margin: 0.875rem 0 0.25rem;
+  }
+  details.meta dt {
+    font-family: var(--mono);
+    font-size: 0.6875rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--soft);
+    padding-top: 0.15rem;
+  }
+  details.meta dd { margin: 0; color: var(--muted); font-family: var(--mono); font-size: 0.75rem; word-break: break-word; }
+
+  /* --- figures --- */
+  figure {
+    margin: 2rem auto;
+    padding: 0;
+    text-align: center;
+  }
+  figure svg, figure img { display: block; width: 100%; max-width: 100%; height: auto; margin: 0 auto; }
+  figcaption {
+    margin-top: 0.875rem;
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    line-height: 1.5;
+    color: var(--soft);
+    max-width: 40rem;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  /* --- tables --- */
+  table { border-collapse: collapse; width: 100%; font-size: 0.875rem; margin: 0 0 1rem; }
+  th, td { text-align: left; padding: 0.5rem 0.75rem; border-bottom: 1px solid var(--rule); vertical-align: top; }
+  th {
+    font-family: var(--mono);
+    font-size: 0.6875rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--soft);
+    font-weight: 500;
+  }
+  td code { white-space: nowrap; }
+
+  /* --- relevant files --- */
+  .files ul { list-style: none; padding: 0; margin: 0 0 1rem; }
+  .files li { padding: 0.375rem 0; border-bottom: 1px solid var(--rule); font-size: 0.9375rem; }
+  .tag {
+    display: inline-block;
+    font-family: var(--mono);
+    font-size: 0.625rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    border-radius: 2px;
+    padding: 0.1rem 0.35rem;
+    margin-right: 0.4rem;
+    border: 1px solid;
+  }
+  .tag.existing { color: var(--muted); border-color: var(--rule-solid); }
+  .tag.new      { color: var(--accent); border-color: var(--accent); background: var(--accent-tint); }
+
+  /* --- phases --- */
+  .phase {
+    background: var(--paper-2);
+    border: 1px solid var(--rule);
+    border-radius: 6px;
+    padding: 1.25rem 1.5rem 1.5rem;
+    margin: 1.5rem 0;
+  }
+  .phase h3 { margin-top: 0.25rem; }
+  ul.checklist { list-style: none; padding: 0; margin: 0 0 1rem; }
+  ul.checklist li { padding: 0.25rem 0; font-size: 0.9375rem; line-height: 1.55; }
+  code.status {
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    color: var(--soft);
+    background: none;
+    padding: 0;
+    margin-right: 0.4rem;
+  }
+  .loop {
+    border-left: 2px solid var(--accent);
+    background: var(--accent-tint);
+    border-radius: 0 4px 4px 0;
+    padding: 0.625rem 1rem;
+    font-size: 0.875rem;
+    color: var(--muted);
+  }
+  .loop strong { color: var(--ink); }
+
+  /* --- notes / amendments --- */
+  #notes details, #amendments details {
+    border-bottom: 1px solid var(--rule);
+    padding: 0.625rem 0;
+  }
+  #notes summary, #amendments summary {
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 0.9375rem;
+  }
+  .qa-answer, #amendments details p { margin: 0.5rem 0 0; color: var(--muted); font-size: 0.9375rem; }
+</style>
+</head>
+<body>
+<main>
+
+  <!-- ===== HEADER + UPDATABLE METADATA ===== -->
+  <header>
+    <h1>Plan: Framework-Agnostic Core Extraction</h1>
+    <details class="meta">
+      <summary>Metadata</summary>
+      <dl>
+        <dt>created</dt>      <dd>2026-08-07</dd>
+        <dt>modified</dt>     <dd>—</dd>
+        <dt>commits</dt>      <dd>d01558fe (baseline, semiotic@3.8.9)</dd>
+        <dt>agent name</dt>        <dd>Claude Opus 5</dd>
+        <dt>session id</dt>      <dd>4ec3ba0a-b3fb-425d-b64e-c8ef5e7f4d2b</dd>
+        <dt>back refs</dt>    <dd>specs/vue-port/01-core-extraction.md · specs/vue-port/00-overview.md · specs/vue-port/07-packaging-release-ci.md · AGENTS.md</dd>
+        <dt>forward refs</dt> <dd>specs/vue-port/02-vue-adapter-xy-slice.md</dd>
+      </dl>
+    </details>
+  </header>
+
+  <figure>
+    <svg viewBox="0 0 1000 420" role="img" aria-labelledby="hero-title" xmlns="http://www.w3.org/2000/svg">
+      <title id="hero-title">Layer stack: React driver above a framework-agnostic seam above already-pure chart internals</title>
+      <rect width="100%" height="100%" fill="var(--bg)"/>
+
+      <!-- direction indicator, left margin, outside the stack -->
+      <text x="24" y="32" fill="var(--soft)" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.14em">COUPLING</text>
+      <line x1="48" y1="352" x2="48" y2="56" stroke="var(--soft)" stroke-width="0.8"/>
+      <polygon points="44 60, 52 60, 48 48" fill="var(--soft)"/>
+
+      <!-- L1 driver -->
+      <rect x="96" y="40" width="816" height="64" fill="var(--paper-2)" stroke="var(--ink)" stroke-width="1"/>
+      <rect x="112" y="60" width="28" height="12" rx="2" fill="none" stroke="rgba(23,25,28,0.40)" stroke-width="0.8"/>
+      <text x="126" y="69" fill="var(--muted)" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">L1</text>
+      <text x="180" y="70" fill="var(--ink)" font-size="16" font-weight="600" font-family="'Geist', ui-sans-serif, sans-serif">React driver</text>
+      <text x="896" y="70" fill="var(--muted)" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end">hooks · jsx · refs · forwardRef</text>
+
+      <!-- L2 seam — focal -->
+      <rect x="96" y="104" width="816" height="64" fill="var(--accent-tint)" stroke="var(--accent)" stroke-width="1"/>
+      <rect x="112" y="124" width="28" height="12" rx="2" fill="none" stroke="var(--accent)" stroke-width="0.8"/>
+      <text x="126" y="133" fill="var(--accent)" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">L2</text>
+      <text x="180" y="134" fill="var(--ink)" font-size="16" font-weight="600" font-family="'Geist', ui-sans-serif, sans-serif">The seam</text>
+      <text x="896" y="134" fill="var(--accent)" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end">Source&lt;T&gt; · controllers · compute*() · descriptors</text>
+
+      <!-- L3 derivations -->
+      <rect x="96" y="168" width="816" height="64" fill="var(--paper-2)" stroke="var(--muted)" stroke-width="1"/>
+      <rect x="112" y="188" width="28" height="12" rx="2" fill="none" stroke="rgba(23,25,28,0.30)" stroke-width="0.8"/>
+      <text x="126" y="197" fill="var(--muted)" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">L3</text>
+      <text x="180" y="198" fill="var(--ink)" font-size="16" font-weight="600" font-family="'Geist', ui-sans-serif, sans-serif">Chart derivations</text>
+      <text x="896" y="198" fill="var(--muted)" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end">setup · scales · legend · annotation plans</text>
+
+      <!-- L4 scene -->
+      <rect x="96" y="232" width="816" height="64" fill="rgba(23,25,28,0.05)" stroke="var(--muted)" stroke-width="1"/>
+      <rect x="112" y="252" width="28" height="12" rx="2" fill="none" stroke="rgba(23,25,28,0.30)" stroke-width="0.8"/>
+      <text x="126" y="261" fill="var(--muted)" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">L4</text>
+      <text x="180" y="262" fill="var(--ink)" font-size="16" font-weight="600" font-family="'Geist', ui-sans-serif, sans-serif">Retained scene → renderers</text>
+      <text x="896" y="262" fill="var(--muted)" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end">canvas · svg · 0 react</text>
+
+      <!-- L5 data -->
+      <rect x="96" y="296" width="816" height="64" fill="rgba(23,25,28,0.05)" stroke="var(--muted)" stroke-width="1"/>
+      <rect x="112" y="316" width="28" height="12" rx="2" fill="none" stroke="rgba(23,25,28,0.30)" stroke-width="0.8"/>
+      <text x="126" y="325" fill="var(--muted)" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">L5</text>
+      <text x="180" y="326" fill="var(--ink)" font-size="16" font-weight="600" font-family="'Geist', ui-sans-serif, sans-serif">Data · geometry · layouts</text>
+      <text x="896" y="326" fill="var(--muted)" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end">122k loc already pure</text>
+
+      <line x1="96" y1="384" x2="912" y2="384" stroke="var(--rule)" stroke-width="0.8"/>
+      <text x="96" y="404" fill="var(--muted)" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.14em">L2 IS THE ONLY NEW LAYER — L3 TO L5 MOSTLY EXIST</text>
+    </svg>
+    <figcaption>Target shape. Everything below the seam is framework-free; the driver above it is replaceable. L4 and L5 already meet that bar today.</figcaption>
+  </figure>
+
+  <!-- ===== PURPOSE / PROBLEM / SOLUTION ===== -->
+  <section id="purpose">
+    <h2>Purpose</h2>
+    <p>Cut a framework-agnostic seam through Semiotic so its chart logic can be driven by something other than React, and prove the cut by shipping the React package unchanged on top of it. This plan delivers the extraction only — no Vue code, no dual packaging. Success is measured entirely in React: identical behavior, unmoved snapshots, unmoved bundle budgets, and unit tests that survive the refactor without edits.</p>
+  </section>
+
+  <section id="problem">
+    <h2>Problem</h2>
+    <p>The repository is already 57% of the way there: 558 of 814 non-test source files (122k of 212k LOC) never import React, and the architecture is genuinely <code>retained scene → canvas/SVG renderer</code>. But that purity is incidental, not enforced, and the middle of the stack is bolted to the driver. 1,849 hook call sites — 644 <code>useMemo</code>, 431 <code>useRef</code>, 326 <code>useCallback</code>, 178 <code>useEffect</code> — sit between the chart components and the pure scene builders, concentrated in three places: <code>charts/shared</code> (32 React files, 7.9k LOC), <code>stream</code> hooks (1.5k LOC, <code>useFrame.ts</code> load-bearing at 547), and <code>store/</code> (6 files, 1.1k LOC). There is no place for a second driver to attach, and nothing stops the already-pure 122k LOC from regressing into React tomorrow.</p>
+    <figure>
+      <svg viewBox="0 0 1000 520" role="img" aria-labelledby="problem-title" xmlns="http://www.w3.org/2000/svg">
+        <title id="problem-title">Architecture: React runtime wired directly into the middle of the chart stack, with no attachment point for a second driver</title>
+        <rect width="100%" height="100%" fill="var(--bg)"/>
+
+        <!-- arrows first -->
+        <line x1="500" y1="104" x2="500" y2="140" stroke="var(--muted)" stroke-width="1" marker-end="url(#arrow-p)"/>
+        <line x1="500" y1="216" x2="500" y2="244" stroke="var(--muted)" stroke-width="1" marker-end="url(#arrow-p)"/>
+        <line x1="500" y1="320" x2="500" y2="348" stroke="var(--muted)" stroke-width="1" marker-end="url(#arrow-p)"/>
+        <line x1="700" y1="180" x2="624" y2="180" stroke="var(--ink)" stroke-width="1" marker-end="url(#arrow-ink-p)"/>
+        <line x1="700" y1="284" x2="624" y2="284" stroke="var(--ink)" stroke-width="1" marker-end="url(#arrow-ink-p)"/>
+        <line x1="280" y1="180" x2="372" y2="180" stroke="var(--accent)" stroke-width="1" stroke-dasharray="5,4"/>
+        <line x1="280" y1="284" x2="372" y2="284" stroke="var(--accent)" stroke-width="1" stroke-dasharray="5,4"/>
+
+        <defs>
+          <marker id="arrow-p" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+            <polygon points="0 0, 8 3, 0 6" fill="var(--muted)"/>
+          </marker>
+          <marker id="arrow-ink-p" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+            <polygon points="0 0, 8 3, 0 6" fill="var(--ink)"/>
+          </marker>
+        </defs>
+
+        <!-- center column -->
+        <rect x="380" y="40" width="240" height="64" rx="6" fill="var(--bg)"/>
+        <rect x="380" y="40" width="240" height="64" rx="6" fill="var(--paper-2)" stroke="var(--ink)" stroke-width="1"/>
+        <text x="500" y="72" fill="var(--ink)" font-size="12" font-weight="600" font-family="'Geist', ui-sans-serif, sans-serif" text-anchor="middle">Chart components</text>
+        <text x="500" y="88" fill="var(--muted)" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">charts/*</text>
+
+        <rect x="380" y="144" width="240" height="72" rx="6" fill="var(--bg)"/>
+        <rect x="380" y="144" width="240" height="72" rx="6" fill="var(--accent-tint)" stroke="var(--accent)" stroke-width="1"/>
+        <text x="500" y="180" fill="var(--ink)" font-size="12" font-weight="600" font-family="'Geist', ui-sans-serif, sans-serif" text-anchor="middle">Setup hooks</text>
+        <text x="500" y="196" fill="var(--accent)" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">charts/shared · 7.9k loc</text>
+
+        <rect x="380" y="248" width="240" height="72" rx="6" fill="var(--bg)"/>
+        <rect x="380" y="248" width="240" height="72" rx="6" fill="var(--paper-2)" stroke="var(--ink)" stroke-width="1"/>
+        <text x="500" y="284" fill="var(--ink)" font-size="12" font-weight="600" font-family="'Geist', ui-sans-serif, sans-serif" text-anchor="middle">Frame hooks + stores</text>
+        <text x="500" y="300" fill="var(--muted)" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">useFrame · 2.6k loc</text>
+
+        <rect x="380" y="352" width="240" height="64" rx="6" fill="var(--bg)"/>
+        <rect x="380" y="352" width="240" height="64" rx="6" fill="rgba(23,25,28,0.05)" stroke="var(--muted)" stroke-width="1"/>
+        <text x="500" y="384" fill="var(--ink)" font-size="12" font-weight="600" font-family="'Geist', ui-sans-serif, sans-serif" text-anchor="middle">Scene → renderers</text>
+        <text x="500" y="400" fill="var(--muted)" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">already pure</text>
+
+        <!-- right: react runtime -->
+        <rect x="700" y="144" width="200" height="176" rx="6" fill="var(--bg)"/>
+        <rect x="700" y="144" width="200" height="176" rx="6" fill="rgba(23,25,28,0.03)" stroke="rgba(23,25,28,0.30)" stroke-width="1"/>
+        <text x="800" y="220" fill="var(--ink)" font-size="12" font-weight="600" font-family="'Geist', ui-sans-serif, sans-serif" text-anchor="middle">React runtime</text>
+        <text x="800" y="240" fill="var(--muted)" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">1,849 hook sites</text>
+
+        <!-- left: absent driver -->
+        <rect x="80" y="144" width="200" height="176" rx="6" fill="var(--bg)"/>
+        <rect x="80" y="144" width="200" height="176" rx="6" fill="none" stroke="var(--accent)" stroke-width="1" stroke-dasharray="4,4" opacity="0.6"/>
+        <text x="180" y="220" fill="var(--muted)" font-size="12" font-weight="600" font-family="'Geist', ui-sans-serif, sans-serif" text-anchor="middle">Second driver</text>
+        <text x="180" y="240" fill="var(--soft)" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">nowhere to attach</text>
+
+        <!-- arrow labels, masked -->
+        <rect x="628" y="160" width="68" height="12" rx="2" fill="var(--bg)"/>
+        <text x="662" y="169" fill="var(--muted)" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">USEMEMO 644</text>
+        <rect x="628" y="264" width="68" height="12" rx="2" fill="var(--bg)"/>
+        <text x="662" y="273" fill="var(--muted)" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">USEREF 431</text>
+        <rect x="296" y="160" width="60" height="12" rx="2" fill="var(--bg)"/>
+        <text x="326" y="169" fill="var(--accent)" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">NO SEAM</text>
+
+        <line x1="80" y1="452" x2="920" y2="452" stroke="var(--rule)" stroke-width="0.8"/>
+        <text x="80" y="472" fill="var(--muted)" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.14em">LEGEND</text>
+        <rect x="200" y="462" width="16" height="12" rx="2" fill="var(--accent-tint)" stroke="var(--accent)" stroke-width="0.8"/>
+        <text x="224" y="472" fill="var(--muted)" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">largest cut</text>
+        <rect x="368" y="462" width="16" height="12" rx="2" fill="var(--paper-2)" stroke="var(--ink)" stroke-width="0.8"/>
+        <text x="392" y="472" fill="var(--muted)" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">react-coupled</text>
+        <rect x="544" y="462" width="16" height="12" rx="2" fill="rgba(23,25,28,0.05)" stroke="var(--muted)" stroke-width="0.8"/>
+        <text x="568" y="472" fill="var(--muted)" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">already pure</text>
+        <rect x="704" y="462" width="16" height="12" rx="2" fill="none" stroke="var(--accent)" stroke-width="0.8" stroke-dasharray="4,4"/>
+        <text x="728" y="472" fill="var(--muted)" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">missing</text>
+      </svg>
+      <figcaption>Today. The bottom of the stack is pure by accident; the middle is wired straight into the React runtime, and there is no attachment point for anything else.</figcaption>
+    </figure>
+  </section>
+
+  <section id="solution">
+    <h2>Solution</h2>
+    <p>Four seam <em>kinds</em> instead of one abstraction layer, each modeled on prior art that already exists in this repository. Stateful things expose <code>Source&lt;T&gt;</code> — the <code>getState</code>/<code>subscribe</code> pair already private inside <code>createStore.tsx</code> and consumed at 24 <code>useSyncExternalStore</code> call sites. Lifecycle things become plain controller objects, following <code>FrameRuntime</code>. Derivations become pure <code>compute*()</code> functions plus a core-owned <code>memoOne</code> so the recompute boundaries the 644 <code>useMemo</code> sites encode stay exactly where they are. Element-producing code splits into pure layout returning descriptors and a driver-side realization step — which is what <code>stream/renderers</code> already does for marks.</p>
+    <p>The boundary is a directory, <code>src/components/core/</code>, enforced by ESLint plus a new <code>check:core-purity</code> gate — not a package. No monorepo, no <code>@semiotic/core</code>, nothing published. That decision is reversible and deliberately leaves phase 7's one-package-or-two question open; the existing <code>*/core</code> + <code>*/react</code> subpath convention (<code>utils</code>, <code>themes</code>, <code>recipes</code>, <code>realtime</code>, <code>ai</code>) is the shipping route if and when it needs one.</p>
+    <figure>
+      <svg viewBox="0 0 1000 540" role="img" aria-labelledby="solution-title" xmlns="http://www.w3.org/2000/svg">
+        <title id="solution-title">Architecture: two drivers attaching to a lint-enforced core boundary containing four seam kinds</title>
+        <rect width="100%" height="100%" fill="var(--bg)"/>
+
+        <!-- arrows first -->
+        <line x1="320" y1="104" x2="320" y2="192" stroke="var(--muted)" stroke-width="1" marker-end="url(#arrow-s)"/>
+        <line x1="680" y1="104" x2="680" y2="192" stroke="var(--muted)" stroke-width="1" stroke-dasharray="5,4" marker-end="url(#arrow-s)"/>
+        <line x1="500" y1="400" x2="500" y2="364" stroke="var(--accent)" stroke-width="1" stroke-dasharray="4,4" marker-end="url(#arrow-accent-s)"/>
+
+        <defs>
+          <marker id="arrow-s" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+            <polygon points="0 0, 8 3, 0 6" fill="var(--muted)"/>
+          </marker>
+          <marker id="arrow-accent-s" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+            <polygon points="0 0, 8 3, 0 6" fill="var(--accent)"/>
+          </marker>
+        </defs>
+
+        <!-- drivers -->
+        <rect x="200" y="40" width="240" height="64" rx="6" fill="var(--bg)"/>
+        <rect x="200" y="40" width="240" height="64" rx="6" fill="var(--paper-2)" stroke="var(--ink)" stroke-width="1"/>
+        <text x="320" y="72" fill="var(--ink)" font-size="12" font-weight="600" font-family="'Geist', ui-sans-serif, sans-serif" text-anchor="middle">React driver</text>
+        <text x="320" y="88" fill="var(--muted)" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">ships in this plan</text>
+
+        <rect x="560" y="40" width="240" height="64" rx="6" fill="var(--bg)"/>
+        <rect x="560" y="40" width="240" height="64" rx="6" fill="rgba(23,25,28,0.02)" stroke="rgba(23,25,28,0.20)" stroke-width="1" stroke-dasharray="4,3"/>
+        <text x="680" y="72" fill="var(--muted)" font-size="12" font-weight="600" font-family="'Geist', ui-sans-serif, sans-serif" text-anchor="middle">Vue driver</text>
+        <text x="680" y="88" fill="var(--soft)" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">out of scope · phase 2</text>
+
+        <!-- boundary -->
+        <rect x="120" y="160" width="760" height="200" rx="8" fill="none" stroke="var(--accent)" stroke-width="1" stroke-dasharray="4,4"/>
+        <rect x="152" y="152" width="264" height="16" fill="var(--bg)"/>
+        <text x="160" y="164" fill="var(--accent)" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.08em">src/components/core — no react imports</text>
+
+        <!-- inner nodes -->
+        <rect x="160" y="192" width="320" height="64" rx="6" fill="var(--paper-2)" stroke="var(--ink)" stroke-width="1"/>
+        <text x="320" y="220" fill="var(--ink)" font-size="12" font-weight="600" font-family="'Geist', ui-sans-serif, sans-serif" text-anchor="middle">Reactive protocol</text>
+        <text x="320" y="238" fill="var(--muted)" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">Source&lt;T&gt;: getState / subscribe</text>
+
+        <rect x="520" y="192" width="320" height="64" rx="6" fill="var(--paper-2)" stroke="var(--ink)" stroke-width="1"/>
+        <text x="680" y="220" fill="var(--ink)" font-size="12" font-weight="600" font-family="'Geist', ui-sans-serif, sans-serif" text-anchor="middle">Controllers</text>
+        <text x="680" y="238" fill="var(--muted)" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">frame · handle · streaming</text>
+
+        <rect x="160" y="280" width="320" height="64" rx="6" fill="var(--paper-2)" stroke="var(--ink)" stroke-width="1"/>
+        <text x="320" y="308" fill="var(--ink)" font-size="12" font-weight="600" font-family="'Geist', ui-sans-serif, sans-serif" text-anchor="middle">Pure derivations</text>
+        <text x="320" y="326" fill="var(--muted)" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">compute*() + memoOne</text>
+
+        <rect x="520" y="280" width="320" height="64" rx="6" fill="var(--paper-2)" stroke="var(--ink)" stroke-width="1"/>
+        <text x="680" y="308" fill="var(--ink)" font-size="12" font-weight="600" font-family="'Geist', ui-sans-serif, sans-serif" text-anchor="middle">Descriptors</text>
+        <text x="680" y="326" fill="var(--muted)" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">annotations · tooltips · legend</text>
+
+        <!-- gate -->
+        <rect x="380" y="400" width="240" height="48" rx="6" fill="var(--bg)"/>
+        <rect x="380" y="400" width="240" height="48" rx="6" fill="var(--accent-tint)" stroke="var(--accent)" stroke-width="1"/>
+        <text x="500" y="430" fill="var(--accent)" font-size="10" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">check:core-purity</text>
+
+        <line x1="80" y1="480" x2="920" y2="480" stroke="var(--rule)" stroke-width="0.8"/>
+        <text x="80" y="500" fill="var(--muted)" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.14em">LEGEND</text>
+        <rect x="200" y="490" width="16" height="12" rx="2" fill="var(--paper-2)" stroke="var(--ink)" stroke-width="0.8"/>
+        <text x="224" y="500" fill="var(--muted)" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">seam kind</text>
+        <rect x="352" y="490" width="16" height="12" rx="2" fill="var(--accent-tint)" stroke="var(--accent)" stroke-width="0.8"/>
+        <text x="376" y="500" fill="var(--muted)" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">enforcement</text>
+        <rect x="528" y="490" width="16" height="12" rx="2" fill="rgba(23,25,28,0.02)" stroke="rgba(23,25,28,0.20)" stroke-width="0.8" stroke-dasharray="4,3"/>
+        <text x="552" y="500" fill="var(--muted)" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">later phase</text>
+      </svg>
+      <figcaption>Four seam kinds behind one lint-enforced directory boundary. A driver is whatever subscribes to sources, wraps controllers, memoizes derivations, and realizes descriptors.</figcaption>
+    </figure>
+  </section>
+
+  <!-- ===== RELEVANT FILES ===== -->
+  <section id="files" class="files">
+    <h2>Relevant Files</h2>
+
+    <h3>Existing Files</h3>
+    <ul>
+      <li><span class="tag existing">existing</span> <code>src/components/store/createStore.tsx</code> — holds the private <code>Source&lt;T&gt;</code>/<code>createSource</code> pair that becomes the reactive protocol; its lazy-<code>createContext</code> comment documents the RSC hazard the core must respect.</li>
+      <li><span class="tag existing">existing</span> <code>src/components/store/createStore.rsc-safety.test.tsx</code> — the existing guard proving store modules stay importable from a Server Component; extend it to the core boundary.</li>
+      <li><span class="tag existing">existing</span> <code>src/components/store/useSelection.ts</code>, <code>useChartInterrogation.ts</code>, <code>useChartFocus.ts</code>, <code>useObservation.ts</code>, <code>LinkedCrosshairStore.ts</code> — the 1.1k LOC closest to a finished seam; first real extraction.</li>
+      <li><span class="tag existing">existing</span> <code>src/components/stream/useFrame.ts</code> — 547 LOC composition hook shared by all four Stream Frames; the load-bearing extraction.</li>
+      <li><span class="tag existing">existing</span> <code>src/components/stream/FrameRuntime.ts</code> — already a framework-free class with injectable clock/random; the template every controller follows.</li>
+      <li><span class="tag existing">existing</span> <code>src/components/stream/useResponsiveSize.ts</code>, <code>useMediaPreferences.ts</code>, <code>useStalenessCheck.ts</code> — thin wrappers over ResizeObserver/matchMedia that become <code>Source&lt;T&gt;</code> observers.</li>
+      <li><span class="tag existing">existing</span> <code>src/components/stream/useCanvasFrameHost.tsx</code>, <code>useHydration.ts</code>, <code>useStableShallow.ts</code> — remaining stream hooks in the 1.5k LOC block.</li>
+      <li><span class="tag existing">existing</span> <code>src/components/charts/shared/useChartSetup.ts</code>, <code>useNetworkChartSetup.ts</code>, <code>useCustomChartSetup.ts</code>, <code>useAreaSeriesSetup.ts</code> — the setup-hook family; mostly <code>useMemo</code> around pure derivation.</li>
+      <li><span class="tag existing">existing</span> <code>src/components/charts/shared/hooks.ts</code> — 602 LOC of colour scale, selection and legend/margin derivation consumed by every setup hook.</li>
+      <li><span class="tag existing">existing</span> <code>src/components/charts/shared/useOrdinalPieceStyle.ts</code>, <code>useXYPointStyle.ts</code>, <code>useXYLineStyle.ts</code>, <code>useSeriesFeatures.ts</code>, <code>useEncodingDomain.ts</code> — style resolvers; pure derivation behind a hook name.</li>
+      <li><span class="tag existing">existing</span> <code>src/components/charts/shared/annotationRules.tsx</code> — 1065 LOC, the largest JSX-bearing file and the descriptor split's hardest case.</li>
+      <li><span class="tag existing">existing</span> <code>src/components/charts/shared/useFrameImperativeHandle.ts</code> — 263 LOC; the most framework-shaped surface in the library.</li>
+      <li><span class="tag existing">existing</span> <code>src/components/semiotic-utils-core.ts</code> / <code>semiotic-utils-react.ts</code> — the in-repo <code>*/core</code> + <code>*/react</code> subpath convention this plan defers to rather than inventing a package.</li>
+      <li><span class="tag existing">existing</span> <code>eslint.config.mjs</code> — gains the <code>no-restricted-imports</code> override that makes the boundary real.</li>
+      <li><span class="tag existing">existing</span> <code>scripts/check-file-size.mjs</code> + <code>scripts/file-size-policy.json</code> — the 800-line gate and its ratchet allowlist; splitting files moves entries and the allowlist must be regenerated, never hand-edited.</li>
+      <li><span class="tag existing">existing</span> <code>scripts/stream-file-size-ratchet.mjs</code> — the second size ratchet, scoped to <code>stream/</code>; phase 3 and 6 will move its baseline.</li>
+      <li><span class="tag existing">existing</span> <code>scripts/check-entry-graph-size.mjs</code>, <code>scripts/check-multi-import-size.mjs</code> — catch a core that accidentally widens <code>semiotic/utils</code> or <code>semiotic/data</code>.</li>
+      <li><span class="tag existing">existing</span> <code>benchmarks/unit/render-pipeline.bench.ts</code>, <code>large-dataset-processing.bench.ts</code>, <code>streaming-load.bench.ts</code> — the only instruments that can see a memoization regression.</li>
+      <li><span class="tag existing">existing</span> <code>package.json</code> — 132 scripts; <code>release:check</code> gains one gate.</li>
+      <li><span class="tag existing">existing</span> <code>AGENTS.md</code> — source map gains the core boundary contract.</li>
+    </ul>
+
+    <h3>New Files</h3>
+    <ul>
+      <li><span class="tag new">new</span> <code>src/components/core/README.md</code> — the boundary contract: what may live here, the no-React rule, the RSC-safety rule, and how to add a module.</li>
+      <li><span class="tag new">new</span> <code>src/components/core/reactive.ts</code> — <code>Source&lt;T&gt;</code>, <code>createSource</code>, and the shallow-equality helper, lifted verbatim from <code>createStore.tsx</code>.</li>
+      <li><span class="tag new">new</span> <code>src/components/core/memoOne.ts</code> — last-arguments identity cache; the core-side equivalent of a <code>useMemo</code> dependency array.</li>
+      <li><span class="tag new">new</span> <code>src/components/core/observers.ts</code> — ResizeObserver/matchMedia/staleness observers exposed as <code>Source&lt;T&gt;</code>.</li>
+      <li><span class="tag new">new</span> <code>src/components/core/frameController.ts</code> — margin resolution, animate config, graphics resolution and render scheduling as a plain object over <code>FrameRuntime</code>.</li>
+      <li><span class="tag new">new</span> <code>src/components/core/frameHandle.ts</code> — the plain imperative object each driver wraps (<code>useImperativeHandle</code> on the React side).</li>
+      <li><span class="tag new">new</span> <code>src/components/core/streamControllers.ts</code> — push-data sync, ordinal streaming and stream status as controllers with <code>Source&lt;T&gt;</code> state.</li>
+      <li><span class="tag new">new</span> <code>src/components/core/chartSetup.ts</code> — <code>computeChartSetup</code>, <code>computeNetworkChartSetup</code>, <code>computeCustomChartSetup</code>, <code>computeAreaSeriesSetup</code>.</li>
+      <li><span class="tag new">new</span> <code>src/components/core/styleResolvers.ts</code> — the five style/encoding resolvers as pure functions.</li>
+      <li><span class="tag new">new</span> <code>src/components/core/descriptors.ts</code> — the neutral element-descriptor types the driver realizes.</li>
+      <li><span class="tag new">new</span> <code>src/components/core/annotationPlan.ts</code> — annotation rule evaluation, hierarchy and label layout producing descriptors instead of elements.</li>
+      <li><span class="tag new">new</span> <code>scripts/check-core-purity.mjs</code> — asserts zero React imports under the boundary and zero core→driver imports; joins <code>release:check</code>.</li>
+      <li><span class="tag new">new</span> <code>scripts/core-purity.test.mjs</code> — <code>node --test</code> coverage for the gate itself, matching the pattern of the other script tests.</li>
+      <li><span class="tag new">new</span> <code>specs/adr-core-boundary.md</code> — the seven decisions below, recorded where phase 2 of the port will look for them.</li>
+    </ul>
+  </section>
+
+  <!-- ===== IMPLEMENTATION PHASES ===== -->
+  <section id="phases">
+    <h2>Implementation Phases</h2>
+    <p><strong>IMPORTANT:</strong> Execute every phase and task step by step, in order, top to bottom.</p>
+    <p>Status markers: <code>[]</code> idle · <code>[wip]</code> in progress · <code>[x]</code> complete · <code>[f]</code> failed. All start as <code>[]</code>; the Build Plan workflow updates them as it works.</p>
+
+    <div class="phase">
+      <h3><code class="status">[]</code> Phase 1: Boundary and its gate</h3>
+      <p>Make the purity that already exists enforceable, and give new pure code a home — before moving a single line of logic. No behavior changes in this phase at all. If the gate cannot be made to pass on today's code, the map in the brief is wrong and everything downstream needs re-estimating.</p>
+
+      <h4>1. Create the boundary</h4>
+      <ul class="checklist">
+        <li><code class="status">[]</code> Create <code>src/components/core/</code> with a <code>README.md</code> stating the contract: no <code>react</code>/<code>react-dom</code> imports, no imports from driver directories, no module-load-time side effects, RSC-importable.</li>
+        <li><code class="status">[]</code> Add an <code>eslint.config.mjs</code> override for <code>src/components/core/**</code> using <code>no-restricted-imports</code> on <code>react</code>, <code>react-dom</code>, <code>react/jsx-runtime</code>.</li>
+        <li><code class="status">[]</code> Extend the same override to the directories the brief measured as already pure: <code>stream/renderers</code>, <code>stream/layouts</code>, <code>stream/xySceneBuilders</code>, <code>stream/ordinalSceneBuilders</code>, <code>data</code>, <code>geometry</code>, <code>export</code>.</li>
+        <li><code class="status">[]</code> Confirm the override passes on unmodified <code>main</code>; any violation is a finding to record, not to silence with an exemption.</li>
+      </ul>
+
+      <h4>2. Build the gate</h4>
+      <ul class="checklist">
+        <li><code class="status">[]</code> Write <code>scripts/check-core-purity.mjs</code>: walk the boundary paths, fail on any React import specifier and on any import that escapes upward into a driver directory.</li>
+        <li><code class="status">[]</code> Report the boundary's LOC and file count in the output so the extraction's progress is visible in CI logs.</li>
+        <li><code class="status">[]</code> Write <code>scripts/core-purity.test.mjs</code> covering: clean tree passes, injected React import fails, injected upward import fails.</li>
+        <li><code class="status">[]</code> Add <code>check:core-purity</code> to <code>package.json</code> and insert it into the <code>release:check</code> chain next to <code>check:surface</code>.</li>
+      </ul>
+
+      <h4>3. Testing Strategy</h4>
+      <p>This phase is verified by tooling, not by behavior: ESLint must accept the tree as-is, the new gate must pass on <code>main</code> and fail on a deliberately broken fixture, and nothing else may move. A green <code>npm run test</code> here proves the config change was inert.</p>
+      <ul class="checklist">
+        <li><code class="status">[]</code> <code>npm run lint</code> — the new restricted-import override passes on today's source.</li>
+        <li><code class="status">[]</code> <code>node --test scripts/core-purity.test.mjs</code> — the gate detects both violation kinds.</li>
+        <li><code class="status">[]</code> <code>npm run check:core-purity</code> — passes on a clean tree.</li>
+        <li><code class="status">[]</code> <code>npm run typescript</code> — no type impact.</li>
+        <li><code class="status">[]</code> <code>npm run test</code> — unit suite unchanged, proving the phase was inert.</li>
+      </ul>
+      <div class="loop">
+        🔁 <strong>Do not exit this phase until every box above is checked.</strong>
+        If any command fails, fix the cause and re-run — loop until all pass.
+      </div>
+    </div>
+
+    <div class="phase">
+      <h3><code class="status">[]</code> Phase 2: Reactive protocol and the store layer</h3>
+      <p>Extract the seam kind that is nearly finished. <code>store/</code> is 1.1k LOC already sitting behind <code>useSyncExternalStore</code> at 24 call sites; lifting its <code>Source&lt;T&gt;</code> into the core and reducing the hooks to selectors is the cheapest possible proof that the protocol works. It also establishes the RSC constraint for everything after it.</p>
+
+      <h4>1. Lift the protocol</h4>
+      <ul class="checklist">
+        <li><code class="status">[]</code> Move <code>Source&lt;T&gt;</code>, <code>createSource</code> and <code>hasOwnEnumerableKey</code> from <code>createStore.tsx</code> into <code>core/reactive.ts</code> unchanged; re-export from the original module so no import site moves.</li>
+        <li><code class="status">[]</code> Carry the lazy-<code>createContext</code> reasoning into <code>core/README.md</code> as the RSC rule: core modules must be importable by a Server Component, so no client-only React API may be touched at module load.</li>
+        <li><code class="status">[]</code> Add <code>core/memoOne.ts</code> now — phase 4 needs it and it belongs next to the protocol.</li>
+      </ul>
+
+      <h4>2. Extract the stores</h4>
+      <ul class="checklist">
+        <li><code class="status">[]</code> Convert <code>useSelection.ts</code>'s state machine to <code>createSelectionController(...)</code> in core; the hook becomes a selector over its source.</li>
+        <li><code class="status">[]</code> Do the same for <code>useChartInterrogation.ts</code> (343 LOC — the largest), <code>useChartFocus.ts</code>, <code>useObservation.ts</code> and <code>LinkedCrosshairStore.ts</code>.</li>
+        <li><code class="status">[]</code> Keep every public export path and signature identical; the diff at each call site should be zero.</li>
+        <li><code class="status">[]</code> Extend <code>createStore.rsc-safety.test.tsx</code>'s pattern to a core-wide RSC import test.</li>
+      </ul>
+
+      <h4>3. Testing Strategy</h4>
+      <p>The existing store test files are the contract. They were written against the hooks and must pass without a single edit — an edit here means the seam moved behavior, which is the one outcome this plan cannot ship. The RSC-safety test is the second gate, because the core is exactly the code a Server Component will now import.</p>
+      <ul class="checklist">
+        <li><code class="status">[]</code> <code>npx vitest run src/components/store</code> — all store tests pass unedited.</li>
+        <li><code class="status">[]</code> <code>git diff --stat -- 'src/components/store/*.test.*'</code> — empty; any change is a finding to justify in the ADR.</li>
+        <li><code class="status">[]</code> <code>npm run check:core-purity</code> — the new core modules are React-free.</li>
+        <li><code class="status">[]</code> <code>npm run check:ssr</code> — SSR alignment holds.</li>
+        <li><code class="status">[]</code> <code>npm run typescript</code> and <code>npm run typescript:tests</code> — no widening of public types.</li>
+      </ul>
+      <div class="loop">
+        🔁 <strong>Do not exit this phase until every box above is checked.</strong>
+        If any command fails, fix the cause and re-run — loop until all pass.
+      </div>
+    </div>
+
+    <div class="phase">
+      <h3><code class="status">[]</code> Phase 3: Frame controller — the vertical slice</h3>
+      <p>The decision gate for the whole extraction. Take <code>useFrame.ts</code> (547 LOC, shared by all four Stream Frames) down to a thin composition over a plain controller, convert the observer hooks to sources, and drive one family — XY — end to end through the result. If the seam is wrong, it becomes visible here for the cost of one family instead of thirty-two files.</p>
+      <figure>
+        <svg viewBox="0 0 1000 300" role="img" aria-labelledby="phase3-title" xmlns="http://www.w3.org/2000/svg">
+          <title id="phase3-title">Phase sequence with a go/no-go gate after the vertical slice</title>
+          <rect width="100%" height="100%" fill="var(--bg)"/>
+
+          <!-- arrows first -->
+          <line x1="128" y1="148" x2="140" y2="148" stroke="var(--muted)" stroke-width="1"/>
+          <line x1="240" y1="148" x2="252" y2="148" stroke="var(--muted)" stroke-width="1"/>
+          <line x1="352" y1="148" x2="368" y2="148" stroke="var(--muted)" stroke-width="1"/>
+          <line x1="432" y1="148" x2="452" y2="148" stroke="var(--accent)" stroke-width="1"/>
+          <line x1="552" y1="148" x2="564" y2="148" stroke="var(--muted)" stroke-width="1"/>
+          <line x1="664" y1="148" x2="676" y2="148" stroke="var(--muted)" stroke-width="1"/>
+          <line x1="776" y1="148" x2="788" y2="148" stroke="var(--muted)" stroke-width="1"/>
+          <path d="M400 196 L400 248 L80 248 L80 184" fill="none" stroke="var(--accent)" stroke-width="1" stroke-dasharray="5,4" marker-end="url(#arrow-accent-3)"/>
+
+          <defs>
+            <marker id="arrow-accent-3" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+              <polygon points="0 0, 8 3, 0 6" fill="var(--accent)"/>
+            </marker>
+          </defs>
+
+          <rect x="32" y="120" width="96" height="56" rx="6" fill="var(--paper-2)" stroke="var(--ink)" stroke-width="1"/>
+          <text x="80" y="144" fill="var(--ink)" font-size="12" font-weight="600" font-family="'Geist', ui-sans-serif, sans-serif" text-anchor="middle">P1</text>
+          <text x="80" y="160" fill="var(--muted)" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">boundary</text>
+
+          <rect x="144" y="120" width="96" height="56" rx="6" fill="var(--paper-2)" stroke="var(--ink)" stroke-width="1"/>
+          <text x="192" y="144" fill="var(--ink)" font-size="12" font-weight="600" font-family="'Geist', ui-sans-serif, sans-serif" text-anchor="middle">P2</text>
+          <text x="192" y="160" fill="var(--muted)" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">stores</text>
+
+          <rect x="256" y="120" width="96" height="56" rx="6" fill="var(--accent-tint)" stroke="var(--accent)" stroke-width="1"/>
+          <text x="304" y="144" fill="var(--ink)" font-size="12" font-weight="600" font-family="'Geist', ui-sans-serif, sans-serif" text-anchor="middle">P3</text>
+          <text x="304" y="160" fill="var(--accent)" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">frame + xy</text>
+
+          <polygon points="400 100, 452 148, 400 196, 348 148" fill="var(--bg)" stroke="var(--accent)" stroke-width="1"/>
+          <text x="400" y="152" fill="var(--accent)" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">SEAM OK?</text>
+
+          <rect x="456" y="120" width="96" height="56" rx="6" fill="var(--paper-2)" stroke="var(--ink)" stroke-width="1"/>
+          <text x="504" y="144" fill="var(--ink)" font-size="12" font-weight="600" font-family="'Geist', ui-sans-serif, sans-serif" text-anchor="middle">P4</text>
+          <text x="504" y="160" fill="var(--muted)" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">setup</text>
+
+          <rect x="568" y="120" width="96" height="56" rx="6" fill="var(--paper-2)" stroke="var(--ink)" stroke-width="1"/>
+          <text x="616" y="144" fill="var(--ink)" font-size="12" font-weight="600" font-family="'Geist', ui-sans-serif, sans-serif" text-anchor="middle">P5</text>
+          <text x="616" y="160" fill="var(--muted)" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">descriptors</text>
+
+          <rect x="680" y="120" width="96" height="56" rx="6" fill="var(--paper-2)" stroke="var(--ink)" stroke-width="1"/>
+          <text x="728" y="144" fill="var(--ink)" font-size="12" font-weight="600" font-family="'Geist', ui-sans-serif, sans-serif" text-anchor="middle">P6</text>
+          <text x="728" y="160" fill="var(--muted)" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">imperative</text>
+
+          <rect x="792" y="120" width="96" height="56" rx="6" fill="var(--paper-2)" stroke="var(--ink)" stroke-width="1"/>
+          <text x="840" y="144" fill="var(--ink)" font-size="12" font-weight="600" font-family="'Geist', ui-sans-serif, sans-serif" text-anchor="middle">P7</text>
+          <text x="840" y="160" fill="var(--muted)" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">lock</text>
+
+          <rect x="200" y="240" width="80" height="12" rx="2" fill="var(--bg)"/>
+          <text x="240" y="249" fill="var(--accent)" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">NO — REVISE SEAM</text>
+        </svg>
+        <figcaption>Phases 1–3 buy the answer to "is this seam right?" for roughly a third of the work. Phases 4–6 are volume once it is answered.</figcaption>
+      </figure>
+
+      <h4>1. Observers as sources</h4>
+      <ul class="checklist">
+        <li><code class="status">[]</code> Move the ResizeObserver logic out of <code>useResponsiveSize.ts</code> into <code>core/observers.ts</code> as a <code>Source&lt;Size&gt;</code>; the hook becomes <code>useSyncExternalStore</code> over it.</li>
+        <li><code class="status">[]</code> Do the same for <code>useMediaPreferences.ts</code> (reduced motion, high contrast) and <code>useStalenessCheck.ts</code>.</li>
+        <li><code class="status">[]</code> Preserve the SSR fallbacks these hooks already return; <code>getServerSnapshot</code> must produce the same value as today.</li>
+      </ul>
+
+      <h4>2. Frame controller</h4>
+      <ul class="checklist">
+        <li><code class="status">[]</code> Create <code>core/frameController.ts</code> wrapping the existing <code>FrameRuntime</code> and absorbing margin merge/defaults, <code>resolveAnimateConfig</code>, graphics resolution, chrome-margin reservation and the rAF scheduler seam (<code>FrameScheduler</code> is already injectable).</li>
+        <li><code class="status">[]</code> Rewrite <code>useFrame.ts</code> as composition over the controller, holding only React-owned refs and effects.</li>
+        <li><code class="status">[]</code> Honour <code>useFrame</code>'s documented output-stability rules exactly — the stable refs and callbacks stay stable, and <code>margin</code> stays memoized.</li>
+        <li><code class="status">[]</code> Extract <code>useCanvasFrameHost.tsx</code>'s non-DOM lifecycle into the controller, leaving canvas element ownership in the hook.</li>
+      </ul>
+
+      <h4>3. Drive XY through it</h4>
+      <ul class="checklist">
+        <li><code class="status">[]</code> Wire the XY Stream Frame to the controller path and leave the other three frames on the unchanged surface until the gate passes.</li>
+        <li><code class="status">[]</code> Record in the ADR whether any XY behavior needed a controller escape hatch — those are the seam's real defects.</li>
+      </ul>
+
+      <h4>4. Testing Strategy</h4>
+      <p>Three instruments, because this phase can regress in three different ways. <code>useFrame.test.ts</code> holds the documented behavior contracts. The XY Playwright visuals catch pixel drift the unit tests cannot see. The benchmarks catch a scheduling or recompute regression that is invisible to both — a chart that still draws correctly but re-renders twice as often.</p>
+      <ul class="checklist">
+        <li><code class="status">[]</code> <code>npx vitest run src/components/stream</code> — frame lifecycle and hook contracts pass unedited.</li>
+        <li><code class="status">[]</code> <code>npx playwright test --grep xy</code> — XY visual snapshots unmoved.</li>
+        <li><code class="status">[]</code> <code>npm run bench &amp;&amp; npm run bench:compare</code> — render-pipeline and streaming-load benchmarks within baseline tolerance.</li>
+        <li><code class="status">[]</code> <code>npm run report:stream-file-sizes</code> — the stream ratchet reflects the split; regenerate the baseline rather than editing it.</li>
+        <li><code class="status">[]</code> <code>npm run check:core-purity</code> and <code>npm run typescript</code> — boundary and types hold.</li>
+      </ul>
+      <div class="loop">
+        🔁 <strong>Do not exit this phase until every box above is checked.</strong>
+        If any command fails, fix the cause and re-run — loop until all pass. If the seam itself is what failed, revise it here and re-run phases 2–3 before continuing.
+      </div>
+    </div>
+
+    <div class="phase">
+      <h3><code class="status">[]</code> Phase 4: Chart setup derivations</h3>
+      <p>The largest block of volume work: the four setup hooks, <code>hooks.ts</code>, and the five style resolvers — roughly 4.5k LOC of <code>useMemo</code> wrapped around pure derivation. The extraction itself is mechanical; the risk is entirely in the memo boundaries, which is why <code>memoOne</code> exists and why the benchmarks gate this phase rather than the snapshots.</p>
+
+      <h4>1. Setup pipeline</h4>
+      <ul class="checklist">
+        <li><code class="status">[]</code> Extract <code>computeChartSetup</code> into <code>core/chartSetup.ts</code>, taking resolved inputs and returning the same result shape the hook returns today, including the early-return loading/empty branch.</li>
+        <li><code class="status">[]</code> Repeat for <code>computeNetworkChartSetup</code>, <code>computeCustomChartSetup</code> and <code>computeAreaSeriesSetup</code>.</li>
+        <li><code class="status">[]</code> Reduce each <code>use*Setup</code> hook to argument marshalling plus one <code>useMemo</code> per existing memo boundary — do not collapse boundaries while extracting.</li>
+        <li><code class="status">[]</code> Move colour-scale, category-extraction, selection-merge and legend/margin derivation out of <code>hooks.ts</code> into core, leaving the hook wrappers in place.</li>
+      </ul>
+
+      <h4>2. Style resolvers</h4>
+      <ul class="checklist">
+        <li><code class="status">[]</code> Convert <code>useOrdinalPieceStyle</code>, <code>useXYPointStyle</code>, <code>useXYLineStyle</code>, <code>useSeriesFeatures</code> and <code>useEncodingDomain</code> to pure functions in <code>core/styleResolvers.ts</code>.</li>
+        <li><code class="status">[]</code> Where a resolver is called per-datum, wrap with <code>memoOne</code> in core so a driver that lacks a dependency array is not forced to recompute per row.</li>
+        <li><code class="status">[]</code> Add the pure files in <code>charts/shared</code> that never imported React (<code>formatUtils</code>, <code>axisExtent</code>, <code>colorUtils</code>, <code>annotationTypes</code> and peers) to the purity gate's path list — locking in what is already true.</li>
+      </ul>
+
+      <h4>3. Testing Strategy</h4>
+      <p>The 130k LOC of unit tests are the specification here; the setup hooks and resolvers are densely covered, so an unedited green suite is strong evidence. The benchmarks matter more than usual because a wrong memo boundary produces correct pixels and bad performance — the failure mode no snapshot can see.</p>
+      <ul class="checklist">
+        <li><code class="status">[]</code> <code>npx vitest run src/components/charts/shared</code> — setup and resolver tests pass unedited.</li>
+        <li><code class="status">[]</code> <code>npm run bench &amp;&amp; npm run bench:compare</code> — no regression in <code>large-dataset-processing</code>, <code>render-pipeline</code> or <code>data-accessors</code>.</li>
+        <li><code class="status">[]</code> <code>npm run test</code> — full unit suite green.</li>
+        <li><code class="status">[]</code> <code>npm run check:chart-specs</code> — generated chart specs still match the component surface.</li>
+        <li><code class="status">[]</code> <code>npm run check:core-purity</code> — the enlarged boundary holds.</li>
+      </ul>
+      <div class="loop">
+        🔁 <strong>Do not exit this phase until every box above is checked.</strong>
+        If any command fails, fix the cause and re-run — loop until all pass.
+      </div>
+    </div>
+
+    <div class="phase">
+      <h3><code class="status">[]</code> Phase 5: Presentation descriptors</h3>
+      <p>The 2.4k LOC of JSX-bearing files in <code>charts/shared</code>. Each splits in two: rule evaluation and geometry become pure functions returning descriptors, element construction stays in React. This is the phase most likely to move a visual snapshot, so it is deliberately isolated from the derivation work in phase 4.</p>
+
+      <h4>1. Annotation pipeline</h4>
+      <ul class="checklist">
+        <li><code class="status">[]</code> Define the descriptor vocabulary in <code>core/descriptors.ts</code> — shape, text, connector, group — modeled on what <code>stream/renderers</code> already consumes for marks rather than on React's element shape.</li>
+        <li><code class="status">[]</code> Split <code>annotationRules.tsx</code> (1065 LOC): rule matching, anchor resolution and geometry into <code>core/annotationPlan.ts</code>; element construction into a thin renderer alongside it.</li>
+        <li><code class="status">[]</code> Do the same for <code>annotationHierarchy.tsx</code>, <code>AnnotationLabel.tsx</code>, <code>annotationActivation.tsx</code> and <code>hatchFill.tsx</code>.</li>
+        <li><code class="status">[]</code> Split <code>tooltipUtils.tsx</code> and <code>statsTooltip.tsx</code> into content model plus React rendering.</li>
+      </ul>
+
+      <h4>2. Deliberately not extracted</h4>
+      <ul class="checklist">
+        <li><code class="status">[]</code> Leave <code>ChartError.tsx</code> and <code>withChartWrapper.tsx</code> React-only — error boundaries and HOC wrapping are driver chrome with no framework-neutral form worth inventing. Record the reasoning in the ADR.</li>
+        <li><code class="status">[]</code> Leave the 28 error-boundary sites and the <code>createPortal</code>/<code>cloneElement</code>/<code>isValidElement</code> uses in the driver for the same reason.</li>
+      </ul>
+
+      <h4>3. Testing Strategy</h4>
+      <p>Snapshot-first. Annotations, tooltips and hatch fills are exactly what the Playwright visual suite measures, and a descriptor round-trip that is one pixel off will show there and nowhere else. Run the visual suite before declaring the split correct, and treat any snapshot update as a defect until proven otherwise.</p>
+      <ul class="checklist">
+        <li><code class="status">[]</code> <code>npx vitest run src/components/charts/shared</code> — annotation and tooltip tests pass unedited.</li>
+        <li><code class="status">[]</code> <code>npm run test:examples:source</code> — docs examples render identically in the browser.</li>
+        <li><code class="status">[]</code> <code>npx playwright test</code> — full visual suite; zero snapshot updates.</li>
+        <li><code class="status">[]</code> <code>npm run check:ssr</code> — static rendering path unaffected by the descriptor split.</li>
+        <li><code class="status">[]</code> <code>npm run check:core-purity</code> — no JSX or React types leaked into the boundary.</li>
+      </ul>
+      <div class="loop">
+        🔁 <strong>Do not exit this phase until every box above is checked.</strong>
+        If any command fails, fix the cause and re-run — loop until all pass.
+      </div>
+    </div>
+
+    <div class="phase">
+      <h3><code class="status">[]</code> Phase 6: Imperative and streaming surface</h3>
+      <p>The push API — <code>useImperativeHandle</code> ×44 behind <code>forwardRef</code> ×119 — is the most framework-shaped surface in the library and the one a second driver will feel first. The core exposes a plain imperative object; <code>forwardRef</code> and <code>useImperativeHandle</code> stay in the driver, where they belong.</p>
+
+      <h4>1. Frame handle</h4>
+      <ul class="checklist">
+        <li><code class="status">[]</code> Create <code>core/frameHandle.ts</code> returning a plain object with the push, update, flush and query methods the current handle exposes.</li>
+        <li><code class="status">[]</code> Reduce <code>useFrameImperativeHandle.ts</code> (263 LOC) to constructing the handle and passing it to <code>useImperativeHandle</code>.</li>
+        <li><code class="status">[]</code> Verify React push mode is unchanged: omitting <code>data</code> and using a ref selects push mode; <code>data={[]}</code> is not push mode and must stay that way.</li>
+      </ul>
+
+      <h4>2. Streaming controllers</h4>
+      <ul class="checklist">
+        <li><code class="status">[]</code> Move <code>useSyncedPushData</code>, <code>useOrdinalStreaming</code> and <code>useStreamStatus</code> state into <code>core/streamControllers.ts</code> as controllers exposing <code>Source&lt;T&gt;</code>.</li>
+        <li><code class="status">[]</code> Convert <code>useChartLegend</code> and <code>useStreamingLegend</code> derivation to core, leaving the React legend components untouched.</li>
+        <li><code class="status">[]</code> Leave <code>useHydration.ts</code> and <code>useStableShallow.ts</code> in the driver — both are React-reconciler-specific by definition.</li>
+      </ul>
+
+      <h4>3. Testing Strategy</h4>
+      <p>Streaming defects are timing defects, so unit tests alone are insufficient: the realtime Playwright specs and the streaming-load benchmark are the instruments that see a controller that drops or double-delivers a frame. The push-mode contract in <code>AGENTS.md</code> is checked explicitly because it is the documented trap.</p>
+      <ul class="checklist">
+        <li><code class="status">[]</code> <code>npx vitest run src/components/realtime src/components/stream</code> — streaming and frame tests pass unedited.</li>
+        <li><code class="status">[]</code> <code>npx playwright test --grep realtime</code> — live-update behavior unchanged.</li>
+        <li><code class="status">[]</code> <code>npm run bench &amp;&amp; npm run bench:compare</code> — <code>streaming-load</code> within baseline tolerance.</li>
+        <li><code class="status">[]</code> <code>npm run check:api-surface</code> — the imperative handle's public shape is byte-identical.</li>
+        <li><code class="status">[]</code> <code>npm run check:core-purity</code> — controllers carry no React types.</li>
+      </ul>
+      <div class="loop">
+        🔁 <strong>Do not exit this phase until every box above is checked.</strong>
+        If any command fails, fix the cause and re-run — loop until all pass.
+      </div>
+    </div>
+
+    <div class="phase">
+      <h3><code class="status">[]</code> Phase 7: Prove and lock</h3>
+      <p>Close the extraction: regenerate every artifact the refactor invalidated, prove the React package is byte-compatible and no heavier, and write down the seven decisions where phase 2 of the port will find them. Nothing new is extracted here.</p>
+
+      <h4>1. Regenerate, never hand-edit</h4>
+      <ul class="checklist">
+        <li><code class="status">[]</code> <code>node scripts/check-file-size.mjs --update-allowlist</code> — the ratchet should shrink; a grown ceiling means a phase created a new mega-file.</li>
+        <li><code class="status">[]</code> <code>npm run baseline:stream-file-sizes</code> — re-baseline the stream ratchet after the splits.</li>
+        <li><code class="status">[]</code> Run the owning generators for any manifest or README marker block the refactor touched; hand-edits are forbidden by <code>AGENTS.md</code>.</li>
+      </ul>
+
+      <h4>2. Prove the package did not move</h4>
+      <ul class="checklist">
+        <li><code class="status">[]</code> <code>npm run size</code> — all 30 export subpaths within budget, and <code>check:entry-graph-size</code> / <code>check:multi-import-size</code> confirm the core did not widen <code>semiotic/utils</code> or <code>semiotic/data</code>.</li>
+        <li><code class="status">[]</code> Confirm no new export subpath was added — <code>semiotic/core</code> stays unpublished; phase 7 of the port owns that decision.</li>
+        <li><code class="status">[]</code> Audit the whole-plan test diff: every changed test file needs a written justification, since an unchanged suite was the success criterion.</li>
+      </ul>
+
+      <h4>3. Record the decisions</h4>
+      <ul class="checklist">
+        <li><code class="status">[]</code> Write <code>specs/adr-core-boundary.md</code> with the seven answers from the Notes below, plus every escape hatch the phases actually needed.</li>
+        <li><code class="status">[]</code> Add the core boundary to <code>AGENTS.md</code>'s source map and working agreements, so future agents do not reintroduce React under it.</li>
+        <li><code class="status">[]</code> Report measured boundary size (files, LOC) against the 122k already-pure baseline, so phase 2 of the port estimates from fact.</li>
+      </ul>
+
+      <h4>4. Testing Strategy</h4>
+      <p>The whole release chain, once, on a clean checkout. <code>release:check</code> is ~35 gates including the website build, package surface, bundle sizes and a real <code>npm pack</code> → consumer measurement; nothing short of it proves a refactor this wide left the published artifact alone.</p>
+      <ul class="checklist">
+        <li><code class="status">[]</code> <code>npm run release:check</code> — the full chain, end to end, green.</li>
+        <li><code class="status">[]</code> <code>npm run check:pack</code> and <code>npm pack --dry-run</code> — a fresh consumer installs and imports unchanged.</li>
+        <li><code class="status">[]</code> <code>npm run check:api-surface</code> and <code>npm run check:package-surface</code> — zero public API drift across the entire plan.</li>
+        <li><code class="status">[]</code> <code>npx playwright test</code> — all 1,554 integration specs, zero snapshot updates.</li>
+        <li><code class="status">[]</code> <code>npm run check:core-purity</code> — final boundary report recorded in the ADR.</li>
+      </ul>
+      <div class="loop">
+        🔁 <strong>Do not exit this phase until every box above is checked.</strong>
+        If any command fails, fix the cause and re-run — loop until all pass.
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== GLOBAL VALIDATION ===== -->
+  <section id="validation">
+    <h2>Validation Commands</h2>
+    <p>Execute these commands to validate the entire plan is complete:</p>
+    <ul class="checklist">
+      <li><code class="status">[]</code> <code>npm run lint</code> — the boundary's restricted-import rule holds across the tree.</li>
+      <li><code class="status">[]</code> <code>npm run check:core-purity</code> — zero React imports and zero upward imports under <code>src/components/core/</code>.</li>
+      <li><code class="status">[]</code> <code>npm run typescript</code> — strict types across source.</li>
+      <li><code class="status">[]</code> <code>npm run typescript:tests</code> — test types still compile against unchanged test files.</li>
+      <li><code class="status">[]</code> <code>npm run test</code> — the full unit suite, unedited.</li>
+      <li><code class="status">[]</code> <code>npm run bench &amp;&amp; npm run bench:compare</code> — no memoization or scheduling regression versus baseline.</li>
+      <li><code class="status">[]</code> <code>npx playwright test</code> — 1,554 integration specs with zero snapshot updates.</li>
+      <li><code class="status">[]</code> <code>npm run test:examples:source</code> — docs examples execute in the browser unchanged.</li>
+      <li><code class="status">[]</code> <code>npm run check:ssr</code> — SSR alignment preserved; <code>server/</code> was never touched.</li>
+      <li><code class="status">[]</code> <code>npm run size</code> — every export subpath within budget, entry graphs unwidened.</li>
+      <li><code class="status">[]</code> <code>npm run check:api-surface</code> — no public API drift.</li>
+      <li><code class="status">[]</code> <code>npm run check:package-surface</code> — the published surface manifest is unchanged.</li>
+      <li><code class="status">[]</code> <code>npm run check:pack</code> — a fresh consumer installs and imports.</li>
+      <li><code class="status">[]</code> <code>npm run check:file-size</code> — no file exceeds the gate; the ratchet shrank rather than grew.</li>
+      <li><code class="status">[]</code> <code>npm run release:check</code> — the whole chain on a clean checkout.</li>
+    </ul>
+    <div class="loop">
+      🔁 <strong>The plan is not complete until every box is checked and every command passes. If for some reason a step is not possible to complete, mark it with [f] and move on if possible.</strong>
+    </div>
+  </section>
+
+  <!-- ===== NOTES ===== -->
+  <section id="notes">
+    <h2>Notes</h2>
+
+    <h3>The seven open questions, answered</h3>
+    <p>The brief required this plan to decide these rather than carry them forward. Each answer picks the option with prior art already in the repository, because the cheapest seam to validate is one the codebase has validated once already.</p>
+
+    <details open>
+      <summary>1. What is the seam?</summary>
+      <p class="qa-answer">Plain functions everywhere they suffice, plus one protocol — <code>Source&lt;T&gt;</code> (<code>getState</code> / <code>subscribe</code>) — for anything stateful. Not a signal library and not a per-framework adapter interface. It already exists privately inside <code>createStore.tsx</code>, React already consumes it at 24 <code>useSyncExternalStore</code> sites, and Vue consumes the same shape with <code>shallowRef</code> plus <code>onScopeDispose</code>. An adapter interface was rejected: it would require every framework to implement memoization, effects and refs, which is strictly more surface than "subscribe to a store".</p>
+    </details>
+
+    <details open>
+      <summary>2. Where does memoization live?</summary>
+      <p class="qa-answer">With the caller — but the core ships <code>memoOne</code>, a last-arguments identity cache, so no recompute boundary is silently lost during extraction. The rule for phases 4–6 is to keep one core call per existing <code>useMemo</code>, never merging or splitting boundaries in the same commit that moves the code. The 644 <code>useMemo</code> sites encode real perf assumptions, and <code>bench:compare</code> against <code>render-pipeline</code>, <code>large-dataset-processing</code> and <code>streaming-load</code> is the only instrument that can see them break.</p>
+    </details>
+
+    <details open>
+      <summary>3. What replaces JSX in <code>charts/shared</code>?</summary>
+      <p class="qa-answer">A neutral descriptor the driver realizes — but only for annotations, tooltips and hatch fills, where the geometry is the valuable part and <code>stream/renderers</code> already proves descriptors → pixels works without React. Chrome stays framework-owned: <code>ChartError</code>, <code>withChartWrapper</code>, error boundaries, portals and <code>cloneElement</code> have no framework-neutral form worth inventing, and each framework's idioms for them differ enough that a shared abstraction would fit neither. No universal virtual DOM.</p>
+    </details>
+
+    <details open>
+      <summary>4. Packaging: internal boundary or real package?</summary>
+      <p class="qa-answer">Internal <code>src/components/core/</code>, enforced by ESLint plus <code>check:core-purity</code>. No monorepo, no <code>@semiotic/core</code>, no new export subpath. A package would force a monorepo, touch 132 npm scripts and the release chain, and pre-commit phase 7's one-package-or-two decision from the least-informed moment in the project. The directory boundary is reversible; a published package is not. When a public surface is needed, the existing <code>*/core</code> + <code>*/react</code> subpath convention (<code>utils</code>, <code>themes</code>, <code>recipes</code>, <code>realtime</code>, <code>ai</code>) is the route, and it does not require a monorepo either.</p>
+    </details>
+
+    <details open>
+      <summary>5. <code>useImperativeHandle</code> ×44 and <code>forwardRef</code> ×119</summary>
+      <p class="qa-answer">The core exposes a plain imperative object from <code>createFrameHandle(...)</code>; each driver wraps it in its own ref mechanism. <code>forwardRef</code> is React's ref-forwarding convention and stays entirely in the React driver — Vue's <code>expose</code> is the equivalent and neither needs to know about the other. This is the same shape <code>FrameRuntime</code> already has: a plain class with injected dependencies and no framework knowledge.</p>
+    </details>
+
+    <details open>
+      <summary>6. Scope of phase 1</summary>
+      <p class="qa-answer">Vertical slice first. <code>store/</code> then <code>stream/useFrame</code> then XY end-to-end (phases 2–3 here), with an explicit go/no-go gate before the remaining 32 files. Committing to all three areas up front would surface a wrong seam only after the expensive work was done. The gate costs roughly a third of the phase's effort and buys the answer to the only question that matters.</p>
+    </details>
+
+    <details open>
+      <summary>7. SSR</summary>
+      <p class="qa-answer">Out of scope, but protected throughout. <code>server/</code>'s 9.2k LOC and 16 <code>renderToStaticMarkup</code> calls are React's realization of a scene the core already produces framework-neutrally; porting that is Vue-side work and belongs with phase 4 of the port. What this plan owes SSR is that it not break: <code>check:ssr</code> and the 462 ssr-parity snapshots are gates in every phase that touches rendering, and the core inherits the RSC constraint from <code>createStore.tsx</code>.</p>
+    </details>
+
+    <h3>The RSC hazard, inherited</h3>
+    <p><code>createStore.tsx</code> carries a comment worth reading before writing any core module: React Server Components ship a build of <code>react</code> that omits <code>createContext</code> and the rest of the client-only surface. Because <code>semiotic/server</code> pulls in module-level store constructions, an eagerly-called <code>createContext</code> crashes the import with <code>(0, p.createContext) is not a function</code> before <code>renderChart</code> ever runs. The core boundary makes this constraint structural — a module with zero React imports cannot trip it — but the rule also applies to anything else evaluated at module load. <code>createStore.rsc-safety.test.tsx</code> is the existing guard and should be generalized in phase 2.</p>
+
+    <h3>Two size ratchets will fire</h3>
+    <p>Splitting files is the whole activity here, and two gates measure file size: <code>check:file-size</code> (800-line hard limit, with a ratchet allowlist in <code>scripts/file-size-policy.json</code>) and <code>stream-file-size-ratchet.mjs</code>, scoped to <code>stream/</code>. Both should improve — <code>annotationRules.tsx</code> at 1065 lines is exactly the kind of file the allowlist exists to shrink. Both are regenerated by their owning script (<code>--update-allowlist</code>, <code>baseline:stream-file-sizes</code>), never hand-edited. A ceiling that <em>grows</em> during this plan means a phase created a new mega-file and should be reworked rather than allowlisted.</p>
+
+    <h3>Rejected approaches</h3>
+    <table>
+      <thead>
+        <tr><th>Approach</th><th>Why not</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Adopt a signals library (<code>@preact/signals-core</code>, <code>alien-signals</code>) as the reactive substrate</td>
+          <td>A production dependency in every entry graph, against <code>AGENTS.md</code> and against the bundle budgets. <code>Source&lt;T&gt;</code> is ~30 lines that already ship and both frameworks already consume natively.</td>
+        </tr>
+        <tr>
+          <td>A universal element abstraction covering all JSX in <code>charts/shared</code></td>
+          <td>Reinvents a virtual DOM to serve two consumers. Descriptors are justified where geometry is the payload; error boundaries and HOC wrapping are not geometry.</td>
+        </tr>
+        <tr>
+          <td>Move all 558 already-pure files into <code>src/core/</code></td>
+          <td>A 122k-LOC diff with no behavior benefit, high risk to entry graphs and import paths, and it destroys the reviewability of the actual extraction. The lint boundary locks in the same property for free.</td>
+        </tr>
+        <tr>
+          <td>Extract to a real <code>@semiotic/core</code> package now</td>
+          <td>Forces a monorepo, touches the release chain and 132 scripts, and answers phase 7's packaging question at the moment of least information. Irreversible in practice.</td>
+        </tr>
+        <tr>
+          <td>Big-bang extraction of all three areas before validating</td>
+          <td>A wrong seam would be discovered after ~40 files were rewritten against it. Phase 3's gate exists precisely to avoid this.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3>Sequencing and parallelism</h3>
+    <p>Phases 1–3 are strictly serial and hold nearly all the risk — this is the same shape the phase map calls out for the port as a whole. After the phase 3 gate passes, phases 4, 5 and 6 touch largely disjoint files (<code>charts/shared</code> derivations, <code>charts/shared</code> JSX, <code>stream</code>/<code>realtime</code> streaming) and can run in parallel across engineers, with phase 7 as the join. That matches the brief's 2–3 engineer-month estimate: roughly one month of serial seam work, then parallel volume.</p>
+
+    <h3>Handoff to phase 2 of the port</h3>
+    <p>What phase 2 (<code>02-vue-adapter-xy-slice.md</code>) needs from this plan, and should be able to read from the ADR without re-deriving it: the <code>Source&lt;T&gt;</code> contract and its SSR snapshot semantics; the controller construction/teardown contract; the descriptor vocabulary and what is deliberately <em>not</em> in it; every escape hatch a phase actually needed, since those are where a Vue driver will hurt first; and the measured boundary size, so the Vue-side estimate starts from fact rather than from the 57% figure in the brief.</p>
+  </section>
+
+  <!-- ===== AMENDMENTS ===== -->
+  <section id="amendments">
+    <h2>Amendments</h2>
+    <p>None yet — appended by the Update Plan and Update References workflows after first execution.</p>
+  </section>
+
+</main>
+</body>
+</html>
