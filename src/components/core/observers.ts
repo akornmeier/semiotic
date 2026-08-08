@@ -127,10 +127,15 @@ export function observeElementSize(
     )
   })
 
+  let lastMeasurement: SizeMeasurement | null = null
+
   const observer = new ResizeObserver((entries) => {
     for (const entry of entries) {
       const { width, height } = entry.contentRect
-      onMeasure(resolveMeasurement(width, height))
+      const next = resolveMeasurement(width, height)
+      if (measurementsEqual(lastMeasurement, next)) continue
+      lastMeasurement = next
+      onMeasure(next)
     }
   })
   observer.observe(el)
