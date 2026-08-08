@@ -9,7 +9,11 @@ export const RealtimeLineChartCapability: StreamChartCapability = {
     if (!schema.fields.some((f) => f.kind === "date" || f.role === "x")) {
       return "needs a date/time field for the x axis"
     }
-    if (!schema.fields.some((f) => f.kind === "numeric" || f.role === "y" || f.role === "value")) {
+    if (
+      !schema.fields.some(
+        (f) => f.kind === "numeric" || f.role === "y" || f.role === "value"
+      )
+    ) {
       return "needs a numeric value field"
     }
     if (schema.throughput === "high") {
@@ -19,27 +23,33 @@ export const RealtimeLineChartCapability: StreamChartCapability = {
   },
 
   intentScores: {
-    "trend": 5,
+    trend: 5,
     "change-detection": 4,
     // RealtimeLineChart doesn't split into multiple series — one
     // (time, value) line per chart instance — so compare-series is a poor fit.
-    "outlier-detection": 2,
+    "outlier-detection": 2
   },
 
   caveats: (schema) => {
     const out: string[] = []
     if (schema.retention === "cumulative") {
-      out.push("cumulative retention will eventually exhaust the buffer — set a windowSize or downsample")
+      out.push(
+        "cumulative retention will eventually exhaust the buffer — set a windowSize or downsample"
+      )
     }
     return out
   },
 
   buildProps: (schema) => {
-    const timeField = schema.fields.find((f) => f.role === "x" || f.kind === "date")?.name
-    const valueField = schema.fields.find((f) => f.role === "y" || f.role === "value" || f.kind === "numeric")?.name
+    const timeField = schema.fields.find(
+      (f) => f.role === "x" || f.kind === "date"
+    )?.name
+    const valueField = schema.fields.find(
+      (f) => f.role === "y" || f.role === "value" || f.kind === "numeric"
+    )?.name
     return {
       timeAccessor: timeField,
-      valueAccessor: valueField,
+      valueAccessor: valueField
     }
-  },
+  }
 }

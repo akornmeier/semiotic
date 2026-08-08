@@ -21,7 +21,10 @@ export interface StoreProviderProps<T> {
 
 export function createStore<T>(
   fn: (set: (updater: (current: T) => Partial<T>) => void) => T
-): [React.FC<StoreProviderProps<T>>, <R>(selector: (state: T) => R, equalityFn?: (a: R, b: R) => boolean) => R] {
+): [
+  React.FC<StoreProviderProps<T>>,
+  <R>(selector: (state: T) => R, equalityFn?: (a: R, b: R) => boolean) => R
+] {
   // `createContext` is called lazily — not at module load. Why: React
   // Server Components ship a build of `react` that omits `createContext`
   // entirely (along with the rest of the client-only API surface). When
@@ -55,34 +58,37 @@ export function createStore<T>(
     const source = useContext(Ctx) ?? fallbackSource
     const selectorRef = useRef(selector)
     selectorRef.current = selector
-    const lastSelectedRef = useRef<{ hasValue: boolean; value: R | undefined }>({
-      hasValue: false,
-      value: undefined
-    })
-    const getSnapshot = useCallback(
-      () => {
-        const nextSelected = selectorRef.current(source.getState())
-        const lastSelected = lastSelectedRef.current
-        if (
-          lastSelected.hasValue &&
-          equalityFn &&
-          equalityFn(lastSelected.value as R, nextSelected)
-        ) {
-          return lastSelected.value as R
-        }
-        lastSelectedRef.current = {
-          hasValue: true,
-          value: nextSelected
-        }
-        return nextSelected
-      },
-      [source, equalityFn]
+    const lastSelectedRef = useRef<{ hasValue: boolean; value: R | undefined }>(
+      {
+        hasValue: false,
+        value: undefined
+      }
     )
+    const getSnapshot = useCallback(() => {
+      const nextSelected = selectorRef.current(source.getState())
+      const lastSelected = lastSelectedRef.current
+      if (
+        lastSelected.hasValue &&
+        equalityFn &&
+        equalityFn(lastSelected.value as R, nextSelected)
+      ) {
+        return lastSelected.value as R
+      }
+      lastSelectedRef.current = {
+        hasValue: true,
+        value: nextSelected
+      }
+      return nextSelected
+    }, [source, equalityFn])
     const getServerSnapshot = useCallback(
       () => selectorRef.current(source.getState()),
       [source]
     )
-    return useSyncExternalStore(source.subscribe, getSnapshot, getServerSnapshot)
+    return useSyncExternalStore(
+      source.subscribe,
+      getSnapshot,
+      getServerSnapshot
+    )
   }
 
   return [Provider, useSelector]

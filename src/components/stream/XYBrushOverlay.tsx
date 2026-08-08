@@ -20,9 +20,18 @@
 import * as React from "react"
 import { useRef, useEffect, useMemo } from "react"
 import { select as d3Select } from "d3-selection"
-import { brush as d3Brush, brushX as d3BrushX, brushY as d3BrushY, type BrushBehavior, type D3BrushEvent } from "d3-brush"
+import {
+  brush as d3Brush,
+  brushX as d3BrushX,
+  brushY as d3BrushY,
+  type BrushBehavior,
+  type D3BrushEvent
+} from "d3-brush"
 import type { StreamScales } from "./types"
-import { useBrushAccessibility, type BrushKeyboardAction } from "./brushAccessibility"
+import {
+  useBrushAccessibility,
+  type BrushKeyboardAction
+} from "./brushAccessibility"
 
 export interface XYBrushOverlayProps {
   width: number
@@ -46,7 +55,7 @@ function boundedRange(
   range: [number, number],
   domain: [number, number],
   direction: -1 | 1,
-  resize: boolean,
+  resize: boolean
 ): [number, number] {
   const [minimum, maximum] = [Math.min(...domain), Math.max(...domain)]
   const amount = (maximum - minimum) / 20
@@ -56,7 +65,10 @@ function boundedRange(
     else end = Math.min(maximum, end + amount)
   } else {
     const width = end - start
-    start = Math.max(minimum, Math.min(maximum - width, start + direction * amount))
+    start = Math.max(
+      minimum,
+      Math.min(maximum - width, start + direction * amount)
+    )
     end = start + width
   }
   return [start, end]
@@ -64,7 +76,8 @@ function boundedRange(
 
 /** Binary search for the largest boundary <= value (floor). */
 function floorBinBoundary(value: number, boundaries: number[]): number {
-  let lo = 0, hi = boundaries.length - 1
+  let lo = 0,
+    hi = boundaries.length - 1
   while (lo < hi) {
     const mid = (lo + hi + 1) >> 1
     if (boundaries[mid] <= value) lo = mid
@@ -75,7 +88,8 @@ function floorBinBoundary(value: number, boundaries: number[]): number {
 
 /** Binary search for the smallest boundary >= value (ceil). */
 function ceilBinBoundary(value: number, boundaries: number[]): number {
-  let lo = 0, hi = boundaries.length - 1
+  let lo = 0,
+    hi = boundaries.length - 1
   while (lo < hi) {
     const mid = (lo + hi) >> 1
     if (boundaries[mid] >= value) hi = mid
@@ -89,9 +103,15 @@ function ceilBinBoundary(value: number, boundaries: number[]): number {
  * the low end snaps down, the high end snaps up (ensuring the selection never
  * shrinks below what the user dragged).
  */
-function snapRangeToBinBoundaries(range: [number, number], boundaries: number[]): [number, number] {
+function snapRangeToBinBoundaries(
+  range: [number, number],
+  boundaries: number[]
+): [number, number] {
   if (boundaries.length === 0) return range
-  return [floorBinBoundary(range[0], boundaries), ceilBinBoundary(range[1], boundaries)]
+  return [
+    floorBinBoundary(range[0], boundaries),
+    ceilBinBoundary(range[1], boundaries)
+  ]
 }
 
 export function XYBrushOverlay({
@@ -121,14 +141,18 @@ export function XYBrushOverlay({
   scalesRef.current = scales
   // Defensively sort binBoundaries — binary search requires ascending order
   const sortedBoundaries = useMemo(
-    () => binBoundaries ? [...binBoundaries].sort((a, b) => a - b) : undefined,
+    () =>
+      binBoundaries ? [...binBoundaries].sort((a, b) => a - b) : undefined,
     [binBoundaries]
   )
   const binBoundariesRef = useRef(sortedBoundaries)
   binBoundariesRef.current = sortedBoundaries
 
   const isProgrammaticMoveRef = useRef(false)
-  const activeBrushExtentRef = useRef<{ x: [number, number]; y: [number, number] } | null>(null)
+  const activeBrushExtentRef = useRef<{
+    x: [number, number]
+    y: [number, number]
+  } | null>(null)
 
   const handleKeyboardAction = (action: BrushKeyboardAction) => {
     const s = scalesRef.current
@@ -149,17 +173,22 @@ export function XYBrushOverlay({
     const existing = activeBrushExtentRef.current
     let xRange: [number, number] = existing?.x ?? [
       xDomain[0] + (xDomain[1] - xDomain[0]) * 0.4,
-      xDomain[0] + (xDomain[1] - xDomain[0]) * 0.6,
+      xDomain[0] + (xDomain[1] - xDomain[0]) * 0.6
     ]
     let yRange: [number, number] = existing?.y ?? [
       yDomain[0] + (yDomain[1] - yDomain[0]) * 0.4,
-      yDomain[0] + (yDomain[1] - yDomain[0]) * 0.6,
+      yDomain[0] + (yDomain[1] - yDomain[0]) * 0.6
     ]
-    const horizontal = action.direction === "left" || action.direction === "right"
-    const direction = action.direction === "left" || action.direction === "down" ? -1 : 1
-    if (horizontal && dimension !== "y") xRange = boundedRange(xRange, xDomain, direction, action.resize)
-    if (!horizontal && dimension !== "x") yRange = boundedRange(yRange, yDomain, direction, action.resize)
-    if ((horizontal && dimension === "y") || (!horizontal && dimension === "x")) return
+    const horizontal =
+      action.direction === "left" || action.direction === "right"
+    const direction =
+      action.direction === "left" || action.direction === "down" ? -1 : 1
+    if (horizontal && dimension !== "y")
+      xRange = boundedRange(xRange, xDomain, direction, action.resize)
+    if (!horizontal && dimension !== "x")
+      yRange = boundedRange(yRange, yDomain, direction, action.resize)
+    if ((horizontal && dimension === "y") || (!horizontal && dimension === "x"))
+      return
 
     const extent = { x: xRange, y: yRange }
     isProgrammaticMoveRef.current = true
@@ -168,15 +197,21 @@ export function XYBrushOverlay({
     } else if (dimension === "y") {
       g.call(brush.move, [s.y(yRange[1]), s.y(yRange[0])])
     } else {
-      g.call(brush.move, [[s.x(xRange[0]), s.y(yRange[1])], [s.x(xRange[1]), s.y(yRange[0])]])
+      g.call(brush.move, [
+        [s.x(xRange[0]), s.y(yRange[1])],
+        [s.x(xRange[1]), s.y(yRange[0])]
+      ])
     }
     isProgrammaticMoveRef.current = false
     activeBrushExtentRef.current = extent
     onBrushRef.current(extent)
   }
   const brushA11y = useBrushAccessibility({
-    label: dimension === "xy" ? "Two-dimensional data range brush" : `${dimension.toUpperCase()} data range brush`,
-    onAction: handleKeyboardAction,
+    label:
+      dimension === "xy"
+        ? "Two-dimensional data range brush"
+        : `${dimension.toUpperCase()} data range brush`,
+    onAction: handleKeyboardAction
   })
 
   useEffect(() => {
@@ -193,7 +228,10 @@ export function XYBrushOverlay({
           ? d3BrushY()
           : d3Brush()
 
-    brushFn.extent([[0, 0], [width, height]])
+    brushFn.extent([
+      [0, 0],
+      [width, height]
+    ])
 
     brushFn.on("brush end", (event: D3BrushEvent<unknown>) => {
       if (isProgrammaticMoveRef.current) return
@@ -219,13 +257,18 @@ export function XYBrushOverlay({
         xRange = [s.x.invert(0), s.x.invert(width)]
         yRange = [s.y.invert(py1), s.y.invert(py0)]
       } else {
-        const [[px0, py0], [px1, py1]] = event.selection as [[number, number], [number, number]]
+        const [[px0, py0], [px1, py1]] = event.selection as [
+          [number, number],
+          [number, number]
+        ]
         xRange = [s.x.invert(px0), s.x.invert(px1)]
         yRange = [s.y.invert(py1), s.y.invert(py0)]
       }
 
       // Snap to bin boundaries: on "end" always, on "brush" only when snapDuring is true
-      const shouldSnap = snap === "bin" && dimension !== "y" &&
+      const shouldSnap =
+        snap === "bin" &&
+        dimension !== "y" &&
         (event.type === "end" || (event.type === "brush" && snapDuring))
       if (shouldSnap) {
         const boundaries = binBoundariesRef.current
@@ -246,7 +289,10 @@ export function XYBrushOverlay({
           g.call(brushFn.move, [snappedPx0, snappedPx1])
         } else if (dimension === "xy") {
           const sel = event.selection as [[number, number], [number, number]]
-          g.call(brushFn.move, [[snappedPx0, sel[0][1]], [snappedPx1, sel[1][1]]])
+          g.call(brushFn.move, [
+            [snappedPx0, sel[0][1]],
+            [snappedPx1, sel[1][1]]
+          ])
         }
         isProgrammaticMoveRef.current = false
       }
@@ -273,7 +319,13 @@ export function XYBrushOverlay({
 
   // Streaming brush tracking: reposition brush as scale domain shifts
   useEffect(() => {
-    if (!streaming || !scales || !brushRef.current || !activeBrushExtentRef.current) return
+    if (
+      !streaming ||
+      !scales ||
+      !brushRef.current ||
+      !activeBrushExtentRef.current
+    )
+      return
     if (!svgRef.current) return
     // Streaming tracking only applies when we have an x-brush (x or xy dimension)
     if (dimension === "y") return
@@ -329,12 +381,18 @@ export function XYBrushOverlay({
     } else {
       const py0 = scales.y(ext.y[1])
       const py1 = scales.y(ext.y[0])
-      g.call(brushRef.current.move, [[px0, py0], [px1, py1]])
+      g.call(brushRef.current.move, [
+        [px0, py0],
+        [px1, py1]
+      ])
     }
     isProgrammaticMoveRef.current = false
 
     if (extentChanged) {
-      const newExtent = { x: [effectiveMin, ext.x[1]] as [number, number], y: ext.y }
+      const newExtent = {
+        x: [effectiveMin, ext.x[1]] as [number, number],
+        y: ext.y
+      }
       activeBrushExtentRef.current = newExtent
       onBrushRef.current(newExtent)
     }
@@ -355,7 +413,10 @@ export function XYBrushOverlay({
     >
       <title>{brushA11y.svgProps["aria-label"]}</title>
       <desc id={brushA11y.descriptionId}>{brushA11y.description}</desc>
-      <g className="brush-g" transform={`translate(${margin.left},${margin.top})`} />
+      <g
+        className="brush-g"
+        transform={`translate(${margin.left},${margin.top})`}
+      />
     </svg>
   )
 }

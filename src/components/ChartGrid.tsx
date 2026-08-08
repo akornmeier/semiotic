@@ -58,7 +58,7 @@ export function ChartGrid({
   tabletBreakpoint = 860,
   chartDefaults,
   className,
-  style,
+  style
 }: ChartGridProps) {
   const instanceId = React.useId().replace(/[^a-zA-Z0-9_-]/g, "")
   const responsiveClassName = `semiotic-chart-grid-${instanceId}`
@@ -67,21 +67,23 @@ export function ChartGrid({
     columns === "auto"
       ? `repeat(auto-fill, minmax(${minCellWidth}px, 1fr))`
       : `repeat(${columns}, 1fr)`
-  const classNames = [
-    "semiotic-chart-grid",
-    responsiveClassName,
-    className,
-  ].filter(Boolean).join(" ")
+  const classNames = ["semiotic-chart-grid", responsiveClassName, className]
+    .filter(Boolean)
+    .join(" ")
 
   return (
     <>
       <style>{`
-        ${tabletColumns ? `
+        ${
+          tabletColumns
+            ? `
         @media (max-width: ${tabletBreakpoint}px) {
           .${responsiveClassName} {
             grid-template-columns: repeat(${tabletColumns}, minmax(0, 1fr)) !important;
           }
-        }` : ""}
+        }`
+            : ""
+        }
         @media (max-width: ${mobileBreakpoint}px) {
           .${responsiveClassName} {
             grid-template-columns: repeat(${mobileColumns}, minmax(0, 1fr)) !important;
@@ -98,11 +100,12 @@ export function ChartGrid({
           gridTemplateColumns,
           gap,
           width: "100%",
-          ...style,
+          ...style
         }}
       >
         {React.Children.map(children, (child) => {
-          if (!React.isValidElement<{ emphasis?: ChartEmphasis }>(child)) return child
+          if (!React.isValidElement<{ emphasis?: ChartEmphasis }>(child))
+            return child
           const childProps = child.props as Record<string, unknown>
           const injected: Record<string, unknown> = {}
           if (chartDefaults) {
@@ -110,11 +113,18 @@ export function ChartGrid({
               if (childProps[key] == null) injected[key] = value
             }
           }
-          const renderedChild = Object.keys(injected).length > 0
-            ? React.cloneElement(child as React.ReactElement<Record<string, unknown>>, injected)
-            : child
+          const renderedChild =
+            Object.keys(injected).length > 0
+              ? React.cloneElement(
+                  child as React.ReactElement<Record<string, unknown>>,
+                  injected
+                )
+              : child
           const emphasis = child.props.emphasis
-          if (emphasis === "primary" && (numColumns === undefined || numColumns >= 2)) {
+          if (
+            emphasis === "primary" &&
+            (numColumns === undefined || numColumns >= 2)
+          ) {
             return (
               <div
                 data-semiotic-chart-grid-primary="true"

@@ -83,7 +83,8 @@ function sentenceCase(value: string): string {
 
 function barrierTarget(event: PhysicsObservationEvent): string {
   if (event.binId) return event.binId
-  if (typeof event.barrierValue === "number") return `${Math.round(event.barrierValue)}`
+  if (typeof event.barrierValue === "number")
+    return `${Math.round(event.barrierValue)}`
   return "a threshold"
 }
 

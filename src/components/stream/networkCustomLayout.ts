@@ -4,7 +4,7 @@ import type {
   NetworkSceneEdge,
   NetworkLabel,
   RealtimeNode,
-  RealtimeEdge,
+  RealtimeEdge
 } from "./networkTypes"
 import type { Style, ThemeSemanticColors } from "./types"
 import type { Datum } from "../charts/shared/datumTypes"
@@ -53,7 +53,9 @@ export type NetworkCustomLayout<C extends object = Record<string, unknown>> = (
   ctx: NetworkLayoutContext<C>
 ) => NetworkLayoutResult
 
-export interface NetworkLayoutContext<C extends object = Record<string, unknown>> {
+export interface NetworkLayoutContext<
+  C extends object = Record<string, unknown>
+> {
   /** Raw nodes from the data prop / push API. May or may not have positions. */
   nodes: RealtimeNode[]
   /** Raw edges. Source/target may be id strings or node references. */
@@ -169,7 +171,13 @@ export interface NetworkLayoutResult {
    * cheap selection path; omit it and selection changes re-run the layout (the
    * pre-existing behavior).
    */
-  restyle?: (node: NetworkSceneNode, selection: CustomLayoutSelection | null) => Partial<Style> | void
+  restyle?: (
+    node: NetworkSceneNode,
+    selection: CustomLayoutSelection | null
+  ) => Partial<Style> | void
   /** Per-frame restyle of edges — same contract as {@link NetworkLayoutResult.restyle}. */
-  restyleEdge?: (edge: NetworkSceneEdge, selection: CustomLayoutSelection | null) => Partial<Style> | void
+  restyleEdge?: (
+    edge: NetworkSceneEdge,
+    selection: CustomLayoutSelection | null
+  ) => Partial<Style> | void
 }

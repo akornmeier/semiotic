@@ -3,7 +3,7 @@ import type { GlyphDef } from "../stream/glyphDef"
 import {
   DEFAULT_GLYPH_VIEWBOX,
   glyphFractionClipRect,
-  resolveGlyphPaint,
+  resolveGlyphPaint
 } from "../stream/glyphDef"
 
 /**
@@ -50,7 +50,7 @@ function GlyphParts({
   def,
   color,
   accent,
-  paintOverride,
+  paintOverride
 }: {
   def: GlyphDef
   color: string
@@ -77,7 +77,7 @@ function GlyphParts({
             d={part.d}
             fill={fill ?? "none"}
             stroke={stroke}
-            strokeWidth={stroke ? part.strokeWidth ?? 1 : undefined}
+            strokeWidth={stroke ? (part.strokeWidth ?? 1) : undefined}
             strokeLinecap={part.strokeLinecap}
             strokeLinejoin={part.strokeLinejoin}
             opacity={part.opacity}
@@ -100,15 +100,22 @@ export function Glyph({
   x = 0,
   y = 0,
   opacity,
-  className,
+  className
 }: GlyphProps): React.ReactElement | null {
   const reactId = React.useId()
   if (!def?.parts?.length) return null
   const [, vbHeight] = def.viewBox ?? DEFAULT_GLYPH_VIEWBOX
   const scale = size / (vbHeight > 0 ? vbHeight : 1)
   if (!(scale > 0)) return null
-  const clip = glyphFractionClipRect(def, fraction, fractionStart, fractionDirection)
-  const clipId = clip ? `glyph-clip${reactId.replace(/[^A-Za-z0-9_-]/g, "_")}` : undefined
+  const clip = glyphFractionClipRect(
+    def,
+    fraction,
+    fractionStart,
+    fractionDirection
+  )
+  const clipId = clip
+    ? `glyph-clip${reactId.replace(/[^A-Za-z0-9_-]/g, "_")}`
+    : undefined
   return (
     <g
       className={className}
@@ -122,7 +129,12 @@ export function Glyph({
         </clipPath>
       )}
       {clip && ghostColor ? (
-        <GlyphParts def={def} color={color} accent={accent} paintOverride={ghostColor} />
+        <GlyphParts
+          def={def}
+          color={color}
+          accent={accent}
+          paintOverride={ghostColor}
+        />
       ) : null}
       {clip && clipId ? (
         <g clipPath={`url(#${clipId})`}>

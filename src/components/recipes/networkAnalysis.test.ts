@@ -11,7 +11,7 @@ import {
   closeness,
   clustering,
   normalizeScores,
-  proximityProblem,
+  proximityProblem
 } from "./networkAnalysis"
 import { forceLayout } from "./forceLayout"
 import {
@@ -19,7 +19,7 @@ import {
   arcLayout,
   arcPath,
   circularLayout,
-  adjacencyMatrix,
+  adjacencyMatrix
 } from "./networkLayouts"
 
 // Triangle A-B-C, pendant chain C-D-E.
@@ -29,7 +29,7 @@ const EDGES = [
   { source: "B", target: "C" },
   { source: "C", target: "A" },
   { source: "C", target: "D" },
-  { source: "D", target: "E" },
+  { source: "D", target: "E" }
 ]
 
 describe("networkAnalysis", () => {
@@ -49,7 +49,12 @@ describe("networkAnalysis", () => {
   })
 
   it("ego network", () => {
-    expect([...egoNetwork(NODES, EDGES, "C", 1)].sort()).toEqual(["A", "B", "C", "D"])
+    expect([...egoNetwork(NODES, EDGES, "C", 1)].sort()).toEqual([
+      "A",
+      "B",
+      "C",
+      "D"
+    ])
   })
 
   it("centrality: leaves score 0 betweenness, hubs score higher", () => {
@@ -76,7 +81,7 @@ describe("networkAnalysis", () => {
       B: { x: 0.1, y: 0.1 },
       C: { x: 0.15, y: 0.12 },
       D: { x: 0.9, y: 0.9 },
-      E: { x: 0.51, y: 0.5 }, // right next to A, but 3 hops away
+      E: { x: 0.51, y: 0.5 } // right next to A, but 3 hops away
     }
     const res = proximityProblem(NODES, EDGES, positions)
     expect(res.problemIds.has("A")).toBe(true)
@@ -102,7 +107,7 @@ describe("forceLayout", () => {
   it("centers a graph with a single node", () => {
     expect(forceLayout([{ id: "only" }], [], { seed: 1 }).only).toEqual({
       x: 0.5,
-      y: 0.5,
+      y: 0.5
     })
   })
 })
@@ -114,7 +119,7 @@ describe("static network layouts", () => {
       { id: "B", group: 0 },
       { id: "C", group: 1 },
       { id: "D", group: 1 },
-      { id: "E", group: 1 },
+      { id: "E", group: 1 }
     ]
     const order = orderByGroupDegree(grouped, EDGES)
     // group 0 first, then group 1; within a group, higher degree leads
@@ -145,7 +150,9 @@ describe("static network layouts", () => {
     // each pair contributes two cells (both triangles)
     expect(m.cells.length).toBe(EDGES.length * 2)
     for (const cell of m.cells) {
-      expect(m.cells.some((c) => c.row === cell.col && c.col === cell.row)).toBe(true)
+      expect(
+        m.cells.some((c) => c.row === cell.col && c.col === cell.row)
+      ).toBe(true)
     }
     expect(m.maxValue).toBe(1)
   })
@@ -157,7 +164,7 @@ describe("directed reachability", () => {
   const edges = [
     { source: "a", target: "b" },
     { source: "b", target: "d" },
-    { source: "a", target: "c" },
+    { source: "a", target: "c" }
   ]
 
   it("buildDirectedAdjacency follows source→target only", () => {
@@ -172,18 +179,15 @@ describe("directed reachability", () => {
     expect([...reachableFrom(adj, "a")].sort()).toEqual(["b", "c", "d"])
     expect([...reachableFrom(adj, "b")]).toEqual(["d"])
     expect([...reachableFrom(adj, "d")]).toEqual([])
-    expect([...reachableFrom(adj, "a", { includeStart: true })].sort()).toEqual([
-      "a",
-      "b",
-      "c",
-      "d",
-    ])
+    expect([...reachableFrom(adj, "a", { includeStart: true })].sort()).toEqual(
+      ["a", "b", "c", "d"]
+    )
   })
 
   it("reachableFrom reports a node that can reach itself through a cycle", () => {
     const cyclic = buildDirectedAdjacency(nodes, [
       { source: "a", target: "b" },
-      { source: "b", target: "a" },
+      { source: "b", target: "a" }
     ])
     // a → b → a: a is reachable from itself, so it appears without includeStart.
     expect([...reachableFrom(cyclic, "a")].sort()).toEqual(["a", "b"])

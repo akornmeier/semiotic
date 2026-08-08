@@ -26,16 +26,24 @@ function loadBrush(): Promise<BrushComponent> {
   return loadPromise
 }
 
-export function ScatterplotMatrixBrushOverlayLazy(props: ScatterplotMatrixBrushOverlayProps) {
+export function ScatterplotMatrixBrushOverlayLazy(
+  props: ScatterplotMatrixBrushOverlayProps
+) {
   const [Comp, setComp] = React.useState<BrushComponent | null>(() => cached)
 
   React.useEffect(() => {
     if (Comp) return
     let cancelled = false
-    loadBrush().then((Loaded) => {
-      if (!cancelled) setComp(() => Loaded)
-    }).catch(() => { /* leave unmounted */ })
-    return () => { cancelled = true }
+    loadBrush()
+      .then((Loaded) => {
+        if (!cancelled) setComp(() => Loaded)
+      })
+      .catch(() => {
+        /* leave unmounted */
+      })
+    return () => {
+      cancelled = true
+    }
   }, [Comp])
 
   if (!Comp) return null

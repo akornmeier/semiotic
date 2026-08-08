@@ -56,7 +56,7 @@ export function computeProcessSankeyRibbonInputs(
   xScale: XScale,
   lane: ProcessSankeyRibbonLaneInput,
   domain: [number, number] | null,
-  options: ProcessSankeyRibbonInputOptions = {},
+  options: ProcessSankeyRibbonInputOptions = {}
 ): RibbonGeometryInput {
   const S = valueScale
   const clampTime = (t: number): number => {
@@ -108,23 +108,36 @@ export function computeProcessSankeyRibbonInputs(
   const targetCenter = (tTop + tBot) / 2
   const laneDistance = Math.abs(targetCenter - sourceCenter)
   const logicalRun = tx - sx
-  const hasRunway = typeof sourceRunwayStart === "number" && Number.isFinite(sourceRunwayStart)
-  const numericRun = typeof minRun === "number" && Number.isFinite(minRun) && minRun > 0
+  const hasRunway =
+    typeof sourceRunwayStart === "number" && Number.isFinite(sourceRunwayStart)
+  const numericRun =
+    typeof minRun === "number" && Number.isFinite(minRun) && minRun > 0
 
-  if (hasRunway && laneDistance > 1e-9 && logicalRun > 0 && (minRun === "auto" || numericRun)) {
+  if (
+    hasRunway &&
+    laneDistance > 1e-9 &&
+    logicalRun > 0 &&
+    (minRun === "auto" || numericRun)
+  ) {
     const control = lane === "source" ? 0.85 : lane === "target" ? 0.15 : 0.5
     // For P0=(0,0), P1=(cD,0), P2=(cD,L), P3=(D,L), the smaller
     // endpoint radius is 1.5*min(c²,(1-c)²)*D²/L. Solve for D.
-    const radiusCoefficient = 1.5 * Math.min(control * control, (1 - control) * (1 - control))
-    const desiredRun = minRun === "auto"
-      ? Math.min(
-          AUTO_MAXIMUM_RUN,
-          Math.sqrt(AUTO_MINIMUM_BEND_RADIUS * laneDistance / radiusCoefficient),
-        )
-      : minRun
+    const radiusCoefficient =
+      1.5 * Math.min(control * control, (1 - control) * (1 - control))
+    const desiredRun =
+      minRun === "auto"
+        ? Math.min(
+            AUTO_MAXIMUM_RUN,
+            Math.sqrt(
+              (AUTO_MINIMUM_BEND_RADIUS * laneDistance) / radiusCoefficient
+            )
+          )
+        : minRun
 
     if (desiredRun > logicalRun) {
-      const runwayX = xScale(clampTime(Math.min(sourceRunwayStart, srcAtt.time)))
+      const runwayX = xScale(
+        clampTime(Math.min(sourceRunwayStart, srcAtt.time))
+      )
       if (Number.isFinite(runwayX)) {
         const earliestSourceX = Math.min(sx, runwayX)
         sx = Math.min(sx, Math.max(earliestSourceX, tx - desiredRun))
@@ -135,15 +148,22 @@ export function computeProcessSankeyRibbonInputs(
   // `cp1X === cp2X` for ProcessSankey — the lane choice picks a
   // single x position where the bend concentrates, in contrast to
   // Sankey's two-point curvature-based S-curve.
-  const cx = lane === "source" ? sx + (tx - sx) * 0.85
-           : lane === "target" ? sx + (tx - sx) * 0.15
-           : (sx + tx) / 2
+  const cx =
+    lane === "source"
+      ? sx + (tx - sx) * 0.85
+      : lane === "target"
+        ? sx + (tx - sx) * 0.15
+        : (sx + tx) / 2
 
   return {
-    sx, sTop, sBot,
-    tx, tTop, tBot,
+    sx,
+    sTop,
+    sBot,
+    tx,
+    tTop,
+    tBot,
     cp1X: cx,
-    cp2X: cx,
+    cp2X: cx
   }
 }
 
@@ -166,7 +186,7 @@ export function synchronizeProcessSankeyFeederBatches(
   runwayStartByEdge: ReadonlyMap<string, number>,
   xScale: XScale,
   lane: ProcessSankeyRibbonLaneInput,
-  sourceGroupByNode?: ReadonlyMap<string, string>,
+  sourceGroupByNode?: ReadonlyMap<string, string>
 ): Map<string, RibbonGeometryInput> {
   const synchronized = new Map(inputsByEdge)
   const batchesBySource = new Map<string, Map<number, FeederBatchEdge[]>>()
@@ -174,7 +194,8 @@ export function synchronizeProcessSankeyFeederBatches(
   for (const edge of edges) {
     const group = sourceGroupByNode?.get(edge.source)
     const batchOwner = group == null ? `node:${edge.source}` : `group:${group}`
-    const byTime = batchesBySource.get(batchOwner) ?? new Map<number, FeederBatchEdge[]>()
+    const byTime =
+      batchesBySource.get(batchOwner) ?? new Map<number, FeederBatchEdge[]>()
     const batch = byTime.get(edge.startTime) ?? []
     batch.push(edge)
     byTime.set(edge.startTime, batch)
@@ -188,23 +209,33 @@ export function synchronizeProcessSankeyFeederBatches(
       if (batchInputs.some((input) => input == null)) continue
 
       const authoredX = xScale(startTime)
-      const earliestRequestedX = Math.min(...batchInputs.map((input) => input!.sx))
+      const earliestRequestedX = Math.min(
+        ...batchInputs.map((input) => input!.sx)
+      )
       if (!(earliestRequestedX < authoredX - 1e-9)) continue
-      const latestSafeX = Math.max(...batch.map((edge) => {
-        const runwayStart = runwayStartByEdge.get(edge.id)
-        return runwayStart == null ? authoredX : Math.min(authoredX, xScale(runwayStart))
-      }))
-      const sharedSourceX = Math.min(authoredX, Math.max(earliestRequestedX, latestSafeX))
+      const latestSafeX = Math.max(
+        ...batch.map((edge) => {
+          const runwayStart = runwayStartByEdge.get(edge.id)
+          return runwayStart == null
+            ? authoredX
+            : Math.min(authoredX, xScale(runwayStart))
+        })
+      )
+      const sharedSourceX = Math.min(
+        authoredX,
+        Math.max(earliestRequestedX, latestSafeX)
+      )
 
       for (const edge of batch) {
         const input = inputsByEdge.get(edge.id)!
-        const control = lane === "source" ? 0.85 : lane === "target" ? 0.15 : 0.5
+        const control =
+          lane === "source" ? 0.85 : lane === "target" ? 0.15 : 0.5
         const cx = sharedSourceX + (input.tx - sharedSourceX) * control
         synchronized.set(edge.id, {
           ...input,
           sx: sharedSourceX,
           cp1X: cx,
-          cp2X: cx,
+          cp2X: cx
         })
       }
     }

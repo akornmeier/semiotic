@@ -91,7 +91,13 @@ export interface HoverData {
 
   // ── XY-specific ──────────────────────────────────────────────────────
   /** All series values at hovered X (multi-point tooltip mode) */
-  allSeries?: Array<{ group: string; value: number; valuePx?: number; color: string; datum: Datum }>
+  allSeries?: Array<{
+    group: string
+    value: number
+    valuePx?: number
+    color: string
+    datum: Datum
+  }>
   /** Pixel X of hover position (may differ from x for multi-point snap) */
   xPx?: number
   /** Raw X domain value at hover position */
@@ -99,7 +105,15 @@ export interface HoverData {
 
   // ── Ordinal-specific ─────────────────────────────────────────────────
   /** Distribution statistics for boxplot/violin/ridgeline */
-  stats?: { n: number; min: number; q1: number; median: number; q3: number; max: number; mean: number }
+  stats?: {
+    n: number
+    min: number
+    q1: number
+    median: number
+    q3: number
+    max: number
+    mean: number
+  }
   /** Category label of hovered element */
   category?: string
   /** @internal Category accessor name for tooltip rendering */
@@ -162,7 +176,11 @@ export interface RealtimeFrameProps {
   lineStyle?: LineStyle
   annotations?: Datum[]
   autoPlaceAnnotations?: AutoPlaceAnnotations
-  svgAnnotationRules?: (annotation: Datum, index: number, context: AnnotationContext) => ReactNode
+  svgAnnotationRules?: (
+    annotation: Datum,
+    index: number,
+    context: AnnotationContext
+  ) => ReactNode
   hoverAnnotation?: boolean | HoverAnnotationConfig
   tooltipContent?: (d: HoverData) => ReactNode
   customHoverBehavior?: (d: HoverData | null) => void

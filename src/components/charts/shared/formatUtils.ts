@@ -12,7 +12,10 @@ import type { Datum } from "./datumTypes"
  *
  * @see https://github.com/d3/d3-format#format for format string options
  */
-export function formatNumber(value: number, formatString: string = ",.0f"): string {
+export function formatNumber(
+  value: number,
+  formatString: string = ",.0f"
+): string {
   try {
     return d3Format(formatString)(value)
   } catch {
@@ -29,7 +32,10 @@ export function formatNumber(value: number, formatString: string = ",.0f"): stri
  *
  * @see https://github.com/d3/d3-time-format#timeFormat for format string options
  */
-export function formatDate(value: Date | number | string, formatString: string = "%b %d, %Y"): string {
+export function formatDate(
+  value: Date | number | string,
+  formatString: string = "%b %d, %Y"
+): string {
   try {
     const date = value instanceof Date ? value : new Date(value)
     return timeFormat(formatString)(date)
@@ -66,13 +72,15 @@ export function formatAxis(
 
   switch (type) {
     case "date":
-      return (d) => formatDate(d as number | string | Date, customFormat || "%b %d")
+      return (d) =>
+        formatDate(d as number | string | Date, customFormat || "%b %d")
 
     case "percent":
       return (d) => formatNumber(d as number, customFormat || `.${decimals}%`)
 
     case "currency":
-      return (d) => `${currency}${formatNumber(d as number, customFormat || `,.${decimals}f`)}`
+      return (d) =>
+        `${currency}${formatNumber(d as number, customFormat || `,.${decimals}f`)}`
 
     case "number":
     default:
@@ -161,7 +169,9 @@ export function formatLargeNumber(value: number, decimals: number = 1): string {
  *
  * Used as the default axis tickFormat when no explicit format is provided.
  */
-export function smartTickFormat(value: string | number | Date | null | undefined): string {
+export function smartTickFormat(
+  value: string | number | Date | null | undefined
+): string {
   if (value == null) return ""
   if (typeof value !== "number") return String(value)
   if (!isFinite(value)) return String(value)
@@ -196,7 +206,13 @@ export function smartTickFormat(value: string | number | Date | null | undefined
 // the redundancy of repeating "Mar 24, 2026" on every tick when only
 // the seconds are changing.
 
-export type TimeGranularity = "seconds" | "minutes" | "hours" | "days" | "months" | "years"
+export type TimeGranularity =
+  | "seconds"
+  | "minutes"
+  | "hours"
+  | "days"
+  | "months"
+  | "years"
 
 /**
  * Options for {@link adaptiveTimeTicks}.
@@ -253,15 +269,38 @@ function detectGranularity(ticks: number[]): TimeGranularity {
   return "years"
 }
 
-function pad2(n: number): string { return n < 10 ? `0${n}` : String(n) }
+function pad2(n: number): string {
+  return n < 10 ? `0${n}` : String(n)
+}
 
-const MONTH_SHORT = ["Jan", "Feb", "Mar", "Apr", "May", "Jun",
-  "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+const MONTH_SHORT = [
+  "Jan",
+  "Feb",
+  "Mar",
+  "Apr",
+  "May",
+  "Jun",
+  "Jul",
+  "Aug",
+  "Sep",
+  "Oct",
+  "Nov",
+  "Dec"
+]
 
-type TimeParts = { month: number; day: number; year: number; hours: number; minutes: number; seconds: number }
+type TimeParts = {
+  month: number
+  day: number
+  year: number
+  hours: number
+  minutes: number
+  seconds: number
+}
 
 /** Resolve timezone options. `timeZone` wins over the legacy `utc` flag. */
-export function resolveAdaptiveTimeZone(options: AdaptiveTimeTickOptions = {}): ZoneMode {
+export function resolveAdaptiveTimeZone(
+  options: AdaptiveTimeTickOptions = {}
+): ZoneMode {
   const tz = options.timeZone
   if (tz === "UTC") return { kind: "utc" }
   if (tz === "local") return { kind: "local" }
@@ -273,13 +312,21 @@ export function resolveAdaptiveTimeZone(options: AdaptiveTimeTickOptions = {}): 
 function timePartsUtcOrLocal(d: Date, utc: boolean): TimeParts {
   return utc
     ? {
-      month: d.getUTCMonth(), day: d.getUTCDate(), year: d.getUTCFullYear(),
-      hours: d.getUTCHours(), minutes: d.getUTCMinutes(), seconds: d.getUTCSeconds(),
-    }
+        month: d.getUTCMonth(),
+        day: d.getUTCDate(),
+        year: d.getUTCFullYear(),
+        hours: d.getUTCHours(),
+        minutes: d.getUTCMinutes(),
+        seconds: d.getUTCSeconds()
+      }
     : {
-      month: d.getMonth(), day: d.getDate(), year: d.getFullYear(),
-      hours: d.getHours(), minutes: d.getMinutes(), seconds: d.getSeconds(),
-    }
+        month: d.getMonth(),
+        day: d.getDate(),
+        year: d.getFullYear(),
+        hours: d.getHours(),
+        minutes: d.getMinutes(),
+        seconds: d.getSeconds()
+      }
 }
 
 /**
@@ -298,7 +345,7 @@ function createIanaPartsReader(timeZone: string): (d: Date) => TimeParts {
       hour: "numeric",
       minute: "numeric",
       second: "numeric",
-      hourCycle: "h23",
+      hourCycle: "h23"
     })
   } catch {
     return (d: Date) => timePartsUtcOrLocal(d, true)
@@ -316,7 +363,7 @@ function createIanaPartsReader(timeZone: string): (d: Date) => TimeParts {
       year: Number(bag.year) || 1970,
       hours: Number(bag.hour) || 0,
       minutes: Number(bag.minute) || 0,
-      seconds: Number(bag.second) || 0,
+      seconds: Number(bag.second) || 0
     }
   }
 }
@@ -328,7 +375,11 @@ function makeTimePartsReader(zone: ZoneMode): (d: Date) => TimeParts {
 }
 
 /** Full anchor label — gives the reader absolute context. */
-function fullLabel(d: Date, granularity: TimeGranularity, partsOf: (d: Date) => TimeParts): string {
+function fullLabel(
+  d: Date,
+  granularity: TimeGranularity,
+  partsOf: (d: Date) => TimeParts
+): string {
   const { month, day, year, hours, minutes, seconds } = partsOf(d)
   const mon = MONTH_SHORT[month]
   const hh = pad2(hours)
@@ -336,12 +387,18 @@ function fullLabel(d: Date, granularity: TimeGranularity, partsOf: (d: Date) => 
   const ss = pad2(seconds)
 
   switch (granularity) {
-    case "seconds":  return `${mon} ${day}, ${year} ${hh}:${mm}:${ss}`
-    case "minutes":  return `${mon} ${day}, ${year} ${hh}:${mm}`
-    case "hours":    return `${mon} ${day}, ${year} ${hh}:${mm}`
-    case "days":     return `${mon} ${day}, ${year}`
-    case "months":   return `${mon} ${year}`
-    case "years":    return `${year}`
+    case "seconds":
+      return `${mon} ${day}, ${year} ${hh}:${mm}:${ss}`
+    case "minutes":
+      return `${mon} ${day}, ${year} ${hh}:${mm}`
+    case "hours":
+      return `${mon} ${day}, ${year} ${hh}:${mm}`
+    case "days":
+      return `${mon} ${day}, ${year}`
+    case "months":
+      return `${mon} ${year}`
+    case "years":
+      return `${year}`
   }
 }
 
@@ -353,15 +410,15 @@ function deltaLabel(
   d: Date,
   prev: Date,
   granularity: TimeGranularity,
-  partsOf: (d: Date) => TimeParts,
+  partsOf: (d: Date) => TimeParts
 ): string {
   const current = partsOf(d)
   const previous = partsOf(prev)
-  const yearChanged  = current.year !== previous.year
+  const yearChanged = current.year !== previous.year
   const monthChanged = yearChanged || current.month !== previous.month
-  const dayChanged   = monthChanged || current.day !== previous.day
-  const hourChanged  = dayChanged || current.hours !== previous.hours
-  const minChanged   = hourChanged || current.minutes !== previous.minutes
+  const dayChanged = monthChanged || current.day !== previous.day
+  const hourChanged = dayChanged || current.hours !== previous.hours
+  const minChanged = hourChanged || current.minutes !== previous.minutes
 
   const mon = MONTH_SHORT[current.month]
   const { day, year } = current
@@ -439,16 +496,29 @@ function deltaLabel(
 export function adaptiveTimeTicks(
   granularity?: TimeGranularity,
   options: AdaptiveTimeTickOptions = {}
-): (value: string | number | Date, index?: number, allTicks?: number[]) => string {
+): (
+  value: string | number | Date,
+  index?: number,
+  allTicks?: number[]
+) => string {
   let resolved: TimeGranularity | undefined = granularity
   let lastTicksRef: number[] | undefined
   const partsOf = makeTimePartsReader(resolveAdaptiveTimeZone(options))
 
-  return (value: string | number | Date, index?: number, allTicks?: number[]): string => {
+  return (
+    value: string | number | Date,
+    index?: number,
+    allTicks?: number[]
+  ): string => {
     const d = value instanceof Date ? value : new Date(value)
 
     // Re-detect granularity when ticks change (responsive resize, zoom/pan)
-    if (!granularity && allTicks && allTicks.length >= 2 && allTicks !== lastTicksRef) {
+    if (
+      !granularity &&
+      allTicks &&
+      allTicks.length >= 2 &&
+      allTicks !== lastTicksRef
+    ) {
       lastTicksRef = allTicks
       resolved = detectGranularity(allTicks)
     }

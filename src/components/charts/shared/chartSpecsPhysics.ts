@@ -922,7 +922,8 @@ export const PHYSICS_CHART_SPECS: Record<string, ChartSpec> = {
       },
       labelAccessor: {
         type: ["string", "function"],
-        description: "Human-readable task name used in labels and the data table."
+        description:
+          "Human-readable task name used in labels and the data table."
       },
       laneAccessor: {
         type: ["string", "function"],
@@ -993,7 +994,8 @@ export const PHYSICS_CHART_SPECS: Record<string, ChartSpec> = {
         type: "string",
         enum: ["domino-ball"] as const,
         default: "domino-ball",
-        description: "Delivery mechanism used to represent a satisfied prerequisite."
+        description:
+          "Delivery mechanism used to represent a satisfied prerequisite."
       },
       orientation: {
         type: "string",

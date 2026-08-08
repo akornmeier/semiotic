@@ -4,7 +4,10 @@ import { useFrameImperativeHandle } from "../shared/useFrameImperativeHandle"
 import * as React from "react"
 import { useMemo, forwardRef, useRef } from "react"
 import StreamNetworkFrame from "../../stream/StreamNetworkFrame"
-import type { StreamNetworkFrameProps, StreamNetworkFrameHandle } from "../../stream/networkTypes"
+import type {
+  StreamNetworkFrameProps,
+  StreamNetworkFrameHandle
+} from "../../stream/networkTypes"
 import type { RealtimeFrameHandle } from "../../realtime/types"
 import { getColor } from "../shared/colorUtils"
 import type { BaseChartProps, ChartAccessor } from "../shared/types"
@@ -13,7 +16,11 @@ import { useChartMode, resolveDefaultFill } from "../shared/hooks"
 import type { LegendInteractionMode, LegendPosition } from "../shared/hooks"
 import { useNetworkChartSetup } from "../shared/useNetworkChartSetup"
 import { mergeShapeStyle } from "../shared/mergeShapeStyle"
-import { composeStyleRules, makeNodeRuleContext, type StyleRule } from "../shared/styleRules"
+import {
+  composeStyleRules,
+  makeNodeRuleContext,
+  type StyleRule
+} from "../shared/styleRules"
 import ChartError from "../shared/ChartError"
 import { SafeRender } from "../shared/withChartWrapper"
 import { validateNetworkData } from "../shared/validateChartData"
@@ -22,7 +29,10 @@ import { buildCustomBehaviorProps } from "../shared/streamPropsHelpers"
 /**
  * ForceDirectedGraph component props
  */
-export interface ForceDirectedGraphProps<TNode extends Datum = Datum, TEdge extends Datum = Datum> extends BaseChartProps {
+export interface ForceDirectedGraphProps<
+  TNode extends Datum = Datum,
+  TEdge extends Datum = Datum
+> extends BaseChartProps {
   /**
    * Array of node objects. Each node must have a unique id (or other field
    * named by `nodeIdAccessor`).
@@ -177,7 +187,9 @@ export interface ForceDirectedGraphProps<TNode extends Datum = Datum, TEdge exte
   legendInteraction?: LegendInteractionMode
   legendPosition?: LegendPosition
   tooltip?: TooltipProp
-  frameProps?: Partial<Omit<StreamNetworkFrameProps, "nodes" | "edges" | "size">>
+  frameProps?: Partial<
+    Omit<StreamNetworkFrameProps, "nodes" | "edges" | "size">
+  >
 }
 
 /**
@@ -235,24 +247,34 @@ export interface ForceDirectedGraphProps<TNode extends Datum = Datum, TEdge exte
  * a reasonable frame budget. Hover, click, and selection wiring follow
  * the same patterns as the rest of the library.
  */
-export const ForceDirectedGraph = forwardRef(function ForceDirectedGraph<TNode extends Datum = Datum, TEdge extends Datum = Datum>(props: ForceDirectedGraphProps<TNode, TEdge>, ref: React.Ref<RealtimeFrameHandle>) {
+export const ForceDirectedGraph = forwardRef(function ForceDirectedGraph<
+  TNode extends Datum = Datum,
+  TEdge extends Datum = Datum
+>(
+  props: ForceDirectedGraphProps<TNode, TEdge>,
+  ref: React.Ref<RealtimeFrameHandle>
+) {
   const frameRef = useRef<StreamNetworkFrameHandle>(null)
   useFrameImperativeHandle(ref, { variant: "network", frameRef })
 
-  const resolved = useChartMode(props.mode, {
-    width: props.width,
-    height: props.height,
-    enableHover: props.enableHover,
-    showLegend: props.showLegend,
-    showLabels: props.showLabels,
-    title: props.title,
-    description: props.description,
-    accessibleTable: props.accessibleTable,
-    summary: props.summary,
+  const resolved = useChartMode(
+    props.mode,
+    {
+      width: props.width,
+      height: props.height,
+      enableHover: props.enableHover,
+      showLegend: props.showLegend,
+      showLabels: props.showLabels,
+      title: props.title,
+      description: props.description,
+      accessibleTable: props.accessibleTable,
+      summary: props.summary,
       mobileInteraction: props.mobileInteraction,
-    mobileSemantics: props.mobileSemantics,
-    responsiveRules: props.responsiveRules,
-}, { width: 600, height: 600 })
+      mobileSemantics: props.mobileSemantics,
+      responsiveRules: props.responsiveRules
+    },
+    { width: 600, height: 600 }
+  )
 
   const {
     nodes,
@@ -300,7 +322,7 @@ export const ForceDirectedGraph = forwardRef(function ForceDirectedGraph<TNode e
     legendPosition: legendPositionProp,
     stroke,
     strokeWidth,
-    opacity,
+    opacity
   } = props
 
   // Resolve the canonical name first, fall back to the legacy alias,
@@ -308,7 +330,17 @@ export const ForceDirectedGraph = forwardRef(function ForceDirectedGraph<TNode e
   // alias, removed in 4.0 — see the prop's JSDoc for context.
   const nodeIDAccessor = nodeIdAccessorProp ?? nodeIDAccessorLegacy ?? "id"
 
-  const { width, height, enableHover, showLegend, showLabels = false, title, description, summary, accessibleTable } = resolved
+  const {
+    width,
+    height,
+    enableHover,
+    showLegend,
+    showLabels = false,
+    title,
+    description,
+    summary,
+    accessibleTable
+  } = resolved
 
   // Consolidated network setup. ForceDirected requires explicit
   // nodes (no inference from edges) and keys empty-state off nodes
@@ -336,12 +368,13 @@ export const ForceDirectedGraph = forwardRef(function ForceDirectedGraph<TNode e
     chartId,
     marginDefaults: resolved.marginDefaults,
     userMargin,
-    width, height,
+    width,
+    height,
     hasTitle: !!title,
     loading,
     loadingContent,
     emptyContent,
-    emptyDataKey: "nodes",
+    emptyDataKey: "nodes"
   })
 
   const categoryIndexMap = useMemo(() => new Map<string, number>(), [])
@@ -353,35 +386,70 @@ export const ForceDirectedGraph = forwardRef(function ForceDirectedGraph<TNode e
       if (colorBy) {
         baseStyle.fill = getColor(d.data || d, colorBy, setup.colorScale)
       } else {
-        baseStyle.fill = resolveDefaultFill(undefined, setup.themeCategorical, colorScheme, undefined, categoryIndexMap)
+        baseStyle.fill = resolveDefaultFill(
+          undefined,
+          setup.themeCategorical,
+          colorScheme,
+          undefined,
+          categoryIndexMap
+        )
       }
       if (typeof nodeSize === "number") {
         baseStyle.r = nodeSize
       }
       return baseStyle
     }
-  }, [colorBy, setup.colorScale, nodeSize, setup.themeCategorical, colorScheme, categoryIndexMap])
+  }, [
+    colorBy,
+    setup.colorScale,
+    nodeSize,
+    setup.themeCategorical,
+    colorScheme,
+    categoryIndexMap
+  ])
 
   // Declarative style rules resolve against the raw node (unwrap the
   // RealtimeNode's `.data`) and layer over the base color, before the
   // top-level primitive overlay wins.
   const nodeRuleContext = useMemo(
-    () => makeNodeRuleContext(
-      colorBy as string | ((d: Datum) => unknown) | undefined,
-      typeof nodeSize === "number" ? undefined : (nodeSize as string | ((d: Datum) => unknown)),
-    ),
-    [colorBy, nodeSize],
+    () =>
+      makeNodeRuleContext(
+        colorBy as string | ((d: Datum) => unknown) | undefined,
+        typeof nodeSize === "number"
+          ? undefined
+          : (nodeSize as string | ((d: Datum) => unknown))
+      ),
+    [colorBy, nodeSize]
   )
 
   // Overlay primitive props onto nodeStyle. Node-specific `nodeStroke` /
   // `nodeStrokeWidth` win over the generic `stroke` / `strokeWidth` for nodes,
   // so nodes and edges can be stroked independently; both still win over base.
   const nodeStyle = useMemo(
-    () => mergeShapeStyle(
-      composeStyleRules(baseNodeStyle, styleRules, nodeRuleContext, (d) => d.data || d),
-      { stroke: nodeStroke ?? stroke, strokeWidth: nodeStrokeWidth ?? strokeWidth, opacity },
-    ),
-    [baseNodeStyle, styleRules, nodeRuleContext, nodeStroke, stroke, nodeStrokeWidth, strokeWidth, opacity]
+    () =>
+      mergeShapeStyle(
+        composeStyleRules(
+          baseNodeStyle,
+          styleRules,
+          nodeRuleContext,
+          (d) => d.data || d
+        ),
+        {
+          stroke: nodeStroke ?? stroke,
+          strokeWidth: nodeStrokeWidth ?? strokeWidth,
+          opacity
+        }
+      ),
+    [
+      baseNodeStyle,
+      styleRules,
+      nodeRuleContext,
+      nodeStroke,
+      stroke,
+      nodeStrokeWidth,
+      strokeWidth,
+      opacity
+    ]
   )
 
   // Edge stroke resolves precedence in one place: an edge-specific prop wins
@@ -434,73 +502,94 @@ export const ForceDirectedGraph = forwardRef(function ForceDirectedGraph<TNode e
     edges,
     nodesRequired: true,
     edgesRequired: true,
-    accessors: { nodeIDAccessor },
+    accessors: { nodeIDAccessor }
   })
-  if (error) return <ChartError componentName="ForceDirectedGraph" message={error} width={width} height={height} />
+  if (error)
+    return (
+      <ChartError
+        componentName="ForceDirectedGraph"
+        message={error}
+        width={width}
+        height={height}
+      />
+    )
 
   // ── Loading / empty guards (deferred to after all hooks) ───────────────
   if (setup.loadingEl) return setup.loadingEl
   if (setup.emptyEl) return setup.emptyEl
 
   return (
-    <SafeRender componentName="ForceDirectedGraph" width={width} height={height}>
-    <StreamNetworkFrame
-      ref={frameRef}
-      chartType="force"
-      {...(nodes != null && { nodes: setup.safeNodes })}
-      {...(edges != null && { edges: setup.safeEdges })}
-      size={[width, height]}
-      responsiveWidth={props.responsiveWidth}
-      responsiveHeight={props.responsiveHeight}
-      maxDevicePixelRatio={props.maxDevicePixelRatio}
-      margin={setup.margin}
-      nodeIDAccessor={nodeIDAccessor}
-      sourceAccessor={sourceAccessor}
-      targetAccessor={targetAccessor}
-      iterations={iterations}
-      forceStrength={forceStrength}
-      layoutExecution={layoutExecution}
-      layoutLoadingContent={layoutLoadingContent}
-      onLayoutStateChange={onLayoutStateChange}
-      nodeStyle={nodeStyle}
-      edgeStyle={edgeStyle}
-      colorBy={colorBy}
-      colorScheme={setup.effectivePalette}
-      nodeSize={nodeSize}
-      nodeSizeRange={nodeSizeRange}
-      nodeLabel={nodeLabelFn}
-      showLabels={showLabels}
-      enableHover={enableHover}
-      tooltipContent={tooltip === false ? () => null : (normalizeTooltip(tooltip) || undefined)}
-      {...buildCustomBehaviorProps({
-        linkedHover,
-        selection,
-        onObservation,
-        onClick,
-        mobileInteraction: setup.mobileInteraction,
-        customHoverBehavior: setup.customHoverBehavior,
-        customClickBehavior: setup.customClickBehavior,
-        linkedHoverInClickPredicate: false,
-      })}
-      legend={setup.legend}
-      legendPosition={setup.legendPosition}
-      {...(legendInteraction && legendInteraction !== "none" && {
-        legendHoverBehavior: setup.legendState.onLegendHover,
-        legendClickBehavior: setup.legendState.onLegendClick,
-        legendHighlightedCategory: setup.legendState.highlightedCategory,
-        legendIsolatedCategories: setup.legendState.isolatedCategories,
-      })}
-      className={className}
-      title={title}
-      description={description}
-      summary={summary}
-      accessibleTable={accessibleTable}
-      {...(props.animate != null && { animate: props.animate })}
-      {...frameProps}
-    />
-  </SafeRender>)
+    <SafeRender
+      componentName="ForceDirectedGraph"
+      width={width}
+      height={height}
+    >
+      <StreamNetworkFrame
+        ref={frameRef}
+        chartType="force"
+        {...(nodes != null && { nodes: setup.safeNodes })}
+        {...(edges != null && { edges: setup.safeEdges })}
+        size={[width, height]}
+        responsiveWidth={props.responsiveWidth}
+        responsiveHeight={props.responsiveHeight}
+        maxDevicePixelRatio={props.maxDevicePixelRatio}
+        margin={setup.margin}
+        nodeIDAccessor={nodeIDAccessor}
+        sourceAccessor={sourceAccessor}
+        targetAccessor={targetAccessor}
+        iterations={iterations}
+        forceStrength={forceStrength}
+        layoutExecution={layoutExecution}
+        layoutLoadingContent={layoutLoadingContent}
+        onLayoutStateChange={onLayoutStateChange}
+        nodeStyle={nodeStyle}
+        edgeStyle={edgeStyle}
+        colorBy={colorBy}
+        colorScheme={setup.effectivePalette}
+        nodeSize={nodeSize}
+        nodeSizeRange={nodeSizeRange}
+        nodeLabel={nodeLabelFn}
+        showLabels={showLabels}
+        enableHover={enableHover}
+        tooltipContent={
+          tooltip === false
+            ? () => null
+            : normalizeTooltip(tooltip) || undefined
+        }
+        {...buildCustomBehaviorProps({
+          linkedHover,
+          selection,
+          onObservation,
+          onClick,
+          mobileInteraction: setup.mobileInteraction,
+          customHoverBehavior: setup.customHoverBehavior,
+          customClickBehavior: setup.customClickBehavior,
+          linkedHoverInClickPredicate: false
+        })}
+        legend={setup.legend}
+        legendPosition={setup.legendPosition}
+        {...(legendInteraction &&
+          legendInteraction !== "none" && {
+            legendHoverBehavior: setup.legendState.onLegendHover,
+            legendClickBehavior: setup.legendState.onLegendClick,
+            legendHighlightedCategory: setup.legendState.highlightedCategory,
+            legendIsolatedCategories: setup.legendState.isolatedCategories
+          })}
+        className={className}
+        title={title}
+        description={description}
+        summary={summary}
+        accessibleTable={accessibleTable}
+        {...(props.animate != null && { animate: props.animate })}
+        {...frameProps}
+      />
+    </SafeRender>
+  )
 }) as unknown as {
-  <TNode extends Datum = Datum, TEdge extends Datum = Datum>(props: ForceDirectedGraphProps<TNode, TEdge> & React.RefAttributes<RealtimeFrameHandle>): React.ReactElement | null
+  <TNode extends Datum = Datum, TEdge extends Datum = Datum>(
+    props: ForceDirectedGraphProps<TNode, TEdge> &
+      React.RefAttributes<RealtimeFrameHandle>
+  ): React.ReactElement | null
   displayName?: string
 }
 ForceDirectedGraph.displayName = "ForceDirectedGraph"

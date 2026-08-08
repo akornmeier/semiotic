@@ -47,7 +47,6 @@ import type {
   SharpModule
 } from "./optionalImageTypes"
 
- 
 // ReactDOMServer imported at top of file via ESM
 
 // ── Types ────────────────────────────────────────────────────────────
@@ -70,7 +69,11 @@ export interface AnimatedGifOptions {
   /** Easing for transitions (default "ease-out") */
   easing?: "linear" | "ease-out"
   /** Apply decay (age-based fade) to older data points */
-  decay?: { type: "linear" | "exponential" | "step"; minOpacity?: number; halfLife?: number }
+  decay?: {
+    type: "linear" | "exponential" | "step"
+    minOpacity?: number
+    halfLife?: number
+  }
   /** Loop the GIF (default true) */
   loop?: boolean
   /** Scale factor for resolution (default 1) */
@@ -88,8 +91,10 @@ export interface AnimatedGifFrameConfig {
   theme: SemioticTheme
 }
 
-export interface PhysicsGifFrameProps
-  extends Pick<PhysicsSettledSceneOptions, "bodyStyle" | "getBodyLabel"> {
+export interface PhysicsGifFrameProps extends Pick<
+  PhysicsSettledSceneOptions,
+  "bodyStyle" | "getBodyLabel"
+> {
   config?: PhysicsPipelineConfig
   initialSpawns?: PhysicsQueuedSpawn[]
   initialSpawnPacing?: PhysicsSpawnPacingOptions
@@ -104,8 +109,10 @@ export interface PhysicsGifFrameProps
   idPrefix?: string
 }
 
-export interface PhysicsGifOptions
-  extends Pick<AnimatedGifOptions, "fps" | "frameCount" | "loop" | "scale" | "background"> {
+export interface PhysicsGifOptions extends Pick<
+  AnimatedGifOptions,
+  "fps" | "frameCount" | "loop" | "scale" | "background"
+> {
   /** Total simulated seconds to render. Used when `frameCount` is omitted. */
   durationSeconds?: number
   /** Fixed simulation steps advanced between rendered frames. Defaults to about `1 / fps`. */
@@ -137,7 +144,7 @@ export function generateFrameSVGs(
     transitionFrames = 4,
     fps = 12,
     easing = "ease-out",
-    decay,
+    decay
   } = options
 
   const width = props.width || 600
@@ -145,13 +152,18 @@ export function generateFrameSVGs(
   const theme = resolveTheme(props.theme)
 
   // Merge extent locks into props so frame renderers can use them for annotations
-  const frameProps = { ...props, ...(xExtent && { xExtent }), ...(yExtent && { yExtent }) }
+  const frameProps = {
+    ...props,
+    ...(xExtent && { xExtent }),
+    ...(yExtent && { yExtent })
+  }
 
   if (!data || data.length === 0) return []
 
   // Compute frame parameters
   const targetFrames = frameCountProp || Math.min(60, Math.max(10, data.length))
-  const stepSize = stepSizeProp || Math.max(1, Math.ceil(data.length / targetFrames))
+  const stepSize =
+    stepSizeProp || Math.max(1, Math.ceil(data.length / targetFrames))
   const dataFrames: number[] = []
   for (let i = stepSize; i <= data.length; i += stepSize) {
     dataFrames.push(i)
@@ -161,16 +173,27 @@ export function generateFrameSVGs(
   }
 
   const ORDINAL_TYPES = new Set([
-    "bar", "pie", "donut", "clusterbar", "swarm", "point",
-    "boxplot", "violin", "histogram", "timeline", "swimlane",
-    "ridgeline", "funnel", "bar-funnel",
+    "bar",
+    "pie",
+    "donut",
+    "clusterbar",
+    "swarm",
+    "point",
+    "boxplot",
+    "violin",
+    "histogram",
+    "timeline",
+    "swimlane",
+    "ridgeline",
+    "funnel",
+    "bar-funnel"
   ])
   const isOrdinal = ORDINAL_TYPES.has(chartType)
 
   // Compute inner dimensions from merged margin — same as frame renderers use
   const margin = reserveTitleMargin(
     { top: 20, right: 20, bottom: 30, left: 40, ...props.margin },
-    props.title,
+    props.title
   )
   const innerW = width - margin.left - margin.right
   const innerH = height - margin.top - margin.bottom
@@ -200,7 +223,7 @@ export function generateFrameSVGs(
         normalize: props.normalize,
         bins: props.bins,
         colorScheme: props.colorScheme || theme.colors.categorical,
-        ...(decay && { decay }),
+        ...(decay && { decay })
       }
 
       const store = new OrdinalPipelineStore(config)
@@ -208,7 +231,15 @@ export function generateFrameSVGs(
       store.computeScene({ width: innerW, height: innerH })
 
       if (store.scene.length > 0) {
-        svgFrames.push(renderOrdinalFrameSVG(store.scene as OrdinalSceneNode[], width, height, theme, frameProps))
+        svgFrames.push(
+          renderOrdinalFrameSVG(
+            store.scene as OrdinalSceneNode[],
+            width,
+            height,
+            theme,
+            frameProps
+          )
+        )
       }
     }
   } else {
@@ -241,7 +272,7 @@ export function generateFrameSVGs(
         ...(decay && { decay }),
         ...(transitionFrames > 0 && {
           transition: { duration: transitionFrames * (1000 / fps), easing }
-        }),
+        })
       }
 
       const store = new PipelineStore(config)
@@ -252,7 +283,9 @@ export function generateFrameSVGs(
 
       // Phase 1: Base frame (no transition)
       const scales = store.scales ? { y: store.scales.y } : undefined
-      svgFrames.push(renderXYFrameSVG(store.scene, width, height, theme, frameProps, scales))
+      svgFrames.push(
+        renderXYFrameSVG(store.scene, width, height, theme, frameProps, scales)
+      )
 
       // Phase 2: Transition easing frames between data steps (XY only)
       if (transitionFrames > 0 && fi > 0 && store.activeTransition) {
@@ -261,10 +294,18 @@ export function generateFrameSVGs(
           const t = tf / transitionFrames
           const fakeNow = store.activeTransition.startTime + t * duration
           store.advanceTransition(fakeNow)
-          svgFrames.push(renderXYFrameSVG(store.scene, width, height, theme, frameProps, scales))
+          svgFrames.push(
+            renderXYFrameSVG(
+              store.scene,
+              width,
+              height,
+              theme,
+              frameProps,
+              scales
+            )
+          )
         }
       }
-
     }
   }
 
@@ -288,9 +329,12 @@ export function generateFrameSequence(
   snapshots: Datum[],
   baseProps: Datum = {}
 ): string[] {
-  return snapshots.map(snapshot => {
+  return snapshots.map((snapshot) => {
     try {
-      return renderChart(component as Parameters<typeof renderChart>[0], { ...baseProps, ...snapshot })
+      return renderChart(component as Parameters<typeof renderChart>[0], {
+        ...baseProps,
+        ...snapshot
+      })
     } catch {
       const w = baseProps.width || snapshot.width || 600
       const h = baseProps.height || snapshot.height || 400
@@ -310,7 +354,9 @@ function renderPhysicsFrameSVG(
   const bg = props.background || theme.colors.background
   const idPrefix = props.idPrefix ?? "physics-gif"
   const titleId = props.title ? `${idPrefix}-title-${frameIndex}` : undefined
-  const descId = props.description ? `${idPrefix}-desc-${frameIndex}` : undefined
+  const descId = props.description
+    ? `${idPrefix}-desc-${frameIndex}`
+    : undefined
   const labelledBy = [titleId, descId].filter(Boolean).join(" ") || undefined
   const sceneNodes = physicsBodiesToXYSceneNodes(store.readBodies(), {
     bodyStyle: props.bodyStyle,
@@ -365,10 +411,12 @@ export function generatePhysicsFrameSVGs(
     stepsPerFrame: stepsPerFrameProp,
     background
   } = options
-  const fixedDt = Math.max(1 / 1000, stepDtProp ?? props.config?.fixedDt ?? 1 / 120)
+  const fixedDt = Math.max(
+    1 / 1000,
+    stepDtProp ?? props.config?.fixedDt ?? 1 / 120
+  )
   const stepsPerFrame =
-    stepsPerFrameProp ??
-    Math.max(1, Math.round((1 / Math.max(1, fps)) / fixedDt))
+    stepsPerFrameProp ?? Math.max(1, Math.round(1 / Math.max(1, fps) / fixedDt))
   const frameCount =
     frameCountProp ?? Math.max(1, Math.ceil(durationSeconds * Math.max(1, fps)))
   const frameProps = background ? { ...props, background } : props
@@ -438,14 +486,36 @@ function renderFrameAnnotations(
       const labelPos = ann.labelPosition || "right"
       elements.push(
         <g key={`ann-${i}`}>
-          <line x1={0} y1={py} x2={innerWidth} y2={py}
-            stroke={color} strokeWidth={lineWidth} strokeDasharray={dasharray} />
+          <line
+            x1={0}
+            y1={py}
+            x2={innerWidth}
+            y2={py}
+            stroke={color}
+            strokeWidth={lineWidth}
+            strokeDasharray={dasharray}
+          />
           {ann.label && (
             <text
-              x={labelPos === "left" ? 4 : labelPos === "center" ? innerWidth / 2 : innerWidth - 4}
+              x={
+                labelPos === "left"
+                  ? 4
+                  : labelPos === "center"
+                    ? innerWidth / 2
+                    : innerWidth - 4
+              }
               y={py < 20 ? Math.min(innerHeight - 4, py + 16) : py - 5}
-              textAnchor={labelPos === "left" ? "start" : labelPos === "center" ? "middle" : "end"}
-              fontSize={s.tickSize} fill={color} fontFamily={s.fontFamily}>
+              textAnchor={
+                labelPos === "left"
+                  ? "start"
+                  : labelPos === "center"
+                    ? "middle"
+                    : "end"
+              }
+              fontSize={s.tickSize}
+              fill={color}
+              fontFamily={s.fontFamily}
+            >
               {ann.label}
             </text>
           )}
@@ -468,32 +538,49 @@ function renderXYFrameSVG(
   const s = themeStyles(theme)
   const margin = reserveTitleMargin(
     { top: 20, right: 20, bottom: 30, left: 40, ...props.margin },
-    props.title,
+    props.title
   )
   const innerW = width - margin.left - margin.right
   const innerH = height - margin.top - margin.bottom
   const bg = resolveBackground(props, theme)
 
   const renderMode = props.renderMode as SceneRenderMode<SceneNode> | undefined
-  const dataMarks = scene.map((node, i) => renderSceneWithBackend({
-    node,
-    index: i,
-    renderMode,
-    fallback: () => xySceneNodeToSVG(node, i)
-  })).filter(Boolean)
+  const dataMarks = scene
+    .map((node, i) =>
+      renderSceneWithBackend({
+        node,
+        index: i,
+        renderMode,
+        fallback: () => xySceneNodeToSVG(node, i)
+      })
+    )
+    .filter(Boolean)
   // Use explicit yExtent for annotation mapping, falling back to store scales
-  const annots = renderFrameAnnotations(props.annotations, innerW, innerH, theme, props.yExtent, storeScales?.y)
+  const annots = renderFrameAnnotations(
+    props.annotations,
+    innerW,
+    innerH,
+    theme,
+    props.yExtent,
+    storeScales?.y
+  )
 
   const titleText = typeof props.title === "string" ? props.title : undefined
-  const descText = typeof props.description === "string" ? props.description : undefined
+  const descText =
+    typeof props.description === "string" ? props.description : undefined
   const titleId = titleText ? "semiotic-title" : undefined
   const descId = descText ? "semiotic-desc" : undefined
   const labelledBy = [titleId, descId].filter(Boolean).join(" ") || undefined
 
   const svgEl = (
-    <svg xmlns="http://www.w3.org/2000/svg" width={width} height={height}
-      role="img" aria-labelledby={labelledBy}
-      style={{ fontFamily: s.fontFamily }}>
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      width={width}
+      height={height}
+      role="img"
+      aria-labelledby={labelledBy}
+      style={{ fontFamily: s.fontFamily }}
+    >
       {titleText && <title id={titleId}>{titleText}</title>}
       {descText && <desc id={descId}>{descText}</desc>}
       {bg && <rect x={0} y={0} width={width} height={height} fill={bg} />}
@@ -502,8 +589,15 @@ function renderXYFrameSVG(
         {dataMarks}
       </g>
       {titleText && (
-        <text x={width / 2} y={TITLE_BASELINE} textAnchor="middle" fontSize={s.titleSize}
-          fontWeight="bold" fill={s.text} fontFamily={s.fontFamily}>
+        <text
+          x={width / 2}
+          y={TITLE_BASELINE}
+          textAnchor="middle"
+          fontSize={s.titleSize}
+          fontWeight="bold"
+          fill={s.text}
+          fontFamily={s.fontFamily}
+        >
           {titleText}
         </text>
       )}
@@ -523,39 +617,60 @@ function renderOrdinalFrameSVG(
   const s = themeStyles(theme)
   const margin = reserveTitleMargin(
     { top: 20, right: 20, bottom: 30, left: 40, ...props.margin },
-    props.title,
+    props.title
   )
   const isRadial = props.projection === "radial"
-  const tx = isRadial ? margin.left + (width - margin.left - margin.right) / 2 : margin.left
-  const ty = isRadial ? margin.top + (height - margin.top - margin.bottom) / 2 : margin.top
+  const tx = isRadial
+    ? margin.left + (width - margin.left - margin.right) / 2
+    : margin.left
+  const ty = isRadial
+    ? margin.top + (height - margin.top - margin.bottom) / 2
+    : margin.top
   const bg = resolveBackground(props, theme)
 
-  const renderMode = props.renderMode as SceneRenderMode<OrdinalSceneNode> | undefined
-  const dataMarks = scene.map((node, i) => renderSceneWithBackend({
-    node,
-    index: i,
-    renderMode,
-    fallback: () => ordinalSceneNodeToSVG(node, i)
-  })).filter(Boolean)
+  const renderMode = props.renderMode as
+    | SceneRenderMode<OrdinalSceneNode>
+    | undefined
+  const dataMarks = scene
+    .map((node, i) =>
+      renderSceneWithBackend({
+        node,
+        index: i,
+        renderMode,
+        fallback: () => ordinalSceneNodeToSVG(node, i)
+      })
+    )
+    .filter(Boolean)
   const titleText = typeof props.title === "string" ? props.title : undefined
-  const descText = typeof props.description === "string" ? props.description : undefined
+  const descText =
+    typeof props.description === "string" ? props.description : undefined
   const titleId = titleText ? "semiotic-title" : undefined
   const descId = descText ? "semiotic-desc" : undefined
   const labelledBy = [titleId, descId].filter(Boolean).join(" ") || undefined
 
   const svgEl = (
-    <svg xmlns="http://www.w3.org/2000/svg" width={width} height={height}
-      role="img" aria-labelledby={labelledBy}
-      style={{ fontFamily: s.fontFamily }}>
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      width={width}
+      height={height}
+      role="img"
+      aria-labelledby={labelledBy}
+      style={{ fontFamily: s.fontFamily }}
+    >
       {titleText && <title id={titleId}>{titleText}</title>}
       {descText && <desc id={descId}>{descText}</desc>}
       {bg && <rect x={0} y={0} width={width} height={height} fill={bg} />}
-      <g transform={`translate(${tx},${ty})`}>
-        {dataMarks}
-      </g>
+      <g transform={`translate(${tx},${ty})`}>{dataMarks}</g>
       {titleText && (
-        <text x={width / 2} y={TITLE_BASELINE} textAnchor="middle" fontSize={s.titleSize}
-          fontWeight="bold" fill={s.text} fontFamily={s.fontFamily}>
+        <text
+          x={width / 2}
+          y={TITLE_BASELINE}
+          textAnchor="middle"
+          fontSize={s.titleSize}
+          fontWeight="bold"
+          fill={s.text}
+          fontFamily={s.fontFamily}
+        >
           {titleText}
         </text>
       )}
@@ -680,7 +795,7 @@ async function encodeSvgFramesToGif(
     encoder.writeFrame(indexed, scaledW, scaledH, {
       palette,
       delay,
-      repeat: loop ? 0 : -1,
+      repeat: loop ? 0 : -1
     })
   }
 

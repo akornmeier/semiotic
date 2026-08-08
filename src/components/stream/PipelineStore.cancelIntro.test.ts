@@ -25,11 +25,13 @@ function makeXYConfig(overrides: Partial<PipelineConfig> = {}): PipelineConfig {
     extentPadding: 0.1,
     xAccessor: "x",
     yAccessor: "y",
-    ...overrides,
+    ...overrides
   }
 }
 
-function makeOrdinalConfig(overrides: Partial<OrdinalPipelineConfig> = {}): OrdinalPipelineConfig {
+function makeOrdinalConfig(
+  overrides: Partial<OrdinalPipelineConfig> = {}
+): OrdinalPipelineConfig {
   return {
     chartType: "bar",
     windowSize: 10,
@@ -38,20 +40,29 @@ function makeOrdinalConfig(overrides: Partial<OrdinalPipelineConfig> = {}): Ordi
     projection: "vertical",
     oAccessor: "region",
     rAccessor: "value",
-    ...overrides,
+    ...overrides
   }
 }
 
 describe("PipelineStore.cancelIntroAnimation", () => {
   it("clears prevPositionMap and activeTransition after intro is installed", () => {
-    const store = new PipelineStore(makeXYConfig({
-      chartType: "line",
-      xAccessor: "x",
-      yAccessor: "y",
-      transition: { duration: 300, easing: "ease-out" },
-      introAnimation: true,
-    }))
-    store.ingest({ inserts: [{ x: 0, y: 1 }, { x: 1, y: 2 }, { x: 2, y: 3 }], bounded: true })
+    const store = new PipelineStore(
+      makeXYConfig({
+        chartType: "line",
+        xAccessor: "x",
+        yAccessor: "y",
+        transition: { duration: 300, easing: "ease-out" },
+        introAnimation: true
+      })
+    )
+    store.ingest({
+      inserts: [
+        { x: 0, y: 1 },
+        { x: 1, y: 2 },
+        { x: 2, y: 3 }
+      ],
+      bounded: true
+    })
     store.computeScene({ width: 400, height: 200 })
 
     // Sanity: intro state was installed.
@@ -73,18 +84,29 @@ describe("PipelineStore.cancelIntroAnimation", () => {
     // If `cancelIntroAnimation` only clears prev maps + activeTransition
     // but leaves `_introClipFraction = 0` on nodes, the first canvas
     // paint after SSR hydration draws a fully-clipped (blank) line.
-    const store = new PipelineStore(makeXYConfig({
-      chartType: "line",
-      xAccessor: "x",
-      yAccessor: "y",
-      transition: { duration: 300, easing: "ease-out" },
-      introAnimation: true,
-    }))
-    store.ingest({ inserts: [{ x: 0, y: 1 }, { x: 1, y: 2 }, { x: 2, y: 3 }], bounded: true })
+    const store = new PipelineStore(
+      makeXYConfig({
+        chartType: "line",
+        xAccessor: "x",
+        yAccessor: "y",
+        transition: { duration: 300, easing: "ease-out" },
+        introAnimation: true
+      })
+    )
+    store.ingest({
+      inserts: [
+        { x: 0, y: 1 },
+        { x: 1, y: 2 },
+        { x: 2, y: 3 }
+      ],
+      bounded: true
+    })
     store.computeScene({ width: 400, height: 200 })
 
     // Sanity: intro installed → at least one line node has clipFrac=0.
-    const lineNodesBefore = store.scene.filter((n) => n.type === "line") as Array<{ _introClipFraction?: number }>
+    const lineNodesBefore = store.scene.filter(
+      (n) => n.type === "line"
+    ) as Array<{ _introClipFraction?: number }>
     expect(lineNodesBefore.length).toBeGreaterThan(0)
     expect(lineNodesBefore.some((n) => n._introClipFraction === 0)).toBe(true)
 
@@ -93,21 +115,31 @@ describe("PipelineStore.cancelIntroAnimation", () => {
     // After cancel: every line node's clipFrac must be undefined.
     // `undefined` is the renderer's "no clip" sentinel — anything else
     // (including 1 explicitly) would be a partial clip.
-    const lineNodesAfter = store.scene.filter((n) => n.type === "line") as Array<{ _introClipFraction?: number }>
+    const lineNodesAfter = store.scene.filter(
+      (n) => n.type === "line"
+    ) as Array<{ _introClipFraction?: number }>
     for (const n of lineNodesAfter) {
       expect(n._introClipFraction).toBeUndefined()
     }
   })
 
   it("is idempotent — calling twice is a no-op", () => {
-    const store = new PipelineStore(makeXYConfig({
-      chartType: "line",
-      xAccessor: "x",
-      yAccessor: "y",
-      transition: { duration: 300, easing: "ease-out" },
-      introAnimation: true,
-    }))
-    store.ingest({ inserts: [{ x: 0, y: 1 }, { x: 1, y: 2 }], bounded: true })
+    const store = new PipelineStore(
+      makeXYConfig({
+        chartType: "line",
+        xAccessor: "x",
+        yAccessor: "y",
+        transition: { duration: 300, easing: "ease-out" },
+        introAnimation: true
+      })
+    )
+    store.ingest({
+      inserts: [
+        { x: 0, y: 1 },
+        { x: 1, y: 2 }
+      ],
+      bounded: true
+    })
     store.computeScene({ width: 400, height: 200 })
 
     store.cancelIntroAnimation()
@@ -116,22 +148,30 @@ describe("PipelineStore.cancelIntroAnimation", () => {
   })
 
   it("snaps scatter points to final r + fillOpacity alpha when cancelled mid-intro", () => {
-    const store = new PipelineStore(makeXYConfig({
-      chartType: "scatter",
-      xAccessor: "x",
-      yAccessor: "y",
-      transition: { duration: 600, easing: "linear" },
-      introAnimation: true,
-      pointStyle: () => ({ fill: "#ec4899", fillOpacity: 0.7, r: 8 }),
-    }))
-    store.ingest({ inserts: [{ x: 1, y: 2 }, { x: 3, y: 4 }], bounded: true })
+    const store = new PipelineStore(
+      makeXYConfig({
+        chartType: "scatter",
+        xAccessor: "x",
+        yAccessor: "y",
+        transition: { duration: 600, easing: "linear" },
+        introAnimation: true,
+        pointStyle: () => ({ fill: "#ec4899", fillOpacity: 0.7, r: 8 })
+      })
+    )
+    store.ingest({
+      inserts: [
+        { x: 1, y: 2 },
+        { x: 3, y: 4 }
+      ],
+      bounded: true
+    })
     store.computeScene({ width: 200, height: 150 })
     expect(store.activeTransition).not.toBeNull()
 
     const start = store.activeTransition!.startTime
     store.advanceTransition(start + 200)
     // Mid-intro: radius still growing, opacity partial
-    const midPoint = store.scene.find(n => n.type === "point") as {
+    const midPoint = store.scene.find((n) => n.type === "point") as {
       r: number
       style: { opacity?: number; fillOpacity?: number }
       _targetR?: number
@@ -153,20 +193,22 @@ describe("PipelineStore.cancelIntroAnimation", () => {
 
 describe("OrdinalPipelineStore.cancelIntroAnimation", () => {
   it("clears intro state after computeScene installed it", () => {
-    const store = new OrdinalPipelineStore(makeOrdinalConfig({
-      chartType: "bar",
-      oAccessor: "region",
-      rAccessor: "value",
-      transition: { duration: 300, easing: "ease-out" },
-      introAnimation: true,
-    }))
+    const store = new OrdinalPipelineStore(
+      makeOrdinalConfig({
+        chartType: "bar",
+        oAccessor: "region",
+        rAccessor: "value",
+        transition: { duration: 300, easing: "ease-out" },
+        introAnimation: true
+      })
+    )
     store.ingest({
       inserts: [
         { region: "AMER", value: 10 },
         { region: "EMEA", value: 20 },
-        { region: "APAC", value: 30 },
+        { region: "APAC", value: 30 }
       ],
-      bounded: true,
+      bounded: true
     })
     store.computeScene({ width: 400, height: 200 })
 
@@ -185,14 +227,14 @@ describe("NetworkPipelineStore.cancelIntroAnimation", () => {
       sourceAccessor: "source",
       targetAccessor: "target",
       transition: { duration: 300, easing: "ease-out" },
-      introAnimation: true,
+      introAnimation: true
     })
     const hierarchy = {
       name: "root",
       children: [
         { name: "a", value: 5 },
-        { name: "b", value: 10 },
-      ],
+        { name: "b", value: 10 }
+      ]
     }
     store.ingestHierarchy(hierarchy, [400, 300])
     store.buildScene([400, 300])
@@ -205,7 +247,9 @@ describe("NetworkPipelineStore.cancelIntroAnimation", () => {
 
     // Per-node intro positions are wiped so the canvas paint reads
     // the live positions directly (no center-origin interpolation).
-    for (const node of (store as unknown as { nodes: Map<string, { _prevX0?: number }> }).nodes.values()) {
+    for (const node of (
+      store as unknown as { nodes: Map<string, { _prevX0?: number }> }
+    ).nodes.values()) {
       expect(node._prevX0).toBeUndefined()
     }
   })

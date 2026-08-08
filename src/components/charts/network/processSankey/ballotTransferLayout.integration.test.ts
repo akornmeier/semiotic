@@ -2,24 +2,22 @@ import { describe, expect, it } from "vitest"
 import {
   computeProcessSankeyLayout,
   type ProcessSankeyEdge,
-  type ProcessSankeyNode,
+  type ProcessSankeyNode
 } from "./algorithm"
 // @ts-expect-error -- This authored docs fixture is JavaScript; its layout shape is asserted below.
 import * as ballotFixture from "../../../../../docs/src/pages/examples/data/nycMayoralRcvFlow.js"
 
-const {
-  NYC_RCV_DOMAIN,
-  NYC_RCV_PROCESS_EDGES,
-  NYC_RCV_PROCESS_NODES,
-} = ballotFixture
+const { NYC_RCV_DOMAIN, NYC_RCV_PROCESS_EDGES, NYC_RCV_PROCESS_NODES } =
+  ballotFixture
 
 function expectHubCenteredInPartnerSpan(
   slotByNode: Readonly<Record<string, number>>,
   hubId: string,
-  partnerIds: readonly string[],
+  partnerIds: readonly string[]
 ): void {
-  const partnerSlots = [...new Set(partnerIds.map((id) => slotByNode[id]))]
-    .sort((a, b) => a - b)
+  const partnerSlots = [
+    ...new Set(partnerIds.map((id) => slotByNode[id]))
+  ].sort((a, b) => a - b)
   expect(partnerSlots.length).toBeGreaterThanOrEqual(3)
 
   const hubSlot = slotByNode[hubId]
@@ -32,10 +30,12 @@ function expectHubCenteredInPartnerSpan(
 
 describe("ballot transfer ledger layout", () => {
   it("centers the Round 5 feeder within the six-way opening tally", () => {
-    const nodes = (NYC_RCV_PROCESS_NODES as ProcessSankeyNode[])
-      .map((node) => ({ ...node }))
-    const edges = (NYC_RCV_PROCESS_EDGES as ProcessSankeyEdge[])
-      .map((edge) => ({ ...edge }))
+    const nodes = (NYC_RCV_PROCESS_NODES as ProcessSankeyNode[]).map(
+      (node) => ({ ...node })
+    )
+    const edges = (NYC_RCV_PROCESS_EDGES as ProcessSankeyEdge[]).map(
+      (edge) => ({ ...edge })
+    )
     const domain = NYC_RCV_DOMAIN as [number, number]
     const layout = computeProcessSankeyLayout(nodes, edges, {
       // Desktop example: 580px tall with 28px/48px vertical margins.
@@ -47,7 +47,7 @@ describe("ballot transfer ledger layout", () => {
       lanePlacement: "hug",
       ribbonLane: "both",
       lifetimeMode: "half",
-      domain: [...domain],
+      domain: [...domain]
     })
 
     const openingTargets = edges
@@ -56,7 +56,7 @@ describe("ballot transfer ledger layout", () => {
     expectHubCenteredInPartnerSpan(
       layout.slotByNode,
       "ROUND_FIVE_TALLY",
-      openingTargets,
+      openingTargets
     )
     expect(layout.layoutQuality.crossings).toBe(0)
   })

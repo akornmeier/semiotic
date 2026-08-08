@@ -12,7 +12,11 @@ import type { Datum } from "../../charts/shared/datumTypes"
 import type { SceneNode } from "../types"
 import { buildLineNode } from "../SceneGraph"
 import type { XYSceneContext } from "./types"
-import { buildAggregateRibbons, buildPerSeriesRibbons, partitionRibbons } from "./ribbonScene"
+import {
+  buildAggregateRibbons,
+  buildPerSeriesRibbons,
+  partitionRibbons
+} from "./ribbonScene"
 import { emitPointNodes } from "./emitPointNodes"
 
 interface ColorThresholdAnnotation extends Datum {
@@ -22,13 +26,20 @@ interface ColorThresholdAnnotation extends Datum {
   thresholdType?: "greater" | "lesser"
 }
 
-function isColorThresholdAnnotation(annotation: Datum): annotation is ColorThresholdAnnotation {
-  return annotation.type === "threshold"
-    && typeof annotation.color === "string"
-    && typeof annotation.value === "number"
+function isColorThresholdAnnotation(
+  annotation: Datum
+): annotation is ColorThresholdAnnotation {
+  return (
+    annotation.type === "threshold" &&
+    typeof annotation.color === "string" &&
+    typeof annotation.value === "number"
+  )
 }
 
-export function buildLineScene(ctx: XYSceneContext, data: Datum[]): SceneNode[] {
+export function buildLineScene(
+  ctx: XYSceneContext,
+  data: Datum[]
+): SceneNode[] {
   const groups = ctx.groupData(data)
   const nodes: SceneNode[] = []
 
@@ -59,7 +70,14 @@ export function buildLineScene(ctx: XYSceneContext, data: Datum[]): SceneNode[] 
 
   for (const g of groups) {
     const style = ctx.resolveLineStyle(g.key, g.data[0])
-    const lineNode = buildLineNode(g.data, ctx.scales, ctx.getX, ctx.getY, style, g.key)
+    const lineNode = buildLineNode(
+      g.data,
+      ctx.scales,
+      ctx.getX,
+      ctx.getY,
+      style,
+      g.key
+    )
     if (colorThresholds && colorThresholds.length > 0) {
       lineNode.colorThresholds = colorThresholds
     }

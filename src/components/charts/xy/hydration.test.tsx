@@ -35,20 +35,20 @@ const xyTimeSeries = [
   { x: 1, y: 7, z: 2, group: "a", high: 8, low: 6, open: 7, close: 7.5 },
   { x: 2, y: 3, z: 1, group: "b", high: 4, low: 2, open: 3, close: 2.5 },
   { x: 3, y: 8, z: 3, group: "b", high: 9, low: 7, open: 8, close: 8.5 },
-  { x: 4, y: 5, z: 2, group: "a", high: 6, low: 4, open: 5, close: 5.5 },
+  { x: 4, y: 5, z: 2, group: "a", high: 6, low: 4, open: 5, close: 5.5 }
 ]
 
 const heatmapData = [
   { row: "A", col: "X", v: 1 },
   { row: "A", col: "Y", v: 5 },
   { row: "B", col: "X", v: 3 },
-  { row: "B", col: "Y", v: 8 },
+  { row: "B", col: "Y", v: 8 }
 ]
 
 const matrixData = [
   { mpg: 30, hp: 100, weight: 2500 },
   { mpg: 18, hp: 200, weight: 4000 },
-  { mpg: 24, hp: 150, weight: 3200 },
+  { mpg: 24, hp: 150, weight: 3200 }
 ]
 
 interface HydrationCase {
@@ -59,96 +59,188 @@ interface HydrationCase {
 }
 
 const cases: HydrationCase[] = [
-  { name: "LineChart", render: () => (
-    <LineChart data={xyTimeSeries} xAccessor="x" yAccessor="y" width={400} height={200} />
-  ) },
-  { name: "AreaChart", render: () => (
-    <AreaChart data={xyTimeSeries} xAccessor="x" yAccessor="y" width={400} height={200} />
-  ) },
-  { name: "StackedAreaChart", render: () => (
-    <StackedAreaChart data={xyTimeSeries} xAccessor="x" yAccessor="y" areaBy="group" width={400} height={200} />
-  ) },
-  { name: "Scatterplot", render: () => (
-    <Scatterplot data={xyTimeSeries} xAccessor="x" yAccessor="y" width={400} height={200} />
-  ) },
-  { name: "ConnectedScatterplot", render: () => (
-    <ConnectedScatterplot data={xyTimeSeries} xAccessor="x" yAccessor="y" orderAccessor="x" width={400} height={200} />
-  ) },
-  { name: "BubbleChart", render: () => (
-    <BubbleChart data={xyTimeSeries} xAccessor="x" yAccessor="y" sizeBy="z" width={400} height={200} />
-  ) },
-  { name: "Heatmap", render: () => (
-    <Heatmap data={heatmapData} xAccessor="col" yAccessor="row" valueAccessor="v" width={400} height={200} />
-  ) },
-  { name: "ScatterplotMatrix", render: () => (
-    <ScatterplotMatrix data={matrixData} fields={["mpg", "hp", "weight"]} width={500} height={500} />
-  ) },
-  { name: "QuadrantChart", render: () => (
-    <QuadrantChart
-      data={xyTimeSeries}
-      xAccessor="x"
-      yAccessor="y"
-      quadrants={{
-        topRight: { label: "TR", color: "#22c55e" },
-        topLeft: { label: "TL", color: "#3b82f6" },
-        bottomLeft: { label: "BL", color: "#ef4444" },
-        bottomRight: { label: "BR", color: "#f59e0b" },
-      }}
-      width={400}
-      height={300}
-    />
-  ) },
-  { name: "MultiAxisLineChart", render: () => (
-    <MultiAxisLineChart
-      data={xyTimeSeries}
-      xAccessor="x"
-      series={[
-        { yAccessor: "y", label: "Y" },
-        { yAccessor: "z", label: "Z" },
-      ]}
-      width={400}
-      height={300}
-    />
-  ) },
-  { name: "CandlestickChart", render: () => (
-    <CandlestickChart
-      data={xyTimeSeries}
-      xAccessor="x"
-      highAccessor="high"
-      lowAccessor="low"
-      openAccessor="open"
-      closeAccessor="close"
-      width={400}
-      height={300}
-    />
-  ) },
-  { name: "MinimapChart", render: () => (
-    <MinimapChart
-      data={xyTimeSeries}
-      xAccessor="x"
-      yAccessor="y"
-      width={500}
-      height={300}
-    />
-  ) },
-  { name: "XYCustomChart", render: () => (
-    <XYCustomChart
-      data={xyTimeSeries}
-      layout={(ctx) => ({
-        nodes: [{
-          type: "rect",
-          x: 0,
-          y: 0,
-          w: ctx.dimensions.plot.width,
-          h: ctx.dimensions.plot.height,
-          style: { fill: ctx.resolveColor("__test__") },
-          datum: null,
-        }],
-      })}
-      width={400}
-      height={200}
-    />
-  ) },
+  {
+    name: "LineChart",
+    render: () => (
+      <LineChart
+        data={xyTimeSeries}
+        xAccessor="x"
+        yAccessor="y"
+        width={400}
+        height={200}
+      />
+    )
+  },
+  {
+    name: "AreaChart",
+    render: () => (
+      <AreaChart
+        data={xyTimeSeries}
+        xAccessor="x"
+        yAccessor="y"
+        width={400}
+        height={200}
+      />
+    )
+  },
+  {
+    name: "StackedAreaChart",
+    render: () => (
+      <StackedAreaChart
+        data={xyTimeSeries}
+        xAccessor="x"
+        yAccessor="y"
+        areaBy="group"
+        width={400}
+        height={200}
+      />
+    )
+  },
+  {
+    name: "Scatterplot",
+    render: () => (
+      <Scatterplot
+        data={xyTimeSeries}
+        xAccessor="x"
+        yAccessor="y"
+        width={400}
+        height={200}
+      />
+    )
+  },
+  {
+    name: "ConnectedScatterplot",
+    render: () => (
+      <ConnectedScatterplot
+        data={xyTimeSeries}
+        xAccessor="x"
+        yAccessor="y"
+        orderAccessor="x"
+        width={400}
+        height={200}
+      />
+    )
+  },
+  {
+    name: "BubbleChart",
+    render: () => (
+      <BubbleChart
+        data={xyTimeSeries}
+        xAccessor="x"
+        yAccessor="y"
+        sizeBy="z"
+        width={400}
+        height={200}
+      />
+    )
+  },
+  {
+    name: "Heatmap",
+    render: () => (
+      <Heatmap
+        data={heatmapData}
+        xAccessor="col"
+        yAccessor="row"
+        valueAccessor="v"
+        width={400}
+        height={200}
+      />
+    )
+  },
+  {
+    name: "ScatterplotMatrix",
+    render: () => (
+      <ScatterplotMatrix
+        data={matrixData}
+        fields={["mpg", "hp", "weight"]}
+        width={500}
+        height={500}
+      />
+    )
+  },
+  {
+    name: "QuadrantChart",
+    render: () => (
+      <QuadrantChart
+        data={xyTimeSeries}
+        xAccessor="x"
+        yAccessor="y"
+        quadrants={{
+          topRight: { label: "TR", color: "#22c55e" },
+          topLeft: { label: "TL", color: "#3b82f6" },
+          bottomLeft: { label: "BL", color: "#ef4444" },
+          bottomRight: { label: "BR", color: "#f59e0b" }
+        }}
+        width={400}
+        height={300}
+      />
+    )
+  },
+  {
+    name: "MultiAxisLineChart",
+    render: () => (
+      <MultiAxisLineChart
+        data={xyTimeSeries}
+        xAccessor="x"
+        series={[
+          { yAccessor: "y", label: "Y" },
+          { yAccessor: "z", label: "Z" }
+        ]}
+        width={400}
+        height={300}
+      />
+    )
+  },
+  {
+    name: "CandlestickChart",
+    render: () => (
+      <CandlestickChart
+        data={xyTimeSeries}
+        xAccessor="x"
+        highAccessor="high"
+        lowAccessor="low"
+        openAccessor="open"
+        closeAccessor="close"
+        width={400}
+        height={300}
+      />
+    )
+  },
+  {
+    name: "MinimapChart",
+    render: () => (
+      <MinimapChart
+        data={xyTimeSeries}
+        xAccessor="x"
+        yAccessor="y"
+        width={500}
+        height={300}
+      />
+    )
+  },
+  {
+    name: "XYCustomChart",
+    render: () => (
+      <XYCustomChart
+        data={xyTimeSeries}
+        layout={(ctx) => ({
+          nodes: [
+            {
+              type: "rect",
+              x: 0,
+              y: 0,
+              w: ctx.dimensions.plot.width,
+              h: ctx.dimensions.plot.height,
+              style: { fill: ctx.resolveColor("__test__") },
+              datum: null
+            }
+          ]
+        })}
+        width={400}
+        height={200}
+      />
+    )
+  }
 ]
 
 describe("XY HOC catalog — hydration parity", () => {
@@ -183,7 +275,9 @@ describe("XY HOC catalog — hydration parity", () => {
         const html = renderToString(c.render())
         container.innerHTML = html
 
-        const rootBox: { current: ReturnType<typeof hydrateRoot> | null } = { current: null }
+        const rootBox: { current: ReturnType<typeof hydrateRoot> | null } = {
+          current: null
+        }
         act(() => {
           rootBox.current = hydrateRoot(container, c.render())
         })
@@ -205,7 +299,9 @@ describe("XY HOC catalog — hydration parity", () => {
         const html = renderToString(c.render())
         container.innerHTML = html
 
-        const rootBox: { current: ReturnType<typeof hydrateRoot> | null } = { current: null }
+        const rootBox: { current: ReturnType<typeof hydrateRoot> | null } = {
+          current: null
+        }
         act(() => {
           rootBox.current = hydrateRoot(container, c.render())
         })

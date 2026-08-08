@@ -28,23 +28,23 @@ const PATTERNS: IntentPattern[] = [
     weight: 4,
     patterns: [
       /\b(outlier|outliers|anomal|anomaly|anomalies|extreme|extremes|unusual|stands? out|sticks? out|odd one)\b/i,
-      /\b(peak|peaks|highest|lowest|biggest spike|spike|min|max|maximum|minimum)\b/i,
-    ],
+      /\b(peak|peaks|highest|lowest|biggest spike|spike|min|max|maximum|minimum)\b/i
+    ]
   },
   {
     intent: "trend",
     weight: 4,
     patterns: [
       /\b(trend|trends|trending|trajectory|over time|across time|growth|decline|rising|falling|increasing|decreasing)\b/i,
-      /\b(history|historical|evolved|evolution|change over)\b/i,
-    ],
+      /\b(history|historical|evolved|evolution|change over)\b/i
+    ]
   },
   {
     intent: "change-detection",
     weight: 3,
     patterns: [
-      /\b(when did|what changed|shift|shifted|breakpoint|inflection|turning point|sudden|abrupt)\b/i,
-    ],
+      /\b(when did|what changed|shift|shifted|breakpoint|inflection|turning point|sudden|abrupt)\b/i
+    ]
   },
   {
     intent: "rank",
@@ -53,70 +53,70 @@ const PATTERNS: IntentPattern[] = [
       /\b(rank|ranking|ranked|biggest|smallest|largest|order by|sorted|best|worst|leaderboard)\b/i,
       /\btop\s+(\d+|sellers?|performers?|picks?|results?|categories|items?)\b/i,
       /\bbottom\s+(\d+|results?|items?)\b/i,
-      /\b(who has the most|which.*most|which.*highest|which.*lowest)\b/i,
-    ],
+      /\b(who has the most|which.*most|which.*highest|which.*lowest)\b/i
+    ]
   },
   {
     intent: "part-to-whole",
     weight: 4,
     patterns: [
       /\b(share|shares|composition|portion|portions|fraction|percentage of|percent of|breakdown|make up|made up of|slice|slices)\b/i,
-      /\b(part of|part to whole|piece of the pie|how much of)\b/i,
-    ],
+      /\b(part of|part to whole|piece of the pie|how much of)\b/i
+    ]
   },
   {
     intent: "composition-over-time",
     weight: 5, // outranks plain "trend" + "part-to-whole" when both appear
     patterns: [
       /\b(composition.*time|share.*over time|share.*across|how.*mix.*changed|stacked.*time)\b/i,
-      /\b(over time.*share|over time.*composition|over time.*breakdown)\b/i,
-    ],
+      /\b(over time.*share|over time.*composition|over time.*breakdown)\b/i
+    ]
   },
   {
     intent: "distribution",
     weight: 4,
     patterns: [
       /\b(distribution|distributions|spread|variance|variation|histogram|skew|skewed|range of|how.*spread|shape of|bell curve)\b/i,
-      /\b(typical value|typical range|where do most|mode|median)\b/i,
-    ],
+      /\b(typical value|typical range|where do most|mode|median)\b/i
+    ]
   },
   {
     intent: "correlation",
     weight: 4,
     patterns: [
       /\b(correl|correlation|relationship|related to|connected to|associated|connection between|relate to)\b/i,
-      /\b(\w+ vs\.? \w+|\w+ versus \w+|\w+ against \w+|scatter)\b/i,
-    ],
+      /\b(\w+ vs\.? \w+|\w+ versus \w+|\w+ against \w+|scatter)\b/i
+    ]
   },
   {
     intent: "compare-series",
     weight: 3,
     patterns: [
       /\b(compare.*series|compare.*groups|compare.*cohorts|side by side|group.*vs|series.*vs)\b/i,
-      /\b(how do.*compare|each group|each series|each cohort)\b/i,
-    ],
+      /\b(how do.*compare|each group|each series|each cohort)\b/i
+    ]
   },
   {
     intent: "compare-categories",
     weight: 3,
     patterns: [
-      /\b(compare.*categor|category.*compar|which is bigger|how does.*compare|differences? between)\b/i,
-    ],
+      /\b(compare.*categor|category.*compar|which is bigger|how does.*compare|differences? between)\b/i
+    ]
   },
   {
     intent: "flow",
     weight: 4,
     patterns: [
       /\b(flow|flows|transition|transitions|movement|moved from|funnel|conversion|drop[- ]off|sankey|chord)\b/i,
-      /\b(from.*to|source.*target|path|journey|pipeline)\b/i,
-    ],
+      /\b(from.*to|source.*target|path|journey|pipeline)\b/i
+    ]
   },
   {
     intent: "hierarchy",
     weight: 4,
     patterns: [
-      /\b(hierarchy|hierarchical|tree|nested|parent.*child|subcategory|sub-?categor|drill down|drilldown|breakdown by level)\b/i,
-    ],
+      /\b(hierarchy|hierarchical|tree|nested|parent.*child|subcategory|sub-?categor|drill down|drilldown|breakdown by level)\b/i
+    ]
   },
   {
     intent: "geo",
@@ -127,9 +127,9 @@ const PATTERNS: IntentPattern[] = [
       // Medium: "city" alone, "state" only when clearly a place
       /\b(city|us state|each state|the states)\b/i,
       // "across" + place noun is a strong geo signal (regions get caught here)
-      /\bacross\s+(countries|states|regions|cities|the world|the country)\b/i,
-    ],
-  },
+      /\bacross\s+(countries|states|regions|cities|the world|the country)\b/i
+    ]
+  }
 ]
 
 export interface InferIntentResult {
@@ -162,7 +162,10 @@ export function inferIntent(query: string): InferIntentResult | null {
         const existing = matches.get(pattern.intent) ?? 0
         // First match contributes full weight; subsequent matches of the
         // same intent add diminishing weight (capped at 5).
-        const next = Math.min(5, existing === 0 ? pattern.weight : existing + 0.5)
+        const next = Math.min(
+          5,
+          existing === 0 ? pattern.weight : existing + 0.5
+        )
         matches.set(pattern.intent, next)
         break // one match per intent is enough — multiple regex hits within an intent shouldn't dominate
       }

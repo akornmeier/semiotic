@@ -2,7 +2,7 @@ import type { BezierCache } from "../../../stream/networkTypes"
 import type {
   BandGradientStub,
   ProcessSankeyBandSpec,
-  ProcessSankeyRibbonSpec,
+  ProcessSankeyRibbonSpec
 } from "./streamingLayout"
 
 export type ProcessSankeyOrientation = "horizontal" | "vertical"
@@ -12,25 +12,39 @@ export type ProcessSankeyOrientation = "horizontal" | "vertical"
 // logical (time, lane) coordinates into screen (lane, time) coordinates. Keep
 // this at the scene boundary so layout, ordering, and conservation stay
 // orientation-independent.
-const COORDINATE_PAIR = /(-?(?:\d+\.?\d*|\.\d+)(?:e[-+]?\d+)?),(-?(?:\d+\.?\d*|\.\d+)(?:e[-+]?\d+)?)/gi
+const COORDINATE_PAIR =
+  /(-?(?:\d+\.?\d*|\.\d+)(?:e[-+]?\d+)?),(-?(?:\d+\.?\d*|\.\d+)(?:e[-+]?\d+)?)/gi
 
 export function transposeProcessSankeyPath(pathD: string): string {
-  return pathD.replace(COORDINATE_PAIR, (_match, x: string, y: string) => `${y},${x}`)
+  return pathD.replace(
+    COORDINATE_PAIR,
+    (_match, x: string, y: string) => `${y},${x}`
+  )
 }
 
-function transposeBezier(bezier: BezierCache | undefined): BezierCache | undefined {
+function transposeBezier(
+  bezier: BezierCache | undefined
+): BezierCache | undefined {
   if (!bezier) return undefined
-  const transposePoint = (point: { x: number; y: number }) => ({ x: point.y, y: point.x })
+  const transposePoint = (point: { x: number; y: number }) => ({
+    x: point.y,
+    y: point.x
+  })
   return {
     ...bezier,
     ...(bezier.points && {
-      points: bezier.points.map(transposePoint) as NonNullable<BezierCache["points"]>,
+      points: bezier.points.map(transposePoint) as NonNullable<
+        BezierCache["points"]
+      >
     }),
     ...(bezier.segments && {
-      segments: bezier.segments.map((segment) =>
-        segment.map(transposePoint) as NonNullable<BezierCache["segments"]>[number],
-      ),
-    }),
+      segments: bezier.segments.map(
+        (segment) =>
+          segment.map(transposePoint) as NonNullable<
+            BezierCache["segments"]
+          >[number]
+      )
+    })
   }
 }
 
@@ -41,13 +55,13 @@ function transposeGradientStub(stub: BandGradientStub): BandGradientStub {
     y0: stub.x0,
     y1: stub.x1,
     x0: 0,
-    x1: 0,
+    x1: 0
   }
 }
 
 export function orientProcessSankeyBand(
   band: ProcessSankeyBandSpec,
-  orientation: ProcessSankeyOrientation,
+  orientation: ProcessSankeyOrientation
 ): ProcessSankeyBandSpec {
   if (orientation === "horizontal") return band
   return {
@@ -57,18 +71,18 @@ export function orientProcessSankeyBand(
     labelX: band.labelY,
     labelY: band.labelX,
     labelAnchor: "middle",
-    labelBaseline: "auto",
+    labelBaseline: "auto"
   }
 }
 
 export function orientProcessSankeyRibbon(
   ribbon: ProcessSankeyRibbonSpec,
-  orientation: ProcessSankeyOrientation,
+  orientation: ProcessSankeyOrientation
 ): ProcessSankeyRibbonSpec {
   if (orientation === "horizontal") return ribbon
   return {
     ...ribbon,
     pathD: transposeProcessSankeyPath(ribbon.pathD),
-    bezier: transposeBezier(ribbon.bezier),
+    bezier: transposeBezier(ribbon.bezier)
   }
 }

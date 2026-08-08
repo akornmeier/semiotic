@@ -11,6 +11,6 @@ export type {
   ArrowColumnLike,
   ArrowFieldLike,
   ArrowSchemaLike,
-  FromArrowOptions,
+  FromArrowOptions
 } from "./data/fromArrow"
 export { mergeData } from "./geo/mergeData"

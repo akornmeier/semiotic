@@ -4,5 +4,5 @@ import type { Style } from "../../stream/types"
 export const GEO_BACKGROUND_AREA_STYLE: Style = {
   fill: "#f0f0f0",
   stroke: "#ccc",
-  strokeWidth: 0.5,
+  strokeWidth: 0.5
 }

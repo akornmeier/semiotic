@@ -34,7 +34,12 @@ describe("compileDependencyMachine", () => {
     expect(machine.byID.get("c")!.level).toBe(2)
     expect(machine.maxLevel).toBe(2)
     // Edges point dependency → dependent.
-    expect(machine.outgoing.get("a")!.map((e) => e.targetID).sort()).toEqual(["b", "c"])
+    expect(
+      machine.outgoing
+        .get("a")!
+        .map((e) => e.targetID)
+        .sort()
+    ).toEqual(["b", "c"])
   })
 
   it("flags a dependency cycle", () => {
@@ -65,13 +70,17 @@ describe("calculateBlockerAmplification", () => {
 
   it("excludes completed tasks but still traverses through them", () => {
     // b is complete, yet c (reached only through b) must still be counted.
-    const amp = calculateBlockerAmplification(machine, "a", { completedTaskIDs: ["b"] })
+    const amp = calculateBlockerAmplification(machine, "a", {
+      completedTaskIDs: ["b"]
+    })
     expect(amp.downstreamTaskIDs).toEqual(["c"])
     expect(amp.downstreamTaskCount).toBe(1)
     expect(amp.affectedLanes).toEqual(["L2"])
   })
 
   it("reports no amplification for a leaf blocker", () => {
-    expect(calculateBlockerAmplification(machine, "c").downstreamTaskCount).toBe(0)
+    expect(
+      calculateBlockerAmplification(machine, "c").downstreamTaskCount
+    ).toBe(0)
   })
 })

@@ -1,9 +1,5 @@
 import * as React from "react"
-import type {
-  SceneRenderBackend,
-  SceneRenderMode,
-  Style
-} from "./types"
+import type { SceneRenderBackend, SceneRenderMode, Style } from "./types"
 import type { SceneRenderDatum } from "./sceneRenderBackendTypes"
 
 type SceneLike = {
@@ -17,10 +13,12 @@ const warnedFallbacks = new Set<string>()
 function isBackend<Node>(value: unknown): value is SceneRenderBackend<Node> {
   if (!value || typeof value !== "object") return false
   const candidate = value as Partial<SceneRenderBackend<Node>>
-  return typeof candidate.id === "string" &&
+  return (
+    typeof candidate.id === "string" &&
     typeof candidate.cacheKey === "function" &&
     typeof candidate.drawCanvas === "function" &&
     typeof candidate.renderStaticSVG === "function"
+  )
 }
 
 /** Resolve a whole-scene or per-datum renderer. The legacy `sketchy` token
@@ -29,20 +27,22 @@ export function resolveSceneRenderBackend<Node extends SceneLike>(
   renderMode: SceneRenderMode<Node> | undefined,
   node: Node
 ): SceneRenderBackend<Node> | undefined {
-  const candidate = typeof renderMode === "function"
-    ? renderMode((node.datum ?? null) as SceneRenderDatum<Node>, node)
-    : renderMode
+  const candidate =
+    typeof renderMode === "function"
+      ? renderMode((node.datum ?? null) as SceneRenderDatum<Node>, node)
+      : renderMode
   return isBackend<Node>(candidate) ? candidate : undefined
 }
 
 function warnFallback(backendId: string, nodeType: string): void {
-  if (typeof process !== "undefined" && process.env?.NODE_ENV === "production") return
+  if (typeof process !== "undefined" && process.env?.NODE_ENV === "production")
+    return
   const warningKey = `${backendId}:${nodeType}`
   if (warnedFallbacks.has(warningKey)) return
   warnedFallbacks.add(warningKey)
   console.warn(
     `[Semiotic] Render backend "${backendId}" does not support scene node ` +
-    `"${nodeType}"; using the built-in renderer.`
+      `"${nodeType}"; using the built-in renderer.`
   )
 }
 
@@ -139,7 +139,7 @@ export function renderSceneListWithBackend<Node extends SceneLike>(args: {
       node,
       index,
       renderMode: args.renderMode,
-      fallback: () => args.fallback(node, index),
+      fallback: () => args.fallback(node, index)
     })
     if (element !== null && element !== undefined && element !== false) {
       entries.push({ node, element })

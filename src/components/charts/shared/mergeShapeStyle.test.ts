@@ -8,7 +8,13 @@ describe("hasPrimitiveOverrides", () => {
   })
 
   it("returns false when all override fields are undefined", () => {
-    expect(hasPrimitiveOverrides({ stroke: undefined, strokeWidth: undefined, opacity: undefined })).toBe(false)
+    expect(
+      hasPrimitiveOverrides({
+        stroke: undefined,
+        strokeWidth: undefined,
+        opacity: undefined
+      })
+    ).toBe(false)
   })
 
   it("returns true for any set field", () => {
@@ -44,8 +50,17 @@ describe("mergeShapeStyle", () => {
 
   it("overlays all three overrides when all are set", () => {
     const styleFn = () => ({ fill: "red" })
-    const out = mergeShapeStyle(styleFn, { stroke: "black", strokeWidth: 2, opacity: 0.5 })
-    expect(out()).toEqual({ fill: "red", stroke: "black", strokeWidth: 2, opacity: 0.5 })
+    const out = mergeShapeStyle(styleFn, {
+      stroke: "black",
+      strokeWidth: 2,
+      opacity: 0.5
+    })
+    expect(out()).toEqual({
+      fill: "red",
+      stroke: "black",
+      strokeWidth: 2,
+      opacity: 0.5
+    })
   })
 
   it("top-level override wins over style function return for matching keys", () => {
@@ -56,13 +71,25 @@ describe("mergeShapeStyle", () => {
   })
 
   it("preserves non-override fields from styleFn output", () => {
-    const styleFn = () => ({ fill: "red", stroke: "blue", strokeDasharray: "2,4", customField: 42 })
+    const styleFn = () => ({
+      fill: "red",
+      stroke: "blue",
+      strokeDasharray: "2,4",
+      customField: 42
+    })
     const out = mergeShapeStyle(styleFn, { stroke: "green" })
-    expect(out()).toEqual({ fill: "red", stroke: "green", strokeDasharray: "2,4", customField: 42 })
+    expect(out()).toEqual({
+      fill: "red",
+      stroke: "green",
+      strokeDasharray: "2,4",
+      customField: 42
+    })
   })
 
   it("threads arguments through to the underlying styleFn", () => {
-    const styleFn = (d: { cat: string }) => ({ fill: d.cat === "A" ? "red" : "blue" })
+    const styleFn = (d: { cat: string }) => ({
+      fill: d.cat === "A" ? "red" : "blue"
+    })
     const out = mergeShapeStyle(styleFn, { stroke: "black" })
     expect(out({ cat: "A" })).toEqual({ fill: "red", stroke: "black" })
     expect(out({ cat: "B" })).toEqual({ fill: "blue", stroke: "black" })

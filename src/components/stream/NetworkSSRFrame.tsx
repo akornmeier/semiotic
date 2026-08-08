@@ -134,20 +134,24 @@ export function NetworkSSRFrame({
             />
           )}
           {sceneEdges
-            .map((edge, index) => renderSceneWithBackend({
-              node: edge,
-              index,
-              renderMode,
-              fallback: () => networkSceneEdgeToSVG(edge, index)
-            }))
+            .map((edge, index) =>
+              renderSceneWithBackend({
+                node: edge,
+                index,
+                renderMode,
+                fallback: () => networkSceneEdgeToSVG(edge, index)
+              })
+            )
             .filter(Boolean)}
           {sceneNodes
-            .map((node, index) => renderSceneWithBackend({
-              node,
-              index,
-              renderMode,
-              fallback: () => networkSceneNodeToSVG(node, index)
-            }))
+            .map((node, index) =>
+              renderSceneWithBackend({
+                node,
+                index,
+                renderMode,
+                fallback: () => networkSceneNodeToSVG(node, index)
+              })
+            )
             .filter(Boolean)}
           {labels
             .map((label, index) => networkLabelToSVG(label, index))

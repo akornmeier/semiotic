@@ -2,12 +2,12 @@ import type { Datum } from "../charts/shared/datumTypes"
 import type {
   ChartRecipe,
   DataRoleDefinition,
-  IntentDefinition,
+  IntentDefinition
 } from "./chartRecipes"
 import { getChartRecipe, resolveChartRecipe } from "./chartRecipeRegistry"
 
 export function recipeIntentId(intent: IntentDefinition): string | undefined {
-  return typeof intent === "string" ? intent : intent.id ?? intent.name
+  return typeof intent === "string" ? intent : (intent.id ?? intent.name)
 }
 
 export function recipeConfig(props: Datum): Record<string, unknown> {
@@ -27,7 +27,7 @@ export function recipeData(props: Datum): Datum[] {
 export function resolveRecipeForChart(
   component: string,
   props: Datum,
-  explicit?: ChartRecipe,
+  explicit?: ChartRecipe
 ): ChartRecipe | undefined {
   return (
     explicit ??
@@ -40,7 +40,7 @@ export function resolveRecipeForChart(
 export function fieldForRole(
   role: DataRoleDefinition,
   config: Record<string, unknown>,
-  data: ReadonlyArray<Datum> = [],
+  data: ReadonlyArray<Datum> = []
 ): string | undefined {
   const configured = role.accessor ? config[role.accessor] : undefined
   if (typeof configured === "string" && configured) return configured
@@ -49,7 +49,7 @@ export function fieldForRole(
   const sample = data.find((row) => row && typeof row === "object")
   if (!sample) return undefined
   const entries = Object.entries(sample).filter(
-    ([key, value]) => !key.startsWith("_") && value != null,
+    ([key, value]) => !key.startsWith("_") && value != null
   )
   if (role.semanticType === "quantitative") {
     return entries.find(([, value]) => typeof value === "number")?.[0]
@@ -62,23 +62,25 @@ export function fieldForRole(
 
 export function roleByName(
   recipe: ChartRecipe,
-  name: string,
+  name: string
 ): DataRoleDefinition | undefined {
   return recipe.dataRoles.find((role) => role.role === name)
 }
 
 export function firstRole(
   recipe: ChartRecipe,
-  semanticTypes: DataRoleDefinition["semanticType"][],
+  semanticTypes: DataRoleDefinition["semanticType"][]
 ): DataRoleDefinition | undefined {
-  return recipe.dataRoles.find((role) => semanticTypes.includes(role.semanticType))
+  return recipe.dataRoles.find((role) =>
+    semanticTypes.includes(role.semanticType)
+  )
 }
 
 export function roleValue(
   datum: Datum,
   role: DataRoleDefinition | undefined,
   config: Record<string, unknown>,
-  data: ReadonlyArray<Datum>,
+  data: ReadonlyArray<Datum>
 ): unknown {
   if (!role) return undefined
   const field = fieldForRole(role, config, data)
@@ -91,7 +93,7 @@ export function fillRecipeTemplate(
   recipe: ChartRecipe,
   config: Record<string, unknown>,
   data: ReadonlyArray<Datum>,
-  extra: Record<string, string | number> = {},
+  extra: Record<string, string | number> = {}
 ): string {
   const values: Record<string, unknown> = { ...extra }
   if (datum) {

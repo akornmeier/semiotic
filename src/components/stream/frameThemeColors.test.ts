@@ -21,7 +21,9 @@ describe("withAlpha (frame theme)", () => {
   })
 
   it("converts rgb() to rgba()", () => {
-    expect(withAlpha("rgb(170, 170, 170)", "66")).toMatch(/^rgba\(170, 170, 170, 0\.4/)
+    expect(withAlpha("rgb(170, 170, 170)", "66")).toMatch(
+      /^rgba\(170, 170, 170, 0\.4/
+    )
   })
 
   it("passes through non-hex forms", () => {

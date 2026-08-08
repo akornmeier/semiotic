@@ -4,7 +4,10 @@ import { useFrameImperativeHandle } from "../shared/useFrameImperativeHandle"
 import * as React from "react"
 import { useMemo, forwardRef, useRef } from "react"
 import StreamNetworkFrame from "../../stream/StreamNetworkFrame"
-import type { StreamNetworkFrameProps, StreamNetworkFrameHandle } from "../../stream/networkTypes"
+import type {
+  StreamNetworkFrameProps,
+  StreamNetworkFrameHandle
+} from "../../stream/networkTypes"
 import type { RealtimeFrameHandle } from "../../realtime/types"
 import { getColor } from "../shared/colorUtils"
 
@@ -15,7 +18,11 @@ import { useChartMode, resolveDefaultFill } from "../shared/hooks"
 import type { LegendInteractionMode, LegendPosition } from "../shared/hooks"
 import { useNetworkChartSetup } from "../shared/useNetworkChartSetup"
 import { mergeShapeStyle } from "../shared/mergeShapeStyle"
-import { composeStyleRules, makeNodeRuleContext, type StyleRule } from "../shared/styleRules"
+import {
+  composeStyleRules,
+  makeNodeRuleContext,
+  type StyleRule
+} from "../shared/styleRules"
 import ChartError from "../shared/ChartError"
 import { SafeRender } from "../shared/withChartWrapper"
 import { validateNetworkData } from "../shared/validateChartData"
@@ -24,7 +31,10 @@ import { buildCustomBehaviorProps } from "../shared/streamPropsHelpers"
 /**
  * SankeyDiagram component props
  */
-export interface SankeyDiagramProps<TNode extends Datum = Datum, TEdge extends Datum = Datum> extends BaseChartProps {
+export interface SankeyDiagramProps<
+  TNode extends Datum = Datum,
+  TEdge extends Datum = Datum
+> extends BaseChartProps {
   nodes?: TNode[]
   edges?: TEdge[]
   sourceAccessor?: ChartAccessor<TEdge, string>
@@ -113,7 +123,13 @@ export interface SankeyDiagramProps<TNode extends Datum = Datum, TEdge extends D
  * />
  * ```
  */
-export const SankeyDiagram = forwardRef(function SankeyDiagram<TNode extends Datum = Datum, TEdge extends Datum = Datum>(props: SankeyDiagramProps<TNode, TEdge>, ref: React.Ref<RealtimeFrameHandle>) {
+export const SankeyDiagram = forwardRef(function SankeyDiagram<
+  TNode extends Datum = Datum,
+  TEdge extends Datum = Datum
+>(
+  props: SankeyDiagramProps<TNode, TEdge>,
+  ref: React.Ref<RealtimeFrameHandle>
+) {
   const frameRef = useRef<StreamNetworkFrameHandle>(null)
   // Sankey's `getData` returns edges (the chart's primary data shape)
   // rather than nodes — override the helper's node-default with the
@@ -125,23 +141,31 @@ export const SankeyDiagram = forwardRef(function SankeyDiagram<TNode extends Dat
     frameRef,
     overrides: {
       getData: () =>
-        (frameRef.current?.getTopology()?.edges?.map((e: { data?: Datum }) => e.data) as Datum[] | undefined) ?? [],
-    },
+        (frameRef.current
+          ?.getTopology()
+          ?.edges?.map((e: { data?: Datum }) => e.data) as
+          | Datum[]
+          | undefined) ?? []
+    }
   })
 
-  const resolved = useChartMode(props.mode, {
-    width: props.width,
-    height: props.height,
-    enableHover: props.enableHover,
-    showLabels: props.showLabels,
-    title: props.title,
-    description: props.description,
-    accessibleTable: props.accessibleTable,
-    summary: props.summary,
+  const resolved = useChartMode(
+    props.mode,
+    {
+      width: props.width,
+      height: props.height,
+      enableHover: props.enableHover,
+      showLabels: props.showLabels,
+      title: props.title,
+      description: props.description,
+      accessibleTable: props.accessibleTable,
+      summary: props.summary,
       mobileInteraction: props.mobileInteraction,
-    mobileSemantics: props.mobileSemantics,
-    responsiveRules: props.responsiveRules,
-}, { width: 800, height: 600 })
+      mobileSemantics: props.mobileSemantics,
+      responsiveRules: props.responsiveRules
+    },
+    { width: 800, height: 600 }
+  )
 
   const {
     nodes,
@@ -178,10 +202,19 @@ export const SankeyDiagram = forwardRef(function SankeyDiagram<TNode extends Dat
     legendInteraction,
     stroke,
     strokeWidth,
-    opacity,
+    opacity
   } = props
 
-  const { width, height, enableHover, showLabels = true, title, description, summary, accessibleTable } = resolved
+  const {
+    width,
+    height,
+    enableHover,
+    showLabels = true,
+    title,
+    description,
+    summary,
+    accessibleTable
+  } = resolved
 
   // Consolidated setup — sparse filtering, node inference, color
   // scale, palette resolution, category extraction, legend
@@ -195,7 +228,7 @@ export const SankeyDiagram = forwardRef(function SankeyDiagram<TNode extends Dat
     targetAccessor,
     colorBy,
     colorScheme,
-    showLegend,                   // undefined → auto-on when colorBy is set
+    showLegend, // undefined → auto-on when colorBy is set
     legendPosition,
     legendInteraction,
     selection,
@@ -208,11 +241,12 @@ export const SankeyDiagram = forwardRef(function SankeyDiagram<TNode extends Dat
     chartId,
     marginDefaults: resolved.marginDefaults,
     userMargin,
-    width, height,
+    width,
+    height,
     hasTitle: !!title,
     loading,
     loadingContent,
-    emptyContent,
+    emptyContent
   })
 
   // Theme-aware default fill: ThemeProvider categorical > colorScheme > DEFAULT_COLOR
@@ -230,38 +264,64 @@ export const SankeyDiagram = forwardRef(function SankeyDiagram<TNode extends Dat
       if (colorBy) {
         baseStyle.fill = getColor(d.data || d, colorBy, setup.colorScale)
       } else {
-        baseStyle.fill = resolveDefaultFill(undefined, setup.themeCategorical, colorScheme, undefined, categoryIndexMap)
+        baseStyle.fill = resolveDefaultFill(
+          undefined,
+          setup.themeCategorical,
+          colorScheme,
+          undefined,
+          categoryIndexMap
+        )
       }
 
       return baseStyle
     }
-  }, [colorBy, setup.colorScale, setup.themeCategorical, colorScheme, categoryIndexMap])
+  }, [
+    colorBy,
+    setup.colorScale,
+    setup.themeCategorical,
+    colorScheme,
+    categoryIndexMap
+  ])
 
   // Declarative style rules layer over the base node color (raw node via .data).
   const nodeRuleContext = useMemo(
-    () => makeNodeRuleContext(colorBy as string | ((d: Datum) => unknown) | undefined, valueAccessor as string | ((d: Datum) => unknown)),
-    [colorBy, valueAccessor],
+    () =>
+      makeNodeRuleContext(
+        colorBy as string | ((d: Datum) => unknown) | undefined,
+        valueAccessor as string | ((d: Datum) => unknown)
+      ),
+    [colorBy, valueAccessor]
   )
 
   // Overlay top-level primitive props onto nodeStyle.
   const nodeStyle = useMemo(
-    () => mergeShapeStyle(
-      composeStyleRules<number>(baseNodeStyle, styleRules, nodeRuleContext, (d) => d.data || d),
-      { stroke, strokeWidth, opacity },
-    ),
+    () =>
+      mergeShapeStyle(
+        composeStyleRules<number>(
+          baseNodeStyle,
+          styleRules,
+          nodeRuleContext,
+          (d) => d.data || d
+        ),
+        { stroke, strokeWidth, opacity }
+      ),
     [baseNodeStyle, styleRules, nodeRuleContext, stroke, strokeWidth, opacity]
   )
 
   // Edge style function
   // d is a RealtimeEdge — d.source/d.target are RealtimeNode objects
-  const baseEdgeStyle = useMemo(() => createEdgeStyleFn({
-    edgeColorBy,
-    colorBy,
-    colorScale: setup.colorScale,
-    nodeStyleFn: nodeStyle,
-    edgeOpacity,
-    baseStyle: { stroke: "none", strokeWidth: 0 }
-  }), [edgeColorBy, colorBy, setup.colorScale, nodeStyle, edgeOpacity])
+  const baseEdgeStyle = useMemo(
+    () =>
+      createEdgeStyleFn({
+        edgeColorBy,
+        colorBy,
+        colorScale: setup.colorScale,
+        nodeStyleFn: nodeStyle,
+        edgeOpacity,
+        baseStyle: { stroke: "none", strokeWidth: 0 }
+      }),
+    [edgeColorBy, colorBy, setup.colorScale, nodeStyle, edgeOpacity]
+  )
 
   const edgeStyle = useMemo(
     () => mergeShapeStyle(baseEdgeStyle, { stroke, strokeWidth, opacity }),
@@ -281,9 +341,17 @@ export const SankeyDiagram = forwardRef(function SankeyDiagram<TNode extends Dat
   const error = validateNetworkData({
     componentName: "SankeyDiagram",
     edges,
-    edgesRequired: true,
+    edgesRequired: true
   })
-  if (error) return <ChartError componentName="SankeyDiagram" message={error} width={width} height={height} />
+  if (error)
+    return (
+      <ChartError
+        componentName="SankeyDiagram"
+        message={error}
+        width={width}
+        height={height}
+      />
+    )
 
   // ── Loading / empty guards (deferred to after all hooks) ───────────────
   if (setup.loadingEl) return setup.loadingEl
@@ -291,64 +359,73 @@ export const SankeyDiagram = forwardRef(function SankeyDiagram<TNode extends Dat
 
   return (
     <SafeRender componentName="SankeyDiagram" width={width} height={height}>
-    <StreamNetworkFrame
-      ref={frameRef}
-      chartType="sankey"
-      {...(setup.safeNodes.length > 0 && { nodes: setup.safeNodes })}
-      {...(edges != null && { edges: setup.safeEdges })}
-      size={[width, height]}
-      responsiveWidth={props.responsiveWidth}
-      responsiveHeight={props.responsiveHeight}
-      maxDevicePixelRatio={props.maxDevicePixelRatio}
-      margin={setup.margin}
-      nodeIDAccessor={nodeIdAccessor}
-      sourceAccessor={sourceAccessor}
-      targetAccessor={targetAccessor}
-      valueAccessor={valueAccessor}
-      orientation={orientation}
-      nodeAlign={nodeAlign}
-      nodePaddingRatio={nodePaddingRatio}
-      nodeWidth={nodeWidth}
-      nodeStyle={nodeStyle}
-      edgeStyle={edgeStyle}
-      colorBy={colorBy}
-      colorScheme={setup.effectivePalette}
-      edgeColorBy={edgeColorBy}
-      edgeOpacity={edgeOpacity}
-      edgeSort={edgeSort}
-      nodeLabel={nodeLabelFn}
-      showLabels={showLabels}
-      enableHover={enableHover}
-      tooltipContent={tooltip === false ? () => null : (normalizeTooltip(tooltip) || undefined)}
-      {...buildCustomBehaviorProps({
-        linkedHover,
-        selection,
-        onObservation,
-        onClick,
-        mobileInteraction: setup.mobileInteraction,
-        customHoverBehavior: setup.customHoverBehavior,
-        customClickBehavior: setup.customClickBehavior,
-        linkedHoverInClickPredicate: false,
-      })}
-      legend={setup.legend}
-      legendPosition={setup.legendPosition}
-      {...(legendInteraction && legendInteraction !== "none" && {
-        legendHoverBehavior: setup.legendState.onLegendHover,
-        legendClickBehavior: setup.legendState.onLegendClick,
-        legendHighlightedCategory: setup.legendState.highlightedCategory,
-        legendIsolatedCategories: setup.legendState.isolatedCategories,
-      })}
-      className={className}
-      title={title}
-      description={description}
-      summary={summary}
-      accessibleTable={accessibleTable}
-      {...(props.animate != null && { animate: props.animate })}
-      {...frameProps}
-    />
-  </SafeRender>)
+      <StreamNetworkFrame
+        ref={frameRef}
+        chartType="sankey"
+        {...(setup.safeNodes.length > 0 && { nodes: setup.safeNodes })}
+        {...(edges != null && { edges: setup.safeEdges })}
+        size={[width, height]}
+        responsiveWidth={props.responsiveWidth}
+        responsiveHeight={props.responsiveHeight}
+        maxDevicePixelRatio={props.maxDevicePixelRatio}
+        margin={setup.margin}
+        nodeIDAccessor={nodeIdAccessor}
+        sourceAccessor={sourceAccessor}
+        targetAccessor={targetAccessor}
+        valueAccessor={valueAccessor}
+        orientation={orientation}
+        nodeAlign={nodeAlign}
+        nodePaddingRatio={nodePaddingRatio}
+        nodeWidth={nodeWidth}
+        nodeStyle={nodeStyle}
+        edgeStyle={edgeStyle}
+        colorBy={colorBy}
+        colorScheme={setup.effectivePalette}
+        edgeColorBy={edgeColorBy}
+        edgeOpacity={edgeOpacity}
+        edgeSort={edgeSort}
+        nodeLabel={nodeLabelFn}
+        showLabels={showLabels}
+        enableHover={enableHover}
+        tooltipContent={
+          tooltip === false
+            ? () => null
+            : normalizeTooltip(tooltip) || undefined
+        }
+        {...buildCustomBehaviorProps({
+          linkedHover,
+          selection,
+          onObservation,
+          onClick,
+          mobileInteraction: setup.mobileInteraction,
+          customHoverBehavior: setup.customHoverBehavior,
+          customClickBehavior: setup.customClickBehavior,
+          linkedHoverInClickPredicate: false
+        })}
+        legend={setup.legend}
+        legendPosition={setup.legendPosition}
+        {...(legendInteraction &&
+          legendInteraction !== "none" && {
+            legendHoverBehavior: setup.legendState.onLegendHover,
+            legendClickBehavior: setup.legendState.onLegendClick,
+            legendHighlightedCategory: setup.legendState.highlightedCategory,
+            legendIsolatedCategories: setup.legendState.isolatedCategories
+          })}
+        className={className}
+        title={title}
+        description={description}
+        summary={summary}
+        accessibleTable={accessibleTable}
+        {...(props.animate != null && { animate: props.animate })}
+        {...frameProps}
+      />
+    </SafeRender>
+  )
 }) as unknown as {
-  <TNode extends Datum = Datum, TEdge extends Datum = Datum>(props: SankeyDiagramProps<TNode, TEdge> & React.RefAttributes<RealtimeFrameHandle>): React.ReactElement | null
+  <TNode extends Datum = Datum, TEdge extends Datum = Datum>(
+    props: SankeyDiagramProps<TNode, TEdge> &
+      React.RefAttributes<RealtimeFrameHandle>
+  ): React.ReactElement | null
   displayName?: string
 }
 SankeyDiagram.displayName = "SankeyDiagram"

@@ -98,7 +98,9 @@ describe("renderOrdinalToStaticSVG", () => {
       data: barData,
       oAccessor: "category",
       rAccessor: "value",
-      annotations: [{ type: "category-highlight", category: "A", label: "Focus category" }],
+      annotations: [
+        { type: "category-highlight", category: "A", label: "Focus category" }
+      ]
     })
 
     expect(svg).toContain("semiotic-annotations")
@@ -457,9 +459,9 @@ describe("renderToStaticSVG dispatch", () => {
   })
 
   it("throws for unknown frame type", () => {
-    expect(() => renderToStaticSVG("unknown" as StaticFrameType, {} as StaticFrameProps)).toThrow(
-      /Unknown frame type/
-    )
+    expect(() =>
+      renderToStaticSVG("unknown" as StaticFrameType, {} as StaticFrameProps)
+    ).toThrow(/Unknown frame type/)
   })
 })
 
@@ -513,7 +515,7 @@ describe("renderNetworkToStaticSVG - node inference", () => {
         { source: "Revenue", target: "Product", value: 80 },
         { source: "Revenue", target: "Services", value: 50 },
         { source: "Product", target: "Profit", value: 60 },
-        { source: "Services", target: "Profit", value: 40 },
+        { source: "Services", target: "Profit", value: 40 }
       ],
       size: [500, 300]
     } as StaticNetworkProps)
@@ -535,7 +537,7 @@ describe("renderNetworkToStaticSVG - node inference", () => {
       edges: [
         { source: "A", target: "B" },
         { source: "B", target: "C" },
-        { source: "C", target: "A" },
+        { source: "C", target: "A" }
       ],
       size: [400, 400]
     } as StaticNetworkProps)

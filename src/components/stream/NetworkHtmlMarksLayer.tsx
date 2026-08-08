@@ -32,7 +32,7 @@ const containerBaseStyle: React.CSSProperties = {
   left: 0,
   // Pointer events fall through to the canvas so `sceneNodes` hit-testing stays
   // authoritative. Mark content can opt back in with `pointer-events: auto`.
-  pointerEvents: "none",
+  pointerEvents: "none"
 }
 
 const DEFAULT_OVERSCAN = 400
@@ -49,7 +49,8 @@ function findScrollParent(node: Element | null): HTMLElement | null {
   let el = node?.parentElement ?? null
   while (el) {
     const { overflow, overflowX, overflowY } = window.getComputedStyle(el)
-    if (/(auto|scroll|overlay)/.test(`${overflow} ${overflowY} ${overflowX}`)) return el
+    if (/(auto|scroll|overlay)/.test(`${overflow} ${overflowY} ${overflowX}`))
+      return el
     el = el.parentElement
   }
   return null
@@ -95,7 +96,7 @@ function useVisibleMarks(
       setViewport({
         scroll: { left: s.left, top: s.top, right: s.right, bottom: s.bottom },
         originX: c.left,
-        originY: c.top,
+        originY: c.top
       })
     }
     const schedule = () => {
@@ -124,7 +125,12 @@ function useVisibleMarks(
     return marks.filter((mark) => {
       const left = originX + mark.x
       const top = originY + mark.y
-      return left + mark.width >= minX && left <= maxX && top + mark.height >= minY && top <= maxY
+      return (
+        left + mark.width >= minX &&
+        left <= maxX &&
+        top + mark.height >= minY &&
+        top <= maxY
+      )
     })
   }, [marks, viewport, overscan])
 }
@@ -153,7 +159,7 @@ export function NetworkHtmlMarksLayer({
   marks,
   margin,
   selection = null,
-  overscan = DEFAULT_OVERSCAN,
+  overscan = DEFAULT_OVERSCAN
 }: NetworkHtmlMarksLayerProps): React.ReactElement | null {
   const containerRef = React.useRef<HTMLDivElement>(null)
   const visible = useVisibleMarks(marks, containerRef, overscan)
@@ -166,7 +172,7 @@ export function NetworkHtmlMarksLayer({
       ref={containerRef}
       style={{
         ...containerBaseStyle,
-        transform: `translate(${margin.left}px, ${margin.top}px)`,
+        transform: `translate(${margin.left}px, ${margin.top}px)`
       }}
     >
       {(visible ?? marks).map((mark) => (
@@ -179,7 +185,7 @@ export function NetworkHtmlMarksLayer({
             transform: `translate(${mark.x}px, ${mark.y}px)`,
             width: mark.width,
             height: mark.height,
-            pointerEvents: "none",
+            pointerEvents: "none"
           }}
         >
           {mark.content}
@@ -192,7 +198,9 @@ export function NetworkHtmlMarksLayer({
   // content reading `useCustomLayoutSelection()` re-renders on selection change
   // without the frame re-running the layout. No-op wrapper when unwired.
   return selection != null ? (
-    <CustomLayoutSelectionProvider value={selection}>{layer}</CustomLayoutSelectionProvider>
+    <CustomLayoutSelectionProvider value={selection}>
+      {layer}
+    </CustomLayoutSelectionProvider>
   ) : (
     layer
   )

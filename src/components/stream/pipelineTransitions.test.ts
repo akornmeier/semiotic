@@ -13,20 +13,29 @@ import {
   type TransitionContext,
   type PrevPosition,
   type PrevPath,
-  type TransitionState,
+  type TransitionState
 } from "./pipelineTransitions"
-import type { CandlestickSceneNode, GlyphSceneNode, PointSceneNode, RectSceneNode, SceneNode, TransitionConfig } from "./types"
+import type {
+  CandlestickSceneNode,
+  GlyphSceneNode,
+  PointSceneNode,
+  RectSceneNode,
+  SceneNode,
+  TransitionConfig
+} from "./types"
 import type { GlyphDef } from "./glyphDef"
 
 const ctx: TransitionContext = {
   runtimeMode: "streaming",
   getX: (d) => d?.x ?? 0,
-  getY: (d) => d?.y ?? 0,
+  getY: (d) => d?.y ?? 0
 }
 
 const transition: TransitionConfig = { duration: 300 }
 
-function makeCandle(overrides: Partial<CandlestickSceneNode> = {}): CandlestickSceneNode {
+function makeCandle(
+  overrides: Partial<CandlestickSceneNode> = {}
+): CandlestickSceneNode {
   return {
     type: "candlestick",
     x: 100,
@@ -42,7 +51,7 @@ function makeCandle(overrides: Partial<CandlestickSceneNode> = {}): CandlestickS
     isUp: true,
     datum: { x: 5, y: 40 },
     style: { opacity: 1 },
-    ...overrides,
+    ...overrides
   }
 }
 
@@ -54,7 +63,9 @@ describe("pipelineTransitions — candlestick", () => {
   })
 
   it("snapshotPositions records all four y-coords and opacity", () => {
-    const scene: SceneNode[] = [makeCandle({ x: 100, openY: 50, closeY: 40, highY: 30, lowY: 60 })]
+    const scene: SceneNode[] = [
+      makeCandle({ x: 100, openY: 50, closeY: 40, highY: 30, lowY: 60 })
+    ]
     const prevPos = new Map<string, PrevPosition>()
     const prevPath = new Map<string, PrevPath>()
     snapshotPositions(ctx, scene, prevPos, prevPath)
@@ -70,14 +81,26 @@ describe("pipelineTransitions — candlestick", () => {
 
   it("startTransition on a moved bar seeds targets and resets node to prev", () => {
     // Prior scene: bar at x=100, price levels (open=50, close=40, high=30, low=60)
-    const prior: SceneNode[] = [makeCandle({ x: 100, openY: 50, closeY: 40, highY: 30, lowY: 60 })]
+    const prior: SceneNode[] = [
+      makeCandle({ x: 100, openY: 50, closeY: 40, highY: 30, lowY: 60 })
+    ]
     const prevPos = new Map<string, PrevPosition>()
     const prevPath = new Map<string, PrevPath>()
     snapshotPositions(ctx, prior, prevPos, prevPath)
 
     // New scene: same x-identity, different price levels
-    const moved = makeCandle({ x: 100, openY: 70, closeY: 20, highY: 10, lowY: 80 })
-    const state = { scene: [moved as SceneNode], exitNodes: [], activeTransition: null }
+    const moved = makeCandle({
+      x: 100,
+      openY: 70,
+      closeY: 20,
+      highY: 10,
+      lowY: 80
+    })
+    const state = {
+      scene: [moved as SceneNode],
+      exitNodes: [],
+      activeTransition: null
+    }
     startTransition(ctx, transition, state, prevPos, prevPath)
 
     // Targets captured
@@ -103,7 +126,11 @@ describe("pipelineTransitions — candlestick", () => {
 
     const keptBar = makeCandle({ x: 100, datum: { x: 5 } })
     const newBar = makeCandle({ x: 150, datum: { x: 10 } })
-    const state = { scene: [keptBar as SceneNode, newBar as SceneNode], exitNodes: [], activeTransition: null }
+    const state = {
+      scene: [keptBar as SceneNode, newBar as SceneNode],
+      exitNodes: [],
+      activeTransition: null
+    }
     startTransition(ctx, transition, state, prevPos, prevPath)
 
     expect(newBar.style?.opacity).toBe(0)
@@ -111,14 +138,24 @@ describe("pipelineTransitions — candlestick", () => {
   })
 
   it("advanceTransition lerps all four y-coords to midpoint at t=0.5", () => {
-    const prior: SceneNode[] = [makeCandle({ x: 100, openY: 50, closeY: 40, highY: 30, lowY: 60 })]
+    const prior: SceneNode[] = [
+      makeCandle({ x: 100, openY: 50, closeY: 40, highY: 30, lowY: 60 })
+    ]
     const prevPos = new Map<string, PrevPosition>()
     const prevPath = new Map<string, PrevPath>()
     snapshotPositions(ctx, prior, prevPos, prevPath)
 
-    const moved = makeCandle({ x: 100, openY: 70, closeY: 20, highY: 10, lowY: 80 })
+    const moved = makeCandle({
+      x: 100,
+      openY: 70,
+      closeY: 20,
+      highY: 10,
+      lowY: 80
+    })
     const state: TransitionState = {
-      scene: [moved as SceneNode], exitNodes: [], activeTransition: null,
+      scene: [moved as SceneNode],
+      exitNodes: [],
+      activeTransition: null
     }
     startTransition(ctx, transition, state, prevPos, prevPath)
 
@@ -129,24 +166,40 @@ describe("pipelineTransitions — candlestick", () => {
     advanceTransition(startTime + 150, transition, state, prevPos, prevPath)
     expect(moved.openY).toBeGreaterThan(50)
     expect(moved.openY).toBeLessThan(70)
-    expect(moved.highY).toBeLessThan(30)   // moving up (toward 10)
+    expect(moved.highY).toBeLessThan(30) // moving up (toward 10)
     expect(moved.highY).toBeGreaterThan(10)
     expect(moved.lowY).toBeGreaterThan(60) // moving down (toward 80)
     expect(moved.lowY).toBeLessThan(80)
   })
 
   it("advanceTransition snaps to targets and clears fields at t=1", () => {
-    const prior: SceneNode[] = [makeCandle({ x: 100, openY: 50, closeY: 40, highY: 30, lowY: 60 })]
+    const prior: SceneNode[] = [
+      makeCandle({ x: 100, openY: 50, closeY: 40, highY: 30, lowY: 60 })
+    ]
     const prevPos = new Map<string, PrevPosition>()
     const prevPath = new Map<string, PrevPath>()
     snapshotPositions(ctx, prior, prevPos, prevPath)
 
-    const moved = makeCandle({ x: 100, openY: 70, closeY: 20, highY: 10, lowY: 80 })
+    const moved = makeCandle({
+      x: 100,
+      openY: 70,
+      closeY: 20,
+      highY: 10,
+      lowY: 80
+    })
     const state: TransitionState = {
-      scene: [moved as SceneNode], exitNodes: [], activeTransition: null,
+      scene: [moved as SceneNode],
+      exitNodes: [],
+      activeTransition: null
     }
     startTransition(ctx, transition, state, prevPos, prevPath)
-    advanceTransition(state.activeTransition!.startTime + 400, transition, state, prevPos, prevPath)
+    advanceTransition(
+      state.activeTransition!.startTime + 400,
+      transition,
+      state,
+      prevPos,
+      prevPath
+    )
 
     expect(moved.openY).toBe(70)
     expect(moved.closeY).toBe(20)
@@ -164,7 +217,7 @@ describe("pipelineTransitions — candlestick", () => {
     // index-based id (which would reshuffle which stub matches which key).
     const exitStub = makeCandle({
       datum: null,
-      _transitionKey: "c:7",
+      _transitionKey: "c:7"
     })
     expect(getNodeIdentity(ctx, exitStub, 0)).toBe("c:7")
     // Index-based fallback only kicks in when neither datum nor key is set.
@@ -173,14 +226,26 @@ describe("pipelineTransitions — candlestick", () => {
   })
 
   it("exiting candlestick (key gone from new scene) produces a fading exit node", () => {
-    const prior: SceneNode[] = [makeCandle({ x: 100, openY: 50, closeY: 40, highY: 30, lowY: 60, bodyWidth: 11, datum: { x: 5 } })]
+    const prior: SceneNode[] = [
+      makeCandle({
+        x: 100,
+        openY: 50,
+        closeY: 40,
+        highY: 30,
+        lowY: 60,
+        bodyWidth: 11,
+        datum: { x: 5 }
+      })
+    ]
     const prevPos = new Map<string, PrevPosition>()
     const prevPath = new Map<string, PrevPath>()
     snapshotPositions(ctx, prior, prevPos, prevPath)
 
     // New scene is empty — the bar at x=5 has scrolled off
     const state: TransitionState = {
-      scene: [], exitNodes: [], activeTransition: null,
+      scene: [],
+      exitNodes: [],
+      activeTransition: null
     }
     startTransition(ctx, transition, state, prevPos, prevPath)
 
@@ -211,7 +276,7 @@ function makePoint(overrides: Partial<PointSceneNode> = {}): PointSceneNode {
     style: { opacity: 1 },
     datum: { x: 5, y: 50 },
     pointId: "p1",
-    ...overrides,
+    ...overrides
   }
 }
 
@@ -219,7 +284,12 @@ describe("pipelineTransitions — point", () => {
   it("snapshotPositions records x/y/r and opacity", () => {
     const prevPos = new Map<string, PrevPosition>()
     const prevPath = new Map<string, PrevPath>()
-    snapshotPositions(ctx, [makePoint({ x: 100, y: 50, r: 4 })], prevPos, prevPath)
+    snapshotPositions(
+      ctx,
+      [makePoint({ x: 100, y: 50, r: 4 })],
+      prevPos,
+      prevPath
+    )
     const [prev] = [...prevPos.values()]
     expect(prev.x).toBe(100)
     expect(prev.y).toBe(50)
@@ -230,10 +300,19 @@ describe("pipelineTransitions — point", () => {
   it("startTransition on a moved point seeds _targetX/_targetY and rolls back to prev", () => {
     const prevPos = new Map<string, PrevPosition>()
     const prevPath = new Map<string, PrevPath>()
-    snapshotPositions(ctx, [makePoint({ pointId: "p1", x: 100, y: 50 })], prevPos, prevPath)
+    snapshotPositions(
+      ctx,
+      [makePoint({ pointId: "p1", x: 100, y: 50 })],
+      prevPos,
+      prevPath
+    )
 
     const moved = makePoint({ pointId: "p1", x: 200, y: 90 }) // same identity, new position
-    const state = { scene: [moved as SceneNode], exitNodes: [] as SceneNode[], activeTransition: null }
+    const state = {
+      scene: [moved as SceneNode],
+      exitNodes: [] as SceneNode[],
+      activeTransition: null
+    }
     startTransition(ctx, transition, state, prevPos, prevPath)
 
     expect(moved._targetX).toBe(200)
@@ -251,7 +330,11 @@ describe("pipelineTransitions — point", () => {
 
     const kept = makePoint({ pointId: "p1" })
     const entering = makePoint({ pointId: "p2", x: 300, y: 70 })
-    const state = { scene: [kept as SceneNode, entering as SceneNode], exitNodes: [] as SceneNode[], activeTransition: null }
+    const state = {
+      scene: [kept as SceneNode, entering as SceneNode],
+      exitNodes: [] as SceneNode[],
+      activeTransition: null
+    }
     startTransition(ctx, transition, state, prevPos, prevPath)
 
     expect(entering.style?.opacity).toBe(0)
@@ -261,11 +344,18 @@ describe("pipelineTransitions — point", () => {
   it("advanceTransition lerps x/y toward target, then snaps and clears at t=1", () => {
     const prevPos = new Map<string, PrevPosition>()
     const prevPath = new Map<string, PrevPath>()
-    snapshotPositions(ctx, [makePoint({ pointId: "p1", x: 100, y: 50 })], prevPos, prevPath)
+    snapshotPositions(
+      ctx,
+      [makePoint({ pointId: "p1", x: 100, y: 50 })],
+      prevPos,
+      prevPath
+    )
 
     const moved = makePoint({ pointId: "p1", x: 200, y: 90 })
     const state: TransitionState = {
-      scene: [moved as SceneNode], exitNodes: [], activeTransition: null,
+      scene: [moved as SceneNode],
+      exitNodes: [],
+      activeTransition: null
     }
     startTransition(ctx, transition, state, prevPos, prevPath)
     const startTime = state.activeTransition!.startTime
@@ -294,7 +384,7 @@ function makeRect(overrides: Partial<RectSceneNode> = {}): RectSceneNode {
     h: 80,
     style: { opacity: 1 },
     datum: { category: "A", value: 10 },
-    ...overrides,
+    ...overrides
   }
 }
 
@@ -302,7 +392,12 @@ describe("pipelineTransitions — rect", () => {
   it("snapshotPositions records x/y/w/h and opacity", () => {
     const prevPos = new Map<string, PrevPosition>()
     const prevPath = new Map<string, PrevPath>()
-    snapshotPositions(ctx, [makeRect({ x: 100, y: 50, w: 20, h: 80 })], prevPos, prevPath)
+    snapshotPositions(
+      ctx,
+      [makeRect({ x: 100, y: 50, w: 20, h: 80 })],
+      prevPos,
+      prevPath
+    )
     const [prev] = [...prevPos.values()]
     expect(prev.x).toBe(100)
     expect(prev.y).toBe(50)
@@ -314,11 +409,20 @@ describe("pipelineTransitions — rect", () => {
   it("startTransition on a moved (regrown) bar seeds _targetY/_targetH and rolls back", () => {
     const prevPos = new Map<string, PrevPosition>()
     const prevPath = new Map<string, PrevPath>()
-    snapshotPositions(ctx, [makeRect({ datum: { category: "A" }, y: 50, h: 80 })], prevPos, prevPath)
+    snapshotPositions(
+      ctx,
+      [makeRect({ datum: { category: "A" }, y: 50, h: 80 })],
+      prevPos,
+      prevPath
+    )
 
     // Same category identity, taller bar (grew from the top).
     const moved = makeRect({ datum: { category: "A" }, y: 20, h: 110 })
-    const state = { scene: [moved as SceneNode], exitNodes: [] as SceneNode[], activeTransition: null }
+    const state = {
+      scene: [moved as SceneNode],
+      exitNodes: [] as SceneNode[],
+      activeTransition: null
+    }
     startTransition(ctx, transition, state, prevPos, prevPath)
 
     expect(moved._targetY).toBe(20)
@@ -332,11 +436,18 @@ describe("pipelineTransitions — rect", () => {
   it("advanceTransition lerps height toward target, then snaps and clears at t=1", () => {
     const prevPos = new Map<string, PrevPosition>()
     const prevPath = new Map<string, PrevPath>()
-    snapshotPositions(ctx, [makeRect({ datum: { category: "A" }, y: 50, h: 80 })], prevPos, prevPath)
+    snapshotPositions(
+      ctx,
+      [makeRect({ datum: { category: "A" }, y: 50, h: 80 })],
+      prevPos,
+      prevPath
+    )
 
     const moved = makeRect({ datum: { category: "A" }, y: 20, h: 110 })
     const state: TransitionState = {
-      scene: [moved as SceneNode], exitNodes: [], activeTransition: null,
+      scene: [moved as SceneNode],
+      exitNodes: [],
+      activeTransition: null
     }
     startTransition(ctx, transition, state, prevPos, prevPath)
     const startTime = state.activeTransition!.startTime
@@ -357,8 +468,8 @@ const GLYPH_DEF: GlyphDef = {
   viewBox: [40, 40],
   parts: [
     { d: "M0 0 H40 V40 H0 Z", fill: "color" },
-    { d: "M10 10 H30 V30 H10 Z", fill: "accent" },
-  ],
+    { d: "M10 10 H30 V30 H10 Z", fill: "accent" }
+  ]
 }
 
 function makeGlyph(overrides: Partial<GlyphSceneNode> = {}): GlyphSceneNode {
@@ -372,7 +483,7 @@ function makeGlyph(overrides: Partial<GlyphSceneNode> = {}): GlyphSceneNode {
     accent: "#c62828",
     style: { opacity: 1 },
     datum: { x: 5, y: 40 },
-    ...overrides,
+    ...overrides
   }
 }
 
@@ -380,7 +491,12 @@ describe("pipelineTransitions — glyph", () => {
   it("snapshotPositions records x/y, size (as r), opacity, and the glyph def", () => {
     const prevPos = new Map<string, PrevPosition>()
     const prevPath = new Map<string, PrevPath>()
-    snapshotPositions(ctx, [makeGlyph({ x: 100, y: 50, size: 24 })], prevPos, prevPath)
+    snapshotPositions(
+      ctx,
+      [makeGlyph({ x: 100, y: 50, size: 24 })],
+      prevPos,
+      prevPath
+    )
     const [prev] = [...prevPos.values()]
     expect(prev.x).toBe(100)
     expect(prev.y).toBe(50)
@@ -392,10 +508,19 @@ describe("pipelineTransitions — glyph", () => {
   it("startTransition on a moved/resized glyph seeds targets and rolls back", () => {
     const prevPos = new Map<string, PrevPosition>()
     const prevPath = new Map<string, PrevPath>()
-    snapshotPositions(ctx, [makeGlyph({ pointId: "g1", x: 100, y: 50, size: 24 })], prevPos, prevPath)
+    snapshotPositions(
+      ctx,
+      [makeGlyph({ pointId: "g1", x: 100, y: 50, size: 24 })],
+      prevPos,
+      prevPath
+    )
 
     const moved = makeGlyph({ pointId: "g1", x: 200, y: 90, size: 40 })
-    const state = { scene: [moved as SceneNode], exitNodes: [] as SceneNode[], activeTransition: null }
+    const state = {
+      scene: [moved as SceneNode],
+      exitNodes: [] as SceneNode[],
+      activeTransition: null
+    }
     startTransition(ctx, transition, state, prevPos, prevPath)
 
     expect(moved._targetX).toBe(200)
@@ -415,7 +540,11 @@ describe("pipelineTransitions — glyph", () => {
 
     const kept = makeGlyph({ pointId: "g1" })
     const entering = makeGlyph({ pointId: "g2", x: 300, y: 70 })
-    const state = { scene: [kept as SceneNode, entering as SceneNode], exitNodes: [] as SceneNode[], activeTransition: null }
+    const state = {
+      scene: [kept as SceneNode, entering as SceneNode],
+      exitNodes: [] as SceneNode[],
+      activeTransition: null
+    }
     startTransition(ctx, transition, state, prevPos, prevPath)
 
     expect(entering.style?.opacity).toBe(0)
@@ -425,13 +554,24 @@ describe("pipelineTransitions — glyph", () => {
   it("exiting glyph fades out as itself in neutral ink for both color and accent", () => {
     const prevPos = new Map<string, PrevPosition>()
     const prevPath = new Map<string, PrevPath>()
-    snapshotPositions(ctx, [makeGlyph({ pointId: "g1", x: 120, y: 60, size: 30 })], prevPos, prevPath)
+    snapshotPositions(
+      ctx,
+      [makeGlyph({ pointId: "g1", x: 120, y: 60, size: 30 })],
+      prevPos,
+      prevPath
+    )
 
     // New scene omits g1 entirely → it should be scheduled as an exit node.
-    const state = { scene: [] as SceneNode[], exitNodes: [] as SceneNode[], activeTransition: null }
+    const state = {
+      scene: [] as SceneNode[],
+      exitNodes: [] as SceneNode[],
+      activeTransition: null
+    }
     startTransition(ctx, transition, state, prevPos, prevPath)
 
-    const exit = state.exitNodes.find((n) => n.type === "glyph") as GlyphSceneNode | undefined
+    const exit = state.exitNodes.find((n) => n.type === "glyph") as
+      | GlyphSceneNode
+      | undefined
     expect(exit).toBeDefined()
     expect(exit!.x).toBe(120)
     expect(exit!.y).toBe(60)
@@ -446,11 +586,18 @@ describe("pipelineTransitions — glyph", () => {
   it("advanceTransition lerps x/y/size toward target, then snaps and clears at t=1", () => {
     const prevPos = new Map<string, PrevPosition>()
     const prevPath = new Map<string, PrevPath>()
-    snapshotPositions(ctx, [makeGlyph({ pointId: "g1", x: 100, y: 50, size: 24 })], prevPos, prevPath)
+    snapshotPositions(
+      ctx,
+      [makeGlyph({ pointId: "g1", x: 100, y: 50, size: 24 })],
+      prevPos,
+      prevPath
+    )
 
     const moved = makeGlyph({ pointId: "g1", x: 200, y: 90, size: 40 })
     const state: TransitionState = {
-      scene: [moved as SceneNode], exitNodes: [], activeTransition: null,
+      scene: [moved as SceneNode],
+      exitNodes: [],
+      activeTransition: null
     }
     startTransition(ctx, transition, state, prevPos, prevPath)
     const startTime = state.activeTransition!.startTime
@@ -480,7 +627,7 @@ describe("pipelineTransitions — fillOpacity-aware mark opacity", () => {
       datum: { x: 1, y: 1 },
       style: { fill: "#6366f1", fillOpacity: 0.7 },
       pointId: "p1",
-      ...overrides,
+      ...overrides
     }
   }
 
@@ -511,9 +658,15 @@ describe("pipelineTransitions — fillOpacity-aware mark opacity", () => {
     const state: TransitionState = {
       scene: [point as SceneNode],
       exitNodes: [],
-      activeTransition: null,
+      activeTransition: null
     }
-    startTransition(ctx, { duration: 600, easing: "linear" }, state, prevPos, prevPath)
+    startTransition(
+      ctx,
+      { duration: 600, easing: "linear" },
+      state,
+      prevPos,
+      prevPath
+    )
 
     expect(state.activeTransition).not.toBeNull()
     expect(point._targetOpacity).toBe(0.7)

@@ -70,10 +70,12 @@ describe("stream frame pulse paint", () => {
     ) as unknown as CanvasContextMock
     ops = recordCanvasOps(ctx)
     vi.spyOn(performance, "now").mockImplementation(() => clock)
-    vi.spyOn(window, "requestAnimationFrame").mockImplementation((callback: FrameRequestCallback) => {
-      pending.push(callback)
-      return ++nextRafId
-    })
+    vi.spyOn(window, "requestAnimationFrame").mockImplementation(
+      (callback: FrameRequestCallback) => {
+        pending.push(callback)
+        return ++nextRafId
+      }
+    )
     vi.spyOn(window, "cancelAnimationFrame").mockImplementation(() => {})
   })
 
@@ -100,12 +102,12 @@ describe("stream frame pulse paint", () => {
     clearOps()
 
     flushFrame(1050)
-    expect((ctx.clearRect as ReturnType<typeof vi.fn>)).toHaveBeenCalled()
+    expect(ctx.clearRect as ReturnType<typeof vi.fn>).toHaveBeenCalled()
     expect(orangePulseStrokeWidths()).toContain(1)
 
     clearOps()
     flushFrame(1100)
-    expect((ctx.clearRect as ReturnType<typeof vi.fn>)).toHaveBeenCalled()
+    expect(ctx.clearRect as ReturnType<typeof vi.fn>).toHaveBeenCalled()
     expect(ops.strokeStyles).not.toContain("orange")
   })
 

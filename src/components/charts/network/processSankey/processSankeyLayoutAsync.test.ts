@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest"
 import { buildProcessSankeyScenes } from "./buildScenes"
 import {
   cloneProcessSankeyWireDatum,
-  toProcessSankeyWorkerRequest,
+  toProcessSankeyWorkerRequest
 } from "./processSankeyLayoutAsync"
 import { isHatchFill } from "../../shared/hatchFill"
 
@@ -12,8 +12,12 @@ const DOMAIN: [number, number] = [D(2020, 1, 1), D(2021, 1, 1)]
 function baseInput(overrides: Record<string, unknown> = {}) {
   return {
     nodes: [
-      { id: "A", label: "A", __raw: { id: "A", status: "disputed", priority: 9 } },
-      { id: "B", label: "B", __raw: { id: "B", status: "ok", priority: 1 } },
+      {
+        id: "A",
+        label: "A",
+        __raw: { id: "A", status: "disputed", priority: 9 }
+      },
+      { id: "B", label: "B", __raw: { id: "B", status: "ok", priority: 1 } }
     ],
     edges: [
       {
@@ -23,7 +27,7 @@ function baseInput(overrides: Record<string, unknown> = {}) {
         value: 3,
         startTime: D(2020, 3, 1),
         endTime: D(2020, 6, 1),
-        __raw: { id: "e1", source: "A", target: "B", value: 3 },
+        __raw: { id: "e1", source: "A", target: "B", value: 3 }
       },
       // Duplicate edge id — fatal under static, warning under push.
       {
@@ -33,8 +37,8 @@ function baseInput(overrides: Record<string, unknown> = {}) {
         value: 1,
         startTime: D(2020, 7, 1),
         endTime: D(2020, 9, 1),
-        __raw: { id: "e1-dup", source: "A", target: "B", value: 1 },
-      },
+        __raw: { id: "e1-dup", source: "A", target: "B", value: 1 }
+      }
     ],
     domain: DOMAIN,
     plotW: 400,
@@ -43,7 +47,7 @@ function baseInput(overrides: Record<string, unknown> = {}) {
     edgeOpacity: 0.4,
     colorOf: () => "#336699",
     layoutOpts: { packing: "off" as const, laneOrder: "insertion" as const },
-    ...overrides,
+    ...overrides
   }
 }
 
@@ -69,47 +73,65 @@ describe("ProcessSankey worker request parity", () => {
             fill: {
               type: "hatch",
               background: "#fde68a",
-              stroke: "#b45309",
-            },
-          },
-        },
-      ],
+              stroke: "#b45309"
+            }
+          }
+        }
+      ]
     })
-    const request = toProcessSankeyWorkerRequest(input, { A: "#111", B: "#222" }, ["#333"])
+    const request = toProcessSankeyWorkerRequest(
+      input,
+      { A: "#111", B: "#222" },
+      ["#333"]
+    )
 
     expect(request.input.usageMode).toBe("push")
     expect(request.input.selectionDatum).toBe("scene")
     expect(request.input.showLabels).toBe("auto")
     expect(request.input.labelPriorityAccessor).toBe("priority")
     expect(request.input.maxLabels).toBe(2)
-    expect(request.input.nodes[0].__raw).toEqual({ id: "A", status: "disputed", priority: 9 })
+    expect(request.input.nodes[0].__raw).toEqual({
+      id: "A",
+      status: "disputed",
+      priority: 9
+    })
     expect(request.input.edges[0].__raw).toEqual({
       id: "e1",
       source: "A",
       target: "B",
-      value: 3,
+      value: 3
     })
   })
 
   it("push usageMode keeps layout under duplicate edge ids (static is fatal)", () => {
-    const staticResult = buildProcessSankeyScenes(baseInput({ usageMode: "static" }))
+    const staticResult = buildProcessSankeyScenes(
+      baseInput({ usageMode: "static" })
+    )
     expect(staticResult.layout).toBeNull()
-    expect(staticResult.issues.some((i) => i.kind === "duplicate-edge" || i.kind === "duplicate-node")).toBe(true)
+    expect(
+      staticResult.issues.some(
+        (i) => i.kind === "duplicate-edge" || i.kind === "duplicate-node"
+      )
+    ).toBe(true)
 
-    const pushResult = buildProcessSankeyScenes(baseInput({ usageMode: "push" }))
+    const pushResult = buildProcessSankeyScenes(
+      baseInput({ usageMode: "push" })
+    )
     expect(pushResult.layout).not.toBeNull()
     // Wire request preserves push so the worker path matches.
     const wire = toProcessSankeyWorkerRequest(
       baseInput({ usageMode: "push" }),
       { A: "#111", B: "#222" },
-      ["#333"],
+      ["#333"]
     )
     expect(wire.input.usageMode).toBe("push")
     const workerShaped = buildProcessSankeyScenes({
       ...baseInput({ usageMode: wire.input.usageMode }),
       nodes: wire.input.nodes,
       edges: wire.input.edges,
-      colorOf: (id, idx) => wire.colorById[id] ?? wire.fallbackPalette[idx % wire.fallbackPalette.length]!,
+      colorOf: (id, idx) =>
+        wire.colorById[id] ??
+        wire.fallbackPalette[idx % wire.fallbackPalette.length]!
     })
     expect(workerShaped.layout).not.toBeNull()
   })
@@ -125,11 +147,11 @@ describe("ProcessSankey worker request parity", () => {
               type: "hatch",
               background: "#fde68a",
               stroke: "#b45309",
-              spacing: 5,
-            },
-          },
-        },
-      ],
+              spacing: 5
+            }
+          }
+        }
+      ]
     })
     // Drop the second edge so layout is clean under either usage mode.
     input.edges = [input.edges[0]]
@@ -138,14 +160,18 @@ describe("ProcessSankey worker request parity", () => {
     const disputedSync = sync.layoutConfig.bands.find((b) => b.id === "A")
     expect(isHatchFill(disputedSync?.hatchFill)).toBe(true)
 
-    const wire = toProcessSankeyWorkerRequest(input, { A: "#111", B: "#222" }, ["#333"])
+    const wire = toProcessSankeyWorkerRequest(input, { A: "#111", B: "#222" }, [
+      "#333"
+    ])
     const fromWire = buildProcessSankeyScenes({
       ...input,
       nodes: wire.input.nodes,
       edges: wire.input.edges,
       styleRules: wire.input.styleRules,
       usageMode: wire.input.usageMode,
-      colorOf: (id, idx) => wire.colorById[id] ?? wire.fallbackPalette[idx % wire.fallbackPalette.length]!,
+      colorOf: (id, idx) =>
+        wire.colorById[id] ??
+        wire.fallbackPalette[idx % wire.fallbackPalette.length]!
     })
     const disputedWire = fromWire.layoutConfig.bands.find((b) => b.id === "A")
     expect(isHatchFill(disputedWire?.hatchFill)).toBe(true)

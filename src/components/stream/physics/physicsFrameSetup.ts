@@ -2,14 +2,14 @@ import {
   PhysicsPipelineStore,
   type PhysicsPipelineConfig,
   type PhysicsQueuedSpawn,
-  type PhysicsSpawnPacingOptions,
+  type PhysicsSpawnPacingOptions
 } from "./PhysicsPipelineStore"
 
 /** Create the retained simulation store and seed its initial queued bodies. */
 export function createPhysicsFrameStore(
   config: PhysicsPipelineConfig | undefined,
   initialSpawns: PhysicsQueuedSpawn[] | undefined,
-  initialSpawnPacing: PhysicsSpawnPacingOptions | undefined,
+  initialSpawnPacing: PhysicsSpawnPacingOptions | undefined
 ): PhysicsPipelineStore {
   const store = new PhysicsPipelineStore(config)
   if (initialSpawns?.length) {

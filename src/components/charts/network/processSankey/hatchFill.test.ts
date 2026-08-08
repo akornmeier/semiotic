@@ -13,7 +13,7 @@ describe("ProcessSankey band HatchFill (M8)", () => {
     const result = buildProcessSankeyScenes({
       nodes: [
         { id: "A", label: "A", __raw: { id: "A", status: "disputed" } },
-        { id: "B", label: "B", __raw: { id: "B", status: "ok" } },
+        { id: "B", label: "B", __raw: { id: "B", status: "ok" } }
       ],
       edges: [
         {
@@ -22,8 +22,8 @@ describe("ProcessSankey band HatchFill (M8)", () => {
           target: "B",
           value: 3,
           startTime: D(2020, 3, 1),
-          endTime: D(2020, 6, 1),
-        },
+          endTime: D(2020, 6, 1)
+        }
       ],
       domain: DOMAIN,
       plotW: 400,
@@ -40,11 +40,11 @@ describe("ProcessSankey band HatchFill (M8)", () => {
               type: "hatch",
               background: "#fde68a",
               stroke: "#b45309",
-              spacing: 5,
-            },
-          },
-        },
-      ],
+              spacing: 5
+            }
+          }
+        }
+      ]
     })
 
     const disputed = result.layoutConfig.bands.find((b) => b.id === "A")!
@@ -58,11 +58,11 @@ describe("ProcessSankey band HatchFill (M8)", () => {
       dimensions: { plot: { x: 0, y: 0, width: 400, height: 300 } },
       theme: {} as never,
       resolveColor: (k: string) => String(k),
-      config: result.layoutConfig,
+      config: result.layoutConfig
     } as never)
 
     const bandEdge = (scenes.sceneEdges ?? []).find(
-      (e) => e.type === "bezier" && (e.datum as { id?: string })?.id === "A",
+      (e) => e.type === "bezier" && (e.datum as { id?: string })?.id === "A"
     ) as NetworkBezierEdge
     expect(bandEdge).toBeTruthy()
     expect(isHatchFill(bandEdge.style.fill)).toBe(true)
@@ -74,9 +74,9 @@ describe("ProcessSankey band HatchFill (M8)", () => {
       pathD: "M0,0 L20,0 L20,10 L0,10 Z",
       style: {
         fill: { type: "hatch", background: "#eee", stroke: "#333", spacing: 4 },
-        fillOpacity: 0.9,
+        fillOpacity: 0.9
       },
-      datum: { id: "x" },
+      datum: { id: "x" }
     }
     const svg = networkSceneEdgeToSVG(edge, 0)
     // React element tree — hatch path should wrap defs + path

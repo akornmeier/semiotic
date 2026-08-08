@@ -1,7 +1,10 @@
 import * as React from "react"
 import type { OrdinalCustomLayout } from "../stream/ordinalCustomLayout"
 import type { Datum } from "../charts/shared/datumTypes"
-import type { ConnectorSceneNode, OrdinalSceneNode } from "../stream/ordinalTypes"
+import type {
+  ConnectorSceneNode,
+  OrdinalSceneNode
+} from "../stream/ordinalTypes"
 import type { PointSceneNode } from "../stream/types"
 import { scaleLinear } from "d3-scale"
 import { dimFor } from "./recipeUtils"
@@ -102,11 +105,14 @@ export interface ParallelCoordinatesConfig {
  * />
  * ```
  */
-export const parallelCoordinatesLayout: OrdinalCustomLayout<ParallelCoordinatesConfig> = (ctx) => {
+export const parallelCoordinatesLayout: OrdinalCustomLayout<
+  ParallelCoordinatesConfig
+> = (ctx) => {
   const cfg = ctx.config
   const { plot } = ctx.dimensions
   const fields = cfg.fields ?? []
-  if (fields.length < 2 || plot.width <= 0 || plot.height <= 0) return { nodes: [] }
+  if (fields.length < 2 || plot.width <= 0 || plot.height <= 0)
+    return { nodes: [] }
   if (ctx.data.length === 0) return { nodes: [] }
 
   // Compute per-field domain — either user-supplied or inferred from data.
@@ -153,9 +159,9 @@ export const parallelCoordinatesLayout: OrdinalCustomLayout<ParallelCoordinatesC
   )
 
   const getColor = cfg.colorBy
-    ? (typeof cfg.colorBy === "function"
-        ? cfg.colorBy
-        : (d: Datum) => String(d[cfg.colorBy as string] ?? ""))
+    ? typeof cfg.colorBy === "function"
+      ? cfg.colorBy
+      : (d: Datum) => String(d[cfg.colorBy as string] ?? "")
     : null
 
   const opacity = cfg.opacity ?? 0.45
@@ -171,7 +177,9 @@ export const parallelCoordinatesLayout: OrdinalCustomLayout<ParallelCoordinatesC
   const highlightNodes: OrdinalSceneNode[] = []
 
   for (const d of ctx.data) {
-    const stroke = getColor ? ctx.resolveColor(String(getColor(d))) : defaultStroke
+    const stroke = getColor
+      ? ctx.resolveColor(String(getColor(d)))
+      : defaultStroke
     const isHighlighted = highlightFn ? highlightFn(d) : true
     // Matching rows keep their base opacity lifted by 0.4; the rest fall to
     // `dimmedOpacity`. With no `highlightFn` the base opacity applies uniformly.
@@ -179,7 +187,7 @@ export const parallelCoordinatesLayout: OrdinalCustomLayout<ParallelCoordinatesC
       predicate: highlightFn,
       baseOpacity: opacity,
       dimOpacity: dimmedOpacity,
-      brighten: 0.4,
+      brighten: 0.4
     })
     const target = isHighlighted ? highlightNodes : dimmedNodes
 
@@ -197,11 +205,12 @@ export const parallelCoordinatesLayout: OrdinalCustomLayout<ParallelCoordinatesC
         style: {
           stroke,
           // Thicken highlighted lines slightly for extra emphasis.
-          strokeWidth: highlightFn && isHighlighted ? strokeWidth + 0.75 : strokeWidth,
+          strokeWidth:
+            highlightFn && isHighlighted ? strokeWidth + 0.75 : strokeWidth,
           opacity: rowOpacity,
-          fill: "none",
+          fill: "none"
         },
-        datum: d,
+        datum: d
       }
       target.push(seg)
     }
@@ -216,8 +225,12 @@ export const parallelCoordinatesLayout: OrdinalCustomLayout<ParallelCoordinatesC
           x: axisX[i],
           y: yScales[i](v),
           r: 2.5,
-          style: { fill: stroke, stroke: "none", opacity: Math.min(1, rowOpacity + 0.3) },
-          datum: d,
+          style: {
+            fill: stroke,
+            stroke: "none",
+            opacity: Math.min(1, rowOpacity + 0.3)
+          },
+          datum: d
         }
         target.push(pt)
       }
@@ -248,10 +261,12 @@ export const parallelCoordinatesLayout: OrdinalCustomLayout<ParallelCoordinatesC
       elements.push(
         React.createElement("line", {
           key: `pc-axis-line-${i}`,
-          x1: x, x2: x,
-          y1: axisTop, y2: axisBot,
+          x1: x,
+          x2: x,
+          y1: axisTop,
+          y2: axisBot,
           stroke: axisColor,
-          strokeWidth: 1,
+          strokeWidth: 1
         })
       )
 
@@ -266,7 +281,7 @@ export const parallelCoordinatesLayout: OrdinalCustomLayout<ParallelCoordinatesC
           baseline: "auto",
           fontSize: 12,
           fontWeight: 600,
-          color: labelColor,
+          color: labelColor
         })
       )
 
@@ -279,10 +294,12 @@ export const parallelCoordinatesLayout: OrdinalCustomLayout<ParallelCoordinatesC
         elements.push(
           React.createElement("line", {
             key: `pc-tick-${i}-${t}`,
-            x1: x - 3, x2: x + 3,
-            y1: ty, y2: ty,
+            x1: x - 3,
+            x2: x + 3,
+            y1: ty,
+            y2: ty,
             stroke: axisColor,
-            strokeWidth: 1,
+            strokeWidth: 1
           }),
           bandLabel({
             keyId: `pc-ticktext-${i}-${t}`,
@@ -292,7 +309,7 @@ export const parallelCoordinatesLayout: OrdinalCustomLayout<ParallelCoordinatesC
             anchor: "start",
             baseline: "auto",
             fontSize: 10,
-            color: subtleColor,
+            color: subtleColor
           })
         )
       }

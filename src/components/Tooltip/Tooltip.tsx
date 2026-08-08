@@ -3,16 +3,13 @@ import type { Accessor } from "../charts/shared/types"
 import type { Datum } from "../charts/shared/datumTypes"
 import { normalizeHoverDatum } from "../stream/hoverUtils"
 import { smartTooltipEntries } from "../charts/shared/smartTooltip"
-import {
-  TooltipRoot,
-  hasOwnTooltipChrome,
-} from "./tooltipChrome"
+import { TooltipRoot, hasOwnTooltipChrome } from "./tooltipChrome"
 
 export {
   TooltipRoot,
   defaultTooltipStyle,
   hasOwnTooltipChrome,
-  markTooltipChrome,
+  markTooltipChrome
 } from "./tooltipChrome"
 export type { TooltipRootProps, TooltipChromeMode } from "./tooltipChrome"
 
@@ -101,7 +98,10 @@ function getValue(data: Record<string, unknown>, accessor: Accessor): unknown {
 /**
  * Format a value for display
  */
-function formatValue(value: unknown, format?: (value: unknown) => string): string {
+function formatValue(
+  value: unknown,
+  format?: (value: unknown) => string
+): string {
   if (format) {
     return format(value)
   }
@@ -114,7 +114,9 @@ function formatValue(value: unknown, format?: (value: unknown) => string): strin
   if (typeof value === "number") {
     if (!Number.isFinite(value)) return String(value)
     // Round to avoid floating point noise (e.g. 12.300000000001 → 12.3)
-    const rounded = Number.isInteger(value) ? value : parseFloat(value.toPrecision(6))
+    const rounded = Number.isInteger(value)
+      ? value
+      : parseFloat(value.toPrecision(6))
     return Math.abs(rounded) > 9999 ? rounded.toLocaleString() : String(rounded)
   }
 
@@ -164,13 +166,7 @@ function formatValue(value: unknown, format?: (value: unknown) => string): strin
  * ```
  */
 export function Tooltip(config: TooltipConfig = {}) {
-  const {
-    fields,
-    title,
-    format,
-    style = {},
-    className = ""
-  } = config
+  const { fields, title, format, style = {}, className = "" } = config
 
   // Return a tooltipContent function that Semiotic expects
   return (data: Record<string, unknown>) => {
@@ -221,7 +217,7 @@ export function Tooltip(config: TooltipConfig = {}) {
 
       // If still nothing, show first non-internal property
       if (!titleContent) {
-        const keys = Object.keys(data).filter(k => !k.startsWith("_"))
+        const keys = Object.keys(data).filter((k) => !k.startsWith("_"))
         if (keys.length > 0) {
           titleContent = formatValue(data[keys[0]], format)
         }
@@ -230,9 +226,18 @@ export function Tooltip(config: TooltipConfig = {}) {
 
     return (
       <TooltipRoot className={className} style={style}>
-        {titleContent && <div style={{ fontWeight: fieldLines.length > 0 ? "bold" : "normal" }}>{titleContent}</div>}
+        {titleContent && (
+          <div
+            style={{ fontWeight: fieldLines.length > 0 ? "bold" : "normal" }}
+          >
+            {titleContent}
+          </div>
+        )}
         {fieldLines.map((line, index) => (
-          <div key={index} style={{ marginTop: index === 0 && titleContent ? "4px" : 0 }}>
+          <div
+            key={index}
+            style={{ marginTop: index === 0 && titleContent ? "4px" : 0 }}
+          >
             {line.label && <span>{line.label}: </span>}
             {line.value}
           </div>
@@ -347,7 +352,11 @@ export function MultiLineTooltip(config: MultiLineTooltipConfig = {}) {
       // because in a generic datum they are usually the data, not pixel coords.
       const smart = smartTooltipEntries(data, { skipPositional: false })
       if (smart.title != null) {
-        lines.push({ label: undefined, value: formatValue(smart.title, format), bold: true })
+        lines.push({
+          label: undefined,
+          value: formatValue(smart.title, format),
+          bold: true
+        })
       }
       smart.entries.forEach((entry) => {
         lines.push({
@@ -363,13 +372,16 @@ export function MultiLineTooltip(config: MultiLineTooltipConfig = {}) {
     }
 
     return (
-      <TooltipRoot className={`semiotic-tooltip-multiline ${className}`.trim()} style={style}>
+      <TooltipRoot
+        className={`semiotic-tooltip-multiline ${className}`.trim()}
+        style={style}
+      >
         {lines.map((line, index) => (
           <div
             key={index}
             style={{
               marginBottom: index < lines.length - 1 ? "4px" : 0,
-              fontWeight: line.bold ? "bold" : undefined,
+              fontWeight: line.bold ? "bold" : undefined
             }}
           >
             {line.label && (
@@ -441,7 +453,7 @@ export function isMultiTooltip(tooltip: TooltipProp | undefined): boolean {
 }
 
 export function isMultiTooltipConfig(
-  tooltip: TooltipProp | undefined,
+  tooltip: TooltipProp | undefined
 ): tooltip is MultiTooltipConfig {
   return (
     typeof tooltip === "object" &&
@@ -487,7 +499,7 @@ export function resolveMultiCapableTooltip(input: {
     tooltip,
     defaultTooltipContent,
     multiDefaultContent = MultiPointTooltip(),
-    customFunctionContext = "datum",
+    customFunctionContext = "datum"
   } = input
 
   if (tooltip === false) {
@@ -501,7 +513,7 @@ export function resolveMultiCapableTooltip(input: {
         : undefined
     return {
       tooltipContent: (custom as false | undefined) || multiDefaultContent,
-      tooltipMode: "multi",
+      tooltipMode: "multi"
     }
   }
 
@@ -511,7 +523,7 @@ export function resolveMultiCapableTooltip(input: {
 
   const normalized = normalizeTooltip(tooltip)
   return {
-    tooltipContent: (normalized as false | undefined) || defaultTooltipContent,
+    tooltipContent: (normalized as false | undefined) || defaultTooltipContent
   }
 }
 
@@ -534,7 +546,7 @@ export function resolveTooltipContent(input: {
   const {
     tooltip,
     defaultTooltipContent,
-    customFunctionContext = "datum",
+    customFunctionContext = "datum"
   } = input
 
   if (tooltip === false) return { tooltipContent: () => null }
@@ -543,7 +555,7 @@ export function resolveTooltipContent(input: {
   }
   const normalized = normalizeTooltip(tooltip)
   return {
-    tooltipContent: (normalized as false | undefined) || defaultTooltipContent,
+    tooltipContent: (normalized as false | undefined) || defaultTooltipContent
   }
 }
 
@@ -553,7 +565,9 @@ export function resolveTooltipContent(input: {
  */
 export function MultiPointTooltip(): TooltipContentFn {
   return (d: Datum) => {
-    const allSeries = d.allSeries as Array<{ group: string; value: number; color: string; datum?: Datum }> | undefined
+    const allSeries = d.allSeries as
+      | Array<{ group: string; value: number; color: string; datum?: Datum }>
+      | undefined
     if (!allSeries || allSeries.length === 0) {
       // Fallback to single-datum display. Read data-space values
       // off `d.data` only — the v2-era pixel-coordinate aliases on
@@ -573,15 +587,41 @@ export function MultiPointTooltip(): TooltipContentFn {
     return (
       <TooltipRoot>
         {headerValue != null && (
-          <div style={{ fontWeight: 600, marginBottom: 4, fontSize: "0.9em", borderBottom: "1px solid var(--semiotic-border, #eee)", paddingBottom: 4 }}>
+          <div
+            style={{
+              fontWeight: 600,
+              marginBottom: 4,
+              fontSize: "0.9em",
+              borderBottom: "1px solid var(--semiotic-border, #eee)",
+              paddingBottom: 4
+            }}
+          >
             {formatValue(headerValue)}
           </div>
         )}
         {allSeries.map((s, i) => (
-          <div key={i} style={{ display: "flex", alignItems: "center", gap: 6, padding: "1px 0" }}>
-            <span style={{ width: 8, height: 8, borderRadius: "50%", backgroundColor: s.color, flexShrink: 0 }} />
+          <div
+            key={i}
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: 6,
+              padding: "1px 0"
+            }}
+          >
+            <span
+              style={{
+                width: 8,
+                height: 8,
+                borderRadius: "50%",
+                backgroundColor: s.color,
+                flexShrink: 0
+              }}
+            />
             <span style={{ flex: 1, fontSize: "0.85em" }}>{s.group}</span>
-            <span style={{ fontWeight: 500, fontSize: "0.85em" }}>{formatValue(s.value)}</span>
+            <span style={{ fontWeight: 500, fontSize: "0.85em" }}>
+              {formatValue(s.value)}
+            </span>
           </div>
         ))}
       </TooltipRoot>
@@ -594,7 +634,9 @@ export function MultiPointTooltip(): TooltipContentFn {
  * Returns `false` to disable, or a `TooltipContentFn` compatible with
  * all Stream Frame `tooltipContent` signatures.
  */
-export function normalizeTooltip(tooltip: TooltipProp | undefined): false | TooltipContentFn | undefined {
+export function normalizeTooltip(
+  tooltip: TooltipProp | undefined
+): false | TooltipContentFn | undefined {
   if (tooltip === true) {
     // Return undefined so the caller's `|| defaultTooltipContent`
     // fallback chain (in `buildTooltipProps`) lands on the chart's
@@ -625,20 +667,24 @@ export function normalizeTooltip(tooltip: TooltipProp | undefined): false | Tool
       // from common raw fields like `{ x, y, data }` — those are valid user
       // datum shapes and must not be over-unwrapped.
       const explicitlyMarked = hoverData?.__semioticHoverData === true
-      const hasLegacyFrameMarker = hoverData && (
-        hoverData.type === "node" ||
-        hoverData.type === "edge" ||
-        hoverData.nodeOrEdge !== undefined ||
-        hoverData.allSeries !== undefined ||
-        hoverData.stats !== undefined ||
-        hoverData.__chartType !== undefined
+      const hasLegacyFrameMarker =
+        hoverData &&
+        (hoverData.type === "node" ||
+          hoverData.type === "edge" ||
+          hoverData.nodeOrEdge !== undefined ||
+          hoverData.allSeries !== undefined ||
+          hoverData.stats !== undefined ||
+          hoverData.__chartType !== undefined)
+      const looksLikeHoverWrapper =
+        explicitlyMarked ||
+        (hoverData &&
+          hoverData.data !== undefined &&
+          typeof hoverData.x === "number" &&
+          typeof hoverData.y === "number" &&
+          hasLegacyFrameMarker)
+      let datum = normalizeHoverDatum(
+        looksLikeHoverWrapper ? (hoverData.data ?? {}) : hoverData
       )
-      const looksLikeHoverWrapper = explicitlyMarked || (hoverData
-        && hoverData.data !== undefined
-        && typeof hoverData.x === "number"
-        && typeof hoverData.y === "number"
-        && hasLegacyFrameMarker)
-      let datum = normalizeHoverDatum(looksLikeHoverWrapper ? (hoverData.data ?? {}) : hoverData)
       // Network frames wrap the user's datum twice. HoverData.data is the
       // RealtimeNode/RealtimeEdge that layout produced (carrying x0/y0/
       // sourceLinks — and, for edges, `source`/`target` resolved to node
@@ -660,7 +706,8 @@ export function normalizeTooltip(tooltip: TooltipProp | undefined): false | Tool
         typeof datum?.x0 === "number" &&
         typeof datum?.x1 === "number"
       const isEdgeWrapper =
-        hoverData?.nodeOrEdge === "edge" && typeof datum?.sankeyWidth === "number"
+        hoverData?.nodeOrEdge === "edge" &&
+        typeof datum?.sankeyWidth === "number"
       if (!datum) return null
       if (
         (isNodeWrapper || isEdgeWrapper) &&
@@ -682,12 +729,21 @@ export function normalizeTooltip(tooltip: TooltipProp | undefined): false | Tool
       // always could. Copy rather than mutate: `datum` is the caller's own
       // data row. Real datum fields win, so a data row that legitimately
       // carries an `xValue` column is not overwritten by the cursor's.
-      if (looksLikeHoverWrapper && (hoverData.allSeries !== undefined || hoverData.xValue !== undefined)) {
+      if (
+        looksLikeHoverWrapper &&
+        (hoverData.allSeries !== undefined || hoverData.xValue !== undefined)
+      ) {
         const withHoverContext: Datum = { ...datum }
-        if (hoverData.allSeries !== undefined && withHoverContext.allSeries === undefined) {
+        if (
+          hoverData.allSeries !== undefined &&
+          withHoverContext.allSeries === undefined
+        ) {
           withHoverContext.allSeries = hoverData.allSeries
         }
-        if (hoverData.xValue !== undefined && withHoverContext.xValue === undefined) {
+        if (
+          hoverData.xValue !== undefined &&
+          withHoverContext.xValue === undefined
+        ) {
           withHoverContext.xValue = hoverData.xValue
         }
         datum = withHoverContext
@@ -699,11 +755,7 @@ export function normalizeTooltip(tooltip: TooltipProp | undefined): false | Tool
       // ownsChrome flag. Preserve that element directly; wrapping it here
       // would create the same double-box artifact FlippingTooltip avoids.
       if (hasOwnTooltipChrome(result)) return result
-      return (
-        <TooltipRoot>
-          {result}
-        </TooltipRoot>
-      )
+      return <TooltipRoot>{result}</TooltipRoot>
     }
   }
 
@@ -722,9 +774,12 @@ export function normalizeTooltip(tooltip: TooltipProp | undefined): false | Tool
     if (typeof tooltip.content === "function") {
       return normalizeTooltip(tooltip.content)
     }
-    if (typeof process !== "undefined" && process.env?.NODE_ENV !== "production") {
+    if (
+      typeof process !== "undefined" &&
+      process.env?.NODE_ENV !== "production"
+    ) {
       console.warn(
-        '[semiotic] tooltip={{ mode: "multi" }} reached normalizeTooltip without a chart that wires tooltipMode. Use a line/area-family chart with multi support, or pass frameProps.tooltipMode: "multi" to StreamXYFrame.',
+        '[semiotic] tooltip={{ mode: "multi" }} reached normalizeTooltip without a chart that wires tooltipMode. Use a line/area-family chart with multi support, or pass frameProps.tooltipMode: "multi" to StreamXYFrame.'
       )
     }
     const singleFallback = MultiLineTooltip()
@@ -732,7 +787,11 @@ export function normalizeTooltip(tooltip: TooltipProp | undefined): false | Tool
   }
 
   // Config object with fields/title — convert to a tooltip function
-  if (typeof tooltip === "object" && tooltip !== null && ("fields" in tooltip || "title" in tooltip)) {
+  if (
+    typeof tooltip === "object" &&
+    tooltip !== null &&
+    ("fields" in tooltip || "title" in tooltip)
+  ) {
     const config = tooltip as TooltipConfig
     const configuredTooltip = Tooltip(config)
     // Declarative configs follow the same raw-datum contract as callback
@@ -748,9 +807,12 @@ export function normalizeTooltip(tooltip: TooltipProp | undefined): false | Tool
   // content function so callers still get a useful multi tooltip, and warn
   // in development when a chart does not declare multi-tooltip mode.
   if (tooltip === "multi") {
-    if (typeof process !== "undefined" && process.env?.NODE_ENV !== "production") {
+    if (
+      typeof process !== "undefined" &&
+      process.env?.NODE_ENV !== "production"
+    ) {
       console.warn(
-        '[semiotic] tooltip="multi" reached normalizeTooltip on a single-tooltip chart. Rendering multi-field content as a backward-compatible fallback.',
+        '[semiotic] tooltip="multi" reached normalizeTooltip on a single-tooltip chart. Rendering multi-field content as a backward-compatible fallback.'
       )
     }
     const singleFallback = MultiLineTooltip()

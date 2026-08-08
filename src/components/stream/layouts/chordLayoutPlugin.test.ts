@@ -1,8 +1,23 @@
 import { chordLayoutPlugin } from "./chordLayoutPlugin"
-import type { RealtimeNode, RealtimeEdge, NetworkPipelineConfig } from "../networkTypes"
+import type {
+  RealtimeNode,
+  RealtimeEdge,
+  NetworkPipelineConfig
+} from "../networkTypes"
 
 function makeNode(id: string): RealtimeNode {
-  return { id, x: 0, y: 0, x0: 0, x1: 0, y0: 0, y1: 0, width: 0, height: 0, value: 0 }
+  return {
+    id,
+    x: 0,
+    y: 0,
+    x0: 0,
+    x1: 0,
+    y0: 0,
+    y1: 0,
+    width: 0,
+    height: 0,
+    value: 0
+  }
 }
 
 function makeEdge(source: string, target: string, value = 10): RealtimeEdge {
@@ -66,7 +81,10 @@ describe("chordLayoutPlugin", () => {
       makeEdge("B", "C", 5),
       makeEdge("A", "C", 8)
     ]
-    const config: NetworkPipelineConfig = { chartType: "chord", showLabels: true }
+    const config: NetworkPipelineConfig = {
+      chartType: "chord",
+      showLabels: true
+    }
     const size: [number, number] = [600, 600]
 
     chordLayoutPlugin.computeLayout(nodes, edges, config, size)
@@ -86,7 +104,10 @@ describe("chordLayoutPlugin", () => {
   it("buildScene generates labels", () => {
     const nodes = [makeNode("A"), makeNode("B")]
     const edges = [makeEdge("A", "B", 10)]
-    const config: NetworkPipelineConfig = { chartType: "chord", showLabels: true }
+    const config: NetworkPipelineConfig = {
+      chartType: "chord",
+      showLabels: true
+    }
     const size: [number, number] = [600, 600]
 
     chordLayoutPlugin.computeLayout(nodes, edges, config, size)

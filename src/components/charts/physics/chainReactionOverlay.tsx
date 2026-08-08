@@ -63,15 +63,28 @@ export function ChainReactionOverlay<TDatum extends Datum = Datum>({
       width={width}
       height={height}
       viewBox={`0 0 ${width} ${height}`}
-      style={{ position: "absolute", inset: 0, overflow: "visible", pointerEvents: "none" }}
+      style={{
+        position: "absolute",
+        inset: 0,
+        overflow: "visible",
+        pointerEvents: "none"
+      }}
     >
       <defs>
-        <filter id={`chain-shadow-${seed}`} x="-20%" y="-20%" width="140%" height="150%">
+        <filter
+          id={`chain-shadow-${seed}`}
+          x="-20%"
+          y="-20%"
+          width="140%"
+          height="150%"
+        >
           <feDropShadow dx="0" dy="2" stdDeviation="2" floodOpacity="0.2" />
         </filter>
       </defs>
       {machine.lanes.map((lane, laneIndex) => {
-        const laneTasks = layout.tasks.filter((task) => task.laneIndex === laneIndex)
+        const laneTasks = layout.tasks.filter(
+          (task) => task.laneIndex === laneIndex
+        )
         const x = laneTasks[0]?.x ?? 0
         return (
           <g key={lane}>
@@ -100,18 +113,23 @@ export function ChainReactionOverlay<TDatum extends Datum = Datum>({
       {layout.routes.map((route) => {
         const delivered = runtime.delivered.has(route.edgeID)
         const active = runtime.inFlight.has(route.edgeID)
-        const highlighted = downstreamSet.has(route.targetID) || downstreamSet.has(route.sourceID)
-        const points = route.points.map((point) => `${point.x},${point.y}`).join(" ")
+        const highlighted =
+          downstreamSet.has(route.targetID) || downstreamSet.has(route.sourceID)
+        const points = route.points
+          .map((point) => `${point.x},${point.y}`)
+          .join(" ")
         return (
           <polyline
             key={route.edgeID}
             points={points}
             fill="none"
-            stroke={highlighted
-              ? "var(--semiotic-selection-color, #e08a1e)"
-              : delivered
-                ? "var(--semiotic-success, #2b8a66)"
-                : "var(--semiotic-grid, #aeb8bd)"}
+            stroke={
+              highlighted
+                ? "var(--semiotic-selection-color, #e08a1e)"
+                : delivered
+                  ? "var(--semiotic-success, #2b8a66)"
+                  : "var(--semiotic-grid, #aeb8bd)"
+            }
             strokeWidth={highlighted ? 4 : active ? 3 : 2}
             strokeOpacity={delivered || active || highlighted ? 0.95 : 0.48}
             strokeLinecap="round"
@@ -161,7 +179,9 @@ export function ChainReactionOverlay<TDatum extends Datum = Datum>({
                 transform: `rotate(${completed ? 76 : 0}deg)`,
                 transformBox: "fill-box",
                 transformOrigin: "50% 100%",
-                transition: reduced ? "none" : "transform 520ms cubic-bezier(.2,.8,.25,1)",
+                transition: reduced
+                  ? "none"
+                  : "transform 520ms cubic-bezier(.2,.8,.25,1)",
                 filter: "url(#chain-shadow-" + seed + ")"
               }}
             >
@@ -172,7 +192,11 @@ export function ChainReactionOverlay<TDatum extends Datum = Datum>({
                 height={task.height}
                 rx={node.milestone ? 12 : 4}
                 fill="var(--semiotic-bg, #fff)"
-                stroke={selected || downstream ? "var(--semiotic-selection-color, #e08a1e)" : color}
+                stroke={
+                  selected || downstream
+                    ? "var(--semiotic-selection-color, #e08a1e)"
+                    : color
+                }
                 strokeWidth={selected ? 4 : downstream ? 3 : 2}
               />
               <rect
@@ -196,14 +220,25 @@ export function ChainReactionOverlay<TDatum extends Datum = Datum>({
                   strokeWidth={7}
                   strokeLinecap="round"
                 />
-                <circle cx={x - 8} cy={task.y + 9} r={3} fill="var(--semiotic-error, #c64035)" />
+                <circle
+                  cx={x - 8}
+                  cy={task.y + 9}
+                  r={3}
+                  fill="var(--semiotic-error, #c64035)"
+                />
               </g>
             )}
             <g
               onPointerDown={() => onSelectTask(node.id)}
               style={{ cursor: "pointer", pointerEvents: "auto" }}
             >
-              <rect x={x} y={y} width={task.width} height={task.height} fill="transparent" />
+              <rect
+                x={x}
+                y={y}
+                width={task.width}
+                height={task.height}
+                fill="transparent"
+              />
               <text
                 x={task.x}
                 y={task.y - 4}
@@ -212,7 +247,9 @@ export function ChainReactionOverlay<TDatum extends Datum = Datum>({
                 fontWeight={700}
                 fill="var(--semiotic-text, #243039)"
               >
-                {node.label.length > 24 ? `${node.label.slice(0, 22)}…` : node.label}
+                {node.label.length > 24
+                  ? `${node.label.slice(0, 22)}…`
+                  : node.label}
               </text>
               <text
                 x={task.x}
@@ -221,7 +258,14 @@ export function ChainReactionOverlay<TDatum extends Datum = Datum>({
                 fontSize={9.5}
                 fill="var(--semiotic-text-secondary, #5f6b72)"
               >
-                {Math.round(node.progress * 100)}% · {completed ? "done" : blocked ? "blocked" : runtime.armed.has(node.id) ? "ready" : "waiting"}
+                {Math.round(node.progress * 100)}% ·{" "}
+                {completed
+                  ? "done"
+                  : blocked
+                    ? "blocked"
+                    : runtime.armed.has(node.id)
+                      ? "ready"
+                      : "waiting"}
               </text>
             </g>
           </g>

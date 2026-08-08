@@ -5,12 +5,12 @@ import { afterEach, describe, expect, it } from "vitest"
 import {
   ObservationProvider,
   useObservationSelector,
-  type ObservationStoreState,
+  type ObservationStoreState
 } from "../store/ObservationStore"
 import {
   SelectionProvider,
   useSelectionSelector,
-  type SelectionStoreState,
+  type SelectionStoreState
 } from "../store/SelectionStore"
 import {
   SEMIOTIC_VACP_CLEAR_SELECTION_ACTION,
@@ -19,7 +19,7 @@ import {
   SEMIOTIC_VACP_SET_POINT_SELECTION_ACTION,
   type SemioticVACPBridge as SemioticVACPBridgeApi,
   type SemioticVACPBridgeInstallation,
-  type SemioticVACPChart,
+  type SemioticVACPChart
 } from "./vacpAdapter"
 import { SemioticVACPBridge } from "./SemioticVACPBridge"
 
@@ -35,26 +35,26 @@ const charts: readonly SemioticVACPChart[] = [
     props: {
       data: [
         { category: "A", value: 2 },
-        { category: "B", value: 9 },
+        { category: "B", value: 9 }
       ],
       xAccessor: "category",
-      yAccessor: "value",
+      yAccessor: "value"
     },
     selections: [
       {
         name: "picked",
         fields: ["category"],
         mode: "point",
-        clientId: "agent-point",
+        clientId: "agent-point"
       },
       {
         name: "range",
         fields: ["value"],
         mode: "interval",
-        clientId: "agent-interval",
-      },
-    ],
-  },
+        clientId: "agent-interval"
+      }
+    ]
+  }
 ]
 
 function makeGlobalKey(label: string): string {
@@ -110,22 +110,17 @@ describe("SemioticVACPBridge", () => {
     )
     const bridge = installedBridge(globalKey)
 
-    await execute(
-      bridge,
-      "point",
-      SEMIOTIC_VACP_SET_POINT_SELECTION_ACTION,
-      {
-        selectionRef: bridge.refs.selection("picked"),
-        fields: { category: ["B"] },
-      }
-    )
+    await execute(bridge, "point", SEMIOTIC_VACP_SET_POINT_SELECTION_ACTION, {
+      selectionRef: bridge.refs.selection("picked"),
+      fields: { category: ["B"] }
+    })
     await execute(
       bridge,
       "interval",
       SEMIOTIC_VACP_SET_INTERVAL_SELECTION_ACTION,
       {
         selectionRef: bridge.refs.selection("range"),
-        fields: { value: [9, 2] },
+        fields: { value: [9, 2] }
       }
     )
 
@@ -137,10 +132,10 @@ describe("SemioticVACPBridge", () => {
           clientId: "agent-point",
           type: "point",
           fields: {
-            category: { type: "point", values: ["B"] },
-          },
-        },
-      ],
+            category: { type: "point", values: ["B"] }
+          }
+        }
+      ]
     })
     expect(state.state[bridge.refs.selection("range")]).toMatchObject({
       name: "range",
@@ -149,24 +144,21 @@ describe("SemioticVACPBridge", () => {
           clientId: "agent-interval",
           type: "interval",
           fields: {
-            value: { type: "interval", range: [2, 9] },
-          },
-        },
-      ],
+            value: { type: "interval", range: [2, 9] }
+          }
+        }
+      ]
     })
 
-    await execute(
-      bridge,
-      "clear",
-      SEMIOTIC_VACP_CLEAR_SELECTION_ACTION,
-      { selectionRef: bridge.refs.selection("picked") }
-    )
+    await execute(bridge, "clear", SEMIOTIC_VACP_CLEAR_SELECTION_ACTION, {
+      selectionRef: bridge.refs.selection("picked")
+    })
     state = await bridge.getState()
     expect(state.state[bridge.refs.selection("picked")]).toMatchObject({
-      clauses: [],
+      clauses: []
     })
     expect(state.state[bridge.refs.selection("range")]).toMatchObject({
-      clauses: [{ clientId: "agent-interval" }],
+      clauses: [{ clientId: "agent-interval" }]
     })
   })
 
@@ -179,24 +171,24 @@ describe("SemioticVACPBridge", () => {
         props: {
           data: [
             JSON.parse('{"__proto__":"A","value":1}'),
-            JSON.parse('{"__proto__":"B","value":2}'),
+            JSON.parse('{"__proto__":"B","value":2}')
           ],
           xAccessor: "__proto__",
-          yAccessor: "value",
+          yAccessor: "value"
         },
         selections: [
           {
             name: "reserved-picked",
             fields: ["__proto__"],
-            mode: "point",
+            mode: "point"
           },
           {
             name: "reserved-range",
             fields: ["__proto__"],
-            mode: "interval",
-          },
-        ],
-      },
+            mode: "interval"
+          }
+        ]
+      }
     ]
     render(
       stores(
@@ -218,7 +210,7 @@ describe("SemioticVACPBridge", () => {
       SEMIOTIC_VACP_SET_POINT_SELECTION_ACTION,
       {
         selectionRef: bridge.refs.selection("reserved-picked"),
-        fields,
+        fields
       }
     )
     const intervalFields = Object.create(null) as Record<
@@ -232,14 +224,12 @@ describe("SemioticVACPBridge", () => {
       SEMIOTIC_VACP_SET_INTERVAL_SELECTION_ACTION,
       {
         selectionRef: bridge.refs.selection("reserved-range"),
-        fields: intervalFields,
+        fields: intervalFields
       }
     )
 
     const state = await bridge.getState()
-    const selection = state.state[
-      bridge.refs.selection("reserved-picked")
-    ] as {
+    const selection = state.state[bridge.refs.selection("reserved-picked")] as {
       clauses: Array<{ fields: Record<string, unknown> }>
     }
     expect(
@@ -250,7 +240,7 @@ describe("SemioticVACPBridge", () => {
     ).toBe(true)
     expect(selection.clauses[0].fields.__proto__).toEqual({
       type: "point",
-      values: ["B"],
+      values: ["B"]
     })
     const intervalSelection = state.state[
       bridge.refs.selection("reserved-range")
@@ -265,7 +255,7 @@ describe("SemioticVACPBridge", () => {
     ).toBe(true)
     expect(intervalSelection.clauses[0].fields.__proto__).toEqual({
       type: "interval",
-      range: [2, 9],
+      range: [2, 9]
     })
   })
 
@@ -304,8 +294,8 @@ describe("SemioticVACPBridge", () => {
         clientId: "human-chart",
         type: "point",
         fields: {
-          category: { type: "point", values: new Set(["A"]) },
-        },
+          category: { type: "point", values: new Set(["A"]) }
+        }
       })
       storeApi.pushObservation({
         type: "focus",
@@ -313,7 +303,7 @@ describe("SemioticVACPBridge", () => {
         inputType: "keyboard",
         timestamp: 42,
         chartType: "scatterplot",
-        chartId: "chart-a",
+        chartId: "chart-a"
       })
     })
 
@@ -323,16 +313,16 @@ describe("SemioticVACPBridge", () => {
         {
           clientId: "human-chart",
           fields: {
-            category: { type: "point", values: ["A"] },
-          },
-        },
-      ],
+            category: { type: "point", values: ["A"] }
+          }
+        }
+      ]
     })
     expect(state.state[bridge.refs.observation("chart-a")]).toMatchObject({
       type: "focus",
       datum: { category: "A", value: 2 },
       inputType: "keyboard",
-      timestamp: 42,
+      timestamp: 42
     })
   })
 
@@ -359,7 +349,7 @@ describe("SemioticVACPBridge", () => {
     expect(installation).toMatchObject({
       installed: false,
       globalKey,
-      reason: `Refused to replace existing global "${globalKey}".`,
+      reason: `Refused to replace existing global "${globalKey}".`
     })
     expect(installation?.cleanup()).toBe(false)
     view.unmount()
@@ -404,8 +394,8 @@ describe("SemioticVACPBridge", () => {
       {
         ...charts[0],
         chartId: "chart-b",
-        title: "Chart B",
-      },
+        title: "Chart B"
+      }
     ]
 
     const view = render(

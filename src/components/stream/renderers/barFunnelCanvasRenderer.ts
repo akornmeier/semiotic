@@ -1,4 +1,9 @@
-import type { RectSceneNode, OrdinalLayout, OrdinalScales, OrdinalSceneNode } from "../ordinalTypes"
+import type {
+  RectSceneNode,
+  OrdinalLayout,
+  OrdinalScales,
+  OrdinalSceneNode
+} from "../ordinalTypes"
 import { createHatchPattern } from "../../charts/shared/hatchPattern"
 import { isHatchFill } from "../../charts/shared/hatchFill"
 import { resolveCSSColor } from "./resolveCSSColor"
@@ -30,7 +35,7 @@ function getHatchForColor(
       stroke: "rgba(255,255,255,0.5)",
       lineWidth: 1.5,
       spacing: 6,
-      angle: 45,
+      angle: 45
     },
     ctx
   )
@@ -55,8 +60,8 @@ export const barFunnelHatchRenderer = (
 
   for (const node of dropoffRects) {
     const baseColor =
-      (typeof node.style.fill === "string" ? node.style.fill : null)
-      || resolveCSSColor(ctx, "var(--semiotic-border, #999)")!
+      (typeof node.style.fill === "string" ? node.style.fill : null) ||
+      resolveCSSColor(ctx, "var(--semiotic-border, #999)")!
     const hatch = getHatchForColor(baseColor, ctx)
 
     ctx.globalAlpha = node.style.opacity ?? 1

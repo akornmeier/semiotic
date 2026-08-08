@@ -1,14 +1,25 @@
 "use client"
 import type { Datum } from "../shared/datumTypes"
 import { filterSparseArray } from "../shared/sparseArray"
-import { buildBaseMetadataProps, buildCustomBehaviorProps, buildTooltipProps } from "../shared/streamPropsHelpers"
+import {
+  buildBaseMetadataProps,
+  buildCustomBehaviorProps,
+  buildTooltipProps
+} from "../shared/streamPropsHelpers"
 import * as React from "react"
 import { useMemo, forwardRef, useRef } from "react"
 import StreamOrdinalFrame from "../../stream/StreamOrdinalFrame"
-import type { StreamOrdinalFrameProps, StreamOrdinalFrameHandle } from "../../stream/ordinalTypes"
+import type {
+  StreamOrdinalFrameProps,
+  StreamOrdinalFrameHandle
+} from "../../stream/ordinalTypes"
 import { useChartMode, useThemeCategorical } from "../shared/hooks"
 import type { LegendInteractionMode, LegendPosition } from "../shared/hooks"
-import type { BaseChartProps, ChartAccessor, CategoryFormatFn } from "../shared/types"
+import type {
+  BaseChartProps,
+  ChartAccessor,
+  CategoryFormatFn
+} from "../shared/types"
 import { type TooltipProp } from "../../Tooltip/Tooltip"
 import ChartError from "../shared/ChartError"
 import { SafeRender } from "../shared/withChartWrapper"
@@ -20,7 +31,9 @@ import { useFrameImperativeHandle } from "../shared/useFrameImperativeHandle"
 import type { RealtimeFrameHandle } from "../../realtime/types"
 import { buildStatsTooltip } from "../shared/statsTooltip"
 
-export interface RidgelinePlotProps<TDatum extends Datum = Datum> extends BaseChartProps {
+export interface RidgelinePlotProps<
+  TDatum extends Datum = Datum
+> extends BaseChartProps {
   data?: TDatum[]
   categoryAccessor?: ChartAccessor<TDatum, string>
   valueAccessor?: ChartAccessor<TDatum, number>
@@ -82,7 +95,9 @@ export interface RidgelinePlotProps<TDatum extends Datum = Datum> extends BaseCh
  * />
  * ```
  */
-export const RidgelinePlot = forwardRef(function RidgelinePlot<TDatum extends Datum = Datum>(props: RidgelinePlotProps<TDatum>, ref: React.Ref<RealtimeFrameHandle>) {
+export const RidgelinePlot = forwardRef(function RidgelinePlot<
+  TDatum extends Datum = Datum
+>(props: RidgelinePlotProps<TDatum>, ref: React.Ref<RealtimeFrameHandle>) {
   const resolved = useChartMode(props.mode, {
     width: props.width,
     height: props.height,
@@ -97,23 +112,40 @@ export const RidgelinePlot = forwardRef(function RidgelinePlot<TDatum extends Da
     valueLabel: props.valueLabel,
     showCategoryTicks: props.showCategoryTicks,
     orientation: props.orientation,
-      mobileInteraction: props.mobileInteraction,
+    mobileInteraction: props.mobileInteraction,
     mobileSemantics: props.mobileSemantics,
-    responsiveRules: props.responsiveRules,
-})
+    responsiveRules: props.responsiveRules
+  })
 
   const frameRef = useRef<StreamOrdinalFrameHandle>(null)
   useFrameImperativeHandle(ref, { variant: "xy", frameRef })
 
   const {
-    data, margin: userMargin, className,
-    categoryAccessor = "category", valueAccessor = "value",
-    orientation = "horizontal", bins = 20, amplitude = 1.5,
+    data,
+    margin: userMargin,
+    className,
+    categoryAccessor = "category",
+    valueAccessor = "value",
+    orientation = "horizontal",
+    bins = 20,
+    amplitude = 1.5,
     valueFormat,
-    colorBy, colorScheme, categoryPadding = 5,
-    tooltip, annotations, valueExtent, frameProps = {}, selection, linkedHover,
-    onObservation, onClick, hoverHighlight, chartId,
-    loading, loadingContent, emptyContent,
+    colorBy,
+    colorScheme,
+    categoryPadding = 5,
+    tooltip,
+    annotations,
+    valueExtent,
+    frameProps = {},
+    selection,
+    linkedHover,
+    onObservation,
+    onClick,
+    hoverHighlight,
+    chartId,
+    loading,
+    loadingContent,
+    emptyContent,
     legendInteraction,
     legendPosition: legendPositionProp,
     color: colorProp,
@@ -124,7 +156,19 @@ export const RidgelinePlot = forwardRef(function RidgelinePlot<TDatum extends Da
     categoryFormat
   } = props
 
-  const { width, height, enableHover, showGrid, showLegend, title, description, summary, accessibleTable, categoryLabel, valueLabel } = resolved
+  const {
+    width,
+    height,
+    enableHover,
+    showGrid,
+    showLegend,
+    title,
+    description,
+    summary,
+    accessibleTable,
+    categoryLabel,
+    valueLabel
+  } = resolved
 
   const safeData = useMemo(() => filterSparseArray(data), [data])
 
@@ -137,7 +181,9 @@ export const RidgelinePlot = forwardRef(function RidgelinePlot<TDatum extends Da
     legendPosition: legendPositionProp,
     selection,
     linkedHover,
-    fallbackFields: colorBy ? [typeof colorBy === "string" ? colorBy : ""] : [typeof categoryAccessor === "string" ? categoryAccessor : ""],
+    fallbackFields: colorBy
+      ? [typeof colorBy === "string" ? colorBy : ""]
+      : [typeof categoryAccessor === "string" ? categoryAccessor : ""],
     unwrapData: true,
     onObservation,
     onClick,
@@ -159,8 +205,8 @@ export const RidgelinePlot = forwardRef(function RidgelinePlot<TDatum extends Da
       showAxes: resolved.showAxes,
       projection: orientation === "horizontal" ? "horizontal" : "vertical",
       hasCategoryLabel: !!categoryLabel,
-      hasValueLabel: !!valueLabel,
-    }),
+      hasValueLabel: !!valueLabel
+    })
   })
 
   const themeCategorical = useThemeCategorical()
@@ -172,13 +218,18 @@ export const RidgelinePlot = forwardRef(function RidgelinePlot<TDatum extends Da
   const summaryStyle = useOrdinalPieceStyle({
     colorBy,
     colorScale: setup.colorScale,
-    color: colorProp, themeCategorical, colorScheme, categoryIndexMap,
+    color: colorProp,
+    themeCategorical,
+    colorScheme,
+    categoryIndexMap,
     userPieceStyle: undefined,
-    stroke, strokeWidth, opacity,
+    stroke,
+    strokeWidth,
+    opacity,
     effectiveSelectionHook: setup.effectiveSelectionHook,
     resolvedSelection: setup.resolvedSelection,
     baseStyleExtras: { fillOpacity: 0.5 },
-    linkStrokeToFill: true,
+    linkStrokeToFill: true
   })
 
   const defaultTooltipContent = useMemo(() => buildStatsTooltip(), [])
@@ -191,10 +242,19 @@ export const RidgelinePlot = forwardRef(function RidgelinePlot<TDatum extends Da
   if (setup.earlyReturn) return setup.earlyReturn
 
   const error = validateArrayData({
-    componentName: "RidgelinePlot", data: data,
-    accessors: { categoryAccessor, valueAccessor },
+    componentName: "RidgelinePlot",
+    data: data,
+    accessors: { categoryAccessor, valueAccessor }
   })
-  if (error) return <ChartError componentName="RidgelinePlot" message={error} width={width} height={height} />
+  if (error)
+    return (
+      <ChartError
+        componentName="RidgelinePlot"
+        message={error}
+        width={width}
+        height={height}
+      />
+    )
 
   const streamProps: StreamOrdinalFrameProps = {
     chartType: "ridgeline",
@@ -221,24 +281,46 @@ export const RidgelinePlot = forwardRef(function RidgelinePlot<TDatum extends Da
     oSort: false,
     amplitude,
     ...setup.legendBehaviorProps,
-    ...buildBaseMetadataProps({ title, description, summary, accessibleTable, className, animate: props.animate, maxDevicePixelRatio: props.maxDevicePixelRatio, axisExtent: props.axisExtent, autoPlaceAnnotations: props.autoPlaceAnnotations }),
+    ...buildBaseMetadataProps({
+      title,
+      description,
+      summary,
+      accessibleTable,
+      className,
+      animate: props.animate,
+      maxDevicePixelRatio: props.maxDevicePixelRatio,
+      axisExtent: props.axisExtent,
+      autoPlaceAnnotations: props.autoPlaceAnnotations
+    }),
     ...buildTooltipProps({ tooltip, defaultTooltipContent }),
     ...buildCustomBehaviorProps({
-      linkedHover, selection, onObservation, onClick, hoverHighlight,
+      linkedHover,
+      selection,
+      onObservation,
+      onClick,
+      hoverHighlight,
       mobileInteraction: setup.mobileInteraction,
       customHoverBehavior: setup.customHoverBehavior,
-      customClickBehavior: setup.customClickBehavior,
+      customClickBehavior: setup.customClickBehavior
     }),
     ...(annotations && annotations.length > 0 && { annotations }),
     ...(valueExtent && { rExtent: valueExtent }),
     // frameProps spread last for escape hatch, but pieceStyle excluded to prevent
     // clobbering the HOC's color-resolved, selection-wrapped style function.
-    ...Object.fromEntries(Object.entries(frameProps).filter(([k]) => k !== "pieceStyle")),
+    ...Object.fromEntries(
+      Object.entries(frameProps).filter(([k]) => k !== "pieceStyle")
+    )
   }
 
-  return <SafeRender componentName="RidgelinePlot" width={width} height={height}><StreamOrdinalFrame ref={frameRef} {...streamProps} /></SafeRender>
+  return (
+    <SafeRender componentName="RidgelinePlot" width={width} height={height}>
+      <StreamOrdinalFrame ref={frameRef} {...streamProps} />
+    </SafeRender>
+  )
 }) as unknown as {
-  <TDatum extends Datum = Datum>(props: RidgelinePlotProps<TDatum> & React.RefAttributes<RealtimeFrameHandle>): React.ReactElement | null
+  <TDatum extends Datum = Datum>(
+    props: RidgelinePlotProps<TDatum> & React.RefAttributes<RealtimeFrameHandle>
+  ): React.ReactElement | null
   displayName?: string
 }
 RidgelinePlot.displayName = "RidgelinePlot"

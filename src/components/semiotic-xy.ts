@@ -14,7 +14,7 @@ export {
   TooltipRoot,
   MultiLineTooltip,
   MultiPointTooltip,
-  markTooltipChrome,
+  markTooltipChrome
 } from "./Tooltip/Tooltip"
 export type {
   TooltipProp,
@@ -23,7 +23,7 @@ export type {
   MultiLineTooltipConfig,
   MultiTooltipConfig,
   TooltipRootProps,
-  TooltipChromeMode,
+  TooltipChromeMode
 } from "./Tooltip/Tooltip"
 
 // Chart HOCs
@@ -42,14 +42,17 @@ export { QuadrantChart } from "./charts/xy/QuadrantChart"
 export { MultiAxisLineChart } from "./charts/xy/MultiAxisLineChart"
 export { CandlestickChart } from "./charts/xy/CandlestickChart"
 export { XYCustomChart } from "./charts/custom/XYCustomChart"
-export { responsiveRuleMatches, resolveResponsiveRules } from "./charts/shared/responsiveRules"
+export {
+  responsiveRuleMatches,
+  resolveResponsiveRules
+} from "./charts/shared/responsiveRules"
 export type {
   ResponsiveOrientation,
   ResponsiveRuleCondition,
   ResponsiveRuleContext,
   ResponsiveRule,
   ResponsiveRuleMatch,
-  ResponsiveRuleResult,
+  ResponsiveRuleResult
 } from "./charts/shared/responsiveRules"
 export { useCustomLayoutSelection } from "./stream/customLayoutSelection"
 export type { CustomLayoutSelection } from "./stream/customLayoutSelection"
@@ -61,8 +64,15 @@ export type {
 // hitTarget — invisible, interaction-bearing scene nodes for custom layouts
 // (keyboard nav + focus ring, pointId annotation anchoring, onObservation,
 // transition identity). See also semiotic/recipes.
-export { hitTargetPoint, hitTargetRect, DEFAULT_HIT_RADIUS } from "./stream/hitTarget"
-export type { HitTargetPointProps, HitTargetRectProps } from "./stream/hitTarget"
+export {
+  hitTargetPoint,
+  hitTargetRect,
+  DEFAULT_HIT_RADIUS
+} from "./stream/hitTarget"
+export type {
+  HitTargetPointProps,
+  HitTargetRectProps
+} from "./stream/hitTarget"
 // glyph — the composite-pictogram scene node for custom layouts.
 export { glyphPlacement, glyphExtent } from "./stream/glyphDef"
 export type { GlyphDef, GlyphPart } from "./stream/glyphDef"
@@ -74,14 +84,11 @@ export type {
   LegendGroup,
   LegendItem,
   LegendLayout,
-  LegendValue,
+  LegendValue
 } from "./types/legendTypes"
 
 // Stream Frame types
-export type {
-  StreamXYFrameProps,
-  StreamXYFrameHandle
-} from "./stream/types"
+export type { StreamXYFrameProps, StreamXYFrameHandle } from "./stream/types"
 
 // customLayout escape hatch
 export type {
@@ -96,13 +103,16 @@ export type {
   BumpChartProps,
   RankedBumpData,
   RankedBumpDatum,
-  RankBumpDataOptions,
+  RankBumpDataOptions
 } from "./charts/xy/BumpChart"
-export type { AreaChartProps, SemanticGradientStop } from "./charts/xy/AreaChart"
+export type {
+  AreaChartProps,
+  SemanticGradientStop
+} from "./charts/xy/AreaChart"
 export type {
   GradientConfig,
   GradientStop,
-  SemanticGradientInput,
+  SemanticGradientInput
 } from "./charts/shared/gradient"
 export type { DifferenceChartProps } from "./charts/xy/DifferenceChart"
 export type { StackedAreaChartProps } from "./charts/xy/StackedAreaChart"
@@ -110,13 +120,37 @@ export type { ScatterplotProps } from "./charts/xy/Scatterplot"
 export type { ConnectedScatterplotProps } from "./charts/xy/ConnectedScatterplot"
 export type { BubbleChartProps } from "./charts/xy/BubbleChart"
 export type { HeatmapProps } from "./charts/xy/Heatmap"
-export type { QuadrantChartProps, QuadrantsConfig, QuadrantsConfigOverride, QuadrantConfig, CenterlineStyle } from "./charts/xy/QuadrantChart"
+export type {
+  QuadrantChartProps,
+  QuadrantsConfig,
+  QuadrantsConfigOverride,
+  QuadrantConfig,
+  CenterlineStyle
+} from "./charts/xy/QuadrantChart"
 export type { MultiAxisLineChartProps } from "./charts/xy/MultiAxisLineChart"
 export type { CandlestickChartProps } from "./charts/xy/CandlestickChart"
 export type { XYCustomChartProps } from "./charts/custom/XYCustomChart"
 
 // Declarative threshold-aware style rules (Scatterplot/LineChart/AreaChart… `styleRules`) + hatch fills.
-export { resolveStyleRules, matchesThreshold, ruleMatches, makeRuleValueResolver, makeXYRuleContext, composeStyleRules } from "./charts/shared/styleRules"
-export type { StyleRule, StyleRuleStyle, StyleRuleThreshold, StyleRuleContext, StyleRulePredicate } from "./charts/shared/styleRules"
-export { isHatchFill, hatchPatternDef, resolveSvgFill, hatchFillId } from "./charts/shared/hatchFill"
+export {
+  resolveStyleRules,
+  matchesThreshold,
+  ruleMatches,
+  makeRuleValueResolver,
+  makeXYRuleContext,
+  composeStyleRules
+} from "./charts/shared/styleRules"
+export type {
+  StyleRule,
+  StyleRuleStyle,
+  StyleRuleThreshold,
+  StyleRuleContext,
+  StyleRulePredicate
+} from "./charts/shared/styleRules"
+export {
+  isHatchFill,
+  hatchPatternDef,
+  resolveSvgFill,
+  hatchFillId
+} from "./charts/shared/hatchFill"
 export type { HatchFill } from "./charts/shared/hatchFill"

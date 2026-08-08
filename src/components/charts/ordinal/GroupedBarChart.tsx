@@ -1,14 +1,25 @@
 "use client"
 import type { Datum } from "../shared/datumTypes"
 import { filterSparseArray } from "../shared/sparseArray"
-import { buildBaseMetadataProps, buildCustomBehaviorProps, buildTooltipProps } from "../shared/streamPropsHelpers"
+import {
+  buildBaseMetadataProps,
+  buildCustomBehaviorProps,
+  buildTooltipProps
+} from "../shared/streamPropsHelpers"
 import * as React from "react"
 import { useMemo, forwardRef, useRef } from "react"
 import StreamOrdinalFrame from "../../stream/StreamOrdinalFrame"
-import type { StreamOrdinalFrameProps, StreamOrdinalFrameHandle } from "../../stream/ordinalTypes"
+import type {
+  StreamOrdinalFrameProps,
+  StreamOrdinalFrameHandle
+} from "../../stream/ordinalTypes"
 import { useChartMode, useThemeCategorical } from "../shared/hooks"
 import type { LegendInteractionMode } from "../shared/hooks"
-import type { BaseChartProps, ChartAccessor, CategoryFormatFn } from "../shared/types"
+import type {
+  BaseChartProps,
+  ChartAccessor,
+  CategoryFormatFn
+} from "../shared/types"
 import { type TooltipProp } from "../../Tooltip/Tooltip"
 import { buildOrdinalTooltip } from "../shared/tooltipUtils"
 import ChartError from "../shared/ChartError"
@@ -22,7 +33,9 @@ import { resolveOrdinalAxisChrome } from "../../legendLayout"
 import { useOrdinalStreaming } from "../shared/useOrdinalStreaming"
 import { normalizeGradient, type GradientInput } from "../shared/gradient"
 
-export interface GroupedBarChartProps<TDatum extends Datum = Datum> extends BaseChartProps {
+export interface GroupedBarChartProps<
+  TDatum extends Datum = Datum
+> extends BaseChartProps {
   data?: TDatum[]
   categoryAccessor?: ChartAccessor<TDatum, string>
   groupBy: ChartAccessor<TDatum, string>
@@ -104,7 +117,9 @@ export interface GroupedBarChartProps<TDatum extends Datum = Datum> extends Base
  * />
  * ```
  */
-export const GroupedBarChart = forwardRef(function GroupedBarChart<TDatum extends Datum = Datum>(props: GroupedBarChartProps<TDatum>, ref: React.Ref<RealtimeFrameHandle>) {
+export const GroupedBarChart = forwardRef(function GroupedBarChart<
+  TDatum extends Datum = Datum
+>(props: GroupedBarChartProps<TDatum>, ref: React.Ref<RealtimeFrameHandle>) {
   const resolved = useChartMode(props.mode, {
     width: props.width,
     height: props.height,
@@ -119,21 +134,43 @@ export const GroupedBarChart = forwardRef(function GroupedBarChart<TDatum extend
     valueLabel: props.valueLabel,
     showCategoryTicks: props.showCategoryTicks,
     orientation: props.orientation,
-      mobileInteraction: props.mobileInteraction,
+    mobileInteraction: props.mobileInteraction,
     mobileSemantics: props.mobileSemantics,
-    responsiveRules: props.responsiveRules,
-})
+    responsiveRules: props.responsiveRules
+  })
 
   const frameRef = useRef<StreamOrdinalFrameHandle>(null)
 
   const {
-    data, margin: userMargin, className,
-    categoryAccessor = "category", groupBy, valueAccessor = "value",
-    orientation = "vertical", valueFormat,
-    colorBy, colorScheme, sort = false, barPadding = 60, roundedTop, gradientFill, styleRules, baselinePadding = false,
-    tooltip, annotations, valueExtent, frameProps = {}, selection, linkedHover,
-    onObservation, onClick, hoverHighlight, chartId,
-    loading, loadingContent, emptyContent,
+    data,
+    margin: userMargin,
+    className,
+    categoryAccessor = "category",
+    groupBy,
+    valueAccessor = "value",
+    orientation = "vertical",
+    valueFormat,
+    colorBy,
+    colorScheme,
+    sort = false,
+    barPadding = 60,
+    roundedTop,
+    gradientFill,
+    styleRules,
+    baselinePadding = false,
+    tooltip,
+    annotations,
+    valueExtent,
+    frameProps = {},
+    selection,
+    linkedHover,
+    onObservation,
+    onClick,
+    hoverHighlight,
+    chartId,
+    loading,
+    loadingContent,
+    emptyContent,
     legendInteraction,
     legendPosition: legendPositionProp,
     color,
@@ -143,7 +180,19 @@ export const GroupedBarChart = forwardRef(function GroupedBarChart<TDatum extend
     categoryFormat
   } = props
 
-  const { width, height, enableHover, showGrid, showLegend, title, description, summary, accessibleTable, categoryLabel, valueLabel } = resolved
+  const {
+    width,
+    height,
+    enableHover,
+    showGrid,
+    showLegend,
+    title,
+    description,
+    summary,
+    accessibleTable,
+    categoryLabel,
+    valueLabel
+  } = resolved
 
   const safeData = useMemo(() => filterSparseArray(data), [data])
   const effectiveColorBy = colorBy || groupBy
@@ -157,7 +206,9 @@ export const GroupedBarChart = forwardRef(function GroupedBarChart<TDatum extend
     legendPosition: legendPositionProp,
     selection,
     linkedHover,
-    fallbackFields: effectiveColorBy ? [typeof effectiveColorBy === "string" ? effectiveColorBy : ""] : [],
+    fallbackFields: effectiveColorBy
+      ? [typeof effectiveColorBy === "string" ? effectiveColorBy : ""]
+      : [],
     unwrapData: true,
     onObservation,
     onClick,
@@ -179,16 +230,17 @@ export const GroupedBarChart = forwardRef(function GroupedBarChart<TDatum extend
       showAxes: resolved.showAxes,
       projection: orientation === "horizontal" ? "horizontal" : "vertical",
       hasCategoryLabel: !!categoryLabel,
-      hasValueLabel: !!valueLabel,
-    }),
+      hasValueLabel: !!valueLabel
+    })
   })
 
   const themeCategorical = useThemeCategorical()
   const categoryIndexMap = useMemo(() => new Map<string, number>(), [])
 
   const resolveRuleValue = useMemo(
-    () => makeRuleValueResolver(valueAccessor as string | ((d: Datum) => unknown)),
-    [valueAccessor],
+    () =>
+      makeRuleValueResolver(valueAccessor as string | ((d: Datum) => unknown)),
+    [valueAccessor]
   )
 
   // Use the shared bar-family piece-style recipe so frameProps.pieceStyle can
@@ -196,32 +248,42 @@ export const GroupedBarChart = forwardRef(function GroupedBarChart<TDatum extend
   const pieceStyle = useOrdinalPieceStyle({
     colorBy: effectiveColorBy,
     colorScale: setup.colorScale,
-    color, themeCategorical, colorScheme, categoryIndexMap,
+    color,
+    themeCategorical,
+    colorScheme,
+    categoryIndexMap,
     userPieceStyle: frameProps.pieceStyle,
-    stroke, strokeWidth, opacity,
-    styleRules, resolveRuleValue,
+    stroke,
+    strokeWidth,
+    opacity,
+    styleRules,
+    resolveRuleValue,
     effectiveSelectionHook: setup.effectiveSelectionHook,
-    resolvedSelection: setup.resolvedSelection,
+    resolvedSelection: setup.resolvedSelection
   })
 
   const defaultTooltipContent = useMemo(
-    () => buildOrdinalTooltip({
-      categoryAccessor: groupBy,
-      valueAccessor,
-      groupAccessor: categoryAccessor,
-      valueFormat,
-    }),
+    () =>
+      buildOrdinalTooltip({
+        categoryAccessor: groupBy,
+        valueAccessor,
+        groupAccessor: categoryAccessor,
+        valueFormat
+      }),
     [groupBy, categoryAccessor, valueAccessor, valueFormat]
   )
 
   const validationError = validateArrayData({
-    componentName: "GroupedBarChart", data: data,
-    accessors: { categoryAccessor, valueAccessor }, requiredProps: { groupBy },
+    componentName: "GroupedBarChart",
+    data: data,
+    accessors: { categoryAccessor, valueAccessor },
+    requiredProps: { groupBy }
   })
 
   const { effectiveLegendProps, effectiveMargin } = useOrdinalStreaming({
-    ref, frameRef,
-    setup,
+    ref,
+    frameRef,
+    setup
   })
 
   // Loading / empty state — returned only after every hook above has run, so
@@ -232,7 +294,10 @@ export const GroupedBarChart = forwardRef(function GroupedBarChart<TDatum extend
   // Normalize once (memoized by the raw prop), before the early returns, so a
   // fresh gradient identity per render can't trip PipelineStore's by-reference
   // config comparison (rules-of-hooks: must precede any early return).
-  const normalizedGradientFill = useMemo(() => normalizeGradient(gradientFill), [gradientFill])
+  const normalizedGradientFill = useMemo(
+    () => normalizeGradient(gradientFill),
+    [gradientFill]
+  )
 
   if (setup.earlyReturn) return setup.earlyReturn
 
@@ -262,26 +327,57 @@ export const GroupedBarChart = forwardRef(function GroupedBarChart<TDatum extend
     ...(categoryFormat && { oFormat: categoryFormat }),
     showGrid,
     ...effectiveLegendProps,
-    ...buildBaseMetadataProps({ title, description, summary, accessibleTable, className, animate: props.animate, maxDevicePixelRatio: props.maxDevicePixelRatio, axisExtent: props.axisExtent, autoPlaceAnnotations: props.autoPlaceAnnotations }),
+    ...buildBaseMetadataProps({
+      title,
+      description,
+      summary,
+      accessibleTable,
+      className,
+      animate: props.animate,
+      maxDevicePixelRatio: props.maxDevicePixelRatio,
+      axisExtent: props.axisExtent,
+      autoPlaceAnnotations: props.autoPlaceAnnotations
+    }),
     ...buildTooltipProps({ tooltip, defaultTooltipContent }),
     ...buildCustomBehaviorProps({
-      linkedHover, selection, onObservation, onClick, hoverHighlight,
+      linkedHover,
+      selection,
+      onObservation,
+      onClick,
+      hoverHighlight,
       mobileInteraction: setup.mobileInteraction,
       customHoverBehavior: setup.customHoverBehavior,
-      customClickBehavior: setup.customClickBehavior,
+      customClickBehavior: setup.customClickBehavior
     }),
     ...(annotations && annotations.length > 0 && { annotations }),
     ...(valueExtent && { rExtent: valueExtent }),
     // frameProps spread last for escape hatch, but pieceStyle excluded to prevent
     // clobbering the HOC's color-resolved, selection-wrapped style function.
-    ...Object.fromEntries(Object.entries(frameProps).filter(([k]) => k !== "pieceStyle")),
+    ...Object.fromEntries(
+      Object.entries(frameProps).filter(([k]) => k !== "pieceStyle")
+    )
   }
 
-  if (validationError) return <ChartError componentName="GroupedBarChart" message={validationError} width={width} height={height} />
+  if (validationError)
+    return (
+      <ChartError
+        componentName="GroupedBarChart"
+        message={validationError}
+        width={width}
+        height={height}
+      />
+    )
 
-  return <SafeRender componentName="GroupedBarChart" width={width} height={height}><StreamOrdinalFrame ref={frameRef} {...streamProps} /></SafeRender>
+  return (
+    <SafeRender componentName="GroupedBarChart" width={width} height={height}>
+      <StreamOrdinalFrame ref={frameRef} {...streamProps} />
+    </SafeRender>
+  )
 }) as unknown as {
-  <TDatum extends Datum = Datum>(props: GroupedBarChartProps<TDatum> & React.RefAttributes<RealtimeFrameHandle>): React.ReactElement | null
+  <TDatum extends Datum = Datum>(
+    props: GroupedBarChartProps<TDatum> &
+      React.RefAttributes<RealtimeFrameHandle>
+  ): React.ReactElement | null
   displayName?: string
 }
 GroupedBarChart.displayName = "GroupedBarChart"

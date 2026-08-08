@@ -17,7 +17,10 @@ function makeEdges(n: number): RealtimeEdge[] {
   const out: RealtimeEdge[] = []
   for (let i = 0; i < n; i++) {
     out.push({
-      source: "a", target: "b", value: 1, bezier: STRAIGHT
+      source: "a",
+      target: "b",
+      value: 1,
+      bezier: STRAIGHT
     } as unknown as RealtimeEdge)
   }
   return out
@@ -59,7 +62,9 @@ describe("ParticlePool", () => {
 
   it("clear() restores all slots to free", () => {
     const pool = new ParticlePool(3)
-    pool.spawn(0); pool.spawn(0); pool.spawn(0)
+    pool.spawn(0)
+    pool.spawn(0)
+    pool.spawn(0)
     pool.clear()
     expect(pool.spawn(0)).not.toBeNull()
     expect(pool.spawn(0)).not.toBeNull()
@@ -95,7 +100,9 @@ describe("ParticlePool", () => {
 
   it("countForEdge counts only matching active particles", () => {
     const pool = new ParticlePool(5)
-    pool.spawn(0); pool.spawn(0); pool.spawn(1)
+    pool.spawn(0)
+    pool.spawn(0)
+    pool.spawn(1)
     expect(pool.countForEdge(0)).toBe(2)
     expect(pool.countForEdge(1)).toBe(1)
     expect(pool.countForEdge(2)).toBe(0)

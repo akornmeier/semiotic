@@ -50,12 +50,20 @@ describe("NetworkCanvasHitTester — findNearestNetworkNode", () => {
 
     it("prefers the closer circle when nodes overlap", () => {
       const c1: NetworkCircleNode = {
-        type: "circle", cx: 100, cy: 100, r: 20,
-        style: { fill: "red" }, datum: { id: "far" }
+        type: "circle",
+        cx: 100,
+        cy: 100,
+        r: 20,
+        style: { fill: "red" },
+        datum: { id: "far" }
       }
       const c2: NetworkCircleNode = {
-        type: "circle", cx: 115, cy: 100, r: 20,
-        style: { fill: "blue" }, datum: { id: "near" }
+        type: "circle",
+        cx: 115,
+        cy: 100,
+        r: 20,
+        style: { fill: "blue" },
+        datum: { id: "near" }
       }
       // Point at (120, 100): closer to c2
       const result = findNearestNetworkNode([c1, c2], [], 120, 100)
@@ -104,12 +112,22 @@ describe("NetworkCanvasHitTester — findNearestNetworkNode", () => {
 
     it("prefers the smallest rect for nested treemap cells", () => {
       const big: NetworkRectNode = {
-        type: "rect", x: 0, y: 0, w: 200, h: 200,
-        style: { fill: "#aaa" }, datum: { id: "parent" }
+        type: "rect",
+        x: 0,
+        y: 0,
+        w: 200,
+        h: 200,
+        style: { fill: "#aaa" },
+        datum: { id: "parent" }
       }
       const small: NetworkRectNode = {
-        type: "rect", x: 50, y: 50, w: 40, h: 40,
-        style: { fill: "#bbb" }, datum: { id: "child" }
+        type: "rect",
+        x: 50,
+        y: 50,
+        w: 40,
+        h: 40,
+        style: { fill: "#bbb" },
+        datum: { id: "child" }
       }
       // Point inside both: should prefer smallest area
       const result = findNearestNetworkNode([big, small], [], 60, 60)
@@ -281,7 +299,11 @@ describe("NetworkCanvasHitTester — findNearestNetworkNode", () => {
         const re = /([ML])\s*(-?\d+(?:\.\d+)?)[\s,]+(-?\d+(?:\.\d+)?)/g
         let m: RegExpExecArray | null
         while ((m = re.exec(d)) !== null) {
-          cmds.push({ kind: m[1] as "M" | "L", x: parseFloat(m[2]), y: parseFloat(m[3]) })
+          cmds.push({
+            kind: m[1] as "M" | "L",
+            x: parseFloat(m[2]),
+            y: parseFloat(m[3])
+          })
         }
         return cmds
       }
@@ -289,32 +311,54 @@ describe("NetworkCanvasHitTester — findNearestNetworkNode", () => {
         // Standard even-odd ray cast.
         let inside = false
         for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
-          const xi = pts[i].x, yi = pts[i].y
-          const xj = pts[j].x, yj = pts[j].y
-          const intersect = ((yi > y) !== (yj > y)) &&
-            (x < ((xj - xi) * (y - yi)) / ((yj - yi) || 1e-12) + xi)
+          const xi = pts[i].x,
+            yi = pts[i].y
+          const xj = pts[j].x,
+            yj = pts[j].y
+          const intersect =
+            yi > y !== yj > y &&
+            x < ((xj - xi) * (y - yi)) / (yj - yi || 1e-12) + xi
           if (intersect) inside = !inside
         }
         return inside
       }
-      function pointToSegmentDist(px: number, py: number, ax: number, ay: number, bx: number, by: number): number {
-        const dx = bx - ax, dy = by - ay
+      function pointToSegmentDist(
+        px: number,
+        py: number,
+        ax: number,
+        ay: number,
+        bx: number,
+        by: number
+      ): number {
+        const dx = bx - ax,
+          dy = by - ay
         const l2 = dx * dx + dy * dy
         if (l2 === 0) return Math.hypot(px - ax, py - ay)
         let t = ((px - ax) * dx + (py - ay) * dy) / l2
         t = Math.max(0, Math.min(1, t))
         return Math.hypot(px - (ax + t * dx), py - (ay + t * dy))
       }
-      function pointNearStroke(pts: Cmd[], x: number, y: number, lineWidth: number): boolean {
+      function pointNearStroke(
+        pts: Cmd[],
+        x: number,
+        y: number,
+        lineWidth: number
+      ): boolean {
         const half = lineWidth / 2
         for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
-          if (pointToSegmentDist(x, y, pts[j].x, pts[j].y, pts[i].x, pts[i].y) <= half) return true
+          if (
+            pointToSegmentDist(x, y, pts[j].x, pts[j].y, pts[i].x, pts[i].y) <=
+            half
+          )
+            return true
         }
         return false
       }
       class FakePath2D {
         _pts: Cmd[]
-        constructor(d: string) { this._pts = parsePolygon(d) }
+        constructor(d: string) {
+          this._pts = parsePolygon(d)
+        }
       }
       const g = globalThis as unknown as { Path2D?: typeof Path2D }
       const origPath2D = g.Path2D
@@ -322,10 +366,21 @@ describe("NetworkCanvasHitTester — findNearestNetworkNode", () => {
       g.Path2D = FakePath2D as unknown as typeof Path2D
       const stubCtx = {
         lineWidth: 1,
-        isPointInPath(path: { _pts: Cmd[] }, x: number, y: number) { return pointInPolygon(path._pts, x, y) },
-        isPointInStroke(this: { lineWidth: number }, path: { _pts: Cmd[] }, x: number, y: number) { return pointNearStroke(path._pts, x, y, this.lineWidth) },
+        isPointInPath(path: { _pts: Cmd[] }, x: number, y: number) {
+          return pointInPolygon(path._pts, x, y)
+        },
+        isPointInStroke(
+          this: { lineWidth: number },
+          path: { _pts: Cmd[] },
+          x: number,
+          y: number
+        ) {
+          return pointNearStroke(path._pts, x, y, this.lineWidth)
+        }
       } as unknown as CanvasRenderingContext2D
-      HTMLCanvasElement.prototype.getContext = function () { return stubCtx } as unknown as HTMLCanvasElement["getContext"]
+      HTMLCanvasElement.prototype.getContext = function () {
+        return stubCtx
+      } as unknown as HTMLCanvasElement["getContext"]
       return () => {
         g.Path2D = origPath2D
         HTMLCanvasElement.prototype.getContext = origGetContext
@@ -343,12 +398,22 @@ describe("NetworkCanvasHitTester — findNearestNetworkNode", () => {
       const restore = installGeometryFakes()
       try {
         vi.resetModules()
-        const { findNearestNetworkNode: hitTest } = await import("./NetworkCanvasHitTester")
+        const { findNearestNetworkNode: hitTest } =
+          await import("./NetworkCanvasHitTester")
         const band: NetworkBezierEdge = {
           type: "bezier",
           pathD: PROCESS_SANKEY_BAND_PATH,
-          style: { fill: "#abc", fillOpacity: 0.86, stroke: "#abc", strokeWidth: 0.5 },
-          datum: { __kind: "band", data: { id: "A" }, id: "A" } as unknown as Record<string, unknown>,
+          style: {
+            fill: "#abc",
+            fillOpacity: 0.86,
+            stroke: "#abc",
+            strokeWidth: 0.5
+          },
+          datum: {
+            __kind: "band",
+            data: { id: "A" },
+            id: "A"
+          } as unknown as Record<string, unknown>
         }
         // (150, 100) is in the centre of the band, far from any edge — the
         // user's "body of the node" case. Must register as a body hit
@@ -368,12 +433,17 @@ describe("NetworkCanvasHitTester — findNearestNetworkNode", () => {
       const restore = installGeometryFakes()
       try {
         vi.resetModules()
-        const { findNearestNetworkNode: hitTest } = await import("./NetworkCanvasHitTester")
+        const { findNearestNetworkNode: hitTest } =
+          await import("./NetworkCanvasHitTester")
         const band: NetworkBezierEdge = {
           type: "bezier",
           pathD: PROCESS_SANKEY_BAND_PATH,
           style: { fill: "#abc", stroke: "#abc", strokeWidth: 0.5 },
-          datum: { __kind: "band", data: { id: "A" }, id: "A" } as unknown as Record<string, unknown>,
+          datum: {
+            __kind: "band",
+            data: { id: "A" },
+            id: "A"
+          } as unknown as Record<string, unknown>
         }
         // 3px above the top edge — outside the polygon, within stroke
         // tolerance (lineWidth 10 → 5px on each side).
@@ -389,12 +459,17 @@ describe("NetworkCanvasHitTester — findNearestNetworkNode", () => {
       const restore = installGeometryFakes()
       try {
         vi.resetModules()
-        const { findNearestNetworkNode: hitTest } = await import("./NetworkCanvasHitTester")
+        const { findNearestNetworkNode: hitTest } =
+          await import("./NetworkCanvasHitTester")
         const band: NetworkBezierEdge = {
           type: "bezier",
           pathD: PROCESS_SANKEY_BAND_PATH,
           style: { fill: "#abc", stroke: "#abc", strokeWidth: 0.5 },
-          datum: { __kind: "band", data: { id: "A" }, id: "A" } as unknown as Record<string, unknown>,
+          datum: {
+            __kind: "band",
+            data: { id: "A" },
+            id: "A"
+          } as unknown as Record<string, unknown>
         }
         const hit = hitTest([], [band], 150, 200)
         expect(hit).toBeNull()
@@ -440,7 +515,7 @@ describe("NetworkCanvasHitTester — findNearestNetworkNode", () => {
       const stubCtx = {
         isPointInPath: () => true,
         isPointInStroke: () => false,
-        lineWidth: 1,
+        lineWidth: 1
       } as unknown as CanvasRenderingContext2D
       HTMLCanvasElement.prototype.getContext = function () {
         return stubCtx
@@ -448,7 +523,8 @@ describe("NetworkCanvasHitTester — findNearestNetworkNode", () => {
       // Reimport with stubs in place so module-level `_hitCanvas`/`_hitCtx`
       // capture the stubbed factories.
       vi.resetModules()
-      const { findNearestNetworkNode: hitTest } = await import("./NetworkCanvasHitTester")
+      const { findNearestNetworkNode: hitTest } =
+        await import("./NetworkCanvasHitTester")
       try {
         const processSankeyBezier: NetworkBezierEdge = {
           type: "bezier",
@@ -456,7 +532,11 @@ describe("NetworkCanvasHitTester — findNearestNetworkNode", () => {
           style: { fill: "#ccc" },
           // ProcessSankey-style payload: no source/target node refs,
           // no y0/y1 numbers — just a marker, the user datum, and an id.
-          datum: { __kind: "band", data: { id: "n1" }, id: "n1" } as unknown as Record<string, unknown>,
+          datum: {
+            __kind: "band",
+            data: { id: "n1" },
+            id: "n1"
+          } as unknown as Record<string, unknown>
         }
         const result = hitTest([], [processSankeyBezier], 5, 5)
         expect(result).not.toBeNull()
@@ -477,12 +557,21 @@ describe("NetworkCanvasHitTester — findNearestNetworkNode", () => {
   describe("node vs edge priority", () => {
     it("prefers node hits over edge hits", () => {
       const circle: NetworkCircleNode = {
-        type: "circle", cx: 200, cy: 100, r: 10,
-        style: { fill: "red" }, datum: { id: "node1" }
+        type: "circle",
+        cx: 200,
+        cy: 100,
+        r: 10,
+        style: { fill: "red" },
+        datum: { id: "node1" }
       }
       const lineEdge: NetworkLineEdge = {
-        type: "line", x1: 190, y1: 100, x2: 210, y2: 100,
-        style: { stroke: "#999" }, datum: { source: "A", target: "B" }
+        type: "line",
+        x1: 190,
+        y1: 100,
+        x2: 210,
+        y2: 100,
+        style: { stroke: "#999" },
+        datum: { source: "A", target: "B" }
       }
       // Both the circle and line overlap at (200, 100)
       const result = findNearestNetworkNode([circle], [lineEdge], 200, 100)
@@ -523,7 +612,15 @@ describe("NetworkCanvasHitTester — findNearestNetworkNode", () => {
       for (let px = 0; px <= 520; px += 7) {
         for (let py = 0; py <= 520; py += 11) {
           const linear = findNearestNetworkNode(circles, [], px, py, 30)
-          const indexed = findNearestNetworkNode(circles, [], px, py, 30, qt, maxR)
+          const indexed = findNearestNetworkNode(
+            circles,
+            [],
+            px,
+            py,
+            30,
+            qt,
+            maxR
+          )
           // Same hit-or-miss verdict everywhere.
           expect(indexed?.datum?.id ?? null).toBe(linear?.datum?.id ?? null)
           if (linear && indexed) {
@@ -544,5 +641,4 @@ describe("NetworkCanvasHitTester — findNearestNetworkNode", () => {
       expect(a?.datum?.id).toBe(b?.datum?.id)
     })
   })
-
 })

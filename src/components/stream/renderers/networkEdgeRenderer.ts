@@ -13,9 +13,11 @@ import { resolveCanvasFill } from "./canvasRenderHelpers"
  * actually changes. Shared between the renderer and hit tester via the
  * `_cachedPath2D` / `_cachedPath2DSource` fields on edge nodes.
  */
-function getOrBuildEdgePath2D(
-  edge: { pathD: string; _cachedPath2D?: Path2D; _cachedPath2DSource?: string }
-): Path2D {
+function getOrBuildEdgePath2D(edge: {
+  pathD: string
+  _cachedPath2D?: Path2D
+  _cachedPath2DSource?: string
+}): Path2D {
   if (edge._cachedPath2D && edge._cachedPath2DSource === edge.pathD) {
     return edge._cachedPath2D
   }
@@ -69,9 +71,15 @@ function renderBezierEdge(
     const grad = edge._gradient
     if (grad) {
       // Gradient fill for stub circular edges
-      const gradient = ctx.createLinearGradient(grad.x0, grad.y0 ?? 0, grad.x1, grad.y1 ?? 0)
+      const gradient = ctx.createLinearGradient(
+        grad.x0,
+        grad.y0 ?? 0,
+        grad.x1,
+        grad.y1 ?? 0
+      )
       const baseAlpha = edge.style.fillOpacity ?? edge.style.opacity ?? 0.5
-      const rawColor = typeof edge.style.fill === "string" ? edge.style.fill : "#999"
+      const rawColor =
+        typeof edge.style.fill === "string" ? edge.style.fill : "#999"
       const color = resolveCSSColor(ctx, rawColor) || rawColor
       gradient.addColorStop(0, grad.from === 1 ? color : "transparent")
       gradient.addColorStop(1, grad.to === 1 ? color : "transparent")
@@ -86,7 +94,8 @@ function renderBezierEdge(
 
   // Stroke the band outline
   if (edge.style.stroke && edge.style.stroke !== "none") {
-    ctx.strokeStyle = resolveCSSColor(ctx, edge.style.stroke) || edge.style.stroke
+    ctx.strokeStyle =
+      resolveCSSColor(ctx, edge.style.stroke) || edge.style.stroke
     ctx.lineWidth = edge.style.strokeWidth ?? 0.5
     ctx.globalAlpha = (edge.style.opacity ?? 1) * 0.5
     ctx.stroke(path)
@@ -155,7 +164,8 @@ function renderRibbonEdge(
   }
 
   if (edge.style.stroke && edge.style.stroke !== "none") {
-    ctx.strokeStyle = resolveCSSColor(ctx, edge.style.stroke) || edge.style.stroke
+    ctx.strokeStyle =
+      resolveCSSColor(ctx, edge.style.stroke) || edge.style.stroke
     ctx.lineWidth = edge.style.strokeWidth ?? 0.5
     ctx.globalAlpha = (edge.style.opacity ?? 1) * 0.3
     ctx.stroke(path)

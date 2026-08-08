@@ -80,7 +80,7 @@ export function createEdgeStyleFn({
   colorScale,
   nodeStyleFn,
   edgeOpacity,
-  baseStyle = {},
+  baseStyle = {}
 }: {
   edgeColorBy: "source" | "target" | "gradient" | ((d: Datum) => string)
   colorBy: Accessor<string> | undefined
@@ -92,7 +92,7 @@ export function createEdgeStyleFn({
   return (d: Datum) => {
     const style: Record<string, string | number> = {
       fillOpacity: edgeOpacity,
-      ...baseStyle,
+      ...baseStyle
     }
 
     if (typeof edgeColorBy === "function") {

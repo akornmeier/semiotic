@@ -22,7 +22,11 @@ export interface ProcessSankeyOrderingOptions {
   padding: number
   valueScale: number
   groupPadding?: number
-  laneOrder?: "insertion" | "crossing-min" | "inside-out" | "crossing-min+inside-out"
+  laneOrder?:
+    | "insertion"
+    | "crossing-min"
+    | "inside-out"
+    | "crossing-min+inside-out"
   ribbonLane?: ProcessSankeyRibbonLane
   domain?: [number, number]
   /** Placement used when scoring pixel/transit cost. */

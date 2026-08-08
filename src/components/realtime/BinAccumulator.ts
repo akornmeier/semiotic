@@ -25,7 +25,12 @@ export function computeBins(
 
     let bin = bins.get(binStart)
     if (!bin) {
-      bin = { start: binStart, end: binStart + binSize, total: 0, categories: new Map() }
+      bin = {
+        start: binStart,
+        end: binStart + binSize,
+        total: 0,
+        categories: new Map()
+      }
       bins.set(binStart, bin)
     }
 

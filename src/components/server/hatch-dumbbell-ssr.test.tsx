@@ -24,20 +24,35 @@ import { isHatchFill } from "../charts/shared/hatchFill"
 
 describe("createHatchPattern SSR fallback", () => {
   it("returns a HatchFill descriptor when no canvas is available", () => {
-    const h = createHatchPattern({ background: "transparent", stroke: "#6C4EE8", spacing: 6, angle: 45 })
+    const h = createHatchPattern({
+      background: "transparent",
+      stroke: "#6C4EE8",
+      spacing: 6,
+      angle: 45
+    })
     expect(isHatchFill(h)).toBe(true)
-    expect(h).toMatchObject({ type: "hatch", stroke: "#6C4EE8", spacing: 6, angle: 45 })
+    expect(h).toMatchObject({
+      type: "hatch",
+      stroke: "#6C4EE8",
+      spacing: 6,
+      angle: 45
+    })
   })
 
   it("a swimlane pieceStyle using createHatchPattern renders an SSR <pattern>", () => {
     // Mirror how a downstream thin-bar computes the hatch once and reuses it in
     // pieceStyle — the exact path that used to collapse to a solid fill in SSR.
     const fill = "#6C4EE8"
-    const hatch = createHatchPattern({ background: "transparent", stroke: fill, spacing: 6, angle: 45 })
+    const hatch = createHatchPattern({
+      background: "transparent",
+      stroke: fill,
+      spacing: 6,
+      angle: 45
+    })
     const svg = renderChart("SwimlaneChart", {
       data: [
         { category: "progress", segment: "Used", value: 60 },
-        { category: "progress", segment: "Available", value: 40 },
+        { category: "progress", segment: "Available", value: 40 }
       ],
       categoryAccessor: "category",
       subcategoryAccessor: "segment",
@@ -51,8 +66,8 @@ describe("createHatchPattern SSR fallback", () => {
       height: 40,
       frameProps: {
         pieceStyle: (d: Record<string, unknown>) =>
-          d.segment === "Available" ? { fill: hatch ?? fill } : { fill },
-      },
+          d.segment === "Available" ? { fill: hatch ?? fill } : { fill }
+      }
     })
     expect(svg).toContain("<pattern")
     expect(svg).toMatch(/fill="url\(#/)
@@ -65,13 +80,13 @@ describe("CandlestickChart range mode SSR", () => {
       data: [
         { t: 1, high: 80, low: 40 },
         { t: 2, high: 90, low: 50 },
-        { t: 3, high: 70, low: 30 },
+        { t: 3, high: 70, low: 30 }
       ],
       xAccessor: "t",
       highAccessor: "high",
       lowAccessor: "low",
       width: 400,
-      height: 240,
+      height: 240
     })
     // Two bulbs per point (high + low), zero candlestick body rects.
     expect((svg.match(/<circle/g) ?? []).length).toBe(6)
@@ -81,7 +96,7 @@ describe("CandlestickChart range mode SSR", () => {
     const svg = renderChart("CandlestickChart", {
       data: [
         { t: 1, open: 50, close: 70, high: 80, low: 40 },
-        { t: 2, open: 70, close: 60, high: 90, low: 50 },
+        { t: 2, open: 70, close: 60, high: 90, low: 50 }
       ],
       xAccessor: "t",
       openAccessor: "open",
@@ -89,7 +104,7 @@ describe("CandlestickChart range mode SSR", () => {
       highAccessor: "high",
       lowAccessor: "low",
       width: 400,
-      height: 240,
+      height: 240
     })
     // OHLC mode: body rects, no dumbbell bulbs.
     expect((svg.match(/<circle/g) ?? []).length).toBe(0)

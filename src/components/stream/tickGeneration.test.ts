@@ -29,14 +29,16 @@ describe("scaleTime tick generation", () => {
     const ticks = scale.ticks(8)
 
     // Ticks should span at least 2 different months
-    const months = new Set(ticks.map(t => t.getMonth()))
+    const months = new Set(ticks.map((t) => t.getMonth()))
     expect(months.size).toBeGreaterThanOrEqual(2)
   })
 
   it("scaleTime created from timestamps generates Date ticks", () => {
     const start = new Date(2024, 0, 1).getTime()
     const end = new Date(2024, 2, 31).getTime()
-    const scale = scaleTime().domain([new Date(start), new Date(end)]).range([0, 500])
+    const scale = scaleTime()
+      .domain([new Date(start), new Date(end)])
+      .range([0, 500])
     const ticks = scale.ticks(8)
 
     expect(ticks.length).toBeGreaterThan(2)
@@ -49,13 +51,17 @@ describe("makeScale time type", () => {
     const start = new Date(2024, 0, 1).getTime()
     const end = new Date(2024, 2, 31).getTime()
     // This is how PipelineStore.makeScale creates the time scale
-    const scale = scaleTime().domain([new Date(start), new Date(end)]).range([0, 500])
+    const scale = scaleTime()
+      .domain([new Date(start), new Date(end)])
+      .range([0, 500])
     const ticks = scale.ticks(8)
 
     expect(ticks.length).toBeGreaterThan(2)
     expect(ticks[0]).toBeInstanceOf(Date)
     // Can be used with tickFormat(d => new Date(d).toLocaleString(...))
-    const formatted = ticks.map(t => `${t.toLocaleString("en", { month: "short" })} ${t.getDate()}`)
+    const formatted = ticks.map(
+      (t) => `${t.toLocaleString("en", { month: "short" })} ${t.getDate()}`
+    )
     expect(formatted[0]).not.toContain("Dec 31")
   })
 })
@@ -70,8 +76,11 @@ describe("label width estimation vs autoRotate", () => {
       label: "Wednesday, January 15, 2024" // 28 chars
     }))
 
-    const maxLabelWidth = ticks.reduce((max, c) =>
-      Math.max(max, typeof c.label === "string" ? c.label.length * 6.5 : 60), 0)
+    const maxLabelWidth = ticks.reduce(
+      (max, c) =>
+        Math.max(max, typeof c.label === "string" ? c.label.length * 6.5 : 60),
+      0
+    )
     const minPx = Math.max(55, maxLabelWidth + 8)
 
     // 28 * 6.5 = 182, minPx = 190

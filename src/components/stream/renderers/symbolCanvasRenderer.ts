@@ -68,7 +68,8 @@ function paintSymbol(
 
   if (node.style.stroke && node.style.stroke !== "none") {
     ctx.globalAlpha = baseAlpha * nodeAlpha
-    ctx.strokeStyle = resolveCSSColor(ctx, node.style.stroke) || node.style.stroke
+    ctx.strokeStyle =
+      resolveCSSColor(ctx, node.style.stroke) || node.style.stroke
     ctx.lineWidth = node.style.strokeWidth ?? 1
     ctx.stroke(path)
   }

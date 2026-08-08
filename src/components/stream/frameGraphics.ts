@@ -6,9 +6,13 @@ export function resolveFrameGraphics<S>(
   graphics: FrameGraphicsProp<S> | undefined,
   size: number[],
   margin: FrameGraphicsContext<S>["margin"],
-  scales: S | null,
+  scales: S | null
 ): ReactNode {
   return typeof graphics === "function"
-    ? (graphics as (context: FrameGraphicsContext<S>) => ReactNode)({ size, margin, scales })
+    ? (graphics as (context: FrameGraphicsContext<S>) => ReactNode)({
+        size,
+        margin,
+        scales
+      })
     : graphics
 }

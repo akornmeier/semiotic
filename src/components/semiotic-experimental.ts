@@ -87,12 +87,8 @@ export type {
 // onto capabilities → state → validated execution. Kept experimental while
 // both the protocol and an external integration settle.
 export * from "./semiotic-experimental-vacp"
-export {
-  SemioticVACPBridge as unstable_SemioticVACPBridge
-} from "./ai/SemioticVACPBridge"
-export type {
-  SemioticVACPBridgeProps as UnstableSemioticVACPBridgeProps
-} from "./ai/SemioticVACPBridge"
+export { SemioticVACPBridge as unstable_SemioticVACPBridge } from "./ai/SemioticVACPBridge"
+export type { SemioticVACPBridgeProps as UnstableSemioticVACPBridgeProps } from "./ai/SemioticVACPBridge"
 
 // ── IDID portability spec (v0.1) ────────────────────────────────────────────
 // The library-neutral schema surface that carries the IDID primitives —
@@ -129,7 +125,7 @@ export type {
   PortabilityStatus as UnstablePortabilityStatus,
   ToVegaLiteOptions as UnstableToVegaLiteOptions,
   VegaLiteExportResult as UnstableVegaLiteExportResult,
-  VegaLiteImportResult as UnstableVegaLiteImportResult,
+  VegaLiteImportResult as UnstableVegaLiteImportResult
 } from "./data/portability"
 // Observable Plot → ChartConfig adapter (§5.1). A sibling to the stable
 // `fromVegaLite`, staged behind `unstable_` while the imperative-JS → declarative
@@ -179,17 +175,13 @@ export {
   physicsCanvasColorWithAlpha as unstable_physicsCanvasColorWithAlpha,
   resolvePhysicsCanvasTheme as unstable_resolvePhysicsCanvasTheme
 } from "./stream/physics/PhysicsCanvasTheme"
-export {
-  buildPhysicsSettledEvidence as unstable_buildPhysicsSettledEvidence
-} from "./stream/physics/PhysicsEvidence"
+export { buildPhysicsSettledEvidence as unstable_buildPhysicsSettledEvidence } from "./stream/physics/PhysicsEvidence"
 export {
   buildPhysicsSettledScene as unstable_buildPhysicsSettledScene,
   physicsBodiesToXYSceneNodes as unstable_physicsBodiesToXYSceneNodes,
   physicsBodyToXYSceneNode as unstable_physicsBodyToXYSceneNode
 } from "./stream/physics/PhysicsSettledScene"
-export {
-  renderPhysicsSettledSVG as unstable_renderPhysicsSettledSVG
-} from "./stream/physics/PhysicsSettledSVG"
+export { renderPhysicsSettledSVG as unstable_renderPhysicsSettledSVG } from "./stream/physics/PhysicsSettledSVG"
 export {
   collidersFromPhysicsAnnotations as unstable_collidersFromPhysicsAnnotations,
   resolvePhysicsBodyAnnotations as unstable_resolvePhysicsBodyAnnotations,
@@ -205,19 +197,13 @@ export {
   collidersFromXScaleBins as unstable_collidersFromXScaleBins,
   schedulePhysicsSpawns as unstable_schedulePhysicsSpawns
 } from "./stream/physics/PhysicsPipelineStore"
-export {
-  evaluatePhysicsBodyBudget as unstable_evaluatePhysicsBodyBudget
-} from "./stream/physics/PhysicsBodyBudget"
+export { evaluatePhysicsBodyBudget as unstable_evaluatePhysicsBodyBudget } from "./stream/physics/PhysicsBodyBudget"
 export {
   PhysicsSedimentAccumulator as unstable_PhysicsSedimentAccumulator,
   sedimentHeightfield as unstable_sedimentHeightfield
 } from "./stream/physics/PhysicsSediment"
-export {
-  StreamPhysicsFrame as unstable_StreamPhysicsFrame
-} from "./stream/physics/StreamPhysicsFrame"
-export {
-  PhysicsCustomChart as unstable_PhysicsCustomChart
-} from "./charts/physics/PhysicsCustomChart"
+export { StreamPhysicsFrame as unstable_StreamPhysicsFrame } from "./stream/physics/StreamPhysicsFrame"
+export { PhysicsCustomChart as unstable_PhysicsCustomChart } from "./charts/physics/PhysicsCustomChart"
 export {
   buildPhysicsNavigationTree as unstable_buildPhysicsNavigationTree,
   buildPhysicsSettledProjection as unstable_buildPhysicsSettledProjection,
@@ -272,9 +258,7 @@ export type {
   PhysicsColliderShape as UnstablePhysicsColliderShape,
   PhysicsColliderSpec as UnstablePhysicsColliderSpec
 } from "./stream/physics/PhysicsKernel"
-export type {
-  PhysicsCanvasTheme as UnstablePhysicsCanvasTheme
-} from "./stream/physics/PhysicsCanvasTheme"
+export type { PhysicsCanvasTheme as UnstablePhysicsCanvasTheme } from "./stream/physics/PhysicsCanvasTheme"
 export type {
   PhysicsBodySelection as UnstablePhysicsBodySelection,
   PhysicsBodyStyleContext as UnstablePhysicsBodyStyleContext,
@@ -290,9 +274,7 @@ export type {
   PhysicsCustomLayoutResult as UnstablePhysicsCustomLayoutResult,
   PhysicsCustomSpawnDatumResult as UnstablePhysicsCustomSpawnDatumResult
 } from "./charts/physics/PhysicsCustomChart"
-export type {
-  PhysicsExecution as UnstablePhysicsExecution
-} from "./stream/physics/PhysicsWorkerProtocol"
+export type { PhysicsExecution as UnstablePhysicsExecution } from "./stream/physics/PhysicsWorkerProtocol"
 export type {
   PhysicsAnnotationAxis as UnstablePhysicsAnnotationAxis,
   PhysicsAnnotationColliderOptions as UnstablePhysicsAnnotationColliderOptions,

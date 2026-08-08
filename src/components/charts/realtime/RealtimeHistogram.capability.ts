@@ -9,24 +9,30 @@ export const RealtimeHistogramCapability: StreamChartCapability = {
     if (!schema.fields.some((f) => f.kind === "date" || f.role === "x")) {
       return "needs a time field"
     }
-    if (!schema.fields.some((f) => f.kind === "numeric" || f.role === "value")) {
+    if (
+      !schema.fields.some((f) => f.kind === "numeric" || f.role === "value")
+    ) {
       return "needs a numeric field to bin"
     }
     return null
   },
 
   intentScores: {
-    "distribution": 5,
+    distribution: 5,
     "outlier-detection": 4,
-    "change-detection": 2,
+    "change-detection": 2
   },
 
   buildProps: (schema) => {
-    const timeField = schema.fields.find((f) => f.role === "x" || f.kind === "date")?.name
-    const valueField = schema.fields.find((f) => f.role === "value" || f.kind === "numeric")?.name
+    const timeField = schema.fields.find(
+      (f) => f.role === "x" || f.kind === "date"
+    )?.name
+    const valueField = schema.fields.find(
+      (f) => f.role === "value" || f.kind === "numeric"
+    )?.name
     return {
       timeAccessor: timeField,
-      valueAccessor: valueField,
+      valueAccessor: valueField
     }
-  },
+  }
 }

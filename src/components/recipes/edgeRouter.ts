@@ -44,7 +44,11 @@ export interface CurvedEdgeOptions {
  * quadratic side-bow so the edge stays visible. Generalizes the bespoke
  * "S-curve, with a short-hop side-bow for near-parallel pairs" router.
  */
-export function curvedEdgePath(from: Point, to: Point, opts?: CurvedEdgeOptions): string {
+export function curvedEdgePath(
+  from: Point,
+  to: Point,
+  opts?: CurvedEdgeOptions
+): string {
   const orientation = opts?.orientation ?? "vertical"
   const bend = opts?.bend ?? 0
   const minAlong = opts?.minAlong ?? 18
@@ -74,7 +78,11 @@ export function curvedEdgePath(from: Point, to: Point, opts?: CurvedEdgeOptions)
  * travel axis. The step-router alternative to {@link curvedEdgePath} for
  * dataflow/lineage diagrams that prefer rectilinear edges.
  */
-export function orthogonalEdgePath(from: Point, to: Point, opts?: { orientation?: EdgeOrientation }): string {
+export function orthogonalEdgePath(
+  from: Point,
+  to: Point,
+  opts?: { orientation?: EdgeOrientation }
+): string {
   const orientation = opts?.orientation ?? "vertical"
   if (orientation === "vertical") {
     const midY = (from.y + to.y) / 2
@@ -97,20 +105,32 @@ export interface BoxEdgeAnchorOptions {
 export function boxEdgeAnchors(
   source: CenteredBox,
   target: CenteredBox,
-  opts?: BoxEdgeAnchorOptions,
+  opts?: BoxEdgeAnchorOptions
 ): { from: Point; to: Point } {
   const orientation = opts?.orientation ?? "vertical"
   if (orientation === "vertical") {
     const down = target.cy >= source.cy
     return {
-      from: { x: source.cx, y: source.cy + (down ? source.height / 2 : -source.height / 2) },
-      to: { x: target.cx, y: target.cy + (down ? -target.height / 2 : target.height / 2) },
+      from: {
+        x: source.cx,
+        y: source.cy + (down ? source.height / 2 : -source.height / 2)
+      },
+      to: {
+        x: target.cx,
+        y: target.cy + (down ? -target.height / 2 : target.height / 2)
+      }
     }
   }
   const right = target.cx >= source.cx
   return {
-    from: { x: source.cx + (right ? source.width / 2 : -source.width / 2), y: source.cy },
-    to: { x: target.cx + (right ? -target.width / 2 : target.width / 2), y: target.cy },
+    from: {
+      x: source.cx + (right ? source.width / 2 : -source.width / 2),
+      y: source.cy
+    },
+    to: {
+      x: target.cx + (right ? -target.width / 2 : target.width / 2),
+      y: target.cy
+    }
   }
 }
 
@@ -162,7 +182,7 @@ export function cubicPoint(curve: CubicCurve, t: number): Point {
   const d = t * t * t
   return {
     x: a * curve.p0.x + b * curve.p1.x + c * curve.p2.x + d * curve.p3.x,
-    y: a * curve.p0.y + b * curve.p1.y + c * curve.p2.y + d * curve.p3.y,
+    y: a * curve.p0.y + b * curve.p1.y + c * curve.p2.y + d * curve.p3.y
   }
 }
 
@@ -178,8 +198,14 @@ export function cubicTangent(curve: CubicCurve, t: number): Point {
   const b = 6 * mt * t
   const c = 3 * t * t
   return {
-    x: a * (curve.p1.x - curve.p0.x) + b * (curve.p2.x - curve.p1.x) + c * (curve.p3.x - curve.p2.x),
-    y: a * (curve.p1.y - curve.p0.y) + b * (curve.p2.y - curve.p1.y) + c * (curve.p3.y - curve.p2.y),
+    x:
+      a * (curve.p1.x - curve.p0.x) +
+      b * (curve.p2.x - curve.p1.x) +
+      c * (curve.p3.x - curve.p2.x),
+    y:
+      a * (curve.p1.y - curve.p0.y) +
+      b * (curve.p2.y - curve.p1.y) +
+      c * (curve.p3.y - curve.p2.y)
   }
 }
 

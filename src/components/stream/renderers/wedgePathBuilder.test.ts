@@ -14,7 +14,10 @@
  * what the renderer actually depends on.
  */
 import { describe, it, expect } from "vitest"
-import { annularSectorPath, buildGaugeGradientGeometry } from "./wedgePathBuilder"
+import {
+  annularSectorPath,
+  buildGaugeGradientGeometry
+} from "./wedgePathBuilder"
 
 function countArcCommands(path: string): number {
   return (path.match(/A/g) ?? []).length
@@ -25,7 +28,7 @@ describe("annularSectorPath", () => {
     innerRadius: 60,
     outerRadius: 100,
     startAngle: 0,
-    endAngle: Math.PI / 2, // quarter sector for cleanly testable angles
+    endAngle: Math.PI / 2 // quarter sector for cleanly testable angles
   }
 
   it("emits a square sector when no roundedEnds + no cornerRadius", () => {
@@ -53,24 +56,37 @@ describe("annularSectorPath", () => {
       ...baseAnnular,
       cornerRadius: 10,
       roundStart: false,
-      roundEnd: false,
+      roundEnd: false
     })
     expect(countArcCommands(d)).toBe(2)
   })
 
   it("emits four arc commands when only start is rounded", () => {
-    const d = annularSectorPath({ ...baseAnnular, cornerRadius: 8, roundStart: true })
+    const d = annularSectorPath({
+      ...baseAnnular,
+      cornerRadius: 8,
+      roundStart: true
+    })
     // Outer arc + inner arc + 2 corner arcs (outer-start + inner-start).
     expect(countArcCommands(d)).toBe(4)
   })
 
   it("emits four arc commands when only end is rounded", () => {
-    const d = annularSectorPath({ ...baseAnnular, cornerRadius: 8, roundEnd: true })
+    const d = annularSectorPath({
+      ...baseAnnular,
+      cornerRadius: 8,
+      roundEnd: true
+    })
     expect(countArcCommands(d)).toBe(4)
   })
 
   it("emits six arc commands when both ends are rounded", () => {
-    const d = annularSectorPath({ ...baseAnnular, cornerRadius: 8, roundStart: true, roundEnd: true })
+    const d = annularSectorPath({
+      ...baseAnnular,
+      cornerRadius: 8,
+      roundStart: true,
+      roundEnd: true
+    })
     // Outer + inner arcs + 4 corner arcs (one per corner).
     expect(countArcCommands(d)).toBe(6)
   })
@@ -85,7 +101,7 @@ describe("annularSectorPath", () => {
       endAngle: Math.PI / 2,
       cornerRadius: 50,
       roundStart: true,
-      roundEnd: true,
+      roundEnd: true
     })
     // Verify the path still has 6 A commands (well-formed); a broken
     // clamp would produce a non-closed or self-intersecting path.
@@ -102,7 +118,7 @@ describe("annularSectorPath", () => {
       endAngle: 0.0175, // ~1°
       cornerRadius: 10,
       roundStart: true,
-      roundEnd: true,
+      roundEnd: true
     })
     // Fall back: should produce the square fast path (2 A's only).
     expect(countArcCommands(d)).toBe(2)
@@ -115,7 +131,7 @@ describe("annularSectorPath", () => {
       startAngle: 0,
       endAngle: 0.12, // ~6.9°, enough for one 10px cap but not two
       cornerRadius: 10,
-      roundEnd: true,
+      roundEnd: true
     })
     expect(countArcCommands(d)).toBe(4)
   })
@@ -125,7 +141,7 @@ describe("annularSectorPath", () => {
       innerRadius: 0,
       outerRadius: 100,
       startAngle: 0,
-      endAngle: Math.PI / 2,
+      endAngle: Math.PI / 2
     })
     // Pie path: M 0,0 L A...
     expect(d.startsWith("M0,0")).toBe(true)
@@ -133,7 +149,11 @@ describe("annularSectorPath", () => {
   })
 
   it("path is closed (ends with Z)", () => {
-    const d = annularSectorPath({ ...baseAnnular, cornerRadius: 8, roundStart: true })
+    const d = annularSectorPath({
+      ...baseAnnular,
+      cornerRadius: 8,
+      roundStart: true
+    })
     expect(d.endsWith("Z")).toBe(true)
   })
 })
@@ -146,13 +166,13 @@ describe("buildGaugeGradientGeometry", () => {
     endAngle: Math.PI,
     cornerRadius: 14,
     roundStart: true,
-    roundEnd: true,
+    roundEnd: true
   }
 
   it("returns one slice per color", () => {
     const { slices } = buildGaugeGradientGeometry({
       ...base,
-      colors: ["#a", "#b", "#c", "#d"],
+      colors: ["#a", "#b", "#c", "#d"]
     })
     expect(slices.map((s) => s.color)).toEqual(["#a", "#b", "#c", "#d"])
   })
@@ -174,7 +194,10 @@ describe("buildGaugeGradientGeometry", () => {
   })
 
   it("empty colors array returns no slices but still emits a clip outline", () => {
-    const { clipPath, slices } = buildGaugeGradientGeometry({ ...base, colors: [] })
+    const { clipPath, slices } = buildGaugeGradientGeometry({
+      ...base,
+      colors: []
+    })
     expect(slices).toEqual([])
     expect(clipPath).toMatch(/^M.*Z$/)
   })
@@ -182,13 +205,18 @@ describe("buildGaugeGradientGeometry", () => {
   it("clip outline honors roundStart/roundEnd flags", () => {
     // Quarter-sector cornerRadius-rounded path has more arc commands
     // than an unrounded one. Verify by counting `A` arc commands.
-    const rounded = buildGaugeGradientGeometry({ ...base, colors: ["#a"] }).clipPath
+    const rounded = buildGaugeGradientGeometry({
+      ...base,
+      colors: ["#a"]
+    }).clipPath
     const unrounded = buildGaugeGradientGeometry({
       ...base,
       roundStart: false,
       roundEnd: false,
-      colors: ["#a"],
+      colors: ["#a"]
     }).clipPath
-    expect(countArcCommands(rounded)).toBeGreaterThan(countArcCommands(unrounded))
+    expect(countArcCommands(rounded)).toBeGreaterThan(
+      countArcCommands(unrounded)
+    )
   })
 })

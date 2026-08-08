@@ -7,7 +7,4 @@ export type {
   RoughRenderMode,
   RoughRenderModeOptions
 } from "./rough/createRoughRenderMode"
-export type {
-  SceneRenderBackend,
-  SceneRenderMode
-} from "./stream/types"
+export type { SceneRenderBackend, SceneRenderMode } from "./stream/types"

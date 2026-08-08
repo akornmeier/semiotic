@@ -71,22 +71,50 @@ export function physicsProcessBoundaryColliders(
     {
       ...common,
       id: `${id}-top`,
-      shape: { type: "segment", x1: left, y1: top, x2: right, y2: top, thickness }
+      shape: {
+        type: "segment",
+        x1: left,
+        y1: top,
+        x2: right,
+        y2: top,
+        thickness
+      }
     },
     {
       ...common,
       id: `${id}-right`,
-      shape: { type: "segment", x1: right, y1: top, x2: right, y2: bottom, thickness }
+      shape: {
+        type: "segment",
+        x1: right,
+        y1: top,
+        x2: right,
+        y2: bottom,
+        thickness
+      }
     },
     {
       ...common,
       id: `${id}-bottom`,
-      shape: { type: "segment", x1: right, y1: bottom, x2: left, y2: bottom, thickness }
+      shape: {
+        type: "segment",
+        x1: right,
+        y1: bottom,
+        x2: left,
+        y2: bottom,
+        thickness
+      }
     },
     {
       ...common,
       id: `${id}-left`,
-      shape: { type: "segment", x1: left, y1: bottom, x2: left, y2: top, thickness }
+      shape: {
+        type: "segment",
+        x1: left,
+        y1: bottom,
+        x2: left,
+        y2: top,
+        thickness
+      }
     }
   ]
 }

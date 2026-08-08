@@ -12,9 +12,16 @@ let lastNetworkFrameProps = {} as CapturedNetworkFrameProps
 vi.mock("../../stream/StreamNetworkFrame", () => {
   return {
     __esModule: true,
-    default: React.forwardRef<Partial<StreamNetworkFrameHandle>, CapturedNetworkFrameProps>((props, _ref) => {
+    default: React.forwardRef<
+      Partial<StreamNetworkFrameHandle>,
+      CapturedNetworkFrameProps
+    >((props, _ref) => {
       lastNetworkFrameProps = props
-      return <div className="stream-network-frame"><svg /></div>
+      return (
+        <div className="stream-network-frame">
+          <svg />
+        </div>
+      )
     })
   }
 })
@@ -269,7 +276,7 @@ describe("SankeyDiagram", () => {
 
   describe("tooltip", () => {
     it("renders with tooltip prop without crashing", () => {
-    const customTooltip = (_d: Datum) => <div>custom tooltip</div>
+      const customTooltip = (_d: Datum) => <div>custom tooltip</div>
       const { container } = render(
         <TooltipProvider>
           <SankeyDiagram edges={sampleEdges} tooltip={customTooltip} />

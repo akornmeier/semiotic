@@ -5,7 +5,10 @@ import type {
   UpdateResultStore
 } from "./pipelineUpdateContract"
 
-export type SceneRevisionSet = Pick<RevisionSet, "sceneGeometry" | "layout" | "domain">
+export type SceneRevisionSet = Pick<
+  RevisionSet,
+  "sceneGeometry" | "layout" | "domain"
+>
 
 const EMPTY_SCENE_REVISIONS: SceneRevisionSet = {
   sceneGeometry: 0,
@@ -35,7 +38,11 @@ function signature(revisions: SceneRevisionSet): string {
 }
 
 function equal(a: SceneRevisionSet, b: SceneRevisionSet): boolean {
-  return a.sceneGeometry === b.sceneGeometry && a.layout === b.layout && a.domain === b.domain
+  return (
+    a.sceneGeometry === b.sceneGeometry &&
+    a.layout === b.layout &&
+    a.domain === b.domain
+  )
 }
 
 function latest(a: SceneRevisionSet, b: SceneRevisionSet): SceneRevisionSet {
@@ -76,7 +83,10 @@ export class SceneRevisionDiagnostics {
     this.lastObserved = latest(this.lastObserved, sceneRevisions(updateResult))
   }
 
-  beforeCompute(updateResult: UpdateResult, isTransitioning: boolean): SceneRevisionCheck {
+  beforeCompute(
+    updateResult: UpdateResult,
+    isTransitioning: boolean
+  ): SceneRevisionCheck {
     if (!IS_DEV) return NOOP_CHECK
     const revisions = latest(sceneRevisions(updateResult), this.lastObserved)
     const nextSignature = signature(revisions)
@@ -89,7 +99,10 @@ export class SceneRevisionDiagnostics {
         updateResult.changed.has("layout") ||
         updateResult.changed.has("domain"),
       wasUnconsumed,
-      warnUnconsumed: !isTransitioning && wasUnconsumed && this.lastUnconsumedWarning !== nextSignature
+      warnUnconsumed:
+        !isTransitioning &&
+        wasUnconsumed &&
+        this.lastUnconsumedWarning !== nextSignature
     }
   }
 
@@ -99,7 +112,8 @@ export class SceneRevisionDiagnostics {
     suppressDuplicateWarning: boolean
   ): void {
     if (!IS_DEV) return
-    if (computedScene && check.wasUnconsumed) this.lastConsumed = check.revisions
+    if (computedScene && check.wasUnconsumed)
+      this.lastConsumed = check.revisions
     if (check.warnUnconsumed && !computedScene) {
       console.warn(
         `[semiotic] ${this.hostName} observed scene-affecting revisions without a scene rebuild: ${check.signature}.`
@@ -135,9 +149,12 @@ export function runSceneBuild(
   store: SceneRevisionStore,
   build: () => void,
   isTransitioning = false,
-  dimsChanged = false,
+  dimsChanged = false
 ): void {
-  const check = diagnostics.beforeCompute(store.getLastUpdateResult(), isTransitioning)
+  const check = diagnostics.beforeCompute(
+    store.getLastUpdateResult(),
+    isTransitioning
+  )
   build()
   diagnostics.afterCompute(check, true, dimsChanged)
 }
@@ -157,7 +174,8 @@ export const SceneRevisionDiagnosticsObserver = memo(
     diagnostics: SceneRevisionDiagnostics
   }) {
     useEffect(() => {
-      const observe = () => diagnostics.observeUpdateResult(store.getUpdateSnapshot())
+      const observe = () =>
+        diagnostics.observeUpdateResult(store.getUpdateSnapshot())
       observe()
       return store.subscribeUpdateResult(observe)
     }, [diagnostics, store])

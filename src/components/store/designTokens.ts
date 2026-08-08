@@ -40,7 +40,11 @@ function isTokenNode(node: unknown): node is Record<string, unknown> {
 /** Walk a DTCG tree into a flat list of tokens, inheriting group `$type`. */
 function flattenDesignTokens(tokens: unknown): FlatToken[] {
   const out: FlatToken[] = []
-  const walk = (node: unknown, path: string[], inheritedType?: string): void => {
+  const walk = (
+    node: unknown,
+    path: string[],
+    inheritedType?: string
+  ): void => {
     if (!node || typeof node !== "object") return
     const obj = node as Record<string, unknown>
     const groupType = (obj.$type as string | undefined) ?? inheritedType
@@ -49,7 +53,7 @@ function flattenDesignTokens(tokens: unknown): FlatToken[] {
         path: path.join("."),
         leaf: path[path.length - 1] ?? "",
         value: obj.$value,
-        type: (obj.$type as string | undefined) ?? inheritedType,
+        type: (obj.$type as string | undefined) ?? inheritedType
       })
       return
     }
@@ -80,16 +84,39 @@ function resolveAliases(flat: FlatToken[]): FlatToken[] {
 // ── Role resolution ──────────────────────────────────────────────────────────
 
 type ColorRole =
-  | "primary" | "secondary" | "background" | "surface" | "text" | "textSecondary"
-  | "border" | "grid" | "focus" | "annotation"
-  | "success" | "danger" | "warning" | "error" | "info"
+  | "primary"
+  | "secondary"
+  | "background"
+  | "surface"
+  | "text"
+  | "textSecondary"
+  | "border"
+  | "grid"
+  | "focus"
+  | "annotation"
+  | "success"
+  | "danger"
+  | "warning"
+  | "error"
+  | "info"
 
 /** Native `semiotic.*` token key → theme color role (exact inverse of themeToTokens). */
 const NATIVE_COLOR: Record<string, ColorRole> = {
-  bg: "background", text: "text", "text-secondary": "textSecondary", grid: "grid",
-  border: "border", primary: "primary", focus: "focus", secondary: "secondary",
-  surface: "surface", annotation: "annotation",
-  success: "success", danger: "danger", warning: "warning", error: "error", info: "info",
+  bg: "background",
+  text: "text",
+  "text-secondary": "textSecondary",
+  grid: "grid",
+  border: "border",
+  primary: "primary",
+  focus: "focus",
+  secondary: "secondary",
+  surface: "surface",
+  annotation: "annotation",
+  success: "success",
+  danger: "danger",
+  warning: "warning",
+  error: "error",
+  info: "info"
 }
 
 /**
@@ -98,8 +125,14 @@ const NATIVE_COLOR: Record<string, ColorRole> = {
  * roles (textSecondary, error) are matched before their broader siblings.
  */
 const COLOR_HEURISTICS: Array<[ColorRole, RegExp]> = [
-  ["textSecondary", /^(text-?secondary|secondary-?text|muted|subtle|text-?muted|fg-?muted)$/],
-  ["text", /^(text|foreground|fg|ink|on-?background|on-?surface|text-?default|fg-?default)$/],
+  [
+    "textSecondary",
+    /^(text-?secondary|secondary-?text|muted|subtle|text-?muted|fg-?muted)$/
+  ],
+  [
+    "text",
+    /^(text|foreground|fg|ink|on-?background|on-?surface|text-?default|fg-?default)$/
+  ],
   ["background", /^(background|bg|canvas|base|page|backdrop|bg-?default)$/],
   ["surface", /^(surface|card|elevated|panel|sheet)$/],
   ["border", /^(border|divider|outline|stroke|hairline)$/],
@@ -112,10 +145,11 @@ const COLOR_HEURISTICS: Array<[ColorRole, RegExp]> = [
   ["success", /^(success|positive|ok|good|pass)$/],
   ["warning", /^(warning|warn|caution)$/],
   ["info", /^(info|information|note)$/],
-  ["annotation", /^(annotation|callout)$/],
+  ["annotation", /^(annotation|callout)$/]
 ]
 
-const RGB_RE = /^rgba?\(\s*(\d+(?:\.\d+)?)\s*,\s*(\d+(?:\.\d+)?)\s*,\s*(\d+(?:\.\d+)?)(?:\s*,\s*[\d.]+)?\s*\)$/i
+const RGB_RE =
+  /^rgba?\(\s*(\d+(?:\.\d+)?)\s*,\s*(\d+(?:\.\d+)?)\s*,\s*(\d+(?:\.\d+)?)(?:\s*,\s*[\d.]+)?\s*\)$/i
 
 function looksLikeColor(value: string): boolean {
   const v = value.trim()
@@ -127,7 +161,10 @@ function looksLikeColor(value: string): boolean {
 }
 
 function isColor(t: FlatToken): boolean {
-  return typeof t.value === "string" && (t.type === "color" || looksLikeColor(t.value))
+  return (
+    typeof t.value === "string" &&
+    (t.type === "color" || looksLikeColor(t.value))
+  )
 }
 
 // ── Mode detection ───────────────────────────────────────────────────────────
@@ -137,7 +174,11 @@ function luminance(color: unknown): number | null {
   if (typeof color !== "string") return null
   const s = color.trim()
   let h = s.replace(/^#/, "")
-  if (h.length === 3) h = h.split("").map((c) => c + c).join("")
+  if (h.length === 3)
+    h = h
+      .split("")
+      .map((c) => c + c)
+      .join("")
   if (/^[0-9a-f]{6}$/i.test(h)) {
     const r = parseInt(h.slice(0, 2), 16) / 255
     const g = parseInt(h.slice(2, 4), 16) / 255
@@ -170,7 +211,10 @@ export interface DesignTokensToThemeOptions {
  * Build a `SemioticTheme` from a W3C Design Tokens object. Inverse of
  * `themeToTokens`; round-trips exactly for tokens under a `semiotic.*` group.
  */
-export function designTokensToTheme(tokens: Datum, options: DesignTokensToThemeOptions = {}): SemioticTheme {
+export function designTokensToTheme(
+  tokens: Datum,
+  options: DesignTokensToThemeOptions = {}
+): SemioticTheme {
   const flat = resolveAliases(flattenDesignTokens(tokens))
   const byPath = new Map(flat.map((t) => [t.path, t]))
   const used = new Set<string>()
@@ -200,7 +244,10 @@ export function designTokensToTheme(tokens: Datum, options: DesignTokensToThemeO
   // 3. Heuristic leaf-name match (first unused color token per role).
   for (const [role, pattern] of COLOR_HEURISTICS) {
     if (role in resolved) continue
-    const t = flat.find((f) => !used.has(f.path) && isColor(f) && pattern.test(f.leaf.toLowerCase()))
+    const t = flat.find(
+      (f) =>
+        !used.has(f.path) && isColor(f) && pattern.test(f.leaf.toLowerCase())
+    )
     if (t && typeof t.value === "string") {
       resolved[role] = t.value
       used.add(t.path)
@@ -214,21 +261,35 @@ export function designTokensToTheme(tokens: Datum, options: DesignTokensToThemeO
   const catToken =
     (catMapPath ? byPath.get(catMapPath) : undefined) ??
     byPath.get("semiotic.categorical") ??
-    flat.find((t) => Array.isArray(t.value) && /categor|chart|palette|qualitative|series/i.test(t.path))
+    flat.find(
+      (t) =>
+        Array.isArray(t.value) &&
+        /categor|chart|palette|qualitative|series/i.test(t.path)
+    )
   if (catToken && Array.isArray(catToken.value)) {
-    categorical = catToken.value.filter((v): v is string => typeof v === "string")
+    categorical = catToken.value.filter(
+      (v): v is string => typeof v === "string"
+    )
   } else {
     const group = flat.filter(
-      (t) => isColor(t) && /(^|\.)(categorical|chart|palette|qualitative|series)\b/i.test(t.path),
+      (t) =>
+        isColor(t) &&
+        /(^|\.)(categorical|chart|palette|qualitative|series)\b/i.test(t.path)
     )
     if (group.length >= 2) categorical = group.map((t) => t.value as string)
   }
 
   // Font family.
   const fontToken =
-    (options.mapping?.fontFamily ? byPath.get(options.mapping.fontFamily) : undefined) ??
+    (options.mapping?.fontFamily
+      ? byPath.get(options.mapping.fontFamily)
+      : undefined) ??
     byPath.get("semiotic.font-family") ??
-    flat.find((t) => (t.type === "fontFamily" || /font-?family|typeface/i.test(t.leaf)) && (typeof t.value === "string" || Array.isArray(t.value)))
+    flat.find(
+      (t) =>
+        (t.type === "fontFamily" || /font-?family|typeface/i.test(t.leaf)) &&
+        (typeof t.value === "string" || Array.isArray(t.value))
+    )
   const fontFamily = fontToken
     ? Array.isArray(fontToken.value)
       ? fontToken.value.join(", ")
@@ -239,7 +300,9 @@ export function designTokensToTheme(tokens: Datum, options: DesignTokensToThemeO
 
   // Mode + base theme.
   const bgLum = luminance(resolved.background)
-  const mode = options.base?.mode ?? (bgLum != null ? (bgLum < 0.5 ? "dark" : "light") : LIGHT_THEME.mode)
+  const mode =
+    options.base?.mode ??
+    (bgLum != null ? (bgLum < 0.5 ? "dark" : "light") : LIGHT_THEME.mode)
   const base = options.base ?? (mode === "dark" ? DARK_THEME : LIGHT_THEME)
 
   return {
@@ -248,11 +311,11 @@ export function designTokensToTheme(tokens: Datum, options: DesignTokensToThemeO
     colors: {
       ...base.colors,
       ...resolved,
-      ...(categorical && categorical.length > 0 ? { categorical } : {}),
+      ...(categorical && categorical.length > 0 ? { categorical } : {})
     },
     typography: {
       ...base.typography,
-      ...(fontFamily ? { fontFamily } : {}),
-    },
+      ...(fontFamily ? { fontFamily } : {})
+    }
   }
 }

@@ -76,7 +76,9 @@ describe("generateTokens", () => {
 
     expect(result.tokens).toHaveLength(3)
     expect(result.unitValue).toBe(1)
-    expect(result.diagnostics.map((d) => d.code)).toContain("MISSING_UNIT_VALUE")
+    expect(result.diagnostics.map((d) => d.code)).toContain(
+      "MISSING_UNIT_VALUE"
+    )
   })
 
   it("builds projected range tokens for unitized scenario tallies", () => {
@@ -93,15 +95,17 @@ describe("generateTokens", () => {
 
     expect(result.tokens).toHaveLength(3)
     expect(result.rangeTotal).toBe(4.5)
-    expect(result.rangeTokens?.map((token) => ({
-      index: token.index,
-      fraction: token.fraction,
-      startFraction: token.startFraction,
-      range: token.range,
-    }))).toEqual([
+    expect(
+      result.rangeTokens?.map((token) => ({
+        index: token.index,
+        fraction: token.fraction,
+        startFraction: token.startFraction,
+        range: token.range
+      }))
+    ).toEqual([
       { index: 2, fraction: 1, startFraction: 0.5, range: "scenario" },
       { index: 3, fraction: 1, startFraction: 0, range: "scenario" },
-      { index: 4, fraction: 0.5, startFraction: 0, range: "scenario" },
+      { index: 4, fraction: 0.5, startFraction: 0, range: "scenario" }
     ])
   })
 
@@ -341,7 +345,8 @@ describe("suggestTokenEncoding", () => {
   })
 
   it("bridges token task intents to chart capability intents", async () => {
-    const { tokenTaskIntentToCapabilityIntents } = await import("./tokenEncoding")
+    const { tokenTaskIntentToCapabilityIntents } =
+      await import("./tokenEncoding")
 
     expect(tokenTaskIntentToCapabilityIntents("estimate probability")).toEqual([
       "distribution"

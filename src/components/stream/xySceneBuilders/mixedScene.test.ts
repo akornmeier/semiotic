@@ -6,9 +6,15 @@ import type { AreaSceneNode, LineSceneNode } from "../types"
 
 function makeCtx(overrides: Partial<XYSceneContext> = {}): XYSceneContext {
   const identity = (v: number) => v
-  const identityScale = Object.assign(identity, { domain: () => [0, 100], range: () => [0, 400] })
+  const identityScale = Object.assign(identity, {
+    domain: () => [0, 100],
+    range: () => [0, 400]
+  })
   return {
-    scales: { x: identityScale, y: identityScale } as unknown as XYSceneContext["scales"],
+    scales: {
+      x: identityScale,
+      y: identityScale
+    } as unknown as XYSceneContext["scales"],
     config: {},
     getX: (d) => d.x,
     getY: (d) => d.y,
@@ -26,7 +32,7 @@ function makeCtx(overrides: Partial<XYSceneContext> = {}): XYSceneContext {
       }
       return Array.from(map, ([key, data]) => ({ key, data }))
     },
-    ...overrides,
+    ...overrides
   }
 }
 
@@ -37,7 +43,7 @@ describe("buildMixedScene", () => {
     { x: 10, y: 15, group: "B" },
     { x: 30, y: 35, group: "B" },
     { x: 10, y: 10, group: "C" },
-    { x: 30, y: 25, group: "C" },
+    { x: 30, y: 25, group: "C" }
   ]
 
   it("renders area nodes for groups in areaGroups, line nodes for others", () => {
@@ -56,20 +62,24 @@ describe("buildMixedScene", () => {
     const ctx = makeCtx({ config: { areaGroups: new Set() } })
     const nodes = buildMixedScene(ctx, data)
 
-    expect(nodes.filter(n => n.type === "line")).toHaveLength(3)
-    expect(nodes.filter(n => n.type === "area")).toHaveLength(0)
+    expect(nodes.filter((n) => n.type === "line")).toHaveLength(3)
+    expect(nodes.filter((n) => n.type === "area")).toHaveLength(0)
   })
 
   it("attaches gradientFill only to area nodes", () => {
-    const gradient = { stops: [
-      { offset: 0, opacity: 0.8 },
-      { offset: 1, opacity: 0.1 },
-    ] }
-    const ctx = makeCtx({ config: { areaGroups: new Set(["A"]), gradientFill: gradient } })
+    const gradient = {
+      stops: [
+        { offset: 0, opacity: 0.8 },
+        { offset: 1, opacity: 0.1 }
+      ]
+    }
+    const ctx = makeCtx({
+      config: { areaGroups: new Set(["A"]), gradientFill: gradient }
+    })
     const nodes = buildMixedScene(ctx, data)
 
-    const areaNodes = nodes.filter(n => n.type === "area")
-    const lineNodes = nodes.filter(n => n.type === "line")
+    const areaNodes = nodes.filter((n) => n.type === "area")
+    const lineNodes = nodes.filter((n) => n.type === "line")
 
     expect(areaNodes[0].fillGradient).toEqual(gradient)
     // Line nodes should NOT have fillGradient
@@ -79,20 +89,35 @@ describe("buildMixedScene", () => {
   })
 
   it("attaches strokeGradient to both area and line nodes when lineGradient is set", () => {
-    const lineGrad = { stops: [{ offset: 0, color: "blue" }, { offset: 1, color: "red" }] }
-    const ctx = makeCtx({ config: { areaGroups: new Set(["A"]), lineGradient: lineGrad } })
+    const lineGrad = {
+      stops: [
+        { offset: 0, color: "blue" },
+        { offset: 1, color: "red" }
+      ]
+    }
+    const ctx = makeCtx({
+      config: { areaGroups: new Set(["A"]), lineGradient: lineGrad }
+    })
     const nodes = buildMixedScene(ctx, data)
 
-    for (const node of nodes.filter((n): n is AreaSceneNode | LineSceneNode => n.type === "area" || n.type === "line")) {
+    for (const node of nodes.filter(
+      (n): n is AreaSceneNode | LineSceneNode =>
+        n.type === "area" || n.type === "line"
+    )) {
       expect(node.strokeGradient).toEqual(lineGrad)
     }
   })
 
   it("attaches curve to all nodes when set", () => {
-    const ctx = makeCtx({ config: { areaGroups: new Set(["A"]), curve: "monotoneX" } })
+    const ctx = makeCtx({
+      config: { areaGroups: new Set(["A"]), curve: "monotoneX" }
+    })
     const nodes = buildMixedScene(ctx, data)
 
-    for (const node of nodes.filter((n): n is AreaSceneNode | LineSceneNode => n.type === "area" || n.type === "line")) {
+    for (const node of nodes.filter(
+      (n): n is AreaSceneNode | LineSceneNode =>
+        n.type === "area" || n.type === "line"
+    )) {
       expect(node.curve).toBe("monotoneX")
     }
   })

@@ -82,7 +82,9 @@ describe("timeFormat — strftime token subset", () => {
     // We're stricter: throw so `formatDate`'s outer try/catch falls
     // back to `String(value)`. A chart axis showing `q` on every
     // tick is worse than the date-string fallback.
-    expect(() => timeFormat("%q")(SAMPLE)).toThrow(/Unsupported time format token: %q/)
+    expect(() => timeFormat("%q")(SAMPLE)).toThrow(
+      /Unsupported time format token: %q/
+    )
   })
 
   it("matches semiotic's default `%b %d, %Y` format", () => {

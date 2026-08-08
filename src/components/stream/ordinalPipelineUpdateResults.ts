@@ -171,8 +171,8 @@ export function classifyOrdinalConfigPatch(
   const invalidations = new Set<Invalidation>()
 
   for (const key of keys) {
-    const effect = ORDINAL_CONFIG_PATCH_DEPENDENCIES[key]
-      ?? DEFAULT_CONFIG_PATCH_DEPENDENCY
+    const effect =
+      ORDINAL_CONFIG_PATCH_DEPENDENCIES[key] ?? DEFAULT_CONFIG_PATCH_DEPENDENCY
     if (effect.retainedData === "rebuild") retainedData = "rebuild"
     for (const invalidation of effect.invalidations) {
       invalidations.add(invalidation)
@@ -221,6 +221,9 @@ export class OrdinalPipelineUpdateResults {
 
   recordConfig(keys: readonly string[]): UpdateResult {
     const classification = classifyOrdinalConfigPatch(keys)
-    return this.tracker.record({ kind: "config", keys }, classification.invalidations)
+    return this.tracker.record(
+      { kind: "config", keys },
+      classification.invalidations
+    )
   }
 }

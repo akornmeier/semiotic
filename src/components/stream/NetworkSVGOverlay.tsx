@@ -8,9 +8,12 @@ import { renderLegendFromConfig } from "./legendRenderer"
 import { ANNOTATION_DISCLOSURE_REVEAL_CSS } from "../charts/shared/annotationHierarchy"
 import {
   createDefaultAnnotationRules,
-  renderAnnotationPass,
+  renderAnnotationPass
 } from "../charts/shared/annotationRules"
-import { annotationLayout, type AutoPlaceAnnotations } from "../recipes/annotationLayout"
+import {
+  annotationLayout,
+  type AutoPlaceAnnotations
+} from "../recipes/annotationLayout"
 import { filterAnnotationsByStatus } from "../ai/annotationProvenance"
 import type { AnnotationContext } from "../realtime/types"
 import { symbolRadius } from "./symbolPath"
@@ -43,18 +46,23 @@ type AnnotationAnchorNode = {
   glyph?: GlyphDef
 }
 
-type NetworkAnnotationContext = AnnotationContext & { sceneNodes?: AnnotationAnchorNode[] }
+type NetworkAnnotationContext = AnnotationContext & {
+  sceneNodes?: AnnotationAnchorNode[]
+}
 
 /** Anchor id for a scene node — used to resolve `pointId`-anchored annotations
  *  to a mark a layout emitted (incl. custom-layout marks). Exported for tests. */
 export function nodeAnchorId(node: AnnotationAnchorNode): string | undefined {
-  const id = node.id ?? node.datum?.id ?? node.datum?.data?.id ?? node.datum?.data?.name
+  const id =
+    node.id ?? node.datum?.id ?? node.datum?.data?.id ?? node.datum?.data?.name
   return id == null ? undefined : String(id)
 }
 
 /** Center + effective radius of a scene node for annotation anchoring. Exported
  *  for tests. */
-export function nodeCenter(node: AnnotationAnchorNode): { x: number; y: number; r: number } | null {
+export function nodeCenter(
+  node: AnnotationAnchorNode
+): { x: number; y: number; r: number } | null {
   // Composite glyph: reuse the shared hit geometry so the anchor sits on the
   // drawn-bounds center (the anchor may offset it from cx/cy) with a radius that
   // matches the pictogram — not symbolRadius(size), which reads size as a
@@ -64,10 +72,16 @@ export function nodeCenter(node: AnnotationAnchorNode): { x: number; y: number; 
     const cy = node.cy ?? node.y
     if (typeof cx !== "number" || typeof cy !== "number") return null
     const geometry = glyphHitGeometry(node.glyph, node.size)
-    return { x: cx + geometry.centerDx, y: cy + geometry.centerDy, r: Math.max(1, geometry.radius) }
+    return {
+      x: cx + geometry.centerDx,
+      y: cy + geometry.centerDy,
+      r: Math.max(1, geometry.radius)
+    }
   }
-  const x = node.cx ?? (node.x != null && node.w != null ? node.x + node.w / 2 : node.x)
-  const y = node.cy ?? (node.y != null && node.h != null ? node.y + node.h / 2 : node.y)
+  const x =
+    node.cx ?? (node.x != null && node.w != null ? node.x + node.w / 2 : node.x)
+  const y =
+    node.cy ?? (node.y != null && node.h != null ? node.y + node.h / 2 : node.y)
   if (typeof x !== "number" || typeof y !== "number") return null
   // Prefer the mark's own radius (circle nodes), outer radius (arc nodes), or
   // a symbol glyph's effective radius; only rect nodes lack all three, so fall
@@ -178,7 +192,7 @@ export function NetworkSVGOverlay(props: NetworkSVGOverlayProps) {
       height,
       frameType: "network",
       pointNodes,
-      sceneNodes,
+      sceneNodes
     }
   }, [height, sceneNodes, width])
 
@@ -189,7 +203,7 @@ export function NetworkSVGOverlay(props: NetworkSVGOverlayProps) {
     return annotationLayout({
       annotations: visible,
       context: annotationContext,
-      ...(typeof autoPlaceAnnotations === "object" ? autoPlaceAnnotations : {}),
+      ...(typeof autoPlaceAnnotations === "object" ? autoPlaceAnnotations : {})
     })
   }, [annotations, autoPlaceAnnotations, annotationContext])
 
@@ -212,128 +226,156 @@ export function NetworkSVGOverlay(props: NetworkSVGOverlayProps) {
         annotationContext
       )
     : null
-  const hasDeferredWidget = layoutAnnotations?.some(
-    (annotation) => annotation.type === "widget" && annotation._annotationDeferred === true
-  ) === true
+  const hasDeferredWidget =
+    layoutAnnotations?.some(
+      (annotation) =>
+        annotation.type === "widget" && annotation._annotationDeferred === true
+    ) === true
 
   return (
     <>
-    {hasDeferredWidget && (
-      <style key="annotation-widget-disclosure-style">{ANNOTATION_DISCLOSURE_REVEAL_CSS}</style>
-    )}
-    <svg
-      role="img"
-      width={totalWidth}
-      height={totalHeight}
-      style={{
-        position: "absolute",
-        top: 0,
-        left: 0,
-        pointerEvents: "none"
-      }}
-    >
-      <title>{typeof title === "string" ? title : "Network Chart"}</title>
-      <desc>
-        {typeof title === "string"
-          ? `${title} (network data visualization)`
-          : "Network data visualization"}
-      </desc>
-      <g transform={`translate(${margin.left},${margin.top})`}>
-        {/* Labels */}
-        {labels.map((label, i) => (
+      {hasDeferredWidget && (
+        <style key="annotation-widget-disclosure-style">
+          {ANNOTATION_DISCLOSURE_REVEAL_CSS}
+        </style>
+      )}
+      <svg
+        role="img"
+        width={totalWidth}
+        height={totalHeight}
+        style={{
+          position: "absolute",
+          top: 0,
+          left: 0,
+          pointerEvents: "none"
+        }}
+      >
+        <title>{typeof title === "string" ? title : "Network Chart"}</title>
+        <desc>
+          {typeof title === "string"
+            ? `${title} (network data visualization)`
+            : "Network data visualization"}
+        </desc>
+        <g transform={`translate(${margin.left},${margin.top})`}>
+          {/* Labels */}
+          {labels.map((label, i) => (
+            <text
+              key={`label-${i}`}
+              x={label.x}
+              y={label.y}
+              textAnchor={label.anchor || "start"}
+              dominantBaseline={
+                (label.baseline ||
+                  "middle") as React.SVGAttributes<SVGTextElement>["dominantBaseline"]
+              }
+              fontSize={label.fontSize || 11}
+              fontWeight={label.fontWeight}
+              fill={label.fill || "var(--semiotic-text, #333)"}
+              stroke={label.stroke}
+              strokeWidth={label.strokeWidth}
+              paintOrder={label.paintOrder}
+              style={{ pointerEvents: "none" }}
+            >
+              {label.text}
+            </text>
+          ))}
+
+          {/* Non-widget annotations (rendered in SVG) */}
+          {renderedSvgAnnotations}
+
+          {/* Foreground graphics */}
+          {foregroundGraphics}
+        </g>
+
+        {/* Title */}
+        {title && typeof title === "string" ? (
           <text
-            key={`label-${i}`}
-            x={label.x}
-            y={label.y}
-            textAnchor={label.anchor || "start"}
-            dominantBaseline={(label.baseline || "middle") as React.SVGAttributes<SVGTextElement>["dominantBaseline"]}
-            fontSize={label.fontSize || 11}
-            fontWeight={label.fontWeight}
-            fill={label.fill || "var(--semiotic-text, #333)"}
-            stroke={label.stroke}
-            strokeWidth={label.strokeWidth}
-            paintOrder={label.paintOrder}
-            style={{ pointerEvents: "none" }}
+            x={totalWidth / 2}
+            y={TITLE_BASELINE}
+            textAnchor="middle"
+            fontWeight={600}
+            fill="currentColor"
+            fontSize={14}
+            className="semiotic-chart-title"
+            style={{ fontSize: "var(--semiotic-title-font-size, 14px)" }}
           >
-            {label.text}
+            {title}
           </text>
-        ))}
+        ) : title ? (
+          <foreignObject x={0} y={0} width={totalWidth} height={margin.top}>
+            {title}
+          </foreignObject>
+        ) : null}
 
-        {/* Non-widget annotations (rendered in SVG) */}
-        {renderedSvgAnnotations}
-
-        {/* Foreground graphics */}
-        {foregroundGraphics}
-      </g>
-
-      {/* Title */}
-      {title && typeof title === "string" ? (
-        <text
-          x={totalWidth / 2}
-          y={TITLE_BASELINE}
-          textAnchor="middle"
-          fontWeight={600}
-          fill="currentColor"
-          fontSize={14}
-          className="semiotic-chart-title"
-          style={{ fontSize: "var(--semiotic-title-font-size, 14px)" }}
-        >
-          {title}
-        </text>
-      ) : title ? (
-        <foreignObject x={0} y={0} width={totalWidth} height={margin.top}>
-          {title}
-        </foreignObject>
-      ) : null}
-
-      {/* Legend */}
-      {renderLegendFromConfig({
-        legend, totalWidth, totalHeight, margin, legendPosition, title,
-        legendLayout,
-        legendHoverBehavior, legendClickBehavior, legendHighlightedCategory, legendIsolatedCategories,
-      })}
-    </svg>
-    {/* Widget annotations — rendered as HTML divs so they can overflow the SVG. */}
-    {layoutAnnotations?.filter(a => a.type === "widget" && a.nodeId && sceneNodes).map((annotation, i) => {
-      const isDeferred = annotation._annotationDeferred === true
-      const node = sceneNodes!.find(n =>
-        n.id === annotation.nodeId ||
-        (n.datum?.id === annotation.nodeId) ||
-        (n.datum?.data?.id === annotation.nodeId) ||
-        (n.datum?.data?.name === annotation.nodeId)
-      )
-      if (!node) return null
-      const nx = margin.left + (node.cx ?? (node.x != null && node.w != null ? node.x + node.w / 2 : node.x ?? 0))
-      const ny = margin.top + (node.cy ?? (node.y != null && node.h != null ? node.y + node.h / 2 : node.y ?? 0))
-      const dx = annotation.dx ?? 0
-      const dy = annotation.dy ?? -16
-      const w = annotation.width ?? 32
-      const h = annotation.height ?? 32
-      const content = annotation.content ?? (
-        <span style={{ fontSize: 18, cursor: "default" }}>{"ℹ️"}</span>
-      )
-      return (
-        <div
-          key={`widget-${i}`}
-          {...annotationActivationProps(annotation, annotationActivation)}
-          className={isDeferred ? "annotation-deferred" : undefined}
-          data-annotation-disclosure={isDeferred ? "deferred" : undefined}
-          style={{
-            position: "absolute",
-            left: nx + dx - w / 2,
-            top: ny + dy - h / 2,
-            width: w,
-            height: h,
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            zIndex: 5,
-          }}
-        >
-          {content}
-        </div>
-      )
-    })}
+        {/* Legend */}
+        {renderLegendFromConfig({
+          legend,
+          totalWidth,
+          totalHeight,
+          margin,
+          legendPosition,
+          title,
+          legendLayout,
+          legendHoverBehavior,
+          legendClickBehavior,
+          legendHighlightedCategory,
+          legendIsolatedCategories
+        })}
+      </svg>
+      {/* Widget annotations — rendered as HTML divs so they can overflow the SVG. */}
+      {layoutAnnotations
+        ?.filter((a) => a.type === "widget" && a.nodeId && sceneNodes)
+        .map((annotation, i) => {
+          const isDeferred = annotation._annotationDeferred === true
+          const node = sceneNodes!.find(
+            (n) =>
+              n.id === annotation.nodeId ||
+              n.datum?.id === annotation.nodeId ||
+              n.datum?.data?.id === annotation.nodeId ||
+              n.datum?.data?.name === annotation.nodeId
+          )
+          if (!node) return null
+          const nx =
+            margin.left +
+            (node.cx ??
+              (node.x != null && node.w != null
+                ? node.x + node.w / 2
+                : (node.x ?? 0)))
+          const ny =
+            margin.top +
+            (node.cy ??
+              (node.y != null && node.h != null
+                ? node.y + node.h / 2
+                : (node.y ?? 0)))
+          const dx = annotation.dx ?? 0
+          const dy = annotation.dy ?? -16
+          const w = annotation.width ?? 32
+          const h = annotation.height ?? 32
+          const content = annotation.content ?? (
+            <span style={{ fontSize: 18, cursor: "default" }}>{"ℹ️"}</span>
+          )
+          return (
+            <div
+              key={`widget-${i}`}
+              {...annotationActivationProps(annotation, annotationActivation)}
+              className={isDeferred ? "annotation-deferred" : undefined}
+              data-annotation-disclosure={isDeferred ? "deferred" : undefined}
+              style={{
+                position: "absolute",
+                left: nx + dx - w / 2,
+                top: ny + dy - h / 2,
+                width: w,
+                height: h,
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                zIndex: 5
+              }}
+            >
+              {content}
+            </div>
+          )
+        })}
     </>
   )
 }

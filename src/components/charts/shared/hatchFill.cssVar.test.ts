@@ -1,5 +1,8 @@
 import { describe, expect, it, vi, beforeEach, afterEach } from "vitest"
-import { resolveHatchCanvasPattern, clearHatchCanvasPatternCacheForTests } from "./hatchFill"
+import {
+  resolveHatchCanvasPattern,
+  clearHatchCanvasPatternCacheForTests
+} from "./hatchFill"
 
 // Minimal 2d context that records fillStyle/strokeStyle on the tile path via
 // createHatchPattern's offscreen canvas. We stub createPattern to return a
@@ -36,9 +39,9 @@ describe("resolveHatchCanvasPattern CSS var resolution", () => {
         type: "hatch",
         background: "var(--semiotic-warning, #fde68a)",
         stroke: "var(--semiotic-text, #92400e)",
-        spacing: 5,
+        spacing: 5
       },
-      ctx,
+      ctx
     )
 
     expect(pattern).toBeTruthy()

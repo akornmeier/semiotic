@@ -4,9 +4,14 @@ import {
   matchesThreshold,
   ruleMatches,
   makeRuleValueResolver,
-  type StyleRule,
+  type StyleRule
 } from "./styleRules"
-import { isHatchFill, hatchFillId, hatchFillKey, type HatchFill } from "./hatchFill"
+import {
+  isHatchFill,
+  hatchFillId,
+  hatchFillKey,
+  type HatchFill
+} from "./hatchFill"
 
 describe("styleRules — threshold matching", () => {
   const ctx = { value: 12 as number | undefined }
@@ -35,22 +40,38 @@ describe("styleRules — threshold matching", () => {
 
   it("supports categorical eq / ne / in operators", () => {
     const d = { series: "fixed" }
-    expect(matchesThreshold({ field: "series", eq: "fixed" }, d, ctx)).toBe(true)
-    expect(matchesThreshold({ field: "series", ne: "fixed" }, d, ctx)).toBe(false)
-    expect(matchesThreshold({ field: "series", in: ["fixed", "burst"] }, d, ctx)).toBe(true)
-    expect(matchesThreshold({ field: "series", in: ["burst"] }, d, ctx)).toBe(false)
+    expect(matchesThreshold({ field: "series", eq: "fixed" }, d, ctx)).toBe(
+      true
+    )
+    expect(matchesThreshold({ field: "series", ne: "fixed" }, d, ctx)).toBe(
+      false
+    )
+    expect(
+      matchesThreshold({ field: "series", in: ["fixed", "burst"] }, d, ctx)
+    ).toBe(true)
+    expect(matchesThreshold({ field: "series", in: ["burst"] }, d, ctx)).toBe(
+      false
+    )
   })
 
   it("returns false when a numeric operator can't resolve a number", () => {
     expect(matchesThreshold({ gt: 5 }, {}, { value: undefined })).toBe(false)
-    expect(matchesThreshold({ field: "label", gt: 5 }, { label: "n/a" }, ctx)).toBe(false)
+    expect(
+      matchesThreshold({ field: "label", gt: 5 }, { label: "n/a" }, ctx)
+    ).toBe(false)
   })
 
   it("targets an axis channel (x / y / value) regardless of field name", () => {
     const xyCtx = { value: 30, x: 5, y: 30 }
-    expect(matchesThreshold({ axis: "x", gt: 4 }, { week: 5, score: 30 }, xyCtx)).toBe(true)
-    expect(matchesThreshold({ axis: "x", gt: 6 }, { week: 5, score: 30 }, xyCtx)).toBe(false)
-    expect(matchesThreshold({ axis: "y", gte: 30 }, { week: 5, score: 30 }, xyCtx)).toBe(true)
+    expect(
+      matchesThreshold({ axis: "x", gt: 4 }, { week: 5, score: 30 }, xyCtx)
+    ).toBe(true)
+    expect(
+      matchesThreshold({ axis: "x", gt: 6 }, { week: 5, score: 30 }, xyCtx)
+    ).toBe(false)
+    expect(
+      matchesThreshold({ axis: "y", gte: 30 }, { week: 5, score: 30 }, xyCtx)
+    ).toBe(true)
     // axis beats field/value when set
     expect(matchesThreshold({ axis: "x", lt: 10 }, {}, xyCtx)).toBe(true)
   })
@@ -64,8 +85,12 @@ describe("styleRules — ruleMatches when-forms", () => {
     expect(ruleMatches({ when: false, style: {} }, {}, ctx)).toBe(false)
   })
   it("evaluates a predicate function", () => {
-    expect(ruleMatches({ when: (_d, c) => (c.value ?? 0) < 10, style: {} }, {}, ctx)).toBe(true)
-    expect(ruleMatches({ when: (_d, c) => (c.value ?? 0) > 10, style: {} }, {}, ctx)).toBe(false)
+    expect(
+      ruleMatches({ when: (_d, c) => (c.value ?? 0) < 10, style: {} }, {}, ctx)
+    ).toBe(true)
+    expect(
+      ruleMatches({ when: (_d, c) => (c.value ?? 0) > 10, style: {} }, {}, ctx)
+    ).toBe(false)
   })
 })
 
@@ -74,22 +99,32 @@ describe("resolveStyleRules — last-applicable-rule-wins merge", () => {
     const rules: StyleRule[] = [
       { when: { gte: 0 }, style: { fill: "green", stroke: "black" } },
       { when: { gte: 10 }, style: { fill: "orange" } },
-      { when: { gt: 15 }, style: { fill: "red", opacity: 0.5 } },
+      { when: { gt: 15 }, style: { fill: "red", opacity: 0.5 } }
     ]
     // value 12 → rules 1 & 2 match; fill from rule 2 wins, stroke from rule 1 kept
-    expect(resolveStyleRules({}, rules, { value: 12 })).toEqual({ fill: "orange", stroke: "black" })
+    expect(resolveStyleRules({}, rules, { value: 12 })).toEqual({
+      fill: "orange",
+      stroke: "black"
+    })
     // value 20 → all match; fill from rule 3 wins
     expect(resolveStyleRules({}, rules, { value: 20 })).toEqual({
       fill: "red",
       stroke: "black",
-      opacity: 0.5,
+      opacity: 0.5
     })
     // value 5 → only rule 1
-    expect(resolveStyleRules({}, rules, { value: 5 })).toEqual({ fill: "green", stroke: "black" })
+    expect(resolveStyleRules({}, rules, { value: 5 })).toEqual({
+      fill: "green",
+      stroke: "black"
+    })
   })
 
   it("returns an empty object when nothing matches", () => {
-    expect(resolveStyleRules({}, [{ when: { gt: 100 }, style: { fill: "red" } }], { value: 5 })).toEqual({})
+    expect(
+      resolveStyleRules({}, [{ when: { gt: 100 }, style: { fill: "red" } }], {
+        value: 5
+      })
+    ).toEqual({})
   })
 
   it("returns an empty object for undefined/empty rule lists", () => {
@@ -99,15 +134,26 @@ describe("resolveStyleRules — last-applicable-rule-wins merge", () => {
 
   it("supports a per-datum style function", () => {
     const rules: StyleRule[] = [
-      { when: { gt: 0 }, style: (_d, c) => ({ fill: (c.value ?? 0) > 10 ? "hot" : "cool" }) },
+      {
+        when: { gt: 0 },
+        style: (_d, c) => ({ fill: (c.value ?? 0) > 10 ? "hot" : "cool" })
+      }
     ]
     expect(resolveStyleRules({}, rules, { value: 12 })).toEqual({ fill: "hot" })
     expect(resolveStyleRules({}, rules, { value: 3 })).toEqual({ fill: "cool" })
   })
 
   it("carries a HatchFill descriptor through as a fill", () => {
-    const hatch: HatchFill = { type: "hatch", background: "#ffd166", stroke: "#fff" }
-    const out = resolveStyleRules({}, [{ when: { gt: 10 }, style: { fill: hatch } }], { value: 12 })
+    const hatch: HatchFill = {
+      type: "hatch",
+      background: "#ffd166",
+      stroke: "#fff"
+    }
+    const out = resolveStyleRules(
+      {},
+      [{ when: { gt: 10 }, style: { fill: hatch } }],
+      { value: 12 }
+    )
     expect(isHatchFill(out.fill)).toBe(true)
   })
 })
@@ -136,9 +182,24 @@ describe("hatchFill descriptor helpers", () => {
     expect(isHatchFill({ type: "solid" })).toBe(false)
   })
   it("mints stable, content-derived keys and ids", () => {
-    const a: HatchFill = { type: "hatch", background: "#000", stroke: "#fff", angle: 45 }
-    const b: HatchFill = { type: "hatch", background: "#000", stroke: "#fff", angle: 45 }
-    const c: HatchFill = { type: "hatch", background: "#000", stroke: "#fff", angle: 30 }
+    const a: HatchFill = {
+      type: "hatch",
+      background: "#000",
+      stroke: "#fff",
+      angle: 45
+    }
+    const b: HatchFill = {
+      type: "hatch",
+      background: "#000",
+      stroke: "#fff",
+      angle: 45
+    }
+    const c: HatchFill = {
+      type: "hatch",
+      background: "#000",
+      stroke: "#fff",
+      angle: 30
+    }
     expect(hatchFillKey(a)).toBe(hatchFillKey(b))
     expect(hatchFillKey(a)).not.toBe(hatchFillKey(c))
     expect(hatchFillId("bar", a)).toBe(hatchFillId("bar", b))

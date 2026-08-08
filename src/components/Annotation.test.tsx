@@ -12,13 +12,15 @@ const base = {
   y: 0,
   dx: 40,
   dy: -40,
-  note: { label: "hi" },
+  note: { label: "hi" }
 }
 
 describe("Annotation connector", () => {
   it("renders a quadratic-bezier path when connector.type is 'curve'", () => {
     const html = renderToStaticMarkup(
-      <Annotation noteData={{ ...base, connector: { type: "curve", end: "arrow" } }} />
+      <Annotation
+        noteData={{ ...base, connector: { type: "curve", end: "arrow" } }}
+      />
     )
     expect(html).toContain("connector-curve")
     // Quadratic bezier: M start Q control end.
@@ -37,7 +39,9 @@ describe("Annotation connector", () => {
 
   it("still draws the arrowhead (closed triangle) on a curved connector", () => {
     const html = renderToStaticMarkup(
-      <Annotation noteData={{ ...base, connector: { type: "curve", end: "arrow" } }} />
+      <Annotation
+        noteData={{ ...base, connector: { type: "curve", end: "arrow" } }}
+      />
     )
     // Arrowhead is a closed triangle path `M0,0 L.. L.. Z`, distinct from the
     // curve's open quadratic (`M0,0Q.. ..`) path.

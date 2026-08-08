@@ -1,7 +1,19 @@
 import type { Datum } from "../charts/shared/datumTypes"
 import { resolveAccessor, resolveRawAccessor } from "../stream/accessorUtils"
-import { describeChart, chartValueFormatter, annotationPhrase } from "./describeChart"
-import { XY_FAMILY, BAR_FAMILY, PART_TO_WHOLE, DISTRIBUTION, roles, seriesField, fmtDim } from "./chartRoles"
+import {
+  describeChart,
+  chartValueFormatter,
+  annotationPhrase
+} from "./describeChart"
+import {
+  XY_FAMILY,
+  BAR_FAMILY,
+  PART_TO_WHOLE,
+  DISTRIBUTION,
+  roles,
+  seriesField,
+  fmtDim
+} from "./chartRoles"
 import { filterAnnotationsByStatus } from "./annotationProvenance"
 import type { ChartRecipe } from "./chartRecipes"
 import { buildRecipeNavigationTree } from "./recipeNavigation"
@@ -63,8 +75,13 @@ function capitalize(s: string): string {
  * language, and surfaces editorial `status` (M7) inline. Retracted and
  * superseded notes are skipped. Returns null when there's nothing to surface.
  */
-function buildAnnotationBranch(props: Datum, maxLeaves: number): NavTreeNode | null {
-  const raw = Array.isArray(props.annotations) ? (props.annotations as Datum[]) : null
+function buildAnnotationBranch(
+  props: Datum,
+  maxLeaves: number
+): NavTreeNode | null {
+  const raw = Array.isArray(props.annotations)
+    ? (props.annotations as Datum[])
+    : null
   if (!raw) return null
   const items = filterAnnotationsByStatus(
     raw.filter((a): a is Datum => !!a && typeof a === "object")
@@ -80,7 +97,7 @@ function buildAnnotationBranch(props: Datum, maxLeaves: number): NavTreeNode | n
       role: "annotation",
       level: 3,
       label: `${capitalize(annotationPhrase(a))}${statusSuffix}.`,
-      datum: a,
+      datum: a
     }
   })
   if (items.length > maxLeaves) {
@@ -88,7 +105,7 @@ function buildAnnotationBranch(props: Datum, maxLeaves: number): NavTreeNode | n
       id: `annotation-${counter++}`,
       role: "annotation",
       level: 3,
-      label: `…and ${items.length - maxLeaves} more annotations.`,
+      label: `…and ${items.length - maxLeaves} more annotations.`
     })
   }
 
@@ -98,7 +115,7 @@ function buildAnnotationBranch(props: Datum, maxLeaves: number): NavTreeNode | n
     role: "annotation",
     level: 2,
     label: `Annotations: ${n === 1 ? "one marked feature" : `${n} marked features`}.`,
-    children,
+    children
   }
 }
 
@@ -127,27 +144,41 @@ export function buildNavigationTree(
   }
 
   const rootLabel = describeChart(component, props, { locale }).text || "Chart."
-  const root: NavTreeNode = { id: "root", role: "chart", label: rootLabel, level: 1, children: [] }
+  const root: NavTreeNode = {
+    id: "root",
+    role: "chart",
+    label: rootLabel,
+    level: 1,
+    children: []
+  }
 
   // Author annotations become a first-class branch in every family — even the
   // network/hierarchy/geo charts that otherwise return a root-only node.
   const annotationBranch = buildAnnotationBranch(props, maxLeaves)
 
   const data = Array.isArray(props.data) ? (props.data as Datum[]) : null
-  const statsFamily = XY_FAMILY.has(component) || BAR_FAMILY.has(component) ||
-    PART_TO_WHOLE.has(component) || DISTRIBUTION.has(component)
+  const statsFamily =
+    XY_FAMILY.has(component) ||
+    BAR_FAMILY.has(component) ||
+    PART_TO_WHOLE.has(component) ||
+    DISTRIBUTION.has(component)
   if (!data || data.length === 0 || !statsFamily) {
     if (annotationBranch) root.children = [annotationBranch]
     return root
   }
 
-  const { measure, measureFallback, dimension, dimensionFallback } = roles(component, props)
+  const { measure, measureFallback, dimension, dimensionFallback } = roles(
+    component,
+    props
+  )
   const getMeasure = resolveAccessor(measure, measureFallback)
   const getDim = resolveRawAccessor(dimension, dimensionFallback)
   // Only string accessors are human-readable labels; a function accessor is
   // truthy but would leak its source into node labels — fall back instead.
-  const measureName = typeof measure === "string" && measure ? measure : measureFallback
-  const dimName = typeof dimension === "string" && dimension ? dimension : dimensionFallback
+  const measureName =
+    typeof measure === "string" && measure ? measure : measureFallback
+  const dimName =
+    typeof dimension === "string" && dimension ? dimension : dimensionFallback
   const series = seriesField(props)
 
   let counter = 0
@@ -162,7 +193,7 @@ export function buildNavigationTree(
       level,
       label: `${dimLabel}: ${Number.isFinite(m) ? fmtNum(m) : "—"}`,
       value: Number.isFinite(m) ? m : undefined,
-      datum: d,
+      datum: d
     }
   }
 
@@ -170,7 +201,12 @@ export function buildNavigationTree(
   const leaves = (rows: Datum[], level: number): NavTreeNode[] => {
     const out = rows.slice(0, maxLeaves).map((d) => leafFor(d, level))
     if (rows.length > maxLeaves) {
-      out.push({ id: nextId("more"), role: "datum", level, label: `…and ${rows.length - maxLeaves} more points` })
+      out.push({
+        id: nextId("more"),
+        role: "datum",
+        level,
+        label: `…and ${rows.length - maxLeaves} more points`
+      })
     }
     return out
   }
@@ -178,13 +214,18 @@ export function buildNavigationTree(
   // Axis-context nodes (childless) give orientation before the data.
   const axisNodes: NavTreeNode[] = []
   if (XY_FAMILY.has(component) || BAR_FAMILY.has(component)) {
-    let minM = Infinity, maxM = -Infinity
-    let minD = Infinity, maxD = -Infinity
+    let minM = Infinity,
+      maxM = -Infinity
+    let minD = Infinity,
+      maxD = -Infinity
     const dims: unknown[] = []
     let allNumericDim = true
     for (const d of data) {
       const m = getMeasure(d)
-      if (Number.isFinite(m)) { if (m < minM) minM = m; if (m > maxM) maxM = m }
+      if (Number.isFinite(m)) {
+        if (m < minM) minM = m
+        if (m > maxM) maxM = m
+      }
       const dv = getDim(d)
       dims.push(dv)
       if (typeof dv === "number" && Number.isFinite(dv)) {
@@ -200,14 +241,27 @@ export function buildNavigationTree(
     const distinct: unknown[] = []
     for (const dv of dims) {
       const key = String(dv)
-      if (!seen.has(key)) { seen.add(key); distinct.push(dv) }
+      if (!seen.has(key)) {
+        seen.add(key)
+        distinct.push(dv)
+      }
     }
     const dimDesc = allNumericDim
       ? `${fmtNum(minD)} to ${fmtNum(maxD)}`
       : `${fmtDim(distinct[0], fmtNum)} to ${fmtDim(distinct[distinct.length - 1], fmtNum)} (${BAR_FAMILY.has(component) ? `${distinct.length} categories` : `${data.length} points`})`
-    axisNodes.push({ id: nextId("axis"), role: "axis", level: 2, label: `${BAR_FAMILY.has(component) ? "Category axis" : "X axis"}: ${dimName}, ${dimDesc}.` })
+    axisNodes.push({
+      id: nextId("axis"),
+      role: "axis",
+      level: 2,
+      label: `${BAR_FAMILY.has(component) ? "Category axis" : "X axis"}: ${dimName}, ${dimDesc}.`
+    })
     if (maxM >= minM) {
-      axisNodes.push({ id: nextId("axis"), role: "axis", level: 2, label: `Value axis: ${measureName}, ${fmtNum(minM)} to ${fmtNum(maxM)}.` })
+      axisNodes.push({
+        id: nextId("axis"),
+        role: "axis",
+        level: 2,
+        label: `Value axis: ${measureName}, ${fmtNum(minM)} to ${fmtNum(maxM)}.`
+      })
     }
   }
 
@@ -222,13 +276,17 @@ export function buildNavigationTree(
     }
     const seriesNodes: NavTreeNode[] = []
     for (const [name, rows] of groups) {
-      const summary = describeChart(component, { ...props, data: rows }, { levels: ["l2", "l3"], locale }).text
+      const summary = describeChart(
+        component,
+        { ...props, data: rows },
+        { levels: ["l2", "l3"], locale }
+      ).text
       seriesNodes.push({
         id: nextId("series"),
         role: "series",
         level: 2,
         label: `Series ${name}: ${summary}`,
-        children: leaves(rows, 3),
+        children: leaves(rows, 3)
       })
     }
     root.children = [...axisNodes, ...seriesNodes]
@@ -242,7 +300,10 @@ export function buildNavigationTree(
 
 /** Flatten a tree to its visible nodes given a set of expanded node ids, in DFS
  *  order. Used by the renderer for roving-tabindex keyboard navigation. */
-export function flattenVisible(root: NavTreeNode, expanded: Set<string>): NavTreeNode[] {
+export function flattenVisible(
+  root: NavTreeNode,
+  expanded: Set<string>
+): NavTreeNode[] {
   const out: NavTreeNode[] = []
   const walk = (node: NavTreeNode) => {
     out.push(node)

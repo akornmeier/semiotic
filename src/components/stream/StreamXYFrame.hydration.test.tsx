@@ -28,7 +28,7 @@ const sampleData = [
   { x: 1, y: 4 },
   { x: 2, y: 2 },
   { x: 3, y: 5 },
-  { x: 4, y: 3 },
+  { x: 4, y: 3 }
 ]
 
 const baseProps = {
@@ -36,7 +36,7 @@ const baseProps = {
   data: sampleData,
   xAccessor: "x",
   yAccessor: "y",
-  size: [400, 200] as [number, number],
+  size: [400, 200] as [number, number]
 }
 
 describe("StreamXYFrame hydration parity", () => {
@@ -67,10 +67,12 @@ describe("StreamXYFrame hydration parity", () => {
     const html = renderToString(<StreamXYFrame {...baseProps} />)
     container.innerHTML = html
 
-    const rootBox: { current: ReturnType<typeof hydrateRoot> | null } = { current: null }
-        act(() => {
-          rootBox.current = hydrateRoot(container, <StreamXYFrame {...baseProps} />)
-        })
+    const rootBox: { current: ReturnType<typeof hydrateRoot> | null } = {
+      current: null
+    }
+    act(() => {
+      rootBox.current = hydrateRoot(container, <StreamXYFrame {...baseProps} />)
+    })
 
     // React logs hydration mismatches via console.error with messages
     // mentioning "did not match" or "Hydration failed". If our SVG
@@ -95,10 +97,12 @@ describe("StreamXYFrame hydration parity", () => {
     expect(wrapper).not.toBeNull()
     expect(wrapper?.getAttribute("role")).toBe("img")
 
-    const rootBox: { current: ReturnType<typeof hydrateRoot> | null } = { current: null }
-        act(() => {
-          rootBox.current = hydrateRoot(container, <StreamXYFrame {...baseProps} />)
-        })
+    const rootBox: { current: ReturnType<typeof hydrateRoot> | null } = {
+      current: null
+    }
+    act(() => {
+      rootBox.current = hydrateRoot(container, <StreamXYFrame {...baseProps} />)
+    })
 
     // Post-hydration: useLayoutEffect has fired, hydrated flipped to
     // true, the canvas branch is now live. The wrapper's role flips

@@ -1,11 +1,18 @@
 "use client"
 import type { Datum } from "../shared/datumTypes"
 import { filterSparseArray } from "../shared/sparseArray"
-import { buildBaseMetadataProps, buildCustomBehaviorProps, buildTooltipProps } from "../shared/streamPropsHelpers"
+import {
+  buildBaseMetadataProps,
+  buildCustomBehaviorProps,
+  buildTooltipProps
+} from "../shared/streamPropsHelpers"
 import * as React from "react"
 import { useMemo, forwardRef, useRef } from "react"
 import StreamOrdinalFrame from "../../stream/StreamOrdinalFrame"
-import type { StreamOrdinalFrameProps, StreamOrdinalFrameHandle } from "../../stream/ordinalTypes"
+import type {
+  StreamOrdinalFrameProps,
+  StreamOrdinalFrameHandle
+} from "../../stream/ordinalTypes"
 import { useChartMode, useThemeCategorical } from "../shared/hooks"
 import type { LegendInteractionMode, LegendPosition } from "../shared/hooks"
 import type { BaseChartProps, ChartAccessor } from "../shared/types"
@@ -19,7 +26,9 @@ import type { RealtimeFrameHandle } from "../../realtime/types"
 import { useChartSetup } from "../shared/useChartSetup"
 import { useOrdinalStreaming } from "../shared/useOrdinalStreaming"
 
-export interface DonutChartProps<TDatum extends Datum = Datum> extends BaseChartProps {
+export interface DonutChartProps<
+  TDatum extends Datum = Datum
+> extends BaseChartProps {
   data?: TDatum[]
   categoryAccessor?: ChartAccessor<TDatum, string>
   valueAccessor?: ChartAccessor<TDatum, number>
@@ -76,46 +85,76 @@ export interface DonutChartProps<TDatum extends Datum = Datum> extends BaseChart
  * />
  * ```
  */
-export const DonutChart = forwardRef(function DonutChart<TDatum extends Datum = Datum>(props: DonutChartProps<TDatum>, ref: React.Ref<RealtimeFrameHandle>) {
+export const DonutChart = forwardRef(function DonutChart<
+  TDatum extends Datum = Datum
+>(props: DonutChartProps<TDatum>, ref: React.Ref<RealtimeFrameHandle>) {
   // Width/height passed through unmassaged so `useChartMode` can substitute
   // the mode default (context: 400×250, sparkline: 120×24). Primary-mode
   // default is 400×400 via the third arg — a donut looks square.
-  const resolved = useChartMode(props.mode, {
-    width: props.width,
-    height: props.height,
-    enableHover: props.enableHover,
-    showLegend: props.showLegend,
-    title: props.title,
-    description: props.description,
-    accessibleTable: props.accessibleTable,
-    summary: props.summary,
-    linkedHover: props.linkedHover,
-    showCategoryTicks: props.showCategoryTicks,
+  const resolved = useChartMode(
+    props.mode,
+    {
+      width: props.width,
+      height: props.height,
+      enableHover: props.enableHover,
+      showLegend: props.showLegend,
+      title: props.title,
+      description: props.description,
+      accessibleTable: props.accessibleTable,
+      summary: props.summary,
+      linkedHover: props.linkedHover,
+      showCategoryTicks: props.showCategoryTicks,
       mobileInteraction: props.mobileInteraction,
-    mobileSemantics: props.mobileSemantics,
-    responsiveRules: props.responsiveRules,
-}, { width: 400, height: 400 })
+      mobileSemantics: props.mobileSemantics,
+      responsiveRules: props.responsiveRules
+    },
+    { width: 400, height: 400 }
+  )
 
   const frameRef = useRef<StreamOrdinalFrameHandle>(null)
 
   const {
-    data, margin: userMargin, className,
-    categoryAccessor = "category", valueAccessor = "value",
-    innerRadius: userInnerRadius, centerContent,
-    colorBy, colorScheme, startAngle = 0, cornerRadius,
-    tooltip, annotations, frameProps = {},
-    selection, linkedHover,
-    onObservation, onClick, hoverHighlight, chartId,
-    loading, loadingContent, emptyContent,
+    data,
+    margin: userMargin,
+    className,
+    categoryAccessor = "category",
+    valueAccessor = "value",
+    innerRadius: userInnerRadius,
+    centerContent,
+    colorBy,
+    colorScheme,
+    startAngle = 0,
+    cornerRadius,
+    tooltip,
+    annotations,
+    frameProps = {},
+    selection,
+    linkedHover,
+    onObservation,
+    onClick,
+    hoverHighlight,
+    chartId,
+    loading,
+    loadingContent,
+    emptyContent,
     legendInteraction,
     legendPosition: legendPositionProp,
     color,
     stroke,
     strokeWidth,
-    opacity,
+    opacity
   } = props
 
-  const { width, height, enableHover, showLegend, title, description, summary, accessibleTable } = resolved
+  const {
+    width,
+    height,
+    enableHover,
+    showLegend,
+    title,
+    description,
+    summary,
+    accessibleTable
+  } = resolved
 
   const safeData = useMemo(() => filterSparseArray(data), [data])
   const effectiveColorBy = colorBy || categoryAccessor
@@ -129,7 +168,9 @@ export const DonutChart = forwardRef(function DonutChart<TDatum extends Datum = 
     legendPosition: legendPositionProp,
     selection,
     linkedHover,
-    fallbackFields: effectiveColorBy ? [typeof effectiveColorBy === "string" ? effectiveColorBy : ""] : [],
+    fallbackFields: effectiveColorBy
+      ? [typeof effectiveColorBy === "string" ? effectiveColorBy : ""]
+      : [],
     unwrapData: true,
     onObservation,
     onClick,
@@ -148,7 +189,7 @@ export const DonutChart = forwardRef(function DonutChart<TDatum extends Datum = 
     height,
     hasTitle: !!title,
     // Always radial — no bottom axis for a bottom legend to clear.
-    axisChrome: { hasAxis: false },
+    axisChrome: { hasAxis: false }
   })
 
   // Default `innerRadius` scales with the container's min dimension so the
@@ -160,7 +201,8 @@ export const DonutChart = forwardRef(function DonutChart<TDatum extends Datum = 
   // number from the HOC layer. Staying conservative keeps the ring thick
   // enough to read at every size rather than degrading to a hairline at the
   // larger primary defaults where the legend eats half the right margin.
-  const innerRadius = userInnerRadius ?? Math.max(2, Math.min(width, height) * 0.15)
+  const innerRadius =
+    userInnerRadius ?? Math.max(2, Math.min(width, height) * 0.15)
 
   const themeCategorical = useThemeCategorical()
   const categoryIndexMap = useMemo(() => new Map<string, number>(), [])
@@ -169,33 +211,42 @@ export const DonutChart = forwardRef(function DonutChart<TDatum extends Datum = 
   const pieceStyle = useOrdinalPieceStyle({
     colorBy: effectiveColorBy,
     colorScale: setup.colorScale,
-    color, themeCategorical, colorScheme, categoryIndexMap,
+    color,
+    themeCategorical,
+    colorScheme,
+    categoryIndexMap,
     userPieceStyle: frameProps?.pieceStyle,
-    stroke, strokeWidth, opacity,
+    stroke,
+    strokeWidth,
+    opacity,
     effectiveSelectionHook: setup.effectiveSelectionHook,
     resolvedSelection: setup.resolvedSelection,
-    cycleByCategory: true,
+    cycleByCategory: true
   })
 
   const defaultTooltipContent = useMemo(
-    () => buildOrdinalTooltip({
-      categoryAccessor,
-      valueAccessor,
-      groupAccessor: colorBy && colorBy !== categoryAccessor ? colorBy : undefined,
-      groupLabel: typeof colorBy === "string" ? colorBy : "group",
-      pieData: true
-    }),
+    () =>
+      buildOrdinalTooltip({
+        categoryAccessor,
+        valueAccessor,
+        groupAccessor:
+          colorBy && colorBy !== categoryAccessor ? colorBy : undefined,
+        groupLabel: typeof colorBy === "string" ? colorBy : "group",
+        pieData: true
+      }),
     [categoryAccessor, valueAccessor, colorBy]
   )
 
   const validationError = validateArrayData({
-    componentName: "DonutChart", data: data,
-    accessors: { categoryAccessor, valueAccessor },
+    componentName: "DonutChart",
+    data: data,
+    accessors: { categoryAccessor, valueAccessor }
   })
 
   const { effectiveLegendProps, effectiveMargin } = useOrdinalStreaming({
-    ref, frameRef,
-    setup,
+    ref,
+    frameRef,
+    setup
   })
 
   // Loading / empty state — returned only after every hook above has run, so
@@ -224,25 +275,55 @@ export const DonutChart = forwardRef(function DonutChart<TDatum extends Datum = 
     ...(props.dataIdAccessor && { dataIdAccessor: props.dataIdAccessor }),
     showAxes: false,
     ...effectiveLegendProps,
-    ...buildBaseMetadataProps({ title, description, summary, accessibleTable, className, animate: props.animate, maxDevicePixelRatio: props.maxDevicePixelRatio, axisExtent: props.axisExtent, autoPlaceAnnotations: props.autoPlaceAnnotations }),
+    ...buildBaseMetadataProps({
+      title,
+      description,
+      summary,
+      accessibleTable,
+      className,
+      animate: props.animate,
+      maxDevicePixelRatio: props.maxDevicePixelRatio,
+      axisExtent: props.axisExtent,
+      autoPlaceAnnotations: props.autoPlaceAnnotations
+    }),
     ...buildTooltipProps({ tooltip, defaultTooltipContent }),
     ...buildCustomBehaviorProps({
-      linkedHover, selection, onObservation, onClick, hoverHighlight,
+      linkedHover,
+      selection,
+      onObservation,
+      onClick,
+      hoverHighlight,
       mobileInteraction: setup.mobileInteraction,
       customHoverBehavior: setup.customHoverBehavior,
-      customClickBehavior: setup.customClickBehavior,
+      customClickBehavior: setup.customClickBehavior
     }),
     ...(annotations && annotations.length > 0 && { annotations }),
     // frameProps spread last for escape hatch, but pieceStyle excluded to prevent
     // clobbering the HOC's color-resolved, selection-wrapped style function.
-    ...Object.fromEntries(Object.entries(frameProps).filter(([k]) => k !== "pieceStyle")),
+    ...Object.fromEntries(
+      Object.entries(frameProps).filter(([k]) => k !== "pieceStyle")
+    )
   }
 
-  if (validationError) return <ChartError componentName="DonutChart" message={validationError} width={width} height={height} />
+  if (validationError)
+    return (
+      <ChartError
+        componentName="DonutChart"
+        message={validationError}
+        width={width}
+        height={height}
+      />
+    )
 
-  return <SafeRender componentName="DonutChart" width={width} height={height}><StreamOrdinalFrame ref={frameRef} {...streamProps} /></SafeRender>
+  return (
+    <SafeRender componentName="DonutChart" width={width} height={height}>
+      <StreamOrdinalFrame ref={frameRef} {...streamProps} />
+    </SafeRender>
+  )
 }) as unknown as {
-  <TDatum extends Datum = Datum>(props: DonutChartProps<TDatum> & React.RefAttributes<RealtimeFrameHandle>): React.ReactElement | null
+  <TDatum extends Datum = Datum>(
+    props: DonutChartProps<TDatum> & React.RefAttributes<RealtimeFrameHandle>
+  ): React.ReactElement | null
   displayName?: string
 }
 DonutChart.displayName = "DonutChart"

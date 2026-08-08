@@ -10,7 +10,10 @@ import type { Datum } from "./datumTypes"
 /**
  * Predefined color schemes
  */
-export const COLOR_SCHEMES: Record<string, readonly string[] | ((t: number) => string)> = {
+export const COLOR_SCHEMES: Record<
+  string,
+  readonly string[] | ((t: number) => string)
+> = {
   // Categorical schemes
   category10: schemeCategory10,
   tableau10: schemeTableau10,
@@ -36,11 +39,15 @@ export const DEFAULT_COLOR = "#007bff"
 export function resolveCategoricalPalette(
   colorScheme: string | string[] | Record<string, string> | undefined,
   themeCategorical: readonly string[] | undefined,
-  fallback: readonly string[] = DEFAULT_COLORS,
+  fallback: readonly string[] = DEFAULT_COLORS
 ): readonly string[] {
-  if (colorScheme && typeof colorScheme === "object" && !Array.isArray(colorScheme)) {
+  if (
+    colorScheme &&
+    typeof colorScheme === "object" &&
+    !Array.isArray(colorScheme)
+  ) {
     const values = Object.values(colorScheme).filter(
-      (color): color is string => typeof color === "string" && color.length > 0,
+      (color): color is string => typeof color === "string" && color.length > 0
     )
     if (values.length > 0) return values
   }
@@ -62,53 +69,191 @@ export function resolveCategoricalPalette(
  * and useStreamingLegend for consistent colors when no colorScheme is specified.
  */
 export const STREAMING_PALETTE = [
-  "#4e79a7", "#f28e2b", "#e15759", "#76b7b2", "#59a14f",
-  "#edc948", "#b07aa1", "#ff9da7", "#9c755f", "#bab0ac"
+  "#4e79a7",
+  "#f28e2b",
+  "#e15759",
+  "#76b7b2",
+  "#59a14f",
+  "#edc948",
+  "#b07aa1",
+  "#ff9da7",
+  "#9c755f",
+  "#bab0ac"
 ]
 
 export const DEPTH_PALETTE_COLORS = [
-  "#f0f0f0", "#b5d4ea", "#f4c2a1", "#b8dab2", "#d4b5e0", "#f9e0a2", "#a8d8d8"
+  "#f0f0f0",
+  "#b5d4ea",
+  "#f4c2a1",
+  "#b8dab2",
+  "#d4b5e0",
+  "#f9e0a2",
+  "#a8d8d8"
 ]
 
 // CSS named color keywords (all 148 from CSS Color Level 4 + "transparent").
 // Used to distinguish category names from literal color values returned by colorBy functions.
 const CSS_NAMED_COLORS = new Set([
-  "aliceblue", "antiquewhite", "aqua", "aquamarine", "azure",
-  "beige", "bisque", "black", "blanchedalmond", "blue", "blueviolet", "brown", "burlywood",
-  "cadetblue", "chartreuse", "chocolate", "coral", "cornflowerblue", "cornsilk", "crimson", "cyan",
-  "darkblue", "darkcyan", "darkgoldenrod", "darkgray", "darkgreen", "darkgrey", "darkkhaki",
-  "darkmagenta", "darkolivegreen", "darkorange", "darkorchid", "darkred", "darksalmon",
-  "darkseagreen", "darkslateblue", "darkslategray", "darkslategrey", "darkturquoise", "darkviolet",
-  "deeppink", "deepskyblue", "dimgray", "dimgrey", "dodgerblue",
-  "firebrick", "floralwhite", "forestgreen", "fuchsia",
-  "gainsboro", "ghostwhite", "gold", "goldenrod", "gray", "green", "greenyellow", "grey",
-  "honeydew", "hotpink",
-  "indianred", "indigo", "ivory",
+  "aliceblue",
+  "antiquewhite",
+  "aqua",
+  "aquamarine",
+  "azure",
+  "beige",
+  "bisque",
+  "black",
+  "blanchedalmond",
+  "blue",
+  "blueviolet",
+  "brown",
+  "burlywood",
+  "cadetblue",
+  "chartreuse",
+  "chocolate",
+  "coral",
+  "cornflowerblue",
+  "cornsilk",
+  "crimson",
+  "cyan",
+  "darkblue",
+  "darkcyan",
+  "darkgoldenrod",
+  "darkgray",
+  "darkgreen",
+  "darkgrey",
+  "darkkhaki",
+  "darkmagenta",
+  "darkolivegreen",
+  "darkorange",
+  "darkorchid",
+  "darkred",
+  "darksalmon",
+  "darkseagreen",
+  "darkslateblue",
+  "darkslategray",
+  "darkslategrey",
+  "darkturquoise",
+  "darkviolet",
+  "deeppink",
+  "deepskyblue",
+  "dimgray",
+  "dimgrey",
+  "dodgerblue",
+  "firebrick",
+  "floralwhite",
+  "forestgreen",
+  "fuchsia",
+  "gainsboro",
+  "ghostwhite",
+  "gold",
+  "goldenrod",
+  "gray",
+  "green",
+  "greenyellow",
+  "grey",
+  "honeydew",
+  "hotpink",
+  "indianred",
+  "indigo",
+  "ivory",
   "khaki",
-  "lavender", "lavenderblush", "lawngreen", "lemonchiffon", "lightblue", "lightcoral",
-  "lightcyan", "lightgoldenrodyellow", "lightgray", "lightgreen", "lightgrey", "lightpink",
-  "lightsalmon", "lightseagreen", "lightskyblue", "lightslategray", "lightslategrey",
-  "lightsteelblue", "lightyellow", "lime", "limegreen", "linen",
-  "magenta", "maroon", "mediumaquamarine", "mediumblue", "mediumorchid", "mediumpurple",
-  "mediumseagreen", "mediumslateblue", "mediumspringgreen", "mediumturquoise", "mediumvioletred",
-  "midnightblue", "mintcream", "mistyrose", "moccasin",
-  "navajowhite", "navy",
-  "oldlace", "olive", "olivedrab", "orange", "orangered", "orchid",
-  "palegoldenrod", "palegreen", "paleturquoise", "palevioletred", "papayawhip", "peachpuff",
-  "peru", "pink", "plum", "powderblue", "purple",
-  "rebeccapurple", "red", "rosybrown", "royalblue",
-  "saddlebrown", "salmon", "sandybrown", "seagreen", "seashell", "sienna", "silver", "skyblue",
-  "slateblue", "slategray", "slategrey", "snow", "springgreen", "steelblue",
-  "tan", "teal", "thistle", "tomato", "transparent", "turquoise",
+  "lavender",
+  "lavenderblush",
+  "lawngreen",
+  "lemonchiffon",
+  "lightblue",
+  "lightcoral",
+  "lightcyan",
+  "lightgoldenrodyellow",
+  "lightgray",
+  "lightgreen",
+  "lightgrey",
+  "lightpink",
+  "lightsalmon",
+  "lightseagreen",
+  "lightskyblue",
+  "lightslategray",
+  "lightslategrey",
+  "lightsteelblue",
+  "lightyellow",
+  "lime",
+  "limegreen",
+  "linen",
+  "magenta",
+  "maroon",
+  "mediumaquamarine",
+  "mediumblue",
+  "mediumorchid",
+  "mediumpurple",
+  "mediumseagreen",
+  "mediumslateblue",
+  "mediumspringgreen",
+  "mediumturquoise",
+  "mediumvioletred",
+  "midnightblue",
+  "mintcream",
+  "mistyrose",
+  "moccasin",
+  "navajowhite",
+  "navy",
+  "oldlace",
+  "olive",
+  "olivedrab",
+  "orange",
+  "orangered",
+  "orchid",
+  "palegoldenrod",
+  "palegreen",
+  "paleturquoise",
+  "palevioletred",
+  "papayawhip",
+  "peachpuff",
+  "peru",
+  "pink",
+  "plum",
+  "powderblue",
+  "purple",
+  "rebeccapurple",
+  "red",
+  "rosybrown",
+  "royalblue",
+  "saddlebrown",
+  "salmon",
+  "sandybrown",
+  "seagreen",
+  "seashell",
+  "sienna",
+  "silver",
+  "skyblue",
+  "slateblue",
+  "slategray",
+  "slategrey",
+  "snow",
+  "springgreen",
+  "steelblue",
+  "tan",
+  "teal",
+  "thistle",
+  "tomato",
+  "transparent",
+  "turquoise",
   "violet",
-  "wheat", "white", "whitesmoke",
-  "yellow", "yellowgreen"
+  "wheat",
+  "white",
+  "whitesmoke",
+  "yellow",
+  "yellowgreen"
 ])
 
 /** Returns true if the string looks like a CSS color value (hex, rgb/a, hsl/a, or named keyword). */
 function isCssColor(value: string): boolean {
   const v = value.toLowerCase()
-  return v.startsWith("#") || v.startsWith("rgb") || v.startsWith("hsl") || CSS_NAMED_COLORS.has(v)
+  return (
+    v.startsWith("#") ||
+    v.startsWith("rgb") ||
+    v.startsWith("hsl") ||
+    CSS_NAMED_COLORS.has(v)
+  )
 }
 
 /**
@@ -136,7 +281,12 @@ export function getColor(
   if (typeof colorBy === "function") {
     const value = colorBy(dataPoint)
     // If the function returned a category name (not a CSS color), map through colorScale
-    if (colorScale && value && typeof value === "string" && !isCssColor(value)) {
+    if (
+      colorScale &&
+      value &&
+      typeof value === "string" &&
+      !isCssColor(value)
+    ) {
       return colorScale(value)
     }
     return value
@@ -153,7 +303,9 @@ export function getColor(
   }
 
   // Default: return a hash-based color
-  return DEFAULT_COLORS[Math.abs(hashString(colorValue)) % DEFAULT_COLORS.length]
+  return DEFAULT_COLORS[
+    Math.abs(hashString(colorValue)) % DEFAULT_COLORS.length
+  ]
 }
 
 /**
@@ -174,7 +326,8 @@ export function resolveExplicitColor(
   map: Record<string, unknown>,
   key: string | undefined | null
 ): string | undefined {
-  if (key == null || !Object.prototype.hasOwnProperty.call(map, key)) return undefined
+  if (key == null || !Object.prototype.hasOwnProperty.call(map, key))
+    return undefined
   const value = map[key]
   return typeof value === "string" && value.length > 0 ? value : undefined
 }
@@ -211,11 +364,16 @@ export function createColorScale(
   // `scaleOrdinal<string, string>` constructor without an unsafe cast.
   // cast at the seam.
   const uniqueValues = Array.from(
-    new Set(data.map(d => d?.[colorBy]).filter(v => v != null).map(v => String(v))),
+    new Set(
+      data
+        .map((d) => d?.[colorBy])
+        .filter((v) => v != null)
+        .map((v) => String(v))
+    )
   )
 
   // Check if values are numeric for sequential scale
-  const isNumeric = uniqueValues.every(v => !isNaN(Number(v)))
+  const isNumeric = uniqueValues.every((v) => !isNaN(Number(v)))
 
   // Handle custom color array.
   if (Array.isArray(scheme)) {
@@ -225,14 +383,20 @@ export function createColorScale(
       .unknown("#999") as (v: string) => string
   }
 
-  const colorScheme = Object.prototype.hasOwnProperty.call(COLOR_SCHEMES, scheme)
+  const colorScheme = Object.prototype.hasOwnProperty.call(
+    COLOR_SCHEMES,
+    scheme
+  )
     ? COLOR_SCHEMES[scheme as keyof typeof COLOR_SCHEMES]
     : COLOR_SCHEMES.category10
 
   if (isNumeric && typeof colorScheme === "function") {
     // Use sequential scale for numeric data
     let maxVal = -Infinity
-    for (const v of uniqueValues) { const n = Number(v); if (n > maxVal) maxVal = n }
+    for (const v of uniqueValues) {
+      const n = Number(v)
+      if (n > maxVal) maxVal = n
+    }
     return (v: string) => colorScheme(Number(v) / maxVal)
   } else {
     // Use ordinal scale for categorical data

@@ -45,7 +45,7 @@ export function inventoryAtTime(
   nodeId: string,
   time: number,
   edges: readonly InventoryEdge[],
-  options: InventoryAtTimeOptions = {},
+  options: InventoryAtTimeOptions = {}
 ): number {
   const inferOpeningStock = options.inferOpeningStock !== false
   const events: Array<{ time: number; delta: number }> = []

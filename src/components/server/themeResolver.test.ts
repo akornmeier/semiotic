@@ -1,5 +1,9 @@
 import { resolveTheme, themeStyles } from "./themeResolver"
-import { LIGHT_THEME, DARK_THEME, HIGH_CONTRAST_THEME } from "../store/ThemeStore"
+import {
+  LIGHT_THEME,
+  DARK_THEME,
+  HIGH_CONTRAST_THEME
+} from "../store/ThemeStore"
 
 describe("resolveTheme", () => {
   it("returns LIGHT_THEME for undefined", () => {
@@ -47,7 +51,10 @@ describe("resolveTheme", () => {
   })
 
   it("merges object with mode='light' onto LIGHT_THEME", () => {
-    const theme = resolveTheme({ mode: "light", colors: { primary: "#0000ff" } })
+    const theme = resolveTheme({
+      mode: "light",
+      colors: { primary: "#0000ff" }
+    })
     expect(theme.colors.primary).toBe("#0000ff")
     expect(theme.colors.background).toBe(LIGHT_THEME.colors.background)
   })

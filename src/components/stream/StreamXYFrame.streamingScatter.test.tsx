@@ -33,12 +33,18 @@ import type { StreamXYFrameHandle } from "./types"
 
 describe("StreamXYFrame streaming scatter with x/y accessors", () => {
   let cleanup: () => void
-  beforeEach(() => { cleanup = setupCanvasMock() })
-  afterEach(() => { cleanup() })
+  beforeEach(() => {
+    cleanup = setupCanvasMock()
+  })
+  afterEach(() => {
+    cleanup()
+  })
 
   it("renders scene points when runtimeMode='streaming' + xAccessor='x' + yAccessor='y'", async () => {
     const captured: { handle: StreamXYFrameHandle | null } = { handle: null }
-    const setRef = (h: StreamXYFrameHandle | null) => { if (h) captured.handle = h }
+    const setRef = (h: StreamXYFrameHandle | null) => {
+      if (h) captured.handle = h
+    }
     await act(async () => {
       render(
         <StreamXYFrame
@@ -48,11 +54,16 @@ describe("StreamXYFrame streaming scatter with x/y accessors", () => {
           xAccessor="x"
           yAccessor="y"
           size={[400, 300]}
-        />,
+        />
       )
     })
 
-    const handle = captured.handle as unknown as { push: (d: unknown) => void; pushMany: (d: unknown[]) => void; getData: () => unknown[]; getScales: () => { x?: { domain: () => [number, number] } } | null }
+    const handle = captured.handle as unknown as {
+      push: (d: unknown) => void
+      pushMany: (d: unknown[]) => void
+      getData: () => unknown[]
+      getScales: () => { x?: { domain: () => [number, number] } } | null
+    }
     expect(handle).toBeTruthy()
 
     await act(async () => {
@@ -60,10 +71,12 @@ describe("StreamXYFrame streaming scatter with x/y accessors", () => {
         { time: 0, x: 10, y: 20 },
         { time: 1, x: 30, y: 50 },
         { time: 2, x: 50, y: 80 },
-        { time: 3, x: 70, y: 110 },
+        { time: 3, x: 70, y: 110 }
       ])
     })
-    await act(async () => { await new Promise((r) => setTimeout(r, 30)) })
+    await act(async () => {
+      await new Promise((r) => setTimeout(r, 30))
+    })
 
     const data = handle.getData()
     expect(data.length).toBe(4)
@@ -86,7 +99,9 @@ describe("StreamXYFrame streaming scatter with x/y accessors", () => {
     // accessors but doesn't change the fallback chain, so this stays
     // working.
     const captured: { handle: StreamXYFrameHandle | null } = { handle: null }
-    const setRef = (h: StreamXYFrameHandle | null) => { if (h) captured.handle = h }
+    const setRef = (h: StreamXYFrameHandle | null) => {
+      if (h) captured.handle = h
+    }
     await act(async () => {
       render(
         <StreamXYFrame
@@ -94,20 +109,26 @@ describe("StreamXYFrame streaming scatter with x/y accessors", () => {
           chartType="scatter"
           runtimeMode="streaming"
           size={[400, 300]}
-        />,
+        />
       )
     })
 
-    const handle = captured.handle as unknown as { pushMany: (d: unknown[]) => void; getData: () => unknown[]; getScales: () => { x?: { domain: () => [number, number] } } | null }
+    const handle = captured.handle as unknown as {
+      pushMany: (d: unknown[]) => void
+      getData: () => unknown[]
+      getScales: () => { x?: { domain: () => [number, number] } } | null
+    }
     expect(handle).toBeTruthy()
     await act(async () => {
       handle.pushMany([
         { time: 0, value: 10 },
         { time: 1, value: 20 },
-        { time: 2, value: 30 },
+        { time: 2, value: 30 }
       ])
     })
-    await act(async () => { await new Promise((r) => setTimeout(r, 30)) })
+    await act(async () => {
+      await new Promise((r) => setTimeout(r, 30))
+    })
 
     const xDomain = handle.getScales()?.x?.domain()
     expect((xDomain as [number, number])[0]).toBeLessThanOrEqual(0)

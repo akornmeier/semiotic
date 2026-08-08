@@ -2,18 +2,20 @@ import { describe, expect, it } from "vitest"
 import { NetworkPipelineStore } from "./NetworkPipelineStore"
 import {
   classifyNetworkConfigPatch,
-  NETWORK_CONFIG_PATCH_DEPENDENCIES,
+  NETWORK_CONFIG_PATCH_DEPENDENCIES
 } from "./networkPipelineUpdateResults"
 import type { NetworkPipelineConfig } from "./networkTypes"
 
-function makeConfig(overrides: Partial<NetworkPipelineConfig> = {}): NetworkPipelineConfig {
+function makeConfig(
+  overrides: Partial<NetworkPipelineConfig> = {}
+): NetworkPipelineConfig {
   return {
     chartType: "sankey",
     nodeIDAccessor: "id",
     sourceAccessor: "source",
     targetAccessor: "target",
     valueAccessor: "value",
-    ...overrides,
+    ...overrides
   }
 }
 
@@ -24,18 +26,20 @@ describe("NetworkPipelineStore update-result reference path", () => {
     const bounded = store.ingestBoundedWithResult(
       [{ id: "A" }, { id: "B" }],
       [{ source: "A", target: "B", value: 2 }],
-      [600, 400],
+      [600, 400]
     )
     expect(bounded.changeSet).toEqual({ kind: "replace", count: 3 })
-    expect([...bounded.changed]).toEqual(expect.arrayContaining([
-      "data",
-      "domain",
-      "layout",
-      "scene-geometry",
-      "data-paint",
-      "accessibility",
-      "evidence",
-    ]))
+    expect([...bounded.changed]).toEqual(
+      expect.arrayContaining([
+        "data",
+        "domain",
+        "layout",
+        "scene-geometry",
+        "data-paint",
+        "accessibility",
+        "evidence"
+      ])
+    )
 
     expect(store.ingestEdge({ source: "A", target: "B", value: 1 })).toBe(true)
     const streamed = store.getLastUpdateResult()
@@ -53,14 +57,16 @@ describe("NetworkPipelineStore update-result reference path", () => {
     const store = new NetworkPipelineStore(makeConfig())
     const changedConfig = makeConfig({
       nodeStyle: () => ({ fill: "tomato" }),
-      valueAccessor: "weight",
+      valueAccessor: "weight"
     })
 
     const changed = store.updateConfigWithResult(changedConfig)
-    expect(changed.changeSet).toEqual(expect.objectContaining({
-      kind: "config",
-      keys: expect.arrayContaining(["nodeStyle", "valueAccessor"]),
-    }))
+    expect(changed.changeSet).toEqual(
+      expect.objectContaining({
+        kind: "config",
+        keys: expect.arrayContaining(["nodeStyle", "valueAccessor"])
+      })
+    )
     expect(changed.changed.has("domain")).toBe(true)
     expect(changed.changed.has("scene-style")).toBe(true)
     expect(changed.changed.has("data-paint")).toBe(true)
@@ -77,9 +83,16 @@ describe("NetworkPipelineStore update-result reference path", () => {
     const nodeStyle = () => ({ fill: "steelblue" })
 
     const accessor = store.updateConfigWithResult({ valueAccessor: "weight" })
-    expect(accessor.changeSet).toEqual({ kind: "config", keys: ["valueAccessor"] })
-    expect(classifyNetworkConfigPatch(accessor.changeSet.keys ?? []).retainedData).toBe("rebuild")
-    expect(NETWORK_CONFIG_PATCH_DEPENDENCIES.valueAccessor.retainedData).toBe("rebuild")
+    expect(accessor.changeSet).toEqual({
+      kind: "config",
+      keys: ["valueAccessor"]
+    })
+    expect(
+      classifyNetworkConfigPatch(accessor.changeSet.keys ?? []).retainedData
+    ).toBe("rebuild")
+    expect(NETWORK_CONFIG_PATCH_DEPENDENCIES.valueAccessor.retainedData).toBe(
+      "rebuild"
+    )
     expect(accessor.changed).toEqual(expect.any(Set))
     expect(accessor.changed.has("domain")).toBe(true)
     expect(accessor.changed.has("layout")).toBe(true)
@@ -87,7 +100,9 @@ describe("NetworkPipelineStore update-result reference path", () => {
     expect(accessor.changed.has("data-paint")).toBe(true)
 
     const layout = store.updateConfigWithResult({ edgeSort: order })
-    expect(classifyNetworkConfigPatch(layout.changeSet.keys ?? []).retainedData).toBe("preserve")
+    expect(
+      classifyNetworkConfigPatch(layout.changeSet.keys ?? []).retainedData
+    ).toBe("preserve")
     expect(layout.changed.has("layout")).toBe(true)
     expect(layout.changed.has("domain")).toBe(false)
 

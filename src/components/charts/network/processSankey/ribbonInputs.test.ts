@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest"
 import { buildRibbonGeometry } from "../../../geometry/ribbonGeometry"
 import {
   computeProcessSankeyRibbonInputs,
-  synchronizeProcessSankeyFeederBatches,
+  synchronizeProcessSankeyFeederBatches
 } from "./ribbonInputs"
 
 const sourceAttachment = {
@@ -11,7 +11,7 @@ const sourceAttachment = {
   sideMassBefore: 1,
   sideMassAfter: 0,
   kind: "out" as const,
-  value: 1,
+  value: 1
 }
 
 const targetAttachment = {
@@ -20,7 +20,7 @@ const targetAttachment = {
   sideMassBefore: 0,
   sideMassAfter: 1,
   kind: "in" as const,
-  value: 1,
+  value: 1
 }
 
 type Point = { x: number; y: number }
@@ -34,12 +34,14 @@ function endpointRadius(p0: Point, p1: Point, p2: Point): number {
   return cross === 0 ? Infinity : Math.pow(dx * dx + dy * dy, 1.5) / cross
 }
 
-function minimumEndpointRadius(geometry: ReturnType<typeof computeProcessSankeyRibbonInputs>): number {
+function minimumEndpointRadius(
+  geometry: ReturnType<typeof computeProcessSankeyRibbonInputs>
+): number {
   const points = buildRibbonGeometry(geometry).bezier.points
   if (!points) throw new Error("Expected a cubic-bezier point cache")
   return Math.min(
     endpointRadius(points[0], points[1], points[2]),
-    endpointRadius(points[3], points[2], points[1]),
+    endpointRadius(points[3], points[2], points[1])
   )
 }
 
@@ -53,7 +55,7 @@ describe("computeProcessSankeyRibbonInputs", () => {
         sideMassAfter: 0,
         kind: "out",
         value: 13,
-        boundaryOffset: -13,
+        boundaryOffset: -13
       },
       100,
       {
@@ -62,13 +64,13 @@ describe("computeProcessSankeyRibbonInputs", () => {
         sideMassBefore: 0,
         sideMassAfter: 13,
         kind: "in",
-        value: 13,
+        value: 13
       },
       200,
       2,
       (time) => time,
       "both",
-      null,
+      null
     )
 
     expect(geometry).toMatchObject({
@@ -77,7 +79,7 @@ describe("computeProcessSankeyRibbonInputs", () => {
       sBot: 100,
       tx: 20,
       tTop: 174,
-      tBot: 200,
+      tBot: 200
     })
   })
 
@@ -90,7 +92,7 @@ describe("computeProcessSankeyRibbonInputs", () => {
       1,
       (time) => time,
       "both",
-      [0, 100],
+      [0, 100]
     )
     const smoothed = computeProcessSankeyRibbonInputs(
       sourceAttachment,
@@ -101,7 +103,7 @@ describe("computeProcessSankeyRibbonInputs", () => {
       (time) => time,
       "both",
       [0, 100],
-      { minRun: "auto", sourceRunwayStart: 0 },
+      { minRun: "auto", sourceRunwayStart: 0 }
     )
 
     // A four-pixel run across 300 lane pixels has a 0.02px endpoint radius.
@@ -114,7 +116,7 @@ describe("computeProcessSankeyRibbonInputs", () => {
       sTop: exact.sTop,
       sBot: exact.sBot,
       tTop: exact.tTop,
-      tBot: exact.tBot,
+      tBot: exact.tBot
     })
   })
 
@@ -128,7 +130,7 @@ describe("computeProcessSankeyRibbonInputs", () => {
       (time) => time,
       "both",
       [0, 100],
-      { minRun: "auto", sourceRunwayStart: 90 },
+      { minRun: "auto", sourceRunwayStart: 90 }
     )
 
     expect(smoothed.sx).toBe(90)
@@ -145,7 +147,7 @@ describe("computeProcessSankeyRibbonInputs", () => {
       1,
       (time) => time,
       "both",
-      [0, 100],
+      [0, 100]
     )
     const noRunway = computeProcessSankeyRibbonInputs(
       sourceAttachment,
@@ -156,7 +158,7 @@ describe("computeProcessSankeyRibbonInputs", () => {
       (time) => time,
       "both",
       [0, 100],
-      { minRun: 80 },
+      { minRun: 80 }
     )
     const disabled = computeProcessSankeyRibbonInputs(
       sourceAttachment,
@@ -167,7 +169,7 @@ describe("computeProcessSankeyRibbonInputs", () => {
       (time) => time,
       "both",
       [0, 100],
-      { minRun: 0, sourceRunwayStart: 0 },
+      { minRun: 0, sourceRunwayStart: 0 }
     )
 
     expect(defaultGeometry.sx).toBe(96)
@@ -185,7 +187,7 @@ describe("computeProcessSankeyRibbonInputs", () => {
       (time) => time,
       "both",
       [0, 100],
-      { minRun: 40, sourceRunwayStart: 0 },
+      { minRun: 40, sourceRunwayStart: 0 }
     )
     const sameLane = computeProcessSankeyRibbonInputs(
       sourceAttachment,
@@ -196,7 +198,7 @@ describe("computeProcessSankeyRibbonInputs", () => {
       (time) => time,
       "both",
       [0, 100],
-      { minRun: 80, sourceRunwayStart: 0 },
+      { minRun: 80, sourceRunwayStart: 0 }
     )
     const longSource = { ...sourceAttachment, time: 10 }
     const alreadyLong = computeProcessSankeyRibbonInputs(
@@ -208,7 +210,7 @@ describe("computeProcessSankeyRibbonInputs", () => {
       (time) => time,
       "both",
       [0, 100],
-      { minRun: 80, sourceRunwayStart: 0 },
+      { minRun: 80, sourceRunwayStart: 0 }
     )
 
     expect(fixedRun.sx).toBe(60)
@@ -228,7 +230,7 @@ describe("computeProcessSankeyRibbonInputs", () => {
       (time) => time * 2,
       "both",
       [0, 100],
-      { minRun: "auto", sourceRunwayStart: 0 },
+      { minRun: "auto", sourceRunwayStart: 0 }
     )
 
     expect(hugeLaneShift.tx).toBe(200)
@@ -239,18 +241,45 @@ describe("computeProcessSankeyRibbonInputs", () => {
   it("gives a same-time feeder batch one safe visual departure", () => {
     const edges = [
       { id: "far", source: "Feeder", startTime: 96 },
-      { id: "near", source: "Feeder", startTime: 96 },
+      { id: "near", source: "Feeder", startTime: 96 }
     ]
     const inputs = new Map([
-      ["far", { sx: 20, sTop: 0, sBot: 1, tx: 100, tTop: 0, tBot: 1, cp1X: 60, cp2X: 60 }],
-      ["near", { sx: 80, sTop: 1, sBot: 2, tx: 100, tTop: 1, tBot: 2, cp1X: 90, cp2X: 90 }],
+      [
+        "far",
+        {
+          sx: 20,
+          sTop: 0,
+          sBot: 1,
+          tx: 100,
+          tTop: 0,
+          tBot: 1,
+          cp1X: 60,
+          cp2X: 60
+        }
+      ],
+      [
+        "near",
+        {
+          sx: 80,
+          sTop: 1,
+          sBot: 2,
+          tx: 100,
+          tTop: 1,
+          tBot: 2,
+          cp1X: 90,
+          cp2X: 90
+        }
+      ]
     ])
     const synchronized = synchronizeProcessSankeyFeederBatches(
       edges,
       inputs,
-      new Map([["far", 0], ["near", 30]]),
+      new Map([
+        ["far", 0],
+        ["near", 30]
+      ]),
       (time) => time,
-      "both",
+      "both"
     )
 
     expect(synchronized.get("far")?.sx).toBe(30)
@@ -262,18 +291,42 @@ describe("computeProcessSankeyRibbonInputs", () => {
   it("keeps a whole departure batch exact if any slice lacks proven runway", () => {
     const edges = [
       { id: "proven", source: "Feeder", startTime: 96 },
-      { id: "unproven", source: "Feeder", startTime: 96 },
+      { id: "unproven", source: "Feeder", startTime: 96 }
     ]
     const inputs = new Map([
-      ["proven", { sx: 20, sTop: 0, sBot: 1, tx: 100, tTop: 0, tBot: 1, cp1X: 60, cp2X: 60 }],
-      ["unproven", { sx: 96, sTop: 1, sBot: 2, tx: 100, tTop: 1, tBot: 2, cp1X: 98, cp2X: 98 }],
+      [
+        "proven",
+        {
+          sx: 20,
+          sTop: 0,
+          sBot: 1,
+          tx: 100,
+          tTop: 0,
+          tBot: 1,
+          cp1X: 60,
+          cp2X: 60
+        }
+      ],
+      [
+        "unproven",
+        {
+          sx: 96,
+          sTop: 1,
+          sBot: 2,
+          tx: 100,
+          tTop: 1,
+          tBot: 2,
+          cp1X: 98,
+          cp2X: 98
+        }
+      ]
     ])
     const synchronized = synchronizeProcessSankeyFeederBatches(
       edges,
       inputs,
       new Map([["proven", 0]]),
       (time) => time,
-      "both",
+      "both"
     )
 
     expect(synchronized.get("proven")?.sx).toBe(96)
@@ -283,19 +336,49 @@ describe("computeProcessSankeyRibbonInputs", () => {
   it("synchronizes lockstep departures across separate members of one group", () => {
     const edges = [
       { id: "a", source: "A", startTime: 96 },
-      { id: "b", source: "B", startTime: 96 },
+      { id: "b", source: "B", startTime: 96 }
     ]
     const inputs = new Map([
-      ["a", { sx: 20, sTop: 0, sBot: 1, tx: 100, tTop: 0, tBot: 1, cp1X: 60, cp2X: 60 }],
-      ["b", { sx: 70, sTop: 1, sBot: 2, tx: 100, tTop: 1, tBot: 2, cp1X: 85, cp2X: 85 }],
+      [
+        "a",
+        {
+          sx: 20,
+          sTop: 0,
+          sBot: 1,
+          tx: 100,
+          tTop: 0,
+          tBot: 1,
+          cp1X: 60,
+          cp2X: 60
+        }
+      ],
+      [
+        "b",
+        {
+          sx: 70,
+          sTop: 1,
+          sBot: 2,
+          tx: 100,
+          tTop: 1,
+          tBot: 2,
+          cp1X: 85,
+          cp2X: 85
+        }
+      ]
     ])
     const synchronized = synchronizeProcessSankeyFeederBatches(
       edges,
       inputs,
-      new Map([["a", 0], ["b", 0]]),
+      new Map([
+        ["a", 0],
+        ["b", 0]
+      ]),
       (time) => time,
       "both",
-      new Map([["A", "founding"], ["B", "founding"]]),
+      new Map([
+        ["A", "founding"],
+        ["B", "founding"]
+      ])
     )
 
     expect(synchronized.get("a")?.sx).toBe(20)

@@ -37,7 +37,7 @@ describe("createStore — RSC import safety", () => {
         createContext: () => {
           createContextCalls++
           throw new Error("createContext is not available in this environment")
-        },
+        }
       }
     })
 

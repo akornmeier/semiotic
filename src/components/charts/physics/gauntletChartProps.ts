@@ -2,12 +2,8 @@
  * GauntletChart public props (HOC surface).
  */
 import type { StreamPhysicsFrameProps } from "../../stream/physics/StreamPhysicsFrame"
-import type {
-  CapacityQueueSnapshot
-} from "../../stream/physics/PhysicsControllers"
-import type {
-  PhysicsQueuedSpawn
-} from "../../stream/physics/PhysicsPipelineStore"
+import type { CapacityQueueSnapshot } from "../../stream/physics/PhysicsControllers"
+import type { PhysicsQueuedSpawn } from "../../stream/physics/PhysicsPipelineStore"
 import type { Datum } from "../shared/datumTypes"
 import type { BaseChartProps, ChartAccessor } from "../shared/types"
 import type { PhysicsProcessBodyGroup } from "./physicsProcessPrimitives"
@@ -27,7 +23,8 @@ import type {
 } from "./gauntletTypes"
 
 export interface GauntletChartProps<TDatum extends Datum = Datum>
-  extends Omit<BaseChartProps, "margin" | "selection">,
+  extends
+    Omit<BaseChartProps, "margin" | "selection">,
     PhysicsSharedChartProps {
   data?: TDatum[]
   size?: [number, number]

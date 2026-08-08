@@ -6,21 +6,27 @@ import StreamXYFrame from "../../stream/StreamXYFrame"
 import type { StreamXYFrameHandle, HoverData, Style } from "../../stream/types"
 import { getColor } from "../shared/colorUtils"
 import { getMax, getMinMax } from "../shared/minMax"
-import type { BaseChartProps, ChartAccessor, ResolvedMobileInteractionConfig } from "../shared/types"
+import type {
+  BaseChartProps,
+  ChartAccessor,
+  ResolvedMobileInteractionConfig
+} from "../shared/types"
 import {
   TooltipRoot,
   normalizeTooltip,
-  type TooltipProp,
+  type TooltipProp
 } from "../../Tooltip/Tooltip"
 import { FlippingTooltip } from "../../Tooltip/FlippingTooltip"
-import { useColorScale, DEFAULT_COLOR, resolveMobileInteraction } from "../shared/hooks"
+import {
+  useColorScale,
+  DEFAULT_COLOR,
+  resolveMobileInteraction
+} from "../shared/hooks"
 import { LinkedCharts } from "../../LinkedCharts"
 import { useSelection, useBrushSelection } from "../../store/useSelection"
 import { useSelectionSelector } from "../../store/SelectionStore"
 import { buildCustomBehaviorProps } from "../shared/streamPropsHelpers"
-import {
-  type ScatterplotMatrixHoverInfo,
-} from "./scatterplotMatrixInteractionTypes"
+import { type ScatterplotMatrixHoverInfo } from "./scatterplotMatrixInteractionTypes"
 import { ScatterplotMatrixBrushOverlayLazy } from "./scatterplotMatrixBrushOverlayLazy"
 
 // Internal field used to identify datums across cells
@@ -34,7 +40,9 @@ const CELL_MARGIN = { top: 4, bottom: 4, left: 4, right: 4 }
 
 // ── Types ──────────────────────────────────────────────────────────────────
 
-export interface ScatterplotMatrixProps<TDatum extends Datum = Datum> extends BaseChartProps {
+export interface ScatterplotMatrixProps<
+  TDatum extends Datum = Datum
+> extends BaseChartProps {
   /** Array of data objects */
   data: TDatum[]
   /** Array of field names to include in the matrix */
@@ -219,7 +227,8 @@ function ScatterplotCell({
         }
       } else {
         // brush mode
-        const brushDimmed = brushSelectionHook.isActive && !brushSelectionHook.predicate(d)
+        const brushDimmed =
+          brushSelectionHook.isActive && !brushSelectionHook.predicate(d)
         if (brushDimmed) {
           style.opacity = unselectedOpacity
         }
@@ -227,7 +236,16 @@ function ScatterplotCell({
 
       return style
     },
-    [pointOpacity, pointRadius, colorBy, mode, colorScale, hoverHook, brushSelectionHook, unselectedOpacity]
+    [
+      pointOpacity,
+      pointRadius,
+      colorBy,
+      mode,
+      colorScale,
+      hoverHook,
+      brushSelectionHook,
+      unselectedOpacity
+    ]
   )
 
   return (
@@ -249,9 +267,9 @@ function ScatterplotCell({
           forceClickBehavior: !!onPointClick,
           mobileInteraction,
           customHoverBehavior: customHoverBehavior as (d: Datum | null) => void,
-          customClickBehavior: customClickBehavior as (d: Datum | null) => void,
+          customClickBehavior: customClickBehavior as (d: Datum | null) => void
         })}
-        tooltipContent={mode === "hover" ? (() => null) : undefined}
+        tooltipContent={mode === "hover" ? () => null : undefined}
       />
       {mode === "brush" && (
         <ScatterplotMatrixBrushOverlayLazy
@@ -323,21 +341,36 @@ function DiagonalCell({
         if (category != null) categorySet.add(String(category))
       }
     }
-    if (values.length === 0) return { bars: [], selectedBars: [], categoryBars: [], selectedCategoryBars: [], max: 0, categories: [] }
+    if (values.length === 0)
+      return {
+        bars: [],
+        selectedBars: [],
+        categoryBars: [],
+        selectedCategoryBars: [],
+        max: 0,
+        categories: []
+      }
 
     const [min, max] = getMinMax(values)
     const binWidth = (max - min) / bins || 1
 
     const categories = Array.from(categorySet)
     // O(1) category→index lookup
-    const categoryIndexMap = new Map<string, number>(categories.map((cat, i) => [cat, i]))
+    const categoryIndexMap = new Map<string, number>(
+      categories.map((cat, i) => [cat, i])
+    )
 
     const counts = new Array(bins).fill(0)
     const selectedCounts = new Array(bins).fill(0)
 
     // Per-category counts: categoryCounts[binIdx][categoryIdx]
-    const categoryCounts: number[][] = Array.from({ length: bins }, () => new Array(categories.length).fill(0))
-    const selectedCategoryCounts: number[][] = Array.from({ length: bins }, () => new Array(categories.length).fill(0))
+    const categoryCounts: number[][] = Array.from({ length: bins }, () =>
+      new Array(categories.length).fill(0)
+    )
+    const selectedCategoryCounts: number[][] = Array.from(
+      { length: bins },
+      () => new Array(categories.length).fill(0)
+    )
 
     for (const d of data) {
       const v = d[field]
@@ -367,7 +400,7 @@ function DiagonalCell({
         const h = (c / maxCount) * (cellSize - 24)
         const segment = {
           x: (i / bins) * cellSize,
-          w: (cellSize / bins) - 1,
+          w: cellSize / bins - 1,
           h,
           y0,
           category: categories[catIdx]
@@ -383,7 +416,7 @@ function DiagonalCell({
         const h = (c / maxCount) * (cellSize - 24)
         const segment = {
           x: (i / bins) * cellSize,
-          w: (cellSize / bins) - 1,
+          w: cellSize / bins - 1,
           h,
           y0,
           category: categories[catIdx]
@@ -396,13 +429,13 @@ function DiagonalCell({
     return {
       bars: counts.map((c, i) => ({
         x: (i / bins) * cellSize,
-        w: (cellSize / bins) - 1,
+        w: cellSize / bins - 1,
         h: (c / maxCount) * (cellSize - 24),
         count: c
       })),
       selectedBars: selectedCounts.map((c, i) => ({
         x: (i / bins) * cellSize,
-        w: (cellSize / bins) - 1,
+        w: cellSize / bins - 1,
         h: (c / maxCount) * (cellSize - 24),
         count: c
       })),
@@ -540,15 +573,20 @@ function ScatterplotMatrixInner<TDatum extends Datum = Datum>(
   const mobileInteraction = resolveMobileInteraction(props.mobileInteraction, {
     mode: props.mode,
     width: _width ?? fields.length * cellSize,
-    mobileSemantics: props.mobileSemantics,
+    mobileSemantics: props.mobileSemantics
   })
 
   // Brush and hover are mutually exclusive: hover wins when enabled
-  const cellMode: "brush" | "hover" = hoverMode ? "hover" : (brushMode ? "brush" : "hover")
+  const cellMode: "brush" | "hover" = hoverMode
+    ? "hover"
+    : brushMode
+      ? "brush"
+      : "hover"
 
   // Grid-level hover state — single tooltip for the entire matrix
   const clearSelection = useSelectionSelector((state) => state.clearSelection)
-  const [hoveredInfo, setHoveredInfo] = useState<ScatterplotMatrixHoverInfo | null>(null)
+  const [hoveredInfo, setHoveredInfo] =
+    useState<ScatterplotMatrixHoverInfo | null>(null)
 
   // Clear all hover state when mouse leaves the grid
   const handleGridMouseLeave = useCallback(() => {
@@ -571,10 +609,7 @@ function ScatterplotMatrixInner<TDatum extends Datum = Datum>(
   // functions/config objects receive the same raw-datum and chrome behavior
   // as every other chart family. (`tooltip` was previously accepted but
   // ignored.)
-  const normalizedTooltip = useMemo(
-    () => normalizeTooltip(tooltip),
-    [tooltip],
-  )
+  const normalizedTooltip = useMemo(() => normalizeTooltip(tooltip), [tooltip])
 
   const _n = fields.length
   const labelWidth = 40
@@ -596,7 +631,9 @@ function ScatterplotMatrixInner<TDatum extends Datum = Datum>(
     if (!shouldShowLegend || !colorBy) return null
     const colorField = typeof colorBy === "string" ? colorBy : null
     if (!colorField) return null
-    const categories = Array.from(new Set(indexedData.map((d) => d[colorField]).filter((v) => v != null)))
+    const categories = Array.from(
+      new Set(indexedData.map((d) => d[colorField]).filter((v) => v != null))
+    )
     return categories.map((cat) => ({
       label: String(cat),
       color: colorScale ? colorScale(String(cat)) : DEFAULT_COLOR
@@ -617,9 +654,19 @@ function ScatterplotMatrixInner<TDatum extends Datum = Datum>(
   return (
     <div className={className} style={{ position: "relative" }}>
       {legend && (
-        <div style={{ display: "flex", gap: 12, marginBottom: 8, flexWrap: "wrap" }}>
+        <div
+          style={{
+            display: "flex",
+            gap: 12,
+            marginBottom: 8,
+            flexWrap: "wrap"
+          }}
+        >
           {legend.map((item) => (
-            <div key={item.label} style={{ display: "flex", alignItems: "center", gap: 4 }}>
+            <div
+              key={item.label}
+              style={{ display: "flex", alignItems: "center", gap: 4 }}
+            >
               <span
                 style={{
                   display: "inline-block",
@@ -635,191 +682,263 @@ function ScatterplotMatrixInner<TDatum extends Datum = Datum>(
         </div>
       )}
       <div style={{ position: "relative", width: "fit-content" }}>
-      <div style={gridStyle} onMouseLeave={cellMode === "hover" ? handleGridMouseLeave : undefined}>
-        {fields.map((rowField, row) => (
-          <React.Fragment key={`row-${rowField}`}>
-            {/* Row label */}
-            <div
-              style={{
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                writingMode: "vertical-rl",
-                transform: "rotate(180deg)",
-                fontSize: 11,
-                fontWeight: "bold",
-                color: "#333"
-              }}
-            >
-              {fieldLabels[rowField] || rowField}
-            </div>
+        <div
+          style={gridStyle}
+          onMouseLeave={cellMode === "hover" ? handleGridMouseLeave : undefined}
+        >
+          {fields.map((rowField, row) => (
+            <React.Fragment key={`row-${rowField}`}>
+              {/* Row label */}
+              <div
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  writingMode: "vertical-rl",
+                  transform: "rotate(180deg)",
+                  fontSize: 11,
+                  fontWeight: "bold",
+                  color: "#333"
+                }}
+              >
+                {fieldLabels[rowField] || rowField}
+              </div>
 
-            {/* Cells for this row */}
-            {fields.map((colField, col) => {
-              if (row === col) {
-                // Diagonal
-                if (diagonal === "label") {
+              {/* Cells for this row */}
+              {fields.map((colField, col) => {
+                if (row === col) {
+                  // Diagonal
+                  if (diagonal === "label") {
+                    return (
+                      <LabelCell
+                        key={`diag-${rowField}`}
+                        label={fieldLabels[rowField] || rowField}
+                        cellSize={cellSize}
+                      />
+                    )
+                  }
                   return (
-                    <LabelCell
+                    <DiagonalCell
                       key={`diag-${rowField}`}
+                      data={indexedData}
+                      field={rowField}
                       label={fieldLabels[rowField] || rowField}
                       cellSize={cellSize}
+                      bins={histogramBins}
+                      colorBy={colorBy}
+                      colorScale={colorScale}
+                      brushSelectionName={brushSelectionName}
+                      hoverSelectionName={hoverSelectionName}
+                      unselectedOpacity={unselectedOpacity}
+                      mode={cellMode}
                     />
                   )
                 }
+
                 return (
-                  <DiagonalCell
-                    key={`diag-${rowField}`}
+                  <ScatterplotCell
+                    key={`cell-${rowField}-${colField}`}
                     data={indexedData}
-                    field={rowField}
-                    label={fieldLabels[rowField] || rowField}
+                    xField={colField}
+                    yField={rowField}
+                    fieldLabels={fieldLabels}
                     cellSize={cellSize}
-                    bins={histogramBins}
+                    pointRadius={pointRadius}
+                    pointOpacity={pointOpacity}
                     colorBy={colorBy}
                     colorScale={colorScale}
                     brushSelectionName={brushSelectionName}
                     hoverSelectionName={hoverSelectionName}
                     unselectedOpacity={unselectedOpacity}
+                    showGrid={showGrid}
+                    maxDevicePixelRatio={maxDevicePixelRatio}
+                    mobileInteraction={mobileInteraction}
                     mode={cellMode}
+                    onPointHover={
+                      cellMode === "hover"
+                        ? (datum, px, py) => {
+                            if (datum) {
+                              setHoveredInfo({
+                                datum,
+                                xField: colField,
+                                yField: rowField,
+                                colIndex: col,
+                                rowIndex: row,
+                                px: px ?? 0,
+                                py: py ?? 0
+                              })
+                              if (onObservation) {
+                                // Emit grid-relative coordinates, matching click, so a
+                                // coordinated-view handler can position UI consistently
+                                // across event types. (The internal tooltip uses the
+                                // cell-local px/py stored in hoveredInfo instead.)
+                                const [gx, gy] = gridPoint(col, row, px, py)
+                                onObservation({
+                                  type: "hover",
+                                  datum,
+                                  x: gx,
+                                  y: gy,
+                                  timestamp: Date.now(),
+                                  chartType: "ScatterplotMatrix",
+                                  chartId
+                                })
+                              }
+                            } else {
+                              setHoveredInfo(null)
+                              if (onObservation) {
+                                onObservation({
+                                  type: "hover-end",
+                                  timestamp: Date.now(),
+                                  chartType: "ScatterplotMatrix",
+                                  chartId
+                                })
+                              }
+                            }
+                          }
+                        : undefined
+                    }
+                    onPointClick={
+                      onClick || onObservation
+                        ? (datum, px, py) => {
+                            if (!datum) return
+                            const [gx, gy] = gridPoint(col, row, px, py)
+                            if (onClick)
+                              onClick(datum as TDatum, { x: gx, y: gy })
+                            if (onObservation) {
+                              onObservation({
+                                type: "click",
+                                datum,
+                                x: gx,
+                                y: gy,
+                                timestamp: Date.now(),
+                                chartType: "ScatterplotMatrix",
+                                chartId
+                              })
+                            }
+                          }
+                        : undefined
+                    }
                   />
                 )
-              }
-
-              return (
-                <ScatterplotCell
-                  key={`cell-${rowField}-${colField}`}
-                  data={indexedData}
-                  xField={colField}
-                  yField={rowField}
-                  fieldLabels={fieldLabels}
-                  cellSize={cellSize}
-                  pointRadius={pointRadius}
-                  pointOpacity={pointOpacity}
-                  colorBy={colorBy}
-                  colorScale={colorScale}
-                  brushSelectionName={brushSelectionName}
-                  hoverSelectionName={hoverSelectionName}
-                  unselectedOpacity={unselectedOpacity}
-                  showGrid={showGrid}
-                  maxDevicePixelRatio={maxDevicePixelRatio}
-                  mobileInteraction={mobileInteraction}
-                  mode={cellMode}
-                  onPointHover={cellMode === "hover" ? (datum, px, py) => {
-                    if (datum) {
-                      setHoveredInfo({
-                        datum,
-                        xField: colField,
-                        yField: rowField,
-                        colIndex: col,
-                        rowIndex: row,
-                        px: px ?? 0,
-                        py: py ?? 0
-                      })
-                      if (onObservation) {
-                        // Emit grid-relative coordinates, matching click, so a
-                        // coordinated-view handler can position UI consistently
-                        // across event types. (The internal tooltip uses the
-                        // cell-local px/py stored in hoveredInfo instead.)
-                        const [gx, gy] = gridPoint(col, row, px, py)
-                        onObservation({ type: "hover", datum, x: gx, y: gy, timestamp: Date.now(), chartType: "ScatterplotMatrix", chartId })
-                      }
-                    } else {
-                      setHoveredInfo(null)
-                      if (onObservation) {
-                        onObservation({ type: "hover-end", timestamp: Date.now(), chartType: "ScatterplotMatrix", chartId })
-                      }
-                    }
-                  } : undefined}
-                  onPointClick={(onClick || onObservation) ? (datum, px, py) => {
-                    if (!datum) return
-                    const [gx, gy] = gridPoint(col, row, px, py)
-                    if (onClick) onClick(datum as TDatum, { x: gx, y: gy })
-                    if (onObservation) {
-                      onObservation({ type: "click", datum, x: gx, y: gy, timestamp: Date.now(), chartType: "ScatterplotMatrix", chartId })
-                    }
-                  } : undefined}
-                />
-              )
-            })}
-          </React.Fragment>
-        ))}
-
-        {/* Bottom column labels */}
-        <div /> {/* Empty corner cell */}
-        {fields.map((field) => (
-          <div
-            key={`col-label-${field}`}
-            style={{
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              fontSize: 11,
-              fontWeight: "bold",
-              color: "#333"
-            }}
-          >
-            {fieldLabels[field] || field}
-          </div>
-        ))}
-      </div>
-      {/* Single tooltip for the entire matrix — positioned above the hovered point. */}
-      {hoveredInfo && cellMode === "hover" && tooltip !== false && (() => {
-        const d = hoveredInfo.datum
-        const xFieldLabel = fieldLabels[hoveredInfo.xField] || hoveredInfo.xField
-        const yFieldLabel = fieldLabels[hoveredInfo.yField] || hoveredInfo.yField
-        const colorLabel = colorBy
-          ? typeof colorBy === "function" ? colorBy(d as TDatum) : d[colorBy]
-          : null
-        // Resolve ID for header
-        const idLabel = idAccessor
-          ? (typeof idAccessor === "function" ? idAccessor(d as TDatum) : d[idAccessor])
-          : `Row ${d[SPLOM_IDX]}`
-        // Cell origin in grid coordinates
-        const cellLeft = labelWidth + cellGap + hoveredInfo.colIndex * (cellSize + cellGap)
-        const cellTop = hoveredInfo.rowIndex * (cellSize + cellGap)
-        // Point position within the cell
-        const tooltipLeft = cellLeft + hoveredInfo.px
-        const tooltipTop = cellTop + hoveredInfo.py
-        const rawDatum = { ...d }
-        delete rawDatum[SPLOM_IDX]
-        const hasCustomContent = typeof normalizedTooltip === "function"
-        const customContent = hasCustomContent ? normalizedTooltip(rawDatum) : null
-        const defaultContent = (
-          <TooltipRoot
-            style={{
-              color: "var(--semiotic-tooltip-text, #333)",
-              background: "var(--semiotic-tooltip-bg, rgba(255,255,255,0.95))",
-              border: "1px solid var(--semiotic-border, #ddd)",
-              borderRadius: 3,
-              padding: "4px 8px",
-              fontSize: 11,
-              lineHeight: 1.4,
-              whiteSpace: "nowrap",
-              boxShadow: "none",
-            }}
-          >
-            <div style={{ fontWeight: "bold", marginBottom: 2 }}>{String(idLabel)}</div>
-            <div>{xFieldLabel}: {d[hoveredInfo.xField] != null ? Number(d[hoveredInfo.xField]).toFixed(1) : "–"}</div>
-            <div>{yFieldLabel}: {d[hoveredInfo.yField] != null ? Number(d[hoveredInfo.yField]).toFixed(1) : "–"}</div>
-            {colorLabel != null && <div style={{ opacity: 0.8 }}>{typeof colorBy === "string" ? colorBy : "group"}: {String(colorLabel)}</div>}
-          </TooltipRoot>
-        )
-        const tooltipContent = hasCustomContent ? customContent : defaultContent
-        if (!tooltipContent) return null
-        return (
-          <FlippingTooltip
-            x={tooltipLeft}
-            y={tooltipTop}
-            containerWidth={labelWidth + fields.length * cellSize + fields.length * cellGap}
-            containerHeight={fields.length * cellSize + labelWidth + fields.length * cellGap}
-            margin={{ top: 0, right: 0, bottom: 0, left: 0 }}
-            className="scatterplot-matrix-tooltip"
-            zIndex={10}
-          >
-            {tooltipContent}
-          </FlippingTooltip>
-        )
-      })()}
+              })}
+            </React.Fragment>
+          ))}
+          {/* Bottom column labels */}
+          <div /> {/* Empty corner cell */}
+          {fields.map((field) => (
+            <div
+              key={`col-label-${field}`}
+              style={{
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                fontSize: 11,
+                fontWeight: "bold",
+                color: "#333"
+              }}
+            >
+              {fieldLabels[field] || field}
+            </div>
+          ))}
+        </div>
+        {/* Single tooltip for the entire matrix — positioned above the hovered point. */}
+        {hoveredInfo &&
+          cellMode === "hover" &&
+          tooltip !== false &&
+          (() => {
+            const d = hoveredInfo.datum
+            const xFieldLabel =
+              fieldLabels[hoveredInfo.xField] || hoveredInfo.xField
+            const yFieldLabel =
+              fieldLabels[hoveredInfo.yField] || hoveredInfo.yField
+            const colorLabel = colorBy
+              ? typeof colorBy === "function"
+                ? colorBy(d as TDatum)
+                : d[colorBy]
+              : null
+            // Resolve ID for header
+            const idLabel = idAccessor
+              ? typeof idAccessor === "function"
+                ? idAccessor(d as TDatum)
+                : d[idAccessor]
+              : `Row ${d[SPLOM_IDX]}`
+            // Cell origin in grid coordinates
+            const cellLeft =
+              labelWidth + cellGap + hoveredInfo.colIndex * (cellSize + cellGap)
+            const cellTop = hoveredInfo.rowIndex * (cellSize + cellGap)
+            // Point position within the cell
+            const tooltipLeft = cellLeft + hoveredInfo.px
+            const tooltipTop = cellTop + hoveredInfo.py
+            const rawDatum = { ...d }
+            delete rawDatum[SPLOM_IDX]
+            const hasCustomContent = typeof normalizedTooltip === "function"
+            const customContent = hasCustomContent
+              ? normalizedTooltip(rawDatum)
+              : null
+            const defaultContent = (
+              <TooltipRoot
+                style={{
+                  color: "var(--semiotic-tooltip-text, #333)",
+                  background:
+                    "var(--semiotic-tooltip-bg, rgba(255,255,255,0.95))",
+                  border: "1px solid var(--semiotic-border, #ddd)",
+                  borderRadius: 3,
+                  padding: "4px 8px",
+                  fontSize: 11,
+                  lineHeight: 1.4,
+                  whiteSpace: "nowrap",
+                  boxShadow: "none"
+                }}
+              >
+                <div style={{ fontWeight: "bold", marginBottom: 2 }}>
+                  {String(idLabel)}
+                </div>
+                <div>
+                  {xFieldLabel}:{" "}
+                  {d[hoveredInfo.xField] != null
+                    ? Number(d[hoveredInfo.xField]).toFixed(1)
+                    : "–"}
+                </div>
+                <div>
+                  {yFieldLabel}:{" "}
+                  {d[hoveredInfo.yField] != null
+                    ? Number(d[hoveredInfo.yField]).toFixed(1)
+                    : "–"}
+                </div>
+                {colorLabel != null && (
+                  <div style={{ opacity: 0.8 }}>
+                    {typeof colorBy === "string" ? colorBy : "group"}:{" "}
+                    {String(colorLabel)}
+                  </div>
+                )}
+              </TooltipRoot>
+            )
+            const tooltipContent = hasCustomContent
+              ? customContent
+              : defaultContent
+            if (!tooltipContent) return null
+            return (
+              <FlippingTooltip
+                x={tooltipLeft}
+                y={tooltipTop}
+                containerWidth={
+                  labelWidth +
+                  fields.length * cellSize +
+                  fields.length * cellGap
+                }
+                containerHeight={
+                  fields.length * cellSize +
+                  labelWidth +
+                  fields.length * cellGap
+                }
+                margin={{ top: 0, right: 0, bottom: 0, left: 0 }}
+                className="scatterplot-matrix-tooltip"
+                zIndex={10}
+              >
+                {tooltipContent}
+              </FlippingTooltip>
+            )
+          })()}
       </div>
     </div>
   )
@@ -872,9 +991,14 @@ export function ScatterplotMatrix<TDatum extends Datum = Datum>(
 ) {
   const { brushMode = "crossfilter", hoverMode = true } = props
 
-  const selectionConfig: Record<string, { resolution?: "union" | "intersect" | "crossfilter" }> = {}
+  const selectionConfig: Record<
+    string,
+    { resolution?: "union" | "intersect" | "crossfilter" }
+  > = {}
   if (!hoverMode && brushMode) {
-    selectionConfig.splom = { resolution: brushMode as "crossfilter" | "intersect" }
+    selectionConfig.splom = {
+      resolution: brushMode as "crossfilter" | "intersect"
+    }
   }
   if (hoverMode) {
     selectionConfig["splom-hover"] = { resolution: "union" }

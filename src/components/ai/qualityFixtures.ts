@@ -376,8 +376,14 @@ const transitionEvents = [
 // honest expert answer over grouped bars.
 const incidentsByServiceAndDay = (() => {
   const services = [
-    "auth", "billing", "search", "ingest",
-    "notify", "reports", "exports", "webhooks"
+    "auth",
+    "billing",
+    "search",
+    "ingest",
+    "notify",
+    "reports",
+    "exports",
+    "webhooks"
   ]
   const days = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
   return services.flatMap((service, si) =>

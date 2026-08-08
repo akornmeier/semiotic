@@ -50,7 +50,9 @@ export function generateGaltonMechanicalSamples(
   const pegRows = Math.max(1, Math.round(options.pegRows ?? bins - 1))
   const count = Math.max(1, Math.round(options.count ?? Math.max(64, bins * 4)))
   const branchProbability = clampNumber(
-    Number.isFinite(options.branchProbability) ? options.branchProbability ?? 0.5 : 0.5,
+    Number.isFinite(options.branchProbability)
+      ? (options.branchProbability ?? 0.5)
+      : 0.5,
     0,
     1
   )
@@ -78,10 +80,13 @@ export function generateGaltonMechanicalSamples(
 export function buildGaltonBoardPhysics<TDatum extends Datum>(
   options: GaltonBoardPhysicsOptions<TDatum>
 ): PhysicsChartLayout {
-  const { data, valueAccessor, bins, ballRadius, seed, size, valueExtent } = options
+  const { data, valueAccessor, bins, ballRadius, seed, size, valueExtent } =
+    options
   const area = physicsChartArea(size)
   const values = data
-    .map((datum, index) => finiteNumber(readAccessor(datum, index, valueAccessor)))
+    .map((datum, index) =>
+      finiteNumber(readAccessor(datum, index, valueAccessor))
+    )
     .filter((value): value is number => value != null)
   const normalizedExtent = normalizedFiniteExtent(valueExtent)
   const min = normalizedExtent?.[0] ?? (values.length ? Math.min(...values) : 0)
@@ -157,4 +162,3 @@ export function buildGaltonBoardPhysics<TDatum extends Datum>(
     } satisfies GaltonBoardProjectionMetadata
   }
 }
-

@@ -16,7 +16,7 @@ import {
   type AnnotationLifecycle,
   type AnnotationProvenance,
   type AnnotationSource,
-  type AnnotationStatus,
+  type AnnotationStatus
 } from "./annotationProvenance"
 
 const DAY = 24 * 60 * 60 * 1000
@@ -25,12 +25,16 @@ const DAY_ZERO = Date.parse("2026-01-01T00:00:00Z")
 // arithmetic so we don't have to think about month rollovers in tests.
 const day = (n: number) => new Date(DAY_ZERO + (n - 1) * DAY).toISOString()
 
-function ann(createdAt: string, ttlHint: string | number = "P30D", extra: Record<string, unknown> = {}) {
+function ann(
+  createdAt: string,
+  ttlHint: string | number = "P30D",
+  extra: Record<string, unknown> = {}
+) {
   return withProvenance(
     { type: "callout", label: "x", ...extra },
     {
       provenance: { author: "alice", source: "user", createdAt },
-      lifecycle: { ttlHint },
+      lifecycle: { ttlHint }
     }
   )
 }
@@ -39,19 +43,31 @@ describe("annotationProvenance — withProvenance()", () => {
   it("attaches provenance + lifecycle without mutating the input", () => {
     const original = { type: "y-threshold", value: 100, label: "SLA breach" }
     const annotated = withProvenance(original, {
-      provenance: { author: "alice", source: "user", createdAt: "2026-05-20T14:00:00Z" },
-      lifecycle: { ttlHint: "P30D", anchor: "semantic" },
+      provenance: {
+        author: "alice",
+        source: "user",
+        createdAt: "2026-05-20T14:00:00Z"
+      },
+      lifecycle: { ttlHint: "P30D", anchor: "semantic" }
     })
 
     expect(annotated).toEqual({
       type: "y-threshold",
       value: 100,
       label: "SLA breach",
-      provenance: { author: "alice", source: "user", createdAt: "2026-05-20T14:00:00Z" },
-      lifecycle: { ttlHint: "P30D", anchor: "semantic" },
+      provenance: {
+        author: "alice",
+        source: "user",
+        createdAt: "2026-05-20T14:00:00Z"
+      },
+      lifecycle: { ttlHint: "P30D", anchor: "semantic" }
     })
     // Mutation guard: the original is untouched.
-    expect(original).toEqual({ type: "y-threshold", value: 100, label: "SLA breach" })
+    expect(original).toEqual({
+      type: "y-threshold",
+      value: 100,
+      label: "SLA breach"
+    })
     expect((original as Annotated<typeof original>).provenance).toBeUndefined()
   })
 
@@ -97,7 +113,7 @@ describe("annotationProvenance — type surface", () => {
       source: "user",
       confidence: 0.95,
       createdAt: "2026-05-20T14:00:00Z",
-      stableId: "annot-abc-123",
+      stableId: "annot-abc-123"
     }
     expect(p.confidence).toBe(0.95)
   })
@@ -110,18 +126,28 @@ describe("annotationProvenance — type surface", () => {
       "import",
       "computed",
       "system",
-      "custom-pipeline",
+      "custom-pipeline"
     ]
     expect(sources).toHaveLength(7)
   })
 
   it("accepts the documented AnnotationLifecycle shape with all anchor modes", () => {
-    const anchors: AnnotationAnchor[] = ["fixed", "latest", "sticky", "semantic"]
-    const freshness: AnnotationFreshness[] = ["fresh", "aging", "stale", "expired"]
+    const anchors: AnnotationAnchor[] = [
+      "fixed",
+      "latest",
+      "sticky",
+      "semantic"
+    ]
+    const freshness: AnnotationFreshness[] = [
+      "fresh",
+      "aging",
+      "stale",
+      "expired"
+    ]
     const l: AnnotationLifecycle = {
       freshness: "fresh",
       ttlHint: "P30D",
-      anchor: "semantic",
+      anchor: "semantic"
     }
     const lMs: AnnotationLifecycle = { ttlHint: 86_400_000 }
     expect(anchors).toHaveLength(4)
@@ -143,7 +169,7 @@ describe("annotationProvenance — type surface", () => {
       confidence: 0.7,
       createdAt: "2026-05-20T14:00:00Z",
       dataVersion: "2026-W14",
-      stableId: "annot-abc-123",
+      stableId: "annot-abc-123"
     }
     expect(p.authorKind).toBe("watcher")
     expect(p.basis).toBe("statistical-test")
@@ -151,7 +177,13 @@ describe("annotationProvenance — type surface", () => {
   })
 
   it("allows open actor-kind and basis labels alongside the recognized ones", () => {
-    const actors: AnnotationActorKind[] = ["human", "agent", "watcher", "system", "co-pilot"]
+    const actors: AnnotationActorKind[] = [
+      "human",
+      "agent",
+      "watcher",
+      "system",
+      "co-pilot"
+    ]
     const bases: AnnotationBasis[] = [
       "human-note",
       "statistical-test",
@@ -159,19 +191,24 @@ describe("annotationProvenance — type surface", () => {
       "llm-inference",
       "external-source",
       "computed",
-      "forecast",
+      "forecast"
     ]
     expect(actors).toHaveLength(5)
     expect(bases).toHaveLength(7)
   })
 
   it("carries the editorial-lifecycle fields (status, supersedes) on lifecycle", () => {
-    const statuses: AnnotationStatus[] = ["proposed", "accepted", "disputed", "retracted"]
+    const statuses: AnnotationStatus[] = [
+      "proposed",
+      "accepted",
+      "disputed",
+      "retracted"
+    ]
     const l: AnnotationLifecycle = {
       freshness: "fresh",
       status: "disputed",
       supersedes: "annot-prev-001",
-      ttlHint: "P30D",
+      ttlHint: "P30D"
     }
     // Editorial status is orthogonal to temporal freshness — a note can
     // be fresh-but-disputed.
@@ -188,9 +225,9 @@ describe("annotationProvenance — type surface", () => {
         provenance: {
           authorKind: "watcher",
           basis: "rule",
-          dataVersion: "2026-W14",
+          dataVersion: "2026-W14"
         },
-        lifecycle: { status: "proposed", supersedes: "annot-001" },
+        lifecycle: { status: "proposed", supersedes: "annot-001" }
       }
     )
     expect(annotated.provenance?.authorKind).toBe("watcher")
@@ -206,17 +243,23 @@ describe("annotationProvenance — computeAnnotationFreshness", () => {
     // age 5 days → < 1× TTL → fresh
     expect(annotationFreshnessFor(a, Date.parse(day(6)))).toBe("fresh")
     // age 12 days → < 1.5× TTL → aging
-    expect(annotationFreshnessFor(a, Date.parse("2026-01-13T00:00:00Z"))).toBe("aging")
+    expect(annotationFreshnessFor(a, Date.parse("2026-01-13T00:00:00Z"))).toBe(
+      "aging"
+    )
     // age 20 days → < 3× TTL → stale
-    expect(annotationFreshnessFor(a, Date.parse("2026-01-21T00:00:00Z"))).toBe("stale")
+    expect(annotationFreshnessFor(a, Date.parse("2026-01-21T00:00:00Z"))).toBe(
+      "stale"
+    )
     // age 35 days → > 3× TTL → expired
-    expect(annotationFreshnessFor(a, Date.parse("2026-02-05T00:00:00Z"))).toBe("expired")
+    expect(annotationFreshnessFor(a, Date.parse("2026-02-05T00:00:00Z"))).toBe(
+      "expired"
+    )
   })
 
   it("resolves `now` from dataExtent's max when no explicit now is given", () => {
     const a = ann(day(1), "P10D")
     const out = computeAnnotationFreshness([a], {
-      dataExtent: [day(1), day(30)],
+      dataExtent: [day(1), day(30)]
     })
     // age 29 days → > 1.5×, < 3× → stale
     expect(out[0].lifecycle?.freshness).toBe("stale")
@@ -225,7 +268,7 @@ describe("annotationProvenance — computeAnnotationFreshness", () => {
   it("supports the object form of dataExtent", () => {
     const a = ann(day(1), "P10D")
     const out = computeAnnotationFreshness([a], {
-      dataExtent: { min: day(1), max: day(40) },
+      dataExtent: { min: day(1), max: day(40) }
     })
     expect(out[0].lifecycle?.freshness).toBe("expired")
   })
@@ -236,8 +279,12 @@ describe("annotationProvenance — computeAnnotationFreshness", () => {
     const recent = withProvenance(
       { type: "callout", label: "x" },
       {
-        provenance: { author: "bot", source: "ai", createdAt: new Date().toISOString() },
-        lifecycle: { ttlHint: "P30D" },
+        provenance: {
+          author: "bot",
+          source: "ai",
+          createdAt: new Date().toISOString()
+        },
+        lifecycle: { ttlHint: "P30D" }
       }
     )
     const out = computeAnnotationFreshness([recent])
@@ -255,7 +302,7 @@ describe("annotationProvenance — computeAnnotationFreshness", () => {
   it("preserves existing freshness when createdAt or ttlHint is missing", () => {
     const handAssigned: Annotated<{ type: string }> = {
       type: "callout",
-      lifecycle: { freshness: "stale" },
+      lifecycle: { freshness: "stale" }
     }
     expect(annotationFreshnessFor(handAssigned, Date.now())).toBe("stale")
 
@@ -282,15 +329,19 @@ describe("annotationProvenance — computeAnnotationFreshness", () => {
 describe("annotationProvenance — applyAnnotationLifecycle", () => {
   it("applies the default visual treatment per band", () => {
     const annotations = [
-      ann(day(1), "P10D", { id: "a" }),  // fresh at day 5
-      ann(day(1), "P3D", { id: "b" }),   // aging at day 5 (age=4, 1×=3, <1.5×=4.5)
-      ann(day(1), "P2D", { id: "c" }),   // stale at day 5 (age=4, 1×=2, 1.5×=3, 3×=6)
+      ann(day(1), "P10D", { id: "a" }), // fresh at day 5
+      ann(day(1), "P3D", { id: "b" }), // aging at day 5 (age=4, 1×=3, <1.5×=4.5)
+      ann(day(1), "P2D", { id: "c" }) // stale at day 5 (age=4, 1×=2, 1.5×=3, 3×=6)
     ]
     const out = applyAnnotationLifecycle(annotations, { now: day(5) })
 
     const byId = Object.fromEntries(
       out.map((a) => {
-        const styled = a as unknown as { id: string; opacity?: number; strokeDasharray?: string }
+        const styled = a as unknown as {
+          id: string
+          opacity?: number
+          strokeDasharray?: string
+        }
         return [styled.id, styled]
       })
     )
@@ -311,25 +362,37 @@ describe("annotationProvenance — applyAnnotationLifecycle", () => {
     const a = ann(day(1), "P5D", { id: "expired" })
     const out = applyAnnotationLifecycle([a], {
       now: day(20),
-      showExpiredAnnotations: true,
+      showExpiredAnnotations: true
     })
     expect(out).toHaveLength(1)
-    const styled = out[0] as unknown as { opacity?: number; strokeDasharray?: string }
+    const styled = out[0] as unknown as {
+      opacity?: number
+      strokeDasharray?: string
+    }
     expect(styled.opacity).toBeCloseTo(0.2)
     expect(styled.strokeDasharray).toBe("2 4")
   })
 
   it("respects existing opacity/strokeDasharray on the annotation", () => {
     const a = withProvenance(
-      { type: "callout", label: "x", id: "z", opacity: 0.9, strokeDasharray: "1 1" },
+      {
+        type: "callout",
+        label: "x",
+        id: "z",
+        opacity: 0.9,
+        strokeDasharray: "1 1"
+      },
       {
         provenance: { author: "alice", source: "user", createdAt: day(1) },
-        lifecycle: { ttlHint: "P3D" }, // 4 days later → aging
+        lifecycle: { ttlHint: "P3D" } // 4 days later → aging
       }
     )
     const out = applyAnnotationLifecycle([a], { now: day(5) })
     // The annotation's own opacity / dasharray win over the treatment.
-    const styled = out[0] as unknown as { opacity: number; strokeDasharray: string }
+    const styled = out[0] as unknown as {
+      opacity: number
+      strokeDasharray: string
+    }
     expect(styled.opacity).toBe(0.9)
     expect(styled.strokeDasharray).toBe("1 1")
   })
@@ -338,7 +401,7 @@ describe("annotationProvenance — applyAnnotationLifecycle", () => {
     const a = ann(day(1), "P3D", { id: "b" })
     const out = applyAnnotationLifecycle([a], {
       now: day(5),
-      labelSuffix: { aging: " (aging)" },
+      labelSuffix: { aging: " (aging)" }
     })
     expect((out[0] as { label: string }).label).toBe("x (aging)")
   })
@@ -347,7 +410,7 @@ describe("annotationProvenance — applyAnnotationLifecycle", () => {
     const a = ann(day(1), "P3D", { id: "b" })
     const out = applyAnnotationLifecycle([a], {
       now: day(5),
-      opacity: { aging: null },
+      opacity: { aging: null }
     })
     const styled = out[0] as unknown as { opacity?: number }
     expect(styled.opacity).toBeUndefined()
@@ -362,7 +425,7 @@ describe("annotationProvenance — applyAnnotationLifecycle", () => {
       { type: "callout", label: "x", id: "anchored" },
       {
         provenance: { author: "alice", createdAt: day(1) },
-        lifecycle: { ttlHint: "P30D", anchor: "latest" },
+        lifecycle: { ttlHint: "P30D", anchor: "latest" }
       }
     )
     const out = applyAnnotationLifecycle([a], { now: day(5) })
@@ -374,7 +437,7 @@ describe("annotationProvenance — applyAnnotationLifecycle", () => {
       { type: "callout", label: "x", id: "anchored", anchor: "sticky" },
       {
         provenance: { author: "alice", createdAt: day(1) },
-        lifecycle: { ttlHint: "P30D", anchor: "latest" },
+        lifecycle: { ttlHint: "P30D", anchor: "latest" }
       }
     )
     const out = applyAnnotationLifecycle([a], { now: day(5) })
@@ -397,7 +460,10 @@ describe("annotationProvenance — currentTimestamp / withCurrentProvenance", ()
   it("withCurrentProvenance stamps createdAt when missing", () => {
     const base = { type: "callout", label: "x" }
     const before = Date.now()
-    const out = withCurrentProvenance(base, { author: "stream", source: "computed" })
+    const out = withCurrentProvenance(base, {
+      author: "stream",
+      source: "computed"
+    })
     const after = Date.now()
 
     expect(out.provenance?.author).toBe("stream")
@@ -425,7 +491,7 @@ describe("annotationProvenance — currentTimestamp / withCurrentProvenance", ()
     const base = { type: "callout", label: "x" }
     const out = withCurrentProvenance(base, {
       author: "stream",
-      createdAt: "2026-04-15T12:00:00Z",
+      createdAt: "2026-04-15T12:00:00Z"
     })
     expect(out.provenance?.createdAt).toBe("2026-04-15T12:00:00Z")
   })
@@ -435,12 +501,21 @@ describe("applyAnnotationStatus (M7 editorial treatment)", () => {
   // The treatment writes `opacity`/`strokeDasharray` (not on the public
   // `Annotated<T>` return type), so the note shape declares them optional for
   // the assertions to read.
-  type StatusNote = { type: string; label: string; opacity?: number; strokeDasharray?: string }
-  const note = (label: string, lifecycle: AnnotationLifecycle, provenance?: AnnotationProvenance): Annotated<StatusNote> => ({
+  type StatusNote = {
+    type: string
+    label: string
+    opacity?: number
+    strokeDasharray?: string
+  }
+  const note = (
+    label: string,
+    lifecycle: AnnotationLifecycle,
+    provenance?: AnnotationProvenance
+  ): Annotated<StatusNote> => ({
     type: "label",
     label,
     lifecycle,
-    ...(provenance ? { provenance } : {}),
+    ...(provenance ? { provenance } : {})
   })
 
   it("leaves a note with no status untouched", () => {
@@ -451,28 +526,39 @@ describe("applyAnnotationStatus (M7 editorial treatment)", () => {
   })
 
   it("filters retracted notes by default and keeps them with the flag", () => {
-    const input = [note("gone", { status: "retracted" }), note("here", { status: "accepted" })]
+    const input = [
+      note("gone", { status: "retracted" }),
+      note("here", { status: "accepted" })
+    ]
     expect(applyAnnotationStatus(input).map((a) => a.label)).toEqual(["here"])
-    const kept = applyAnnotationStatus(input, { showRetractedAnnotations: true })
+    const kept = applyAnnotationStatus(input, {
+      showRetractedAnnotations: true
+    })
     expect(kept.map((a) => a.label)).toEqual(["gone", "here"])
     expect(kept[0].opacity).toBeCloseTo(0.25)
   })
 
   it("appends the query affordance to a disputed note and dims it", () => {
-    const [out] = applyAnnotationStatus([note("Contested", { status: "disputed" })])
+    const [out] = applyAnnotationStatus([
+      note("Contested", { status: "disputed" })
+    ])
     expect(out.label).toBe("Contested (?)")
     expect(out.opacity).toBeCloseTo(0.7)
     expect(out.strokeDasharray).toBe("2 3")
   })
 
   it("renders a proposed note provisionally", () => {
-    const [out] = applyAnnotationStatus([note("Watcher note", { status: "proposed" })])
+    const [out] = applyAnnotationStatus([
+      note("Watcher note", { status: "proposed" })
+    ])
     expect(out.label).toBe("Watcher note (proposed)")
     expect(out.opacity).toBeCloseTo(0.7)
   })
 
   it("leaves accepted notes at full weight", () => {
-    const [out] = applyAnnotationStatus([note("Confirmed", { status: "accepted" })])
+    const [out] = applyAnnotationStatus([
+      note("Confirmed", { status: "accepted" })
+    ])
     expect(out.label).toBe("Confirmed")
     expect(out.opacity).toBeUndefined()
   })
@@ -480,7 +566,13 @@ describe("applyAnnotationStatus (M7 editorial treatment)", () => {
   it("composes multiplicatively with freshness dimming", () => {
     // aging (0.55) then disputed (×0.7) → 0.385.
     const aged = applyAnnotationLifecycle(
-      [note("old + contested", { status: "disputed", ttlHint: DAY }, { createdAt: "2026-01-01T00:00:00Z" })],
+      [
+        note(
+          "old + contested",
+          { status: "disputed", ttlHint: DAY },
+          { createdAt: "2026-01-01T00:00:00Z" }
+        )
+      ],
       { now: "2026-01-02T06:00:00Z" } // ~1.25× TTL → aging
     )
     const [out] = applyAnnotationStatus(aged)
@@ -490,17 +582,29 @@ describe("applyAnnotationStatus (M7 editorial treatment)", () => {
   it("hides a note superseded by a present, non-retracted revision", () => {
     const input = [
       note("v1", {}, { stableId: "claim-1" }),
-      note("v2", { supersedes: "claim-1", status: "accepted" }, { stableId: "claim-2" }),
+      note(
+        "v2",
+        { supersedes: "claim-1", status: "accepted" },
+        { stableId: "claim-2" }
+      )
     ]
     expect(applyAnnotationStatus(input).map((a) => a.label)).toEqual(["v2"])
     // ...unless explicitly kept.
-    expect(applyAnnotationStatus(input, { showSupersededAnnotations: true }).map((a) => a.label)).toEqual(["v1", "v2"])
+    expect(
+      applyAnnotationStatus(input, { showSupersededAnnotations: true }).map(
+        (a) => a.label
+      )
+    ).toEqual(["v1", "v2"])
   })
 
   it("does not hide a note whose superseding revision was itself retracted", () => {
     const input = [
       note("v1", {}, { stableId: "claim-1" }),
-      note("bad revision", { supersedes: "claim-1", status: "retracted" }, { stableId: "claim-2" }),
+      note(
+        "bad revision",
+        { supersedes: "claim-1", status: "retracted" },
+        { stableId: "claim-2" }
+      )
     ]
     // The retracted revision is filtered, and it no longer supersedes v1.
     expect(applyAnnotationStatus(input).map((a) => a.label)).toEqual(["v1"])
@@ -509,8 +613,12 @@ describe("applyAnnotationStatus (M7 editorial treatment)", () => {
   it("shares its default visibility contract without applying styles", () => {
     const input = [
       note("v1", {}, { stableId: "claim-1" }),
-      note("v2", { supersedes: "claim-1", status: "accepted" }, { stableId: "claim-2" }),
-      note("gone", { status: "retracted" }),
+      note(
+        "v2",
+        { supersedes: "claim-1", status: "accepted" },
+        { stableId: "claim-2" }
+      ),
+      note("gone", { status: "retracted" })
     ]
     expect(filterAnnotationsByStatus(input).map((a) => a.label)).toEqual(["v2"])
     expect(filterAnnotationsByStatus(input)[0].opacity).toBeUndefined()

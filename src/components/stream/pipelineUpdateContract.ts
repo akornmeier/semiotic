@@ -17,7 +17,7 @@ export const INVALIDATION_KINDS = [
   "interaction-paint",
   "overlay",
   "accessibility",
-  "evidence",
+  "evidence"
 ] as const
 
 export type Invalidation = (typeof INVALIDATION_KINDS)[number]
@@ -83,7 +83,7 @@ const REVISION_KEY_BY_INVALIDATION: Record<Invalidation, keyof RevisionSet> = {
   "interaction-paint": "interactionPaint",
   overlay: "overlay",
   accessibility: "accessibility",
-  evidence: "evidence",
+  evidence: "evidence"
 }
 
 export function createRevisionSet(): RevisionSet {
@@ -97,14 +97,14 @@ export function createRevisionSet(): RevisionSet {
     interactionPaint: 0,
     overlay: 0,
     accessibility: 0,
-    evidence: 0,
+    evidence: 0
   }
 }
 
 /** Return a fresh revision snapshot with exactly the invalidated counters bumped. */
 export function advanceRevisions(
   previous: RevisionSet,
-  invalidations: Iterable<Invalidation>,
+  invalidations: Iterable<Invalidation>
 ): RevisionSet {
   const next: { -readonly [K in keyof RevisionSet]: number } = { ...previous }
   for (const invalidation of invalidations) {
@@ -122,16 +122,16 @@ export function advanceRevisions(
 export function createUpdateResult(
   changeSet: ChangeSet,
   invalidations: Iterable<Invalidation>,
-  previousRevisions: RevisionSet,
+  previousRevisions: RevisionSet
 ): UpdateResult {
   const changed = new Set(invalidations)
   return {
     changeSet: {
       ...changeSet,
-      ...(changeSet.keys ? { keys: [...changeSet.keys] } : {}),
+      ...(changeSet.keys ? { keys: [...changeSet.keys] } : {})
     },
     changed,
-    revisions: advanceRevisions(previousRevisions, changed),
+    revisions: advanceRevisions(previousRevisions, changed)
   }
 }
 
@@ -149,7 +149,11 @@ export interface UpdateResultStore {
 
 export class UpdateResultTracker {
   private revisions = createRevisionSet()
-  private latest = createUpdateResult({ kind: "initialize" }, [], this.revisions)
+  private latest = createUpdateResult(
+    { kind: "initialize" },
+    [],
+    this.revisions
+  )
   private listeners = new Set<UpdateResultListener>()
 
   get last(): UpdateResult {
@@ -163,7 +167,7 @@ export class UpdateResultTracker {
 
   record(
     changeSet: ChangeSet,
-    invalidations: Iterable<Invalidation>,
+    invalidations: Iterable<Invalidation>
   ): UpdateResult {
     const result = createUpdateResult(changeSet, invalidations, this.revisions)
     this.revisions = result.revisions

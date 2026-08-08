@@ -6,26 +6,30 @@ import type { InterrogationQuery } from "./useChartInterrogation"
 const data = [
   { month: "Jan", revenue: 100 },
   { month: "Feb", revenue: 200 },
-  { month: "Mar", revenue: 150 },
+  { month: "Mar", revenue: 150 }
 ]
 
 describe("useChartInterrogation", () => {
   it("exposes a memoized summary derived from data", () => {
     const onQuery: InterrogationQuery = async () => ({ answer: "" })
-    const { result } = renderHook(() => useChartInterrogation({ data, onQuery }))
+    const { result } = renderHook(() =>
+      useChartInterrogation({ data, onQuery })
+    )
     expect(result.current.summary.rowCount).toBe(3)
     expect(result.current.summary.fields.revenue.type).toBe("numeric")
   })
 
   it("appends user and assistant messages on ask()", async () => {
     const onQuery: InterrogationQuery = async () => ({ answer: "Peak in Feb." })
-    const { result } = renderHook(() => useChartInterrogation({ data, onQuery }))
+    const { result } = renderHook(() =>
+      useChartInterrogation({ data, onQuery })
+    )
     await act(async () => {
       await result.current.ask("when is the peak?")
     })
     expect(result.current.history).toEqual([
       { role: "user", text: "when is the peak?" },
-      { role: "assistant", text: "Peak in Feb." },
+      { role: "assistant", text: "Peak in Feb." }
     ])
     expect(result.current.loading).toBe(false)
   })
@@ -37,7 +41,7 @@ describe("useChartInterrogation", () => {
         data,
         onQuery,
         componentName: "LineChart",
-        props: { xAccessor: "month", yAccessor: "revenue" },
+        props: { xAccessor: "month", yAccessor: "revenue" }
       })
     )
     await act(async () => {
@@ -61,7 +65,7 @@ describe("useChartInterrogation", () => {
         props: {
           projectionRows: [
             { id: "triage", label: "Triage lane", count: 1 },
-            { id: "review", label: "Review lane", count: 2 },
+            { id: "review", label: "Review lane", count: 2 }
           ],
           physics: {
             snapshot: {
@@ -69,16 +73,16 @@ describe("useChartInterrogation", () => {
               queue: [{ id: "queued" }],
               config: {
                 fixedDt: 1 / 120,
-                kernel: { seed: 12, gravity: { x: 0, y: 700 } },
+                kernel: { seed: 12, gravity: { x: 0, y: 700 } }
               },
               world: {
                 bodies: [{ id: "a", sleeping: false }],
-                colliders: [{ id: "sensor-review", sensor: true }],
-              },
-            },
-          },
+                colliders: [{ id: "sensor-review", sensor: true }]
+              }
+            }
+          }
         },
-        includeGrounding: true,
+        includeGrounding: true
       })
     )
 
@@ -92,18 +96,18 @@ describe("useChartInterrogation", () => {
       state: "active",
       seed: 12,
       liveBodies: 1,
-      queued: 1,
+      queued: 1
     })
     expect(ctx.grounding?.physics?.aggregates?.leader).toMatchObject({
       label: "Review lane",
-      count: 2,
+      count: 2
     })
   })
 
   it("merges initial and AI annotations", async () => {
     const onQuery: InterrogationQuery = async () => ({
       answer: "marking peak",
-      annotations: [{ type: "callout", month: "Feb", revenue: 200 }],
+      annotations: [{ type: "callout", month: "Feb", revenue: 200 }]
     })
     const initialAnnotations = [{ type: "label", month: "Jan" }]
     const { result } = renderHook(() =>
@@ -119,7 +123,9 @@ describe("useChartInterrogation", () => {
 
   it("ignores blank queries", async () => {
     const onQuery = vi.fn().mockResolvedValue({ answer: "" })
-    const { result } = renderHook(() => useChartInterrogation({ data, onQuery }))
+    const { result } = renderHook(() =>
+      useChartInterrogation({ data, onQuery })
+    )
     await act(async () => {
       await result.current.ask("   ")
     })
@@ -131,7 +137,9 @@ describe("useChartInterrogation", () => {
     const onQuery: InterrogationQuery = async () => {
       throw new Error("LLM offline")
     }
-    const { result } = renderHook(() => useChartInterrogation({ data, onQuery }))
+    const { result } = renderHook(() =>
+      useChartInterrogation({ data, onQuery })
+    )
     await act(async () => {
       await result.current.ask("anything")
     })
@@ -145,7 +153,9 @@ describe("useChartInterrogation", () => {
       new Promise((r) => {
         resolve = r
       })
-    const { result } = renderHook(() => useChartInterrogation({ data, onQuery }))
+    const { result } = renderHook(() =>
+      useChartInterrogation({ data, onQuery })
+    )
     act(() => {
       void result.current.ask("hi")
     })
@@ -159,9 +169,11 @@ describe("useChartInterrogation", () => {
   it("reset() clears history, annotations, and error", async () => {
     const onQuery: InterrogationQuery = async () => ({
       answer: "x",
-      annotations: [{ type: "callout" }],
+      annotations: [{ type: "callout" }]
     })
-    const { result } = renderHook(() => useChartInterrogation({ data, onQuery }))
+    const { result } = renderHook(() =>
+      useChartInterrogation({ data, onQuery })
+    )
     await act(async () => {
       await result.current.ask("q")
     })
@@ -178,9 +190,11 @@ describe("useChartInterrogation", () => {
       datum: { month: "Feb", revenue: 200 },
       x: 120,
       y: 80,
-      source: "click" as const,
+      source: "click" as const
     }
-    const { result } = renderHook(() => useChartInterrogation({ data, onQuery, focus }))
+    const { result } = renderHook(() =>
+      useChartInterrogation({ data, onQuery, focus })
+    )
     await act(async () => {
       await result.current.ask("why this point?")
     })
@@ -189,7 +203,9 @@ describe("useChartInterrogation", () => {
 
   it("omits focus from context when not set", async () => {
     const onQuery = vi.fn().mockResolvedValue({ answer: "ok" })
-    const { result } = renderHook(() => useChartInterrogation({ data, onQuery }))
+    const { result } = renderHook(() =>
+      useChartInterrogation({ data, onQuery })
+    )
     await act(async () => {
       await result.current.ask("anything")
     })
@@ -199,9 +215,11 @@ describe("useChartInterrogation", () => {
   it("passes the *latest* focus to ask(), not the focus at hook-creation time", async () => {
     const onQuery = vi.fn().mockResolvedValue({ answer: "ok" })
     let focus: { datum: Record<string, unknown> } | null = {
-      datum: { month: "Feb", revenue: 200 },
+      datum: { month: "Feb", revenue: 200 }
     }
-    const { result, rerender } = renderHook(() => useChartInterrogation({ data, onQuery, focus }))
+    const { result, rerender } = renderHook(() =>
+      useChartInterrogation({ data, onQuery, focus })
+    )
     // Update focus before asking
     focus = { datum: { month: "Mar", revenue: 150 } }
     rerender()
@@ -215,18 +233,22 @@ describe("useChartInterrogation", () => {
     const onQuery: InterrogationQuery = async () => ({ answer: "" })
 
     it("appends an assistant-only message to the transcript", () => {
-      const { result } = renderHook(() => useChartInterrogation({ data, onQuery }))
+      const { result } = renderHook(() =>
+        useChartInterrogation({ data, onQuery })
+      )
       act(() => {
         result.current.announce({ text: "Spike detected at 14:32" })
       })
       expect(result.current.history).toEqual([
-        { role: "assistant", text: "Spike detected at 14:32" },
+        { role: "assistant", text: "Spike detected at 14:32" }
       ])
     })
 
     it("does not call onQuery", async () => {
       const spy = vi.fn().mockResolvedValue({ answer: "" })
-      const { result } = renderHook(() => useChartInterrogation({ data, onQuery: spy }))
+      const { result } = renderHook(() =>
+        useChartInterrogation({ data, onQuery: spy })
+      )
       act(() => {
         result.current.announce({ text: "Proactive note" })
       })
@@ -234,17 +256,19 @@ describe("useChartInterrogation", () => {
     })
 
     it("APPENDS annotations (unlike ask which replaces them)", () => {
-      const { result } = renderHook(() => useChartInterrogation({ data, onQuery }))
+      const { result } = renderHook(() =>
+        useChartInterrogation({ data, onQuery })
+      )
       act(() => {
         result.current.announce({
           text: "First spike",
-          annotations: [{ type: "callout", ts: 1, label: "A" }],
+          annotations: [{ type: "callout", ts: 1, label: "A" }]
         })
       })
       act(() => {
         result.current.announce({
           text: "Second spike",
-          annotations: [{ type: "callout", ts: 2, label: "B" }],
+          annotations: [{ type: "callout", ts: 2, label: "B" }]
         })
       })
       expect(result.current.annotations).toHaveLength(2)
@@ -252,7 +276,9 @@ describe("useChartInterrogation", () => {
     })
 
     it("ignores empty / whitespace-only messages", () => {
-      const { result } = renderHook(() => useChartInterrogation({ data, onQuery }))
+      const { result } = renderHook(() =>
+        useChartInterrogation({ data, onQuery })
+      )
       act(() => {
         result.current.announce({ text: "   " })
       })
@@ -262,30 +288,40 @@ describe("useChartInterrogation", () => {
     it("interleaves cleanly with ask()", async () => {
       const spyQuery: InterrogationQuery = async () => ({
         answer: "user answer",
-        annotations: [{ type: "callout", label: "user-pick" }],
+        annotations: [{ type: "callout", label: "user-pick" }]
       })
-      const { result } = renderHook(() => useChartInterrogation({ data, onQuery: spyQuery }))
+      const { result } = renderHook(() =>
+        useChartInterrogation({ data, onQuery: spyQuery })
+      )
       act(() => {
         result.current.announce({
           text: "Watcher: spike",
-          annotations: [{ type: "callout", label: "watcher" }],
+          annotations: [{ type: "callout", label: "watcher" }]
         })
       })
       await act(async () => {
         await result.current.ask("what was that?")
       })
       // ask() REPLACES annotations; the watcher's annotation is gone after a fresh ask
-      expect(result.current.annotations.map((a) => a.label)).toEqual(["user-pick"])
+      expect(result.current.annotations.map((a) => a.label)).toEqual([
+        "user-pick"
+      ])
       // History interleaves
-      expect(result.current.history.map((m) => m.role)).toEqual(["assistant", "user", "assistant"])
+      expect(result.current.history.map((m) => m.role)).toEqual([
+        "assistant",
+        "user",
+        "assistant"
+      ])
     })
 
     it("reset() clears announcements", () => {
-      const { result } = renderHook(() => useChartInterrogation({ data, onQuery }))
+      const { result } = renderHook(() =>
+        useChartInterrogation({ data, onQuery })
+      )
       act(() => {
         result.current.announce({
           text: "Note",
-          annotations: [{ type: "callout" }],
+          annotations: [{ type: "callout" }]
         })
       })
       act(() => result.current.reset())

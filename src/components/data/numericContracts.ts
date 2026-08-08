@@ -78,14 +78,14 @@ const XY_FIELDS = [
     accessor: "xAccessor",
     defaultAccessor: "x",
     temporalValues: "date-like",
-    domain: true,
+    domain: true
   },
   {
     role: "y",
     accessor: "yAccessor",
     defaultAccessor: "y",
-    domain: true,
-  },
+    domain: true
+  }
 ] as const satisfies ReadonlyArray<NumericFieldContract>
 
 const XY_CONTRACT: NumericContracts = { fields: XY_FIELDS }
@@ -94,14 +94,14 @@ const SERIES_XY_FIELDS = [
   {
     ...XY_FIELDS[0],
     nestedDataAccessorProp: "lineDataAccessor",
-    defaultNestedDataAccessor: "coordinates",
+    defaultNestedDataAccessor: "coordinates"
   },
   {
     ...XY_FIELDS[1],
     nestedDataAccessorProp: "lineDataAccessor",
     defaultNestedDataAccessor: "coordinates",
-    allowMissing: true,
-  },
+    allowMissing: true
+  }
 ] as const satisfies ReadonlyArray<NumericFieldContract>
 
 const SERIES_XY_CONTRACT: NumericContracts = { fields: SERIES_XY_FIELDS }
@@ -109,17 +109,17 @@ const SERIES_XY_CONTRACT: NumericContracts = { fields: SERIES_XY_FIELDS }
 const VALUE_FIELD = {
   role: "value",
   accessor: "valueAccessor",
-  defaultAccessor: "value",
+  defaultAccessor: "value"
 } as const satisfies NumericFieldContract
 
 const DISTRIBUTION_VALUE_FIELD = {
   ...VALUE_FIELD,
-  domain: true,
+  domain: true
 } as const satisfies NumericFieldContract
 
 const PART_TO_WHOLE_CONTRACT: NumericContracts = {
   fields: [{ ...VALUE_FIELD, requirements: ["finite", "non-negative"] }],
-  aggregates: [{ kind: "positive-total", role: "value" }],
+  aggregates: [{ kind: "positive-total", role: "value" }]
 }
 
 const STACKED_BAR_CONTRACT: NumericContracts = {
@@ -130,9 +130,9 @@ const STACKED_BAR_CONTRACT: NumericContracts = {
       role: "value",
       groupAccessor: "categoryAccessor",
       defaultGroupAccessor: "category",
-      whenProp: "normalize",
-    },
-  ],
+      whenProp: "normalize"
+    }
+  ]
 }
 
 const STACKED_AREA_CONTRACT: NumericContracts = {
@@ -143,9 +143,9 @@ const STACKED_AREA_CONTRACT: NumericContracts = {
       role: "y",
       groupAccessor: "xAccessor",
       defaultGroupAccessor: "x",
-      whenProp: "normalize",
-    },
-  ],
+      whenProp: "normalize"
+    }
+  ]
 }
 
 const BUBBLE_CONTRACT: NumericContracts = {
@@ -154,9 +154,9 @@ const BUBBLE_CONTRACT: NumericContracts = {
     {
       role: "size",
       accessor: "sizeBy",
-      requirements: ["finite", "non-negative"],
-    },
-  ],
+      requirements: ["finite", "non-negative"]
+    }
+  ]
 }
 
 const SCATTER_CONTRACT: NumericContracts = {
@@ -165,9 +165,9 @@ const SCATTER_CONTRACT: NumericContracts = {
     {
       role: "size",
       accessor: "sizeBy",
-      requirements: ["finite", "non-negative"],
-    },
-  ],
+      requirements: ["finite", "non-negative"]
+    }
+  ]
 }
 
 const CANDLESTICK_CONTRACT: NumericContracts = {
@@ -177,33 +177,33 @@ const CANDLESTICK_CONTRACT: NumericContracts = {
       accessor: "xAccessor",
       defaultAccessor: "x",
       temporalValues: "date-like",
-      domain: true,
+      domain: true
     },
     {
       role: "high",
       accessor: "highAccessor",
       defaultAccessor: "high",
-      requirements: ["finite"],
+      requirements: ["finite"]
     },
     {
       role: "low",
       accessor: "lowAccessor",
       defaultAccessor: "low",
-      requirements: ["finite"],
+      requirements: ["finite"]
     },
     {
       role: "open",
       accessor: "openAccessor",
       whenProps: ["openAccessor", "closeAccessor"],
-      requirements: ["finite"],
+      requirements: ["finite"]
     },
     {
       role: "close",
       accessor: "closeAccessor",
       whenProps: ["openAccessor", "closeAccessor"],
-      requirements: ["finite"],
-    },
-  ],
+      requirements: ["finite"]
+    }
+  ]
 }
 
 const DIFFERENCE_CONTRACT: NumericContracts = {
@@ -213,19 +213,19 @@ const DIFFERENCE_CONTRACT: NumericContracts = {
       accessor: "xAccessor",
       defaultAccessor: "x",
       temporalValues: "date",
-      domain: true,
+      domain: true
     },
     {
       role: "value",
       accessor: "seriesAAccessor",
-      defaultAccessor: "a",
+      defaultAccessor: "a"
     },
     {
       role: "value",
       accessor: "seriesBAccessor",
-      defaultAccessor: "b",
-    },
-  ],
+      defaultAccessor: "b"
+    }
+  ]
 }
 
 // Heatmap x/y keys may be categorical; only cell magnitude is intrinsically numeric.
@@ -237,9 +237,9 @@ const SANKEY_CONTRACT: NumericContracts = {
       ...VALUE_FIELD,
       dataProp: "edges",
       requirements: ["finite", "non-negative"],
-      missingValue: 1,
-    },
-  ],
+      missingValue: 1
+    }
+  ]
 }
 
 const PROPORTIONAL_SYMBOL_CONTRACT: NumericContracts = {
@@ -249,22 +249,22 @@ const PROPORTIONAL_SYMBOL_CONTRACT: NumericContracts = {
       accessor: "xAccessor",
       defaultAccessor: "lon",
       dataProp: "points",
-      requirements: ["finite"],
+      requirements: ["finite"]
     },
     {
       role: "y",
       accessor: "yAccessor",
       defaultAccessor: "lat",
       dataProp: "points",
-      requirements: ["finite"],
+      requirements: ["finite"]
     },
     {
       role: "size",
       accessor: "sizeBy",
       dataProp: "points",
-      requirements: ["finite", "non-negative"],
-    },
-  ],
+      requirements: ["finite", "non-negative"]
+    }
+  ]
 }
 
 /**
@@ -299,9 +299,9 @@ export const BUILT_IN_NUMERIC_CONTRACTS: Readonly<
       {
         role: "size",
         accessor: "sizeBy",
-        requirements: ["finite", "non-negative"],
-      },
-    ],
+        requirements: ["finite", "non-negative"]
+      }
+    ]
   },
   ViolinPlot: { fields: [DISTRIBUTION_VALUE_FIELD] },
   RidgelinePlot: { fields: [DISTRIBUTION_VALUE_FIELD] },
@@ -311,7 +311,7 @@ export const BUILT_IN_NUMERIC_CONTRACTS: Readonly<
 
   SankeyDiagram: SANKEY_CONTRACT,
   ChordDiagram: SANKEY_CONTRACT,
-  ProportionalSymbolMap: PROPORTIONAL_SYMBOL_CONTRACT,
+  ProportionalSymbolMap: PROPORTIONAL_SYMBOL_CONTRACT
 }
 
 interface NumericContractRegistryStore {
@@ -331,7 +331,7 @@ function registryStore(): NumericContractRegistryStore {
 /** Internal hook used by the public capability registry for third-party charts. */
 export function registerNumericContracts(
   component: string,
-  contracts: NumericContracts | undefined,
+  contracts: NumericContracts | undefined
 ): void {
   if (contracts) registryStore().contracts.set(component, contracts)
   else registryStore().contracts.delete(component)
@@ -343,7 +343,7 @@ export function unregisterNumericContracts(component: string): void {
 }
 
 export function getNumericContracts(
-  component: string,
+  component: string
 ): NumericContracts | undefined {
   return (
     registryStore().contracts.get(component) ??

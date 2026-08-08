@@ -2,7 +2,7 @@
 import * as React from "react"
 import type {
   MobileStandardControlKind,
-  MobileStandardControlsMode,
+  MobileStandardControlsMode
 } from "./charts/shared/types"
 
 export type { MobileStandardControlKind, MobileStandardControlsMode }
@@ -89,7 +89,7 @@ export function clampMobileRange(
   const half = minSpan / 2
   return [
     Math.max(lo, Math.min(hi - minSpan, center - half)),
-    Math.min(hi, Math.max(lo + minSpan, center + half)),
+    Math.min(hi, Math.max(lo + minSpan, center + half))
   ]
 }
 
@@ -114,7 +114,7 @@ export function useMobileRangeControls(
     minSpan = step,
     label,
     formatValue,
-    onChange,
+    onChange
   } = options
   const [valueState, setValueState] = React.useState<[number, number]>(() =>
     clampMobileRange(initialValue, domain, minSpan)
@@ -136,15 +136,17 @@ export function useMobileRangeControls(
       step,
       formatValue,
       onChange: setValue,
-      onClear: () => setValue(domain),
+      onClear: () => setValue(domain)
     }),
     [domain, formatValue, label, setValue, step, value]
   )
   const zoom = React.useMemo<MobileStandardZoomControls>(
     () => ({
-      onZoomIn: () => setValue(zoomMobileRange(value, domain, "in", step, minSpan)),
-      onZoomOut: () => setValue(zoomMobileRange(value, domain, "out", step, minSpan)),
-      onReset: () => setValue(domain),
+      onZoomIn: () =>
+        setValue(zoomMobileRange(value, domain, "in", step, minSpan)),
+      onZoomOut: () =>
+        setValue(zoomMobileRange(value, domain, "out", step, minSpan)),
+      onReset: () => setValue(domain)
     }),
     [domain, minSpan, setValue, step, value]
   )
@@ -156,7 +158,8 @@ function normalizeControls(
   props: Pick<MobileStandardControlsProps, "brush" | "zoom" | "legend">
 ): MobileStandardControlKind[] {
   if (controls === false) return []
-  if (controls === true || controls === "all") return ["brush", "zoom", "legend"]
+  if (controls === true || controls === "all")
+    return ["brush", "zoom", "legend"]
   if (Array.isArray(controls)) return controls
   if (controls) return [controls]
 
@@ -173,7 +176,8 @@ const sectionStyle: React.CSSProperties = {
   padding: "10px 12px",
   border: "1px solid var(--semiotic-border, #d8dee4)",
   borderRadius: 12,
-  background: "var(--semiotic-surface, var(--semiotic-bg, rgba(255,255,255,0.92)))",
+  background:
+    "var(--semiotic-surface, var(--semiotic-bg, rgba(255,255,255,0.92)))"
 }
 
 const labelStyle: React.CSSProperties = {
@@ -181,10 +185,13 @@ const labelStyle: React.CSSProperties = {
   fontWeight: 700,
   letterSpacing: "0.04em",
   textTransform: "uppercase",
-  color: "var(--semiotic-text-secondary, #57606a)",
+  color: "var(--semiotic-text-secondary, #57606a)"
 }
 
-function buttonStyle(targetSize: number, active?: boolean): React.CSSProperties {
+function buttonStyle(
+  targetSize: number,
+  active?: boolean
+): React.CSSProperties {
   return {
     minWidth: targetSize,
     minHeight: targetSize,
@@ -195,15 +202,15 @@ function buttonStyle(targetSize: number, active?: boolean): React.CSSProperties 
       ? "var(--semiotic-primary, #0969da)"
       : "var(--semiotic-bg, #fff)",
     color: active
-      // Text on a primary-filled pill: the contrasting surface is the chart
-      // background, which inverts correctly in dark themes. (This used to read
-      // a `--semiotic-on-primary` var the library never emits, so it was always
-      // the hardcoded white — wrong against a light primary.)
-      ? "var(--semiotic-bg, #fff)"
+      ? // Text on a primary-filled pill: the contrasting surface is the chart
+        // background, which inverts correctly in dark themes. (This used to read
+        // a `--semiotic-on-primary` var the library never emits, so it was always
+        // the hardcoded white — wrong against a light primary.)
+        "var(--semiotic-bg, #fff)"
       : "var(--semiotic-text, #24292f)",
     fontSize: 13,
     fontWeight: 650,
-    touchAction: "manipulation",
+    touchAction: "manipulation"
   }
 }
 
@@ -211,7 +218,13 @@ function isCallable(fn: unknown): fn is () => void {
   return typeof fn === "function"
 }
 
-function BrushControls({ brush, targetSize }: { brush?: MobileStandardBrushControls; targetSize: number }) {
+function BrushControls({
+  brush,
+  targetSize
+}: {
+  brush?: MobileStandardBrushControls
+  targetSize: number
+}) {
   const value = brush?.value
   const domain = brush?.domain
   const hasRange = !!value && !!domain
@@ -263,8 +276,14 @@ function BrushControls({ brush, targetSize }: { brush?: MobileStandardBrushContr
           </label>
         </div>
       ) : (
-        <div style={{ fontSize: 12, color: "var(--semiotic-text-secondary, #57606a)" }}>
-          Provide a brush domain and value to expose range inputs beside the drag gesture.
+        <div
+          style={{
+            fontSize: 12,
+            color: "var(--semiotic-text-secondary, #57606a)"
+          }}
+        >
+          Provide a brush domain and value to expose range inputs beside the
+          drag gesture.
         </div>
       )}
       <button
@@ -279,19 +298,43 @@ function BrushControls({ brush, targetSize }: { brush?: MobileStandardBrushContr
   )
 }
 
-function ZoomControls({ zoom, targetSize }: { zoom?: MobileStandardZoomControls; targetSize: number }) {
+function ZoomControls({
+  zoom,
+  targetSize
+}: {
+  zoom?: MobileStandardZoomControls
+  targetSize: number
+}) {
   const disabled = zoom?.disabled === true
   return (
     <section style={sectionStyle} aria-label="Zoom controls">
       <div style={labelStyle}>{zoom?.label ?? "Zoom"}</div>
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-        <button type="button" aria-label="Zoom out" disabled={disabled || !isCallable(zoom?.onZoomOut)} onClick={zoom?.onZoomOut} style={buttonStyle(targetSize)}>
+        <button
+          type="button"
+          aria-label="Zoom out"
+          disabled={disabled || !isCallable(zoom?.onZoomOut)}
+          onClick={zoom?.onZoomOut}
+          style={buttonStyle(targetSize)}
+        >
           -
         </button>
-        <button type="button" aria-label="Reset zoom" disabled={disabled || !isCallable(zoom?.onReset)} onClick={zoom?.onReset} style={buttonStyle(targetSize)}>
+        <button
+          type="button"
+          aria-label="Reset zoom"
+          disabled={disabled || !isCallable(zoom?.onReset)}
+          onClick={zoom?.onReset}
+          style={buttonStyle(targetSize)}
+        >
           Reset
         </button>
-        <button type="button" aria-label="Zoom in" disabled={disabled || !isCallable(zoom?.onZoomIn)} onClick={zoom?.onZoomIn} style={buttonStyle(targetSize)}>
+        <button
+          type="button"
+          aria-label="Zoom in"
+          disabled={disabled || !isCallable(zoom?.onZoomIn)}
+          onClick={zoom?.onZoomIn}
+          style={buttonStyle(targetSize)}
+        >
           +
         </button>
       </div>
@@ -299,7 +342,13 @@ function ZoomControls({ zoom, targetSize }: { zoom?: MobileStandardZoomControls;
   )
 }
 
-function LegendControls({ legend, targetSize }: { legend?: MobileStandardLegendControls; targetSize: number }) {
+function LegendControls({
+  legend,
+  targetSize
+}: {
+  legend?: MobileStandardLegendControls
+  targetSize: number
+}) {
   const disabled = legend?.disabled === true
   const items = legend?.items ?? []
   return (
@@ -327,7 +376,7 @@ function LegendControls({ legend, targetSize }: { legend?: MobileStandardLegendC
                       height: 9,
                       marginRight: 6,
                       borderRadius: 999,
-                      background: item.color,
+                      background: item.color
                     }}
                   />
                 )}
@@ -338,10 +387,20 @@ function LegendControls({ legend, targetSize }: { legend?: MobileStandardLegendC
         </div>
       )}
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-        <button type="button" disabled={disabled || !isCallable(legend?.onShowAll)} onClick={legend?.onShowAll} style={buttonStyle(targetSize)}>
+        <button
+          type="button"
+          disabled={disabled || !isCallable(legend?.onShowAll)}
+          onClick={legend?.onShowAll}
+          style={buttonStyle(targetSize)}
+        >
           Show all
         </button>
-        <button type="button" disabled={disabled || !isCallable(legend?.onHideAll)} onClick={legend?.onHideAll} style={buttonStyle(targetSize)}>
+        <button
+          type="button"
+          disabled={disabled || !isCallable(legend?.onHideAll)}
+          onClick={legend?.onHideAll}
+          style={buttonStyle(targetSize)}
+        >
           Hide all
         </button>
       </div>
@@ -358,7 +417,7 @@ export function MobileStandardControls({
   ariaLabel = "Mobile chart controls",
   brush,
   zoom,
-  legend,
+  legend
 }: MobileStandardControlsProps) {
   const requested = normalizeControls(controls, { brush, zoom, legend })
   if (requested.length === 0) return null
@@ -370,14 +429,22 @@ export function MobileStandardControls({
       aria-label={ariaLabel}
       style={{
         display: "grid",
-        gridTemplateColumns: compact ? "1fr" : "repeat(auto-fit, minmax(180px, 1fr))",
+        gridTemplateColumns: compact
+          ? "1fr"
+          : "repeat(auto-fit, minmax(180px, 1fr))",
         gap: 10,
-        ...style,
+        ...style
       }}
     >
-      {requested.includes("brush") && <BrushControls brush={brush} targetSize={targetSize} />}
-      {requested.includes("zoom") && <ZoomControls zoom={zoom} targetSize={targetSize} />}
-      {requested.includes("legend") && <LegendControls legend={legend} targetSize={targetSize} />}
+      {requested.includes("brush") && (
+        <BrushControls brush={brush} targetSize={targetSize} />
+      )}
+      {requested.includes("zoom") && (
+        <ZoomControls zoom={zoom} targetSize={targetSize} />
+      )}
+      {requested.includes("legend") && (
+        <LegendControls legend={legend} targetSize={targetSize} />
+      )}
     </div>
   )
 }

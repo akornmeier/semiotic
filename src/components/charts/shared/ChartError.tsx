@@ -26,7 +26,7 @@ export default function ChartError({
   message,
   diagnosticHint,
   width,
-  height,
+  height
 }: ChartErrorProps) {
   return (
     <div
@@ -41,7 +41,7 @@ export default function ChartError({
         borderRadius: 8,
         background: "rgba(128, 128, 128, 0.04)",
         padding: 24,
-        boxSizing: "border-box",
+        boxSizing: "border-box"
       }}
     >
       <div style={{ textAlign: "center", maxWidth: 400 }}>
@@ -51,7 +51,7 @@ export default function ChartError({
             fontWeight: 600,
             color: "rgba(128, 128, 128, 0.7)",
             marginBottom: 6,
-            fontFamily: "monospace",
+            fontFamily: "monospace"
           }}
         >
           {componentName}
@@ -60,7 +60,7 @@ export default function ChartError({
           style={{
             fontSize: 14,
             color: "rgba(128, 128, 128, 0.9)",
-            lineHeight: 1.5,
+            lineHeight: 1.5
           }}
         >
           {message}
@@ -78,7 +78,7 @@ export default function ChartError({
               fontFamily: "monospace",
               textAlign: "left",
               whiteSpace: "pre-wrap",
-              lineHeight: 1.6,
+              lineHeight: 1.6
             }}
           >
             {diagnosticHint}

@@ -1,4 +1,9 @@
-import { LIGHT_THEME, DARK_THEME, HIGH_CONTRAST_THEME, resolveThemeUpdate } from "./ThemeStore"
+import {
+  LIGHT_THEME,
+  DARK_THEME,
+  HIGH_CONTRAST_THEME,
+  resolveThemeUpdate
+} from "./ThemeStore"
 
 describe("ThemeStore — setTheme merge rules", () => {
   it("string 'dark' returns DARK_THEME", () => {
@@ -20,7 +25,7 @@ describe("ThemeStore — setTheme merge rules", () => {
     const custom = ["#e63946", "#457b9d", "#a8dadc"]
     const result = resolveThemeUpdate(LIGHT_THEME, {
       mode: "dark",
-      colors: { categorical: custom },
+      colors: { categorical: custom }
     })
     // Should get dark base colors for background/text/grid
     expect(result.colors.background).toBe(DARK_THEME.colors.background)
@@ -35,7 +40,7 @@ describe("ThemeStore — setTheme merge rules", () => {
     const custom = ["#e63946", "#457b9d"]
     const result = resolveThemeUpdate(DARK_THEME, {
       mode: "light",
-      colors: { categorical: custom },
+      colors: { categorical: custom }
     })
     expect(result.colors.background).toBe(LIGHT_THEME.colors.background)
     expect(result.colors.text).toBe(LIGHT_THEME.colors.text)
@@ -47,7 +52,7 @@ describe("ThemeStore — setTheme merge rules", () => {
     const custom = ["#111", "#222"]
     const result = resolveThemeUpdate(DARK_THEME, {
       mode: "auto",
-      colors: { categorical: custom },
+      colors: { categorical: custom }
     })
     // 'auto' should merge onto current (dark), not force light base
     expect(result.colors.background).toBe(DARK_THEME.colors.background)
@@ -59,7 +64,7 @@ describe("ThemeStore — setTheme merge rules", () => {
   it("object without mode merges onto current theme", () => {
     const custom = ["#aaa", "#bbb"]
     const result = resolveThemeUpdate(DARK_THEME, {
-      colors: { categorical: custom },
+      colors: { categorical: custom }
     })
     // Should keep dark base (current theme)
     expect(result.colors.background).toBe(DARK_THEME.colors.background)

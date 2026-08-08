@@ -1,5 +1,9 @@
 import { describe, it, expect } from "vitest"
-import { sweepToAngles, valueToAngle, computeArcBoundingBox } from "./radialGeometry"
+import {
+  sweepToAngles,
+  valueToAngle,
+  computeArcBoundingBox
+} from "./radialGeometry"
 
 describe("sweepToAngles", () => {
   it("default 240° sweep produces gauge-style angles", () => {

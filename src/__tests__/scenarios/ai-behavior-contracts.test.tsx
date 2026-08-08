@@ -25,7 +25,7 @@ const {
   DOC_MARKER_START,
   behaviorContractsFor,
   dataRequiredForUsageMode,
-  requiredCombinationsFor,
+  requiredCombinationsFor
 } = require("../../../ai/behaviorContracts.cjs") as {
   BEHAVIOR_CONTRACTS: Array<{
     id: string
@@ -35,28 +35,41 @@ const {
   }>
   DOC_MARKER_END: string
   DOC_MARKER_START: string
-  behaviorContractsFor: (args: { component?: string; props?: Record<string, unknown> }) => Array<{ id: string }>
+  behaviorContractsFor: (args: {
+    component?: string
+    props?: Record<string, unknown>
+  }) => Array<{ id: string }>
   dataRequiredForUsageMode: (component: string, usageMode?: string) => boolean
-  requiredCombinationsFor: (component?: string) => Array<{ component: string; required: string[] }>
+  requiredCombinationsFor: (
+    component?: string
+  ) => Array<{ component: string; required: string[] }>
 }
 const schema = require("../../../ai/schema.json") as {
-  tools: Array<{ function: { name: string; parameters: { required?: string[] } } }>
+  tools: Array<{
+    function: { name: string; parameters: { required?: string[] } }
+  }>
 }
 
 describe("AI behavior contract metadata", () => {
   it("has stable unique rule IDs and generated docs sections", () => {
     const ids = BEHAVIOR_CONTRACTS.map((contract) => contract.id)
     expect(new Set(ids).size).toBe(ids.length)
-    expect(ids).toEqual(expect.arrayContaining([
-      "props.data-required-by-usage-mode",
-      "color.category-precedence",
-      "props.required-combinations",
-      "streaming.push-mode-data",
-      "streaming.ref-mutations-require-id-accessors",
-      "rendering.renderchart-static-props",
-    ]))
+    expect(ids).toEqual(
+      expect.arrayContaining([
+        "props.data-required-by-usage-mode",
+        "color.category-precedence",
+        "props.required-combinations",
+        "streaming.push-mode-data",
+        "streaming.ref-mutations-require-id-accessors",
+        "rendering.renderchart-static-props"
+      ])
+    )
 
-    for (const filePath of ["ai/reference.md", "docs/public/llms-full.txt", "ai/system-prompt.md"]) {
+    for (const filePath of [
+      "ai/reference.md",
+      "docs/public/llms-full.txt",
+      "ai/system-prompt.md"
+    ]) {
       const text = readFileSync(resolve(process.cwd(), filePath), "utf8")
       expect(text).toContain(DOC_MARKER_START)
       expect(text).toContain(DOC_MARKER_END)
@@ -69,7 +82,7 @@ describe("AI behavior contract metadata", () => {
   it("filters rules for the props --doctor sees", () => {
     const colorRules = behaviorContractsFor({
       component: "LineChart",
-      props: { data: [{ x: 1, y: 2, series: "A" }], colorBy: "series" },
+      props: { data: [{ x: 1, y: 2, series: "A" }], colorBy: "series" }
     }).map((rule) => rule.id)
 
     expect(colorRules).toContain("color.category-precedence")
@@ -78,12 +91,17 @@ describe("AI behavior contract metadata", () => {
 
   it("keeps value components outside the common chart-HOC prop boundary", () => {
     const contract = BEHAVIOR_CONTRACTS.find(
-      ({ id }) => id === "value.bignumber-wire-contract",
+      ({ id }) => id === "value.bignumber-wire-contract"
     )
-    expect(contract?.summary).toContain("does not inherit the common chart-HOC prop list")
+    expect(contract?.summary).toContain(
+      "does not inherit the common chart-HOC prop list"
+    )
     expect(contract?.agentAction).toContain("remove inherited chart-HOC props")
 
-    const guide = readFileSync(resolve(process.cwd(), "ai/reference.md"), "utf8")
+    const guide = readFileSync(
+      resolve(process.cwd(), "ai/reference.md"),
+      "utf8"
+    )
     const commonProps = guide.indexOf("## Common Props (chart HOCs only)")
     const boundary = guide.indexOf("This list is not global.", commonProps)
     const firstChartFamily = guide.indexOf("## XY Charts", commonProps)
@@ -94,11 +112,11 @@ describe("AI behavior contract metadata", () => {
     const validation = validateProps("BigNumber", {
       value: 97,
       label: "SLA attainment",
-      accessibleTable: true,
+      accessibleTable: true
     })
     expect(validation.valid).toBe(false)
     expect(validation.errors).toContainEqual(
-      expect.stringContaining('Unknown prop "accessibleTable" for BigNumber.'),
+      expect.stringContaining('Unknown prop "accessibleTable" for BigNumber.')
     )
   })
 
@@ -117,8 +135,16 @@ describe("AI behavior contract metadata", () => {
     // Passing usageMode="push" must NOT suppress the "data is required"
     // error for them (regression test for the static-data list silently
     // omitting these components and letting agents skip required data).
-    for (const c of ["Heatmap", "FunnelChart", "MinimapChart", "ScatterplotMatrix",
-                     "Treemap", "CirclePack", "TreeDiagram", "OrbitDiagram"]) {
+    for (const c of [
+      "Heatmap",
+      "FunnelChart",
+      "MinimapChart",
+      "ScatterplotMatrix",
+      "Treemap",
+      "CirclePack",
+      "TreeDiagram",
+      "OrbitDiagram"
+    ]) {
       expect(dataRequiredForUsageMode(c, "static")).toBe(true)
       expect(dataRequiredForUsageMode(c, "push")).toBe(true)
     }
@@ -147,8 +173,14 @@ describe("AI behavior contract metadata", () => {
   it("flags missing data for accessor-only static charts (CandlestickChart, SwimlaneChart, …)", () => {
     // These declare a `data` schema prop but list only accessors in `required`,
     // so they used to pass --doctor / diagnoseConfig with no data.
-    for (const c of ["CandlestickChart", "MultiAxisLineChart", "QuadrantChart",
-                     "DifferenceChart", "SwimlaneChart", "LikertChart"]) {
+    for (const c of [
+      "CandlestickChart",
+      "MultiAxisLineChart",
+      "QuadrantChart",
+      "DifferenceChart",
+      "SwimlaneChart",
+      "LikertChart"
+    ]) {
       expect(dataRequiredForUsageMode(c, "static")).toBe(true)
       // …but push mode must still exempt them (they all support the push API).
       expect(dataRequiredForUsageMode(c, "push")).toBe(false)
@@ -159,7 +191,7 @@ describe("AI behavior contract metadata", () => {
 describe("AI behavior contracts — color precedence", () => {
   const data = [
     { group: "A", value: 1 },
-    { group: "B", value: 2 },
+    { group: "B", value: 2 }
   ]
 
   it("uses CategoryColorProvider colors before explicit fallback palettes", () => {
@@ -185,10 +217,9 @@ describe("AI behavior contracts — color precedence", () => {
         {children}
       </ThemeProvider>
     )
-    const { result } = renderHook(
-      () => useColorScale(data, "group"),
-      { wrapper }
-    )
+    const { result } = renderHook(() => useColorScale(data, "group"), {
+      wrapper
+    })
 
     expect(result.current?.("A")).toBe("#00ff00")
   })
@@ -199,14 +230,18 @@ describe("AI behavior contracts — required prop combinations", () => {
     const rule = requiredCombinationsFor("ForceDirectedGraph")[0]
     expect(rule.required).toEqual(["nodes", "edges"])
 
-    const schemaEntry = schema.tools.find((tool) => tool.function.name === "ForceDirectedGraph")!
+    const schemaEntry = schema.tools.find(
+      (tool) => tool.function.name === "ForceDirectedGraph"
+    )!
     expect(schemaEntry.function.parameters.required).toEqual(["nodes", "edges"])
 
     const result = validateProps("ForceDirectedGraph", {
-      edges: [{ source: "A", target: "B" }],
+      edges: [{ source: "A", target: "B" }]
     })
     expect(result.valid).toBe(false)
-    expect(result.errors).toContain('"nodes" is required for ForceDirectedGraph.')
+    expect(result.errors).toContain(
+      '"nodes" is required for ForceDirectedGraph.'
+    )
   })
 
   it("keeps required semantic props visible for stacked/grouped/bubble charts", () => {
@@ -214,13 +249,17 @@ describe("AI behavior contracts — required prop combinations", () => {
       ["StackedAreaChart", "areaBy"],
       ["BubbleChart", "sizeBy"],
       ["StackedBarChart", "stackBy"],
-      ["GroupedBarChart", "groupBy"],
+      ["GroupedBarChart", "groupBy"]
     ])
 
     for (const [component, prop] of expected) {
       expect(requiredCombinationsFor(component)[0]?.required).toContain(prop)
-      expect(requiredCombinationsFor(component)[0]?.required).not.toContain("data")
-      const schemaEntry = schema.tools.find((tool) => tool.function.name === component)!
+      expect(requiredCombinationsFor(component)[0]?.required).not.toContain(
+        "data"
+      )
+      const schemaEntry = schema.tools.find(
+        (tool) => tool.function.name === component
+      )!
       expect(schemaEntry.function.parameters.required).toContain(prop)
     }
   })
@@ -255,7 +294,7 @@ describe("AI behavior contracts — push/ref behavior", () => {
     })
 
     expect(ref.current?.getData()).toEqual([
-      expect.objectContaining({ id: "a", y: 3 }),
+      expect.objectContaining({ id: "a", y: 3 })
     ])
   })
 })

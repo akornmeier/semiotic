@@ -4,7 +4,7 @@
 
 ### Understanding the Build Process
 
-The library is built with **tsup/esbuild** (`npm run dist` / `npm run dist:prod`) into `dist/`.
+The library is built with **tsdown/Rolldown** (`npm run dist` / `npm run dist:prod`) into `dist/`.
 
 The **docs site** (Vite) aliases `semiotic/*` to source via `vite.shared.mjs` for many packages, but production docs builds and some workflows still consume built `dist/` artifacts. When in doubt:
 
@@ -90,7 +90,7 @@ npm run docs:dev     # Or website:start for dist-backed docs
 - `npm run website:start:clean` — Full clean + rebuild + docs server
 - `npm run website:build` — Production docs build + prerender
 - `npm run test` — Vitest unit/integration suite
-- `npm run lint` — ESLint on `src` (CI runs `eslint src --quiet` for hard errors)
+- `npm run lint` — oxlint on `src` (add `--quiet` for hard errors only)
 - `npm run check:file-size` — hard line limits + ratchet allowlist (`scripts/file-size-policy.json`)
 - `npm run check:test-quality` — mount-only assertion baseline (no new bare mount asserts)
 

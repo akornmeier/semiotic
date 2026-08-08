@@ -34,7 +34,7 @@ export function resolveThemeSemanticColors(
     text: c.text,
     textSecondary: c.textSecondary,
     border: c.border,
-    grid: c.grid,
+    grid: c.grid
   }
 }
 
@@ -43,7 +43,10 @@ export function applyThemeAccessibility(theme: SemioticTheme): SemioticTheme {
   if (!theme.accessibility) return theme
   let result = theme
   if (theme.accessibility.colorBlindSafe) {
-    result = { ...result, colors: { ...result.colors, categorical: COLOR_BLIND_SAFE_CATEGORICAL } }
+    result = {
+      ...result,
+      colors: { ...result.colors, categorical: COLOR_BLIND_SAFE_CATEGORICAL }
+    }
   }
   if (theme.accessibility.highContrast) {
     const isDark = result.mode === "dark"
@@ -54,8 +57,8 @@ export function applyThemeAccessibility(theme: SemioticTheme): SemioticTheme {
         text: isDark ? "#ffffff" : "#000000",
         textSecondary: isDark ? "#cccccc" : "#333333",
         grid: isDark ? "#666666" : "#999999",
-        border: isDark ? "#888888" : "#000000",
-      },
+        border: isDark ? "#888888" : "#000000"
+      }
     }
   }
   return result
@@ -146,7 +149,7 @@ export const COLOR_BLIND_SAFE_CATEGORICAL = [
   "#56B4E9", // sky blue
   "#D55E00", // vermillion
   "#F0E442", // yellow
-  "#000000", // black
+  "#000000" // black
 ]
 
 // ── Presets ─────────────────────────────────────────────────────────────────
@@ -157,8 +160,16 @@ export const LIGHT_THEME: SemioticTheme = {
     primary: "#00a2ce",
     secondary: "#6c757d",
     categorical: [
-      "#1f77b4", "#ff7f0e", "#2ca02c", "#d62728", "#9467bd",
-      "#8c564b", "#e377c2", "#7f7f7f", "#bcbd22", "#17becf"
+      "#1f77b4",
+      "#ff7f0e",
+      "#2ca02c",
+      "#d62728",
+      "#9467bd",
+      "#8c564b",
+      "#e377c2",
+      "#7f7f7f",
+      "#bcbd22",
+      "#17becf"
     ],
     sequential: "blues",
     diverging: "RdBu",
@@ -174,13 +185,13 @@ export const LIGHT_THEME: SemioticTheme = {
     danger: "#d62728",
     warning: "#f0ad4e",
     error: "#b4181b",
-    info: "#00a2ce",
+    info: "#00a2ce"
   },
   typography: {
     fontFamily: "sans-serif",
     titleSize: 16,
     labelSize: 12,
-    tickSize: 12,
+    tickSize: 12
   }
 }
 
@@ -190,8 +201,16 @@ export const DARK_THEME: SemioticTheme = {
     primary: "#4fc3f7",
     secondary: "#90a4ae",
     categorical: [
-      "#4fc3f7", "#ffb74d", "#81c784", "#ef5350", "#ba68c8",
-      "#a1887f", "#f06292", "#90a4ae", "#dce775", "#4dd0e1"
+      "#4fc3f7",
+      "#ffb74d",
+      "#81c784",
+      "#ef5350",
+      "#ba68c8",
+      "#a1887f",
+      "#f06292",
+      "#90a4ae",
+      "#dce775",
+      "#4dd0e1"
     ],
     sequential: "blues",
     diverging: "RdBu",
@@ -207,7 +226,7 @@ export const DARK_THEME: SemioticTheme = {
     danger: "#ef5350",
     warning: "#ffb74d",
     error: "#d84848",
-    info: "#4fc3f7",
+    info: "#4fc3f7"
   },
   typography: {
     fontFamily: "sans-serif",
@@ -238,22 +257,22 @@ export const HIGH_CONTRAST_THEME: SemioticTheme = {
     danger: "#cc0000",
     warning: "#b15a00",
     error: "#8b0000",
-    info: "#0000cc",
+    info: "#0000cc"
   },
   typography: {
     fontFamily: "system-ui, sans-serif",
     titleSize: 18,
     labelSize: 14,
-    tickSize: 12,
+    tickSize: 12
   },
   tooltip: {
     background: "#000000",
     text: "#ffffff",
     borderRadius: "4px",
     fontSize: "14px",
-    shadow: "0 2px 8px rgba(0, 0, 0, 0.3)",
+    shadow: "0 2px 8px rgba(0, 0, 0, 0.3)"
   },
-  borderRadius: "4px",
+  borderRadius: "4px"
 }
 
 // ── Store ───────────────────────────────────────────────────────────────────
@@ -273,7 +292,11 @@ export type SemioticThemeUpdate = Omit<
   accessibility?: Partial<NonNullable<SemioticTheme["accessibility"]>>
 }
 
-export type ThemeStoreUpdate = SemioticThemeUpdate | "light" | "dark" | "high-contrast"
+export type ThemeStoreUpdate =
+  | SemioticThemeUpdate
+  | "light"
+  | "dark"
+  | "high-contrast"
 
 export function resolveThemeUpdate(
   current: SemioticTheme,
@@ -293,7 +316,9 @@ export function resolveThemeUpdate(
   // here despite the TS typing — keep the store resilient.
   if (typeof theme === "string") {
     if (typeof console !== "undefined") {
-      console.warn(`[ThemeStore] Unknown theme preset "${theme}". Keeping current theme.`)
+      console.warn(
+        `[ThemeStore] Unknown theme preset "${theme}". Keeping current theme.`
+      )
     }
     return current
   }
@@ -306,7 +331,7 @@ export function resolveThemeUpdate(
       ...base,
       ...theme,
       colors: { ...base.colors, ...(theme.colors || {}) },
-      typography: { ...base.typography, ...(theme.typography || {}) },
+      typography: { ...base.typography, ...(theme.typography || {}) }
     } as SemioticTheme)
   }
   return applyThemeAccessibility({

@@ -26,17 +26,31 @@ import type {
   SceneNode,
   Style
 } from "./types"
-import { resolveAccessor, resolveStringAccessor, accessorsEquivalent, type CoercibleNumber } from "./accessorUtils"
-import { coerceDateLikeValue, parseDateLikeString } from "../charts/shared/temporalStrings"
+import {
+  resolveAccessor,
+  resolveStringAccessor,
+  accessorsEquivalent,
+  type CoercibleNumber
+} from "./accessorUtils"
+import {
+  coerceDateLikeValue,
+  parseDateLikeString
+} from "../charts/shared/temporalStrings"
 import { toIdSet } from "./pipelineIdentityOps"
 import { STREAMING_PALETTE } from "../charts/shared/colorUtils"
-import { now as getTimestamp, type ActiveTransition } from "./pipelineTransitionUtils"
+import {
+  now as getTimestamp,
+  type ActiveTransition
+} from "./pipelineTransitionUtils"
 import {
   computeDecayOpacity as computeDecayOpacityFn,
   applyDecay as applyDecayFn,
   buildDatumIndexMap
 } from "./pipelineDecay"
-import { applyPulse as applyPulseFn, hasActivePulses as hasActivePulsesFn } from "./pipelinePulse"
+import {
+  applyPulse as applyPulseFn,
+  hasActivePulses as hasActivePulsesFn
+} from "./pipelinePulse"
 import {
   snapshotPositions as snapshotPositionsFn,
   startTransition as startTransitionFn,
@@ -49,7 +63,10 @@ import {
 import type { XYSceneContext } from "./xySceneBuilders/types"
 import type { ResolvedRibbon } from "./xySceneBuilders/ribbonScene"
 import { buildLineScene } from "./xySceneBuilders/lineScene"
-import { buildAreaScene, buildStackedAreaScene } from "./xySceneBuilders/areaScene"
+import {
+  buildAreaScene,
+  buildStackedAreaScene
+} from "./xySceneBuilders/areaScene"
 import { buildMixedScene } from "./xySceneBuilders/mixedScene"
 import { buildPointScene } from "./xySceneBuilders/pointScene"
 import { buildHeatmapScene } from "./xySceneBuilders/heatmapScene"
@@ -86,7 +103,7 @@ import {
   resolvePipelineGroupColor,
   resolvePipelineLineStyle,
   resolvePipelineAreaStyle,
-  resolvePipelineBoundsStyle,
+  resolvePipelineBoundsStyle
 } from "./pipelineStyleResolvers"
 import {
   type PipelineConfig,
@@ -100,7 +117,10 @@ import {
   pushWithTimestamp
 } from "./pipelineBufferUtils"
 import type { UpdateResult } from "./pipelineUpdateContract"
-import { attachUpdateResultStore, type UpdateResultStore } from "./pipelineUpdateStore"
+import {
+  attachUpdateResultStore,
+  type UpdateResultStore
+} from "./pipelineUpdateStore"
 import { PipelineStoreUpdateResults } from "./pipelineStoreUpdateResults"
 import { PipelineSpatialIndex } from "./pipelineSpatialIndex"
 import { snapXYIntroTargets } from "./pipelineIntroCancellation"
@@ -110,7 +130,7 @@ export type {
   ChangeSet,
   Invalidation,
   RevisionSet,
-  UpdateResult,
+  UpdateResult
 } from "./pipelineUpdateContract"
 export {
   DEFAULT_GROWING_MAX_CAPACITY,
@@ -176,13 +196,22 @@ export class PipelineStore implements UpdateResultStore {
 
   // ── Color map caching ──────────────────────────────────────────────
   /** Unified color map cache keyed by sorted category set — shared across point, swarm, etc. */
-  private _colorMapCache: { key: string; map: Map<string, string>; version: number } | null = null
+  private _colorMapCache: {
+    key: string
+    map: Map<string, string>
+    version: number
+  } | null = null
   /** groupData() result cache. The line/area/stacked-area builders all re-bucket
    *  the same buffer by group on every scene build (twice per frame for stacked
    *  area); cache keyed on (_ingestVersion, group accessor, data ref) so a
    *  streaming push re-buckets once rather than per builder. Mirrors the
    *  resolveColorMap cache. Buckets are read-only downstream, so sharing is safe. */
-  private _groupDataCache: { version: number; group: ((d: Datum) => string) | undefined; data: Datum[]; result: { key: string; data: Datum[] }[] } | null = null
+  private _groupDataCache: {
+    version: number
+    group: ((d: Datum) => string) | undefined
+    data: Datum[]
+    result: { key: string; data: Datum[] }[]
+  } | null = null
   /** Separate group→color map for resolveGroupColor (insertion-order based, never invalidates _colorMapCache).
    *  FIFO-bounded to `GROUP_COLOR_MAP_CAP` entries — in long-running streams with unique group IDs (e.g. UUIDs
    *  as `lineBy` keys) this would otherwise grow unboundedly. Evicted groups that re-appear get a new palette
@@ -202,7 +231,10 @@ export class PipelineStore implements UpdateResultStore {
   /** Monotonic counter incremented on each ingest — used as part of cache keys */
   private _ingestVersion = 0
   /** Datum→index map for decay/pulse, cached by `_ingestVersion`. */
-  private _datumIndexCache: { version: number; map: Map<Datum, number> } | null = null
+  private _datumIndexCache: {
+    version: number
+    map: Map<Datum, number>
+  } | null = null
 
   // ── Buffer array caching ────────────────────────────────────────────
   /** Cached materialized array from buffer.toArray() — only rebuilt when buffer changes */
@@ -256,11 +288,17 @@ export class PipelineStore implements UpdateResultStore {
 
     // Resolve accessors based on streaming vs bounded mode.
     // Streaming types use time/value defaults; bounded types use x/y defaults.
-    const isStreamingType = ["bar", "swarm", "waterfall"].includes(config.chartType)
-    const useStreamingDefaults = isStreamingType || config.runtimeMode === "streaming"
+    const isStreamingType = ["bar", "swarm", "waterfall"].includes(
+      config.chartType
+    )
+    const useStreamingDefaults =
+      isStreamingType || config.runtimeMode === "streaming"
 
     if (useStreamingDefaults) {
-      this.getX = resolveAccessor(config.timeAccessor || config.xAccessor, "time")
+      this.getX = resolveAccessor(
+        config.timeAccessor || config.xAccessor,
+        "time"
+      )
       this.getY = resolveAccessor(
         config.valueAccessor || config.yAccessor,
         "value"
@@ -289,10 +327,14 @@ export class PipelineStore implements UpdateResultStore {
     if (config.chartType === "candlestick") {
       const hasOpen = config.openAccessor != null
       const hasClose = config.closeAccessor != null
-      this.getOpen = hasOpen ? resolveAccessor(config.openAccessor, "open") : undefined
+      this.getOpen = hasOpen
+        ? resolveAccessor(config.openAccessor, "open")
+        : undefined
       this.getHigh = resolveAccessor(config.highAccessor, "high")
       this.getLow = resolveAccessor(config.lowAccessor, "low")
-      this.getClose = hasClose ? resolveAccessor(config.closeAccessor, "close") : undefined
+      this.getClose = hasClose
+        ? resolveAccessor(config.closeAccessor, "close")
+        : undefined
       // Range mode: both open AND close must be missing. If only one is provided, the scene builder returns [].
       this.config.candlestickRangeMode = !hasOpen && !hasClose
     }
@@ -315,16 +357,24 @@ export class PipelineStore implements UpdateResultStore {
       return
     }
 
-    const isAligned = this.timestampBuffer != null
-      && this.timestampBuffer.capacity === this.buffer.capacity
-      && this.timestampBuffer.size === this.buffer.size
+    const isAligned =
+      this.timestampBuffer != null &&
+      this.timestampBuffer.capacity === this.buffer.capacity &&
+      this.timestampBuffer.size === this.buffer.size
     if (!isAligned) {
-      this.timestampBuffer = createTimestampBufferForData(this.buffer, this.currentTime())
+      this.timestampBuffer = createTimestampBufferForData(
+        this.buffer,
+        this.currentTime()
+      )
     }
   }
 
   private pushDatumYExtent(d: Datum): void {
-    if (this.config.chartType === "candlestick" && this.getHigh && this.getLow) {
+    if (
+      this.config.chartType === "candlestick" &&
+      this.getHigh &&
+      this.getLow
+    ) {
       this.yExtent.push(this.getHigh(d))
       this.yExtent.push(this.getLow(d))
       return
@@ -346,7 +396,11 @@ export class PipelineStore implements UpdateResultStore {
    * datum must evict its envelope extrema too.
    */
   private evictDatumYExtent(d: Datum): void {
-    if (this.config.chartType === "candlestick" && this.getHigh && this.getLow) {
+    if (
+      this.config.chartType === "candlestick" &&
+      this.getHigh &&
+      this.getLow
+    ) {
       this.yExtent.evict(this.getHigh(d))
       this.yExtent.evict(this.getLow(d))
       return
@@ -401,7 +455,10 @@ export class PipelineStore implements UpdateResultStore {
    * meaningful — streaming consumers don't pass the same array twice.
    */
   ingest(changeset: Changeset): boolean {
-    if (changeset.bounded && this._lastBoundedInsertsRef === changeset.inserts) {
+    if (
+      changeset.bounded &&
+      this._lastBoundedInsertsRef === changeset.inserts
+    ) {
       // Same data reference — already fully ingested in a prior call.
       // Skip the buffer-clear + re-extent work; the existing scene
       // state is exactly what this call would produce.
@@ -425,22 +482,28 @@ export class PipelineStore implements UpdateResultStore {
       // Auto-detect Date x values on bounded ingestion.
       // Reset getX to the default resolved accessor first, so a previous
       // date-parsing override doesn't persist if data changes to non-date.
-      const isStreaming = ["bar", "swarm", "waterfall"].includes(this.config.chartType)
-        || this.config.runtimeMode === "streaming"
+      const isStreaming =
+        ["bar", "swarm", "waterfall"].includes(this.config.chartType) ||
+        this.config.runtimeMode === "streaming"
       this.getX = isStreaming
-        ? resolveAccessor(this.config.timeAccessor || this.config.xAccessor, "time")
+        ? resolveAccessor(
+            this.config.timeAccessor || this.config.xAccessor,
+            "time"
+          )
         : resolveAccessor(this.config.xAccessor, "x")
       this.xIsDate = false
       if (changeset.inserts.length > 0) {
         const sample = changeset.inserts[0]
         const rawAccessor = this.config.xAccessor
-        const rawVal = typeof rawAccessor === "function"
-          ? rawAccessor(sample)
-          : (sample as Record<string, unknown>)[rawAccessor || "x"]
+        const rawVal =
+          typeof rawAccessor === "function"
+            ? rawAccessor(sample)
+            : (sample as Record<string, unknown>)[rawAccessor || "x"]
 
         const isDateObj = rawVal instanceof Date
-        const isDateStr = typeof rawVal === "string"
-          && Number.isFinite(parseDateLikeString(rawVal))
+        const isDateStr =
+          typeof rawVal === "string" &&
+          Number.isFinite(parseDateLikeString(rawVal))
 
         this.xIsDate = isDateObj || isDateStr
 
@@ -452,7 +515,10 @@ export class PipelineStore implements UpdateResultStore {
           const key = typeof rawAccessor === "string" ? rawAccessor : undefined
           this.getX = key
             ? (d: Datum) => coerceDateLikeValue(d[key])
-            : (d: Datum) => coerceDateLikeValue((rawAccessor as (d: Datum) => CoercibleNumber)(d))
+            : (d: Datum) =>
+                coerceDateLikeValue(
+                  (rawAccessor as (d: Datum) => CoercibleNumber)(d)
+                )
         }
       }
 
@@ -475,7 +541,8 @@ export class PipelineStore implements UpdateResultStore {
           if (this.growingCap < maxCap) {
             this.growingCap = Math.min(this.growingCap * 2, maxCap)
             this.buffer.resize(this.growingCap)
-            if (this.timestampBuffer) this.timestampBuffer.resize(this.growingCap)
+            if (this.timestampBuffer)
+              this.timestampBuffer.resize(this.growingCap)
             if (
               process.env.NODE_ENV !== "production" &&
               !this.growingCapacityWarned &&
@@ -491,7 +558,12 @@ export class PipelineStore implements UpdateResultStore {
           }
         }
 
-        const evicted = pushWithTimestamp(this.buffer, d, this.timestampBuffer, now)
+        const evicted = pushWithTimestamp(
+          this.buffer,
+          d,
+          this.timestampBuffer,
+          now
+        )
         this.xExtent.push(this.getX(d))
         this.pushDatumYExtent(d)
 
@@ -502,7 +574,10 @@ export class PipelineStore implements UpdateResultStore {
       }
     }
 
-    this.updateResults.recordData(changeset.bounded ? "replace" : "ingest", changeset.inserts.length)
+    this.updateResults.recordData(
+      changeset.bounded ? "replace" : "ingest",
+      changeset.inserts.length
+    )
     return true
   }
 
@@ -539,8 +614,9 @@ export class PipelineStore implements UpdateResultStore {
       this.lastLayout &&
       this.scene.length > 0 &&
       this.scales &&
-      (this.config.scalePadding ?? 0) <= 0 &&  // positive scalePadding requires full rebuild (proportional remap distorts constant pixel inset)
-      (this.lastLayout.width !== layout.width || this.lastLayout.height !== layout.height)
+      (this.config.scalePadding ?? 0) <= 0 && // positive scalePadding requires full rebuild (proportional remap distorts constant pixel inset)
+      (this.lastLayout.width !== layout.width ||
+        this.lastLayout.height !== layout.height)
     ) {
       this.remapScene(layout)
       return
@@ -567,7 +643,11 @@ export class PipelineStore implements UpdateResultStore {
     const yFullySpecified = isFullySpecifiedExtent(config.yExtent)
     const exactMode = (config.yAxisExtent ?? config.axisExtent) === "exact"
 
-    if (config.chartType === "stackedarea" && !yFullySpecified && buffer.size > 0) {
+    if (
+      config.chartType === "stackedarea" &&
+      !yFullySpecified &&
+      buffer.size > 0
+    ) {
       const stacked = resolveStackedAreaYDomain({
         config,
         groups: this.groupData(bufferArray),
@@ -579,7 +659,12 @@ export class PipelineStore implements UpdateResultStore {
       })
       yDomain = stacked.yDomain
       this._stackExtentCache = stacked.stackExtentCache
-    } else if (config.chartType === "bar" && config.binSize && !yFullySpecified && buffer.size > 0) {
+    } else if (
+      config.chartType === "bar" &&
+      config.binSize &&
+      !yFullySpecified &&
+      buffer.size > 0
+    ) {
       yDomain = resolveBarBinYDomain(
         buffer,
         this.getX,
@@ -589,7 +674,11 @@ export class PipelineStore implements UpdateResultStore {
         config.extentPadding,
         exactMode
       )
-    } else if (config.chartType === "waterfall" && !yFullySpecified && buffer.size > 0) {
+    } else if (
+      config.chartType === "waterfall" &&
+      !yFullySpecified &&
+      buffer.size > 0
+    ) {
       yDomain = resolveWaterfallYDomain(
         buffer,
         this.getY,
@@ -668,7 +757,11 @@ export class PipelineStore implements UpdateResultStore {
     }
 
     // Intro animation: synthesize zero-state on first render
-    if (this.config.transition && !this._hasRenderedOnce && this.scene.length > 0) {
+    if (
+      this.config.transition &&
+      !this._hasRenderedOnce &&
+      this.scene.length > 0
+    ) {
       if (this.config.introAnimation) {
         this.synthesizeIntroPositions()
       }
@@ -676,7 +769,10 @@ export class PipelineStore implements UpdateResultStore {
     }
 
     // Start transition animation from old to new positions
-    if (this.config.transition && (this.prevPositionMap.size > 0 || this.prevPathMap.size > 0)) {
+    if (
+      this.config.transition &&
+      (this.prevPositionMap.size > 0 || this.prevPathMap.size > 0)
+    ) {
       this.startTransition()
     }
 
@@ -689,10 +785,14 @@ export class PipelineStore implements UpdateResultStore {
   }
 
   /** Get the retained point-scene spatial index, if available. */
-  get quadtree() { return this.spatialIndex.quadtree }
+  get quadtree() {
+    return this.spatialIndex.quadtree
+  }
 
   /** Largest visual point radius in the current scene. */
-  get maxPointRadius(): number { return this.spatialIndex.maxPointRadius }
+  get maxPointRadius(): number {
+    return this.spatialIndex.maxPointRadius
+  }
 
   /**
    * Remap existing scene node coordinates for a new layout size.
@@ -707,11 +807,20 @@ export class PipelineStore implements UpdateResultStore {
     for (const node of this.scene) {
       switch (node.type) {
         case "line":
-          for (const p of node.path) { p[0] *= wRatio; p[1] *= hRatio }
+          for (const p of node.path) {
+            p[0] *= wRatio
+            p[1] *= hRatio
+          }
           break
         case "area":
-          for (const p of node.topPath) { p[0] *= wRatio; p[1] *= hRatio }
-          for (const p of node.bottomPath) { p[0] *= wRatio; p[1] *= hRatio }
+          for (const p of node.topPath) {
+            p[0] *= wRatio
+            p[1] *= hRatio
+          }
+          for (const p of node.bottomPath) {
+            p[0] *= wRatio
+            p[1] *= hRatio
+          }
           // Remap user-supplied clipRect (horizon recipe) so responsive
           // resizes don't leave the clip in stale coordinates.
           if (node.clipRect) {
@@ -719,37 +828,45 @@ export class PipelineStore implements UpdateResultStore {
               x: node.clipRect.x * wRatio,
               y: node.clipRect.y * hRatio,
               width: node.clipRect.width * wRatio,
-              height: node.clipRect.height * hRatio,
+              height: node.clipRect.height * hRatio
             }
           }
           if (node.strokeColorBands) {
             node.strokeColorBands = node.strokeColorBands.map((band) => ({
               ...band,
               y: band.y * hRatio,
-              height: band.height * hRatio,
+              height: band.height * hRatio
             }))
           }
           break
         case "point":
-          node.x *= wRatio; node.y *= hRatio
+          node.x *= wRatio
+          node.y *= hRatio
           break
         case "glyph":
           // Position tracks the resize; drawn size stays author-set (like
           // a point's radius).
-          node.x *= wRatio; node.y *= hRatio
+          node.x *= wRatio
+          node.y *= hRatio
           break
         case "rect":
-          node.x *= wRatio; node.y *= hRatio
-          node.w *= wRatio; node.h *= hRatio
+          node.x *= wRatio
+          node.y *= hRatio
+          node.w *= wRatio
+          node.h *= hRatio
           break
         case "heatcell":
-          node.x *= wRatio; node.y *= hRatio
-          node.w *= wRatio; node.h *= hRatio
+          node.x *= wRatio
+          node.y *= hRatio
+          node.w *= wRatio
+          node.h *= hRatio
           break
         case "candlestick":
           node.x *= wRatio
-          node.openY *= hRatio; node.closeY *= hRatio
-          node.highY *= hRatio; node.lowY *= hRatio
+          node.openY *= hRatio
+          node.closeY *= hRatio
+          node.highY *= hRatio
+          node.lowY *= hRatio
           break
       }
     }
@@ -761,14 +878,26 @@ export class PipelineStore implements UpdateResultStore {
     const oldYRange = this.scales!.y.range() as [number, number]
     const remapScale = makePipelineScale
     // Rebuild ranges preserving original direction (e.g. arrowOfTime="left" has reversed x range)
-    const rsp = Math.max(0, Math.min(this.config.scalePadding || 0, Math.min(layout.width, layout.height) / 2 - 1))
+    const rsp = Math.max(
+      0,
+      Math.min(
+        this.config.scalePadding || 0,
+        Math.min(layout.width, layout.height) / 2 - 1
+      )
+    )
     const xFlipped = oldXRange[0] > oldXRange[1]
-    const yFlipped = oldYRange[0] < oldYRange[1]  // standard Y is [height, 0] (flipped = [0, height])
+    const yFlipped = oldYRange[0] < oldYRange[1] // standard Y is [height, 0] (flipped = [0, height])
     this.scales = {
-      x: remapScale(this.config.xScaleType, xDomain,
-        xFlipped ? [layout.width - rsp, rsp] : [rsp, layout.width - rsp]),
-      y: remapScale(this.config.yScaleType, yDomain,
-        yFlipped ? [rsp, layout.height - rsp] : [layout.height - rsp, rsp])
+      x: remapScale(
+        this.config.xScaleType,
+        xDomain,
+        xFlipped ? [layout.width - rsp, rsp] : [rsp, layout.width - rsp]
+      ),
+      y: remapScale(
+        this.config.yScaleType,
+        yDomain,
+        yFlipped ? [rsp, layout.height - rsp] : [layout.height - rsp, rsp]
+      )
     }
 
     this.lastLayout = { width: layout.width, height: layout.height }
@@ -788,7 +917,12 @@ export class PipelineStore implements UpdateResultStore {
     // against fully-built scales so it can use them directly, and gets
     // the same theme/color resolution as built-in scene builders.
     if (config.customLayout) {
-      const margin: MarginType = config.layoutMargin ?? { top: 0, right: 0, bottom: 0, left: 0 }
+      const margin: MarginType = config.layoutMargin ?? {
+        top: 0,
+        right: 0,
+        bottom: 0,
+        left: 0
+      }
       const layoutCtx: LayoutContext = {
         data,
         scales,
@@ -823,7 +957,7 @@ export class PipelineStore implements UpdateResultStore {
         // `CustomLayout<C>` parameter — at this boundary, hand the value
         // through as the default `Record<string, unknown>`.
         config: (config.layoutConfig ?? {}) as Record<string, unknown>,
-        selection: config.layoutSelection ?? null,
+        selection: config.layoutSelection ?? null
       }
       let result
       try {
@@ -876,7 +1010,7 @@ export class PipelineStore implements UpdateResultStore {
         label: "customLayout",
         nodes,
         overlays: this.customLayoutOverlays,
-        warned: this._customLayoutDiagnosticsWarned,
+        warned: this._customLayoutDiagnosticsWarned
       })
       return nodes
     }
@@ -914,7 +1048,7 @@ export class PipelineStore implements UpdateResultStore {
       resolveColorMap: (d) => this.resolveColorMap(d),
       resolveGroupColor: (g) => this.resolveGroupColor(g),
       groupData: (d) => this.groupData(d),
-      barCategoryCache: this._barCategoryCache,
+      barCategoryCache: this._barCategoryCache
     }
 
     switch (config.chartType) {
@@ -949,11 +1083,8 @@ export class PipelineStore implements UpdateResultStore {
   }
 
   private resolveBoundsStyle(group: string, sampleDatum?: Datum): Style {
-    return resolvePipelineBoundsStyle(
-      this.config,
-      group,
-      sampleDatum,
-      (g, d) => this.resolveLineStyle(g, d)
+    return resolvePipelineBoundsStyle(this.config, group, sampleDatum, (g, d) =>
+      this.resolveLineStyle(g, d)
     )
   }
 
@@ -966,7 +1097,10 @@ export class PipelineStore implements UpdateResultStore {
   }
 
   private getDatumIndexMap(data: Datum[]): Map<Datum, number> {
-    if (this._datumIndexCache && this._datumIndexCache.version === this._ingestVersion) {
+    if (
+      this._datumIndexCache &&
+      this._datumIndexCache.version === this._ingestVersion
+    ) {
       return this._datumIndexCache.map
     }
     const map = buildDatumIndexMap(data)
@@ -980,22 +1114,39 @@ export class PipelineStore implements UpdateResultStore {
   }
 
   // ── Pulse (delegated to pipelinePulse.ts) ──────────────────────────
-  private applyPulse = (nodes: SceneNode[], data: Datum[], now?: number): boolean =>
+  private applyPulse = (
+    nodes: SceneNode[],
+    data: Datum[],
+    now?: number
+  ): boolean =>
     this.config.pulse && this.timestampBuffer
-      ? applyPulseFn(this.config.pulse, nodes, data, this.timestampBuffer, this.getDatumIndexMap(data), now)
+      ? applyPulseFn(
+          this.config.pulse,
+          nodes,
+          data,
+          this.timestampBuffer,
+          this.getDatumIndexMap(data),
+          now
+        )
       : false
 
   /** Refresh pulse fields without rebuilding layout; retained custom scenes stay immutable. */
   refreshPulse(now: number): boolean {
-    if (this.lastCustomLayoutFailure?.preservedLastGoodScene === true) return false
+    if (this.lastCustomLayoutFailure?.preservedLastGoodScene === true)
+      return false
     return this.applyPulse(this.scene, this.getBufferArray(), now)
   }
 
   hasActivePulsesAt(now: number): boolean {
-    return !!this.config.pulse && hasActivePulsesFn(this.config.pulse, this.timestampBuffer, now)
+    return (
+      !!this.config.pulse &&
+      hasActivePulsesFn(this.config.pulse, this.timestampBuffer, now)
+    )
   }
 
-  get hasActivePulses(): boolean { return this.hasActivePulsesAt(this.currentTime()) }
+  get hasActivePulses(): boolean {
+    return this.hasActivePulsesAt(this.currentTime())
+  }
 
   // ── Transitions (delegated to pipelineTransitions.ts) ──────────────
 
@@ -1009,7 +1160,12 @@ export class PipelineStore implements UpdateResultStore {
   }
 
   private snapshotPositions(): void {
-    snapshotPositionsFn(this.transitionContext, this.scene, this.prevPositionMap, this.prevPathMap)
+    snapshotPositionsFn(
+      this.transitionContext,
+      this.scene,
+      this.prevPositionMap,
+      this.prevPathMap
+    )
   }
 
   /** Synthesize a zero-state prevPositionMap/prevPathMap for animated intro (first render). */
@@ -1024,28 +1180,43 @@ export class PipelineStore implements UpdateResultStore {
       if (!key) continue
 
       if (node.type === "point") {
-        this.prevPositionMap.set(key, { x: node.x, y: node.y, r: 0, opacity: 0 })
+        this.prevPositionMap.set(key, {
+          x: node.x,
+          y: node.y,
+          r: 0,
+          opacity: 0
+        })
       } else if (node.type === "rect") {
         this.prevPositionMap.set(key, {
-          x: node.x, y: baseline, w: node.w, h: 0, opacity: node.style.opacity ?? 1
+          x: node.x,
+          y: baseline,
+          w: node.w,
+          h: 0,
+          opacity: node.style.opacity ?? 1
         })
       } else if (node.type === "heatcell") {
         this.prevPositionMap.set(key, {
-          x: node.x, y: node.y, w: node.w, h: node.h, opacity: 0
+          x: node.x,
+          y: node.y,
+          w: node.w,
+          h: node.h,
+          opacity: 0
         })
       } else if (node.type === "line") {
         // Draw from left: use actual path, reveal via clip fraction 0→1
         node._introClipFraction = 0
         this.prevPathMap.set(key, {
-          path: node.path.map(p => [p[0], p[1]] as [number, number]),
+          path: node.path.map((p) => [p[0], p[1]] as [number, number]),
           opacity: node.style.opacity
         })
       } else if (node.type === "area") {
         // Draw from left: use actual paths, reveal via clip fraction 0→1
         node._introClipFraction = 0
         this.prevPathMap.set(key, {
-          topPath: node.topPath.map(p => [p[0], p[1]] as [number, number]),
-          bottomPath: node.bottomPath.map(p => [p[0], p[1]] as [number, number]),
+          topPath: node.topPath.map((p) => [p[0], p[1]] as [number, number]),
+          bottomPath: node.bottomPath.map(
+            (p) => [p[0], p[1]] as [number, number]
+          ),
           opacity: node.style.opacity
         })
       }
@@ -1055,9 +1226,16 @@ export class PipelineStore implements UpdateResultStore {
   private startTransition(): void {
     if (!this.config.transition) return
     const state = startTransitionFn(
-      this.transitionContext, this.config.transition,
-      { scene: this.scene, exitNodes: this.exitNodes, activeTransition: this.activeTransition },
-      this.prevPositionMap, this.prevPathMap, this.currentTime()
+      this.transitionContext,
+      this.config.transition,
+      {
+        scene: this.scene,
+        exitNodes: this.exitNodes,
+        activeTransition: this.activeTransition
+      },
+      this.prevPositionMap,
+      this.prevPathMap,
+      this.currentTime()
     )
     this.scene = state.scene
     this.exitNodes = state.exitNodes
@@ -1066,8 +1244,18 @@ export class PipelineStore implements UpdateResultStore {
 
   advanceTransition(now: number): boolean {
     if (!this.activeTransition || !this.config.transition) return false
-    const state = { scene: this.scene, exitNodes: this.exitNodes, activeTransition: this.activeTransition }
-    const animating = advanceTransitionFn(now, this.config.transition, state, this.prevPositionMap, this.prevPathMap)
+    const state = {
+      scene: this.scene,
+      exitNodes: this.exitNodes,
+      activeTransition: this.activeTransition
+    }
+    const animating = advanceTransitionFn(
+      now,
+      this.config.transition,
+      state,
+      this.prevPositionMap,
+      this.prevPathMap
+    )
     this.scene = state.scene
     this.exitNodes = state.exitNodes
     this.activeTransition = state.activeTransition
@@ -1142,20 +1330,14 @@ export class PipelineStore implements UpdateResultStore {
   }
 
   private resolveLineStyle(group: string, sampleDatum?: Datum): Style {
-    return resolvePipelineLineStyle(
-      this.config,
-      group,
-      sampleDatum,
-      (g) => this.resolveGroupColor(g)
+    return resolvePipelineLineStyle(this.config, group, sampleDatum, (g) =>
+      this.resolveGroupColor(g)
     )
   }
 
   private resolveAreaStyle(group: string, sampleDatum?: Datum): Style {
-    return resolvePipelineAreaStyle(
-      this.config,
-      group,
-      sampleDatum,
-      (g) => this.resolveGroupColor(g)
+    return resolvePipelineAreaStyle(this.config, group, sampleDatum, (g) =>
+      this.resolveGroupColor(g)
     )
   }
 
@@ -1171,7 +1353,6 @@ export class PipelineStore implements UpdateResultStore {
     this._groupColorCounter = groupColorCounter
     return color
   }
-
 
   // ── Buffer array cache ──────────────────────────────────────────────
 
@@ -1210,7 +1391,11 @@ export class PipelineStore implements UpdateResultStore {
     const ids = toIdSet(id)
     const getPointId = this.getPointId
     const predicate = (item: Datum) => ids.has(getPointId(item))
-    compactTimestampBufferForRemoval(this.buffer, this.timestampBuffer, predicate)
+    compactTimestampBufferForRemoval(
+      this.buffer,
+      this.timestampBuffer,
+      predicate
+    )
 
     const removed = this.buffer.remove(predicate)
     if (removed.length === 0) {
@@ -1247,10 +1432,12 @@ export class PipelineStore implements UpdateResultStore {
     const getPointId = this.getPointId
     // Capture matched indices before mutation (updater may change the ID field)
     const matchedIndices = new Set<number>()
-    this.buffer.forEach((d, i) => { if (ids.has(getPointId(d))) matchedIndices.add(i) })
+    this.buffer.forEach((d, i) => {
+      if (ids.has(getPointId(d))) matchedIndices.add(i)
+    })
 
     const previous = this.buffer.update(
-      item => ids.has(getPointId(item)),
+      (item) => ids.has(getPointId(item)),
       updater
     )
     if (previous.length === 0) {
@@ -1355,7 +1542,10 @@ export class PipelineStore implements UpdateResultStore {
     return this.getCategory
   }
 
-  private applyCustomRestyle(nodes: SceneNode[], selection: CustomLayoutSelection | null): void {
+  private applyCustomRestyle(
+    nodes: SceneNode[],
+    selection: CustomLayoutSelection | null
+  ): void {
     const fn = this._customRestyle
     if (!fn) return
     for (const node of nodes) {
@@ -1384,7 +1574,9 @@ export class PipelineStore implements UpdateResultStore {
   updateConfig(config: Partial<PipelineConfig>): void {
     const prev = { ...this.config }
     const changedConfigKeys = Object.keys(config).filter(
-      key => (config as Record<string, unknown>)[key] !== (prev as Record<string, unknown>)[key],
+      (key) =>
+        (config as Record<string, unknown>)[key] !==
+        (prev as Record<string, unknown>)[key]
     )
 
     // `windowSize` sizes the ring buffer in the constructor and is NOT applied
@@ -1402,7 +1594,7 @@ export class PipelineStore implements UpdateResultStore {
       console.warn(
         `[Semiotic] windowSize changed after mount (${prev.windowSize} → ${config.windowSize}) ` +
           `but it is a mount-only setting — the ring buffer keeps its original capacity. ` +
-          `Remount the chart (e.g. via a React key) to apply a new windowSize.`,
+          `Remount the chart (e.g. via a React key) to apply a new windowSize.`
       )
     }
 
@@ -1413,9 +1605,9 @@ export class PipelineStore implements UpdateResultStore {
     // `!== undefined` so a caller explicitly clearing a field (e.g. theme
     // switch sets themeCategorical to undefined) still invalidates.
     if (
-      "colorScheme" in config
-      || "themeCategorical" in config
-      || "colorAccessor" in config
+      "colorScheme" in config ||
+      "themeCategorical" in config ||
+      "colorAccessor" in config
     ) {
       this._colorMapCache = null
       this._groupColorMap = new Map()
@@ -1428,14 +1620,25 @@ export class PipelineStore implements UpdateResultStore {
     // the stacked y-domain. `_stackExtentCache` is keyed by buffer size +
     // _ingestVersion, so config-only changes (accessor swaps, mode changes)
     // must be explicitly invalidated since they don't bump those counters.
-    if ("normalize" in config || "extentPadding" in config
-      || "xAccessor" in config || "yAccessor" in config
-      || "timeAccessor" in config || "valueAccessor" in config
-      || "boundsAccessor" in config || "band" in config || "y0Accessor" in config
-      || "openAccessor" in config || "highAccessor" in config
-      || "lowAccessor" in config || "closeAccessor" in config
-      || "groupAccessor" in config || "categoryAccessor" in config
-      || "chartType" in config || "runtimeMode" in config) {
+    if (
+      "normalize" in config ||
+      "extentPadding" in config ||
+      "xAccessor" in config ||
+      "yAccessor" in config ||
+      "timeAccessor" in config ||
+      "valueAccessor" in config ||
+      "boundsAccessor" in config ||
+      "band" in config ||
+      "y0Accessor" in config ||
+      "openAccessor" in config ||
+      "highAccessor" in config ||
+      "lowAccessor" in config ||
+      "closeAccessor" in config ||
+      "groupAccessor" in config ||
+      "categoryAccessor" in config ||
+      "chartType" in config ||
+      "runtimeMode" in config
+    ) {
       this._stackExtentCache = null
     }
 
@@ -1460,17 +1663,25 @@ export class PipelineStore implements UpdateResultStore {
     // y-only update never accidentally treats x as cleared to its fallback.
     // Re-resolve getX/getY when accessor props change, OR when chartType/runtimeMode
     // changes (which changes which fallback defaults apply: x/y vs time/value).
-    const modeChanged = ("chartType" in config && config.chartType !== prev.chartType)
-      || ("runtimeMode" in config && config.runtimeMode !== prev.runtimeMode)
+    const modeChanged =
+      ("chartType" in config && config.chartType !== prev.chartType) ||
+      ("runtimeMode" in config && config.runtimeMode !== prev.runtimeMode)
     // Use `in config` rather than `!== undefined` so a caller explicitly
     // clearing an accessor (`{xAccessor: undefined}` — valid React pattern
     // when a prop is conditionally rendered) still enters the block. The
     // inner `accessorsEquivalent` check handles the defined→undefined case.
-    if (modeChanged
-      || "xAccessor" in config || "yAccessor" in config
-      || "timeAccessor" in config || "valueAccessor" in config) {
-      const isStreamingType = ["bar", "swarm", "waterfall"].includes(this.config.chartType)
-      const useStreamingDefaults = isStreamingType || this.config.runtimeMode === "streaming"
+    if (
+      modeChanged ||
+      "xAccessor" in config ||
+      "yAccessor" in config ||
+      "timeAccessor" in config ||
+      "valueAccessor" in config
+    ) {
+      const isStreamingType = ["bar", "swarm", "waterfall"].includes(
+        this.config.chartType
+      )
+      const useStreamingDefaults =
+        isStreamingType || this.config.runtimeMode === "streaming"
       const nextXAccessor = useStreamingDefaults
         ? this.config.timeAccessor || this.config.xAccessor
         : this.config.xAccessor
@@ -1483,12 +1694,20 @@ export class PipelineStore implements UpdateResultStore {
       const prevYAccessor = useStreamingDefaults
         ? prev.valueAccessor || prev.yAccessor
         : prev.yAccessor
-      const xChanged = modeChanged || !accessorsEquivalent(nextXAccessor, prevXAccessor)
-      const yChanged = modeChanged || !accessorsEquivalent(nextYAccessor, prevYAccessor)
+      const xChanged =
+        modeChanged || !accessorsEquivalent(nextXAccessor, prevXAccessor)
+      const yChanged =
+        modeChanged || !accessorsEquivalent(nextYAccessor, prevYAccessor)
       if (xChanged || yChanged) {
         if (useStreamingDefaults) {
-          this.getX = resolveAccessor(this.config.timeAccessor || this.config.xAccessor, "time")
-          this.getY = resolveAccessor(this.config.valueAccessor || this.config.yAccessor, "value")
+          this.getX = resolveAccessor(
+            this.config.timeAccessor || this.config.xAccessor,
+            "time"
+          )
+          this.getY = resolveAccessor(
+            this.config.valueAccessor || this.config.yAccessor,
+            "value"
+          )
         } else {
           this.getX = resolveAccessor(this.config.xAccessor, "x")
           this.getY = resolveAccessor(this.config.yAccessor, "y")
@@ -1496,36 +1715,66 @@ export class PipelineStore implements UpdateResultStore {
         // The bounds ribbon (when present) captures `getY` in its closure
         // because `y ± offset` reads through this.getY. A yAccessor swap
         // would otherwise leave the ribbon referencing the previous accessor.
-        if (yChanged && this.resolvedRibbons.some(r => r.kind === "bounds")) {
+        if (yChanged && this.resolvedRibbons.some((r) => r.kind === "bounds")) {
           this.resolvedRibbons = resolveRibbons(this.config)
         }
         accessorChanged = true
         extentAccessorChanged = true
       }
     }
-    if ("groupAccessor" in config && !accessorsEquivalent(config.groupAccessor, prev.groupAccessor)) {
-      this.getGroup = this.config.groupAccessor != null ? resolveStringAccessor(this.config.groupAccessor) : undefined
+    if (
+      "groupAccessor" in config &&
+      !accessorsEquivalent(config.groupAccessor, prev.groupAccessor)
+    ) {
+      this.getGroup =
+        this.config.groupAccessor != null
+          ? resolveStringAccessor(this.config.groupAccessor)
+          : undefined
       accessorChanged = true
     }
-    if ("categoryAccessor" in config && !accessorsEquivalent(config.categoryAccessor, prev.categoryAccessor)) {
-      this.getCategory = this.config.categoryAccessor != null ? resolveStringAccessor(this.config.categoryAccessor) : undefined
+    if (
+      "categoryAccessor" in config &&
+      !accessorsEquivalent(config.categoryAccessor, prev.categoryAccessor)
+    ) {
+      this.getCategory =
+        this.config.categoryAccessor != null
+          ? resolveStringAccessor(this.config.categoryAccessor)
+          : undefined
       accessorChanged = true
     }
-    if ("sizeAccessor" in config && !accessorsEquivalent(config.sizeAccessor, prev.sizeAccessor)) {
+    if (
+      "sizeAccessor" in config &&
+      !accessorsEquivalent(config.sizeAccessor, prev.sizeAccessor)
+    ) {
       this.getSize = this.config.sizeAccessor
         ? resolveAccessor(this.config.sizeAccessor, "size")
         : undefined
       accessorChanged = true
     }
-    if ("symbolAccessor" in config && !accessorsEquivalent(config.symbolAccessor, prev.symbolAccessor)) {
-      this.getSymbol = this.config.symbolAccessor != null ? resolveStringAccessor(this.config.symbolAccessor) : undefined
+    if (
+      "symbolAccessor" in config &&
+      !accessorsEquivalent(config.symbolAccessor, prev.symbolAccessor)
+    ) {
+      this.getSymbol =
+        this.config.symbolAccessor != null
+          ? resolveStringAccessor(this.config.symbolAccessor)
+          : undefined
       accessorChanged = true
     }
-    if ("colorAccessor" in config && !accessorsEquivalent(config.colorAccessor, prev.colorAccessor)) {
-      this.getColor = this.config.colorAccessor != null ? resolveStringAccessor(this.config.colorAccessor) : undefined
+    if (
+      "colorAccessor" in config &&
+      !accessorsEquivalent(config.colorAccessor, prev.colorAccessor)
+    ) {
+      this.getColor =
+        this.config.colorAccessor != null
+          ? resolveStringAccessor(this.config.colorAccessor)
+          : undefined
       accessorChanged = true
     }
-    if ("y0Accessor" in config && !accessorsEquivalent(config.y0Accessor, prev.y0Accessor)) {
+    if (
+      "y0Accessor" in config &&
+      !accessorsEquivalent(config.y0Accessor, prev.y0Accessor)
+    ) {
       this.getY0 = this.config.y0Accessor
         ? resolveAccessor(this.config.y0Accessor, "y0")
         : undefined
@@ -1533,7 +1782,8 @@ export class PipelineStore implements UpdateResultStore {
       extentAccessorChanged = true
     }
     if (
-      ("boundsAccessor" in config && !accessorsEquivalent(config.boundsAccessor, prev.boundsAccessor)) ||
+      ("boundsAccessor" in config &&
+        !accessorsEquivalent(config.boundsAccessor, prev.boundsAccessor)) ||
       ("band" in config && config.band !== prev.band) ||
       ("boundsStyle" in config && config.boundsStyle !== prev.boundsStyle)
     ) {
@@ -1541,24 +1791,39 @@ export class PipelineStore implements UpdateResultStore {
       accessorChanged = true
       extentAccessorChanged = true
     }
-    if ("pointIdAccessor" in config && !accessorsEquivalent(config.pointIdAccessor, prev.pointIdAccessor)) {
-      this.getPointId = this.config.pointIdAccessor != null ? resolveStringAccessor(this.config.pointIdAccessor) : undefined
+    if (
+      "pointIdAccessor" in config &&
+      !accessorsEquivalent(config.pointIdAccessor, prev.pointIdAccessor)
+    ) {
+      this.getPointId =
+        this.config.pointIdAccessor != null
+          ? resolveStringAccessor(this.config.pointIdAccessor)
+          : undefined
       accessorChanged = true
     }
     // Recompute candlestick OHLC accessors + range mode when they change
-    if (this.config.chartType === "candlestick" && (
-      modeChanged ||
-      ("openAccessor" in config && !accessorsEquivalent(config.openAccessor, prev.openAccessor)) ||
-      ("closeAccessor" in config && !accessorsEquivalent(config.closeAccessor, prev.closeAccessor)) ||
-      ("highAccessor" in config && !accessorsEquivalent(config.highAccessor, prev.highAccessor)) ||
-      ("lowAccessor" in config && !accessorsEquivalent(config.lowAccessor, prev.lowAccessor))
-    )) {
+    if (
+      this.config.chartType === "candlestick" &&
+      (modeChanged ||
+        ("openAccessor" in config &&
+          !accessorsEquivalent(config.openAccessor, prev.openAccessor)) ||
+        ("closeAccessor" in config &&
+          !accessorsEquivalent(config.closeAccessor, prev.closeAccessor)) ||
+        ("highAccessor" in config &&
+          !accessorsEquivalent(config.highAccessor, prev.highAccessor)) ||
+        ("lowAccessor" in config &&
+          !accessorsEquivalent(config.lowAccessor, prev.lowAccessor)))
+    ) {
       const hasOpen = this.config.openAccessor != null
       const hasClose = this.config.closeAccessor != null
-      this.getOpen = hasOpen ? resolveAccessor(this.config.openAccessor, "open") : undefined
+      this.getOpen = hasOpen
+        ? resolveAccessor(this.config.openAccessor, "open")
+        : undefined
       this.getHigh = resolveAccessor(this.config.highAccessor, "high")
       this.getLow = resolveAccessor(this.config.lowAccessor, "low")
-      this.getClose = hasClose ? resolveAccessor(this.config.closeAccessor, "close") : undefined
+      this.getClose = hasClose
+        ? resolveAccessor(this.config.closeAccessor, "close")
+        : undefined
       this.config.candlestickRangeMode = !hasOpen && !hasClose
       accessorChanged = true
       extentAccessorChanged = true
@@ -1569,7 +1834,10 @@ export class PipelineStore implements UpdateResultStore {
     // function accessor whose captured semantics changed without its identity
     // changing. Resolved accessors already call the live function, so we only
     // need to recompute derived extents and rebuild the scene.
-    if ("accessorRevision" in config && config.accessorRevision !== prev.accessorRevision) {
+    if (
+      "accessorRevision" in config &&
+      config.accessorRevision !== prev.accessorRevision
+    ) {
       accessorChanged = true
       extentAccessorChanged = true
     }
@@ -1578,9 +1846,17 @@ export class PipelineStore implements UpdateResultStore {
     // Compare values (not just key presence) because updateConfig receives the full config object
     // on every React render, so all keys are always present.
     if (!accessorChanged) {
-      const nonAccessorKeys = Object.keys(config).filter(k => !k.endsWith("Accessor") && k !== "timeAccessor" && k !== "valueAccessor")
+      const nonAccessorKeys = Object.keys(config).filter(
+        (k) =>
+          !k.endsWith("Accessor") &&
+          k !== "timeAccessor" &&
+          k !== "valueAccessor"
+      )
       for (const k of nonAccessorKeys) {
-        if ((config as Record<string, unknown>)[k] !== (prev as Record<string, unknown>)[k]) {
+        if (
+          (config as Record<string, unknown>)[k] !==
+          (prev as Record<string, unknown>)[k]
+        ) {
           accessorChanged = true
           break
         }

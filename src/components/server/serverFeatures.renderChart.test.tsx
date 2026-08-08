@@ -17,7 +17,7 @@ Object.assign(global, { TextEncoder, TextDecoder })
 import {
   renderToStaticSVG,
   renderChart,
-  renderDashboard,
+  renderDashboard
 } from "./renderToStaticSVG"
 import { getSequentialInterpolator } from "../charts/shared/colorPalettes"
 
@@ -35,7 +35,7 @@ type RenderChartName = Parameters<typeof renderChart>[0]
 const barData = [
   { category: "A", value: 10, group: "X" },
   { category: "B", value: 20, group: "Y" },
-  { category: "C", value: 15, group: "X" },
+  { category: "C", value: 15, group: "X" }
 ]
 
 const lineData = [
@@ -44,25 +44,25 @@ const lineData = [
   { x: 2, y: 15, series: "alpha" },
   { x: 0, y: 5, series: "beta" },
   { x: 1, y: 25, series: "beta" },
-  { x: 2, y: 10, series: "beta" },
+  { x: 2, y: 10, series: "beta" }
 ]
 
 const scatterData = [
   { x: 10, y: 20, size: 5, color: "A" },
   { x: 30, y: 40, size: 10, color: "B" },
-  { x: 50, y: 60, size: 15, color: "A" },
+  { x: 50, y: 60, size: 15, color: "A" }
 ]
 
 const pieData = [
   { category: "A", value: 30 },
   { category: "B", value: 50 },
-  { category: "C", value: 20 },
+  { category: "C", value: 20 }
 ]
 
 const networkEdges = [
   { source: "Revenue", target: "Product", value: 80 },
   { source: "Revenue", target: "Services", value: 50 },
-  { source: "Product", target: "Profit", value: 60 },
+  { source: "Product", target: "Profit", value: 60 }
 ]
 
 // ═══════════════════════════════════════════════════════════════════════
@@ -78,7 +78,7 @@ describe("renderChart", () => {
       xAccessor: "x",
       yAccessor: "y",
       width: 400,
-      height: 300,
+      height: 300
     })
     expect(svg).toContain("<svg")
     expect(svg).toContain('role="img"')
@@ -94,7 +94,7 @@ describe("renderChart", () => {
       yLabel: "Revenue",
       xFormat: () => "tick",
       width: 400,
-      height: 300,
+      height: 300
     })
     expect(svg).toContain(">Time<")
     expect(svg).toContain(">Revenue<")
@@ -107,19 +107,22 @@ describe("renderChart", () => {
       xAccessor: "x",
       yAccessor: "y",
       width: 400,
-      height: 300,
+      height: 300
     })
     expect(svg).toContain("<circle")
   })
 
   it("mirrors Scatterplot's categorical point and legend defaults", () => {
     const svg = renderChart("Scatterplot", {
-      data: scatterData.map((d, index) => ({ ...d, color: index === 1 ? "legend-beta" : "legend-alpha" })),
+      data: scatterData.map((d, index) => ({
+        ...d,
+        color: index === 1 ? "legend-beta" : "legend-alpha"
+      })),
       xAccessor: "x",
       yAccessor: "y",
       colorBy: "color",
       width: 400,
-      height: 300,
+      height: 300
     })
     expect(svg).toContain("legend-alpha")
     expect(svg).toContain("legend-beta")
@@ -130,12 +133,15 @@ describe("renderChart", () => {
 
   it("mirrors QuadrantChart's categorical point and legend defaults", () => {
     const svg = renderChart("QuadrantChart", {
-      data: scatterData.map((d, index) => ({ ...d, color: index === 1 ? "quadrant-beta" : "quadrant-alpha" })),
+      data: scatterData.map((d, index) => ({
+        ...d,
+        color: index === 1 ? "quadrant-beta" : "quadrant-alpha"
+      })),
       xAccessor: "x",
       yAccessor: "y",
       colorBy: "color",
       width: 400,
-      height: 300,
+      height: 300
     })
     expect(svg).toContain("quadrant-alpha")
     expect(svg).toContain("quadrant-beta")
@@ -151,7 +157,7 @@ describe("renderChart", () => {
       yAccessor: "y",
       orderAccessor: "x",
       width: 400,
-      height: 300,
+      height: 300
     })
     // ConnectedScatterplot renders its connectors as individually colored
     // SVG line segments (not a single uniform LineChart path).
@@ -165,13 +171,13 @@ describe("renderChart", () => {
       data: [
         { x: 0, y: 0, value: 10 },
         { x: 1, y: 0, value: 20 },
-        { x: 0, y: 1, value: 15 },
+        { x: 0, y: 1, value: 15 }
       ],
       xAccessor: "x",
       yAccessor: "y",
       valueAccessor: "value",
       width: 400,
-      height: 300,
+      height: 300
     })
     expect(svg).toContain("<rect")
   })
@@ -180,12 +186,12 @@ describe("renderChart", () => {
     const svg = renderChart("Heatmap", {
       data: [
         { x: "a", y: "1", value: 2 },
-        { x: "b", y: "1", value: 7 },
+        { x: "b", y: "1", value: 7 }
       ],
       colorScheme: "custom",
       customColorScale: (value: number) => `rgb(${value}, 7, 9)`,
       width: 400,
-      height: 300,
+      height: 300
     })
 
     expect(svg).toContain('fill="rgb(2, 7, 9)"')
@@ -196,13 +202,13 @@ describe("renderChart", () => {
     const svg = renderChart("Heatmap", {
       data: [
         { x: "a", y: "1", value: 2 },
-        { x: "b", y: "1", value: 7 },
+        { x: "b", y: "1", value: 7 }
       ],
       colorScheme: "blues",
       customColorScale: (value: number) => `rgb(${value}, 17, 19)`,
       frameProps: { colorScheme: "custom" },
       width: 400,
-      height: 300,
+      height: 300
     })
 
     expect(svg).toContain('fill="rgb(2, 17, 19)"')
@@ -211,28 +217,30 @@ describe("renderChart", () => {
     const namedSchemeSvg = renderChart("Heatmap", {
       data: [
         { x: "a", y: "1", value: 2 },
-        { x: "b", y: "1", value: 7 },
+        { x: "b", y: "1", value: 7 }
       ],
       colorScheme: "custom",
       customColorScale: (value: number) => `rgb(${value}, 17, 19)`,
       frameProps: { colorScheme: "viridis" },
       width: 400,
-      height: 300,
+      height: 300
     })
 
     expect(namedSchemeSvg).not.toContain('fill="rgb(2, 17, 19)"')
-    expect(namedSchemeSvg).toContain(`fill="${getSequentialInterpolator("viridis")(0)}"`)
+    expect(namedSchemeSvg).toContain(
+      `fill="${getSequentialInterpolator("viridis")(0)}"`
+    )
   })
 
   it("uses the theme sequential scheme for Heatmap SSR", () => {
     const svg = renderChart("Heatmap", {
       data: [
         { x: "a", y: "1", value: 2 },
-        { x: "b", y: "1", value: 7 },
+        { x: "b", y: "1", value: 7 }
       ],
       theme: { colors: { sequential: "viridis" } },
       width: 400,
-      height: 300,
+      height: 300
     })
     const viridis = getSequentialInterpolator("viridis")
 
@@ -244,13 +252,15 @@ describe("renderChart", () => {
     const svg = renderChart("Heatmap", {
       data: [
         { x: "a", y: "1", value: 2 },
-        { x: "b", y: "1", value: 7 },
+        { x: "b", y: "1", value: 7 }
       ],
       frameProps: {
-        areaStyle: (datum: { value: number }) => ({ fill: `rgb(${datum.value}, 8, 10)` }),
+        areaStyle: (datum: { value: number }) => ({
+          fill: `rgb(${datum.value}, 8, 10)`
+        })
       },
       width: 400,
-      height: 300,
+      height: 300
     })
 
     expect(svg).toContain('fill="rgb(2, 8, 10)"')
@@ -263,14 +273,14 @@ describe("renderChart", () => {
         { x: 0, y: 0, value: 10 },
         { x: 1, y: 0, value: 20 },
         { x: 0, y: 1, value: 15 },
-        { x: 1, y: 1, value: 25 },
+        { x: 1, y: 1, value: 25 }
       ],
       xAccessor: "x",
       yAccessor: "y",
       valueAccessor: "value",
       showValues: true,
       width: 400,
-      height: 300,
+      height: 300
     })
     expect(svg).toContain(">10<")
     expect(svg).toContain(">25<")
@@ -284,7 +294,7 @@ describe("renderChart", () => {
       categoryAccessor: "category",
       valueAccessor: "value",
       width: 400,
-      height: 300,
+      height: 300
     })
     expect(svg).toContain("<rect")
     expect(countMatches(svg, /<rect /g)).toBeGreaterThanOrEqual(3)
@@ -297,7 +307,7 @@ describe("renderChart", () => {
       valueAccessor: "value",
       orientation: "horizontal",
       width: 400,
-      height: 300,
+      height: 300
     })
     expect(svg).toContain("<rect")
   })
@@ -309,7 +319,7 @@ describe("renderChart", () => {
       valueAccessor: "value",
       stackBy: "group",
       width: 400,
-      height: 300,
+      height: 300
     })
     expect(svg).toContain("<rect")
   })
@@ -322,7 +332,7 @@ describe("renderChart", () => {
       stackBy: "group",
       barPadding: 0,
       width: 400,
-      height: 300,
+      height: 300
     })
     const loose = renderChart("StackedBarChart", {
       data: barData,
@@ -331,7 +341,7 @@ describe("renderChart", () => {
       stackBy: "group",
       barPadding: 40,
       width: 400,
-      height: 300,
+      height: 300
     })
     expect(loose).not.toEqual(tight)
   })
@@ -343,7 +353,7 @@ describe("renderChart", () => {
       valueAccessor: "value",
       groupBy: "group",
       width: 400,
-      height: 300,
+      height: 300
     })
     expect(svg).toContain("<rect")
   })
@@ -355,7 +365,7 @@ describe("renderChart", () => {
       valueAccessor: "value",
       groupBy: "group",
       width: 400,
-      height: 300,
+      height: 300
     })
     expect(svg).toContain("semiotic-legend")
   })
@@ -366,7 +376,7 @@ describe("renderChart", () => {
       categoryAccessor: "category",
       valueAccessor: "value",
       width: 400,
-      height: 400,
+      height: 400
     })
     expect(svg).toContain("<path")
     expect(countMatches(svg, /<path /g)).toBeGreaterThanOrEqual(3)
@@ -378,7 +388,7 @@ describe("renderChart", () => {
       categoryAccessor: "category",
       valueAccessor: "value",
       width: 400,
-      height: 400,
+      height: 400
     })
     expect(svg).toContain("semiotic-legend")
   })
@@ -388,11 +398,11 @@ describe("renderChart", () => {
       data: [
         { question: "Support", score: 1 },
         { question: "Support", score: 3 },
-        { question: "Support", score: 5 },
+        { question: "Support", score: 5 }
       ],
       levels: ["Disagree", "Neutral", "Agree"],
       width: 400,
-      height: 300,
+      height: 300
     })
     expect(svg).toContain("semiotic-legend")
     expect(svg).toContain(">Disagree<")
@@ -413,7 +423,7 @@ describe("renderChart", () => {
       categoryAccessor: "category",
       valueAccessor: "value",
       width: 400,
-      height: 400,
+      height: 400
     })
     expect(svg).toContain("<path")
   })
@@ -431,9 +441,9 @@ describe("renderChart", () => {
         colorStops: [
           { offset: 0, color: "#ef4444" },
           { offset: 0.5, color: "#f59e0b" },
-          { offset: 1, color: "#3b82f6" },
-        ],
-      },
+          { offset: 1, color: "#3b82f6" }
+        ]
+      }
     })
     const fills = new Set<string>()
     for (const match of svg.matchAll(/<path\b[^>]*fill="([^"]+)"/g)) {
@@ -451,7 +461,7 @@ describe("renderChart", () => {
       sweep: 180,
       showNeedle: false,
       width: 400,
-      height: 300,
+      height: 300
     })
 
     // The scene center is offset so the *visible* half arc is centered in the
@@ -459,7 +469,7 @@ describe("renderChart", () => {
     expect(svg).toContain('transform="translate(200,244)"')
     expect(svg).toContain("<foreignObject")
     expect(svg).toContain(">70<")
-    expect(svg).not.toContain("stroke-linecap=\"round\"")
+    expect(svg).not.toContain('stroke-linecap="round"')
   })
 
   it("renders GaugeChart threshold tick lines and labels", () => {
@@ -469,10 +479,10 @@ describe("renderChart", () => {
       max: 100,
       thresholds: [
         { value: 25, color: "#f59e0b", label: "Low" },
-        { value: 75, color: "#22c55e", label: "High" },
+        { value: 75, color: "#22c55e", label: "High" }
       ],
       width: 400,
-      height: 300,
+      height: 300
     })
     expect(svg).toContain(">Low<")
     expect(svg).toContain(">High<")
@@ -483,7 +493,7 @@ describe("renderChart", () => {
     const funnelData = [
       { step: "Visited", value: 100 },
       { step: "Signed up", value: 45 },
-      { step: "Paid", value: 20 },
+      { step: "Paid", value: 20 }
     ]
     const horizontal = renderChart("FunnelChart", {
       data: funnelData,
@@ -491,7 +501,7 @@ describe("renderChart", () => {
       valueAccessor: "value",
       orientation: "horizontal",
       width: 400,
-      height: 300,
+      height: 300
     })
     const vertical = renderChart("FunnelChart", {
       data: funnelData,
@@ -499,7 +509,7 @@ describe("renderChart", () => {
       valueAccessor: "value",
       orientation: "vertical",
       width: 400,
-      height: 300,
+      height: 300
     })
     expect(horizontal).not.toContain('id="axes"')
     expect(vertical).toContain('id="axes"')
@@ -508,7 +518,7 @@ describe("renderChart", () => {
   it("renders Histogram", () => {
     const histData = Array.from({ length: 50 }, (_, _i) => ({
       category: "All",
-      value: Math.random() * 100,
+      value: Math.random() * 100
     }))
     const svg = renderChart("Histogram", {
       data: histData,
@@ -516,7 +526,7 @@ describe("renderChart", () => {
       valueAccessor: "value",
       bins: 10,
       width: 400,
-      height: 300,
+      height: 300
     })
     expect(svg).toContain("<rect")
   })
@@ -524,14 +534,14 @@ describe("renderChart", () => {
   it("renders BoxPlot", () => {
     const boxData = Array.from({ length: 30 }, (_, i) => ({
       category: i < 15 ? "A" : "B",
-      value: Math.random() * 100,
+      value: Math.random() * 100
     }))
     const svg = renderChart("BoxPlot", {
       data: boxData,
       categoryAccessor: "category",
       valueAccessor: "value",
       width: 400,
-      height: 300,
+      height: 300
     })
     expect(svg).toContain("<line") // whiskers
     expect(svg).toContain("<rect") // boxes
@@ -543,7 +553,7 @@ describe("renderChart", () => {
       categoryAccessor: "category",
       valueAccessor: "value",
       width: 400,
-      height: 300,
+      height: 300
     })
     expect(svg).toContain("<circle")
   })
@@ -552,12 +562,39 @@ describe("renderChart", () => {
     const data = [
       { category: "one", value: 2, group: "legend-alpha" },
       { category: "two", value: 4, group: "legend-beta" },
-      { category: "three", value: 3, group: "legend-alpha" },
+      { category: "three", value: 3, group: "legend-alpha" }
     ]
-    const swarm = renderChart("SwarmPlot", { data, categoryAccessor: "category", valueAccessor: "value", colorBy: "group", width: 400, height: 300 })
-    const stacked = renderChart("StackedBarChart", { data, categoryAccessor: "category", valueAccessor: "value", stackBy: "group", width: 400, height: 300 })
-    const swimlane = renderChart("SwimlaneChart", { data, categoryAccessor: "category", subcategoryAccessor: "group", valueAccessor: "value", width: 400, height: 300 })
-    const ridgeline = renderChart("RidgelinePlot", { data, categoryAccessor: "group", valueAccessor: "value", width: 400, height: 300 })
+    const swarm = renderChart("SwarmPlot", {
+      data,
+      categoryAccessor: "category",
+      valueAccessor: "value",
+      colorBy: "group",
+      width: 400,
+      height: 300
+    })
+    const stacked = renderChart("StackedBarChart", {
+      data,
+      categoryAccessor: "category",
+      valueAccessor: "value",
+      stackBy: "group",
+      width: 400,
+      height: 300
+    })
+    const swimlane = renderChart("SwimlaneChart", {
+      data,
+      categoryAccessor: "category",
+      subcategoryAccessor: "group",
+      valueAccessor: "value",
+      width: 400,
+      height: 300
+    })
+    const ridgeline = renderChart("RidgelinePlot", {
+      data,
+      categoryAccessor: "group",
+      valueAccessor: "value",
+      width: 400,
+      height: 300
+    })
 
     for (const svg of [swarm, stacked, swimlane]) {
       expect(svg).toContain("legend-alpha")
@@ -571,17 +608,22 @@ describe("renderChart", () => {
   })
 
   it("mirrors ViolinPlot's vertical IQR and default summary style", () => {
-    const data = [1, 2, 3, 5, 8, 13].map(value => ({ category: "distribution", value }))
+    const data = [1, 2, 3, 5, 8, 13].map((value) => ({
+      category: "distribution",
+      value
+    }))
     const svg = renderChart("ViolinPlot", {
       data,
       categoryAccessor: "category",
       valueAccessor: "value",
       width: 400,
-      height: 300,
+      height: 300
     })
     expect(svg).toContain('fill="#1f77b4"')
     // The IQR follows the vertical violin's value axis: a constant x.
-    expect(svg).toMatch(/<line x1="([^"]+)" y1="[^"]+" x2="\1" y2="[^"]+" stroke="#1f77b4"/)
+    expect(svg).toMatch(
+      /<line x1="([^"]+)" y1="[^"]+" x2="\1" y2="[^"]+" stroke="#1f77b4"/
+    )
   })
 
   // ── Network Charts ─────────────────────────────────────────────────
@@ -589,9 +631,12 @@ describe("renderChart", () => {
   it("renders ForceDirectedGraph", () => {
     const svg = renderChart("ForceDirectedGraph", {
       nodes: [{ id: "A" }, { id: "B" }, { id: "C" }],
-      edges: [{ source: "A", target: "B" }, { source: "B", target: "C" }],
+      edges: [
+        { source: "A", target: "B" },
+        { source: "B", target: "C" }
+      ],
       width: 400,
-      height: 400,
+      height: 400
     })
     expect(svg).toContain("<circle")
     expect(countMatches(svg, /<circle /g)).toBeGreaterThanOrEqual(3)
@@ -601,7 +646,7 @@ describe("renderChart", () => {
     const svg = renderChart("SankeyDiagram", {
       edges: networkEdges,
       width: 500,
-      height: 300,
+      height: 300
     })
     expect(svg).toContain("<rect") // nodes
     expect(svg).toContain("<path") // edges
@@ -611,17 +656,28 @@ describe("renderChart", () => {
     const props = {
       nodes: [
         { id: "intake", phase: "Intake", xExtent: [0, 20] },
-        { id: "review", phase: "Review", xExtent: [20, 50] },
+        { id: "review", phase: "Review", xExtent: [20, 50] }
       ],
-      edges: [{ source: "intake", target: "review", value: 4, startTime: 0, endTime: 50 }],
+      edges: [
+        {
+          source: "intake",
+          target: "review",
+          value: 4,
+          startTime: 0,
+          endTime: 50
+        }
+      ],
       domain: [0, 50],
       nodeIdAccessor: "id",
       colorBy: "phase",
       width: 400,
-      height: 300,
+      height: 300
     }
     const svg = renderChart("ProcessSankey", props)
-    const explicitRight = renderChart("ProcessSankey", { ...props, margin: { right: 30 } })
+    const explicitRight = renderChart("ProcessSankey", {
+      ...props,
+      margin: { right: 30 }
+    })
 
     // The HOC owns this specific legend rather than the frame auto-legend.
     // Its default right gutter is 140px; an explicit caller margin remains
@@ -630,18 +686,24 @@ describe("renderChart", () => {
     expect(svg).toContain(">Review<")
     expect(countMatches(svg, />Intake</g)).toBe(1)
     expect(countMatches(svg, />Review</g)).toBe(1)
-    expect(svg).toContain('class="semiotic-legend" transform="translate(270,30)"')
-    expect(explicitRight).toContain('class="semiotic-legend" transform="translate(380,30)"')
+    expect(svg).toContain(
+      'class="semiotic-legend" transform="translate(270,30)"'
+    )
+    expect(explicitRight).toContain(
+      'class="semiotic-legend" transform="translate(380,30)"'
+    )
   })
 
   it("composes caller groups after specialized chart-owned legends", () => {
     const callerLegend = {
-      legendGroups: [{
-        label: "Context",
-        type: "line" as const,
-        items: [{ label: "Target" }],
-        styleFn: () => ({ stroke: "#111" }),
-      }],
+      legendGroups: [
+        {
+          label: "Context",
+          type: "line" as const,
+          items: [{ label: "Target" }],
+          styleFn: () => ({ stroke: "#111" })
+        }
+      ]
     }
     const likert = renderChart("LikertChart", {
       data: [{ question: "Support", level: "Agree", value: 3 }],
@@ -651,19 +713,27 @@ describe("renderChart", () => {
       levels: ["Disagree", "Agree"],
       legend: callerLegend,
       width: 460,
-      height: 260,
+      height: 260
     })
     const process = renderChart("ProcessSankey", {
       nodes: [
         { id: "intake", phase: "Intake", xExtent: [0, 20] },
-        { id: "review", phase: "Review", xExtent: [20, 50] },
+        { id: "review", phase: "Review", xExtent: [20, 50] }
       ],
-      edges: [{ source: "intake", target: "review", value: 4, startTime: 0, endTime: 50 }],
+      edges: [
+        {
+          source: "intake",
+          target: "review",
+          value: 4,
+          startTime: 0,
+          endTime: 50
+        }
+      ],
       domain: [0, 50],
       colorBy: "phase",
       legend: callerLegend,
       width: 400,
-      height: 300,
+      height: 300
     })
 
     for (const svg of [likert, process]) {
@@ -678,15 +748,23 @@ describe("renderChart", () => {
     const svg = renderChart("ProcessSankey", {
       nodes: [
         { id: "intake", phase: "Intake", xExtent: [0, 20] },
-        { id: "review", phase: "Review", xExtent: [20, 50] },
+        { id: "review", phase: "Review", xExtent: [20, 50] }
       ],
-      edges: [{ source: "intake", target: "review", value: 4, startTime: 0, endTime: 50 }],
+      edges: [
+        {
+          source: "intake",
+          target: "review",
+          value: 4,
+          startTime: 0,
+          endTime: 50
+        }
+      ],
       domain: [0, 50],
       nodeIdAccessor: "id",
       colorBy: "phase",
       theme: "dark",
       width: 400,
-      height: 300,
+      height: 300
     })
     expect(svg).toContain("#4fc3f7")
     expect(svg).toContain("#ffb74d")
@@ -698,13 +776,13 @@ describe("renderChart", () => {
     const sankey = renderChart("SankeyDiagram", {
       edges: networkEdges,
       width: 500,
-      height: 300,
+      height: 300
     })
     const tree = renderChart("TreeDiagram", {
       data: { id: "root", children: [{ id: "left" }, { id: "right" }] },
       childrenAccessor: "children",
       width: 500,
-      height: 300,
+      height: 300
     })
     expect(sankey).toContain('fill="#1f77b4"')
     expect(sankey).not.toContain('fill="#ff7f0e"')
@@ -713,22 +791,45 @@ describe("renderChart", () => {
 
   it("preserves Treemap's HOC node-border token", () => {
     const svg = renderChart("Treemap", {
-      data: { id: "root", children: [{ id: "A", value: 3 }, { id: "B", value: 2 }] },
+      data: {
+        id: "root",
+        children: [
+          { id: "A", value: 3 },
+          { id: "B", value: 2 }
+        ]
+      },
       childrenAccessor: "children",
       valueAccessor: "value",
       width: 500,
-      height: 300,
+      height: 300
     })
-    expect(svg).toContain('stroke="var(--semiotic-cell-border, var(--semiotic-border, #fff))"')
+    expect(svg).toContain(
+      'stroke="var(--semiotic-cell-border, var(--semiotic-border, #fff))"'
+    )
   })
 
   it("uses XYCustomChart's automatic categorical legend", () => {
     const svg = renderChart("XYCustomChart", {
-      data: [{ x: 1, y: 1, category: "custom-alpha" }, { x: 2, y: 2, category: "custom-beta" }],
+      data: [
+        { x: 1, y: 1, category: "custom-alpha" },
+        { x: 2, y: 2, category: "custom-beta" }
+      ],
       colorBy: "category",
-      layout: () => ({ nodes: [{ type: "rect", x: 0, y: 0, w: 1, h: 1, style: { fill: "#007bff" }, datum: null }] }),
+      layout: () => ({
+        nodes: [
+          {
+            type: "rect",
+            x: 0,
+            y: 0,
+            w: 1,
+            h: 1,
+            style: { fill: "#007bff" },
+            datum: null
+          }
+        ]
+      }),
       width: 400,
-      height: 240,
+      height: 240
     })
     expect(svg).toContain("semiotic-legend")
     expect(svg).toContain("custom-alpha")
@@ -744,7 +845,7 @@ describe("renderChart", () => {
       valueAccessor: "value",
       theme: "dark",
       width: 400,
-      height: 300,
+      height: 300
     })
     expect(svg).toContain("#555") // dark theme border
   })
@@ -757,7 +858,7 @@ describe("renderChart", () => {
       title: "Sales Chart",
       description: "Shows sales by category",
       width: 400,
-      height: 300,
+      height: 300
     })
     expect(svg).toContain("<title")
     expect(svg).toContain("Sales Chart")
@@ -772,7 +873,7 @@ describe("renderChart", () => {
       valueAccessor: "value",
       showGrid: true,
       width: 400,
-      height: 300,
+      height: 300
     })
     expect(svg).toContain("semiotic-grid")
   })
@@ -784,7 +885,7 @@ describe("renderChart", () => {
       valueAccessor: "value",
       annotations: [{ type: "y-threshold", value: 15, label: "Target" }],
       width: 400,
-      height: 300,
+      height: 300
     })
     expect(svg).toContain("Target")
   })
@@ -796,7 +897,7 @@ describe("renderChart", () => {
       valueAccessor: "value",
       gradientFill: true,
       width: 400,
-      height: 300,
+      height: 300
     })
     expect(svg).toContain("<linearGradient")
     expect(svg).toMatch(/fill="url\(#/)
@@ -809,7 +910,7 @@ describe("renderChart", () => {
       valueAccessor: "value",
       gradientFill: { topOpacity: 0.8, bottomOpacity: 0.1 },
       width: 400,
-      height: 300,
+      height: 300
     })
     expect(svg).toContain("<linearGradient")
   })
@@ -822,7 +923,7 @@ describe("renderChart", () => {
       stackBy: "group",
       gradientFill: true,
       width: 400,
-      height: 300,
+      height: 300
     })
     expect(svg).toContain("<linearGradient")
   })
@@ -835,7 +936,7 @@ describe("renderChart", () => {
       groupBy: "group",
       gradientFill: true,
       width: 400,
-      height: 300,
+      height: 300
     })
     expect(svg).toContain("<linearGradient")
   })
@@ -848,7 +949,7 @@ describe("renderChart", () => {
       colorBy: "group",
       showLegend: true,
       width: 500,
-      height: 300,
+      height: 300
     })
     expect(svg).toContain("semiotic-legend")
   })
@@ -875,7 +976,7 @@ describe("renderDashboard", () => {
     const svg = renderDashboard([], {
       title: "Q1 Dashboard",
       width: 800,
-      height: 400,
+      height: 400
     })
     expect(svg).toContain("<title")
     expect(svg).toContain("Q1 Dashboard")
@@ -886,7 +987,7 @@ describe("renderDashboard", () => {
       title: "Dashboard",
       subtitle: "January - March 2026",
       width: 800,
-      height: 400,
+      height: 400
     })
     expect(svg).toContain("January - March 2026")
   })
@@ -899,22 +1000,22 @@ describe("renderDashboard", () => {
           props: {
             data: barData,
             categoryAccessor: "category",
-            valueAccessor: "value",
-          },
+            valueAccessor: "value"
+          }
         },
         {
           component: "PieChart",
           props: {
             data: pieData,
             categoryAccessor: "category",
-            valueAccessor: "value",
-          },
-        },
+            valueAccessor: "value"
+          }
+        }
       ],
       {
         title: "Multi-Chart",
         width: 1200,
-        layout: { columns: 2, gap: 16 },
+        layout: { columns: 2, gap: 16 }
       }
     )
     expect(svg).toContain("<svg")
@@ -933,13 +1034,13 @@ describe("renderDashboard", () => {
           props: {
             data: barData,
             categoryAccessor: "category",
-            valueAccessor: "value",
-          },
-        },
+            valueAccessor: "value"
+          }
+        }
       ],
       {
         theme: "dark",
-        width: 800,
+        width: 800
       }
     )
     // The inner chart should use dark theme colors
@@ -950,7 +1051,7 @@ describe("renderDashboard", () => {
     const svg = renderDashboard([], {
       width: 800,
       height: 400,
-      background: "#f0f0f0",
+      background: "#f0f0f0"
     })
     expect(svg).toContain("#f0f0f0")
   })
@@ -964,9 +1065,9 @@ describe("renderDashboard", () => {
             chartType: "bar",
             data: barData,
             oAccessor: "category",
-            rAccessor: "value",
-          },
-        },
+            rAccessor: "value"
+          }
+        }
       ],
       { width: 800 }
     )
@@ -982,21 +1083,21 @@ describe("renderDashboard", () => {
           props: {
             data: barData,
             categoryAccessor: "category",
-            valueAccessor: "value",
-          },
+            valueAccessor: "value"
+          }
         },
         {
           component: "PieChart",
           props: {
             data: pieData,
             categoryAccessor: "category",
-            valueAccessor: "value",
-          },
-        },
+            valueAccessor: "value"
+          }
+        }
       ],
       {
         width: 1200,
-        layout: { columns: 2 },
+        layout: { columns: 2 }
       }
     )
     expect(svg).toContain("<svg")
@@ -1014,14 +1115,14 @@ describe("Parity: renderChart vs frame-level API", () => {
       categoryAccessor: "category",
       valueAccessor: "value",
       width: 400,
-      height: 300,
+      height: 300
     })
     const frame = renderToStaticSVG("ordinal", {
       chartType: "bar",
       data: barData,
       oAccessor: "category",
       rAccessor: "value",
-      size: [400, 300],
+      size: [400, 300]
     } as StaticFrameProps)
 
     // Both should be valid SVGs with bars
@@ -1040,7 +1141,7 @@ describe("Parity: renderChart vs frame-level API", () => {
       categoryAccessor: "category",
       valueAccessor: "value",
       width: 400,
-      height: 400,
+      height: 400
     })
     const frame = renderToStaticSVG("ordinal", {
       chartType: "pie",
@@ -1048,7 +1149,7 @@ describe("Parity: renderChart vs frame-level API", () => {
       oAccessor: "category",
       rAccessor: "value",
       projection: "radial",
-      size: [400, 400],
+      size: [400, 400]
     } as StaticFrameProps)
 
     const hocPaths = countMatches(hoc, /<path /g)
@@ -1060,12 +1161,12 @@ describe("Parity: renderChart vs frame-level API", () => {
     const hoc = renderChart("SankeyDiagram", {
       edges: networkEdges,
       width: 500,
-      height: 300,
+      height: 300
     })
     const frame = renderToStaticSVG("network", {
       chartType: "sankey",
       edges: networkEdges,
-      size: [500, 300],
+      size: [500, 300]
     } as StaticFrameProps)
 
     const hocRects = countMatches(hoc, /<rect /g)
@@ -1083,7 +1184,7 @@ describe("Edge cases", () => {
     const svg = renderChart("BarChart", {
       data: [],
       categoryAccessor: "category",
-      valueAccessor: "value",
+      valueAccessor: "value"
     })
     expect(svg).toContain("<svg")
     expect(svg).toContain('role="img"')
@@ -1092,7 +1193,7 @@ describe("Edge cases", () => {
   it("handles undefined data gracefully", () => {
     const svg = renderChart("BarChart", {
       categoryAccessor: "category",
-      valueAccessor: "value",
+      valueAccessor: "value"
     })
     expect(svg).toContain("<svg")
   })
@@ -1101,7 +1202,7 @@ describe("Edge cases", () => {
     const svg = renderChart("Scatterplot", {
       data: [{ x: 5, y: 10 }],
       xAccessor: "x",
-      yAccessor: "y",
+      yAccessor: "y"
     })
     expect(svg).toContain("<svg")
     expect(svg).toContain("<circle")
@@ -1112,7 +1213,7 @@ describe("Edge cases", () => {
       data: barData,
       categoryAccessor: "category",
       valueAccessor: "value",
-      showAxes: false,
+      showAxes: false
     })
     expect(svg).toContain("<svg")
     expect(svg).not.toContain('id="axes"')
@@ -1123,7 +1224,7 @@ describe("Edge cases", () => {
       data: barData,
       categoryAccessor: "category",
       valueAccessor: "value",
-      background: "#1a1a2e",
+      background: "#1a1a2e"
     })
     expect(svg).toContain("#1a1a2e")
   })
@@ -1131,12 +1232,12 @@ describe("Edge cases", () => {
   it("handles large datasets", () => {
     const largeData = Array.from({ length: 1000 }, (_, i) => ({
       category: `cat-${i % 20}`,
-      value: Math.random() * 100,
+      value: Math.random() * 100
     }))
     const svg = renderChart("BarChart", {
       data: largeData,
       categoryAccessor: "category",
-      valueAccessor: "value",
+      valueAccessor: "value"
     })
     expect(svg).toContain("<svg")
     expect(svg).toContain("<rect")

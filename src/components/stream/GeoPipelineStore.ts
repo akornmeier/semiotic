@@ -8,11 +8,7 @@ import type {
   GeoSceneNode,
   DistanceCartogramConfig
 } from "./geoTypes"
-import type {
-  PointSceneNode,
-  Style,
-  StreamLayout
-} from "./types"
+import type { PointSceneNode, Style, StreamLayout } from "./types"
 import { RingBuffer } from "../realtime/RingBuffer"
 import {
   computeEasing,
@@ -51,7 +47,11 @@ import {
   pushWithTimestamp
 } from "./pipelineBufferUtils"
 import { GeoPipelineUpdateResults } from "./geoPipelineUpdateResults"
-import { attachUpdateResultStore, type UpdateResult, type UpdateResultStore } from "./pipelineUpdateStore"
+import {
+  attachUpdateResultStore,
+  type UpdateResult,
+  type UpdateResultStore
+} from "./pipelineUpdateStore"
 import { buildBuiltInGeoScene } from "./geoSceneBuilder"
 import {
   normalizeGeoPipelineConfigUpdate,
@@ -182,7 +182,9 @@ export class GeoPipelineStore implements UpdateResultStore {
       this.timestampBuffer = new RingBuffer<number>(windowSize)
       retainedPoints.forEach((point, index) => {
         this.pointBuffer!.push(point)
-        this.timestampBuffer!.push(retainedTimestamps[index] ?? fallbackTimestamp)
+        this.timestampBuffer!.push(
+          retainedTimestamps[index] ?? fallbackTimestamp
+        )
       })
     }
     this.retainNewestLines(windowSize)
@@ -196,12 +198,14 @@ export class GeoPipelineStore implements UpdateResultStore {
     const previous = this.config
     const previousWindowSize = this.getConfiguredWindowSize()
     const changedConfigKeys = Object.keys(normalizedConfig).filter(
-      (key) => (normalizedConfig as unknown as Record<string, unknown>)[key] !==
+      (key) =>
+        (normalizedConfig as unknown as Record<string, unknown>)[key] !==
         (previous as unknown as Record<string, unknown>)[key]
     )
     this.config = { ...this.config, ...normalizedConfig }
     const nextWindowSize = this.getConfiguredWindowSize()
-    const resizedRetainedData = this.streaming && nextWindowSize !== previousWindowSize
+    const resizedRetainedData =
+      this.streaming && nextWindowSize !== previousWindowSize
     if (resizedRetainedData) {
       this.resizeStreamingWindow(nextWindowSize)
       this.version++
@@ -280,7 +284,9 @@ export class GeoPipelineStore implements UpdateResultStore {
       this.config = { ...this.config, windowSize }
     }
     const configuredWindowSize = this.getConfiguredWindowSize()
-    const points = this.pointBuffer ? this.pointBuffer.toArray() : this.pointData
+    const points = this.pointBuffer
+      ? this.pointBuffer.toArray()
+      : this.pointData
     const timestamps = this.timestampBuffer?.toArray() ?? []
     const retainedPoints = points.slice(-configuredWindowSize)
     const retainedTimestamps = timestamps.slice(-retainedPoints.length)
@@ -375,9 +381,10 @@ export class GeoPipelineStore implements UpdateResultStore {
     if (!lineIdAccessor) {
       throw new Error("removeLine() requires lineIdAccessor to be configured")
     }
-    const getId = typeof lineIdAccessor === "function"
-      ? lineIdAccessor
-      : (d: Datum) => d[lineIdAccessor as string]
+    const getId =
+      typeof lineIdAccessor === "function"
+        ? lineIdAccessor
+        : (d: Datum) => d[lineIdAccessor as string]
     const ids = new Set(Array.isArray(id) ? id : [id])
     const removed: Datum[] = []
     this.lineData = this.lineData.filter((d) => {
@@ -414,14 +421,19 @@ export class GeoPipelineStore implements UpdateResultStore {
     if (!pointIdAccessor) {
       throw new Error("removePoint() requires pointIdAccessor to be configured")
     }
-    const getId = typeof pointIdAccessor === "function"
-      ? pointIdAccessor
-      : (d: Datum) => d[pointIdAccessor as string]
+    const getId =
+      typeof pointIdAccessor === "function"
+        ? pointIdAccessor
+        : (d: Datum) => d[pointIdAccessor as string]
     const ids = new Set(Array.isArray(id) ? id : [id])
 
     if (this.streaming && this.pointBuffer) {
       const predicate = (item: Datum) => ids.has(String(getId(item)))
-      compactTimestampBufferForRemoval(this.pointBuffer, this.timestampBuffer, predicate)
+      compactTimestampBufferForRemoval(
+        this.pointBuffer,
+        this.timestampBuffer,
+        predicate
+      )
       const removed = this.pointBuffer.remove(predicate)
       if (removed.length > 0) {
         this.version++
@@ -432,7 +444,7 @@ export class GeoPipelineStore implements UpdateResultStore {
       return removed
     } else {
       const removed: Datum[] = []
-      this.pointData = this.pointData.filter(d => {
+      this.pointData = this.pointData.filter((d) => {
         if (ids.has(String(getId(d)))) {
           removed.push(d)
           return false
@@ -498,7 +510,11 @@ export class GeoPipelineStore implements UpdateResultStore {
     const previousScales = this.scales
     const previousBaseScale = this.baseScale
     const previousBaseTranslate = [...this.baseTranslate] as [number, number]
-    const previousBaseRotation = [...this.baseRotation] as [number, number, number]
+    const previousBaseRotation = [...this.baseRotation] as [
+      number,
+      number,
+      number
+    ]
     const prevScene = this.scene
 
     // Step 1: Resolve projection
@@ -569,12 +585,17 @@ export class GeoPipelineStore implements UpdateResultStore {
     }
 
     // Step 7: Intro animation — synthesize center-origin prev scene on first render
-    if (config.transition && !this._hasRenderedOnce && this.scene.length > 0 && config.introAnimation) {
+    if (
+      config.transition &&
+      !this._hasRenderedOnce &&
+      this.scene.length > 0 &&
+      config.introAnimation
+    ) {
       const cx = layout.width / 2
       const cy = layout.height / 2
       const syntheticPrev = this.scene
-        .filter(n => n.type === "point")
-        .map(n => ({ ...n, x: cx, y: cy }))
+        .filter((n) => n.type === "point")
+        .map((n) => ({ ...n, x: cx, y: cy }))
       if (syntheticPrev.length > 0) {
         this.startTransition(syntheticPrev)
       }
@@ -605,7 +626,7 @@ export class GeoPipelineStore implements UpdateResultStore {
     const points = this.getPoints()
 
     if (points.length > 0) {
-      const coords: [number, number][] = points.map(d => [xAcc(d), yAcc(d)])
+      const coords: [number, number][] = points.map((d) => [xAcc(d), yAcc(d)])
       allFeatures.push({
         type: "Feature",
         properties: {},
@@ -618,7 +639,10 @@ export class GeoPipelineStore implements UpdateResultStore {
     for (const line of this.lineData) {
       const coords = lineDataAcc(line)
       if (coords && coords.length > 0) {
-        const lineCoords: [number, number][] = coords.map((d: Datum) => [xAcc(d), yAcc(d)])
+        const lineCoords: [number, number][] = coords.map((d: Datum) => [
+          xAcc(d),
+          yAcc(d)
+        ])
         allFeatures.push({
           type: "Feature",
           properties: {},
@@ -640,11 +664,22 @@ export class GeoPipelineStore implements UpdateResultStore {
         properties: {},
         geometry: {
           type: "Polygon",
-          coordinates: [[[lonMin, latMin], [lonMin, latMax], [lonMax, latMax], [lonMax, latMin], [lonMin, latMin]]]
+          coordinates: [
+            [
+              [lonMin, latMin],
+              [lonMin, latMax],
+              [lonMax, latMax],
+              [lonMax, latMin],
+              [lonMin, latMin]
+            ]
+          ]
         }
       }
       proj.fitExtent(
-        [[0, 0], [layout.width, layout.height]],
+        [
+          [0, 0],
+          [layout.width, layout.height]
+        ],
         syntheticFeature
       )
     } else if (proj.clipAngle && (proj.clipAngle() ?? 0) > 0) {
@@ -666,7 +701,10 @@ export class GeoPipelineStore implements UpdateResultStore {
       const px = layout.width * pad
       const py = layout.height * pad
       proj.fitExtent(
-        [[px, py], [layout.width - px, layout.height - py]],
+        [
+          [px, py],
+          [layout.width - px, layout.height - py]
+        ],
         collection
       )
     }
@@ -674,7 +712,11 @@ export class GeoPipelineStore implements UpdateResultStore {
     // Save base projection state for zoom reference
     this.baseScale = proj.scale()
     this.baseTranslate = proj.translate() as [number, number]
-    this.baseRotation = (proj.rotate?.() ?? [0, 0, 0]) as [number, number, number]
+    this.baseRotation = (proj.rotate?.() ?? [0, 0, 0]) as [
+      number,
+      number,
+      number
+    ]
   }
 
   /**
@@ -805,7 +847,10 @@ export class GeoPipelineStore implements UpdateResultStore {
    * Apply a rotation to the projection and rebuild the scene.
    * Called during drag-rotate gestures (orthographic globe spinning).
    */
-  applyRotation(rotation: [number, number, number], layout: StreamLayout): void {
+  applyRotation(
+    rotation: [number, number, number],
+    layout: StreamLayout
+  ): void {
     const proj = this.projection
     if (!proj || !proj.rotate) return
     const previousGeoPath = this.geoPath
@@ -870,12 +915,19 @@ export class GeoPipelineStore implements UpdateResultStore {
 
   /** Get current rotation (for external tracking) */
   getRotation(): [number, number, number] {
-    return (this.projection?.rotate?.() ?? this.baseRotation) as [number, number, number]
+    return (this.projection?.rotate?.() ?? this.baseRotation) as [
+      number,
+      number,
+      number
+    ]
   }
 
   /** Get the current base projection state (for zoom reset) */
   getBaseProjectionState(): { scale: number; translate: [number, number] } {
-    return { scale: this.baseScale, translate: [...this.baseTranslate] as [number, number] }
+    return {
+      scale: this.baseScale,
+      translate: [...this.baseTranslate] as [number, number]
+    }
   }
 
   // ── Build scene nodes ──────────────────────────────────────────
@@ -917,8 +969,8 @@ export class GeoPipelineStore implements UpdateResultStore {
       }
     }
     this._quadtree = d3Quadtree<PointSceneNode>()
-      .x(n => n.x)
-      .y(n => n.y)
+      .x((n) => n.x)
+      .y((n) => n.y)
       .addAll(points)
   }
 
@@ -938,7 +990,12 @@ export class GeoPipelineStore implements UpdateResultStore {
     const proj = this.projection!
     const path = this.geoPath!
     if (config.customLayout && this.scales) {
-      const margin = config.layoutMargin ?? { top: 0, right: 0, bottom: 0, left: 0 }
+      const margin = config.layoutMargin ?? {
+        top: 0,
+        right: 0,
+        bottom: 0,
+        left: 0
+      }
       const palette = resolveCustomLayoutPalette(
         config.colorScheme,
         config.themeCategorical,
@@ -1094,19 +1151,25 @@ export class GeoPipelineStore implements UpdateResultStore {
       // change to the fade math (pipelinePulse.computePulseIntensity) reaches
       // geo too. Behaviourally identical to the previous inline 1 - age/dur.
       const intensity = computePulseIntensity(pulse, timestamps[i], now)
-      changed = setPulseState(pointNodes[i], intensity, pulseColor, glowRadius) || changed
+      changed =
+        setPulseState(pointNodes[i], intensity, pulseColor, glowRadius) ||
+        changed
     }
 
     return changed
   }
 
   refreshPulse(now: number): boolean {
-    if (this.lastCustomLayoutFailure?.preservedLastGoodScene === true) return false
+    if (this.lastCustomLayoutFailure?.preservedLastGoodScene === true)
+      return false
     return this.applyPulse(now)
   }
 
   hasActivePulsesAt(now: number): boolean {
-    return !!this.config.pulse && hasActivePulsesShared(this.config.pulse, this.timestampBuffer, now)
+    return (
+      !!this.config.pulse &&
+      hasActivePulsesShared(this.config.pulse, this.timestampBuffer, now)
+    )
   }
 
   get hasActivePulses(): boolean {
@@ -1116,7 +1179,7 @@ export class GeoPipelineStore implements UpdateResultStore {
   // ── Transition ─────────────────────────────────────────────────
 
   private startTransition(prevScene: GeoSceneNode[]): void {
-    const duration = (this.config.transition?.duration ?? 300)
+    const duration = this.config.transition?.duration ?? 300
     if (duration <= 0) return
 
     // Snapshot previous positions
@@ -1140,8 +1203,10 @@ export class GeoPipelineStore implements UpdateResultStore {
           node._targetY = node.y
           node.x = prev[0]
           node.y = prev[1]
-          if (Math.abs(prev[0] - node._targetX) > 0.5 ||
-              Math.abs(prev[1] - node._targetY) > 0.5) {
+          if (
+            Math.abs(prev[0] - node._targetX) > 0.5 ||
+            Math.abs(prev[1] - node._targetY) > 0.5
+          ) {
             hasMovement = true
           }
         }
@@ -1158,7 +1223,8 @@ export class GeoPipelineStore implements UpdateResultStore {
     for (const node of pointNodes) {
       if (node.pointId && !prevPos.has(node.pointId)) {
         // Match pointCanvasRenderer: opacity ?? fillOpacity ?? 1
-        node._targetOpacity = node.style?.opacity ?? node.style?.fillOpacity ?? 1
+        node._targetOpacity =
+          node.style?.opacity ?? node.style?.fillOpacity ?? 1
         node.style = { ...node.style, opacity: 0 }
         hasMovement = true
       }

@@ -160,7 +160,13 @@ export interface ViolinSceneNode {
   /** Bounding box for hit testing */
   bounds?: { x: number; y: number; width: number; height: number }
   /** Optional IQR line overlay */
-  iqrLine?: { q1Pos: number; medianPos: number; q3Pos: number; centerPos: number; isVertical: boolean }
+  iqrLine?: {
+    q1Pos: number
+    medianPos: number
+    q3Pos: number
+    centerPos: number
+    isVertical: boolean
+  }
   /** Pre-computed distribution statistics for tooltips */
   stats?: DistributionStats
   style: Style
@@ -204,8 +210,19 @@ export interface TrapezoidSceneNode {
 }
 
 // Re-export scene node types from XY that we reuse
-export type { Style, PointSceneNode, RectSceneNode, SymbolSceneNode, GlyphSceneNode } from "./types"
-import type { PointSceneNode, RectSceneNode, SymbolSceneNode, GlyphSceneNode } from "./types"
+export type {
+  Style,
+  PointSceneNode,
+  RectSceneNode,
+  SymbolSceneNode,
+  GlyphSceneNode
+} from "./types"
+import type {
+  PointSceneNode,
+  RectSceneNode,
+  SymbolSceneNode,
+  GlyphSceneNode
+} from "./types"
 
 export type OrdinalSceneNode =
   | RectSceneNode
@@ -251,7 +268,10 @@ export interface OrdinalPipelineConfig {
 
   // Primary accessors
   categoryAccessor?: string | ((d: Datum) => string)
-  valueAccessor?: string | ((d: Datum) => number) | Array<string | ((d: Datum) => number)>
+  valueAccessor?:
+    | string
+    | ((d: Datum) => number)
+    | Array<string | ((d: Datum) => number)>
   colorAccessor?: string | ((d: Datum) => string)
   /** Categorical accessor → glyph shape (swarm/dot). Emits SymbolSceneNodes. */
   symbolAccessor?: string | ((d: Datum) => string)
@@ -264,7 +284,10 @@ export interface OrdinalPipelineConfig {
   /** @deprecated Use categoryAccessor */
   oAccessor?: string | ((d: Datum) => string)
   /** @deprecated Use valueAccessor */
-  rAccessor?: string | ((d: Datum) => number) | Array<string | ((d: Datum) => number)>
+  rAccessor?:
+    | string
+    | ((d: Datum) => number)
+    | Array<string | ((d: Datum) => number)>
 
   /**
    * Escape hatch for a *stable* function accessor whose captured semantics
@@ -372,7 +395,9 @@ export interface OrdinalPipelineConfig {
   layoutMargin?: import("../types/marginType").MarginType
   /** Resolved shared selection projected into OrdinalLayoutContext.selection.
    *  Owned by a dedicated frame effect (kept off the rebuild path). */
-  layoutSelection?: import("./customLayoutSelection").CustomLayoutSelection | null
+  layoutSelection?:
+    | import("./customLayoutSelection").CustomLayoutSelection
+    | null
 }
 
 // ── Component props ────────────────────────────────────────────────────
@@ -386,7 +411,10 @@ export interface StreamOrdinalFrameProps<T = Datum> {
   /** Category field — the ordinal dimension (replaces oAccessor) */
   categoryAccessor?: string | ((d: T) => string)
   /** Value field — the quantitative dimension (replaces rAccessor). Can be array for multiAxis. */
-  valueAccessor?: string | ((d: T) => number) | Array<string | ((d: T) => number)>
+  valueAccessor?:
+    | string
+    | ((d: T) => number)
+    | Array<string | ((d: T) => number)>
   colorAccessor?: string | ((d: T) => string)
   /** Categorical accessor → glyph shape (swarm/dot). */
   symbolAccessor?: string | ((d: T) => string)
@@ -563,9 +591,12 @@ export interface StreamOrdinalFrameProps<T = Datum> {
 
   // ── Brush ─────────────────────────────────────
   /** Brush configuration. "r" brushes the value axis. */
-  brush?: boolean | "r" | {
-    dimension?: "r"
-  }
+  brush?:
+    | boolean
+    | "r"
+    | {
+        dimension?: "r"
+      }
   /** Callback when brush selection changes. Extent is in data coordinates, or null when cleared. */
   onBrush?: (extent: { r: [number, number] } | null) => void
 
@@ -617,7 +648,9 @@ export interface StreamOrdinalFrameProps<T = Datum> {
   /** Resolved shared selection projected into `OrdinalLayoutContext.selection`.
    *  Kept off the rebuild path — restyles (if the layout returned `restyle`) or
    *  rebuilds, never re-ingests. */
-  layoutSelection?: import("./customLayoutSelection").CustomLayoutSelection | null
+  layoutSelection?:
+    | import("./customLayoutSelection").CustomLayoutSelection
+    | null
 }
 
 // ── Ref handle ─────────────────────────────────────────────────────────
@@ -652,7 +685,9 @@ export interface StreamOrdinalFrameHandle<T = Datum> {
   getCustomLayout(): import("./ordinalCustomLayout").OrdinalLayoutResult | null
   /** The latest custom-layout failure, if any. Cleared by a successful layout,
    * removing the custom layout, or `clear()`. */
-  getLayoutFailure(): import("./customLayoutFailure").CustomLayoutFailureDiagnostic | null
+  getLayoutFailure():
+    | import("./customLayoutFailure").CustomLayoutFailureDiagnostic
+    | null
 }
 
 // ── Layout ─────────────────────────────────────────────────────────────

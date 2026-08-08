@@ -28,7 +28,10 @@ describe("onClick prop wiring", () => {
     expect(() =>
       render(
         <LineChart
-          data={[{ x: 1, y: 10 }, { x: 2, y: 20 }]}
+          data={[
+            { x: 1, y: 10 },
+            { x: 2, y: 20 }
+          ]}
           xAccessor="x"
           yAccessor="y"
           onClick={clickFn}
@@ -58,7 +61,10 @@ describe("onClick prop wiring", () => {
     expect(() =>
       render(
         <PieChart
-          data={[{ category: "A", value: 30 }, { category: "B", value: 70 }]}
+          data={[
+            { category: "A", value: 30 },
+            { category: "B", value: 70 }
+          ]}
           categoryAccessor="category"
           valueAccessor="value"
           onClick={clickFn}
@@ -73,7 +79,10 @@ describe("onClick prop wiring", () => {
     expect(() =>
       render(
         <Scatterplot
-          data={[{ x: 1, y: 10 }, { x: 2, y: 20 }]}
+          data={[
+            { x: 1, y: 10 },
+            { x: 2, y: 20 }
+          ]}
           xAccessor="x"
           yAccessor="y"
           onClick={clickFn}
@@ -113,7 +122,10 @@ describe("onObservation prop wiring", () => {
     expect(() =>
       render(
         <LineChart
-          data={[{ x: 1, y: 10 }, { x: 2, y: 20 }]}
+          data={[
+            { x: 1, y: 10 },
+            { x: 2, y: 20 }
+          ]}
           xAccessor="x"
           yAccessor="y"
           onObservation={observeFn}
@@ -181,7 +193,7 @@ describe("tooltip prop variants render without crash", () => {
         <LineChart
           data={[
             { x: 1, y: 10, series: "A" },
-            { x: 1, y: 20, series: "B" },
+            { x: 1, y: 20, series: "B" }
           ]}
           xAccessor="x"
           yAccessor="y"
@@ -266,7 +278,9 @@ describe("accessibility attributes", () => {
         height={200}
       />
     )
-    expect(container.querySelector('[aria-label="Revenue trend over time"]')).toBeInTheDocument()
+    expect(
+      container.querySelector('[aria-label="Revenue trend over time"]')
+    ).toBeInTheDocument()
   })
 
   it("accessibleTable=true does not crash and renders accessible content", () => {
@@ -274,7 +288,7 @@ describe("accessibility attributes", () => {
       <BarChart
         data={[
           { category: "A", value: 10 },
-          { category: "B", value: 20 },
+          { category: "B", value: 20 }
         ]}
         categoryAccessor="category"
         valueAccessor="value"
@@ -298,7 +312,7 @@ describe("scale type variants", () => {
         <LineChart
           data={[
             { x: new Date(2026, 0, 1).getTime(), y: 10 },
-            { x: new Date(2026, 1, 1).getTime(), y: 20 },
+            { x: new Date(2026, 1, 1).getTime(), y: 20 }
           ]}
           xAccessor="x"
           yAccessor="y"
@@ -317,7 +331,7 @@ describe("scale type variants", () => {
           data={[
             { x: 1, y: 10 },
             { x: 2, y: 100 },
-            { x: 3, y: 1000 },
+            { x: 3, y: 1000 }
           ]}
           xAccessor="x"
           yAccessor="y"
@@ -340,7 +354,7 @@ describe("bad data resilience", () => {
           data={[
             { x: 1, y: 10 },
             { x: 2, y: null },
-            { x: 3, y: 20 },
+            { x: 3, y: 20 }
           ]}
           xAccessor="x"
           yAccessor="y"
@@ -357,7 +371,7 @@ describe("bad data resilience", () => {
         <BarChart
           data={[
             { category: "A", value: 10 },
-            { category: "B", value: NaN },
+            { category: "B", value: NaN }
           ]}
           categoryAccessor="category"
           valueAccessor="value"
@@ -375,7 +389,7 @@ describe("bad data resilience", () => {
           data={[
             { x: 1, y: 10 },
             { x: 2 }, // missing y
-            { y: 20 }, // missing x
+            { y: 20 } // missing x
           ]}
           xAccessor="x"
           yAccessor="y"
@@ -392,7 +406,7 @@ describe("bad data resilience", () => {
         <BarChart
           data={[
             { id: "a", category: "A", value: 10 },
-            { id: "a", category: "B", value: 20 }, // duplicate ID
+            { id: "a", category: "B", value: 20 } // duplicate ID
           ]}
           categoryAccessor="category"
           valueAccessor="value"

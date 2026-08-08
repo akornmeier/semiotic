@@ -3,33 +3,41 @@ import { profileNumericFields } from "./numericFieldProfiler"
 
 describe("profileNumericFields — dirty-numeric classification", () => {
   it("counts a whitespace-only string as missing, not non-numeric", () => {
-    const profile = profileNumericFields([{ value: 1 }, { value: "   " }, { value: 2 }])
+    const profile = profileNumericFields([
+      { value: 1 },
+      { value: "   " },
+      { value: 2 }
+    ])
     expect(profile.value).toMatchObject({
       finiteCount: 2,
       missingCount: 1,
-      nonNumericCount: 0,
+      nonNumericCount: 0
     })
   })
 
-  it("counts an explicit \"NaN\" string as non-finite, not non-numeric", () => {
-    const profile = profileNumericFields([{ value: 1 }, { value: "NaN" }, { value: 2 }])
+  it('counts an explicit "NaN" string as non-finite, not non-numeric', () => {
+    const profile = profileNumericFields([
+      { value: 1 },
+      { value: "NaN" },
+      { value: 2 }
+    ])
     expect(profile.value).toMatchObject({
       finiteCount: 2,
       nonFiniteCount: 1,
-      nonNumericCount: 0,
+      nonNumericCount: 0
     })
   })
 
-  it("counts an explicit \"Infinity\"/\"-Infinity\" string as non-finite, not non-numeric", () => {
+  it('counts an explicit "Infinity"/"-Infinity" string as non-finite, not non-numeric', () => {
     const profile = profileNumericFields([
       { value: 1 },
       { value: "Infinity" },
-      { value: "-Infinity" },
+      { value: "-Infinity" }
     ])
     expect(profile.value).toMatchObject({
       finiteCount: 1,
       nonFiniteCount: 2,
-      nonNumericCount: 0,
+      nonNumericCount: 0
     })
   })
 
@@ -40,7 +48,7 @@ describe("profileNumericFields — dirty-numeric classification", () => {
     expect(profile.value).toMatchObject({
       finiteCount: 1,
       nonNumericCount: 1,
-      nonFiniteCount: 0,
+      nonFiniteCount: 0
     })
   })
 
@@ -50,11 +58,11 @@ describe("profileNumericFields — dirty-numeric classification", () => {
       { value: null },
       { value: undefined },
       { value: "" },
-      {},
+      {}
     ])
     expect(profile.value).toMatchObject({
       finiteCount: 1,
-      missingCount: 4,
+      missingCount: 4
     })
   })
 
@@ -62,11 +70,11 @@ describe("profileNumericFields — dirty-numeric classification", () => {
     const profile = profileNumericFields([
       { value: 1 },
       { value: Number.NaN },
-      { value: Number.POSITIVE_INFINITY },
+      { value: Number.POSITIVE_INFINITY }
     ])
     expect(profile.value).toMatchObject({
       finiteCount: 1,
-      nonFiniteCount: 2,
+      nonFiniteCount: 2
     })
   })
 })

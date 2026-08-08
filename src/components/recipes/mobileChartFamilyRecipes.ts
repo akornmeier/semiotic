@@ -2,7 +2,7 @@ import type { ResponsiveRule } from "../charts/shared/responsiveRules"
 import type {
   MobileInteractionConfig,
   MobileSnapBehavior,
-  MobileStandardControlsMode,
+  MobileStandardControlsMode
 } from "../charts/shared/types"
 import type { MobileVisualizationContract } from "../charts/shared/auditMobileVisualization"
 
@@ -42,7 +42,9 @@ export interface MobileChartFamilyRecipe {
   mobileSemantics: MobileVisualizationContract
 }
 
-function mobileInteraction(options: MobileChartFamilyRecipeOptions): MobileInteractionConfig {
+function mobileInteraction(
+  options: MobileChartFamilyRecipeOptions
+): MobileInteractionConfig {
   return {
     tapToSelect: true,
     tapToLockTooltip: true,
@@ -50,13 +52,13 @@ function mobileInteraction(options: MobileChartFamilyRecipeOptions): MobileInter
     targetSize: options.targetSize ?? 44,
     snap: options.snap ?? "nearestDatum",
     brushHandleSize: options.targetSize ?? 44,
-    standardControls: options.standardControls ?? false,
+    standardControls: options.standardControls ?? false
   }
 }
 
 function semantics(
   family: MobileChartFamily,
-  options: MobileChartFamilyRecipeOptions,
+  options: MobileChartFamilyRecipeOptions
 ): MobileVisualizationContract {
   const targetSize = options.targetSize ?? 44
   const alternatives: string[] = []
@@ -86,12 +88,12 @@ function semantics(
       primary: "tap",
       hoverFallback: "tap-to-lock",
       targetSize,
-      ...(alternatives.length > 0 && { alternatives }),
+      ...(alternatives.length > 0 && { alternatives })
     },
     labels: {
       strategy: options.directLabel === false ? "compact" : "direct",
-      minFontSize: 12,
-    },
+      minFontSize: 12
+    }
   }
 }
 
@@ -103,39 +105,49 @@ function densityScale(options: MobileChartFamilyRecipeOptions): number {
 
 function mobileMargin(
   family: MobileChartFamily,
-  options: MobileChartFamilyRecipeOptions,
+  options: MobileChartFamilyRecipeOptions
 ): { top: number; right: number; bottom: number; left: number } {
   const keepAxes = options.keepAxes !== false
   const labelRoom = options.directLabel === false ? 12 : 28
   if (family === "ordinal") {
-    return { top: 12, right: labelRoom, bottom: keepAxes ? 44 : 12, left: keepAxes ? 48 : 12 }
+    return {
+      top: 12,
+      right: labelRoom,
+      bottom: keepAxes ? 44 : 12,
+      left: keepAxes ? 48 : 12
+    }
   }
   if (family === "geo" || family === "network") {
     return { top: 12, right: 12, bottom: 12, left: 12 }
   }
-  return { top: 12, right: labelRoom, bottom: keepAxes ? 42 : 14, left: keepAxes ? 44 : 14 }
+  return {
+    top: 12,
+    right: labelRoom,
+    bottom: keepAxes ? 42 : 14,
+    left: keepAxes ? 44 : 14
+  }
 }
 
 function buildRecipe(
   family: MobileChartFamily,
   options: MobileChartFamilyRecipeOptions,
   props: Record<string, unknown>,
-  responsiveOnly: Record<string, unknown> = {},
+  responsiveOnly: Record<string, unknown> = {}
 ): MobileChartFamilyRecipe {
   const baseProps = {
-    ...props,
+    ...props
   }
   const responsiveProps = {
     mode: options.mode === false ? undefined : "mobile",
     ...baseProps,
     margin: mobileMargin(family, options),
-    ...responsiveOnly,
+    ...responsiveOnly
   }
   const cleanBaseProps = Object.fromEntries(
-    Object.entries(baseProps).filter(([, value]) => value !== undefined),
+    Object.entries(baseProps).filter(([, value]) => value !== undefined)
   )
   const cleanResponsiveProps = Object.fromEntries(
-    Object.entries(responsiveProps).filter(([, value]) => value !== undefined),
+    Object.entries(responsiveProps).filter(([, value]) => value !== undefined)
   )
   const mobileSemantics = semantics(family, options)
   const touch = mobileInteraction(options)
@@ -150,137 +162,163 @@ function buildRecipe(
         transform: {
           ...cleanResponsiveProps,
           mobileInteraction: touch,
-          mobileSemantics,
-        },
-      },
+          mobileSemantics
+        }
+      }
     ],
     mobileInteraction: touch,
-    mobileSemantics,
+    mobileSemantics
   }
 }
 
 export function mobileLineChartRecipe(
-  options: MobileChartFamilyRecipeOptions = {},
+  options: MobileChartFamilyRecipeOptions = {}
 ): MobileChartFamilyRecipe {
   const density = densityScale(options)
-  return buildRecipe("line", options, {
-    showLegend: options.showLegend ?? false,
-    directLabel: options.directLabel ?? true,
-    lineWidth: options.transformProfile === "inspect" ? 3 : Math.max(1.5, 2.5 * density),
-    showPoints: options.transformProfile === "inspect",
-    autoPlaceAnnotations: {
-      mobile: {
-        strategy: "callout-list",
-        maxAnnotations: options.maxAnnotations ?? 2,
-        maxCalloutItems: options.maxCalloutItems ?? 4,
-        progressiveDisclosure: true,
-        preferShortText: true,
-      },
+  return buildRecipe(
+    "line",
+    options,
+    {
+      showLegend: options.showLegend ?? false,
+      directLabel: options.directLabel ?? true,
+      lineWidth:
+        options.transformProfile === "inspect"
+          ? 3
+          : Math.max(1.5, 2.5 * density),
+      showPoints: options.transformProfile === "inspect",
+      autoPlaceAnnotations: {
+        mobile: {
+          strategy: "callout-list",
+          maxAnnotations: options.maxAnnotations ?? 2,
+          maxCalloutItems: options.maxCalloutItems ?? 4,
+          progressiveDisclosure: true,
+          preferShortText: true
+        }
+      }
     },
-  }, {
-    showAxes: options.keepAxes ?? true,
-    axisExtent: "exact",
-  })
+    {
+      showAxes: options.keepAxes ?? true,
+      axisExtent: "exact"
+    }
+  )
 }
 
 export function mobileAreaChartRecipe(
-  options: MobileChartFamilyRecipeOptions = {},
+  options: MobileChartFamilyRecipeOptions = {}
 ): MobileChartFamilyRecipe {
   const density = densityScale(options)
-  return buildRecipe("area", options, {
-    showLegend: options.showLegend ?? false,
-    showPoints: false,
-    areaOpacity: options.transformProfile === "compare" ? 0.55 : 0.42,
-    lineWidth: Math.max(1.25, 2 * density),
-    autoPlaceAnnotations: {
-      mobile: {
-        strategy: "callout-list",
-        maxAnnotations: options.maxAnnotations ?? 2,
-        maxCalloutItems: options.maxCalloutItems ?? 4,
-        progressiveDisclosure: true,
-        preferShortText: true,
-      },
+  return buildRecipe(
+    "area",
+    options,
+    {
+      showLegend: options.showLegend ?? false,
+      showPoints: false,
+      areaOpacity: options.transformProfile === "compare" ? 0.55 : 0.42,
+      lineWidth: Math.max(1.25, 2 * density),
+      autoPlaceAnnotations: {
+        mobile: {
+          strategy: "callout-list",
+          maxAnnotations: options.maxAnnotations ?? 2,
+          maxCalloutItems: options.maxCalloutItems ?? 4,
+          progressiveDisclosure: true,
+          preferShortText: true
+        }
+      }
     },
-  }, {
-    showAxes: options.keepAxes ?? true,
-    axisExtent: "exact",
-  })
+    {
+      showAxes: options.keepAxes ?? true,
+      axisExtent: "exact"
+    }
+  )
 }
 
 export function mobileOrdinalChartRecipe(
-  options: MobileChartFamilyRecipeOptions = {},
+  options: MobileChartFamilyRecipeOptions = {}
 ): MobileChartFamilyRecipe {
-  return buildRecipe("ordinal", options, {
-    showLegend: options.showLegend ?? false,
-    showCategoryTicks: options.keepAxes ?? true,
-    sort: options.transformProfile === "compare" ? "desc" : undefined,
-  }, {
-    showAxes: options.keepAxes ?? true,
-    axisExtent: "exact",
-  })
+  return buildRecipe(
+    "ordinal",
+    options,
+    {
+      showLegend: options.showLegend ?? false,
+      showCategoryTicks: options.keepAxes ?? true,
+      sort: options.transformProfile === "compare" ? "desc" : undefined
+    },
+    {
+      showAxes: options.keepAxes ?? true,
+      axisExtent: "exact"
+    }
+  )
 }
 
 export function mobileScatterplotRecipe(
-  options: MobileChartFamilyRecipeOptions = {},
+  options: MobileChartFamilyRecipeOptions = {}
 ): MobileChartFamilyRecipe {
   const density = densityScale(options)
-  return buildRecipe("scatter", options, {
-    showLegend: options.showLegend ?? false,
-    pointRadius: Math.max(4, Math.round(((options.targetSize ?? 44) / 8) * density)),
-    hoverRadius: Math.ceil((options.targetSize ?? 44) / 2),
-    pointOpacity: options.density === "dense" ? 0.42 : 0.68,
-    autoPlaceAnnotations: {
-      mobile: {
-        strategy: "callout-list",
-        maxAnnotations: options.maxAnnotations ?? 1,
-        maxCalloutItems: options.maxCalloutItems ?? 4,
-        progressiveDisclosure: true,
-        preferShortText: true,
-      },
+  return buildRecipe(
+    "scatter",
+    options,
+    {
+      showLegend: options.showLegend ?? false,
+      pointRadius: Math.max(
+        4,
+        Math.round(((options.targetSize ?? 44) / 8) * density)
+      ),
+      hoverRadius: Math.ceil((options.targetSize ?? 44) / 2),
+      pointOpacity: options.density === "dense" ? 0.42 : 0.68,
+      autoPlaceAnnotations: {
+        mobile: {
+          strategy: "callout-list",
+          maxAnnotations: options.maxAnnotations ?? 1,
+          maxCalloutItems: options.maxCalloutItems ?? 4,
+          progressiveDisclosure: true,
+          preferShortText: true
+        }
+      }
     },
-  }, {
-    showAxes: options.keepAxes ?? true,
-    axisExtent: "exact",
-  })
+    {
+      showAxes: options.keepAxes ?? true,
+      axisExtent: "exact"
+    }
+  )
 }
 
 export function mobileNetworkChartRecipe(
-  options: MobileChartFamilyRecipeOptions = {},
+  options: MobileChartFamilyRecipeOptions = {}
 ): MobileChartFamilyRecipe {
   const density = densityScale(options)
   return buildRecipe("network", options, {
     showLegend: options.showLegend ?? false,
     nodeSizeRange: [
       Math.max(4, Math.round(6 * density)),
-      Math.max(12, Math.round(((options.targetSize ?? 44) / 2) * density)),
+      Math.max(12, Math.round(((options.targetSize ?? 44) / 2) * density))
     ],
     showLabels: options.transformProfile === "inspect",
-    edgeOpacity: options.density === "dense" ? 0.28 : 0.44,
+    edgeOpacity: options.density === "dense" ? 0.28 : 0.44
   })
 }
 
 export function mobileGeoChartRecipe(
-  options: MobileChartFamilyRecipeOptions = {},
+  options: MobileChartFamilyRecipeOptions = {}
 ): MobileChartFamilyRecipe {
   return buildRecipe("geo", options, {
-    showLegend: options.showLegend ?? false,
+    showLegend: options.showLegend ?? false
   })
 }
 
 export function mobileSmallMultipleRecipe(
-  options: MobileChartFamilyRecipeOptions = {},
+  options: MobileChartFamilyRecipeOptions = {}
 ): MobileChartFamilyRecipe {
   return buildRecipe("small-multiple", options, {
     mobileColumns: options.mobileColumns ?? 1,
     tabletColumns: options.tabletColumns ?? 2,
     chartHeight: options.chartHeight ?? 180,
-    sharedExtent: true,
+    sharedExtent: true
   })
 }
 
 export function mobileChartFamilyRecipe(
   family: MobileChartFamily,
-  options: MobileChartFamilyRecipeOptions = {},
+  options: MobileChartFamilyRecipeOptions = {}
 ): MobileChartFamilyRecipe {
   switch (family) {
     case "line":
@@ -318,7 +356,7 @@ export function mobileBrushAlternatives(
       targetSize,
       tapToSelect: true,
       tapToLockTooltip: true,
-      standardControls: "brush" as const,
+      standardControls: "brush" as const
     },
     mobileSemantics: {
       interaction: {
@@ -326,9 +364,9 @@ export function mobileBrushAlternatives(
         alternatives: controls,
         summary:
           options.summary ??
-          "Expose brushable ranges through touch-sized controls in addition to drag gestures.",
-      },
+          "Expose brushable ranges through touch-sized controls in addition to drag gestures."
+      }
     },
-    controls,
+    controls
   }
 }

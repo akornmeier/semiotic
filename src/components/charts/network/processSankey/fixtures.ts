@@ -4,7 +4,12 @@ type EdgeTuple = readonly [string, string, string, number, number, number]
 
 function edgesFromTuples(rows: readonly EdgeTuple[]): ProcessSankeyEdge[] {
   return rows.map(([id, source, target, value, startTime, endTime]) => ({
-    id, source, target, value, startTime, endTime,
+    id,
+    source,
+    target,
+    value,
+    startTime,
+    endTime
   }))
 }
 
@@ -15,8 +20,15 @@ export const processLineageFixture: {
   edges: ProcessSankeyEdge[]
 } = {
   nodes: [
-    "topic-a", "topic-b", "parse-a", "parse-b", "join",
-    "repartition", "aggregate", "sink-a", "sink-b",
+    "topic-a",
+    "topic-b",
+    "parse-a",
+    "parse-b",
+    "join",
+    "repartition",
+    "aggregate",
+    "sink-a",
+    "sink-b"
   ].map((id) => ({ id })),
   edges: edgesFromTuples([
     ["ta-pa", "topic-a", "parse-a", 8, 0, 10],
@@ -27,8 +39,8 @@ export const processLineageFixture: {
     ["r-a", "repartition", "aggregate", 13, 42, 52],
     ["a-r", "aggregate", "repartition", 3, 56, 66],
     ["a-sa", "aggregate", "sink-a", 6, 70, 84],
-    ["a-sb", "aggregate", "sink-b", 4, 72, 88],
-  ]),
+    ["a-sb", "aggregate", "sink-b", 4, 72, 88]
+  ])
 }
 
 /** Wide hospital-flow shape with dense lanes and several long transits. */
@@ -37,8 +49,18 @@ export const processHospitalFixture: {
   edges: ProcessSankeyEdge[]
 } = {
   nodes: [
-    "ER", "Clinic", "Referral", "ICU", "Surgery", "Ward", "Imaging",
-    "Lab", "Rehab", "Skilled", "Home", "Hospice",
+    "ER",
+    "Clinic",
+    "Referral",
+    "ICU",
+    "Surgery",
+    "Ward",
+    "Imaging",
+    "Lab",
+    "Rehab",
+    "Skilled",
+    "Home",
+    "Hospice"
   ].map((id) => ({ id, xExtent: [0, 100] })),
   edges: edgesFromTuples([
     ["er-icu", "ER", "ICU", 18, 5, 38],
@@ -56,8 +78,8 @@ export const processHospitalFixture: {
     ["imaging-ward", "Imaging", "Ward", 7, 60, 69],
     ["lab-home", "Lab", "Home", 5, 66, 94],
     ["rehab-home", "Rehab", "Home", 9, 78, 98],
-    ["rehab-skilled", "Rehab", "Skilled", 4, 76, 96],
-  ]),
+    ["rehab-skilled", "Rehab", "Skilled", 4, 76, 96]
+  ])
 }
 
 /** Deterministic 60-node/200-edge stress shape for the ordering budget. */
@@ -67,7 +89,7 @@ export function processOrderingStressFixture(): {
 } {
   const nodes = Array.from({ length: 60 }, (_, i) => ({
     id: `N${i}`,
-    xExtent: [0, 100] as [number, number],
+    xExtent: [0, 100] as [number, number]
   }))
   const edges = Array.from({ length: 200 }, (_, i) => ({
     id: `E${i}`,
@@ -75,7 +97,7 @@ export function processOrderingStressFixture(): {
     target: `N${30 + ((i * 7) % 30)}`,
     value: 1 + (i % 9),
     startTime: i % 20,
-    endTime: 60 + (i % 30),
+    endTime: 60 + (i % 30)
   }))
   return { nodes, edges }
 }

@@ -4,21 +4,27 @@ import { forwardRef, useMemo } from "react"
 import StreamNetworkFrame from "../../stream/StreamNetworkFrame"
 import type {
   StreamNetworkFrameProps,
-  StreamNetworkFrameHandle,
+  StreamNetworkFrameHandle
 } from "../../stream/networkTypes"
 import type { RealtimeFrameHandle } from "../../realtime/types"
-import type { NetworkCustomLayout, NetworkLayoutSelection } from "../../stream/networkCustomLayout"
+import type {
+  NetworkCustomLayout,
+  NetworkLayoutSelection
+} from "../../stream/networkCustomLayout"
 import type { Datum } from "../shared/datumTypes"
 import type { BaseChartProps, ChartAccessor } from "../shared/types"
 import {
   renderEmptyState,
   renderLoadingState,
-  SafeRender,
+  SafeRender
 } from "../shared/withChartWrapper"
 import { useChartSelection, resolveMobileInteraction } from "../shared/hooks"
 import { useCustomChartScaffold } from "../shared/useCustomChartSetup"
 import { filterSparseArray } from "../shared/sparseArray"
-import { buildBaseMetadataProps, buildCustomBehaviorProps } from "../shared/streamPropsHelpers"
+import {
+  buildBaseMetadataProps,
+  buildCustomBehaviorProps
+} from "../shared/streamPropsHelpers"
 import type { ChartRecipe } from "../../ai/chartRecipes"
 import { normalizeTooltip, type TooltipProp } from "../../Tooltip/Tooltip"
 
@@ -71,9 +77,18 @@ export interface NetworkCustomChartProps<
    * `frameProps.legend`.
    */
   /** Additional StreamNetworkFrame props for advanced customization. */
-  frameProps?: Partial<Omit<StreamNetworkFrameProps,
-    "nodes" | "edges" | "chartType" | "size" | "customNetworkLayout" | "layoutConfig" | "layoutSelection"
-  >>
+  frameProps?: Partial<
+    Omit<
+      StreamNetworkFrameProps,
+      | "nodes"
+      | "edges"
+      | "chartType"
+      | "size"
+      | "customNetworkLayout"
+      | "layoutConfig"
+      | "layoutSelection"
+    >
+  >
 }
 
 /**
@@ -107,7 +122,10 @@ export const NetworkCustomChart = forwardRef(function NetworkCustomChart<
   TNode extends Datum = Datum,
   TEdge extends Datum = Datum,
   TConfig extends object = Record<string, unknown>
->(props: NetworkCustomChartProps<TNode, TEdge, TConfig>, ref: React.Ref<RealtimeFrameHandle>) {
+>(
+  props: NetworkCustomChartProps<TNode, TEdge, TConfig>,
+  ref: React.Ref<RealtimeFrameHandle>
+) {
   const {
     nodes,
     edges,
@@ -129,25 +147,26 @@ export const NetworkCustomChart = forwardRef(function NetworkCustomChart<
     chartId,
     annotations,
     autoPlaceAnnotations,
-    frameProps = {},
+    frameProps = {}
   } = props
 
-  const { frameRef, resolved, normalizedMargin } = useCustomChartScaffold<StreamNetworkFrameHandle>({
-    imperativeRef: ref,
-    imperativeVariant: "network",
-    margin: userMargin,
-    width: props.width,
-    height: props.height,
-    enableHover: props.enableHover,
-    title: props.title,
-    description: props.description,
-    summary: props.summary,
-    accessibleTable: props.accessibleTable,
-    mode: props.mode,
-    mobileInteraction: props.mobileInteraction,
-    mobileSemantics: props.mobileSemantics,
-    responsiveRules: props.responsiveRules,
-  })
+  const { frameRef, resolved, normalizedMargin } =
+    useCustomChartScaffold<StreamNetworkFrameHandle>({
+      imperativeRef: ref,
+      imperativeVariant: "network",
+      margin: userMargin,
+      width: props.width,
+      height: props.height,
+      enableHover: props.enableHover,
+      title: props.title,
+      description: props.description,
+      summary: props.summary,
+      accessibleTable: props.accessibleTable,
+      mode: props.mode,
+      mobileInteraction: props.mobileInteraction,
+      mobileSemantics: props.mobileSemantics,
+      responsiveRules: props.responsiveRules
+    })
 
   // `filterSparseArray(undefined)` returns the shared empty singleton, so
   // push-mode renders keep stable inputs instead of allocating a fresh [] on
@@ -157,31 +176,38 @@ export const NetworkCustomChart = forwardRef(function NetworkCustomChart<
   const safeNodes = useMemo(() => filterSparseArray(nodes), [nodes])
   const safeEdges = useMemo(() => filterSparseArray(edges), [edges])
   const boundedRows = useMemo(
-    () => (nodes === undefined && edges === undefined ? undefined : [...safeNodes, ...safeEdges]),
-    [edges, nodes, safeEdges, safeNodes],
+    () =>
+      nodes === undefined && edges === undefined
+        ? undefined
+        : [...safeNodes, ...safeEdges],
+    [edges, nodes, safeEdges, safeNodes]
   )
-  const resolvedMobileInteraction = resolveMobileInteraction(props.mobileInteraction, {
-    mode: props.mode,
-    width: resolved.width,
-    mobileSemantics: props.mobileSemantics,
-  })
+  const resolvedMobileInteraction = resolveMobileInteraction(
+    props.mobileInteraction,
+    {
+      mode: props.mode,
+      width: resolved.width,
+      mobileSemantics: props.mobileSemantics
+    }
+  )
 
   // Selection / linked-hover wiring — the custom-chart scaffold is the
   // light variant (no useChartSetup), so call useChartSelection directly,
   // exactly as the built-in network HOCs do through useNetworkChartSetup.
   // `customHoverBehavior` emits into the shared selection store on hover;
   // `activeSelectionHook` carries the consume-side predicate.
-  const { customHoverBehavior, customClickBehavior, activeSelectionHook } = useChartSelection({
-    selection,
-    linkedHover,
-    fallbackFields: typeof colorBy === "string" ? [colorBy] : [],
-    onObservation,
-    onClick,
-    chartType: "NetworkCustomChart",
-    chartId,
-    colorByField: typeof colorBy === "string" ? colorBy : undefined,
-    mobileInteraction: resolvedMobileInteraction,
-  })
+  const { customHoverBehavior, customClickBehavior, activeSelectionHook } =
+    useChartSelection({
+      selection,
+      linkedHover,
+      fallbackFields: typeof colorBy === "string" ? [colorBy] : [],
+      onObservation,
+      onClick,
+      chartType: "NetworkCustomChart",
+      chartId,
+      colorByField: typeof colorBy === "string" ? colorBy : undefined,
+      mobileInteraction: resolvedMobileInteraction
+    })
 
   // Project the shared selection into the layout context so a custom
   // layout can dim/highlight by the cross-chart selection. Memoized on
@@ -197,9 +223,22 @@ export const NetworkCustomChart = forwardRef(function NetworkCustomChart<
     [activeSelectionHook?.isActive, activeSelectionHook?.predicate]
   )
 
-  const { width, height, enableHover, title, description, summary, accessibleTable } = resolved
+  const {
+    width,
+    height,
+    enableHover,
+    title,
+    description,
+    summary,
+    accessibleTable
+  } = resolved
   const normalizedTooltip = useMemo(() => normalizeTooltip(tooltip), [tooltip])
-  const loadingEl = renderLoadingState(props.loading, width, height, props.loadingContent)
+  const loadingEl = renderLoadingState(
+    props.loading,
+    width,
+    height,
+    props.loadingContent
+  )
   const emptyEl = loadingEl
     ? null
     : renderEmptyState(boundedRows, width, height, props.emptyContent)
@@ -231,7 +270,7 @@ export const NetworkCustomChart = forwardRef(function NetworkCustomChart<
       className,
       animate: props.animate,
       maxDevicePixelRatio: props.maxDevicePixelRatio,
-      autoPlaceAnnotations,
+      autoPlaceAnnotations
     }),
     ...(tooltip === false
       ? { tooltipContent: () => null }
@@ -250,7 +289,7 @@ export const NetworkCustomChart = forwardRef(function NetworkCustomChart<
       mobileInteraction: resolvedMobileInteraction,
       customHoverBehavior,
       customClickBehavior,
-      linkedHoverInClickPredicate: false,
+      linkedHoverInClickPredicate: false
     }),
     // Consume side: the resolved predicate the layout reads as ctx.selection.
     layoutSelection,
@@ -260,11 +299,15 @@ export const NetworkCustomChart = forwardRef(function NetworkCustomChart<
     // No `showLegend` pass-through: custom layouts own color resolution,
     // so the auto-legend infrastructure can't run. Pass a real legend
     // through `frameProps.legend` if you want one.
-    ...frameProps,
+    ...frameProps
   }
 
   return (
-    <SafeRender componentName="NetworkCustomChart" width={width} height={height}>
+    <SafeRender
+      componentName="NetworkCustomChart"
+      width={width}
+      height={height}
+    >
       <StreamNetworkFrame ref={frameRef} {...streamProps} />
     </SafeRender>
   )
@@ -274,9 +317,11 @@ export const NetworkCustomChart = forwardRef(function NetworkCustomChart<
     TEdge extends Datum = Datum,
     TConfig extends object = Record<string, unknown>
   >(
-    props: NetworkCustomChartProps<TNode, TEdge, TConfig> & React.RefAttributes<RealtimeFrameHandle>
+    props: NetworkCustomChartProps<TNode, TEdge, TConfig> &
+      React.RefAttributes<RealtimeFrameHandle>
   ): React.ReactElement | null
   displayName?: string
 }
 
-;(NetworkCustomChart as { displayName?: string }).displayName = "NetworkCustomChart"
+;(NetworkCustomChart as { displayName?: string }).displayName =
+  "NetworkCustomChart"

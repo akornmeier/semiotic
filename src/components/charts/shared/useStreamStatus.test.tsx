@@ -5,8 +5,9 @@ import { useStreamStatus } from "./useStreamStatus"
 import { TooltipProvider } from "../../store/TooltipStore"
 import type { RealtimeFrameHandle } from "../../realtime/types"
 
-const wrapper = ({ children }: { children: React.ReactNode }) =>
+const wrapper = ({ children }: { children: React.ReactNode }) => (
   <TooltipProvider>{children}</TooltipProvider>
+)
 
 // Mock RealtimeFrameHandle — the wrapped ref pattern installs
 // interceptors on push/pushMany so the underlying implementation
@@ -18,7 +19,7 @@ function makeFakeHandle(): RealtimeFrameHandle {
     remove: vi.fn(() => []),
     update: vi.fn(() => []),
     clear: vi.fn(),
-    getData: vi.fn(() => []),
+    getData: vi.fn(() => [])
   } as unknown as RealtimeFrameHandle
 }
 
@@ -73,7 +74,7 @@ describe("useStreamStatus", () => {
   it("transitions to stale after staleThresholdMs without pushes", () => {
     const { result } = renderHook(
       () => useStreamStatus({ staleThresholdMs: 2000, pollIntervalMs: 500 }),
-      { wrapper },
+      { wrapper }
     )
     act(() => {
       result.current.ref.current = makeFakeHandle()
@@ -84,22 +85,30 @@ describe("useStreamStatus", () => {
     expect(result.current.status).toBe("active")
 
     // Advance past the stale threshold without further pushes.
-    act(() => { vi.advanceTimersByTime(3000) })
+    act(() => {
+      vi.advanceTimersByTime(3000)
+    })
     expect(result.current.status).toBe("stale")
   })
 
   it("transitions back to active when a push arrives after going stale", () => {
     const { result } = renderHook(
       () => useStreamStatus({ staleThresholdMs: 1000, pollIntervalMs: 250 }),
-      { wrapper },
+      { wrapper }
     )
     act(() => {
       result.current.ref.current = makeFakeHandle()
     })
-    act(() => { result.current.ref.current?.push({ x: 1 }) })
-    act(() => { vi.advanceTimersByTime(2000) })
+    act(() => {
+      result.current.ref.current?.push({ x: 1 })
+    })
+    act(() => {
+      vi.advanceTimersByTime(2000)
+    })
     expect(result.current.status).toBe("stale")
-    act(() => { result.current.ref.current?.push({ x: 2 }) })
+    act(() => {
+      result.current.ref.current?.push({ x: 2 })
+    })
     expect(result.current.status).toBe("active")
   })
 
@@ -125,9 +134,11 @@ describe("useStreamStatus", () => {
   it("status stays idle while no pushes happen (poll timer is safe)", () => {
     const { result } = renderHook(
       () => useStreamStatus({ staleThresholdMs: 500, pollIntervalMs: 100 }),
-      { wrapper },
+      { wrapper }
     )
-    act(() => { vi.advanceTimersByTime(2000) })
+    act(() => {
+      vi.advanceTimersByTime(2000)
+    })
     expect(result.current.status).toBe("idle")
   })
 
@@ -141,13 +152,21 @@ describe("useStreamStatus", () => {
     const handle = makeFakeHandle()
     const origPush = handle.push as ReturnType<typeof vi.fn>
     const { result } = renderHook(() => useStreamStatus(), { wrapper })
-    act(() => { result.current.ref.current = handle })
+    act(() => {
+      result.current.ref.current = handle
+    })
     // Reassign the same handle several times — mimics StrictMode +
     // parent re-renders that hand the same ref target back.
-    act(() => { result.current.ref.current = handle })
-    act(() => { result.current.ref.current = handle })
+    act(() => {
+      result.current.ref.current = handle
+    })
+    act(() => {
+      result.current.ref.current = handle
+    })
 
-    act(() => { result.current.ref.current?.push({ x: 1 }) })
+    act(() => {
+      result.current.ref.current?.push({ x: 1 })
+    })
     // origPush gets called exactly once per user push, regardless of
     // how many times current was reassigned. Without the guard,
     // origPush would have been wrapped three times, so the chain
@@ -170,11 +189,15 @@ describe("useStreamStatus", () => {
     const handleB = makeFakeHandle()
     const origPushA = handleA.push
     const { result } = renderHook(() => useStreamStatus(), { wrapper })
-    act(() => { result.current.ref.current = handleA })
+    act(() => {
+      result.current.ref.current = handleA
+    })
     // After wrap, handleA.push is the wrapped function (not the
     // original).
     expect(handleA.push).not.toBe(origPushA)
-    act(() => { result.current.ref.current = handleB })
+    act(() => {
+      result.current.ref.current = handleB
+    })
     // Swapping handles restores handleA.push to its original.
     expect(handleA.push).toBe(origPushA)
   })

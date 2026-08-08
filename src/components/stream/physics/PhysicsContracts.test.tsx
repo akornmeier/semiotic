@@ -16,11 +16,18 @@ import { FlippingTooltip, hasOwnChrome } from "../../Tooltip/FlippingTooltip"
 import { defaultTooltipStyle } from "../../Tooltip/Tooltip"
 import { setupCanvasMock } from "../../../test-utils/canvasMock"
 import { beforeEach, afterEach } from "vitest"
-import { GauntletChart, clampGauntletPoint, GAUNTLET_WALL } from "../../charts/physics/GauntletChart"
+import {
+  GauntletChart,
+  clampGauntletPoint,
+  GAUNTLET_WALL
+} from "../../charts/physics/GauntletChart"
 import { ProcessFlowChart } from "../../charts/physics/ProcessFlowChart"
 import { GaltonBoardChart } from "../../charts/physics/GaltonBoardChart"
 import { UnitPileChart } from "../../charts/physics/UnitPileChart"
-import { buildProcessFlowPhysics, buildGaltonBoardPhysics } from "../../charts/physics/physicsChartUtils"
+import {
+  buildProcessFlowPhysics,
+  buildGaltonBoardPhysics
+} from "../../charts/physics/physicsChartUtils"
 import { createCapacityQueueController } from "./PhysicsControllers"
 import { PhysicsPipelineStore } from "./PhysicsPipelineStore"
 import type { StreamPhysicsBodyRegionState } from "./StreamPhysicsFrame"
@@ -37,7 +44,9 @@ describe("physics contracts — corridor integrity", () => {
     ] as const) {
       const p = clampGauntletPoint(x, y, r, layout)
       expect(p.x).toBeGreaterThanOrEqual(leftMin + r)
-      expect(p.x).toBeLessThanOrEqual(layout.width - GAUNTLET_WALL.rightInset - r)
+      expect(p.x).toBeLessThanOrEqual(
+        layout.width - GAUNTLET_WALL.rightInset - r
+      )
       expect(p.y).toBeGreaterThanOrEqual(GAUNTLET_WALL.top + r)
       expect(p.y).toBeLessThanOrEqual(layout.floorY - r)
     }
@@ -46,7 +55,11 @@ describe("physics contracts — corridor integrity", () => {
 
 describe("physics contracts — tooltip chrome", () => {
   it("hasOwnChrome rejects class-only semiotic-tooltip roots", () => {
-    const node = React.createElement("div", { className: "semiotic-tooltip" }, "x")
+    const node = React.createElement(
+      "div",
+      { className: "semiotic-tooltip" },
+      "x"
+    )
     expect(hasOwnChrome(node)).toBe(false)
   })
 
@@ -87,7 +100,10 @@ describe("physics contracts — settled projection defaults", () => {
   it("GaltonBoardChart mounts a structure overlay (settled scaffold)", () => {
     const { getByTestId } = render(
       <GaltonBoardChart
-        data={[{ id: "a", value: 1 }, { id: "b", value: 2 }]}
+        data={[
+          { id: "a", value: 1 },
+          { id: "b", value: 2 }
+        ]}
         valueAccessor="value"
         size={[240, 160]}
       />

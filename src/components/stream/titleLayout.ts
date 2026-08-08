@@ -39,18 +39,22 @@ export function hasTextTitle(title: unknown): title is string {
 export function reserveFrameChromeMargin<T extends TitleMargin>(
   margin: T,
   hasTitle: boolean,
-  hasTopLegend = false,
+  hasTopLegend = false
 ): T {
   const minimumTop = hasTopLegend
-    ? hasTitle ? MIN_TITLE_TOP_LEGEND_MARGIN : MIN_TOP_LEGEND_MARGIN
-    : hasTitle ? MIN_TITLE_TOP_MARGIN : 0
+    ? hasTitle
+      ? MIN_TITLE_TOP_LEGEND_MARGIN
+      : MIN_TOP_LEGEND_MARGIN
+    : hasTitle
+      ? MIN_TITLE_TOP_MARGIN
+      : 0
   if (margin.top >= minimumTop) return margin
   return { ...margin, top: minimumTop } as T
 }
 
 export function reserveTitleMargin<T extends TitleMargin>(
   margin: T,
-  title: unknown,
+  title: unknown
 ): T {
   return reserveFrameChromeMargin(margin, hasTextTitle(title))
 }

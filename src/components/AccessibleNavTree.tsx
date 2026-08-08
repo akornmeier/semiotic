@@ -22,8 +22,15 @@ import {
  */
 
 const SR_ONLY: React.CSSProperties = {
-  position: "absolute", width: 1, height: 1, overflow: "hidden",
-  clip: "rect(0,0,0,0)", whiteSpace: "nowrap", border: 0, padding: 0, margin: -1,
+  position: "absolute",
+  width: 1,
+  height: 1,
+  overflow: "hidden",
+  clip: "rect(0,0,0,0)",
+  whiteSpace: "nowrap",
+  border: 0,
+  padding: 0,
+  margin: -1
 }
 
 export interface AccessibleNavTreeProps {
@@ -66,29 +73,52 @@ function buildParentMap(root: NavTreeNode): Map<string, NavTreeNode> {
   return parents
 }
 
-export function AccessibleNavTree({ tree, label, visible = false, className, onActiveChange, activeId: controlledActiveId, chartId, onObservation, onAnnotationActivate }: AccessibleNavTreeProps) {
+export function AccessibleNavTree({
+  tree,
+  label,
+  visible = false,
+  className,
+  onActiveChange,
+  activeId: controlledActiveId,
+  chartId,
+  onObservation,
+  onAnnotationActivate
+}: AccessibleNavTreeProps) {
   // Start with the root expanded so its direct children (axes, series) are
   // visible; deeper branches collapse until the user drills in.
-  const [expanded, setExpanded] = React.useState<Set<string>>(() => new Set([tree.id]))
-  const [internalActiveId, setInternalActiveId] = React.useState<string>(tree.id)
+  const [expanded, setExpanded] = React.useState<Set<string>>(
+    () => new Set([tree.id])
+  )
+  const [internalActiveId, setInternalActiveId] = React.useState<string>(
+    tree.id
+  )
   const isControlled = controlledActiveId !== undefined
   const activeId = isControlled ? controlledActiveId : internalActiveId
   const containerRef = React.useRef<HTMLDivElement>(null)
   const itemRefs = React.useRef<Map<string, HTMLLIElement | null>>(new Map())
-  const pushObservation = useObservationSelector((state) => state.pushObservation)
+  const pushObservation = useObservationSelector(
+    (state) => state.pushObservation
+  )
 
-  const emitObservation = React.useCallback((observation: ChartObservation) => {
-    onObservation?.(observation)
-    pushObservation?.(observation)
-  }, [onObservation, pushObservation])
+  const emitObservation = React.useCallback(
+    (observation: ChartObservation) => {
+      onObservation?.(observation)
+      pushObservation?.(observation)
+    },
+    [onObservation, pushObservation]
+  )
 
   const parentMap = React.useMemo(() => buildParentMap(tree), [tree])
-  const order = React.useMemo(() => flattenVisible(tree, expanded), [tree, expanded])
+  const order = React.useMemo(
+    () => flattenVisible(tree, expanded),
+    [tree, expanded]
+  )
 
   // If the tree changes (new data) and the (uncontrolled) active node vanished, reset.
   React.useEffect(() => {
     if (isControlled) return
-    if (!order.some((n) => n.id === internalActiveId)) setInternalActiveId(tree.id)
+    if (!order.some((n) => n.id === internalActiveId))
+      setInternalActiveId(tree.id)
   }, [order, internalActiveId, tree.id, isControlled])
 
   // Auto-expand the path to the active node so it's visible/focusable — matters
@@ -96,7 +126,10 @@ export function AccessibleNavTree({ tree, label, visible = false, className, onA
   React.useEffect(() => {
     const path: string[] = []
     let cur = parentMap.get(activeId)
-    while (cur) { path.push(cur.id); cur = parentMap.get(cur.id) }
+    while (cur) {
+      path.push(cur.id)
+      cur = parentMap.get(cur.id)
+    }
     if (path.length > 0) {
       setExpanded((s) => {
         if (path.every((id) => s.has(id))) return s
@@ -126,74 +159,104 @@ export function AccessibleNavTree({ tree, label, visible = false, className, onA
       if (kind === "focus") {
         store.record({
           type: "nav-node-focused",
-          chartId, nodeId: node.id, role: node.role, level: node.level,
-          label: node.label.length > 200 ? node.label.slice(0, 200) : node.label,
+          chartId,
+          nodeId: node.id,
+          role: node.role,
+          level: node.level,
+          label: node.label.length > 200 ? node.label.slice(0, 200) : node.label
         })
       } else {
         store.record({
           type: "nav-branch-expanded",
-          chartId, nodeId: node.id, role: node.role, level: node.level, expanded: !!expandedNext,
+          chartId,
+          nodeId: node.id,
+          role: node.role,
+          level: node.level,
+          expanded: !!expandedNext
         })
       }
     },
     [chartId]
   )
 
-  const setActive = React.useCallback((node: NavTreeNode) => {
-    // No-op when the node is already active (ArrowDown on the last item,
-    // re-clicking the active row, etc.). `onActiveChange` fires only "when the
-    // active node changes", and skipping it here also avoids redundant
-    // selection writes and double-counted reception telemetry.
-    if (node.id === activeId) return
-    if (!isControlled) setInternalActiveId(node.id)
-    onActiveChange?.(node)
-    recordNav(node, "focus")
-    if (node.datum) {
-      emitObservation({
-        type: "focus",
-        datum: node.datum,
-        inputType: "navigation-tree",
-        timestamp: Date.now(),
-        chartType: "AccessibleNavTree",
-        chartId
-      })
-    }
-  }, [onActiveChange, isControlled, recordNav, activeId, emitObservation, chartId])
-
-  const activateNode = React.useCallback((node: NavTreeNode) => {
-    if (!node.datum) return
-    if (node.role === "annotation") {
-      const annotationId = annotationStableId(node.datum)
-      onAnnotationActivate?.({
-        annotation: node.datum,
-        annotationId,
-        chartId,
-        inputType: "navigation-tree"
-      })
-      if (annotationId) {
+  const setActive = React.useCallback(
+    (node: NavTreeNode) => {
+      // No-op when the node is already active (ArrowDown on the last item,
+      // re-clicking the active row, etc.). `onActiveChange` fires only "when the
+      // active node changes", and skipping it here also avoids redundant
+      // selection writes and double-counted reception telemetry.
+      if (node.id === activeId) return
+      if (!isControlled) setInternalActiveId(node.id)
+      onActiveChange?.(node)
+      recordNav(node, "focus")
+      if (node.datum) {
         emitObservation({
-          type: "annotation-activate",
-          annotationId,
+          type: "focus",
+          datum: node.datum,
           inputType: "navigation-tree",
           timestamp: Date.now(),
           chartType: "AccessibleNavTree",
           chartId
         })
       }
-      return
-    }
-    emitObservation({
-      type: "activate",
-      datum: node.datum,
-      inputType: "navigation-tree",
-      timestamp: Date.now(),
-      chartType: "AccessibleNavTree",
+    },
+    [
+      onActiveChange,
+      isControlled,
+      recordNav,
+      activeId,
+      emitObservation,
       chartId
-    })
-  }, [chartId, emitObservation, onAnnotationActivate])
+    ]
+  )
 
-  const expand = (node: NavTreeNode) => { setExpanded((s) => new Set(s).add(node.id)); recordNav(node, "toggle", true) }
-  const collapse = (node: NavTreeNode) => { setExpanded((s) => { const n = new Set(s); n.delete(node.id); return n }); recordNav(node, "toggle", false) }
+  const activateNode = React.useCallback(
+    (node: NavTreeNode) => {
+      if (!node.datum) return
+      if (node.role === "annotation") {
+        const annotationId = annotationStableId(node.datum)
+        onAnnotationActivate?.({
+          annotation: node.datum,
+          annotationId,
+          chartId,
+          inputType: "navigation-tree"
+        })
+        if (annotationId) {
+          emitObservation({
+            type: "annotation-activate",
+            annotationId,
+            inputType: "navigation-tree",
+            timestamp: Date.now(),
+            chartType: "AccessibleNavTree",
+            chartId
+          })
+        }
+        return
+      }
+      emitObservation({
+        type: "activate",
+        datum: node.datum,
+        inputType: "navigation-tree",
+        timestamp: Date.now(),
+        chartType: "AccessibleNavTree",
+        chartId
+      })
+    },
+    [chartId, emitObservation, onAnnotationActivate]
+  )
+
+  const expand = (node: NavTreeNode) => {
+    setExpanded((s) => new Set(s).add(node.id))
+    recordNav(node, "toggle", true)
+  }
+  const collapse = (node: NavTreeNode) => {
+    setExpanded((s) => {
+      const n = new Set(s)
+      n.delete(node.id)
+      return n
+    })
+    recordNav(node, "toggle", false)
+  }
 
   const onKeyDown = (e: React.KeyboardEvent) => {
     const idx = order.findIndex((n) => n.id === activeId)
@@ -203,10 +266,18 @@ export function AccessibleNavTree({ tree, label, visible = false, className, onA
     const isOpen = expanded.has(node.id)
     let handled = true
     switch (e.key) {
-      case "ArrowDown": setActive(order[Math.min(idx + 1, order.length - 1)]); break
-      case "ArrowUp": setActive(order[Math.max(idx - 1, 0)]); break
-      case "Home": setActive(order[0]); break
-      case "End": setActive(order[order.length - 1]); break
+      case "ArrowDown":
+        setActive(order[Math.min(idx + 1, order.length - 1)])
+        break
+      case "ArrowUp":
+        setActive(order[Math.max(idx - 1, 0)])
+        break
+      case "Home":
+        setActive(order[0])
+        break
+      case "End":
+        setActive(order[order.length - 1])
+        break
       case "ArrowRight":
         if (hasChildren && !isOpen) expand(node)
         else if (hasChildren && isOpen) setActive(node.children![0])
@@ -225,12 +296,20 @@ export function AccessibleNavTree({ tree, label, visible = false, className, onA
         if (hasChildren) (isOpen ? collapse : expand)(node)
         else activateNode(node)
         break
-      default: handled = false
+      default:
+        handled = false
     }
-    if (handled) { e.preventDefault(); e.stopPropagation() }
+    if (handled) {
+      e.preventDefault()
+      e.stopPropagation()
+    }
   }
 
-  const renderNode = (node: NavTreeNode, posinset: number, setsize: number): React.ReactNode => {
+  const renderNode = (
+    node: NavTreeNode,
+    posinset: number,
+    setsize: number
+  ): React.ReactNode => {
     const hasChildren = !!node.children && node.children.length > 0
     const isOpen = expanded.has(node.id)
     return (
@@ -244,30 +323,47 @@ export function AccessibleNavTree({ tree, label, visible = false, className, onA
         aria-expanded={hasChildren ? isOpen : undefined}
         aria-selected={node.id === activeId}
         tabIndex={node.id === activeId ? 0 : -1}
-        ref={(el) => { itemRefs.current.set(node.id, el) }}
+        ref={(el) => {
+          itemRefs.current.set(node.id, el)
+        }}
         onClick={(e) => {
           e.stopPropagation()
           setActive(node)
           if (hasChildren) (isOpen ? collapse : expand)(node)
           else activateNode(node)
         }}
-        style={visible ? {
-          listStyle: "none",
-          padding: "2px 6px",
-          paddingLeft: 6 + (node.level - 1) * 16,
-          cursor: hasChildren ? "pointer" : "default",
-          fontSize: 13,
-          color: "var(--semiotic-text, currentColor)",
-          background: node.id === activeId ? "var(--semiotic-surface, var(--semiotic-grid, var(--semiotic-bg, #f0f4f8)))" : "transparent",
-          outline: "none",
-        } : undefined}
+        style={
+          visible
+            ? {
+                listStyle: "none",
+                padding: "2px 6px",
+                paddingLeft: 6 + (node.level - 1) * 16,
+                cursor: hasChildren ? "pointer" : "default",
+                fontSize: 13,
+                color: "var(--semiotic-text, currentColor)",
+                background:
+                  node.id === activeId
+                    ? "var(--semiotic-surface, var(--semiotic-grid, var(--semiotic-bg, #f0f4f8)))"
+                    : "transparent",
+                outline: "none"
+              }
+            : undefined
+        }
       >
-        <span className={`semiotic-nav-tree-label semiotic-nav-tree-${node.role}`}>
-          {visible && hasChildren ? (isOpen ? "▾ " : "▸ ") : ""}{node.label}
+        <span
+          className={`semiotic-nav-tree-label semiotic-nav-tree-${node.role}`}
+        >
+          {visible && hasChildren ? (isOpen ? "▾ " : "▸ ") : ""}
+          {node.label}
         </span>
         {hasChildren && isOpen && (
-          <ul role="group" style={visible ? { margin: 0, padding: 0 } : undefined}>
-            {node.children!.map((c, i) => renderNode(c, i + 1, node.children!.length))}
+          <ul
+            role="group"
+            style={visible ? { margin: 0, padding: 0 } : undefined}
+          >
+            {node.children!.map((c, i) =>
+              renderNode(c, i + 1, node.children!.length)
+            )}
           </ul>
         )}
       </li>
@@ -281,7 +377,11 @@ export function AccessibleNavTree({ tree, label, visible = false, className, onA
       style={visible ? undefined : SR_ONLY}
       onKeyDown={onKeyDown}
     >
-      <ul role="tree" aria-label={label || "Chart navigation"} style={visible ? { margin: 0, padding: 0 } : undefined}>
+      <ul
+        role="tree"
+        aria-label={label || "Chart navigation"}
+        style={visible ? { margin: 0, padding: 0 } : undefined}
+      >
         {renderNode(tree, 1, 1)}
       </ul>
     </div>

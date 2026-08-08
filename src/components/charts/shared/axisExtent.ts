@@ -49,7 +49,10 @@ type TickableScale<T = number | Date> = {
  * - Date-valued domain returns Date objects (preserving the shape
  *   d3-scale-time's `.ticks()` returns).
  */
-export function equidistantTicks<T extends number | Date>(scale: TickableScale<T>, count: number): T[] {
+export function equidistantTicks<T extends number | Date>(
+  scale: TickableScale<T>,
+  count: number
+): T[] {
   const domain = scale.domain()
   const lo = domain[0]
   const hi = domain[domain.length - 1]
@@ -58,9 +61,7 @@ export function equidistantTicks<T extends number | Date>(scale: TickableScale<T
   const hiVal = hi instanceof Date ? hi.getTime() : (hi as number)
 
   if (count < 2 || loVal === hiVal) {
-    return (isDate
-      ? [new Date(loVal), new Date(hiVal)]
-      : [loVal, hiVal]) as T[]
+    return (isDate ? [new Date(loVal), new Date(hiVal)] : [loVal, hiVal]) as T[]
   }
 
   const step = (hiVal - loVal) / (count - 1)
@@ -82,7 +83,7 @@ export function equidistantTicks<T extends number | Date>(scale: TickableScale<T
 export function ticksForMode<T extends number | Date>(
   scale: TickableScale<T>,
   count: number,
-  mode: AxisExtentMode | undefined,
+  mode: AxisExtentMode | undefined
 ): T[] {
   if (mode === "exact") return equidistantTicks(scale, count)
   return scale.ticks(count)

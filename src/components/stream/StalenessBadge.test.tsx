@@ -18,7 +18,9 @@ describe("StalenessBadge", () => {
   })
 
   it("honors the requested corner", () => {
-    const { container } = render(<StalenessBadge isStale position="bottom-left" />)
+    const { container } = render(
+      <StalenessBadge isStale position="bottom-left" />
+    )
     const el = container.querySelector(".stream-staleness-badge") as HTMLElement
     expect(el.style.bottom).toBe("4px")
     expect(el.style.left).toBe("4px")

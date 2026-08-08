@@ -24,7 +24,8 @@ export function refreshIdlePulse(
   pendingRef: { current: boolean }
 ): IdlePulseRefresh {
   const wasPending = pendingRef.current
-  const preservesLastGoodScene = store.lastCustomLayoutFailure?.preservedLastGoodScene === true
+  const preservesLastGoodScene =
+    store.lastCustomLayoutFailure?.preservedLastGoodScene === true
   const pending = !preservesLastGoodScene && store.hasActivePulsesAt(now)
   const changed =
     !sceneRecomputed && !preservesLastGoodScene && (pending || wasPending)

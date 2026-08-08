@@ -21,11 +21,7 @@ import {
 import { SafeRender } from "../shared/withChartWrapper"
 import { useReducedMotion } from "../../stream/useMediaPreferences"
 import { useWasHydratingFromSSR } from "../../stream/useHydration"
-import {
-  buildFormatter,
-  decorate,
-  formatSignedDelta
-} from "./formatting"
+import { buildFormatter, decorate, formatSignedDelta } from "./formatting"
 import { useTargetPresentation } from "./targetPresentation"
 import { colorForLevel, resolveThreshold } from "./thresholdSparkline"
 import type {
@@ -170,7 +166,8 @@ function useTweenedValue(
   const configuredDuration =
     typeof animate === "object" ? animate.duration : undefined
   const duration =
-    typeof configuredDuration === "number" && Number.isFinite(configuredDuration)
+    typeof configuredDuration === "number" &&
+    Number.isFinite(configuredDuration)
       ? Math.max(0, configuredDuration)
       : 300
   const easing: "linear" | "ease-out" =
@@ -611,7 +608,7 @@ const BigNumberInner = (
         style: "percent",
         maximumFractionDigits: 1,
         minimumFractionDigits: 0,
-        signDisplay: "exceptZero",
+        signDisplay: "exceptZero"
       }),
     [locale]
   )
@@ -621,7 +618,8 @@ const BigNumberInner = (
     (showDeltaPercent ?? true) &&
     comparisonValue !== 0
       ? deltaPercentFormatter.format(
-          ((effectiveValue as number) - comparisonValue) / Math.abs(comparisonValue)
+          ((effectiveValue as number) - comparisonValue) /
+            Math.abs(comparisonValue)
         )
       : null
 
@@ -787,16 +785,12 @@ const BigNumberInner = (
     `semiotic-bignumber--level-${level}`,
     `semiotic-bignumber--sentiment-${sentiment}`,
     stale ? "semiotic-bignumber--stale" : null,
-    className,
+    className
   ]
     .filter(Boolean)
     .join(" ")
   const sentimentSuffix =
-    sentiment === "positive"
-      ? "up"
-      : sentiment === "negative"
-        ? "down"
-        : "flat"
+    sentiment === "positive" ? "up" : sentiment === "negative" ? "down" : "flat"
 
   // ── Loading + empty ──────────────────────────────────────────────
   if (loading) {
@@ -1027,7 +1021,9 @@ const BigNumberInner = (
                     </span>
                     <span className="semiotic-bignumber__target-value">
                       of {targetPresentation.formattedValue}
-                      {targetPresentation.label ? ` ${targetPresentation.label}` : ""}
+                      {targetPresentation.label
+                        ? ` ${targetPresentation.label}`
+                        : ""}
                     </span>
                   </span>
                 ) : null}

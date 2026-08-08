@@ -8,7 +8,11 @@ import type {
   NetworkGlyphNode,
   NetworkBezierEdge
 } from "./networkTypes"
-import { hitTestRect as sharedHitTestRect, normalizeAngle, getHitRadius } from "./hitTestUtils"
+import {
+  hitTestRect as sharedHitTestRect,
+  normalizeAngle,
+  getHitRadius
+} from "./hitTestUtils"
 import { symbolRadius } from "./symbolPath"
 import { glyphHitGeometry } from "./glyphDef"
 import { findHitPointInQuadtree } from "./quadtreeHitTest"
@@ -50,11 +54,23 @@ export function findNearestNetworkNode(
   // the scan below then skips circle nodes (the quadtree visit is authoritative).
   if (nodeQuadtree) {
     const hit = findHitPointInQuadtree(
-      nodeQuadtree, px, py, maxDistance, maxNodeRadius,
-      (n) => n.cx, (n) => n.cy, (n) => n.r
+      nodeQuadtree,
+      px,
+      py,
+      maxDistance,
+      maxNodeRadius,
+      (n) => n.cx,
+      (n) => n.cy,
+      (n) => n.r
     )
     if (hit) {
-      bestNode = { type: "node", datum: hit.node.datum, x: hit.node.cx, y: hit.node.cy, distance: hit.distance }
+      bestNode = {
+        type: "node",
+        datum: hit.node.datum,
+        x: hit.node.cx,
+        y: hit.node.cy,
+        distance: hit.distance
+      }
       bestDist = hit.distance
     }
   }
@@ -227,9 +243,10 @@ function hitTestArc(
   const start = normalizeAngle(node.startAngle)
   const end = normalizeAngle(node.endAngle)
 
-  const inArc = start <= end
-    ? angle >= start && angle <= end
-    : angle >= start || angle <= end
+  const inArc =
+    start <= end
+      ? angle >= start && angle <= end
+      : angle >= start || angle <= end
 
   if (inArc) {
     const midAngle = (node.startAngle + node.endAngle) / 2
@@ -266,9 +283,11 @@ function getHitContext(): CanvasRenderingContext2D | null {
  * actually changes — Path2D parsing is the dominant cost in network hit
  * testing for large sankey/chord scenes.
  */
-function getEdgePath2D(
-  edge: { pathD: string; _cachedPath2D?: Path2D; _cachedPath2DSource?: string }
-): Path2D | null {
+function getEdgePath2D(edge: {
+  pathD: string
+  _cachedPath2D?: Path2D
+  _cachedPath2DSource?: string
+}): Path2D | null {
   if (edge._cachedPath2D && edge._cachedPath2DSource === edge.pathD) {
     return edge._cachedPath2D
   }
@@ -358,7 +377,14 @@ function hitTestBezierEdge(
 }
 
 function hitTestLineEdge(
-  edge: { type: "line"; x1: number; y1: number; x2: number; y2: number; datum: SceneDatum },
+  edge: {
+    type: "line"
+    x1: number
+    y1: number
+    x2: number
+    y2: number
+    datum: SceneDatum
+  },
   px: number,
   py: number
 ): NetworkHitResult | null {
@@ -391,7 +417,12 @@ function hitTestLineEdge(
 }
 
 function hitTestPathEdge(
-  edge: { pathD: string; datum: SceneDatum; _cachedPath2D?: Path2D; _cachedPath2DSource?: string },
+  edge: {
+    pathD: string
+    datum: SceneDatum
+    _cachedPath2D?: Path2D
+    _cachedPath2DSource?: string
+  },
   px: number,
   py: number
 ): NetworkHitResult | null {

@@ -6,7 +6,9 @@ import type { Datum } from "../charts/shared/datumTypes"
  * consistently accept either form, so this collapses the type-check at
  * the boundary and lets the layout body call a single function.
  */
-export function resolveAccessor<T = unknown>(a: string | ((d: Datum) => T)): (d: Datum) => T {
+export function resolveAccessor<T = unknown>(
+  a: string | ((d: Datum) => T)
+): (d: Datum) => T {
   if (typeof a === "function") return a
   return (d: Datum) => d[a] as T
 }
@@ -66,7 +68,10 @@ export function unwrapDatum<T = Datum>(value: unknown): T | null {
  * ordering for deterministic layout. Several recipes re-declared this; it lives
  * here once.
  */
-export function groupBy<T>(items: readonly T[], key: (item: T) => string): Map<string, T[]> {
+export function groupBy<T>(
+  items: readonly T[],
+  key: (item: T) => string
+): Map<string, T[]> {
   const out = new Map<string, T[]>()
   for (const item of items) {
     const k = key(item)
@@ -96,9 +101,13 @@ export function groupBy<T>(items: readonly T[], key: (item: T) => string): Map<s
  * prototype-pollution invariant is enforced in one place rather than
  * scattered across each recipe's inner loops.
  */
-export function createSafeDatum(populate: (set: (key: string, value: unknown) => void) => void): Datum {
+export function createSafeDatum(
+  populate: (set: (key: string, value: unknown) => void) => void
+): Datum {
   const out = Object.create(null) as Datum
-  populate((key, value) => { out[key] = value })
+  populate((key, value) => {
+    out[key] = value
+  })
   return out
 }
 
@@ -117,12 +126,16 @@ export type HighlightMatch =
  * array). A nullish/empty `highlight` matches everything — the "no highlight
  * active" case. Several recipes hand-rolled this exact field/value loop.
  */
-export function matchesHighlight(datum: Datum, highlight: HighlightMatch | null | undefined): boolean {
+export function matchesHighlight(
+  datum: Datum,
+  highlight: HighlightMatch | null | undefined
+): boolean {
   if (!highlight) return true
   const list = Array.isArray(highlight) ? highlight : [highlight]
   const rec = datum as Record<string, unknown>
   for (const h of list) {
-    if (h.value != null && String(rec[h.field]) !== String(h.value)) return false
+    if (h.value != null && String(rec[h.field]) !== String(h.value))
+      return false
   }
   return true
 }
@@ -159,8 +172,12 @@ export function dimFor(datum: Datum, opts: DimOptions = {}): number {
   const baseOpacity = opts.baseOpacity ?? 1
   const cueActive = !!(opts.highlight || opts.predicate)
   if (!cueActive) return baseOpacity
-  const lit = matchesHighlight(datum, opts.highlight) && (!opts.predicate || opts.predicate(datum))
-  return lit ? Math.min(1, baseOpacity + (opts.brighten ?? 0)) : opts.dimOpacity ?? 0.16
+  const lit =
+    matchesHighlight(datum, opts.highlight) &&
+    (!opts.predicate || opts.predicate(datum))
+  return lit
+    ? Math.min(1, baseOpacity + (opts.brighten ?? 0))
+    : (opts.dimOpacity ?? 0.16)
 }
 
 /**
@@ -170,7 +187,9 @@ export function dimFor(datum: Datum, opts: DimOptions = {}): number {
  * re-style or a returning resize reuses a cached layout instead of recomputing it.
  * Pairs with {@link LayoutCache}.
  */
-export function signatureKey(parts: ReadonlyArray<string | number | boolean | null | undefined>): string {
+export function signatureKey(
+  parts: ReadonlyArray<string | number | boolean | null | undefined>
+): string {
   return parts.join("|")
 }
 
@@ -226,14 +245,19 @@ export class LayoutCache<V> {
  * each direction travels. Pure / SSR-safe — no DOM. Build once per base color
  * (it captures two interpolators) and call per datum.
  */
-export function makeShade(baseColor: string, strength = 0.72): (t: number) => string {
+export function makeShade(
+  baseColor: string,
+  strength = 0.72
+): (t: number) => string {
   const toWhite = interpolateLab(baseColor, "#ffffff")
   const toBlack = interpolateLab(baseColor, "#000000")
   const base = interpolateLab(baseColor, baseColor)(0)
   return (t: number) => {
     const c = t < 0 ? 0 : t > 1 ? 1 : t
     if (c === 0.5) return base
-    return c < 0.5 ? toWhite((0.5 - c) * 2 * strength) : toBlack((c - 0.5) * 2 * strength)
+    return c < 0.5
+      ? toWhite((0.5 - c) * 2 * strength)
+      : toBlack((c - 0.5) * 2 * strength)
   }
 }
 
@@ -253,7 +277,12 @@ export function datumFromFields(fields: Record<string, unknown>): Datum {
 /** A stable, URL/key-safe id from an arbitrary label — for keyed overlays and
  *  transition identity (`"Extra Boba" → "extra-boba"`). */
 export function stableGlyphId(value: string): string {
-  return value.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "item"
+  return (
+    value
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-|-$/g, "") || "item"
+  )
 }
 
 /** Clamp `value` into `[min, max]`. The one-liner every layout re-declares to
@@ -288,7 +317,13 @@ export function mean(values: readonly number[]): number {
 export function withAlpha(color: string, alpha: number): string {
   const a = clamp(alpha, 0, 1)
   const hex = color.trim().replace(/^#/, "")
-  const expand = hex.length === 3 ? hex.split("").map((c) => c + c).join("") : hex
+  const expand =
+    hex.length === 3
+      ? hex
+          .split("")
+          .map((c) => c + c)
+          .join("")
+      : hex
   if (!/^[0-9a-fA-F]{6}$/.test(expand)) return color
   const r = parseInt(expand.slice(0, 2), 16)
   const g = parseInt(expand.slice(2, 4), 16)

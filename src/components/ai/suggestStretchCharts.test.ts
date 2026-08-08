@@ -5,24 +5,38 @@ import type { AudienceProfile } from "./audienceProfile"
 
 const satisfactionByCohort = Array.from({ length: 150 }, (_, i) => ({
   respondent: i + 1,
-  satisfaction: Math.max(1, Math.min(10, 6 + Math.sin(i / 7) * 2 + Math.random() * 3 - 1)),
-  cohort: ["Beta", "GA", "Enterprise"][i % 3],
+  satisfaction: Math.max(
+    1,
+    Math.min(10, 6 + Math.sin(i / 7) * 2 + Math.random() * 3 - 1)
+  ),
+  cohort: ["Beta", "GA", "Enterprise"][i % 3]
 }))
 
 const productSales = [
   { product: "A", units: 30 },
   { product: "B", units: 50 },
   { product: "C", units: 20 },
-  { product: "D", units: 45 },
+  { product: "D", units: 45 }
 ]
 
 const executiveAudience: AudienceProfile = {
   name: "Exec",
-  familiarity: { BarChart: 5, LineChart: 5, PieChart: 5, BoxPlot: 2, ViolinPlot: 1, SwarmPlot: 1 },
-  targets: {
-    BoxPlot: { direction: "increase", weight: 2, reason: "growing distribution literacy" },
+  familiarity: {
+    BarChart: 5,
+    LineChart: 5,
+    PieChart: 5,
+    BoxPlot: 2,
+    ViolinPlot: 1,
+    SwarmPlot: 1
   },
-  exposureLevel: 1,
+  targets: {
+    BoxPlot: {
+      direction: "increase",
+      weight: 2,
+      reason: "growing distribution literacy"
+    }
+  },
+  exposureLevel: 1
 }
 
 describe("suggestStretchCharts", () => {
@@ -34,7 +48,7 @@ describe("suggestStretchCharts", () => {
   it("surfaces audience-targeted increase charts as stretches", () => {
     const result = suggestStretchCharts(satisfactionByCohort, {
       audience: executiveAudience,
-      intent: "compare-categories",
+      intent: "compare-categories"
     })
     expect(result.some((s) => s.suggestion.component === "BoxPlot")).toBe(true)
   })
@@ -42,7 +56,7 @@ describe("suggestStretchCharts", () => {
   it("each stretch carries a non-empty rationale", () => {
     const result = suggestStretchCharts(satisfactionByCohort, {
       audience: executiveAudience,
-      intent: "compare-categories",
+      intent: "compare-categories"
     })
     for (const s of result) {
       expect(s.rationale.length).toBeGreaterThan(0)
@@ -52,7 +66,7 @@ describe("suggestStretchCharts", () => {
   it("uses target reason verbatim when one is provided", () => {
     const result = suggestStretchCharts(satisfactionByCohort, {
       audience: executiveAudience,
-      intent: "compare-categories",
+      intent: "compare-categories"
     })
     const boxStretch = result.find((s) => s.suggestion.component === "BoxPlot")
     expect(boxStretch?.rationale).toContain("growing distribution literacy")
@@ -61,19 +75,23 @@ describe("suggestStretchCharts", () => {
   it("respects the familiarity ceiling — never recommends a chart the audience already knows", () => {
     const result = suggestStretchCharts(productSales, {
       audience: executiveAudience,
-      intent: "rank",
+      intent: "rank"
     })
     // BarChart is familiarity 5; should never appear as a stretch
-    expect(result.some((s) => s.suggestion.component === "BarChart")).toBe(false)
+    expect(result.some((s) => s.suggestion.component === "BarChart")).toBe(
+      false
+    )
   })
 
   it("does not return charts that fail the fits gate", () => {
     // 4-row product data can't fit ViolinPlot/RidgelinePlot
     const result = suggestStretchCharts(productSales, {
       audience: executiveAudience,
-      intent: "rank",
+      intent: "rank"
     })
-    expect(result.some((s) => s.suggestion.component === "RidgelinePlot")).toBe(false)
+    expect(result.some((s) => s.suggestion.component === "RidgelinePlot")).toBe(
+      false
+    )
   })
 
   it("widens the ceiling at exposureLevel 2", () => {
@@ -81,24 +99,26 @@ describe("suggestStretchCharts", () => {
     const audience: AudienceProfile = {
       ...executiveAudience,
       familiarity: { ...executiveAudience.familiarity, Scatterplot: 3 },
-      exposureLevel: 2,
+      exposureLevel: 2
     }
     const dataWith2Numerics = Array.from({ length: 30 }, () => ({
       x: Math.random() * 100,
-      y: Math.random() * 100,
+      y: Math.random() * 100
     }))
     const result = suggestStretchCharts(dataWith2Numerics, {
       audience,
-      intent: "correlation",
+      intent: "correlation"
     })
-    expect(result.some((s) => s.suggestion.component === "Scatterplot")).toBe(true)
+    expect(result.some((s) => s.suggestion.component === "Scatterplot")).toBe(
+      true
+    )
   })
 })
 
 describe("suggestDashboard × stretchPanels", () => {
   it("includes stretchPanels when audience has exposureLevel >= 1", () => {
     const dashboard = suggestDashboard(satisfactionByCohort, {
-      audience: executiveAudience,
+      audience: executiveAudience
     })
     expect(dashboard.stretchPanels.length).toBeGreaterThan(0)
   })
@@ -116,9 +136,11 @@ describe("suggestDashboard × stretchPanels", () => {
 
   it("stretchPanels do not duplicate main panels", () => {
     const dashboard = suggestDashboard(satisfactionByCohort, {
-      audience: executiveAudience,
+      audience: executiveAudience
     })
-    const panelComponents = new Set(dashboard.panels.map((p) => p.suggestion.component))
+    const panelComponents = new Set(
+      dashboard.panels.map((p) => p.suggestion.component)
+    )
     for (const stretch of dashboard.stretchPanels) {
       expect(panelComponents.has(stretch.suggestion.component)).toBe(false)
     }

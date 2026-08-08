@@ -18,11 +18,13 @@ function ingestBounded(store: PipelineStore, data: Datum[]) {
 
 describe("PipelineStore — Resize Remap", () => {
   it("does full rebuild on first computeScene", () => {
-    const store = new PipelineStore(makeConfig({
-      chartType: "scatter",
-      xAccessor: "x",
-      yAccessor: "y"
-    }))
+    const store = new PipelineStore(
+      makeConfig({
+        chartType: "scatter",
+        xAccessor: "x",
+        yAccessor: "y"
+      })
+    )
     ingestBounded(store, [
       { x: 1, y: 2 },
       { x: 3, y: 4 },
@@ -38,11 +40,13 @@ describe("PipelineStore — Resize Remap", () => {
   })
 
   it("remaps coordinates on resize without data change", () => {
-    const store = new PipelineStore(makeConfig({
-      chartType: "scatter",
-      xAccessor: "x",
-      yAccessor: "y"
-    }))
+    const store = new PipelineStore(
+      makeConfig({
+        chartType: "scatter",
+        xAccessor: "x",
+        yAccessor: "y"
+      })
+    )
     ingestBounded(store, [
       { x: 0, y: 0 },
       { x: 10, y: 10 }
@@ -50,17 +54,21 @@ describe("PipelineStore — Resize Remap", () => {
 
     // First build at 200x100
     store.computeScene({ width: 200, height: 100 })
-    const firstScene = store.scene.map(n => {
-      if (n.type === "point") return { x: n.x, y: n.y }
-      return null
-    }).filter(Boolean)
+    const firstScene = store.scene
+      .map((n) => {
+        if (n.type === "point") return { x: n.x, y: n.y }
+        return null
+      })
+      .filter(Boolean)
 
     // Resize to 400x200 (2x)
     store.computeScene({ width: 400, height: 200 })
-    const secondScene = store.scene.map(n => {
-      if (n.type === "point") return { x: n.x, y: n.y }
-      return null
-    }).filter(Boolean)
+    const secondScene = store.scene
+      .map((n) => {
+        if (n.type === "point") return { x: n.x, y: n.y }
+        return null
+      })
+      .filter(Boolean)
 
     // Coordinates should scale proportionally
     for (let i = 0; i < firstScene.length; i++) {
@@ -70,11 +78,13 @@ describe("PipelineStore — Resize Remap", () => {
   })
 
   it("remaps line paths on resize", () => {
-    const store = new PipelineStore(makeConfig({
-      chartType: "line",
-      xAccessor: "x",
-      yAccessor: "y"
-    }))
+    const store = new PipelineStore(
+      makeConfig({
+        chartType: "line",
+        xAccessor: "x",
+        yAccessor: "y"
+      })
+    )
     ingestBounded(store, [
       { x: 0, y: 0 },
       { x: 5, y: 5 },
@@ -82,15 +92,14 @@ describe("PipelineStore — Resize Remap", () => {
     ])
 
     store.computeScene({ width: 100, height: 100 })
-    const lineNode = store.scene.find(n => n.type === "line")
+    const lineNode = store.scene.find((n) => n.type === "line")
     expect(lineNode).toBeDefined()
-    const origPath = lineNode!.type === "line"
-      ? lineNode!.path.map(p => [...p])
-      : []
+    const origPath =
+      lineNode!.type === "line" ? lineNode!.path.map((p) => [...p]) : []
 
     // Resize to 200x50
     store.computeScene({ width: 200, height: 50 })
-    const resizedNode = store.scene.find(n => n.type === "line")
+    const resizedNode = store.scene.find((n) => n.type === "line")
     expect(resizedNode).toBeDefined()
     if (resizedNode!.type === "line") {
       for (let i = 0; i < origPath.length; i++) {
@@ -101,70 +110,109 @@ describe("PipelineStore — Resize Remap", () => {
   })
 
   it("remaps semantic area stroke bands with the curved path", () => {
-    const store = new PipelineStore(makeConfig({
-      chartType: "area",
-      xAccessor: "x",
-      yAccessor: "y",
-      yExtent: [0, 100],
-      semanticLineStops: [
-        { offset: 0.5, color: "#warning" },
-        { offset: 0.8, color: "#critical" },
-      ],
-    }))
+    const store = new PipelineStore(
+      makeConfig({
+        chartType: "area",
+        xAccessor: "x",
+        yAccessor: "y",
+        yExtent: [0, 100],
+        semanticLineStops: [
+          { offset: 0.5, color: "#warning" },
+          { offset: 0.8, color: "#critical" }
+        ]
+      })
+    )
     ingestBounded(store, [
       { x: 0, y: 20 },
       { x: 5, y: 60 },
-      { x: 10, y: 90 },
+      { x: 10, y: 90 }
     ])
 
     store.computeScene({ width: 100, height: 100 })
-    const area = store.scene.find(n => n.type === "area")
-    const initialBands = area?.type === "area" ? area.strokeColorBands : undefined
-    expect(initialBands?.map((band) => band.color)).toEqual([undefined, "#warning", "#critical"])
+    const area = store.scene.find((n) => n.type === "area")
+    const initialBands =
+      area?.type === "area" ? area.strokeColorBands : undefined
+    expect(initialBands?.map((band) => band.color)).toEqual([
+      undefined,
+      "#warning",
+      "#critical"
+    ])
     expect(initialBands?.map((band) => band.y)).toEqual(
-      expect.arrayContaining([expect.closeTo(50), expect.closeTo(20), expect.closeTo(0)]),
+      expect.arrayContaining([
+        expect.closeTo(50),
+        expect.closeTo(20),
+        expect.closeTo(0)
+      ])
     )
     expect(initialBands?.map((band) => band.height)).toEqual(
-      expect.arrayContaining([expect.closeTo(50), expect.closeTo(30), expect.closeTo(20)]),
+      expect.arrayContaining([
+        expect.closeTo(50),
+        expect.closeTo(30),
+        expect.closeTo(20)
+      ])
     )
 
     store.computeScene({ width: 200, height: 200 })
-    const resized = store.scene.find(n => n.type === "area")
-    const resizedBands = resized?.type === "area" ? resized.strokeColorBands : undefined
-    expect(resizedBands?.map((band) => band.color)).toEqual([undefined, "#warning", "#critical"])
+    const resized = store.scene.find((n) => n.type === "area")
+    const resizedBands =
+      resized?.type === "area" ? resized.strokeColorBands : undefined
+    expect(resizedBands?.map((band) => band.color)).toEqual([
+      undefined,
+      "#warning",
+      "#critical"
+    ])
     expect(resizedBands?.map((band) => band.y)).toEqual(
-      expect.arrayContaining([expect.closeTo(100), expect.closeTo(40), expect.closeTo(0)]),
+      expect.arrayContaining([
+        expect.closeTo(100),
+        expect.closeTo(40),
+        expect.closeTo(0)
+      ])
     )
     expect(resizedBands?.map((band) => band.height)).toEqual(
-      expect.arrayContaining([expect.closeTo(100), expect.closeTo(60), expect.closeTo(40)]),
+      expect.arrayContaining([
+        expect.closeTo(100),
+        expect.closeTo(60),
+        expect.closeTo(40)
+      ])
     )
   })
 
   it("does full rebuild after new data ingestion", () => {
-    const store = new PipelineStore(makeConfig({
-      chartType: "scatter",
-      xAccessor: "x",
-      yAccessor: "y"
-    }))
+    const store = new PipelineStore(
+      makeConfig({
+        chartType: "scatter",
+        xAccessor: "x",
+        yAccessor: "y"
+      })
+    )
     ingestBounded(store, [{ x: 1, y: 1 }])
     store.computeScene({ width: 100, height: 100 })
 
     // Ingest new data — should trigger full rebuild
-    ingestBounded(store, [{ x: 1, y: 1 }, { x: 2, y: 2 }, { x: 3, y: 3 }])
+    ingestBounded(store, [
+      { x: 1, y: 1 },
+      { x: 2, y: 2 },
+      { x: 3, y: 3 }
+    ])
     store.computeScene({ width: 100, height: 100 })
 
     // Should have 3 points now
-    const points = store.scene.filter(n => n.type === "point")
+    const points = store.scene.filter((n) => n.type === "point")
     expect(points.length).toBe(3)
   })
 
   it("does full rebuild after config update", () => {
-    const store = new PipelineStore(makeConfig({
-      chartType: "scatter",
-      xAccessor: "x",
-      yAccessor: "y"
-    }))
-    ingestBounded(store, [{ x: 1, y: 1 }, { x: 5, y: 5 }])
+    const store = new PipelineStore(
+      makeConfig({
+        chartType: "scatter",
+        xAccessor: "x",
+        yAccessor: "y"
+      })
+    )
+    ingestBounded(store, [
+      { x: 1, y: 1 },
+      { x: 5, y: 5 }
+    ])
     store.computeScene({ width: 100, height: 100 })
 
     // Update config — should force full rebuild even with same layout
@@ -176,12 +224,17 @@ describe("PipelineStore — Resize Remap", () => {
   })
 
   it("updates scales on remap", () => {
-    const store = new PipelineStore(makeConfig({
-      chartType: "line",
-      xAccessor: "x",
-      yAccessor: "y"
-    }))
-    ingestBounded(store, [{ x: 0, y: 0 }, { x: 10, y: 10 }])
+    const store = new PipelineStore(
+      makeConfig({
+        chartType: "line",
+        xAccessor: "x",
+        yAccessor: "y"
+      })
+    )
+    ingestBounded(store, [
+      { x: 0, y: 0 },
+      { x: 10, y: 10 }
+    ])
 
     store.computeScene({ width: 100, height: 100 })
     const origXRange = store.scales!.x.range()
@@ -194,19 +247,24 @@ describe("PipelineStore — Resize Remap", () => {
   })
 
   it("does full rebuild after clear", () => {
-    const store = new PipelineStore(makeConfig({
-      chartType: "scatter",
-      xAccessor: "x",
-      yAccessor: "y"
-    }))
+    const store = new PipelineStore(
+      makeConfig({
+        chartType: "scatter",
+        xAccessor: "x",
+        yAccessor: "y"
+      })
+    )
     ingestBounded(store, [{ x: 1, y: 1 }])
     store.computeScene({ width: 100, height: 100 })
 
     store.clear()
-    ingestBounded(store, [{ x: 2, y: 2 }, { x: 3, y: 3 }])
+    ingestBounded(store, [
+      { x: 2, y: 2 },
+      { x: 3, y: 3 }
+    ])
     store.computeScene({ width: 100, height: 100 })
 
-    const points = store.scene.filter(n => n.type === "point")
+    const points = store.scene.filter((n) => n.type === "point")
     expect(points.length).toBe(2)
   })
 })

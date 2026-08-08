@@ -5,7 +5,7 @@ import { resolveCanvasFill } from "./canvasRenderHelpers"
 import {
   drawGlyphParts,
   glyphFractionClipRect,
-  glyphPlacement,
+  glyphPlacement
 } from "../glyphDef"
 
 /**
@@ -43,7 +43,8 @@ function paintGlyph(
     return typeof resolved === "string" ? resolved : paint
   }
   const color =
-    node.color ?? (typeof node.style.fill === "string" ? node.style.fill : undefined)
+    node.color ??
+    (typeof node.style.fill === "string" ? node.style.fill : undefined)
 
   ctx.save()
   ctx.translate(x, y)

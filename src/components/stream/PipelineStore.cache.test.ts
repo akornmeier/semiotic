@@ -20,7 +20,9 @@ type PipelineStoreClassInternals = {
 }
 
 function resolveGroupColor(store: PipelineStore, group: string): string | null {
-  return (store as unknown as PipelineStoreColorCacheInternals).resolveGroupColor(group)
+  return (
+    store as unknown as PipelineStoreColorCacheInternals
+  ).resolveGroupColor(group)
 }
 
 function makeStore(overrides: Datum = {}) {
@@ -32,7 +34,7 @@ function makeStore(overrides: Datum = {}) {
     windowMode: "sliding" as const,
     arrowOfTime: "right",
     extentPadding: 0,
-    ...overrides,
+    ...overrides
   })
 }
 
@@ -42,15 +44,21 @@ function setData(store: PipelineStore, data: Datum[]) {
 }
 
 function pointNodes(store: PipelineStore): PointSceneNode[] {
-  return store.scene.filter((node): node is PointSceneNode => node.type === "point")
+  return store.scene.filter(
+    (node): node is PointSceneNode => node.type === "point"
+  )
 }
 
 function heatcellNodes(store: PipelineStore): HeatcellSceneNode[] {
-  return store.scene.filter((node): node is HeatcellSceneNode => node.type === "heatcell")
+  return store.scene.filter(
+    (node): node is HeatcellSceneNode => node.type === "heatcell"
+  )
 }
 
 function rectNodes(store: PipelineStore): RectSceneNode[] {
-  return store.scene.filter((node): node is RectSceneNode => node.type === "rect")
+  return store.scene.filter(
+    (node): node is RectSceneNode => node.type === "rect"
+  )
 }
 
 // ── Color resolution via scene ───────────────────────────────────────────
@@ -59,12 +67,12 @@ describe("resolveGroupColor after data changes", () => {
   it("assigns distinct colors per group", () => {
     const store = makeStore({
       colorAccessor: "group",
-      colorScheme: ["red", "blue", "green"],
+      colorScheme: ["red", "blue", "green"]
     })
     setData(store, [
       { x: 1, y: 10, group: "A" },
       { x: 2, y: 20, group: "B" },
-      { x: 3, y: 30, group: "C" },
+      { x: 3, y: 30, group: "C" }
     ])
     store.computeScene({ width: 400, height: 300 })
 
@@ -83,11 +91,11 @@ describe("resolveGroupColor after data changes", () => {
   it("clear resets group color map", () => {
     const store = makeStore({
       colorAccessor: "group",
-      colorScheme: ["red", "blue"],
+      colorScheme: ["red", "blue"]
     })
     setData(store, [
       { x: 1, y: 10, group: "A" },
-      { x: 2, y: 20, group: "B" },
+      { x: 2, y: 20, group: "B" }
     ])
     store.computeScene({ width: 400, height: 300 })
     expect(resolveGroupColor(store, "A")).toBeDefined()
@@ -95,7 +103,7 @@ describe("resolveGroupColor after data changes", () => {
     store.clear()
     setData(store, [
       { x: 1, y: 10, group: "X" },
-      { x: 2, y: 20, group: "Y" },
+      { x: 2, y: 20, group: "Y" }
     ])
     store.computeScene({ width: 400, height: 300 })
 
@@ -110,9 +118,9 @@ describe("resolveGroupColor after data changes", () => {
   it("uses a monotonic counter for palette indexing (stable across lookups)", () => {
     // Palette length 2 makes the counter/size distinction observable.
     const store = makeStore({ colorScheme: ["red", "blue"] })
-    expect(resolveGroupColor(store, "A")).toBe("red")   // counter 0 → red
-    expect(resolveGroupColor(store, "B")).toBe("blue")  // counter 1 → blue
-    expect(resolveGroupColor(store, "C")).toBe("red")   // counter 2 → red
+    expect(resolveGroupColor(store, "A")).toBe("red") // counter 0 → red
+    expect(resolveGroupColor(store, "B")).toBe("blue") // counter 1 → blue
+    expect(resolveGroupColor(store, "C")).toBe("red") // counter 2 → red
 
     // Re-querying existing groups doesn't increment the counter or mutate colors.
     expect(resolveGroupColor(store, "A")).toBe("red")
@@ -124,8 +132,8 @@ describe("resolveGroupColor after data changes", () => {
     // Empty user-supplied palette + empty theme palette — before the guard this indexed
     // `palette[NaN]` and stored `undefined` in _groupColorMap, corrupting later reads.
     const store = makeStore({
-      colorScheme: [],           // empty user scheme
-      themeCategorical: [],      // empty theme palette
+      colorScheme: [], // empty user scheme
+      themeCategorical: [] // empty theme palette
     })
     const color = resolveGroupColor(store, "A")
     expect(color).toBeTruthy()
@@ -134,20 +142,25 @@ describe("resolveGroupColor after data changes", () => {
 
   it("FIFO-evicts the oldest entry past GROUP_COLOR_MAP_CAP", () => {
     const store = makeStore({
-      colorScheme: ["c0", "c1", "c2", "c3", "c4", "c5", "c6", "c7", "c8", "c9"],
+      colorScheme: ["c0", "c1", "c2", "c3", "c4", "c5", "c6", "c7", "c8", "c9"]
     })
-    const cap = (PipelineStore as unknown as PipelineStoreClassInternals).GROUP_COLOR_MAP_CAP
+    const cap = (PipelineStore as unknown as PipelineStoreClassInternals)
+      .GROUP_COLOR_MAP_CAP
     const total = cap + Math.floor(cap / 2)
     // Push well past the configured cap — prevents unbounded growth on streams with unique group IDs.
     for (let i = 0; i < total; i++) {
       resolveGroupColor(store, `g${i}`)
     }
     // Internal map bounded by the cap.
-    expect((store as unknown as PipelineStoreColorCacheInternals)._groupColorMap.size).toBeLessThanOrEqual(cap)
+    expect(
+      (store as unknown as PipelineStoreColorCacheInternals)._groupColorMap.size
+    ).toBeLessThanOrEqual(cap)
 
     // The most-recent group is still resolvable and holds its monotonically-assigned palette slot
     // (counter was `total - 1` at the time of that group's insertion).
-    expect(resolveGroupColor(store, `g${total - 1}`)).toBe(`c${(total - 1) % 10}`)
+    expect(resolveGroupColor(store, `g${total - 1}`)).toBe(
+      `c${(total - 1) % 10}`
+    )
 
     // A previously-evicted group re-appearing gets a fresh palette slot off the running counter,
     // not its original color. Counter is now `total`. The test's point is that eviction-then-
@@ -163,13 +176,13 @@ describe("stacked area extent cache invalidation", () => {
   it("recomputes stacked extent when new data pushes higher cumulative sum", () => {
     const store = makeStore({
       chartType: "stackedarea",
-      groupAccessor: "group",
+      groupAccessor: "group"
     })
     setData(store, [
       { x: 1, y: 10, group: "A" },
       { x: 1, y: 20, group: "B" },
       { x: 2, y: 15, group: "A" },
-      { x: 2, y: 25, group: "B" },
+      { x: 2, y: 25, group: "B" }
     ])
     store.computeScene({ width: 400, height: 300 })
 
@@ -180,7 +193,7 @@ describe("stacked area extent cache invalidation", () => {
       { x: 2, y: 15, group: "A" },
       { x: 2, y: 25, group: "B" },
       { x: 3, y: 50, group: "A" },
-      { x: 3, y: 60, group: "B" },
+      { x: 3, y: 60, group: "B" }
     ])
     store.computeScene({ width: 400, height: 300 })
 
@@ -199,7 +212,7 @@ describe("buffer array cache invalidation", () => {
     const store = makeStore()
     setData(store, [
       { x: 1, y: 10 },
-      { x: 2, y: 20 },
+      { x: 2, y: 20 }
     ])
     const data1 = store.getData()
     expect(data1).toHaveLength(2)
@@ -208,11 +221,11 @@ describe("buffer array cache invalidation", () => {
     setData(store, [
       { x: 1, y: 10 },
       { x: 2, y: 20 },
-      { x: 3, y: 30 },
+      { x: 3, y: 30 }
     ])
     const data2 = store.getData()
     expect(data2).toHaveLength(3)
-    expect(data2.some(d => d.x === 3)).toBe(true)
+    expect(data2.some((d) => d.x === 3)).toBe(true)
   })
 
   it("getData reflects removal after remove()", () => {
@@ -220,14 +233,14 @@ describe("buffer array cache invalidation", () => {
     setData(store, [
       { id: "a", x: 1, y: 10 },
       { id: "b", x: 2, y: 20 },
-      { id: "c", x: 3, y: 30 },
+      { id: "c", x: 3, y: 30 }
     ])
     expect(store.getData()).toHaveLength(3)
 
     store.remove("b")
     const afterRemove = store.getData()
     expect(afterRemove).toHaveLength(2)
-    expect(afterRemove.some(d => d.id === "b")).toBe(false)
+    expect(afterRemove.some((d) => d.id === "b")).toBe(false)
   })
 
   it("getData reflects clear()", () => {
@@ -251,7 +264,10 @@ describe("buffer array cache invalidation", () => {
 
   it("remove() refreshes lastIngestTime", () => {
     const store = makeStore({ pointIdAccessor: "id" })
-    setData(store, [{ id: "a", x: 1, y: 10 }, { id: "b", x: 2, y: 20 }])
+    setData(store, [
+      { id: "a", x: 1, y: 10 },
+      { id: "b", x: 2, y: 20 }
+    ])
     store.lastIngestTime = 1
     store.remove("b")
     expect(store.lastIngestTime).toBeGreaterThan(1)
@@ -265,7 +281,7 @@ describe("scene rebuilds after config changes", () => {
     const store = makeStore({ xAccessor: "x", yAccessor: "y" })
     setData(store, [
       { x: 1, y: 10, val: 100 },
-      { x: 2, y: 20, val: 200 },
+      { x: 2, y: 20, val: 200 }
     ])
     store.computeScene({ width: 400, height: 300 })
     const sceneBefore = store.scene.length
@@ -277,7 +293,7 @@ describe("scene rebuilds after config changes", () => {
       chartType: "scatter",
       windowSize: 100,
       windowMode: "sliding" as const,
-      extentPadding: 0,
+      extentPadding: 0
     })
     store.computeScene({ width: 400, height: 300 })
 
@@ -291,11 +307,11 @@ describe("scene rebuilds after config changes", () => {
   it("resolveGroupColor changes after colorScheme update", () => {
     const store = makeStore({
       colorAccessor: "group",
-      colorScheme: ["red", "blue"],
+      colorScheme: ["red", "blue"]
     })
     setData(store, [
       { x: 1, y: 10, group: "A" },
-      { x: 2, y: 20, group: "B" },
+      { x: 2, y: 20, group: "B" }
     ])
     store.computeScene({ width: 400, height: 300 })
     const colorBefore = resolveGroupColor(store, "A")
@@ -309,7 +325,7 @@ describe("scene rebuilds after config changes", () => {
       windowMode: "sliding" as const,
       extentPadding: 0,
       colorAccessor: "group",
-      colorScheme: ["green", "orange"],
+      colorScheme: ["green", "orange"]
     })
     store.computeScene({ width: 400, height: 300 })
     const colorAfter = resolveGroupColor(store, "A")
@@ -323,11 +339,11 @@ describe("scene rebuilds after config changes", () => {
     // a data ingest must still invalidate the cache.
     const store = makeStore({
       colorAccessor: "group",
-      themeCategorical: ["#aaa", "#bbb", "#ccc"],
+      themeCategorical: ["#aaa", "#bbb", "#ccc"]
     })
     setData(store, [
       { x: 1, y: 10, group: "A" },
-      { x: 2, y: 20, group: "B" },
+      { x: 2, y: 20, group: "B" }
     ])
     store.computeScene({ width: 400, height: 300 })
     const before = resolveGroupColor(store, "A")
@@ -340,7 +356,7 @@ describe("scene rebuilds after config changes", () => {
       windowMode: "sliding" as const,
       extentPadding: 0,
       colorAccessor: "group",
-      themeCategorical: ["#111", "#222", "#333"],
+      themeCategorical: ["#111", "#222", "#333"]
     })
     store.computeScene({ width: 400, height: 300 })
     const after = resolveGroupColor(store, "A")
@@ -351,12 +367,12 @@ describe("scene rebuilds after config changes", () => {
   it("resolveColorMap invalidates when colorAccessor changes", () => {
     const store = makeStore({
       colorAccessor: "group",
-      colorScheme: ["red", "blue", "green"],
+      colorScheme: ["red", "blue", "green"]
     })
     setData(store, [
       { x: 1, y: 10, group: "A", region: "north" },
       { x: 2, y: 20, group: "B", region: "south" },
-      { x: 3, y: 30, group: "B", region: "north" },
+      { x: 3, y: 30, group: "B", region: "north" }
     ])
     store.computeScene({ width: 400, height: 300 })
     // Warm the cache for group "B" so the subsequent colorAccessor swap has
@@ -373,7 +389,7 @@ describe("scene rebuilds after config changes", () => {
       windowMode: "sliding" as const,
       extentPadding: 0,
       colorAccessor: "region",
-      colorScheme: ["red", "blue", "green"],
+      colorScheme: ["red", "blue", "green"]
     })
     store.computeScene({ width: 400, height: 300 })
     // After the swap, "B" is no longer a valid category in the colorAccessor,
@@ -387,11 +403,11 @@ describe("scene rebuilds after config changes", () => {
 
   it("scatter scene rebuilds when themeSemantic.primary changes without ingest", () => {
     const store = makeStore({
-      themeSemantic: { primary: "#111111" },
+      themeSemantic: { primary: "#111111" }
     })
     setData(store, [
       { x: 1, y: 10 },
-      { x: 2, y: 20 },
+      { x: 2, y: 20 }
     ])
     store.computeScene({ width: 400, height: 300 })
     const pointsBefore = pointNodes(store)
@@ -399,7 +415,7 @@ describe("scene rebuilds after config changes", () => {
     expect(pointsBefore[0].style.fill).toBe("#111111")
 
     store.updateConfig({
-      themeSemantic: { primary: "#222222" },
+      themeSemantic: { primary: "#222222" }
     })
     store.computeScene({ width: 400, height: 300 })
 
@@ -414,24 +430,24 @@ describe("scene rebuilds after config changes", () => {
       xAccessor: "x",
       yAccessor: "y",
       valueAccessor: "value",
-      themeSequential: "blues",
+      themeSequential: "blues"
     })
     setData(store, [
       { x: 0, y: 0, value: 0 },
-      { x: 1, y: 0, value: 100 },
+      { x: 1, y: 0, value: 100 }
     ])
     store.computeScene({ width: 400, height: 300 })
     const beforeNodes = heatcellNodes(store)
     expect(beforeNodes.length).toBeGreaterThan(0)
-    const before = beforeNodes.map(node => node.fill)
+    const before = beforeNodes.map((node) => node.fill)
 
     store.updateConfig({
-      themeSequential: "viridis",
+      themeSequential: "viridis"
     })
     store.computeScene({ width: 400, height: 300 })
     const afterNodes = heatcellNodes(store)
     expect(afterNodes).toHaveLength(beforeNodes.length)
-    const after = afterNodes.map(node => node.fill)
+    const after = afterNodes.map((node) => node.fill)
 
     expect(after).not.toEqual(before)
   })
@@ -444,23 +460,23 @@ describe("scene rebuilds after config changes", () => {
       timeAccessor: "time",
       valueAccessor: "value",
       categoryAccessor: "category",
-      barColors: { A: "#111111", B: "#222222" },
+      barColors: { A: "#111111", B: "#222222" }
     })
     setData(store, [
       { time: 1, value: 10, category: "A" },
-      { time: 2, value: 20, category: "B" },
+      { time: 2, value: 20, category: "B" }
     ])
     store.computeScene({ width: 400, height: 300 })
-    const beforeGroupARect = rectNodes(store).find(node => node.group === "A")
+    const beforeGroupARect = rectNodes(store).find((node) => node.group === "A")
     expect(beforeGroupARect).toBeDefined()
     expect(beforeGroupARect!.style.fill).toBe("#111111")
 
     store.updateConfig({
-      barColors: { A: "#333333", B: "#444444" },
+      barColors: { A: "#333333", B: "#444444" }
     })
     store.computeScene({ width: 400, height: 300 })
 
-    const afterGroupARect = rectNodes(store).find(node => node.group === "A")
+    const afterGroupARect = rectNodes(store).find((node) => node.group === "A")
     expect(afterGroupARect).toBeDefined()
     expect(afterGroupARect!.style.fill).toBe("#333333")
   })
@@ -472,14 +488,14 @@ describe("rapid push/clear cycles", () => {
   it("caches stay consistent through push-clear-push cycles", () => {
     const store = makeStore({
       colorAccessor: "group",
-      colorScheme: ["red", "blue"],
+      colorScheme: ["red", "blue"]
     })
 
     // First cycle
     setData(store, [{ x: 1, y: 10, group: "A" }])
     store.computeScene({ width: 400, height: 300 })
     expect(store.getData()).toHaveLength(1)
-    const scene1 = store.scene.filter(n => n.type === "point")
+    const scene1 = store.scene.filter((n) => n.type === "point")
     expect(scene1.length).toBe(1)
 
     // Clear
@@ -489,7 +505,7 @@ describe("rapid push/clear cycles", () => {
     // Second cycle with different categories
     setData(store, [
       { x: 1, y: 10, group: "X" },
-      { x: 2, y: 20, group: "Y" },
+      { x: 2, y: 20, group: "Y" }
     ])
     store.computeScene({ width: 400, height: 300 })
     expect(store.getData()).toHaveLength(2)

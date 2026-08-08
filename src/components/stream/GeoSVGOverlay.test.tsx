@@ -1,9 +1,6 @@
 import * as React from "react"
 import { renderToStaticMarkup } from "react-dom/server"
-import {
-  fireEvent,
-  render
-} from "@testing-library/react"
+import { fireEvent, render } from "@testing-library/react"
 import { describe, expect, it, vi } from "vitest"
 import type { Datum } from "../charts/shared/datumTypes"
 import type { LegendGroup } from "../types/legendTypes"
@@ -58,14 +55,7 @@ const sharedProps = {
 }
 
 function legacyOverlay() {
-  return (
-    <SVGOverlay
-      {...sharedProps}
-      scales={null}
-      xValues={[]}
-      yValues={[]}
-    />
-  )
+  return <SVGOverlay {...sharedProps} scales={null} xValues={[]} yValues={[]} />
 }
 
 function geoOverlay() {
@@ -165,7 +155,9 @@ describe("GeoSVGOverlay parity", () => {
         totalWidth={276}
         totalHeight={160}
         margin={margin}
-        annotations={[{ type: "callout", coordinates: [20, 55], label: "Projected" }]}
+        annotations={[
+          { type: "callout", coordinates: [20, 55], label: "Projected" }
+        ]}
         geoProjection={(lon, lat) => [lon * 2, lat]}
       />
     )
@@ -174,19 +166,20 @@ describe("GeoSVGOverlay parity", () => {
   })
 
   it("runs custom svgAnnotationRules after projecting coordinates", () => {
-    const rule = vi.fn((
-      ann: Datum,
-      _i: number,
-      context: AnnotationContext,
-    ) => {
+    const rule = vi.fn((ann: Datum, _i: number, context: AnnotationContext) => {
       if (ann.type !== "geo-pin") return null
       // After projection, x/y are pixels and scales are identity — use both
       // channels so the test documents the real GeoSVGOverlay contract.
       const cx = context.scales?.x?.(ann.x)
       const cy = context.scales?.y?.(ann.y)
-      if (cx == null || cy == null || Number.isNaN(cx) || Number.isNaN(cy)) return null
+      if (cx == null || cy == null || Number.isNaN(cx) || Number.isNaN(cy))
+        return null
       return (
-        <g key="geo-pin" className="geo-custom-pin" data-testid="geo-custom-pin">
+        <g
+          key="geo-pin"
+          className="geo-custom-pin"
+          data-testid="geo-custom-pin"
+        >
           <circle cx={cx} cy={cy} r={7} fill="#DB2777" />
         </g>
       )

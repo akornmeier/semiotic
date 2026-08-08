@@ -13,14 +13,17 @@ import { RunningStats } from "./realtime/RunningStats"
 import {
   WindowAccumulator,
   statValue,
-  bandBounds,
+  bandBounds
 } from "./realtime/WindowAccumulator"
 import { parseWindowDuration } from "./realtime/parseWindowDuration"
 import { ReorderBuffer } from "./realtime/ReorderBuffer"
 
 // Chart HOCs
 import { RealtimeLineChart } from "./charts/realtime/RealtimeLineChart"
-import { RealtimeHistogram, TemporalHistogram } from "./charts/realtime/RealtimeHistogram"
+import {
+  RealtimeHistogram,
+  TemporalHistogram
+} from "./charts/realtime/RealtimeHistogram"
 import { RealtimeSwarmChart } from "./charts/realtime/RealtimeSwarmChart"
 import { RealtimeWaterfallChart } from "./charts/realtime/RealtimeWaterfallChart"
 import { RealtimeHeatmap } from "./charts/realtime/RealtimeHeatmap"
@@ -49,7 +52,7 @@ export {
   TooltipRoot,
   MultiLineTooltip,
   MultiPointTooltip,
-  markTooltipChrome,
+  markTooltipChrome
 } from "./Tooltip/Tooltip"
 export type {
   TooltipProp,
@@ -58,7 +61,7 @@ export type {
   MultiLineTooltipConfig,
   MultiTooltipConfig,
   TooltipRootProps,
-  TooltipChromeMode,
+  TooltipChromeMode
 } from "./Tooltip/Tooltip"
 
 // Windowed aggregation types
@@ -67,7 +70,7 @@ export type {
   AggregateStat,
   AggregateBand,
   WindowAccumulatorConfig,
-  AggregatedWindow,
+  AggregatedWindow
 } from "./realtime/WindowAccumulator"
 export type { AggregateConfig } from "./charts/realtime/aggregate"
 
@@ -75,13 +78,16 @@ export type { AggregateConfig } from "./charts/realtime/aggregate"
 export type {
   LatePolicy,
   ReorderBufferConfig,
-  ReorderResult,
+  ReorderResult
 } from "./realtime/ReorderBuffer"
 export type { EventTimeConfig } from "./charts/realtime/eventTime"
 
 // Types
 export type { RealtimeLineChartProps } from "./charts/realtime/RealtimeLineChart"
-export type { RealtimeHistogramProps, TemporalHistogramProps } from "./charts/realtime/RealtimeHistogram"
+export type {
+  RealtimeHistogramProps,
+  TemporalHistogramProps
+} from "./charts/realtime/RealtimeHistogram"
 export type {
   CategoricalLegendConfig,
   GradientLegendConfig,
@@ -89,7 +95,7 @@ export type {
   LegendGroup,
   LegendItem,
   LegendLayout,
-  LegendValue,
+  LegendValue
 } from "./types/legendTypes"
 export type { RealtimeSwarmChartProps } from "./charts/realtime/RealtimeSwarmChart"
 export type { RealtimeWaterfallChartProps } from "./charts/realtime/RealtimeWaterfallChart"
@@ -124,8 +130,14 @@ export type {
 // Shared lifecycle classifier — used by the annotation freshness
 // surface today, available to future banded-decay / banded-staleness
 // opt-ins without each system re-implementing the schedule.
-export { bandFromAge, DEFAULT_LIFECYCLE_THRESHOLDS } from "./realtime/lifecycleBands"
-export type { LifecycleBand, LifecycleBandThresholds } from "./realtime/lifecycleBands"
+export {
+  bandFromAge,
+  DEFAULT_LIFECYCLE_THRESHOLDS
+} from "./realtime/lifecycleBands"
+export type {
+  LifecycleBand,
+  LifecycleBandThresholds
+} from "./realtime/lifecycleBands"
 
 // Runtime-neutral motion encodings shared with physics adapters.
 export {

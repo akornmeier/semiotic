@@ -23,7 +23,9 @@ describe("fromMermaid — parsing", () => {
   })
 
   it("parses node shapes and labels", () => {
-    const r = fromMermaid("graph TD\n A[Start] --> B{Decision}\n B --> C((Done))")
+    const r = fromMermaid(
+      "graph TD\n A[Start] --> B{Decision}\n B --> C((Done))"
+    )
     const n = byId(r)
     expect(n.A).toMatchObject({ label: "Start", shape: "rect" })
     expect(n.B).toMatchObject({ label: "Decision", shape: "diamond" })
@@ -41,7 +43,7 @@ describe("fromMermaid — parsing", () => {
     const r = fromMermaid("graph TD\n A --> B --> C")
     expect(r.edges).toEqual([
       { source: "A", target: "B" },
-      { source: "B", target: "C" },
+      { source: "B", target: "C" }
     ])
     expect(byId(r).C.layer).toBe(2)
   })
@@ -76,7 +78,9 @@ describe("fromMermaid — refuses non-flowchart diagrams (D7)", () => {
     const r = fromMermaid("sequenceDiagram\n Alice->>John: Hello")
     expect(r.nodes).toEqual([])
     expect(r.edges).toEqual([])
-    expect(r.warnings!.some((w) => /diagrams aren't supported/.test(w))).toBe(true)
+    expect(r.warnings!.some((w) => /diagrams aren't supported/.test(w))).toBe(
+      true
+    )
   })
 
   it("declines a mindmap (deferred to beta)", () => {

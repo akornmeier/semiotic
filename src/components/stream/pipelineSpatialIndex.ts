@@ -21,7 +21,11 @@ export class PipelineSpatialIndex {
   }
 
   rebuild(chartType: PipelineConfig["chartType"], scene: SceneNode[]): void {
-    if (chartType !== "scatter" && chartType !== "bubble" && chartType !== "custom") {
+    if (
+      chartType !== "scatter" &&
+      chartType !== "bubble" &&
+      chartType !== "custom"
+    ) {
       this.clear()
       return
     }

@@ -3,7 +3,10 @@ import type { StreamNetworkFrameHandle } from "../../stream/networkTypes"
 import { vi } from "vitest"
 import React from "react"
 import { render } from "@testing-library/react"
-import { ForceDirectedGraph, type ForceDirectedGraphProps } from "./ForceDirectedGraph"
+import {
+  ForceDirectedGraph,
+  type ForceDirectedGraphProps
+} from "./ForceDirectedGraph"
 import { TooltipProvider } from "../../store/TooltipStore"
 
 // Mock NetworkFrame to capture props
@@ -11,9 +14,16 @@ let lastNetworkFrameProps = {} as CapturedNetworkFrameProps
 vi.mock("../../stream/StreamNetworkFrame", () => {
   return {
     __esModule: true,
-    default: React.forwardRef<Partial<StreamNetworkFrameHandle>, CapturedNetworkFrameProps>((props, _ref) => {
+    default: React.forwardRef<
+      Partial<StreamNetworkFrameHandle>,
+      CapturedNetworkFrameProps
+    >((props, _ref) => {
       lastNetworkFrameProps = props
-      return <div className="stream-network-frame"><svg /></div>
+      return (
+        <div className="stream-network-frame">
+          <svg />
+        </div>
+      )
     })
   }
 })
@@ -67,7 +77,11 @@ describe("ForceDirectedGraph", () => {
   it("forwards nodeIdAccessor (canonical camelCase form)", () => {
     render(
       <TooltipProvider>
-        <ForceDirectedGraph nodes={sampleNodes} edges={sampleEdges} nodeIdAccessor="id" />
+        <ForceDirectedGraph
+          nodes={sampleNodes}
+          edges={sampleEdges}
+          nodeIdAccessor="id"
+        />
       </TooltipProvider>
     )
     expect(lastNetworkFrameProps.nodeIDAccessor).toBe("id")
@@ -81,7 +95,11 @@ describe("ForceDirectedGraph", () => {
     // removed in 4.0.
     render(
       <TooltipProvider>
-        <ForceDirectedGraph nodes={sampleNodes} edges={sampleEdges} nodeIDAccessor="id" />
+        <ForceDirectedGraph
+          nodes={sampleNodes}
+          edges={sampleEdges}
+          nodeIDAccessor="id"
+        />
       </TooltipProvider>
     )
     expect(lastNetworkFrameProps.nodeIDAccessor).toBe("id")
@@ -94,7 +112,12 @@ describe("ForceDirectedGraph", () => {
           nodes={sampleNodes}
           edges={sampleEdges}
           nodeIdAccessor="id"
-          nodeIDAccessor={"legacy_id_field" as unknown as ForceDirectedGraphProps<typeof sampleNodes[number], typeof sampleEdges[number]>["nodeIDAccessor"]}
+          nodeIDAccessor={
+            "legacy_id_field" as unknown as ForceDirectedGraphProps<
+              (typeof sampleNodes)[number],
+              (typeof sampleEdges)[number]
+            >["nodeIDAccessor"]
+          }
         />
       </TooltipProvider>
     )
@@ -104,7 +127,11 @@ describe("ForceDirectedGraph", () => {
   it("forwards iterations", () => {
     render(
       <TooltipProvider>
-        <ForceDirectedGraph nodes={sampleNodes} edges={sampleEdges} iterations={500} />
+        <ForceDirectedGraph
+          nodes={sampleNodes}
+          edges={sampleEdges}
+          iterations={500}
+        />
       </TooltipProvider>
     )
     expect(lastNetworkFrameProps.iterations).toBe(500)
@@ -158,7 +185,11 @@ describe("ForceDirectedGraph", () => {
   it("nodeStyle includes r when nodeSize is a number", () => {
     render(
       <TooltipProvider>
-        <ForceDirectedGraph nodes={sampleNodes} edges={sampleEdges} nodeSize={15} />
+        <ForceDirectedGraph
+          nodes={sampleNodes}
+          edges={sampleEdges}
+          nodeSize={15}
+        />
       </TooltipProvider>
     )
 
@@ -208,16 +239,24 @@ describe("ForceDirectedGraph", () => {
     ]
     render(
       <TooltipProvider>
-        <ForceDirectedGraph nodes={sampleNodes} edges={weightedEdges} edgeWidth="weight" />
+        <ForceDirectedGraph
+          nodes={sampleNodes}
+          edges={weightedEdges}
+          edgeWidth="weight"
+        />
       </TooltipProvider>
     )
 
     const styleFn = lastNetworkFrameProps.edgeStyle
     // Frame callbacks receive a RealtimeEdge wrapper; user data is on .data
-    expect(styleFn({ data: { source: "A", target: "B", weight: 5 } }).strokeWidth).toBe(5)
+    expect(
+      styleFn({ data: { source: "A", target: "B", weight: 5 } }).strokeWidth
+    ).toBe(5)
     // Missing / non-positive weight falls back to 1
     expect(styleFn({ data: { source: "A", target: "B" } }).strokeWidth).toBe(1)
-    expect(styleFn({ data: { source: "A", target: "B", weight: 0 } }).strokeWidth).toBe(1)
+    expect(
+      styleFn({ data: { source: "A", target: "B", weight: 0 } }).strokeWidth
+    ).toBe(1)
   })
 
   it("edgeStyle reads width from a function accessor against raw edge data", () => {
@@ -232,14 +271,20 @@ describe("ForceDirectedGraph", () => {
     )
 
     const styleFn = lastNetworkFrameProps.edgeStyle
-    expect(styleFn({ data: { source: "A", target: "B", weight: 3 } }).strokeWidth).toBe(6)
+    expect(
+      styleFn({ data: { source: "A", target: "B", weight: 3 } }).strokeWidth
+    ).toBe(6)
   })
 
   describe("independent node / edge stroking", () => {
     const renderFDG = (extra: Partial<ForceDirectedGraphProps>) =>
       render(
         <TooltipProvider>
-          <ForceDirectedGraph nodes={sampleNodes} edges={sampleEdges} {...extra} />
+          <ForceDirectedGraph
+            nodes={sampleNodes}
+            edges={sampleEdges}
+            {...extra}
+          />
         </TooltipProvider>
       )
 
@@ -274,7 +319,12 @@ describe("ForceDirectedGraph", () => {
     })
 
     it("node- and edge-specific props override the generic `stroke` per side", () => {
-      renderFDG({ stroke: "gray", strokeWidth: 2, nodeStroke: "white", edgeColor: "black" })
+      renderFDG({
+        stroke: "gray",
+        strokeWidth: 2,
+        nodeStroke: "white",
+        edgeColor: "black"
+      })
       const node = lastNetworkFrameProps.nodeStyle({ data: { id: "A" } })
       const edge = lastNetworkFrameProps.edgeStyle({})
       // nodeStroke wins over generic stroke for nodes…
@@ -299,7 +349,12 @@ describe("ForceDirectedGraph", () => {
   it("applies custom width and height", () => {
     render(
       <TooltipProvider>
-        <ForceDirectedGraph nodes={sampleNodes} edges={sampleEdges} width={800} height={800} />
+        <ForceDirectedGraph
+          nodes={sampleNodes}
+          edges={sampleEdges}
+          width={800}
+          height={800}
+        />
       </TooltipProvider>
     )
     expect(lastNetworkFrameProps.size).toEqual([800, 800])
@@ -337,7 +392,11 @@ describe("ForceDirectedGraph", () => {
   it("forwards forceStrength", () => {
     render(
       <TooltipProvider>
-        <ForceDirectedGraph nodes={sampleNodes} edges={sampleEdges} forceStrength={0.2} />
+        <ForceDirectedGraph
+          nodes={sampleNodes}
+          edges={sampleEdges}
+          forceStrength={0.2}
+        />
       </TooltipProvider>
     )
     expect(lastNetworkFrameProps.forceStrength).toBe(0.2)
@@ -374,7 +433,11 @@ describe("ForceDirectedGraph", () => {
   it("disables hover when enableHover is false", () => {
     render(
       <TooltipProvider>
-        <ForceDirectedGraph nodes={sampleNodes} edges={sampleEdges} enableHover={false} />
+        <ForceDirectedGraph
+          nodes={sampleNodes}
+          edges={sampleEdges}
+          enableHover={false}
+        />
       </TooltipProvider>
     )
     expect(lastNetworkFrameProps.enableHover).toBe(false)
@@ -444,10 +507,7 @@ describe("ForceDirectedGraph", () => {
     it("does not show legend when colorBy is not specified", () => {
       render(
         <TooltipProvider>
-          <ForceDirectedGraph
-            nodes={sampleNodes}
-            edges={sampleEdges}
-          />
+          <ForceDirectedGraph nodes={sampleNodes} edges={sampleEdges} />
         </TooltipProvider>
       )
       expect(lastNetworkFrameProps.legend).toBeUndefined()

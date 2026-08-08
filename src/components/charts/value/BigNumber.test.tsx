@@ -8,9 +8,13 @@ import {
   buildFormatter,
   formatSignedDelta,
   formatDeltaPercent,
-  formatDuration,
+  formatDuration
 } from "./formatting"
-import { resolveThreshold, colorForLevel, buildSparklinePath } from "./thresholdSparkline"
+import {
+  resolveThreshold,
+  colorForLevel,
+  buildSparklinePath
+} from "./thresholdSparkline"
 
 describe("BigNumber — render basics", () => {
   it("renders the focal value formatted as a plain number", () => {
@@ -68,7 +72,7 @@ describe("BigNumber — thresholds", () => {
   const thresholds = [
     { at: -Infinity, level: "danger" as const, label: "low" },
     { at: 50, level: "warning" as const, label: "mid" },
-    { at: 80, level: "success" as const, label: "ok" },
+    { at: 80, level: "success" as const, label: "ok" }
   ]
 
   it("resolves the highest-bound threshold that is ≤ value", () => {
@@ -84,22 +88,28 @@ describe("BigNumber — thresholds", () => {
   })
 
   it("applies the success semantic colour on the value text", () => {
-    const { container } = render(<BigNumber value={90} thresholds={thresholds} />)
+    const { container } = render(
+      <BigNumber value={90} thresholds={thresholds} />
+    )
     const root = container.querySelector("[data-chart='BigNumber']")
     expect(root?.getAttribute("data-level")).toBe("success")
   })
 
   it("adds the resolved threshold label to the generated accessible sentence", () => {
     const { container } = render(
-      <BigNumber value={90} label="Throughput" thresholds={[
-        { at: -Infinity, level: "danger", label: "Below target" },
-        { at: 80, level: "success", label: "On target" },
-      ]} />,
+      <BigNumber
+        value={90}
+        label="Throughput"
+        thresholds={[
+          { at: -Infinity, level: "danger", label: "Below target" },
+          { at: 80, level: "success", label: "On target" }
+        ]}
+      />
     )
 
     expect(container.querySelector("[data-chart='BigNumber']")).toHaveAttribute(
       "aria-label",
-      expect.stringContaining("On target"),
+      expect.stringContaining("On target")
     )
   })
 
@@ -131,14 +141,22 @@ describe("BigNumber — comparison + delta + sentiment", () => {
 
   it("infers positive sentiment for higher-is-better delta", () => {
     const { container } = render(
-      <BigNumber value={120} comparison={{ value: 100 }} direction="higher-is-better" />
+      <BigNumber
+        value={120}
+        comparison={{ value: 100 }}
+        direction="higher-is-better"
+      />
     )
     expect(container.querySelector("[data-sentiment='positive']")).toBeTruthy()
   })
 
   it("infers negative sentiment when direction is lower-is-better and value is up", () => {
     const { container } = render(
-      <BigNumber value={120} comparison={{ value: 100 }} direction="lower-is-better" />
+      <BigNumber
+        value={120}
+        comparison={{ value: 100 }}
+        direction="lower-is-better"
+      />
     )
     expect(container.querySelector("[data-sentiment='negative']")).toBeTruthy()
   })
@@ -220,13 +238,13 @@ describe("BigNumber — animation", () => {
 
   it("does not restart when an equivalent inline animation config is recreated", () => {
     const { rerender } = render(
-      <BigNumber value={100} animate={{ duration: 100, easing: "linear" }} />,
+      <BigNumber value={100} animate={{ duration: 100, easing: "linear" }} />
     )
 
     expect(scheduledFrames.size).toBe(1)
 
     rerender(
-      <BigNumber value={100} animate={{ duration: 100, easing: "linear" }} />,
+      <BigNumber value={100} animate={{ duration: 100, easing: "linear" }} />
     )
 
     expect(cancelledFrames).toEqual([])
@@ -235,7 +253,7 @@ describe("BigNumber — animation", () => {
 
   it("animates into the initial value on a fresh CSR mount", () => {
     const { container } = render(
-      <BigNumber value={100} animate={{ duration: 100, easing: "linear" }} />,
+      <BigNumber value={100} animate={{ duration: 100, easing: "linear" }} />
     )
     const valueText = container.querySelector(".semiotic-bignumber__value-text")
 
@@ -248,10 +266,12 @@ describe("BigNumber — animation", () => {
 
   it("settles immediately for a nonpositive animation duration", () => {
     const { container } = render(
-      <BigNumber value={100} animate={{ duration: -1, easing: "linear" }} />,
+      <BigNumber value={100} animate={{ duration: -1, easing: "linear" }} />
     )
 
-    expect(container.querySelector(".semiotic-bignumber__value-text")).toHaveTextContent("100")
+    expect(
+      container.querySelector(".semiotic-bignumber__value-text")
+    ).toHaveTextContent("100")
     expect(scheduledFrames.size).toBe(0)
   })
 })
@@ -265,20 +285,19 @@ describe("BigNumber — SSR", () => {
 describe("BigNumber — target", () => {
   it("renders a percent-of-target string", () => {
     render(
-      <BigNumber
-        value={750}
-        target={{ value: 1000, label: "of Q3 plan" }}
-      />
+      <BigNumber value={750} target={{ value: 1000, label: "of Q3 plan" }} />
     )
     expect(screen.getByText(/75%/)).toBeInTheDocument()
     expect(screen.getByText(/of Q3 plan/)).toBeInTheDocument()
   })
 
   it("includes an unlabeled target in the generated accessible sentence", () => {
-    const { container } = render(<BigNumber value={750} target={{ value: 1000 }} />)
+    const { container } = render(
+      <BigNumber value={750} target={{ value: 1000 }} />
+    )
     expect(container.querySelector("[data-chart='BigNumber']")).toHaveAttribute(
       "aria-label",
-      expect.stringContaining("75% of 1,000"),
+      expect.stringContaining("75% of 1,000")
     )
   })
 
@@ -286,24 +305,30 @@ describe("BigNumber — target", () => {
     "omits a non-finite target value (%s) from the visible and accessible output",
     (value) => {
       const { container } = render(
-        <BigNumber
-          value={750}
-          target={{ value, label: "Q3 plan" }}
-        />
+        <BigNumber value={750} target={{ value, label: "Q3 plan" }} />
       )
 
       const root = container.querySelector("[data-chart='BigNumber']")
       expect(container.querySelector(".semiotic-bignumber__target")).toBeNull()
-      expect(root?.getAttribute("aria-label")).not.toMatch(/NaN|Infinity|∞|Q3 plan/)
+      expect(root?.getAttribute("aria-label")).not.toMatch(
+        /NaN|Infinity|∞|Q3 plan/
+      )
     }
   )
 
   it("keeps a zero target without a misleading percent", () => {
-    const { container } = render(<BigNumber value={750} target={{ value: 0 }} />)
+    const { container } = render(
+      <BigNumber value={750} target={{ value: 0 }} />
+    )
     const root = container.querySelector("[data-chart='BigNumber']")
 
-    expect(container.querySelector(".semiotic-bignumber__target-percent")).toBeEmptyDOMElement()
-    expect(root).toHaveAttribute("aria-label", expect.stringContaining("target 0"))
+    expect(
+      container.querySelector(".semiotic-bignumber__target-percent")
+    ).toBeEmptyDOMElement()
+    expect(root).toHaveAttribute(
+      "aria-label",
+      expect.stringContaining("target 0")
+    )
     expect(root?.getAttribute("aria-label")).not.toContain("%")
   })
 })
@@ -353,7 +378,9 @@ describe("BigNumber — chart slots (no built-in renderer)", () => {
     expect(chartRegion.style.position).toBe("absolute")
     expect(chartRegion.style.width).toBe("44px")
     expect(chartRegion.style.height).toBe("44px")
-    expect(chartRegion.querySelector("[data-testid='user-donut']")).not.toBeNull()
+    expect(
+      chartRegion.querySelector("[data-testid='user-donut']")
+    ).not.toBeNull()
     // Card itself is `position: relative` so the absolute anchor lands on it.
     const root = container.querySelector(".semiotic-bignumber") as HTMLElement
     expect(root.style.position).toBe("relative")
@@ -382,7 +409,7 @@ describe("BigNumber — chart slots (no built-in renderer)", () => {
         comparison={{ value: 100 }}
         thresholds={[
           { at: -Infinity, level: "danger" },
-          { at: 100, level: "success" },
+          { at: 100, level: "success" }
         ]}
         trendSlot={(ctx) => {
           seen.color = ctx.color
@@ -402,11 +429,21 @@ describe("BigNumber — chart slots (no built-in renderer)", () => {
   it("suppresses both slots in thumbnail / inline modes", () => {
     const slotMarker = <span data-testid="should-not-render" />
     const { container: thumb } = render(
-      <BigNumber value={1} mode="thumbnail" trendSlot={slotMarker} chartSlot={slotMarker} />
+      <BigNumber
+        value={1}
+        mode="thumbnail"
+        trendSlot={slotMarker}
+        chartSlot={slotMarker}
+      />
     )
     expect(thumb.querySelector("[data-testid='should-not-render']")).toBeNull()
     const { container: inline } = render(
-      <BigNumber value={1} mode="inline" trendSlot={slotMarker} chartSlot={slotMarker} />
+      <BigNumber
+        value={1}
+        mode="inline"
+        trendSlot={slotMarker}
+        chartSlot={slotMarker}
+      />
     )
     expect(inline.querySelector("[data-testid='should-not-render']")).toBeNull()
   })
@@ -516,12 +553,17 @@ describe("BigNumber — accessibility", () => {
         value={340}
         label="P99 latency"
         suffix=" ms"
-        comparison={{ value: 400, label: "vs last week", direction: "lower-is-better" }}
+        comparison={{
+          value: 400,
+          label: "vs last week",
+          direction: "lower-is-better"
+        }}
       />
     )
-    const aria = container
-      .querySelector("[data-chart='BigNumber']")
-      ?.getAttribute("aria-label") ?? ""
+    const aria =
+      container
+        .querySelector("[data-chart='BigNumber']")
+        ?.getAttribute("aria-label") ?? ""
     expect(aria).toContain("down")
     expect(aria).not.toContain("up")
     // Sentiment-positive (good) coloring still applies — direction word
@@ -535,8 +577,11 @@ describe("BigNumber — accessibility", () => {
     const { container } = render(
       <BigNumber value={1} description="custom description for this card" />
     )
-    expect(container.querySelector("[data-chart='BigNumber']")?.getAttribute("aria-label"))
-      .toBe("custom description for this card")
+    expect(
+      container
+        .querySelector("[data-chart='BigNumber']")
+        ?.getAttribute("aria-label")
+    ).toBe("custom description for this card")
   })
 })
 
@@ -560,7 +605,9 @@ describe("BigNumber — layout modes", () => {
       // @ts-expect-error — exercising the runtime fallback explicitly
       <BigNumber value={42} mode="primary" />
     )
-    const root = container.querySelector("[data-chart='BigNumber']") as HTMLElement
+    const root = container.querySelector(
+      "[data-chart='BigNumber']"
+    ) as HTMLElement
     expect(root).not.toBeNull()
     // No crash; data-mode reflects what was passed (we don't rewrite the
     // attribute, only resolve defaults defensively).
@@ -586,33 +633,45 @@ describe("BigNumber — semantic CSS classes", () => {
         thresholds={[
           { at: -Infinity, level: "danger" },
           { at: 50, level: "warning" },
-          { at: 80, level: "success" },
+          { at: 80, level: "success" }
         ]}
       />
     )
     const root = container.querySelector(".semiotic-bignumber") as HTMLElement
     expect(root.classList.contains("semiotic-bignumber--mode-tile")).toBe(true)
-    expect(root.classList.contains("semiotic-bignumber--level-success")).toBe(true)
-    expect(root.classList.contains("semiotic-bignumber--sentiment-positive")).toBe(true)
+    expect(root.classList.contains("semiotic-bignumber--level-success")).toBe(
+      true
+    )
+    expect(
+      root.classList.contains("semiotic-bignumber--sentiment-positive")
+    ).toBe(true)
   })
 
   it("tags the delta row with up/down/flat modifier classes", () => {
     const { container: up } = render(
       <BigNumber value={120} comparison={{ value: 100 }} />
     )
-    expect(up.querySelector(".semiotic-bignumber__delta-row--up")).not.toBeNull()
+    expect(
+      up.querySelector(".semiotic-bignumber__delta-row--up")
+    ).not.toBeNull()
     expect(up.querySelector(".semiotic-bignumber__arrow--up")).not.toBeNull()
 
     const { container: down } = render(
       <BigNumber value={80} comparison={{ value: 100 }} />
     )
-    expect(down.querySelector(".semiotic-bignumber__delta-row--down")).not.toBeNull()
-    expect(down.querySelector(".semiotic-bignumber__arrow--down")).not.toBeNull()
+    expect(
+      down.querySelector(".semiotic-bignumber__delta-row--down")
+    ).not.toBeNull()
+    expect(
+      down.querySelector(".semiotic-bignumber__arrow--down")
+    ).not.toBeNull()
 
     const { container: flat } = render(
       <BigNumber value={100} comparison={{ value: 100 }} />
     )
-    expect(flat.querySelector(".semiotic-bignumber__delta-row--flat")).not.toBeNull()
+    expect(
+      flat.querySelector(".semiotic-bignumber__delta-row--flat")
+    ).not.toBeNull()
   })
 
   it("composes user className with semiotic-bignumber root class", () => {
@@ -626,7 +685,9 @@ describe("BigNumber — events", () => {
   it("fires onClick with the resolved datum + click coords", () => {
     const onClick = vi.fn()
     const { container } = render(<BigNumber value={10} onClick={onClick} />)
-    const root = container.querySelector("[data-chart='BigNumber']") as HTMLElement
+    const root = container.querySelector(
+      "[data-chart='BigNumber']"
+    ) as HTMLElement
     fireEvent.click(root, { clientX: 30, clientY: 20 })
     expect(onClick).toHaveBeenCalledTimes(1)
     const [datum] = onClick.mock.calls[0]
@@ -639,7 +700,9 @@ describe("BigNumber — events", () => {
     const { container } = render(
       <BigNumber value={10} onObservation={onObservation} chartId="kpi-1" />
     )
-    fireEvent.click(container.querySelector("[data-chart='BigNumber']") as HTMLElement)
+    fireEvent.click(
+      container.querySelector("[data-chart='BigNumber']") as HTMLElement
+    )
     expect(onObservation).toHaveBeenCalledTimes(1)
     const [obs] = onObservation.mock.calls[0]
     expect(obs.type).toBe("click")
@@ -653,14 +716,18 @@ describe("BigNumber — slot overrides", () => {
     render(
       <BigNumber
         value={10}
-        valueSlot={(ctx) => <em data-testid="custom">{ctx.formattedValue}!!</em>}
+        valueSlot={(ctx) => (
+          <em data-testid="custom">{ctx.formattedValue}!!</em>
+        )}
       />
     )
     expect(screen.getByTestId("custom")).toHaveTextContent("10!!")
   })
 
   it("replaces the header slot via a node", () => {
-    render(<BigNumber value={10} headerSlot={<span data-testid="hdr">hi</span>} />)
+    render(
+      <BigNumber value={10} headerSlot={<span data-testid="hdr">hi</span>} />
+    )
     expect(screen.getByTestId("hdr")).toBeInTheDocument()
   })
 })

@@ -12,7 +12,7 @@ function config(clock: () => number): PipelineConfig {
     xAccessor: "x",
     yAccessor: "y",
     transition: { duration: 100, easing: "linear" },
-    clock,
+    clock
   }
 }
 
@@ -22,19 +22,25 @@ describe("PipelineStore FrameRuntime clock seam", () => {
     const runtime = new FrameRuntime({ clock: () => wallTime })
     const store = new PipelineStore(config(runtime.now))
 
-    store.ingest({ bounded: true, inserts: [
-      { x: 0, y: 0 },
-      { x: 100, y: 0 },
-      { x: 200, y: 200 },
-    ] })
+    store.ingest({
+      bounded: true,
+      inserts: [
+        { x: 0, y: 0 },
+        { x: 100, y: 0 },
+        { x: 200, y: 200 }
+      ]
+    })
     store.computeScene({ width: 200, height: 100 })
 
     wallTime = 10
-    store.ingest({ bounded: true, inserts: [
-      { x: 0, y: 0 },
-      { x: 100, y: 100 },
-      { x: 200, y: 200 },
-    ] })
+    store.ingest({
+      bounded: true,
+      inserts: [
+        { x: 0, y: 0 },
+        { x: 100, y: 100 },
+        { x: 200, y: 200 }
+      ]
+    })
     store.computeScene({ width: 200, height: 100 })
     expect(store.activeTransition?.startTime).toBe(10)
 

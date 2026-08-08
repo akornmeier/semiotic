@@ -3,13 +3,17 @@ import type { DataSummary } from "../data/DataSummarizer"
 import type { NumericContracts } from "../data/numericContracts"
 import type { NumericFieldProfile } from "../data/auditData"
 import type { IntentId } from "./intents"
-import type { ChartRecipe, ChartRecipeFrameFamily, MobileDesignDefinition } from "./chartRecipes"
+import type {
+  ChartRecipe,
+  ChartRecipeFrameFamily,
+  MobileDesignDefinition
+} from "./chartRecipes"
 import type {
   ScaleFitFn,
   QualityFitFn,
   ScaleBand,
   CardinalityBand,
-  EffectiveScale,
+  EffectiveScale
 } from "./dataScaleProfile"
 
 /**
@@ -65,7 +69,12 @@ export interface ChartRubric {
 /**
  * The kind of value a field holds, used for axis fitness.
  */
-export type FieldKind = "numeric" | "categorical" | "date" | "boolean" | "unknown"
+export type FieldKind =
+  | "numeric"
+  | "categorical"
+  | "date"
+  | "boolean"
+  | "unknown"
 
 /**
  * A candidate field for a given role (x, y, series, etc.), with a quality score.
@@ -163,15 +172,17 @@ export interface ChartDataProfile extends DataSummary {
   /** Extracted hierarchy root when hasHierarchy is true. */
   hierarchy?: Datum
   /** Extracted GeoJSON FeatureCollection when hasGeo is true. */
-  geo?: { features: ReadonlyArray<Datum>; points?: ReadonlyArray<Datum>; flows?: ReadonlyArray<Datum> }
+  geo?: {
+    features: ReadonlyArray<Datum>
+    points?: ReadonlyArray<Datum>
+    flows?: ReadonlyArray<Datum>
+  }
 }
 
 /**
  * An intent scorer is either a static 0..5 score or a function evaluated against the profile.
  */
-export type IntentScorer =
-  | number
-  | ((profile: ChartDataProfile) => number)
+export type IntentScorer = number | ((profile: ChartDataProfile) => number)
 
 /**
  * Variant — a configuration of the chart that meaningfully changes what it's good for.
@@ -252,7 +263,10 @@ export interface ChartCapability {
    * Build the props you'd pass to this chart for this dataset. Should produce
    * a runnable config (accessor names, etc.) so consumers can `<Component {...props}>`.
    */
-  buildProps: (profile: ChartDataProfile, variant?: ChartVariant) => Record<string, unknown>
+  buildProps: (
+    profile: ChartDataProfile,
+    variant?: ChartVariant
+  ) => Record<string, unknown>
   /**
    * Optional declaration of this chart's sweet spot under scale. Receives the
    * effective scale (declared `DataScaleProfile` merged with measured profile)

@@ -30,8 +30,15 @@
 import { useEffect, useMemo, useRef, useState } from "react"
 import type { Datum, DatumValue } from "./datumTypes"
 import type { Accessor } from "./types"
-import type { ForecastConfig, AnomalyConfig, ForecastResult } from "./statisticalOverlays"
-import { buildForecastLazy, buildAnomalyAnnotationsLazy } from "./statisticalOverlaysLazy"
+import type {
+  ForecastConfig,
+  AnomalyConfig,
+  ForecastResult
+} from "./statisticalOverlays"
+import {
+  buildForecastLazy,
+  buildAnomalyAnnotationsLazy
+} from "./statisticalOverlaysLazy"
 
 const RESOLVED_X_KEY = "__semiotic_resolvedX"
 const RESOLVED_Y_KEY = "__semiotic_resolvedY"
@@ -91,13 +98,17 @@ export interface SeriesFeaturesResult {
  * // forward effectiveData + mergedAnnotations to the frame
  * ```
  */
-export function useSeriesFeatures(options: SeriesFeaturesOptions): SeriesFeaturesResult {
+export function useSeriesFeatures(
+  options: SeriesFeaturesOptions
+): SeriesFeaturesResult {
   const { data, xAccessor, yAccessor, forecast, anomaly, groupBy } = options
 
   // 1 — bake synthetic keys for function accessors. The overlay
   // pipeline (and the annotation renderer) needs string-keyed data.
-  const xAccessorKey = typeof xAccessor === "string" ? xAccessor : RESOLVED_X_KEY
-  const yAccessorKey = typeof yAccessor === "string" ? yAccessor : RESOLVED_Y_KEY
+  const xAccessorKey =
+    typeof xAccessor === "string" ? xAccessor : RESOLVED_X_KEY
+  const yAccessorKey =
+    typeof yAccessor === "string" ? yAccessor : RESOLVED_Y_KEY
 
   const overlayData = useMemo(() => {
     if (!forecast && !anomaly) return data
@@ -106,8 +117,10 @@ export function useSeriesFeatures(options: SeriesFeaturesOptions): SeriesFeature
     if (!needsX && !needsY) return data
     return data.map((d) => {
       const copy = { ...d }
-      if (needsX) copy[RESOLVED_X_KEY] = (xAccessor as (datum: Datum) => DatumValue)(d)
-      if (needsY) copy[RESOLVED_Y_KEY] = (yAccessor as (datum: Datum) => DatumValue)(d)
+      if (needsX)
+        copy[RESOLVED_X_KEY] = (xAccessor as (datum: Datum) => DatumValue)(d)
+      if (needsY)
+        copy[RESOLVED_Y_KEY] = (yAccessor as (datum: Datum) => DatumValue)(d)
       return copy
     })
   }, [data, forecast, anomaly, xAccessor, yAccessor])
@@ -115,8 +128,11 @@ export function useSeriesFeatures(options: SeriesFeaturesOptions): SeriesFeature
   // 2 — state for processed result + annotations. Held outside the
   // overlayData memo so streaming data churn doesn't blow away the
   // last successful forecast result mid-loading.
-  const [statisticalResult, setStatisticalResult] = useState<ForecastResult | null>(null)
-  const [statisticalAnnotations, setStatisticalAnnotations] = useState<Datum[]>([])
+  const [statisticalResult, setStatisticalResult] =
+    useState<ForecastResult | null>(null)
+  const [statisticalAnnotations, setStatisticalAnnotations] = useState<Datum[]>(
+    []
+  )
 
   // 3 — track config identity. Clear results only when the
   // forecast/anomaly CONFIG object changes — data-only updates
@@ -136,7 +152,8 @@ export function useSeriesFeatures(options: SeriesFeaturesOptions): SeriesFeature
       return
     }
     let cancelled = false
-    const configChanged = forecast !== prevForecastRef.current || anomaly !== prevAnomalyRef.current
+    const configChanged =
+      forecast !== prevForecastRef.current || anomaly !== prevAnomalyRef.current
     prevForecastRef.current = forecast
     prevAnomalyRef.current = anomaly
     if (configChanged) {
@@ -147,10 +164,17 @@ export function useSeriesFeatures(options: SeriesFeaturesOptions): SeriesFeature
       // Inject `_groupBy` (string-form only) so group-aware boundary
       // duplication tags adjacent training/observed/forecast segments
       // per-group instead of mixing them across metric series.
-      const enrichedForecast = groupBy && typeof groupBy === "string" && typeof forecast === "object"
-        ? { ...forecast, _groupBy: groupBy }
-        : forecast
-      buildForecastLazy(overlayData, xAccessorKey, yAccessorKey, enrichedForecast, anomaly)
+      const enrichedForecast =
+        groupBy && typeof groupBy === "string" && typeof forecast === "object"
+          ? { ...forecast, _groupBy: groupBy }
+          : forecast
+      buildForecastLazy(
+        overlayData,
+        xAccessorKey,
+        yAccessorKey,
+        enrichedForecast,
+        anomaly
+      )
         .then((result) => {
           if (!cancelled) {
             setStatisticalResult(result)
@@ -177,10 +201,14 @@ export function useSeriesFeatures(options: SeriesFeaturesOptions): SeriesFeature
           }
         })
     }
-    return () => { cancelled = true }
+    return () => {
+      cancelled = true
+    }
   }, [overlayData, forecast, anomaly, xAccessorKey, yAccessorKey, groupBy])
 
-  const effectiveData = statisticalResult ? statisticalResult.processedData : data
+  const effectiveData = statisticalResult
+    ? statisticalResult.processedData
+    : data
   const hasForecast = !!statisticalResult
 
   return {
@@ -188,6 +216,6 @@ export function useSeriesFeatures(options: SeriesFeaturesOptions): SeriesFeature
     statisticalAnnotations,
     hasForecast,
     xAccessorKey,
-    yAccessorKey,
+    yAccessorKey
   }
 }

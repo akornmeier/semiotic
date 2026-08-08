@@ -11,29 +11,33 @@ export const CandlestickChartCapability: ChartCapability = {
   fits: (profile) => {
     if (profile.rowCount < 4) return "needs at least 4 rows"
     if (!profile.primary.x) return "needs an x field (typically date)"
-    const fieldNames = new Set(Object.keys(profile.fields).map((f) => f.toLowerCase()))
+    const fieldNames = new Set(
+      Object.keys(profile.fields).map((f) => f.toLowerCase())
+    )
     const haveHigh = fieldNames.has("high")
     const haveLow = fieldNames.has("low")
-    if (!haveHigh || !haveLow) return "needs at minimum high/low fields (open/close optional)"
+    if (!haveHigh || !haveLow)
+      return "needs at minimum high/low fields (open/close optional)"
     return null
   },
 
   intentScores: {
     "change-detection": 4,
-    "trend": 3,
-    "outlier-detection": 3,
+    trend: 3,
+    "outlier-detection": 3
   },
 
   buildProps: (profile) => {
     const fields = Object.keys(profile.fields)
-    const find = (target: string) => fields.find((f) => f.toLowerCase() === target)
+    const find = (target: string) =>
+      fields.find((f) => f.toLowerCase() === target)
     return {
       data: profile.data,
       xAccessor: profile.primary.x,
       highAccessor: find("high"),
       lowAccessor: find("low"),
       openAccessor: find("open"),
-      closeAccessor: find("close"),
+      closeAccessor: find("close")
     }
-  },
+  }
 }

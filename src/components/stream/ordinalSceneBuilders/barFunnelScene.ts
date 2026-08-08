@@ -51,7 +51,8 @@ export function buildBarFunnelScene(
       }
     }
   }
-  const hasCategories = categoryKeys.length > 1 && categoryKeys[0] !== "_default"
+  const hasCategories =
+    categoryKeys.length > 1 && categoryKeys[0] !== "_default"
 
   // Compute per-step, per-category totals
   interface StepGroup {
@@ -142,7 +143,7 @@ export function buildBarFunnelScene(
         category: hasCategories ? catKey : col.name,
         // Label position: centered above the total bar (retained + dropoff)
         __barFunnelLabelX: barX + barWidth / 2,
-        __barFunnelLabelY: rScale(val + dropoff),
+        __barFunnelLabelY: rScale(val + dropoff)
       }
 
       nodes.push(
@@ -169,12 +170,13 @@ export function buildBarFunnelScene(
         const dropoffDatum: Datum = {
           ...group.pieces[0],
           __barFunnelValue: dropoff,
-          __barFunnelPercent: catFirstTotal > 0 ? (dropoff / catFirstTotal) * 100 : 0,
+          __barFunnelPercent:
+            catFirstTotal > 0 ? (dropoff / catFirstTotal) * 100 : 0,
           __barFunnelIsFirstStep: false,
           __barFunnelIsDropoff: true,
           __barFunnelStep: col.name,
           __barFunnelCategory: catKey === "_default" ? undefined : catKey,
-          category: hasCategories ? catKey : col.name,
+          category: hasCategories ? catKey : col.name
         }
 
         nodes.push(

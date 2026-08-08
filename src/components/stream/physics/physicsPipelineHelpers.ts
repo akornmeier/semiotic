@@ -107,10 +107,7 @@ export function finiteNumber(value: unknown): number | undefined {
   return Number.isFinite(number) ? number : undefined
 }
 
-function spawnRecordValue(
-  spawn: PhysicsQueuedSpawn,
-  key: string
-): unknown {
+function spawnRecordValue(spawn: PhysicsQueuedSpawn, key: string): unknown {
   const spawnRecord = spawn as unknown as Record<string, unknown>
   if (spawnRecord[key] != null) return spawnRecord[key]
   const datum = spawn.datum
@@ -185,7 +182,9 @@ export function schedulePhysicsSpawns(
   }))
 }
 
-export function cloneQueuedSpawn(spawn: InternalQueuedSpawn): InternalQueuedSpawn {
+export function cloneQueuedSpawn(
+  spawn: InternalQueuedSpawn
+): InternalQueuedSpawn {
   return {
     ...cloneSpawn(spawn),
     sequence: spawn.sequence,
@@ -216,7 +215,10 @@ export function cloneBodyBudgetOptions(
   return options === false ? false : { ...options }
 }
 
-export function sortQueue(a: InternalQueuedSpawn, b: InternalQueuedSpawn): number {
+export function sortQueue(
+  a: InternalQueuedSpawn,
+  b: InternalQueuedSpawn
+): number {
   return a.spawnAt === b.spawnAt
     ? a.sequence - b.sequence
     : a.spawnAt - b.spawnAt

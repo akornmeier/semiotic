@@ -14,7 +14,7 @@ import type {
   ChartDataProfile,
   ChartRubric,
   ChartVariant,
-  IntentScorer,
+  IntentScorer
 } from "./chartCapabilityTypes"
 import type { IntentId } from "./intents"
 import {
@@ -22,7 +22,7 @@ import {
   receivabilityBias,
   type AudienceProfile,
   type ReceptionModality,
-  type ReceivabilitySignal,
+  type ReceivabilitySignal
 } from "./audienceProfile"
 import { getCapabilities, getCapability } from "./chartCapabilities"
 import { auditAccessibility } from "../charts/shared/auditAccessibility"
@@ -190,17 +190,22 @@ function clampRubric(r: ChartRubric): ChartRubric {
   return {
     familiarity: Math.round(clamp(r.familiarity, 1, 5)),
     accuracy: Math.round(clamp(r.accuracy, 1, 5)),
-    precision: Math.round(clamp(r.precision, 1, 5)),
+    precision: Math.round(clamp(r.precision, 1, 5))
   }
 }
 
-function scoreIntent(scorer: IntentScorer | undefined, profile: ChartDataProfile): number {
+function scoreIntent(
+  scorer: IntentScorer | undefined,
+  profile: ChartDataProfile
+): number {
   if (scorer === undefined) return 0
   const raw = typeof scorer === "function" ? scorer(profile) : scorer
   return clamp(raw, 0, 5)
 }
 
-function normalizeIntents(intent?: IntentId | ReadonlyArray<IntentId>): IntentId[] {
+function normalizeIntents(
+  intent?: IntentId | ReadonlyArray<IntentId>
+): IntentId[] {
   if (!intent) return []
   if (Array.isArray(intent)) return [...intent]
   return [intent as IntentId]
@@ -212,11 +217,15 @@ function intentScoresFor(
   deltas?: Partial<Record<IntentId, number>>
 ): Partial<Record<IntentId, number>> {
   const out: Partial<Record<IntentId, number>> = {}
-  for (const [intent, scorer] of Object.entries(capability.intentScores) as Array<[IntentId, IntentScorer]>) {
+  for (const [intent, scorer] of Object.entries(
+    capability.intentScores
+  ) as Array<[IntentId, IntentScorer]>) {
     out[intent] = scoreIntent(scorer, profile)
   }
   if (deltas) {
-    for (const [intent, delta] of Object.entries(deltas) as Array<[IntentId, number]>) {
+    for (const [intent, delta] of Object.entries(deltas) as Array<
+      [IntentId, number]
+    >) {
       out[intent] = clamp((out[intent] ?? 0) + delta, 0, 5)
     }
   }
@@ -228,10 +237,19 @@ function compositeScore(
   rankingIntents: ReadonlyArray<IntentId>
 ): number {
   if (rankingIntents.length > 0) {
-    return rankingIntents.reduce((sum, intent) => sum + (intentScores[intent] ?? 0), 0) / rankingIntents.length
+    return (
+      rankingIntents.reduce(
+        (sum, intent) => sum + (intentScores[intent] ?? 0),
+        0
+      ) / rankingIntents.length
+    )
   }
-  const nonZero = Object.values(intentScores).filter((n): n is number => typeof n === "number" && n > 0)
-  return nonZero.length ? nonZero.reduce((sum, n) => sum + n, 0) / nonZero.length : 0
+  const nonZero = Object.values(intentScores).filter(
+    (n): n is number => typeof n === "number" && n > 0
+  )
+  return nonZero.length
+    ? nonZero.reduce((sum, n) => sum + n, 0) / nonZero.length
+    : 0
 }
 
 function applyRubricDeltas(
@@ -242,7 +260,7 @@ function applyRubricDeltas(
   return clampRubric({
     familiarity: rubric.familiarity + (deltas.familiarity ?? 0),
     accuracy: rubric.accuracy + (deltas.accuracy ?? 0),
-    precision: rubric.precision + (deltas.precision ?? 0),
+    precision: rubric.precision + (deltas.precision ?? 0)
   })
 }
 
@@ -257,10 +275,12 @@ function proposalFromRegisteredVariant(
     intentDeltas: variant.intentDeltas,
     rubricDeltas: variant.rubricDeltas,
     buildProps: (profile) => capability.buildProps(profile, variant),
-    rationale: variant.description ?? `Registered ${capability.component} variant: ${variant.label}.`,
+    rationale:
+      variant.description ??
+      `Registered ${capability.component} variant: ${variant.label}.`,
     source: "manual",
     variantKey: variant.key,
-    tags: variant.tags,
+    tags: variant.tags
   }
 }
 
@@ -282,7 +302,7 @@ const HORIZONTAL_RANKED_COMPONENTS = new Set([
   "BarChart",
   "GroupedBarChart",
   "StackedBarChart",
-  "DotPlot",
+  "DotPlot"
 ])
 
 function builtInHeuristicProposals(
@@ -306,7 +326,8 @@ function builtInHeuristicProposals(
   // charts that actually expose both `orientation` and `sort`. Pie/Donut/Gauge
   // (no orientation) and Likert/Swimlane (no sort) are categorical but would
   // leak unsupported keys, so gate on the explicit supporting set.
-  const supportsHorizontalRankedView = HORIZONTAL_RANKED_COMPONENTS.has(component)
+  const supportsHorizontalRankedView =
+    HORIZONTAL_RANKED_COMPONENTS.has(component)
 
   if (
     supportsHorizontalRankedView &&
@@ -323,23 +344,27 @@ function builtInHeuristicProposals(
       buildProps: (p) => ({
         ...capability.buildProps(p),
         orientation: "horizontal",
-        sort: "desc",
+        sort: "desc"
       }),
-      rationale: "Horizontal orientation improves label legibility and rank scanning for categorical comparisons.",
+      rationale:
+        "Horizontal orientation improves label legibility and rank scanning for categorical comparisons.",
       source: "heuristic",
-      tags: ["horizontal", "ranked"],
+      tags: ["horizontal", "ranked"]
     })
   }
 
   const hasNormalizeVariant =
     variantHasProp(existingVariants, "normalize", true) ||
     variantHasProp(existingVariants, "type", "percent") ||
-    existingVariants.some((variant) => /normal|percent/i.test(`${variant.key} ${variant.label}`))
+    existingVariants.some((variant) =>
+      /normal|percent/i.test(`${variant.key} ${variant.label}`)
+    )
 
   if (
     /Stacked/.test(component) &&
     !hasNormalizeVariant &&
-    (intents.includes("part-to-whole") || intents.includes("composition-over-time"))
+    (intents.includes("part-to-whole") ||
+      intents.includes("composition-over-time"))
   ) {
     proposals.push({
       id: `${component}:heuristic-normalized`,
@@ -349,11 +374,12 @@ function builtInHeuristicProposals(
       rubricDeltas: { precision: -1 },
       buildProps: (p) => ({
         ...capability.buildProps(p),
-        normalize: true,
+        normalize: true
       }),
-      rationale: "Normalization emphasizes proportional composition when absolute magnitude is secondary.",
+      rationale:
+        "Normalization emphasizes proportional composition when absolute magnitude is secondary.",
       source: "heuristic",
-      tags: ["normalized", "part-to-whole"],
+      tags: ["normalized", "part-to-whole"]
     })
   }
 
@@ -366,7 +392,7 @@ function builtInHeuristicProposals(
         return {
           candidate,
           fit: compositeScore(scores, intents),
-          scores,
+          scores
         }
       })
       .filter((entry) => entry.fit >= 4)
@@ -387,7 +413,7 @@ function builtInHeuristicProposals(
         buildProps: (p) => candidate.buildProps(p),
         rationale: `${candidate.component} is a strong ${intents.join(" + ")} alternative (${fit.toFixed(1)}/5) for this data shape.`,
         source: "heuristic",
-        tags: ["cross-family", candidate.family],
+        tags: ["cross-family", candidate.family]
       })
     }
   }
@@ -439,7 +465,11 @@ function collectProposals(
  * same-intent cross-family alternatives. Registered discovery functions
  * run after that and are deduplicated by `VariantProposal.id`.
  */
-export const proposeVariant: ProposeVariantFn = (component, capability, context) => {
+export const proposeVariant: ProposeVariantFn = (
+  component,
+  capability,
+  context
+) => {
   return collectProposals(component, capability, context)
 }
 
@@ -461,7 +491,9 @@ export const evaluateVariantProposal: EvaluateVariantProposalFn = (
       fit: 0,
       novelty: 1,
       risk: 1,
-      reasons: [`No capability registered for proposed component "${proposal.baseComponent}".`],
+      reasons: [
+        `No capability registered for proposed component "${proposal.baseComponent}".`
+      ]
     }
   }
 
@@ -472,12 +504,16 @@ export const evaluateVariantProposal: EvaluateVariantProposalFn = (
       fit: 0,
       novelty: proposal.source === "manual" ? 0.2 : 0.7,
       risk: 1,
-      reasons: [`Rejected: ${fitReason}`],
+      reasons: [`Rejected: ${fitReason}`]
     }
   }
 
   const rankingIntents = normalizeIntents(options.intent)
-  const intentScores = intentScoresFor(capability, profile, proposal.intentDeltas)
+  const intentScores = intentScoresFor(
+    capability,
+    profile,
+    proposal.intentDeltas
+  )
   const baseFit = compositeScore(intentScores, rankingIntents)
   const rubric = applyRubricDeltas(capability.rubric, proposal.rubricDeltas)
 
@@ -500,15 +536,35 @@ export const evaluateVariantProposal: EvaluateVariantProposalFn = (
     receivability = receivabilityBias(audit, modality as ReceptionModality)
   }
 
-  const biased = applyAudienceBias(baseFit, rubric, proposal.baseComponent, audience, receivability)
+  const biased = applyAudienceBias(
+    baseFit,
+    rubric,
+    proposal.baseComponent,
+    audience,
+    receivability
+  )
   const fit = clamp(biased.score, 0, 5)
 
-  let novelty = proposal.source === "manual" ? 0.15 : proposal.source === "heuristic" ? 0.45 : 0.75
-  if (options.baselineComponent && options.baselineComponent !== proposal.baseComponent) novelty += 0.2
+  let novelty =
+    proposal.source === "manual"
+      ? 0.15
+      : proposal.source === "heuristic"
+        ? 0.45
+        : 0.75
+  if (
+    options.baselineComponent &&
+    options.baselineComponent !== proposal.baseComponent
+  )
+    novelty += 0.2
   if (!proposal.variantKey) novelty += 0.05
   novelty = clamp(novelty, 0, 1)
 
-  let risk = proposal.source === "manual" ? 0.1 : proposal.source === "heuristic" ? 0.25 : 0.45
+  let risk =
+    proposal.source === "manual"
+      ? 0.1
+      : proposal.source === "heuristic"
+        ? 0.25
+        : 0.45
   if ((proposal.rubricDeltas?.accuracy ?? 0) < 0) risk += 0.15
   if ((proposal.rubricDeltas?.precision ?? 0) < 0) risk += 0.1
   if (rubric.accuracy <= 3) risk += 0.1
@@ -525,11 +581,17 @@ export const evaluateVariantProposal: EvaluateVariantProposalFn = (
   } else {
     reasons.push(`Mean non-zero intent fit ${baseFit.toFixed(1)}/5.`)
   }
-  if (proposal.source !== "manual") reasons.push(`${proposal.source} proposal; verify against domain context.`)
+  if (proposal.source !== "manual")
+    reasons.push(`${proposal.source} proposal; verify against domain context.`)
   if (biased.appliedReason) reasons.push(biased.appliedReason)
   if (biased.receivabilityReason) reasons.push(biased.receivabilityReason)
-  if (proposal.rubricDeltas && Object.values(proposal.rubricDeltas).some((delta) => (delta ?? 0) < 0)) {
-    reasons.push("Rubric tradeoff: improves one reading mode while reducing precision or accuracy.")
+  if (
+    proposal.rubricDeltas &&
+    Object.values(proposal.rubricDeltas).some((delta) => (delta ?? 0) < 0)
+  ) {
+    reasons.push(
+      "Rubric tradeoff: improves one reading mode while reducing precision or accuracy."
+    )
   }
 
   return {
@@ -537,7 +599,7 @@ export const evaluateVariantProposal: EvaluateVariantProposalFn = (
     fit,
     novelty,
     risk,
-    reasons,
+    reasons
   }
 }
 

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest"
 import {
   computeFeederRibbonRunwayStarts,
   indexFeederVisualDepartures,
-  projectFeederBandSamples,
+  projectFeederBandSamples
 } from "./ribbonRunway"
 
 describe("computeFeederRibbonRunwayStarts", () => {
@@ -11,14 +11,14 @@ describe("computeFeederRibbonRunwayStarts", () => {
       [
         { id: "Feeder", xExtent: [0, 12] },
         { id: "Main", xExtent: [0, 12] },
-        { id: "Sink", xExtent: [0, 12] },
+        { id: "Sink", xExtent: [0, 12] }
       ],
       [
         { id: "first", source: "Feeder", target: "Main", startTime: 4 },
         { id: "second", source: "Feeder", target: "Main", startTime: 9 },
-        { id: "internal", source: "Main", target: "Sink", startTime: 10 },
+        { id: "internal", source: "Main", target: "Sink", startTime: 10 }
       ],
-      [0, 12],
+      [0, 12]
     )
 
     expect(starts.get("first")).toBe(0)
@@ -29,14 +29,16 @@ describe("computeFeederRibbonRunwayStarts", () => {
   it("does not predate edge-specific inventory arrival or the domain", () => {
     const starts = computeFeederRibbonRunwayStarts(
       [{ id: "Feeder", xExtent: [-10, 12] }, { id: "Main" }],
-      [{
-        id: "edge",
-        source: "Feeder",
-        target: "Main",
-        startTime: 8,
-        systemInTime: 3,
-      }],
-      [0, 12],
+      [
+        {
+          id: "edge",
+          source: "Feeder",
+          target: "Main",
+          startTime: 8,
+          systemInTime: 3
+        }
+      ],
+      [0, 12]
     )
 
     expect(starts.get("edge")).toBe(3)
@@ -46,7 +48,7 @@ describe("computeFeederRibbonRunwayStarts", () => {
     const starts = computeFeederRibbonRunwayStarts(
       [{ id: "Feeder" }, { id: "Main" }],
       [{ id: "edge", source: "Feeder", target: "Main", startTime: 8 }],
-      [0, 12],
+      [0, 12]
     )
 
     expect(starts.size).toBe(0)
@@ -55,8 +57,16 @@ describe("computeFeederRibbonRunwayStarts", () => {
   it("does not pull system-time-only stock ahead of its rendered silhouette", () => {
     const starts = computeFeederRibbonRunwayStarts(
       [{ id: "Feeder" }, { id: "Main" }],
-      [{ id: "edge", source: "Feeder", target: "Main", startTime: 8, systemInTime: 3 }],
-      [0, 12],
+      [
+        {
+          id: "edge",
+          source: "Feeder",
+          target: "Main",
+          startTime: 8,
+          systemInTime: 3
+        }
+      ],
+      [0, 12]
     )
 
     expect(starts.get("edge")).toBe(7)
@@ -67,9 +77,9 @@ describe("computeFeederRibbonRunwayStarts", () => {
       [{ id: "Feeder", xExtent: [1, 12] }, { id: "A" }, { id: "B" }],
       [
         { id: "a", source: "Feeder", target: "A", startTime: 8 },
-        { id: "b", source: "Feeder", target: "B", startTime: 8 },
+        { id: "b", source: "Feeder", target: "B", startTime: 8 }
       ],
-      [0, 12],
+      [0, 12]
     )
 
     expect(starts.get("a")).toBe(1)
@@ -81,13 +91,13 @@ describe("computeFeederRibbonRunwayStarts", () => {
       [
         { id: "A", group: "bond", xExtent: [0, 12] },
         { id: "B", group: "bond", xExtent: [2, 12] },
-        { id: "Main" },
+        { id: "Main" }
       ],
       [
         { id: "a", source: "A", target: "Main", startTime: 8 },
-        { id: "b", source: "B", target: "Main", startTime: 8 },
+        { id: "b", source: "B", target: "Main", startTime: 8 }
       ],
-      [0, 12],
+      [0, 12]
     )
 
     expect(starts.get("a")).toBe(2)
@@ -99,13 +109,13 @@ describe("computeFeederRibbonRunwayStarts", () => {
       [
         { id: "A", group: "bond", xExtent: [0, 12] },
         { id: "B", group: "bond", xExtent: [0, 12] },
-        { id: "Main" },
+        { id: "Main" }
       ],
       [
         { id: "a", source: "A", target: "Main", startTime: 8 },
-        { id: "b", source: "B", target: "Main", startTime: 9 },
+        { id: "b", source: "B", target: "Main", startTime: 9 }
       ],
-      [0, 12],
+      [0, 12]
     )
 
     expect(starts.size).toBe(0)
@@ -117,14 +127,17 @@ describe("computeFeederRibbonRunwayStarts", () => {
       { t: 8, topMass: 2, botMass: 0 },
       { t: 8, topMass: 1, botMass: 0 },
       { t: 12, topMass: 1, botMass: 0 },
-      { t: 12, topMass: 0, botMass: 0 },
+      { t: 12, topMass: 0, botMass: 0 }
     ]
     const indexed = indexFeederVisualDepartures(
       [
         { id: "first", source: "Feeder", target: "A", startTime: 8 },
-        { id: "second", source: "Feeder", target: "B", startTime: 12 },
+        { id: "second", source: "Feeder", target: "B", startTime: 12 }
       ],
-      new Map([["first", 5], ["second", 9]]),
+      new Map([
+        ["first", 5],
+        ["second", 9]
+      ])
     )
     const projected = projectFeederBandSamples(samples, indexed.get("Feeder"))
 
@@ -137,7 +150,10 @@ describe("computeFeederRibbonRunwayStarts", () => {
     const indexed = indexFeederVisualDepartures(
       [{ id: "a", source: "A", target: "Main", startTime: 8 }],
       new Map([["a", 5]]),
-      new Map([["A", "bond"], ["B", "bond"]]),
+      new Map([
+        ["A", "bond"],
+        ["B", "bond"]
+      ])
     )
 
     expect(indexed.get("A")?.get(8)).toBe(5)

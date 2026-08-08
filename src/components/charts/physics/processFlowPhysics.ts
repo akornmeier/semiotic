@@ -191,9 +191,7 @@ function stageRegionEffect(
 
   if (stage.pressure) {
     const pressureOpts =
-      typeof stage.pressure === "object" && stage.pressure
-        ? stage.pressure
-        : {}
+      typeof stage.pressure === "object" && stage.pressure ? stage.pressure : {}
     return pressureFieldRegion({
       ...base,
       kind: stage.kind ?? "membrane",
@@ -244,12 +242,14 @@ export function buildProcessFlowPhysics<TDatum extends Datum>(
   const seed = options.seed ?? 1
   const random = seededRandom(seed)
   const idAccessor = options.idAccessor
-  const stageAccessor = options.stageAccessor ?? ("stage" as ChartAccessor<TDatum, string>)
+  const stageAccessor =
+    options.stageAccessor ?? ("stage" as ChartAccessor<TDatum, string>)
   const groupBy = options.groupBy
   const groupLabelAccessor = options.groupLabelAccessor
   const workAccessor = options.workAccessor
   const radiusAccessor = options.radiusAccessor
-  const groupCompletionMode = options.groupCompletion ?? (groupBy ? "allAbsorbed" : "none")
+  const groupCompletionMode =
+    options.groupCompletion ?? (groupBy ? "allAbsorbed" : "none")
   const springStiffness = options.springStiffness ?? 0.28
   const springDamping = options.springDamping ?? 0.72
   const settle = options.settle === true
@@ -274,7 +274,9 @@ export function buildProcessFlowPhysics<TDatum extends Datum>(
     restitution: 0.14
   })
 
-  const stageIndex = new Map(volume.stages.map((stage, index) => [stage.id, index]))
+  const stageIndex = new Map(
+    volume.stages.map((stage, index) => [stage.id, index])
+  )
   const bandById = new Map(volume.stages.map((stage) => [stage.id, stage]))
   const firstStageId = volume.stages[0].id
   const firstBand = volume.stages[0]
@@ -326,10 +328,10 @@ export function buildProcessFlowPhysics<TDatum extends Datum>(
   options.data.forEach((datum, index) => {
     const id = String(
       idAccessor
-        ? readAccessor(datum, index, idAccessor) ??
+        ? (readAccessor(datum, index, idAccessor) ??
             (datum as Datum).id ??
-            `process-flow-${index}`
-        : (datum as Datum).id ?? `process-flow-${index}`
+            `process-flow-${index}`)
+        : ((datum as Datum).id ?? `process-flow-${index}`)
     )
     const rawStage = String(
       readAccessor(datum, index, stageAccessor) ?? firstStageId
@@ -344,7 +346,7 @@ export function buildProcessFlowPhysics<TDatum extends Datum>(
         ? String(readAccessor(datum, index, groupLabelAccessor) ?? groupId)
         : groupId
     const work = workAccessor
-      ? finiteNumber(readAccessor(datum, index, workAccessor)) ?? 1
+      ? (finiteNumber(readAccessor(datum, index, workAccessor)) ?? 1)
       : 1
     const radiusValue = radiusAccessor
       ? finiteNumber(readAccessor(datum, index, radiusAccessor))
@@ -376,7 +378,11 @@ export function buildProcessFlowPhysics<TDatum extends Datum>(
     if (row.groupLabel) groupLabels.set(row.groupId, row.groupLabel)
   }
 
-  const groupAnchorAlong = clampNumber(options.groupAnchorAlong ?? 0.55, 0.15, 0.9)
+  const groupAnchorAlong = clampNumber(
+    options.groupAnchorAlong ?? 0.55,
+    0.15,
+    0.9
+  )
   const groupAnchorX =
     volume.left + (volume.right - volume.left) * groupAnchorAlong
   const groupIds = Array.from(groupMembers.keys())
@@ -419,12 +425,8 @@ export function buildProcessFlowPhysics<TDatum extends Datum>(
     const top = volume.boundaryY(targetX, "top") + row.radius + 10
     const bottom = volume.boundaryY(targetX, "bottom") - row.radius - 10
     const targetY =
-      bottom <= top
-        ? volume.midY
-        : top + random() * Math.max(1, bottom - top)
-    const entryX = settle
-      ? targetX
-      : volume.left + 18 + (orderedIndex % 7) * 4
+      bottom <= top ? volume.midY : top + random() * Math.max(1, bottom - top)
+    const entryX = settle ? targetX : volume.left + 18 + (orderedIndex % 7) * 4
     const entryY = settle
       ? targetY
       : volume.midY + (random() - 0.5) * (volume.bottomY - volume.topY) * 0.35
@@ -533,4 +535,3 @@ export function buildProcessFlowPhysics<TDatum extends Datum>(
     } satisfies ProcessFlowProjectionMetadata
   }
 }
-

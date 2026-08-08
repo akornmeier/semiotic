@@ -4,7 +4,10 @@ import { useFrameImperativeHandle } from "../shared/useFrameImperativeHandle"
 import * as React from "react"
 import { useMemo, forwardRef, useRef } from "react"
 import StreamNetworkFrame from "../../stream/StreamNetworkFrame"
-import type { StreamNetworkFrameProps, StreamNetworkFrameHandle } from "../../stream/networkTypes"
+import type {
+  StreamNetworkFrameProps,
+  StreamNetworkFrameHandle
+} from "../../stream/networkTypes"
 import type { RealtimeFrameHandle } from "../../realtime/types"
 import { getColor, COLOR_SCHEMES, DEFAULT_COLORS } from "../shared/colorUtils"
 import type { BaseChartProps, ChartAccessor } from "../shared/types"
@@ -14,7 +17,11 @@ import { useChartMode, resolveDefaultFill } from "../shared/hooks"
 import type { LegendInteractionMode } from "../shared/hooks"
 import { useNetworkChartSetup } from "../shared/useNetworkChartSetup"
 import { mergeShapeStyle } from "../shared/mergeShapeStyle"
-import { composeStyleRules, makeNodeRuleContext, type StyleRule } from "../shared/styleRules"
+import {
+  composeStyleRules,
+  makeNodeRuleContext,
+  type StyleRule
+} from "../shared/styleRules"
 import ChartError from "../shared/ChartError"
 import { SafeRender } from "../shared/withChartWrapper"
 import { validateNetworkData } from "../shared/validateChartData"
@@ -23,7 +30,10 @@ import { buildCustomBehaviorProps } from "../shared/streamPropsHelpers"
 /**
  * ChordDiagram component props
  */
-export interface ChordDiagramProps<TNode extends Datum = Datum, TEdge extends Datum = Datum> extends BaseChartProps {
+export interface ChordDiagramProps<
+  TNode extends Datum = Datum,
+  TEdge extends Datum = Datum
+> extends BaseChartProps {
   nodes?: TNode[]
   edges?: TEdge[]
   sourceAccessor?: ChartAccessor<TEdge, string>
@@ -89,7 +99,10 @@ export interface ChordDiagramProps<TNode extends Datum = Datum, TEdge extends Da
  * />
  * ```
  */
-export const ChordDiagram = forwardRef(function ChordDiagram<TNode extends Datum = Datum, TEdge extends Datum = Datum>(props: ChordDiagramProps<TNode, TEdge>, ref: React.Ref<RealtimeFrameHandle>) {
+export const ChordDiagram = forwardRef(function ChordDiagram<
+  TNode extends Datum = Datum,
+  TEdge extends Datum = Datum
+>(props: ChordDiagramProps<TNode, TEdge>, ref: React.Ref<RealtimeFrameHandle>) {
   const frameRef = useRef<StreamNetworkFrameHandle>(null)
   // Chord's `getData` returns edges (the chart's primary data shape)
   // rather than nodes — override the helper's node-default. Returns
@@ -101,23 +114,31 @@ export const ChordDiagram = forwardRef(function ChordDiagram<TNode extends Datum
     frameRef,
     overrides: {
       getData: () =>
-        (frameRef.current?.getTopology()?.edges?.map((e: { data?: Datum }) => e.data) as Datum[] | undefined) ?? [],
-    },
+        (frameRef.current
+          ?.getTopology()
+          ?.edges?.map((e: { data?: Datum }) => e.data) as
+          | Datum[]
+          | undefined) ?? []
+    }
   })
 
-  const resolved = useChartMode(props.mode, {
-    width: props.width,
-    height: props.height,
-    enableHover: props.enableHover,
-    showLabels: props.showLabels,
-    title: props.title,
-    description: props.description,
-    accessibleTable: props.accessibleTable,
-    summary: props.summary,
+  const resolved = useChartMode(
+    props.mode,
+    {
+      width: props.width,
+      height: props.height,
+      enableHover: props.enableHover,
+      showLabels: props.showLabels,
+      title: props.title,
+      description: props.description,
+      accessibleTable: props.accessibleTable,
+      summary: props.summary,
       mobileInteraction: props.mobileInteraction,
-    mobileSemantics: props.mobileSemantics,
-    responsiveRules: props.responsiveRules,
-}, { width: 600, height: 600 })
+      mobileSemantics: props.mobileSemantics,
+      responsiveRules: props.responsiveRules
+    },
+    { width: 600, height: 600 }
+  )
 
   const {
     nodes,
@@ -150,10 +171,19 @@ export const ChordDiagram = forwardRef(function ChordDiagram<TNode extends Datum
     legendInteraction,
     stroke,
     strokeWidth,
-    opacity,
+    opacity
   } = props
 
-  const { width, height, enableHover, showLabels = true, title, description, summary, accessibleTable } = resolved
+  const {
+    width,
+    height,
+    enableHover,
+    showLabels = true,
+    title,
+    description,
+    summary,
+    accessibleTable
+  } = resolved
 
   // Consolidated network setup. ChordDiagram doesn't have a top-level
   // `showLegend` prop — its legend is the `legendInteraction`-driven
@@ -181,11 +211,12 @@ export const ChordDiagram = forwardRef(function ChordDiagram<TNode extends Datum
     chartId,
     marginDefaults: resolved.marginDefaults,
     userMargin,
-    width, height,
+    width,
+    height,
     hasTitle: !!title,
     loading,
     loadingContent,
-    emptyContent,
+    emptyContent
   })
   const categoryIndexMap = useMemo(() => new Map<string, number>(), [])
   const nodeIndexMap = useMemo(() => new Map<string, number>(), [])
@@ -207,38 +238,59 @@ export const ChordDiagram = forwardRef(function ChordDiagram<TNode extends Datum
       if (colorBy) {
         baseStyle.fill = getColor(d.data || d, colorBy, setup.colorScale)
       } else {
-        const palette = Array.isArray(colorScheme) ? colorScheme : (COLOR_SCHEMES[colorScheme as keyof typeof COLOR_SCHEMES] || DEFAULT_COLORS)
+        const palette = Array.isArray(colorScheme)
+          ? colorScheme
+          : COLOR_SCHEMES[colorScheme as keyof typeof COLOR_SCHEMES] ||
+            DEFAULT_COLORS
         const colors = Array.isArray(palette) ? palette : DEFAULT_COLORS
         // `nodeStyle` is called with the realtime node wrapper but no reliable
         // positional index. The old `i ?? 0` fallback therefore painted every
         // CSR arc with palette[0]. Assign a stable slot from its node id.
-        const id = String((d as { id?: unknown }).id ?? (d as { data?: Datum }).data?.[nodeIdAccessor as string] ?? "")
+        const id = String(
+          (d as { id?: unknown }).id ??
+            (d as { data?: Datum }).data?.[nodeIdAccessor as string] ??
+            ""
+        )
         if (!nodeIndexMap.has(id)) nodeIndexMap.set(id, nodeIndexMap.size)
-        const index = (d as { index?: number }).index ?? i ?? nodeIndexMap.get(id)!
+        const index =
+          (d as { index?: number }).index ?? i ?? nodeIndexMap.get(id)!
         baseStyle.fill = colors[index % colors.length]
       }
       return baseStyle
     }
-  }, [hasColorData, colorBy, setup.colorScale, colorScheme, nodeIdAccessor, nodeIndexMap])
+  }, [
+    hasColorData,
+    colorBy,
+    setup.colorScale,
+    colorScheme,
+    nodeIdAccessor,
+    nodeIndexMap
+  ])
 
   const nodeRuleContext = useMemo(
-    () => makeNodeRuleContext(colorBy as string | ((d: Datum) => unknown) | undefined),
-    [colorBy],
+    () =>
+      makeNodeRuleContext(
+        colorBy as string | ((d: Datum) => unknown) | undefined
+      ),
+    [colorBy]
   )
 
   // Overlay top-level primitive props (stroke/strokeWidth/opacity) last.
   // Declarative style rules layer over the base node color; when there's no
   // color base but rules are set, they still apply (rules-only styling).
-  const nodeStyle = useMemo(
-    () => {
-      if (!baseNodeStyle && !(styleRules && styleRules.length > 0)) return undefined
-      return mergeShapeStyle(
-        composeStyleRules(baseNodeStyle, styleRules, nodeRuleContext, (d) => d.data || d),
-        { stroke, strokeWidth, opacity },
-      )
-    },
-    [baseNodeStyle, styleRules, nodeRuleContext, stroke, strokeWidth, opacity]
-  )
+  const nodeStyle = useMemo(() => {
+    if (!baseNodeStyle && !(styleRules && styleRules.length > 0))
+      return undefined
+    return mergeShapeStyle(
+      composeStyleRules(
+        baseNodeStyle,
+        styleRules,
+        nodeRuleContext,
+        (d) => d.data || d
+      ),
+      { stroke, strokeWidth, opacity }
+    )
+  }, [baseNodeStyle, styleRules, nodeRuleContext, stroke, strokeWidth, opacity])
 
   // Edge style function — d is a RealtimeEdge
   const baseEdgeStyle = useMemo(() => {
@@ -247,14 +299,41 @@ export const ChordDiagram = forwardRef(function ChordDiagram<TNode extends Datum
       edgeColorBy,
       colorBy,
       colorScale: setup.colorScale,
-      nodeStyleFn: nodeStyle || ((_d: Datum) => ({ fill: resolveDefaultFill(undefined, setup.themeCategorical, colorScheme, undefined, categoryIndexMap) })),
+      nodeStyleFn:
+        nodeStyle ||
+        ((_d: Datum) => ({
+          fill: resolveDefaultFill(
+            undefined,
+            setup.themeCategorical,
+            colorScheme,
+            undefined,
+            categoryIndexMap
+          )
+        })),
       edgeOpacity,
-      baseStyle: { stroke: "black", strokeWidth: 0.5, strokeOpacity: edgeOpacity }
+      baseStyle: {
+        stroke: "black",
+        strokeWidth: 0.5,
+        strokeOpacity: edgeOpacity
+      }
     })
-  }, [hasColorData, edgeColorBy, colorBy, setup.colorScale, nodeStyle, edgeOpacity, setup.themeCategorical, colorScheme, categoryIndexMap])
+  }, [
+    hasColorData,
+    edgeColorBy,
+    colorBy,
+    setup.colorScale,
+    nodeStyle,
+    edgeOpacity,
+    setup.themeCategorical,
+    colorScheme,
+    categoryIndexMap
+  ])
 
   const edgeStyle = useMemo(
-    () => baseEdgeStyle ? mergeShapeStyle(baseEdgeStyle, { stroke, strokeWidth, opacity }) : undefined,
+    () =>
+      baseEdgeStyle
+        ? mergeShapeStyle(baseEdgeStyle, { stroke, strokeWidth, opacity })
+        : undefined,
     [baseEdgeStyle, stroke, strokeWidth, opacity]
   )
 
@@ -271,9 +350,17 @@ export const ChordDiagram = forwardRef(function ChordDiagram<TNode extends Datum
   const error = validateNetworkData({
     componentName: "ChordDiagram",
     edges,
-    edgesRequired: true,
+    edgesRequired: true
   })
-  if (error) return <ChartError componentName="ChordDiagram" message={error} width={width} height={height} />
+  if (error)
+    return (
+      <ChartError
+        componentName="ChordDiagram"
+        message={error}
+        width={width}
+        height={height}
+      />
+    )
 
   // ── Loading / empty guards (deferred to after all hooks) ───────────────
   if (setup.loadingEl) return setup.loadingEl
@@ -281,60 +368,69 @@ export const ChordDiagram = forwardRef(function ChordDiagram<TNode extends Datum
 
   return (
     <SafeRender componentName="ChordDiagram" width={width} height={height}>
-    <StreamNetworkFrame
-      ref={frameRef}
-      chartType="chord"
-      {...(setup.safeNodes.length > 0 && { nodes: setup.safeNodes })}
-      {...(edges != null && { edges: setup.safeEdges })}
-      size={[width, height]}
-      responsiveWidth={props.responsiveWidth}
-      responsiveHeight={props.responsiveHeight}
-      maxDevicePixelRatio={props.maxDevicePixelRatio}
-      margin={setup.margin}
-      nodeIDAccessor={nodeIdAccessor}
-      sourceAccessor={sourceAccessor}
-      targetAccessor={targetAccessor}
-      valueAccessor={valueAccessor}
-      padAngle={padAngle}
-      groupWidth={groupWidth}
-      sortGroups={sortGroups}
-      nodeStyle={nodeStyle}
-      edgeStyle={edgeStyle}
-      colorBy={colorBy}
-      colorScheme={setup.effectivePalette}
-      edgeColorBy={edgeColorBy}
-      edgeOpacity={edgeOpacity}
-      nodeLabel={nodeLabelFn}
-      showLabels={showLabels}
-      enableHover={enableHover}
-      tooltipContent={tooltip === false ? () => null : (normalizeTooltip(tooltip) || undefined)}
-      {...buildCustomBehaviorProps({
-        linkedHover,
-        selection,
-        onObservation,
-        onClick,
-        mobileInteraction: setup.mobileInteraction,
-        customHoverBehavior: setup.customHoverBehavior,
-        customClickBehavior: setup.customClickBehavior,
-        linkedHoverInClickPredicate: false,
-      })}
-      {...(legendInteraction && legendInteraction !== "none" && {
-        legendHoverBehavior: setup.legendState.onLegendHover,
-        legendClickBehavior: setup.legendState.onLegendClick,
-        legendHighlightedCategory: setup.legendState.highlightedCategory,
-        legendIsolatedCategories: setup.legendState.isolatedCategories,
-      })}
-      className={className}
-      title={title}
-      description={description}
-      summary={summary}
-      accessibleTable={accessibleTable}
-      {...(props.animate != null && { animate: props.animate })}
-      {...frameProps}
-    />
-  </SafeRender>)
+      <StreamNetworkFrame
+        ref={frameRef}
+        chartType="chord"
+        {...(setup.safeNodes.length > 0 && { nodes: setup.safeNodes })}
+        {...(edges != null && { edges: setup.safeEdges })}
+        size={[width, height]}
+        responsiveWidth={props.responsiveWidth}
+        responsiveHeight={props.responsiveHeight}
+        maxDevicePixelRatio={props.maxDevicePixelRatio}
+        margin={setup.margin}
+        nodeIDAccessor={nodeIdAccessor}
+        sourceAccessor={sourceAccessor}
+        targetAccessor={targetAccessor}
+        valueAccessor={valueAccessor}
+        padAngle={padAngle}
+        groupWidth={groupWidth}
+        sortGroups={sortGroups}
+        nodeStyle={nodeStyle}
+        edgeStyle={edgeStyle}
+        colorBy={colorBy}
+        colorScheme={setup.effectivePalette}
+        edgeColorBy={edgeColorBy}
+        edgeOpacity={edgeOpacity}
+        nodeLabel={nodeLabelFn}
+        showLabels={showLabels}
+        enableHover={enableHover}
+        tooltipContent={
+          tooltip === false
+            ? () => null
+            : normalizeTooltip(tooltip) || undefined
+        }
+        {...buildCustomBehaviorProps({
+          linkedHover,
+          selection,
+          onObservation,
+          onClick,
+          mobileInteraction: setup.mobileInteraction,
+          customHoverBehavior: setup.customHoverBehavior,
+          customClickBehavior: setup.customClickBehavior,
+          linkedHoverInClickPredicate: false
+        })}
+        {...(legendInteraction &&
+          legendInteraction !== "none" && {
+            legendHoverBehavior: setup.legendState.onLegendHover,
+            legendClickBehavior: setup.legendState.onLegendClick,
+            legendHighlightedCategory: setup.legendState.highlightedCategory,
+            legendIsolatedCategories: setup.legendState.isolatedCategories
+          })}
+        className={className}
+        title={title}
+        description={description}
+        summary={summary}
+        accessibleTable={accessibleTable}
+        {...(props.animate != null && { animate: props.animate })}
+        {...frameProps}
+      />
+    </SafeRender>
+  )
 }) as unknown as {
-  <TNode extends Datum = Datum, TEdge extends Datum = Datum>(props: ChordDiagramProps<TNode, TEdge> & React.RefAttributes<RealtimeFrameHandle>): React.ReactElement | null
+  <TNode extends Datum = Datum, TEdge extends Datum = Datum>(
+    props: ChordDiagramProps<TNode, TEdge> &
+      React.RefAttributes<RealtimeFrameHandle>
+  ): React.ReactElement | null
   displayName?: string
 }
 ChordDiagram.displayName = "ChordDiagram"

@@ -8,18 +8,18 @@ import {
   prepareChart,
   toAnthropicTool,
   toOpenAITool,
-  toOpenAIResponsesTool,
+  toOpenAIResponsesTool
 } from "./generativeChart"
 
 const BARS = [
   { cat: "A", val: 12 },
   { cat: "B", val: 30 },
-  { cat: "C", val: 18 },
+  { cat: "C", val: 18 }
 ]
 
 const GOOD_BAR = {
   component: "BarChart",
-  props: { data: BARS, categoryAccessor: "cat", valueAccessor: "val" },
+  props: { data: BARS, categoryAccessor: "cat", valueAccessor: "val" }
 }
 
 const GALTON_SAMPLES = [
@@ -51,7 +51,9 @@ function componentToolSchema(
       : null
 
   if (!Array.isArray(required) || !Array.isArray(values)) {
-    throw new Error("Component tool schema is missing required component metadata")
+    throw new Error(
+      "Component tool schema is missing required component metadata"
+    )
   }
 
   return {
@@ -73,7 +75,7 @@ function evidence(partial: Partial<RenderEvidence>): RenderEvidence {
     annotationCount: 0,
     ariaLabel: "bar chart",
     warnings: [],
-    ...partial,
+    ...partial
   } as RenderEvidence
 }
 
@@ -101,7 +103,7 @@ describe("prepareChart", () => {
   it("fails a proposal missing a required prop and surfaces the validation error", () => {
     const result = prepareChart({
       component: "StackedBarChart",
-      props: { data: BARS, categoryAccessor: "cat", valueAccessor: "val" }, // missing stackBy
+      props: { data: BARS, categoryAccessor: "cat", valueAccessor: "val" } // missing stackBy
     })
     expect(result.ok).toBe(false)
     expect(result.validation.valid).toBe(false)
@@ -122,7 +124,10 @@ describe("prepareChart", () => {
 
   it("fails when an injected renderer reports an empty scene", () => {
     const result = prepareChart(GOOD_BAR, {
-      render: () => ({ svg: "<svg/>", evidence: evidence({ empty: true, markCount: 0 }) }),
+      render: () => ({
+        svg: "<svg/>",
+        evidence: evidence({ empty: true, markCount: 0 })
+      })
     })
     expect(result.ok).toBe(false)
     expect(result.evidence?.empty).toBe(true)
@@ -131,7 +136,10 @@ describe("prepareChart", () => {
 
   it("passes and attaches svg + evidence when the renderer proves a non-empty scene", () => {
     const result = prepareChart(GOOD_BAR, {
-      render: () => ({ svg: "<svg>bars</svg>", evidence: evidence({ markCount: 3 }) }),
+      render: () => ({
+        svg: "<svg>bars</svg>",
+        evidence: evidence({ markCount: 3 })
+      })
     })
     expect(result.ok).toBe(true)
     expect(result.svg).toBe("<svg>bars</svg>")
@@ -140,20 +148,23 @@ describe("prepareChart", () => {
 
   it("does not call the renderer after wire validation rejects a callback string", () => {
     let renderCalls = 0
-    const result = prepareChart({
-      component: "Scatterplot",
-      props: {
-        data: [{ x: 1, y: 2 }],
-        xAccessor: "x",
-        yAccessor: "y",
-        xFormat: "d",
+    const result = prepareChart(
+      {
+        component: "Scatterplot",
+        props: {
+          data: [{ x: 1, y: 2 }],
+          xAccessor: "x",
+          yAccessor: "y",
+          xFormat: "d"
+        }
       },
-    }, {
-      render: () => {
-        renderCalls += 1
-        throw new Error("invalid props reached the renderer")
-      },
-    })
+      {
+        render: () => {
+          renderCalls += 1
+          throw new Error("invalid props reached the renderer")
+        }
+      }
+    )
     expect(result.ok).toBe(false)
     expect(result.validation.valid).toBe(false)
     expect(result.reasons.join(" ")).toContain('"xFormat" should be function')
@@ -162,27 +173,35 @@ describe("prepareChart", () => {
   })
 
   it("passes a first-try physics proposal with render evidence", () => {
-    const result = prepareChart({
-      component: "GaltonBoardChart",
-      props: {
-        data: GALTON_SAMPLES,
-        valueAccessor: "value",
-        bins: 4,
-        width: 320,
-        height: 200,
-        title: "First-try physics distribution"
+    const result = prepareChart(
+      {
+        component: "GaltonBoardChart",
+        props: {
+          data: GALTON_SAMPLES,
+          valueAccessor: "value",
+          bins: 4,
+          width: 320,
+          height: 200,
+          title: "First-try physics distribution"
+        }
       },
-    }, {
-      render: (component, props) =>
-        renderChartWithEvidence(component as Parameters<typeof renderChartWithEvidence>[0], props),
-    })
+      {
+        render: (component, props) =>
+          renderChartWithEvidence(
+            component as Parameters<typeof renderChartWithEvidence>[0],
+            props
+          )
+      }
+    )
 
     expect(result.ok).toBe(true)
     expect(result.jsx).toContain("<GaltonBoardChart")
     expect(result.evidence?.component).toBe("GaltonBoardChart")
     expect(result.evidence?.frameType).toBe("physics")
     expect(result.evidence?.empty).toBe(false)
-    expect(result.evidence?.markCount).toBeGreaterThanOrEqual(GALTON_SAMPLES.length)
+    expect(result.evidence?.markCount).toBeGreaterThanOrEqual(
+      GALTON_SAMPLES.length
+    )
   })
 
   it("can surface error diagnostics as non-blocking when asked", () => {
@@ -195,16 +214,20 @@ describe("prepareChart", () => {
         valueAccessor: "val",
         width: 100,
         height: 100,
-        margin: { left: 60, right: 60, top: 60, bottom: 60 },
-      },
+        margin: { left: 60, right: 60, top: 60, bottom: 60 }
+      }
     }
     const blocking = prepareChart(impossibleMargins)
     expect(blocking.ok).toBe(false)
     expect(blocking.validation.valid).toBe(true)
-    const nonBlocking = prepareChart(impossibleMargins, { treatErrorsAsBlocking: false })
+    const nonBlocking = prepareChart(impossibleMargins, {
+      treatErrorsAsBlocking: false
+    })
     // diagnostics still reported, but they don't block ok
     expect(nonBlocking.ok).toBe(true)
-    expect(nonBlocking.diagnostics.some((d) => d.code === "MARGIN_OVERFLOW_H")).toBe(true)
+    expect(
+      nonBlocking.diagnostics.some((d) => d.code === "MARGIN_OVERFLOW_H")
+    ).toBe(true)
   })
 
   it("does not mutate the input props", () => {
@@ -228,9 +251,14 @@ describe("chart tool definitions", () => {
   })
 
   it("restricts the component enum to an allow-list", () => {
-    const tool = chartGenerationTool({ components: ["BarChart", "LineChart"], name: "make_chart" })
+    const tool = chartGenerationTool({
+      components: ["BarChart", "LineChart"],
+      name: "make_chart"
+    })
     expect(tool.name).toBe("make_chart")
-    expect(componentToolSchema(tool.inputSchema).properties.component.enum).toEqual(["BarChart", "LineChart"])
+    expect(
+      componentToolSchema(tool.inputSchema).properties.component.enum
+    ).toEqual(["BarChart", "LineChart"])
   })
 
   it("shapes for Anthropic and OpenAI without losing the schema", () => {
@@ -247,19 +275,23 @@ describe("chart tool definitions", () => {
       type: "function",
       name: tool.name,
       parameters: tool.inputSchema,
-      strict: false,
+      strict: false
     })
   })
 
   it("supports strict Responses tools only for closed JSON schemas", () => {
-    expect(() => toOpenAIResponsesTool(chartGenerationTool(), { strict: true })).toThrow(
-      /strict mode requires a top-level object schema/
-    )
+    expect(() =>
+      toOpenAIResponsesTool(chartGenerationTool(), { strict: true })
+    ).toThrow(/strict mode requires a top-level object schema/)
 
     for (const inputSchema of [null, [], "not-a-schema", { type: "string" }]) {
       expect(() =>
         toOpenAIResponsesTool(
-          { name: "invalid", description: "Invalid strict schema", inputSchema } as unknown as ChartToolDefinition,
+          {
+            name: "invalid",
+            description: "Invalid strict schema",
+            inputSchema
+          } as unknown as ChartToolDefinition,
           { strict: true }
         )
       ).toThrow(/top-level object schema/)
@@ -274,8 +306,8 @@ describe("chart tool definitions", () => {
             type: "object",
             additionalProperties: false,
             required: ["component"],
-            properties: { component: "not-a-schema" },
-          },
+            properties: { component: "not-a-schema" }
+          }
         } as unknown as ChartToolDefinition,
         { strict: true }
       )
@@ -290,9 +322,9 @@ describe("chart tool definitions", () => {
         required: ["component", "title"],
         properties: {
           component: { type: "string" },
-          title: { type: ["string", "null"] },
-        },
-      },
+          title: { type: ["string", "null"] }
+        }
+      }
     }
     expect(toOpenAIResponsesTool(closed, { strict: true }).strict).toBe(true)
   })

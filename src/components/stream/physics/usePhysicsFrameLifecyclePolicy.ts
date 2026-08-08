@@ -12,7 +12,10 @@ interface PhysicsFrameLifecyclePolicyInput {
   frameRuntime: FrameRuntime
   lastFrameTimeRef: MutableRefObject<number | null>
   paused: boolean
-  postWorkerCommand: (command: PhysicsWorkerCommand, notifyTick?: boolean) => void
+  postWorkerCommand: (
+    command: PhysicsWorkerCommand,
+    notifyTick?: boolean
+  ) => void
   requestRender: () => void
   storeRef: RefObject<PhysicsPipelineStore | null>
   suspendWhenHidden: boolean
@@ -62,7 +65,10 @@ export function usePhysicsFrameLifecyclePolicy({
       frameRuntime.setVisible(true)
       if (store && !store.snapshot().visible) {
         store.setVisible(true)
-        postWorkerCommandRef.current({ type: "setVisible", visible: true }, false)
+        postWorkerCommandRef.current(
+          { type: "setVisible", visible: true },
+          false
+        )
         requestRenderRef.current()
       }
       return

@@ -24,7 +24,7 @@ const isotypePaper: "#f8fafc"
 const isotypePersonGlyph: GlyphDef
 const isotypePersonPath: "M 9.12,3.34 C 8.28,3.29 7.44,3.40 6.64,3.69 4.17,3.63 1.97,5.37 0.91,7.51 -1.32,11.80 2.55,17.76 8.19,16.55 11.62,16.13 15.55,14.04 16.17,10.33 16.38,6.53 12.77,3.52 9.12,3.34 Z M 9.35,19.86 C 8.89,19.84 8.41,19.92 7.92,20.11 5.12,21.55 3.72,24.68 2.79,27.54 2.32,29.86 0.87,32.04 1.36,34.49 1.63,37.60 8.04,38.95 8.04,38.95 8.04,38.95 14.67,39.65 16.50,36.33 17.16,31.95 16.34,27.23 14.01,23.42 13.07,21.69 11.36,19.92 9.35,19.86 Z"
 const isotypeServerGlyph: GlyphDef
-function Glyph({ def, size, color, accent, fraction, fractionStart, fractionDirection, ghostColor, x, y, opacity, className, }: GlyphProps): React.ReactElement<unknown, string | React.JSXElementConstructor<any>> | null
+function Glyph({ def, size, color, accent, fraction, fractionStart, fractionDirection, ghostColor, x, y, opacity, className }: GlyphProps): React.ReactElement<unknown, string | React.JSXElementConstructor<any>> | null
 function absorbRegion(options: ProcessRegionBaseOptions & { force?: StreamPhysicsRegionVector | number; damping?: number; charge?: StreamPhysicsRegionEffect["charge"]; }): StreamPhysicsRegionEffect
 function activeCountOverDomain<T = Datum>(items: readonly T[], options: ActiveCountOptions<T>): ActiveCount[]
 function addPoints(a: Point, b: Point): Point
@@ -207,7 +207,7 @@ function symbolPathString(symbolType: string | undefined, size: number, customPa
 function symbolRadius(size: number): number
 function thresholdBandsForReserve(levels?: ReserveLevels | undefined, options?: { field?: string; tightHatch?: HatchFill; tightFill?: string; watchFill?: string; comfortableFill?: string; } | undefined): StyleRule[]
 function tightestHours(reserves: readonly ReserveSnapshot[], n?: number | undefined): ReserveSnapshot[]
-function tokenLayer<D = unknown>({ input, encoding, options, }: TokenLayerConfig<D>): TokenLayerResult<D>
+function tokenLayer<D = unknown>({ input, encoding, options }: TokenLayerConfig<D>): TokenLayerResult<D>
 function tokenTaskIntentToCapabilityIntents(intent: TokenTaskIntent): TokenCapabilityIntent[]
 function unitize(value: number, options: UnitizeOptions): UnitizeResult
 function unitizeRange(value: number, rangeValue: number, options: UnitizeOptions): UnitizeRangeResult

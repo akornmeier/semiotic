@@ -2,7 +2,10 @@
 import { useState, useEffect } from "react"
 
 /** Safari 14 fallback for MediaQueryList listener registration */
-export function addMqlListener(mql: MediaQueryList, handler: (e: MediaQueryListEvent) => void): () => void {
+export function addMqlListener(
+  mql: MediaQueryList,
+  handler: (e: MediaQueryListEvent) => void
+): () => void {
   if (typeof mql.addEventListener === "function") {
     mql.addEventListener("change", handler)
     return () => mql.removeEventListener("change", handler)
@@ -28,7 +31,9 @@ function queryMatches(query: string): boolean {
  * Initializes from matchMedia synchronously to avoid a flash of animation.
  */
 export function useReducedMotion(): boolean {
-  const [reduced, setReduced] = useState(() => queryMatches("(prefers-reduced-motion: reduce)"))
+  const [reduced, setReduced] = useState(() =>
+    queryMatches("(prefers-reduced-motion: reduce)")
+  )
 
   useEffect(() => {
     if (typeof window === "undefined" || !window.matchMedia) return
@@ -47,7 +52,9 @@ export function useReducedMotion(): boolean {
  * SSR-safe hook that returns true when forced-colors or high-contrast mode is active.
  */
 export function useHighContrast(): boolean {
-  const [highContrast, setHighContrast] = useState(() => queryMatches("(forced-colors: active)"))
+  const [highContrast, setHighContrast] = useState(() =>
+    queryMatches("(forced-colors: active)")
+  )
 
   useEffect(() => {
     if (typeof window === "undefined" || !window.matchMedia) return

@@ -4,7 +4,11 @@ import { EMPTY_ARRAY } from "../shared/sparseArray"
 import * as React from "react"
 import { useMemo, useRef, forwardRef } from "react"
 import StreamGeoFrame from "../../stream/StreamGeoFrame"
-import type { StreamGeoFrameProps, StreamGeoFrameHandle, ProjectionProp } from "../../stream/geoTypes"
+import type {
+  StreamGeoFrameProps,
+  StreamGeoFrameHandle,
+  ProjectionProp
+} from "../../stream/geoTypes"
 import type { RealtimeFrameHandle } from "../../realtime/types"
 import type { BaseChartProps, ChartAccessor } from "../shared/types"
 import { normalizeTooltip, type TooltipProp } from "../../Tooltip/Tooltip"
@@ -13,7 +17,11 @@ import { useChartMode, DEFAULT_COLOR } from "../shared/hooks"
 import { resolveAxisFreeMarginDefaults } from "../shared/chartMode"
 import type { LegendInteractionMode, LegendPosition } from "../shared/hooks"
 import { mergeShapeStyle } from "../shared/mergeShapeStyle"
-import { composeStyleRules, makeNodeRuleContext, type StyleRule } from "../shared/styleRules"
+import {
+  composeStyleRules,
+  makeNodeRuleContext,
+  type StyleRule
+} from "../shared/styleRules"
 
 import { SafeRender, warnMissingField } from "../shared/withChartWrapper"
 import { wrapStyleWithSelection } from "../shared/selectionUtils"
@@ -28,7 +36,9 @@ import { GEO_BACKGROUND_AREA_STYLE } from "../shared/geoStyleDefaults"
 const DEFAULT_SIZE_RANGE: [number, number] = [3, 30]
 const SPARKLINE_SIZE_RANGE: [number, number] = [1, 4]
 
-export interface ProportionalSymbolMapProps<TDatum extends Datum = Datum> extends BaseChartProps {
+export interface ProportionalSymbolMapProps<
+  TDatum extends Datum = Datum
+> extends BaseChartProps {
   /** Point data with geographic coordinates */
   points?: TDatum[]
   /** Longitude accessor @default "lon" */
@@ -150,7 +160,12 @@ export interface ProportionalSymbolMapProps<TDatum extends Datum = Datum> extend
  * />
  * ```
  */
-export const ProportionalSymbolMap = forwardRef(function ProportionalSymbolMap<TDatum extends Datum = Datum>(props: ProportionalSymbolMapProps<TDatum>, ref: React.Ref<RealtimeFrameHandle>) {
+export const ProportionalSymbolMap = forwardRef(function ProportionalSymbolMap<
+  TDatum extends Datum = Datum
+>(
+  props: ProportionalSymbolMapProps<TDatum>,
+  ref: React.Ref<RealtimeFrameHandle>
+) {
   const frameRef = useRef<StreamGeoFrameHandle>(null)
   useFrameImperativeHandle(ref, { variant: "geo-points", frameRef })
 
@@ -164,10 +179,10 @@ export const ProportionalSymbolMap = forwardRef(function ProportionalSymbolMap<T
     description: props.description,
     accessibleTable: props.accessibleTable,
     summary: props.summary,
-      mobileInteraction: props.mobileInteraction,
+    mobileInteraction: props.mobileInteraction,
     mobileSemantics: props.mobileSemantics,
-    responsiveRules: props.responsiveRules,
-})
+    responsiveRules: props.responsiveRules
+  })
 
   const {
     points,
@@ -207,11 +222,12 @@ export const ProportionalSymbolMap = forwardRef(function ProportionalSymbolMap<T
     frameProps = {},
     stroke,
     strokeWidth,
-    opacity,
+    opacity
   } = props
 
-  const sizeRange: [number, number] = sizeRangeProp
-    ?? (resolved.mode === "sparkline" ? SPARKLINE_SIZE_RANGE : DEFAULT_SIZE_RANGE)
+  const sizeRange: [number, number] =
+    sizeRangeProp ??
+    (resolved.mode === "sparkline" ? SPARKLINE_SIZE_RANGE : DEFAULT_SIZE_RANGE)
   const defaultPointRadius = resolved.mode === "sparkline" ? 1.5 : 6
 
   // Tile maps default to zoomable; non-tile maps default to not zoomable
@@ -254,7 +270,7 @@ export const ProportionalSymbolMap = forwardRef(function ProportionalSymbolMap<T
     emptyContent,
     width: resolved.width,
     height: resolved.height,
-    hasTitle: !!resolved.title,
+    hasTitle: !!resolved.title
   })
 
   // Alias `setup.data` (sparse-filtered by useChartSetup) so the rest
@@ -264,8 +280,14 @@ export const ProportionalSymbolMap = forwardRef(function ProportionalSymbolMap<T
   // Compute size domain for scaling
   const sizeDomain = useMemo(() => {
     if (!sizeBy) return undefined
-    const acc = typeof sizeBy === "function" ? sizeBy : (d: Datum) => d?.[sizeBy as string]
-    const vals = safeData.filter(Boolean).map(d => acc(d)).filter(v => v != null && isFinite(v))
+    const acc =
+      typeof sizeBy === "function"
+        ? sizeBy
+        : (d: Datum) => d?.[sizeBy as string]
+    const vals = safeData
+      .filter(Boolean)
+      .map((d) => acc(d))
+      .filter((v) => v != null && isFinite(v))
     if (vals.length === 0) return undefined
     return getMinMax(vals)
   }, [safeData, sizeBy])
@@ -283,52 +305,103 @@ export const ProportionalSymbolMap = forwardRef(function ProportionalSymbolMap<T
       styleRules,
       makeNodeRuleContext(
         colorBy as string | ((d: Datum) => unknown) | undefined,
-        sizeBy as string | ((d: Datum) => unknown) | undefined,
-      ),
+        sizeBy as string | ((d: Datum) => unknown) | undefined
+      )
     ) as (d: Datum) => Style & { r?: number }
-    const withPrimitives = mergeShapeStyle(ruled, { stroke, strokeWidth, opacity }) as (d: Datum) => Style & { r?: number }
+    const withPrimitives = mergeShapeStyle(ruled, {
+      stroke,
+      strokeWidth,
+      opacity
+    }) as (d: Datum) => Style & { r?: number }
     if (setup.effectiveSelectionHook) {
-      return wrapStyleWithSelection(withPrimitives, setup.effectiveSelectionHook, setup.resolvedSelection) as (d: Datum) => Style & { r?: number }
+      return wrapStyleWithSelection(
+        withPrimitives,
+        setup.effectiveSelectionHook,
+        setup.resolvedSelection
+      ) as (d: Datum) => Style & { r?: number }
     }
     return withPrimitives
-  }, [colorBy, setup.colorScale, setup.effectiveSelectionHook, setup.resolvedSelection, sizeBy, sizeRange, sizeDomain, defaultPointRadius, stroke, strokeWidth, opacity, styleRules])
+  }, [
+    colorBy,
+    setup.colorScale,
+    setup.effectiveSelectionHook,
+    setup.resolvedSelection,
+    sizeBy,
+    sizeRange,
+    sizeDomain,
+    defaultPointRadius,
+    stroke,
+    strokeWidth,
+    opacity,
+    styleRules
+  ])
 
-  const defaultTooltip = useMemo(() => (d: Datum) => {
-    // Try to find a human-readable name for the point
-    const name = d?.name || d?.label || d?.NAME || d?.id
-    const sizeField = typeof sizeBy === "string" ? sizeBy : null
-    const sizeAcc = typeof sizeBy === "function" ? sizeBy : (datum: Datum) => datum[sizeBy as string]
-    const sizeVal = sizeAcc(d)
+  const defaultTooltip = useMemo(
+    () => (d: Datum) => {
+      // Try to find a human-readable name for the point
+      const name = d?.name || d?.label || d?.NAME || d?.id
+      const sizeField = typeof sizeBy === "string" ? sizeBy : null
+      const sizeAcc =
+        typeof sizeBy === "function"
+          ? sizeBy
+          : (datum: Datum) => datum[sizeBy as string]
+      const sizeVal = sizeAcc(d)
 
-    // Format numbers: use toLocaleString for large integers, limit decimals for floats
-    const formatValue = (v: unknown): string => {
-      if (typeof v !== "number" || !isFinite(v)) return String(v ?? "")
-      if (Number.isInteger(v)) return v.toLocaleString()
-      return v.toLocaleString(undefined, { maximumFractionDigits: 2 })
-    }
+      // Format numbers: use toLocaleString for large integers, limit decimals for floats
+      const formatValue = (v: unknown): string => {
+        if (typeof v !== "number" || !isFinite(v)) return String(v ?? "")
+        if (Number.isInteger(v)) return v.toLocaleString()
+        return v.toLocaleString(undefined, { maximumFractionDigits: 2 })
+      }
 
-    // If colorBy is a string, show the category too
-    const categoryField = typeof colorBy === "string" ? colorBy : null
-    const categoryVal = categoryField ? d?.[categoryField] : null
+      // If colorBy is a string, show the category too
+      const categoryField = typeof colorBy === "string" ? colorBy : null
+      const categoryVal = categoryField ? d?.[categoryField] : null
 
-    return (
-      <div style={{ background: "rgba(0,0,0,0.85)", color: "white", padding: "6px 10px", borderRadius: 4, fontSize: 12 }}>
-        {name && <div style={{ fontWeight: 600, marginBottom: 2 }}>{name}</div>}
-        {sizeField && sizeVal != null && (
-          <div><span style={{ opacity: 0.7 }}>{sizeField}: </span>{formatValue(sizeVal)}</div>
-        )}
-        {categoryField && categoryVal != null && (
-          <div><span style={{ opacity: 0.7 }}>{categoryField}: </span>{String(categoryVal)}</div>
-        )}
-        {!name && !sizeField && (
-          // Fallback: show first few fields, but format numbers
-          Object.entries(d).filter(([k]) => k !== "data" && k !== "x" && k !== "y" && k !== "time").slice(0, 4).map(([k, v]) => (
-            <div key={k}><span style={{ opacity: 0.7 }}>{k}: </span>{formatValue(v)}</div>
-          ))
-        )}
-      </div>
-    )
-  }, [sizeBy, colorBy])
+      return (
+        <div
+          style={{
+            background: "rgba(0,0,0,0.85)",
+            color: "white",
+            padding: "6px 10px",
+            borderRadius: 4,
+            fontSize: 12
+          }}
+        >
+          {name && (
+            <div style={{ fontWeight: 600, marginBottom: 2 }}>{name}</div>
+          )}
+          {sizeField && sizeVal != null && (
+            <div>
+              <span style={{ opacity: 0.7 }}>{sizeField}: </span>
+              {formatValue(sizeVal)}
+            </div>
+          )}
+          {categoryField && categoryVal != null && (
+            <div>
+              <span style={{ opacity: 0.7 }}>{categoryField}: </span>
+              {String(categoryVal)}
+            </div>
+          )}
+          {!name &&
+            !sizeField &&
+            // Fallback: show first few fields, but format numbers
+            Object.entries(d)
+              .filter(
+                ([k]) => k !== "data" && k !== "x" && k !== "y" && k !== "time"
+              )
+              .slice(0, 4)
+              .map(([k, v]) => (
+                <div key={k}>
+                  <span style={{ opacity: 0.7 }}>{k}: </span>
+                  {formatValue(v)}
+                </div>
+              ))}
+        </div>
+      )
+    },
+    [sizeBy, colorBy]
+  )
 
   // Loading / empty state — returned only after every hook above has run, so
   // the hook count is identical whether or not data is present. Mounting empty
@@ -361,9 +434,10 @@ export const ProportionalSymbolMap = forwardRef(function ProportionalSymbolMap<T
     maxDevicePixelRatio: props.maxDevicePixelRatio,
     margin: setup.margin,
     enableHover: resolved.enableHover,
-    tooltipContent: tooltip === false
-      ? () => null
-      : (normalizeTooltip(tooltip) || defaultTooltip),
+    tooltipContent:
+      tooltip === false
+        ? () => null
+        : normalizeTooltip(tooltip) || defaultTooltip,
     ...setup.legendBehaviorProps,
     ...buildCustomBehaviorProps({
       linkedHover,
@@ -373,26 +447,37 @@ export const ProportionalSymbolMap = forwardRef(function ProportionalSymbolMap<T
       mobileInteraction: setup.mobileInteraction,
       customHoverBehavior: setup.customHoverBehavior,
       customClickBehavior: setup.customClickBehavior,
-      linkedHoverInClickPredicate: false,
+      linkedHoverInClickPredicate: false
     }),
     ...(annotations && annotations.length > 0 && { annotations }),
-    ...(props.autoPlaceAnnotations !== undefined && { autoPlaceAnnotations: props.autoPlaceAnnotations }),
+    ...(props.autoPlaceAnnotations !== undefined && {
+      autoPlaceAnnotations: props.autoPlaceAnnotations
+    }),
     ...(resolved.title && { title: resolved.title }),
     ...(resolved.description && { description: resolved.description }),
     ...(resolved.summary && { summary: resolved.summary }),
-    ...(resolved.accessibleTable !== undefined && { accessibleTable: resolved.accessibleTable }),
+    ...(resolved.accessibleTable !== undefined && {
+      accessibleTable: resolved.accessibleTable
+    }),
     ...(className && { className }),
     ...(props.animate != null && { animate: props.animate }),
     ...frameProps
   }
 
   return (
-    <SafeRender componentName="ProportionalSymbolMap" width={resolved.width} height={resolved.height}>
+    <SafeRender
+      componentName="ProportionalSymbolMap"
+      width={resolved.width}
+      height={resolved.height}
+    >
       <StreamGeoFrame ref={frameRef} {...streamProps} />
     </SafeRender>
   )
 }) as unknown as {
-  <TDatum extends Datum = Datum>(props: ProportionalSymbolMapProps<TDatum> & React.RefAttributes<RealtimeFrameHandle>): React.ReactElement | null
+  <TDatum extends Datum = Datum>(
+    props: ProportionalSymbolMapProps<TDatum> &
+      React.RefAttributes<RealtimeFrameHandle>
+  ): React.ReactElement | null
   displayName?: string
 }
 ProportionalSymbolMap.displayName = "ProportionalSymbolMap"

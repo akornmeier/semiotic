@@ -16,15 +16,49 @@ import type { Datum } from "./datumTypes"
 /** Field-name hints, in priority order, for the tooltip's bold title. */
 const TITLE_HINTS = ["name", "label", "title"]
 /** Type/kind family — only the first present member is shown (rest are its synonyms). */
-const TYPE_FAMILY = ["type", "kind", "category", "group", "class", "status", "role", "shape"]
+const TYPE_FAMILY = [
+  "type",
+  "kind",
+  "category",
+  "group",
+  "class",
+  "status",
+  "role",
+  "shape"
+]
 /** Value family — likewise deduped to the first present member. */
 const VALUE_FAMILY = ["value", "amount", "total", "count", "weight", "score"]
 /** Positional / geometry / topology keys that are layout bookkeeping, not data. */
 const POSITIONAL_KEYS = new Set([
-  "x", "y", "z", "x0", "x1", "y0", "y1", "r", "cx", "cy", "radius",
-  "layer", "row", "rowindex", "col", "column", "depth", "index", "order",
-  "sankeywidth", "coincidentpoints", "sourcelinks", "targetlinks",
-  "parent", "children", "fx", "fy", "vx", "vy",
+  "x",
+  "y",
+  "z",
+  "x0",
+  "x1",
+  "y0",
+  "y1",
+  "r",
+  "cx",
+  "cy",
+  "radius",
+  "layer",
+  "row",
+  "rowindex",
+  "col",
+  "column",
+  "depth",
+  "index",
+  "order",
+  "sankeywidth",
+  "coincidentpoints",
+  "sourcelinks",
+  "targetlinks",
+  "parent",
+  "children",
+  "fx",
+  "fy",
+  "vx",
+  "vy"
 ])
 
 export interface SmartTooltipEntry {
@@ -47,7 +81,10 @@ interface ScannedField {
   value: unknown
 }
 
-function pickFamily(fields: ScannedField[], family: string[]): ScannedField | undefined {
+function pickFamily(
+  fields: ScannedField[],
+  family: string[]
+): ScannedField | undefined {
   for (const name of family) {
     const found = fields.find((f) => f.lower === name)
     if (found) return found
@@ -67,7 +104,7 @@ function pickFamily(fields: ScannedField[], family: string[]): ScannedField | un
  */
 export function smartTooltipEntries(
   raw: Datum | null | undefined,
-  options: { maxEntries?: number; skipPositional?: boolean } = {},
+  options: { maxEntries?: number; skipPositional?: boolean } = {}
 ): SmartTooltipResult {
   if (!raw || typeof raw !== "object") return { entries: [] }
   const maxEntries = options.maxEntries ?? 6
@@ -83,7 +120,13 @@ export function smartTooltipEntries(
     if (skipPositional && POSITIONAL_KEYS.has(key.toLowerCase())) continue
     if (value == null) continue
     const t = typeof value
-    if (t !== "string" && t !== "number" && t !== "boolean" && !(value instanceof Date)) continue
+    if (
+      t !== "string" &&
+      t !== "number" &&
+      t !== "boolean" &&
+      !(value instanceof Date)
+    )
+      continue
     fields.push({ key, lower: key.toLowerCase(), value })
   }
   if (fields.length === 0) return { entries: [] }
@@ -91,7 +134,8 @@ export function smartTooltipEntries(
   let titleIdx = fields.findIndex((f) => TITLE_HINTS.includes(f.lower))
   const usedName = titleIdx >= 0
   if (titleIdx < 0) titleIdx = fields.findIndex((f) => f.lower === "id")
-  if (titleIdx < 0) titleIdx = fields.findIndex((f) => typeof f.value === "string")
+  if (titleIdx < 0)
+    titleIdx = fields.findIndex((f) => typeof f.value === "string")
   const titleField = titleIdx >= 0 ? fields[titleIdx] : undefined
 
   let rest = fields.filter((_, i) => i !== titleIdx)

@@ -1,5 +1,8 @@
 import type { Datum } from "../shared/datumTypes"
-import { compileMotionEncoding, resolveMotionAccessor } from "../shared/motionEncoding"
+import {
+  compileMotionEncoding,
+  resolveMotionAccessor
+} from "../shared/motionEncoding"
 import type {
   MotionCoordinateSpace,
   MotionEncoding,
@@ -27,16 +30,17 @@ import type {
 } from "./PhysicsCustomChart"
 
 /** Explicit literal wrapper for channels whose values could also be field names. */
-export type PhysicsEncodingConstant<TValue> =
-  MotionEncodingConstant<TValue>
+export type PhysicsEncodingConstant<TValue> = MotionEncodingConstant<TValue>
 
 /**
  * A data channel can read a field, calculate a value, or provide an explicit
  * constant. Constants use a wrapper so string values are never confused with
  * field names.
  */
-export type PhysicsEncodingAccessor<TDatum, TValue> =
-  MotionEncodingAccessor<TDatum, TValue>
+export type PhysicsEncodingAccessor<TDatum, TValue> = MotionEncodingAccessor<
+  TDatum,
+  TValue
+>
 
 export interface PhysicsAppearanceEncoding<TDatum> {
   color?: PhysicsEncodingAccessor<TDatum, string>
@@ -49,8 +53,9 @@ export interface PhysicsAppearanceEncoding<TDatum> {
 
 export type PhysicsPlacementEncoding<TDatum> = MotionPlacementEncoding<TDatum>
 
-export interface PhysicsTimeEncoding<TDatum>
-  extends MotionTimeEncoding<TDatum> {
+export interface PhysicsTimeEncoding<
+  TDatum
+> extends MotionTimeEncoding<TDatum> {
   /** Simulated time at which the body enters the world. */
   spawnAt?: PhysicsEncodingAccessor<TDatum, number>
 }
@@ -113,8 +118,9 @@ export interface PhysicsEncodingDefaults {
  * appearance, causal dynamics, a scaled/required placement, spawn timing, and
  * the queued body spawn. Physics is literally a superset of motion.
  */
-export interface ResolvedPhysicsEncodingRow<TDatum extends Datum = Datum>
-  extends Omit<ResolvedMotionEncodingRow<TDatum>, "placement" | "time"> {
+export interface ResolvedPhysicsEncodingRow<
+  TDatum extends Datum = Datum
+> extends Omit<ResolvedMotionEncodingRow<TDatum>, "placement" | "time"> {
   appearance: {
     color?: string
     opacity?: number
@@ -156,9 +162,7 @@ export interface PhysicsEncodingCompilation<TDatum extends Datum = Datum> {
   bodyStyle: (body: PhysicsBodyState) => Style
 }
 
-export interface CompilePhysicsEncodingOptions<
-  TDatum extends Datum = Datum
-> {
+export interface CompilePhysicsEncodingOptions<TDatum extends Datum = Datum> {
   data: readonly TDatum[]
   encoding: PhysicsEncoding<TDatum>
   defaults?: PhysicsEncodingDefaults
@@ -321,8 +325,7 @@ export function compilePhysicsEncoding<TDatum extends Datum = Datum>(
     })
   })
 
-  const bodyStyle = (body: PhysicsBodyState): Style =>
-    styles.get(body.id) ?? {}
+  const bodyStyle = (body: PhysicsBodyState): Style => styles.get(body.id) ?? {}
 
   return { rows, byId, spawns, semanticItems, bodyStyle }
 }

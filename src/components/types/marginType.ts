@@ -21,18 +21,22 @@ export type MarginSide = number | "auto" | null | undefined
  *  `{ right: "auto" }` with a right-side legend. The frame fills missing/auto
  *  sides from chart-mode defaults before handing a fully-resolved
  *  `MarginType` to the layout code. */
-export type PartialMargin = number | {
-  top?: MarginSide
-  right?: MarginSide
-  bottom?: MarginSide
-  left?: MarginSide
-}
+export type PartialMargin =
+  | number
+  | {
+      top?: MarginSide
+      right?: MarginSide
+      bottom?: MarginSide
+      left?: MarginSide
+    }
 
 export function resolveMarginSide(value: MarginSide, fallback: number): number {
   return typeof value === "number" ? value : fallback
 }
 
-export function normalizePartialMargin(m: PartialMargin | undefined): Partial<MarginType> | undefined {
+export function normalizePartialMargin(
+  m: PartialMargin | undefined
+): Partial<MarginType> | undefined {
   if (m == null) return undefined
   if (typeof m === "number") return { top: m, right: m, bottom: m, left: m }
   const out: Partial<MarginType> = {}

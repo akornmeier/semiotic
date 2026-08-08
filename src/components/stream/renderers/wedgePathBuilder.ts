@@ -37,9 +37,15 @@ export interface AnnularPathOptions {
   roundEnd?: boolean
 }
 
-interface XY { x: number; y: number }
+interface XY {
+  x: number
+  y: number
+}
 
-const polar = (r: number, a: number): XY => ({ x: r * Math.cos(a), y: r * Math.sin(a) })
+const polar = (r: number, a: number): XY => ({
+  x: r * Math.cos(a),
+  y: r * Math.sin(a)
+})
 
 /**
  * Build the SVG path for an annular sector with per-end rounding.
@@ -62,7 +68,8 @@ const polar = (r: number, a: number): XY => ({ x: r * Math.cos(a), y: r * Math.s
 export function annularSectorPath(opts: AnnularPathOptions): string {
   const { innerRadius, outerRadius, startAngle, endAngle } = opts
   const isPie = innerRadius <= 0
-  const wantsRound = (opts.cornerRadius ?? 0) > 0 && (opts.roundStart || opts.roundEnd)
+  const wantsRound =
+    (opts.cornerRadius ?? 0) > 0 && (opts.roundStart || opts.roundEnd)
 
   if (!wantsRound) {
     // Fast path — unrounded sector / pie.
@@ -89,7 +96,12 @@ export function annularSectorPath(opts: AnnularPathOptions): string {
   const ringWidth = outerRadius - innerRadius
   const cr = Math.max(0, Math.min(opts.cornerRadius ?? 0, ringWidth / 2))
   if (cr === 0) {
-    return annularSectorPath({ ...opts, cornerRadius: 0, roundStart: false, roundEnd: false })
+    return annularSectorPath({
+      ...opts,
+      cornerRadius: 0,
+      roundStart: false,
+      roundEnd: false
+    })
   }
 
   // Angular setback at each radius. `(R - cr)` is the corner-circle
@@ -97,19 +109,27 @@ export function annularSectorPath(opts: AnnularPathOptions): string {
   // inner. asin(cr / (R±cr)) is the angle between the radial line and
   // the line from origin to the corner-circle center.
   const phiOuter = Math.asin(Math.min(1, cr / Math.max(1e-9, outerRadius - cr)))
-  const phiInner = isPie ? 0 : Math.asin(Math.min(1, cr / Math.max(1e-9, innerRadius + cr)))
+  const phiInner = isPie
+    ? 0
+    : Math.asin(Math.min(1, cr / Math.max(1e-9, innerRadius + cr)))
 
   // If the wedge is too thin angularly to fit the requested rounded
   // side(s), fall back to no rounding on the side that overruns. One
   // rounded end only needs one angular setback; two rounded ends need
   // room for both.
   const angularSweep = endAngle - startAngle
-  const maxPhiPerEnd = opts.roundStart && opts.roundEnd ? angularSweep / 2 : angularSweep
+  const maxPhiPerEnd =
+    opts.roundStart && opts.roundEnd ? angularSweep / 2 : angularSweep
   const roundStart = !!opts.roundStart && phiOuter < maxPhiPerEnd
   const roundEnd = !!opts.roundEnd && phiOuter < maxPhiPerEnd
 
   if (!roundStart && !roundEnd) {
-    return annularSectorPath({ ...opts, cornerRadius: 0, roundStart: false, roundEnd: false })
+    return annularSectorPath({
+      ...opts,
+      cornerRadius: 0,
+      roundStart: false,
+      roundEnd: false
+    })
   }
 
   // Effective inner/outer arc endpoints after accounting for rounded
@@ -127,8 +147,8 @@ export function annularSectorPath(opts: AnnularPathOptions): string {
   // between those points.
 
   // Outer arc endpoints (after corner setbacks).
-  const A = polar(outerRadius, aOuter)            // outer-start point on the arc
-  const B = polar(outerRadius, bOuter)             // outer-end point on the arc
+  const A = polar(outerRadius, aOuter) // outer-start point on the arc
+  const B = polar(outerRadius, bOuter) // outer-end point on the arc
 
   // Radial-line tangent points (outer side). Distance from origin to
   // the foot of perpendicular from the corner circle's center to the
@@ -145,8 +165,8 @@ export function annularSectorPath(opts: AnnularPathOptions): string {
   const tEndInner = isPie ? null : polar(innerCornerDist, endAngle)
 
   // Outer arc sweep flag.
-  const outerSweepLarge = (bOuter - aOuter) > Math.PI ? 1 : 0
-  const innerSweepLarge = isPie ? 0 : (bInner - aInner) > Math.PI ? 1 : 0
+  const outerSweepLarge = bOuter - aOuter > Math.PI ? 1 : 0
+  const innerSweepLarge = isPie ? 0 : bInner - aInner > Math.PI ? 1 : 0
 
   // Build the path. CCW around the wedge: start at start-side radial,
   // outer arc to end-side, end-side radial, inner arc back to start.
@@ -240,7 +260,9 @@ export interface GaugeGradientGeometry {
   slices: { d: string; color: string }[]
 }
 
-export function buildGaugeGradientGeometry(opts: GaugeGradientGeometryOptions): GaugeGradientGeometry {
+export function buildGaugeGradientGeometry(
+  opts: GaugeGradientGeometryOptions
+): GaugeGradientGeometry {
   const clipPath = annularSectorPath({
     innerRadius: opts.innerRadius,
     outerRadius: opts.outerRadius,
@@ -248,7 +270,7 @@ export function buildGaugeGradientGeometry(opts: GaugeGradientGeometryOptions): 
     endAngle: opts.endAngle,
     cornerRadius: opts.cornerRadius,
     roundStart: opts.roundStart,
-    roundEnd: opts.roundEnd,
+    roundEnd: opts.roundEnd
   })
 
   const slices: { d: string; color: string }[] = []
@@ -263,9 +285,9 @@ export function buildGaugeGradientGeometry(opts: GaugeGradientGeometryOptions): 
           innerRadius: opts.innerRadius,
           outerRadius: opts.outerRadius,
           startAngle: sliceStart,
-          endAngle: opts.endAngle,
+          endAngle: opts.endAngle
         }),
-        color: colors[i],
+        color: colors[i]
       })
     }
   }

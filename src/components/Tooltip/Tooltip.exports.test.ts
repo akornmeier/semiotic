@@ -20,7 +20,7 @@ describe("tooltip public entry points", () => {
     ["network", network],
     ["geo", geo],
     ["realtime", realtime],
-    ["physics", physics],
+    ["physics", physics]
   ])("exports the custom chrome primitive from %s", (_name, entry) => {
     expect(entry.TooltipRoot).toBeTypeOf("function")
     expect(entry.Tooltip).toBeTypeOf("function")
@@ -39,12 +39,12 @@ describe("tooltip public entry points", () => {
       OrdinalMultiTooltipConfig,
       NetworkMultiTooltipConfig,
       GeoMultiTooltipConfig,
-      PhysicsMultiTooltipConfig,
+      PhysicsMultiTooltipConfig
     ] = [
       { mode: "multi" },
       { mode: "multi" },
       { mode: "multi" },
-      { mode: "multi" },
+      { mode: "multi" }
     ]
 
     expect(configs.every((config) => config.mode === "multi")).toBe(true)

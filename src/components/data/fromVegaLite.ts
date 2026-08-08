@@ -10,7 +10,7 @@ import type { ChartConfig } from "../export/chartConfig"
 import { rollup } from "./transforms"
 import type {
   PortabilityDiagnostic,
-  PortabilityImportResult,
+  PortabilityImportResult
 } from "./portability/result"
 
 // ── Types ────────────────────────────────────────────────────────────────
@@ -19,7 +19,11 @@ export interface VegaLiteEncoding {
   field?: string
   type?: "quantitative" | "nominal" | "ordinal" | "temporal"
   aggregate?: string
-  scale?: { scheme?: string; range?: Array<string | number>; domain?: Array<string | number | boolean | Date> }
+  scale?: {
+    scheme?: string
+    range?: Array<string | number>
+    domain?: Array<string | number | boolean | Date>
+  }
   axis?: { title?: string; labelAngle?: number }
   value?: string | number | boolean | null
   bin?: boolean | { maxbins?: number }
@@ -99,7 +103,9 @@ function isIDIDAnnotationLayer(layer: VegaLiteSpec): boolean {
  * intentionally narrow: arbitrary Vega-Lite layer composition remains
  * unsupported and must not be guessed as a chart configuration.
  */
-export function unwrapIDIDEnrichedVegaLiteSpec(spec: VegaLiteSpec): VegaLiteSpec {
+export function unwrapIDIDEnrichedVegaLiteSpec(
+  spec: VegaLiteSpec
+): VegaLiteSpec {
   if (!readIDIDMetadata(spec) || !Array.isArray(spec.layer)) return spec
 
   const baseLayers = spec.layer.filter((layer) => !isIDIDAnnotationLayer(layer))
@@ -121,7 +127,8 @@ function strictImportDiagnostics(spec: VegaLiteSpec): PortabilityDiagnostic[] {
       code: "UNSUPPORTED_COMPOSITION",
       severity: "error",
       path: "/layer",
-      message: "Only the single base view in an IDID-enriched annotation layer can be imported.",
+      message:
+        "Only the single base view in an IDID-enriched annotation layer can be imported."
     })
   }
   if (normalized.mark === undefined) {
@@ -129,17 +136,27 @@ function strictImportDiagnostics(spec: VegaLiteSpec): PortabilityDiagnostic[] {
       code: "MISSING_MARK",
       severity: "error",
       path: "/mark",
-      message: "A Vega-Lite spec needs a supported single-view mark.",
+      message: "A Vega-Lite spec needs a supported single-view mark."
     })
   } else {
     const { type } = normalizeMark(normalized.mark as VegaLiteSpec["mark"])
-    const supported = new Set(["bar", "line", "area", "point", "circle", "square", "rect", "arc", "tick"])
+    const supported = new Set([
+      "bar",
+      "line",
+      "area",
+      "point",
+      "circle",
+      "square",
+      "rect",
+      "arc",
+      "tick"
+    ])
     if (!supported.has(type)) {
       diagnostics.push({
         code: "UNSUPPORTED_MARK",
         severity: "error",
         path: "/mark",
-        message: `Vega-Lite mark "${type || "(missing)"}" has no supported Semiotic translation.`,
+        message: `Vega-Lite mark "${type || "(missing)"}" has no supported Semiotic translation.`
       })
     }
   }
@@ -148,16 +165,24 @@ function strictImportDiagnostics(spec: VegaLiteSpec): PortabilityDiagnostic[] {
       code: "UNSUPPORTED_TRANSFORM",
       severity: "error",
       path: "/transform",
-      message: "Vega-Lite transforms must be materialized before strict import.",
+      message: "Vega-Lite transforms must be materialized before strict import."
     })
   }
-  for (const key of ["hconcat", "vconcat", "concat", "facet", "repeat", "params", "selection"] as const) {
+  for (const key of [
+    "hconcat",
+    "vconcat",
+    "concat",
+    "facet",
+    "repeat",
+    "params",
+    "selection"
+  ] as const) {
     if (normalized[key] !== undefined) {
       diagnostics.push({
         code: "UNSUPPORTED_COMPOSITION",
         severity: "error",
         path: `/${key}`,
-        message: `Vega-Lite "${key}" is not part of the supported single-view import subset.`,
+        message: `Vega-Lite "${key}" is not part of the supported single-view import subset.`
       })
     }
   }
@@ -166,7 +191,8 @@ function strictImportDiagnostics(spec: VegaLiteSpec): PortabilityDiagnostic[] {
       code: "UNSUPPORTED_DATA_URL",
       severity: "error",
       path: "/data/url",
-      message: "Strict import accepts inline data.values only; load URL data before importing.",
+      message:
+        "Strict import accepts inline data.values only; load URL data before importing."
     })
   }
 
@@ -188,7 +214,7 @@ const SCHEME_MAP: Record<string, string> = {
   set2: "set2",
   set3: "set3",
   tableau10: "category10",
-  tableau20: "category20",
+  tableau20: "category20"
 }
 
 /** Map Vega-Lite interpolation names to Semiotic curve names */
@@ -202,7 +228,7 @@ const CURVE_MAP: Record<string, string> = {
   "step-before": "stepBefore",
   basis: "basis",
   cardinal: "cardinal",
-  "catmull-rom": "catmullRom",
+  "catmull-rom": "catmullRom"
 }
 
 /** Map Vega-Lite aggregate names to rollup agg names */
@@ -213,12 +239,14 @@ const AGG_MAP: Record<string, "sum" | "mean" | "count" | "min" | "max"> = {
   count: "count",
   min: "min",
   max: "max",
-  median: "mean", // approximate
+  median: "mean" // approximate
 }
 
 // ── Main ─────────────────────────────────────────────────────────────────
 
-export function fromVegaLite(spec: VegaLiteSpec): ChartConfig & { warnings?: string[] } {
+export function fromVegaLite(
+  spec: VegaLiteSpec
+): ChartConfig & { warnings?: string[] } {
   // attachIDIDAnnotations() represents courtesy marks as a Vega-Lite layer.
   // Recover its one actual chart layer before inspecting `mark`; arbitrary
   // layered specs remain on the legacy warning/fallback path below.
@@ -238,28 +266,42 @@ export function fromVegaLite(spec: VegaLiteSpec): ChartConfig & { warnings?: str
   if (spec.data?.values) {
     data = spec.data.values
   } else if (spec.data?.url) {
-    warnings.push("data.url is not supported — only inline data.values can be translated. Provide data manually.")
+    warnings.push(
+      "data.url is not supported — only inline data.values can be translated. Provide data manually."
+    )
   }
 
   if (spec.transform && spec.transform.length > 0) {
-    warnings.push("Vega-Lite transforms are not supported. Pre-transform your data before passing to fromVegaLite().")
+    warnings.push(
+      "Vega-Lite transforms are not supported. Pre-transform your data before passing to fromVegaLite()."
+    )
   }
 
   // Unsupported composition features
   if (spec.layer) {
-    warnings.push("Layered specs (\"layer\") are not supported. Only single-mark specs can be translated.")
+    warnings.push(
+      'Layered specs ("layer") are not supported. Only single-mark specs can be translated.'
+    )
   }
   if (spec.hconcat || spec.vconcat || spec.concat) {
-    warnings.push("Concatenated views (\"hconcat\"/\"vconcat\"/\"concat\") are not supported. Translate each sub-spec individually.")
+    warnings.push(
+      'Concatenated views ("hconcat"/"vconcat"/"concat") are not supported. Translate each sub-spec individually.'
+    )
   }
   if (spec.facet || enc.facet || enc.row || enc.column) {
-    warnings.push("Faceted views are not supported. Use Semiotic's LinkedCharts or render multiple charts manually.")
+    warnings.push(
+      "Faceted views are not supported. Use Semiotic's LinkedCharts or render multiple charts manually."
+    )
   }
   if (spec.repeat) {
-    warnings.push("Repeated views (\"repeat\") are not supported. Translate each field combination individually.")
+    warnings.push(
+      'Repeated views ("repeat") are not supported. Translate each field combination individually.'
+    )
   }
   if (spec.params || spec.selection) {
-    warnings.push("Selections/params are not supported. Use Semiotic's LinkedCharts and selection props for interactivity.")
+    warnings.push(
+      "Selections/params are not supported. Use Semiotic's LinkedCharts and selection props for interactivity."
+    )
   }
 
   // Determine component and build props
@@ -297,7 +339,7 @@ export function fromVegaLite(spec: VegaLiteSpec): ChartConfig & { warnings?: str
       data = rollup(data, {
         groupBy: groupField.field,
         value: aggField.field,
-        agg: aggName,
+        agg: aggName
       })
       // rollup outputs { [groupBy]: key, value: aggregated }
       // Update the accessor for the aggregated field
@@ -313,7 +355,10 @@ export function fromVegaLite(spec: VegaLiteSpec): ChartConfig & { warnings?: str
           const key = String(d[groupField.field])
           counts.set(key, (counts.get(key) || 0) + 1)
         }
-        data = Array.from(counts, ([k, v]) => ({ [groupField.field as string]: k, value: v }))
+        data = Array.from(counts, ([k, v]) => ({
+          [groupField.field as string]: k,
+          value: v
+        }))
       }
     }
   }
@@ -333,9 +378,8 @@ export function fromVegaLite(spec: VegaLiteSpec): ChartConfig & { warnings?: str
       if (y.axis?.title) props.valueLabel = y.axis.title
     }
     const binConfig = x?.bin || y?.bin
-    const maxbins = typeof binConfig === "object"
-      ? binConfig.maxbins
-      : undefined
+    const maxbins =
+      typeof binConfig === "object" ? binConfig.maxbins : undefined
     if (maxbins) props.bins = maxbins
 
     return buildConfig(component, props, warnings)
@@ -463,7 +507,9 @@ export function fromVegaLite(spec: VegaLiteSpec): ChartConfig & { warnings?: str
     case "image":
     case "trail":
     default: {
-      warnings.push(`Unsupported mark type "${markType}". Defaulting to Scatterplot.`)
+      warnings.push(
+        `Unsupported mark type "${markType}". Defaulting to Scatterplot.`
+      )
       component = "Scatterplot"
       setXYAccessors(x, y, props, xAgg, yAgg)
       if (data) props.data = data
@@ -484,54 +530,69 @@ export function fromVegaLite(spec: VegaLiteSpec): ChartConfig & { warnings?: str
  */
 export function fromVegaLiteResult(
   spec: VegaLiteSpec,
-  options: FromVegaLiteOptions = {},
+  options: FromVegaLiteOptions = {}
 ): VegaLiteImportResult {
   const diagnostics = strictImportDiagnostics(spec)
-  const errors = diagnostics.filter((diagnostic) => diagnostic.severity === "error")
+  const errors = diagnostics.filter(
+    (diagnostic) => diagnostic.severity === "error"
+  )
   const idid = readIDIDMetadata(spec)
   const provenance = {
     adapter: "semiotic/vega-lite",
     direction: "import" as const,
     sourceFormat: "vega-lite",
     targetFormat: "semiotic-chart-config",
-    ...(typeof idid?.specVersion === "string" ? { specVersion: idid.specVersion } : {}),
-    ...(idid ? { metadata: { idid } } : {}),
+    ...(typeof idid?.specVersion === "string"
+      ? { specVersion: idid.specVersion }
+      : {}),
+    ...(idid ? { metadata: { idid } } : {})
   }
 
   if (errors.length > 0 && options.mode !== "lossy") {
     return {
       status: "refused",
       diagnostics,
-      lossReport: errors.map(({ code, message, path }) => ({ code, message, path })),
-      provenance,
+      lossReport: errors.map(({ code, message, path }) => ({
+        code,
+        message,
+        path
+      })),
+      provenance
     }
   }
 
   const config = fromVegaLite(spec)
-  const warningDiagnostics: PortabilityDiagnostic[] = (config.warnings || []).map((message) => ({
+  const warningDiagnostics: PortabilityDiagnostic[] = (
+    config.warnings || []
+  ).map((message) => ({
     code: "LEGACY_TRANSLATION_WARNING",
     severity: "warning",
-    message,
+    message
   }))
-  const lossReport = errors.map(({ code, message, path }) => ({ code, message, path }))
+  const lossReport = errors.map(({ code, message, path }) => ({
+    code,
+    message,
+    path
+  }))
   // In lossy mode, strict-subset failures describe approximated or discarded
   // semantics rather than a refusal. Keep them in `lossReport`, but surface
   // them as warnings so callers can use error-level diagnostics as a reliable
   // refusal signal.
-  const surfacedDiagnostics = options.mode === "lossy"
-    ? diagnostics.map((diagnostic) => (
-      diagnostic.severity === "error"
-        ? { ...diagnostic, severity: "warning" as const }
-        : diagnostic
-    ))
-    : diagnostics
+  const surfacedDiagnostics =
+    options.mode === "lossy"
+      ? diagnostics.map((diagnostic) =>
+          diagnostic.severity === "error"
+            ? { ...diagnostic, severity: "warning" as const }
+            : diagnostic
+        )
+      : diagnostics
 
   return {
     status: lossReport.length > 0 ? "lossy" : "success",
     config,
     diagnostics: [...surfacedDiagnostics, ...warningDiagnostics],
     lossReport,
-    provenance,
+    provenance
   }
 }
 
@@ -544,14 +605,16 @@ function resolveBarComponent(
   props: Datum,
   data: Datum[] | undefined,
   xAgg?: string,
-  yAgg?: string,
+  yAgg?: string
 ): string {
   let component: string
-  const isStacked = color?.field && (
+  const isStacked =
+    color?.field &&
     // Explicitly stacked or not explicitly unstacked
-    x?.stack !== false && y?.stack !== false &&
-    x?.stack !== null && y?.stack !== null
-  )
+    x?.stack !== false &&
+    y?.stack !== false &&
+    x?.stack !== null &&
+    y?.stack !== null
 
   if (isStacked) {
     component = "StackedBarChart"
@@ -592,7 +655,7 @@ function setXYAccessors(
   y: VegaLiteEncoding | undefined,
   props: Datum,
   xAgg?: string,
-  yAgg?: string,
+  yAgg?: string
 ): void {
   if (x?.field) props.xAccessor = xAgg ? "value" : x.field
   if (y?.field) props.yAccessor = yAgg ? "value" : y.field
@@ -603,13 +666,13 @@ function setXYAccessors(
 function buildConfig(
   component: string,
   props: Datum,
-  warnings: string[],
+  warnings: string[]
 ): ChartConfig & { warnings?: string[] } {
   const config: ChartConfig & { warnings?: string[] } = {
     component,
     props,
     version: "1",
-    createdAt: new Date().toISOString(),
+    createdAt: new Date().toISOString()
   }
   if (warnings.length > 0) {
     config.warnings = warnings

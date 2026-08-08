@@ -24,7 +24,9 @@ describe("PhysicsCustomChart live geometry", () => {
     type GeometryConfig = { wallOffset: number }
     const offsets: number[] = []
     const ref = React.createRef<PhysicsFrameHandle>()
-    const layout: PhysicsCustomLayout<GeometryDatum, GeometryConfig> = (ctx) => {
+    const layout: PhysicsCustomLayout<GeometryDatum, GeometryConfig> = (
+      ctx
+    ) => {
       offsets.push(ctx.config.wallOffset)
       return {
         bodies: ctx.data.map((datum, index) => ({

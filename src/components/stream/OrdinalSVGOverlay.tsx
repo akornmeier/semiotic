@@ -7,13 +7,19 @@ import type { AnnotationContext } from "../realtime/types"
 import type { ReactNode } from "react"
 import type { LegendLayout, LegendValue } from "../types/legendTypes"
 import { renderLegendFromConfig } from "./legendRenderer"
-import { createDefaultAnnotationRules, renderAnnotationPass } from "../charts/shared/annotationRules"
+import {
+  createDefaultAnnotationRules,
+  renderAnnotationPass
+} from "../charts/shared/annotationRules"
 import type { OnObservationCallback } from "../store/ObservationStore"
 import {
   useAnnotationActivationOptions,
   type OnAnnotationActivateCallback
 } from "../charts/shared/annotationActivation"
-import { annotationLayout, type AutoPlaceAnnotations } from "../recipes/annotationLayout"
+import {
+  annotationLayout,
+  type AutoPlaceAnnotations
+} from "../recipes/annotationLayout"
 import { filterAnnotationsByStatus } from "../ai/annotationProvenance"
 import { ticksForMode, type AxisExtentMode } from "../charts/shared/axisExtent"
 import { TITLE_BASELINE } from "./titleLayout"
@@ -129,8 +135,9 @@ export function OrdinalSVGUnderlay(props: OrdinalSVGUnderlayProps) {
     // axisExtent: "nice" → d3-scale rounded; "exact" → equidistant
     // from data min to data max inclusive. The r-scale is always
     // linear in ordinal frames; the type narrows naturally.
-    const rawTicks: number[] = rTickValues || (ticksForMode(scales.r, 5, axisExtent) as number[])
-    return rawTicks.map(v => ({
+    const rawTicks: number[] =
+      rTickValues || (ticksForMode(scales.r, 5, axisExtent) as number[])
+    return rawTicks.map((v) => ({
       value: v,
       pixel: scales.r(v),
       label: (rFormat || defaultRFormat)(v)
@@ -179,16 +186,44 @@ export function OrdinalSVGUnderlay(props: OrdinalSVGUnderlayProps) {
             {isHorizontal ? (
               <>
                 {/* Horizontal: category axis baseline (left) */}
-                <line x1={0} y1={0} x2={0} y2={height} stroke="var(--semiotic-border, #ccc)" strokeWidth={1} />
+                <line
+                  x1={0}
+                  y1={0}
+                  x2={0}
+                  y2={height}
+                  stroke="var(--semiotic-border, #ccc)"
+                  strokeWidth={1}
+                />
                 {/* Horizontal: value axis baseline (bottom) */}
-                <line x1={0} y1={height} x2={width} y2={height} stroke="var(--semiotic-border, #ccc)" strokeWidth={1} />
+                <line
+                  x1={0}
+                  y1={height}
+                  x2={width}
+                  y2={height}
+                  stroke="var(--semiotic-border, #ccc)"
+                  strokeWidth={1}
+                />
               </>
             ) : (
               <>
                 {/* Vertical: category axis baseline (bottom) */}
-                <line x1={0} y1={height} x2={width} y2={height} stroke="var(--semiotic-border, #ccc)" strokeWidth={1} />
+                <line
+                  x1={0}
+                  y1={height}
+                  x2={width}
+                  y2={height}
+                  stroke="var(--semiotic-border, #ccc)"
+                  strokeWidth={1}
+                />
                 {/* Vertical: value axis baseline (left) */}
-                <line x1={0} y1={0} x2={0} y2={height} stroke="var(--semiotic-border, #ccc)" strokeWidth={1} />
+                <line
+                  x1={0}
+                  y1={0}
+                  x2={0}
+                  y2={height}
+                  stroke="var(--semiotic-border, #ccc)"
+                  strokeWidth={1}
+                />
               </>
             )}
           </>
@@ -197,7 +232,6 @@ export function OrdinalSVGUnderlay(props: OrdinalSVGUnderlayProps) {
     </svg>
   )
 }
-
 
 function defaultRFormat(v: number): string {
   return String(Math.round(v * 100) / 100)
@@ -291,10 +325,12 @@ export function OrdinalSVGOverlay(props: OrdinalSVGOverlayProps) {
       }
       return 60
     }
-    const footprints = all.map(t => footprint(t.label))
+    const footprints = all.map((t) => footprint(t.label))
     const minimumGap = isHorizontal ? 0 : 6
-    const adjacentLabelsFit = footprints.every((current, index) =>
-      index === 0 || (footprints[index - 1] + current) / 2 + minimumGap <= spacing
+    const adjacentLabelsFit = footprints.every(
+      (current, index) =>
+        index === 0 ||
+        (footprints[index - 1] + current) / 2 + minimumGap <= spacing
     )
     if (adjacentLabelsFit) return all
 
@@ -316,8 +352,9 @@ export function OrdinalSVGOverlay(props: OrdinalSVGOverlayProps) {
     // Explicit `rTickValues` wins; otherwise resolve via `axisExtent`
     // ("nice" → d3-scale rounded | "exact" → equidistant from data
     // min to data max inclusive). The r-scale is always linear.
-    const rawTicks: number[] = rTickValues || (ticksForMode(scales.r, 5, axisExtent) as number[])
-    return rawTicks.map(v => ({
+    const rawTicks: number[] =
+      rTickValues || (ticksForMode(scales.r, 5, axisExtent) as number[])
+    return rawTicks.map((v) => ({
       value: v,
       pixel: scales.r(v),
       label: (rFormat || defaultRFormat)(v)
@@ -325,7 +362,9 @@ export function OrdinalSVGOverlay(props: OrdinalSVGOverlayProps) {
   }, [showAxes, scales, rFormat, isRadial, rTickValues, axisExtent])
 
   // Persistent cache for sticky annotation positions
-  const stickyPositionCacheRef = useRef<Map<number, { x: number; y: number }>>(new Map())
+  const stickyPositionCacheRef = useRef<Map<number, { x: number; y: number }>>(
+    new Map()
+  )
 
   // Clear sticky cache when annotation count changes to avoid mismatched indices.
   // We compare length (not reference) to avoid clearing on every render when
@@ -342,25 +381,32 @@ export function OrdinalSVGOverlay(props: OrdinalSVGOverlayProps) {
     if (!annotations || annotations.length === 0) return null
     const visibleAnnotations = filterAnnotationsByStatus(annotations)
 
-    const defaultRules = createDefaultAnnotationRules("ordinal", annotationActivation)
+    const defaultRules = createDefaultAnnotationRules(
+      "ordinal",
+      annotationActivation
+    )
 
     // Expose both ordinal (o) and range (r) scales properly.
     // For vertical bars: x = category center (o + bandwidth/2), y = value (r)
     // For horizontal bars: x = value (r), y = category center (o + bandwidth/2)
     const isHoriz = scales?.projection === "horizontal"
-    type AnnotationAxisScale = NonNullable<NonNullable<AnnotationContext["scales"]>["x"]>
+    type AnnotationAxisScale = NonNullable<
+      NonNullable<AnnotationContext["scales"]>["x"]
+    >
     const oCentered = scales?.o
-      ? ((v: string) => (scales.o(v) ?? 0) + scales.o.bandwidth() / 2) as unknown as AnnotationAxisScale
+      ? (((v: string) =>
+          (scales.o(v) ?? 0) +
+          scales.o.bandwidth() / 2) as unknown as AnnotationAxisScale)
       : null
 
     const context: AnnotationContext = {
       scales: scales
         ? {
-            x: isHoriz ? scales.r : (oCentered || scales.r),
-            y: isHoriz ? (oCentered || scales.r) : scales.r,
+            x: isHoriz ? scales.r : oCentered || scales.r,
+            y: isHoriz ? oCentered || scales.r : scales.r,
             time: scales.r,
             value: scales.r,
-            o: scales.o,
+            o: scales.o
           }
         : null,
       timeAxis: "x",
@@ -378,16 +424,41 @@ export function OrdinalSVGOverlay(props: OrdinalSVGOverlayProps) {
       ? annotationLayout({
           annotations: visibleAnnotations,
           context,
-          ...(typeof autoPlaceAnnotations === "object" ? autoPlaceAnnotations : {}),
+          ...(typeof autoPlaceAnnotations === "object"
+            ? autoPlaceAnnotations
+            : {})
         })
       : visibleAnnotations
 
     // Dispatch → drop empty renders → apply emphasis hierarchy (shared with the
     // XY overlay). Falsy-node filtering matches the prior `.filter(Boolean)`.
-    return renderAnnotationPass(layoutAnnotations, defaultRules, svgAnnotationRules, context)
-  }, [annotations, autoPlaceAnnotations, svgAnnotationRules, width, height, scales, annXAccessor, annYAccessor, annotationData, annotationActivation])
+    return renderAnnotationPass(
+      layoutAnnotations,
+      defaultRules,
+      svgAnnotationRules,
+      context
+    )
+  }, [
+    annotations,
+    autoPlaceAnnotations,
+    svgAnnotationRules,
+    width,
+    height,
+    scales,
+    annXAccessor,
+    annYAccessor,
+    annotationData,
+    annotationActivation
+  ])
 
-  const hasContent = showAxes || title || legend || foregroundGraphics || (renderedAnnotations && renderedAnnotations.length > 0) || showGrid || children
+  const hasContent =
+    showAxes ||
+    title ||
+    legend ||
+    foregroundGraphics ||
+    (renderedAnnotations && renderedAnnotations.length > 0) ||
+    showGrid ||
+    children
   if (!hasContent) return null
 
   return (
@@ -429,194 +500,325 @@ export function OrdinalSVGOverlay(props: OrdinalSVGOverlayProps) {
         )}
 
         {/* Axes */}
-        {showAxes && scales && !isRadial && (() => {
-          // Per-axis font-size resolution — see SVGOverlay for the
-          // rationale. CSS var with literal fallback so consumers
-          // override via the var rather than fighting inline specificity.
-          const tickFontStyle = { fontSize: "var(--semiotic-tick-font-size, 12px)" }
-          const axisLabelFontStyle = { fontSize: "var(--semiotic-axis-label-font-size, 12px)" }
-          // Plain `fontSize` presentation-attribute fallbacks — see
-          // SVGOverlay for the rationale (a consumer with no CSS engine
-          // over the SVG can't resolve the `var()` above).
-          const TICK_FONT_SIZE = 12
-          const AXIS_LABEL_FONT_SIZE = 12
-          return (
-          <g className="ordinal-axes">
-            {isHorizontal ? (
-              <>
-                {/* Horizontal: categories on left, values on bottom */}
-                <g className="semiotic-axis semiotic-axis-left" data-orient="left">
-                {/* Category axis baseline (left) — skipped when underlayRendered */}
-                {rendersUnderlayAboveCanvas && <line x1={0} y1={0} x2={0} y2={height} stroke="var(--semiotic-border, #ccc)" strokeWidth={1} />}
-                {categoryTicks.map((tick, i) => (
-                  <g key={`cat-${i}`} transform={`translate(0,${tick.pixel})`}>
-                    <line x2={-5} stroke="var(--semiotic-border, #ccc)" strokeWidth={1} />
-                    {typeof tick.label === "string" || typeof tick.label === "number" ? (
-                      <text
-                        x={-8}
-                        textAnchor="end"
-                        dominantBaseline="middle"
-                        fill="var(--semiotic-text-secondary, #666)"
-                        fontSize={TICK_FONT_SIZE}
-                        className="semiotic-axis-tick"
-                        style={{ userSelect: "none", ...tickFontStyle }}
-                      >
-                        {tick.label}
-                      </text>
-                    ) : (
-                      <foreignObject x={-68} y={-12} width={60} height={24} style={{ overflow: "visible" }}>
-                        <div style={{ textAlign: "right", userSelect: "none", ...tickFontStyle }}>{tick.label}</div>
-                      </foreignObject>
-                    )}
-                  </g>
-                ))}
-                {oLabel && (
-                  <text
-                    x={-margin.left + 15}
-                    y={height / 2}
-                    textAnchor="middle"
-                    fill="var(--semiotic-text, #333)"
-                    transform={`rotate(-90, ${-margin.left + 15}, ${height / 2})`}
-                    fontSize={AXIS_LABEL_FONT_SIZE}
-                    className="semiotic-axis-label"
-                    style={{ userSelect: "none", ...axisLabelFontStyle }}
-                  >
-                    {oLabel}
-                  </text>
-                )}
-                </g>
-
-                <g className="semiotic-axis semiotic-axis-bottom" data-orient="bottom">
-                {/* Value axis baseline (bottom) — skipped when underlayRendered */}
-                {/* Value axis baseline (bottom) + zero line if different */}
-                {rendersUnderlayAboveCanvas && <line x1={0} y1={height} x2={width} y2={height} stroke="var(--semiotic-border, #ccc)" strokeWidth={1} />}
-                {rendersUnderlayAboveCanvas && scales?.r && (() => {
-                  const zeroX = scales.r(0)
-                  if (zeroX > 1 && zeroX < width - 1) {
-                    return <line x1={zeroX} y1={0} x2={zeroX} y2={height} stroke="var(--semiotic-border, #ccc)" strokeWidth={1} strokeDasharray="4,4" />
-                  }
-                  return null
-                })()}
-                {valueTicks.map((tick, i) => {
-                  const anchor = tickLabelEdgeAlign
-                    ? (i === 0 ? "start" : i === valueTicks.length - 1 ? "end" : "middle")
-                    : "middle"
-                  return (
-                    <g key={`val-${i}`} transform={`translate(${tick.pixel},${height})`}>
-                      <line y2={5} stroke="var(--semiotic-border, #ccc)" strokeWidth={1} />
-                      <text
-                        y={18}
-                        textAnchor={anchor}
-                        fill="var(--semiotic-text-secondary, #666)"
-                        fontSize={TICK_FONT_SIZE}
-                        className="semiotic-axis-tick"
-                        style={{ userSelect: "none", ...tickFontStyle }}
-                      >
-                        {tick.label}
-                      </text>
-                    </g>
-                  )
-                })}
-                {rLabel && (
-                  <text
-                    x={width / 2}
-                    y={height + 40}
-                    textAnchor="middle"
-                    fill="var(--semiotic-text, #333)"
-                    fontSize={AXIS_LABEL_FONT_SIZE}
-                    className="semiotic-axis-label"
-                    style={{ userSelect: "none", ...axisLabelFontStyle }}
-                  >
-                    {rLabel}
-                  </text>
-                )}
-                </g>
-              </>
-            ) : (
-              <>
-                {/* Vertical: categories on bottom, values on left */}
-                <g className="semiotic-axis semiotic-axis-bottom" data-orient="bottom">
-                {/* Category axis baseline — drawn at rScale(0) to align with bar baseline, falls back to chart bottom */}
-                {rendersUnderlayAboveCanvas && (() => {
-                  const zeroY = scales?.r ? scales.r(0) : height
-                  const baseY = (zeroY >= 0 && zeroY <= height) ? zeroY : height
-                  return <line x1={0} y1={baseY} x2={width} y2={baseY} stroke="var(--semiotic-border, #ccc)" strokeWidth={1} />
-                })()}
-                {categoryTicks.map((tick, i) => (
-                  <g key={`cat-${i}`} transform={`translate(${tick.pixel},${height})`}>
-                    <line y2={5} stroke="var(--semiotic-border, #ccc)" strokeWidth={1} />
-                    {typeof tick.label === "string" || typeof tick.label === "number" ? (
-                      <text
-                        y={18}
-                        textAnchor="middle"
-                        fill="var(--semiotic-text-secondary, #666)"
-                        fontSize={TICK_FONT_SIZE}
-                        className="semiotic-axis-tick"
-                        style={{ userSelect: "none", ...tickFontStyle }}
-                      >
-                        {tick.label}
-                      </text>
-                    ) : (
-                      <foreignObject x={-30} y={6} width={60} height={24} style={{ overflow: "visible" }}>
-                        <div style={{ textAlign: "center", userSelect: "none", ...tickFontStyle }}>{tick.label}</div>
-                      </foreignObject>
-                    )}
-                  </g>
-                ))}
-                {oLabel && (
-                  <text
-                    x={width / 2}
-                    y={height + 40}
-                    textAnchor="middle"
-                    fill="var(--semiotic-text, #333)"
-                    fontSize={AXIS_LABEL_FONT_SIZE}
-                    className="semiotic-axis-label"
-                    style={{ userSelect: "none", ...axisLabelFontStyle }}
-                  >
-                    {oLabel}
-                  </text>
-                )}
-                </g>
-
-                <g className="semiotic-axis semiotic-axis-left" data-orient="left">
-                {/* Value axis baseline (left) — skipped when underlayRendered */}
-                {rendersUnderlayAboveCanvas && <line x1={0} y1={0} x2={0} y2={height} stroke="var(--semiotic-border, #ccc)" strokeWidth={1} />}
-                {valueTicks.map((tick, i) => (
-                  <g key={`val-${i}`} transform={`translate(0,${tick.pixel})`}>
-                    <line x2={-5} stroke="var(--semiotic-border, #ccc)" strokeWidth={1} />
-                    <text
-                      x={-8}
-                      textAnchor="end"
-                      dominantBaseline="middle"
-                      fill="var(--semiotic-text-secondary, #666)"
-                      fontSize={TICK_FONT_SIZE}
-                      className="semiotic-axis-tick"
-                      style={{ userSelect: "none", ...tickFontStyle }}
+        {showAxes &&
+          scales &&
+          !isRadial &&
+          (() => {
+            // Per-axis font-size resolution — see SVGOverlay for the
+            // rationale. CSS var with literal fallback so consumers
+            // override via the var rather than fighting inline specificity.
+            const tickFontStyle = {
+              fontSize: "var(--semiotic-tick-font-size, 12px)"
+            }
+            const axisLabelFontStyle = {
+              fontSize: "var(--semiotic-axis-label-font-size, 12px)"
+            }
+            // Plain `fontSize` presentation-attribute fallbacks — see
+            // SVGOverlay for the rationale (a consumer with no CSS engine
+            // over the SVG can't resolve the `var()` above).
+            const TICK_FONT_SIZE = 12
+            const AXIS_LABEL_FONT_SIZE = 12
+            return (
+              <g className="ordinal-axes">
+                {isHorizontal ? (
+                  <>
+                    {/* Horizontal: categories on left, values on bottom */}
+                    <g
+                      className="semiotic-axis semiotic-axis-left"
+                      data-orient="left"
                     >
-                      {tick.label}
-                    </text>
-                  </g>
-                ))}
-                {rLabel && (
-                  <text
-                    x={-margin.left + 15}
-                    y={height / 2}
-                    textAnchor="middle"
-                    fill="var(--semiotic-text, #333)"
-                    transform={`rotate(-90, ${-margin.left + 15}, ${height / 2})`}
-                    fontSize={AXIS_LABEL_FONT_SIZE}
-                    className="semiotic-axis-label"
-                    style={{ userSelect: "none", ...axisLabelFontStyle }}
-                  >
-                    {rLabel}
-                  </text>
+                      {/* Category axis baseline (left) — skipped when underlayRendered */}
+                      {rendersUnderlayAboveCanvas && (
+                        <line
+                          x1={0}
+                          y1={0}
+                          x2={0}
+                          y2={height}
+                          stroke="var(--semiotic-border, #ccc)"
+                          strokeWidth={1}
+                        />
+                      )}
+                      {categoryTicks.map((tick, i) => (
+                        <g
+                          key={`cat-${i}`}
+                          transform={`translate(0,${tick.pixel})`}
+                        >
+                          <line
+                            x2={-5}
+                            stroke="var(--semiotic-border, #ccc)"
+                            strokeWidth={1}
+                          />
+                          {typeof tick.label === "string" ||
+                          typeof tick.label === "number" ? (
+                            <text
+                              x={-8}
+                              textAnchor="end"
+                              dominantBaseline="middle"
+                              fill="var(--semiotic-text-secondary, #666)"
+                              fontSize={TICK_FONT_SIZE}
+                              className="semiotic-axis-tick"
+                              style={{ userSelect: "none", ...tickFontStyle }}
+                            >
+                              {tick.label}
+                            </text>
+                          ) : (
+                            <foreignObject
+                              x={-68}
+                              y={-12}
+                              width={60}
+                              height={24}
+                              style={{ overflow: "visible" }}
+                            >
+                              <div
+                                style={{
+                                  textAlign: "right",
+                                  userSelect: "none",
+                                  ...tickFontStyle
+                                }}
+                              >
+                                {tick.label}
+                              </div>
+                            </foreignObject>
+                          )}
+                        </g>
+                      ))}
+                      {oLabel && (
+                        <text
+                          x={-margin.left + 15}
+                          y={height / 2}
+                          textAnchor="middle"
+                          fill="var(--semiotic-text, #333)"
+                          transform={`rotate(-90, ${-margin.left + 15}, ${height / 2})`}
+                          fontSize={AXIS_LABEL_FONT_SIZE}
+                          className="semiotic-axis-label"
+                          style={{ userSelect: "none", ...axisLabelFontStyle }}
+                        >
+                          {oLabel}
+                        </text>
+                      )}
+                    </g>
+
+                    <g
+                      className="semiotic-axis semiotic-axis-bottom"
+                      data-orient="bottom"
+                    >
+                      {/* Value axis baseline (bottom) — skipped when underlayRendered */}
+                      {/* Value axis baseline (bottom) + zero line if different */}
+                      {rendersUnderlayAboveCanvas && (
+                        <line
+                          x1={0}
+                          y1={height}
+                          x2={width}
+                          y2={height}
+                          stroke="var(--semiotic-border, #ccc)"
+                          strokeWidth={1}
+                        />
+                      )}
+                      {rendersUnderlayAboveCanvas &&
+                        scales?.r &&
+                        (() => {
+                          const zeroX = scales.r(0)
+                          if (zeroX > 1 && zeroX < width - 1) {
+                            return (
+                              <line
+                                x1={zeroX}
+                                y1={0}
+                                x2={zeroX}
+                                y2={height}
+                                stroke="var(--semiotic-border, #ccc)"
+                                strokeWidth={1}
+                                strokeDasharray="4,4"
+                              />
+                            )
+                          }
+                          return null
+                        })()}
+                      {valueTicks.map((tick, i) => {
+                        const anchor = tickLabelEdgeAlign
+                          ? i === 0
+                            ? "start"
+                            : i === valueTicks.length - 1
+                              ? "end"
+                              : "middle"
+                          : "middle"
+                        return (
+                          <g
+                            key={`val-${i}`}
+                            transform={`translate(${tick.pixel},${height})`}
+                          >
+                            <line
+                              y2={5}
+                              stroke="var(--semiotic-border, #ccc)"
+                              strokeWidth={1}
+                            />
+                            <text
+                              y={18}
+                              textAnchor={anchor}
+                              fill="var(--semiotic-text-secondary, #666)"
+                              fontSize={TICK_FONT_SIZE}
+                              className="semiotic-axis-tick"
+                              style={{ userSelect: "none", ...tickFontStyle }}
+                            >
+                              {tick.label}
+                            </text>
+                          </g>
+                        )
+                      })}
+                      {rLabel && (
+                        <text
+                          x={width / 2}
+                          y={height + 40}
+                          textAnchor="middle"
+                          fill="var(--semiotic-text, #333)"
+                          fontSize={AXIS_LABEL_FONT_SIZE}
+                          className="semiotic-axis-label"
+                          style={{ userSelect: "none", ...axisLabelFontStyle }}
+                        >
+                          {rLabel}
+                        </text>
+                      )}
+                    </g>
+                  </>
+                ) : (
+                  <>
+                    {/* Vertical: categories on bottom, values on left */}
+                    <g
+                      className="semiotic-axis semiotic-axis-bottom"
+                      data-orient="bottom"
+                    >
+                      {/* Category axis baseline — drawn at rScale(0) to align with bar baseline, falls back to chart bottom */}
+                      {rendersUnderlayAboveCanvas &&
+                        (() => {
+                          const zeroY = scales?.r ? scales.r(0) : height
+                          const baseY =
+                            zeroY >= 0 && zeroY <= height ? zeroY : height
+                          return (
+                            <line
+                              x1={0}
+                              y1={baseY}
+                              x2={width}
+                              y2={baseY}
+                              stroke="var(--semiotic-border, #ccc)"
+                              strokeWidth={1}
+                            />
+                          )
+                        })()}
+                      {categoryTicks.map((tick, i) => (
+                        <g
+                          key={`cat-${i}`}
+                          transform={`translate(${tick.pixel},${height})`}
+                        >
+                          <line
+                            y2={5}
+                            stroke="var(--semiotic-border, #ccc)"
+                            strokeWidth={1}
+                          />
+                          {typeof tick.label === "string" ||
+                          typeof tick.label === "number" ? (
+                            <text
+                              y={18}
+                              textAnchor="middle"
+                              fill="var(--semiotic-text-secondary, #666)"
+                              fontSize={TICK_FONT_SIZE}
+                              className="semiotic-axis-tick"
+                              style={{ userSelect: "none", ...tickFontStyle }}
+                            >
+                              {tick.label}
+                            </text>
+                          ) : (
+                            <foreignObject
+                              x={-30}
+                              y={6}
+                              width={60}
+                              height={24}
+                              style={{ overflow: "visible" }}
+                            >
+                              <div
+                                style={{
+                                  textAlign: "center",
+                                  userSelect: "none",
+                                  ...tickFontStyle
+                                }}
+                              >
+                                {tick.label}
+                              </div>
+                            </foreignObject>
+                          )}
+                        </g>
+                      ))}
+                      {oLabel && (
+                        <text
+                          x={width / 2}
+                          y={height + 40}
+                          textAnchor="middle"
+                          fill="var(--semiotic-text, #333)"
+                          fontSize={AXIS_LABEL_FONT_SIZE}
+                          className="semiotic-axis-label"
+                          style={{ userSelect: "none", ...axisLabelFontStyle }}
+                        >
+                          {oLabel}
+                        </text>
+                      )}
+                    </g>
+
+                    <g
+                      className="semiotic-axis semiotic-axis-left"
+                      data-orient="left"
+                    >
+                      {/* Value axis baseline (left) — skipped when underlayRendered */}
+                      {rendersUnderlayAboveCanvas && (
+                        <line
+                          x1={0}
+                          y1={0}
+                          x2={0}
+                          y2={height}
+                          stroke="var(--semiotic-border, #ccc)"
+                          strokeWidth={1}
+                        />
+                      )}
+                      {valueTicks.map((tick, i) => (
+                        <g
+                          key={`val-${i}`}
+                          transform={`translate(0,${tick.pixel})`}
+                        >
+                          <line
+                            x2={-5}
+                            stroke="var(--semiotic-border, #ccc)"
+                            strokeWidth={1}
+                          />
+                          <text
+                            x={-8}
+                            textAnchor="end"
+                            dominantBaseline="middle"
+                            fill="var(--semiotic-text-secondary, #666)"
+                            fontSize={TICK_FONT_SIZE}
+                            className="semiotic-axis-tick"
+                            style={{ userSelect: "none", ...tickFontStyle }}
+                          >
+                            {tick.label}
+                          </text>
+                        </g>
+                      ))}
+                      {rLabel && (
+                        <text
+                          x={-margin.left + 15}
+                          y={height / 2}
+                          textAnchor="middle"
+                          fill="var(--semiotic-text, #333)"
+                          transform={`rotate(-90, ${-margin.left + 15}, ${height / 2})`}
+                          fontSize={AXIS_LABEL_FONT_SIZE}
+                          className="semiotic-axis-label"
+                          style={{ userSelect: "none", ...axisLabelFontStyle }}
+                        >
+                          {rLabel}
+                        </text>
+                      )}
+                    </g>
+                  </>
                 )}
-                </g>
-              </>
-            )}
-          </g>
-          )
-        })()}
+              </g>
+            )
+          })()}
 
         {/* Annotations */}
         {renderedAnnotations}
@@ -637,7 +839,10 @@ export function OrdinalSVGOverlay(props: OrdinalSVGOverlayProps) {
           fill="var(--semiotic-text, #333)"
           fontSize={14}
           className="semiotic-chart-title"
-          style={{ userSelect: "none", fontSize: "var(--semiotic-title-font-size, 14px)" }}
+          style={{
+            userSelect: "none",
+            fontSize: "var(--semiotic-title-font-size, 14px)"
+          }}
         >
           {title}
         </text>
@@ -649,15 +854,23 @@ export function OrdinalSVGOverlay(props: OrdinalSVGOverlayProps) {
 
       {/* Legend */}
       {renderLegendFromConfig({
-        legend, totalWidth, totalHeight, margin, legendPosition, title,
+        legend,
+        totalWidth,
+        totalHeight,
+        margin,
+        legendPosition,
+        title,
         legendLayout,
         // The bottom axis is the value axis when horizontal and the category
         // axis otherwise; radial projections draw neither.
         axisChrome: {
           hasAxis: !!showAxes && !isRadial,
-          hasAxisLabel: isHorizontal ? !!rLabel : !!oLabel,
+          hasAxisLabel: isHorizontal ? !!rLabel : !!oLabel
         },
-        legendHoverBehavior, legendClickBehavior, legendHighlightedCategory, legendIsolatedCategories,
+        legendHoverBehavior,
+        legendClickBehavior,
+        legendHighlightedCategory,
+        legendIsolatedCategories
       })}
     </svg>
   )

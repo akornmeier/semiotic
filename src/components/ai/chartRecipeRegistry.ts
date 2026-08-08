@@ -19,7 +19,7 @@ function store(): ChartRecipeRegistryStore {
     root[REGISTRY_KEY] = {
       recipes: new Map(),
       capabilities: new Map(),
-      layouts: new Map(),
+      layouts: new Map()
     }
   }
   return root[REGISTRY_KEY]
@@ -56,7 +56,7 @@ export function hasRegisteredRecipeCapabilities(): boolean {
 /** Register a known runtime implementation used by portable recipe manifests. */
 export function registerRecipeLayout(
   layoutId: string,
-  layout: CustomLayoutFunction,
+  layout: CustomLayoutFunction
 ): void {
   if (!layoutId) throw new Error("Recipe layout requires a non-empty id.")
   if (typeof layout !== "function") {
@@ -70,16 +70,18 @@ export function unregisterRecipeLayout(layoutId: string): void {
 }
 
 export function getRecipeLayout(
-  layoutId: string,
+  layoutId: string
 ): CustomLayoutFunction | undefined {
   return store().layouts.get(layoutId)
 }
 
-export function resolveChartRecipe(
-  value: unknown,
-): ChartRecipe | undefined {
+export function resolveChartRecipe(value: unknown): ChartRecipe | undefined {
   if (typeof value === "string") return getChartRecipe(value)
-  if (value && typeof value === "object" && typeof (value as ChartRecipe).id === "string") {
+  if (
+    value &&
+    typeof value === "object" &&
+    typeof (value as ChartRecipe).id === "string"
+  ) {
     return value as ChartRecipe
   }
   return undefined

@@ -100,11 +100,11 @@ export function layoutChipStrip(
     ((item: ChipStripItem) => estimateLabelWidth(item.label ?? item.id))
 
   const widths = items.map((item, index) => Math.max(1, estimate(item, index)))
-  const content = widths.reduce((sum, w) => sum + w, 0) + gap * Math.max(0, items.length - 1)
+  const content =
+    widths.reduce((sum, w) => sum + w, 0) + gap * Math.max(0, items.length - 1)
   const inner = Math.max(0, width - paddingLeft - paddingRight)
   const free = Math.max(0, inner - content)
-  const extra =
-    distribute && items.length > 1 ? free / (items.length - 1) : 0
+  const extra = distribute && items.length > 1 ? free / (items.length - 1) : 0
 
   const positions = new Map<string, ChipStripPosition>()
   let cursor = paddingLeft

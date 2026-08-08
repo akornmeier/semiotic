@@ -2,13 +2,13 @@ import { describe, expect, it } from "vitest"
 import {
   computeProcessSankeyLayout,
   type ProcessSankeyEdge,
-  type ProcessSankeyNode,
+  type ProcessSankeyNode
 } from "./algorithm"
 import {
   US_PROCESS_NODES,
   US_PROCESS_EDGES,
   US_DOMAIN,
-  US_CORE_NODE_IDS,
+  US_CORE_NODE_IDS
 } from "../../../../../docs/src/pages/examples/data/unitedStatesHistoryRiver.js"
 
 const MASS_EPSILON = 1e-9
@@ -21,12 +21,17 @@ const MASS_EPSILON = 1e-9
 function vacantIntermediateSlots(
   layout: {
     slots: ReadonlyArray<{ occupants: ReadonlyArray<{ id: string }> }>
-    nodeData: Record<string, { samples: ReadonlyArray<{ t: number; topMass: number; botMass: number }> }>
+    nodeData: Record<
+      string,
+      {
+        samples: ReadonlyArray<{ t: number; topMass: number; botMass: number }>
+      }
+    >
   },
   sourceSlot: number,
   targetSlot: number,
   t0: number,
-  t1: number,
+  t1: number
 ): number[] {
   const lo = Math.min(sourceSlot, targetSlot)
   const hi = Math.max(sourceSlot, targetSlot)
@@ -52,7 +57,9 @@ function vacantIntermediateSlots(
   return vacant
 }
 
-function exclusiveOutgoing(edges: readonly ProcessSankeyEdge[]): Map<string, string> {
+function exclusiveOutgoing(
+  edges: readonly ProcessSankeyEdge[]
+): Map<string, string> {
   const targets = new Map<string, Set<string>>()
   for (const edge of edges) {
     const set = targets.get(edge.source) ?? new Set()
@@ -78,9 +85,14 @@ function vacantTransitScore(
   layout: {
     slots: ReadonlyArray<{ occupants: ReadonlyArray<{ id: string }> }>
     slotByNode: Record<string, number>
-    nodeData: Record<string, { samples: ReadonlyArray<{ t: number; topMass: number; botMass: number }> }>
+    nodeData: Record<
+      string,
+      {
+        samples: ReadonlyArray<{ t: number; topMass: number; botMass: number }>
+      }
+    >
   },
-  edges: readonly ProcessSankeyEdge[],
+  edges: readonly ProcessSankeyEdge[]
 ): { vacantEdgeCount: number; vacantWeightedLanes: number; details: string[] } {
   const exclusive = exclusiveOutgoing(edges)
   const partnersOf = (id: string): Set<string> => {
@@ -99,8 +111,10 @@ function vacantTransitScore(
     const sourcePartners = partnersOf(edge.source)
     const targetPartners = partnersOf(edge.target)
     const mutualBranch =
-      sourcePartners.size === 1 && sourcePartners.has(edge.target) &&
-      targetPartners.size === 1 && targetPartners.has(edge.source)
+      sourcePartners.size === 1 &&
+      sourcePartners.has(edge.target) &&
+      targetPartners.size === 1 &&
+      targetPartners.has(edge.source)
     // Value ≥ 4 captures secession/restoration waves and multi-member
     // acquisitions; lighter exclusive feeders may still hop one empty lane
     // when a heavier branch owns the only free adjacent slot.
@@ -111,14 +125,18 @@ function vacantTransitScore(
     if (sourceSlot == null || targetSlot == null) continue
     if (Math.abs(sourceSlot - targetSlot) < 2) continue
     const vacant = vacantIntermediateSlots(
-      layout, sourceSlot, targetSlot, edge.startTime, edge.endTime,
+      layout,
+      sourceSlot,
+      targetSlot,
+      edge.startTime,
+      edge.endTime
     )
     if (vacant.length === 0) continue
     vacantEdgeCount += 1
     const weight = edge.value > 0 ? edge.value : 1
     vacantWeightedLanes += vacant.length * weight
     details.push(
-      `${edge.id} ${edge.source}@${sourceSlot}->${edge.target}@${targetSlot} vacant=[${vacant.join(",")}] v=${weight}`,
+      `${edge.id} ${edge.source}@${sourceSlot}->${edge.target}@${targetSlot} vacant=[${vacant.join(",")}] v=${weight}`
     )
   }
   return { vacantEdgeCount, vacantWeightedLanes, details }
@@ -136,16 +154,65 @@ describe("exclusive feeder proximity (TDD)", () => {
       { id: "Core", xExtent: [10, 100] },
       { id: "Branch", xExtent: [40, 60] },
       { id: "NoiseIn", xExtent: [20, 25] },
-      { id: "NoiseOut", xExtent: [70, 80] },
+      { id: "NoiseOut", xExtent: [70, 80] }
     ]
     const edges: ProcessSankeyEdge[] = [
-      { id: "r", source: "Red", target: "Core", value: 4, startTime: 10, endTime: 12 },
-      { id: "w", source: "White", target: "Core", value: 4, startTime: 10, endTime: 12 },
-      { id: "b", source: "Blue", target: "Core", value: 5, startTime: 10, endTime: 12 },
-      { id: "leave", source: "Core", target: "Branch", value: 11, startTime: 40, endTime: 42 },
-      { id: "return", source: "Branch", target: "Core", value: 11, startTime: 58, endTime: 60 },
-      { id: "nin", source: "NoiseIn", target: "Core", value: 1, startTime: 25, endTime: 27 },
-      { id: "nout", source: "NoiseOut", target: "Core", value: 1, startTime: 80, endTime: 82 },
+      {
+        id: "r",
+        source: "Red",
+        target: "Core",
+        value: 4,
+        startTime: 10,
+        endTime: 12
+      },
+      {
+        id: "w",
+        source: "White",
+        target: "Core",
+        value: 4,
+        startTime: 10,
+        endTime: 12
+      },
+      {
+        id: "b",
+        source: "Blue",
+        target: "Core",
+        value: 5,
+        startTime: 10,
+        endTime: 12
+      },
+      {
+        id: "leave",
+        source: "Core",
+        target: "Branch",
+        value: 11,
+        startTime: 40,
+        endTime: 42
+      },
+      {
+        id: "return",
+        source: "Branch",
+        target: "Core",
+        value: 11,
+        startTime: 58,
+        endTime: 60
+      },
+      {
+        id: "nin",
+        source: "NoiseIn",
+        target: "Core",
+        value: 1,
+        startTime: 25,
+        endTime: 27
+      },
+      {
+        id: "nout",
+        source: "NoiseOut",
+        target: "Core",
+        value: 1,
+        startTime: 80,
+        endTime: 82
+      }
     ]
 
     const layout = computeProcessSankeyLayout(nodes, edges, {
@@ -153,7 +220,7 @@ describe("exclusive feeder proximity (TDD)", () => {
       packing: "reuse",
       laneOrder: "crossing-min+inside-out",
       lifetimeMode: "full",
-      pairing: "temporal",
+      pairing: "temporal"
     })
 
     const coreSlot = layout.slotByNode.Core
@@ -162,22 +229,25 @@ describe("exclusive feeder proximity (TDD)", () => {
     // Branch must sit on or next to Core — not across the dead founding block.
     expect(Math.abs(coreSlot - branchSlot)).toBeLessThanOrEqual(1)
 
-    for (const edge of edges.filter((e) =>
-      (e.source === "Core" && e.target === "Branch") ||
-      (e.source === "Branch" && e.target === "Core"),
+    for (const edge of edges.filter(
+      (e) =>
+        (e.source === "Core" && e.target === "Branch") ||
+        (e.source === "Branch" && e.target === "Core")
     )) {
       const vacant = vacantIntermediateSlots(
         layout,
         layout.slotByNode[edge.source],
         layout.slotByNode[edge.target],
         edge.startTime,
-        edge.endTime,
+        edge.endTime
       )
       expect(vacant, `${edge.id} vacant transit`).toEqual([])
     }
 
     // Bonded founders stay contiguous and still touch Core.
-    const foundingSlots = ["Red", "White", "Blue"].map((id) => layout.slotByNode[id])
+    const foundingSlots = ["Red", "White", "Blue"].map(
+      (id) => layout.slotByNode[id]
+    )
     expect(Math.max(...foundingSlots) - Math.min(...foundingSlots)).toBe(2)
     expect(foundingSlots).toContain(coreSlot)
   })
@@ -192,14 +262,49 @@ describe("exclusive feeder proximity (TDD)", () => {
       { id: "Confed", xExtent: [40, 60] },
       { id: "Panama", xExtent: [70, 80] },
       { id: "FillerA", xExtent: [10, 15] },
-      { id: "FillerB", xExtent: [20, 25] },
+      { id: "FillerB", xExtent: [20, 25] }
     ]
     const edges: ProcessSankeyEdge[] = [
-      { id: "leave", source: "States", target: "Confed", value: 10, startTime: 40, endTime: 42 },
-      { id: "return", source: "Confed", target: "States", value: 10, startTime: 58, endTime: 60 },
-      { id: "panama", source: "Panama", target: "Colonies", value: 3, startTime: 70, endTime: 72 },
-      { id: "fa", source: "FillerA", target: "States", value: 1, startTime: 15, endTime: 17 },
-      { id: "fb", source: "FillerB", target: "States", value: 1, startTime: 25, endTime: 27 },
+      {
+        id: "leave",
+        source: "States",
+        target: "Confed",
+        value: 10,
+        startTime: 40,
+        endTime: 42
+      },
+      {
+        id: "return",
+        source: "Confed",
+        target: "States",
+        value: 10,
+        startTime: 58,
+        endTime: 60
+      },
+      {
+        id: "panama",
+        source: "Panama",
+        target: "Colonies",
+        value: 3,
+        startTime: 70,
+        endTime: 72
+      },
+      {
+        id: "fa",
+        source: "FillerA",
+        target: "States",
+        value: 1,
+        startTime: 15,
+        endTime: 17
+      },
+      {
+        id: "fb",
+        source: "FillerB",
+        target: "States",
+        value: 1,
+        startTime: 25,
+        endTime: 27
+      }
     ]
 
     const layout = computeProcessSankeyLayout(nodes, edges, {
@@ -207,15 +312,19 @@ describe("exclusive feeder proximity (TDD)", () => {
       packing: "reuse",
       laneOrder: "crossing-min+inside-out",
       lifetimeMode: "full",
-      pairing: "temporal",
+      pairing: "temporal"
     })
 
     expect(layout.layoutQuality.crossings).toBe(0)
     // Different exclusive destinations must not share a packed row.
     expect(layout.slotByNode.Confed).not.toBe(layout.slotByNode.Panama)
     // Each exclusive feeder sits next to (or on) its own sink.
-    expect(Math.abs(layout.slotByNode.Confed - layout.slotByNode.States)).toBeLessThanOrEqual(1)
-    expect(Math.abs(layout.slotByNode.Panama - layout.slotByNode.Colonies)).toBeLessThanOrEqual(1)
+    expect(
+      Math.abs(layout.slotByNode.Confed - layout.slotByNode.States)
+    ).toBeLessThanOrEqual(1)
+    expect(
+      Math.abs(layout.slotByNode.Panama - layout.slotByNode.Colonies)
+    ).toBeLessThanOrEqual(1)
   })
 
   it("never increases authored crossings while removing vacant-lane transit on exclusive edges", () => {
@@ -227,25 +336,61 @@ describe("exclusive feeder proximity (TDD)", () => {
       { id: "C", xExtent: [0, 10] },
       { id: "D", xExtent: [10, 40] },
       { id: "E", xExtent: [10, 40] },
-      { id: "F", xExtent: [10, 40] },
+      { id: "F", xExtent: [10, 40] }
     ]
     const edges: ProcessSankeyEdge[] = [
-      { id: "ad", source: "A", target: "D", value: 5, startTime: 10, endTime: 20 },
-      { id: "be", source: "B", target: "E", value: 5, startTime: 10, endTime: 20 },
-      { id: "cf", source: "C", target: "F", value: 5, startTime: 10, endTime: 20 },
-      { id: "ae", source: "A", target: "E", value: 2, startTime: 12, endTime: 18 },
-      { id: "cd", source: "C", target: "D", value: 2, startTime: 12, endTime: 18 },
+      {
+        id: "ad",
+        source: "A",
+        target: "D",
+        value: 5,
+        startTime: 10,
+        endTime: 20
+      },
+      {
+        id: "be",
+        source: "B",
+        target: "E",
+        value: 5,
+        startTime: 10,
+        endTime: 20
+      },
+      {
+        id: "cf",
+        source: "C",
+        target: "F",
+        value: 5,
+        startTime: 10,
+        endTime: 20
+      },
+      {
+        id: "ae",
+        source: "A",
+        target: "E",
+        value: 2,
+        startTime: 12,
+        endTime: 18
+      },
+      {
+        id: "cd",
+        source: "C",
+        target: "D",
+        value: 2,
+        startTime: 12,
+        endTime: 18
+      }
     ]
     const layout = computeProcessSankeyLayout(nodes, edges, {
       plotH: 400,
       packing: "off",
       laneOrder: "crossing-min+inside-out",
       lifetimeMode: "half",
-      pairing: "temporal",
+      pairing: "temporal"
     })
     expect(layout.layoutQualityBefore.crossings).not.toBeNull()
-    expect(layout.layoutQuality.crossings)
-      .toBeLessThanOrEqual(layout.layoutQualityBefore.crossings!)
+    expect(layout.layoutQuality.crossings).toBeLessThanOrEqual(
+      layout.layoutQualityBefore.crossings!
+    )
   })
 })
 
@@ -269,8 +414,8 @@ describe("US river exclusive proximity (integration)", () => {
       id: n.id,
       group: n.group,
       xExtent: n.xExtent
-        ? [Number(n.xExtent[0]), Number(n.xExtent[1])] as [number, number]
-        : undefined,
+        ? ([Number(n.xExtent[0]), Number(n.xExtent[1])] as [number, number])
+        : undefined
     }))
     const edges = (US_PROCESS_EDGES as UsRiverEdge[]).map((e) => ({
       id: e.id,
@@ -278,7 +423,7 @@ describe("US river exclusive proximity (integration)", () => {
       target: e.target,
       value: e.value,
       startTime: Number(e.startTime),
-      endTime: Number(e.endTime),
+      endTime: Number(e.endTime)
     }))
     const layout = computeProcessSankeyLayout(nodes, edges, {
       plotH: 2800,
@@ -287,7 +432,7 @@ describe("US river exclusive proximity (integration)", () => {
       lanePlacement: "hug",
       lifetimeMode: "full",
       domain: [US_DOMAIN[0], US_DOMAIN[1]],
-      maxValueScale: 28,
+      maxValueScale: 28
     })
     return { nodes, edges, layout }
   }
@@ -303,7 +448,7 @@ describe("US river exclusive proximity (integration)", () => {
     expect(layout.layoutQuality.crossings).toBe(0)
     expect(
       score.vacantEdgeCount,
-      `heavy exclusive vacant transit:\n${score.details.join("\n")}`,
+      `heavy exclusive vacant transit:\n${score.details.join("\n")}`
     ).toBe(0)
     expect(score.vacantWeightedLanes).toBe(0)
   })
@@ -325,19 +470,22 @@ describe("US river exclusive proximity (integration)", () => {
         layout.slotByNode[edge.source],
         layout.slotByNode[edge.target],
         edge.startTime,
-        edge.endTime,
+        edge.endTime
       )
       expect(vacant, sourceId).toEqual([])
-      expect(Math.abs(
-        layout.slotByNode[edge.source] - layout.slotByNode[edge.target],
-      )).toBeLessThanOrEqual(1)
+      expect(
+        Math.abs(
+          layout.slotByNode[edge.source] - layout.slotByNode[edge.target]
+        )
+      ).toBeLessThanOrEqual(1)
     }
   })
 
   it("does not regress pairwise crossings vs the packing seed", () => {
     const { layout } = usLayout()
-    expect(layout.layoutQuality.crossings)
-      .toBeLessThanOrEqual(layout.layoutQualityBefore.crossings)
+    expect(layout.layoutQuality.crossings).toBeLessThanOrEqual(
+      layout.layoutQualityBefore.crossings
+    )
     expect(layout.layoutQuality.crossings).toBe(0)
   })
 })

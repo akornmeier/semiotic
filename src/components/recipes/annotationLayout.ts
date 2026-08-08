@@ -2,7 +2,11 @@ import type { AnnotationContext } from "../realtime/types"
 import type { Datum } from "../charts/shared/datumTypes"
 import { resolveAnchoredPosition } from "../charts/shared/annotationResolvers"
 import { isNoteAnnotation } from "../charts/shared/annotationTypes"
-import { annotationDensity, annotationBudget, type AnnotationDensityConfig } from "./annotationDensity"
+import {
+  annotationDensity,
+  annotationBudget,
+  type AnnotationDensityConfig
+} from "./annotationDensity"
 
 export interface AnnotationLayoutConfig {
   /** Distance from the anchor for the first candidate ring. */
@@ -119,7 +123,9 @@ export interface AnnotationLayoutOptions extends AnnotationLayoutConfig {
 type Box = { x: number; y: number; width: number; height: number }
 type Candidate = { dx: number; dy: number }
 type GeoProjection = (coords: [number, number]) => [number, number] | null
-type ScalesWithGeoProjection = AnnotationContext["scales"] & { geoProjection?: GeoProjection }
+type ScalesWithGeoProjection = AnnotationContext["scales"] & {
+  geoProjection?: GeoProjection
+}
 
 const DEFAULT_OFFSET = 32
 const DEFAULT_NOTE_PADDING = 6
@@ -152,17 +158,23 @@ const NEUTRAL_FAMILIARITY = 3
 /** Aggregate an audience's per-chart familiarity into one 1..5 number. The
  *  annotation layer is chart-agnostic, so it reads the audience's overall
  *  literacy (the mean of declared familiarities), defaulting to neutral. */
-function aggregateFamiliarity(audience: AnnotationAudience | undefined): number {
+function aggregateFamiliarity(
+  audience: AnnotationAudience | undefined
+): number {
   const map = audience?.familiarity
   if (!map) return NEUTRAL_FAMILIARITY
-  const values = Object.values(map).filter((v): v is number => typeof v === "number" && Number.isFinite(v))
+  const values = Object.values(map).filter(
+    (v): v is number => typeof v === "number" && Number.isFinite(v)
+  )
   if (values.length === 0) return NEUTRAL_FAMILIARITY
   return values.reduce((sum, v) => sum + v, 0) / values.length
 }
 
 /** Map aggregate familiarity to a density-budget multiplier: a low-familiarity
  *  audience keeps more orienting notes (×1.5), an expert audience fewer (×0.6). */
-function audienceBudgetFactor(audience: AnnotationAudience | undefined): number {
+function audienceBudgetFactor(
+  audience: AnnotationAudience | undefined
+): number {
   if (!audience) return 1
   const fam = aggregateFamiliarity(audience)
   if (fam <= 2) return 1.5
@@ -177,7 +189,7 @@ const SOURCE_LABELS: Record<string, string> = {
   system: "system",
   import: "imported",
   computed: "computed",
-  user: "you",
+  user: "you"
 }
 
 /** M6 — make a traveling note's provenance visible on the chart itself, so a
@@ -186,7 +198,10 @@ const SOURCE_LABELS: Record<string, string> = {
 function applyVisibleProvenance(a: Datum): Datum {
   const prov = a?.provenance
   if (!prov || typeof prov !== "object") return a
-  const source = typeof prov.source === "string" ? (SOURCE_LABELS[prov.source] ?? prov.source) : null
+  const source =
+    typeof prov.source === "string"
+      ? (SOURCE_LABELS[prov.source] ?? prov.source)
+      : null
   const confidence =
     typeof prov.confidence === "number" && Number.isFinite(prov.confidence)
       ? `${Math.round(Math.max(0, Math.min(1, prov.confidence)) * 100)}%`
@@ -206,7 +221,10 @@ function applyVisibleProvenance(a: Datum): Datum {
 /** Stamp a chart-wide cohesion mode onto note-like annotations that don't set
  *  their own. A per-annotation `cohesion` always wins; the renderer reads the
  *  resolved value to apply the visual treatment. */
-function applyCohesion(annotations: Datum[], cohesion: AnnotationCohesion): Datum[] {
+function applyCohesion(
+  annotations: Datum[],
+  cohesion: AnnotationCohesion
+): Datum[] {
   let changed = false
   const next = annotations.map((a) => {
     if (!isPlaceableAnnotation(a)) return a
@@ -223,7 +241,8 @@ function applyMobileAnnotationCopy(a: Datum): Datum {
   const shortText = typeof a.shortText === "string" ? a.shortText : undefined
   const replacement = mobileText ?? shortText
   if (!replacement) return a
-  if (typeof a.label === "string" || a.label == null) return { ...a, label: replacement }
+  if (typeof a.label === "string" || a.label == null)
+    return { ...a, label: replacement }
   return a
 }
 
@@ -264,23 +283,29 @@ function estimateNoteSize(a: Datum): { width: number; height: number } {
   if (a.type === "widget") {
     return {
       width: typeof a.width === "number" ? a.width : 32,
-      height: typeof a.height === "number" ? a.height : 32,
+      height: typeof a.height === "number" ? a.height : 32
     }
   }
 
   const wrap = typeof a.wrap === "number" ? a.wrap : 120
   const lines = [
     ...textLines(typeof a.title === "string" ? a.title : undefined, wrap),
-    ...textLines(typeof a.label === "string" ? a.label : undefined, wrap),
+    ...textLines(typeof a.label === "string" ? a.label : undefined, wrap)
   ]
   const longest = lines.reduce((max, line) => Math.max(max, line.length), 0)
   return {
     width: Math.max(24, Math.min(wrap, longest * 7) + 10),
-    height: Math.max(18, lines.length * 16 + 6),
+    height: Math.max(18, lines.length * 16 + 6)
   }
 }
 
-function noteBox(anchorX: number, anchorY: number, dx: number, dy: number, size: { width: number; height: number }): Box {
+function noteBox(
+  anchorX: number,
+  anchorY: number,
+  dx: number,
+  dy: number,
+  size: { width: number; height: number }
+): Box {
   const nx = anchorX + dx
   const ny = anchorY + dy
   const horizontal = Math.abs(dx) > Math.abs(dy)
@@ -290,7 +315,7 @@ function noteBox(anchorX: number, anchorY: number, dx: number, dy: number, size:
       x: dx >= 0 ? nx + 4 : nx - size.width - 4,
       y: dy < 0 ? ny - size.height : ny,
       width: size.width,
-      height: size.height,
+      height: size.height
     }
   }
 
@@ -298,7 +323,7 @@ function noteBox(anchorX: number, anchorY: number, dx: number, dy: number, size:
     x: dx >= 0 ? nx : nx - size.width,
     y: dy < 0 ? ny - size.height - 4 : ny + 4,
     width: size.width,
-    height: size.height,
+    height: size.height
   }
 }
 
@@ -307,17 +332,28 @@ function expandBox(box: Box, pad: number): Box {
     x: box.x - pad,
     y: box.y - pad,
     width: box.width + pad * 2,
-    height: box.height + pad * 2,
+    height: box.height + pad * 2
   }
 }
 
 function overlapArea(a: Box, b: Box): number {
-  const x = Math.max(0, Math.min(a.x + a.width, b.x + b.width) - Math.max(a.x, b.x))
-  const y = Math.max(0, Math.min(a.y + a.height, b.y + b.height) - Math.max(a.y, b.y))
+  const x = Math.max(
+    0,
+    Math.min(a.x + a.width, b.x + b.width) - Math.max(a.x, b.x)
+  )
+  const y = Math.max(
+    0,
+    Math.min(a.y + a.height, b.y + b.height) - Math.max(a.y, b.y)
+  )
   return x * y
 }
 
-function outOfBoundsArea(box: Box, width: number, height: number, edgePadding: number): number {
+function outOfBoundsArea(
+  box: Box,
+  width: number,
+  height: number,
+  edgePadding: number
+): number {
   const left = Math.max(0, edgePadding - box.x)
   const top = Math.max(0, edgePadding - box.y)
   const right = Math.max(0, box.x + box.width - (width - edgePadding))
@@ -340,11 +376,14 @@ function candidateOffsets(distance: number): Candidate[] {
     { dx: far, dy: -far },
     { dx: -far, dy: -far },
     { dx: far, dy: far },
-    { dx: -far, dy: far },
+    { dx: -far, dy: far }
   ]
 }
 
-function pointObstacleBoxes(context: AnnotationContext, markPadding: number): Box[] {
+function pointObstacleBoxes(
+  context: AnnotationContext,
+  markPadding: number
+): Box[] {
   return (context.pointNodes || []).map((p) => {
     const r = Math.max(1, p.r || 1) + markPadding
     return { x: p.x - r, y: p.y - r, width: r * 2, height: r * 2 }
@@ -363,15 +402,24 @@ function scoreCandidate(
 ): number {
   const expanded = expandBox(box, notePadding)
   const distance = Math.hypot(candidate.dx, candidate.dy)
-  let score = distance * 0.4 + outOfBoundsArea(expanded, width, height, edgePadding) * 80
+  let score =
+    distance * 0.4 + outOfBoundsArea(expanded, width, height, edgePadding) * 80
 
   for (const placed of placedBoxes) score += overlapArea(expanded, placed) * 12
   for (const point of pointBoxes) score += overlapArea(expanded, point) * 4
   return score
 }
 
-function resolveAnchor(a: Datum, index: number, context: AnnotationContext): { x: number; y: number } | null {
-  if (a.type === "widget" && typeof a.px === "number" && typeof a.py === "number") {
+function resolveAnchor(
+  a: Datum,
+  index: number,
+  context: AnnotationContext
+): { x: number; y: number } | null {
+  if (
+    a.type === "widget" &&
+    typeof a.px === "number" &&
+    typeof a.py === "number"
+  ) {
     return { x: a.px, y: a.py }
   }
 
@@ -382,13 +430,18 @@ function resolveAnchor(a: Datum, index: number, context: AnnotationContext): { x
   }
 
   const coords = a.coordinates
-  const geoProjection = (context.scales as ScalesWithGeoProjection | undefined)?.geoProjection
+  const geoProjection = (context.scales as ScalesWithGeoProjection | undefined)
+    ?.geoProjection
   if (Array.isArray(coords) && coords.length >= 2 && geoProjection) {
     const lon = coords[0]
     const lat = coords[1]
     if (typeof lon === "number" && typeof lat === "number") {
       const projected = geoProjection([lon, lat])
-      if (projected && typeof projected[0] === "number" && typeof projected[1] === "number") {
+      if (
+        projected &&
+        typeof projected[0] === "number" &&
+        typeof projected[1] === "number"
+      ) {
         return { x: projected[0], y: projected[1] }
       }
     }
@@ -426,32 +479,41 @@ export function annotationLayout(options: AnnotationLayoutOptions): Datum[] {
     responsive,
     mobile,
     cohesion,
-    audience,
+    audience
   } = options
 
   const width = context.width || 0
   const height = context.height || 0
   const mobileConfig = typeof mobile === "object" ? mobile : {}
-  const mobileBreakpoint = mobileConfig.breakpoint ?? DEFAULT_RESPONSIVE_MIN_WIDTH
+  const mobileBreakpoint =
+    mobileConfig.breakpoint ?? DEFAULT_RESPONSIVE_MIN_WIDTH
   const mobileActive = !!mobile && width <= mobileBreakpoint
   const annotations =
     mobileActive && mobileConfig.preferShortText !== false
       ? inputAnnotations.map(applyMobileAnnotationCopy)
       : inputAnnotations
-  const effectiveDensity = mobileActive && !density
-    ? {
-        maxAnnotations: mobileConfig.maxAnnotations ?? (mobileConfig.strategy === "callout-list" ? 1 : 2),
-        minVisible: mobileConfig.minVisible ?? 1,
-      }
-    : density
+  const effectiveDensity =
+    mobileActive && !density
+      ? {
+          maxAnnotations:
+            mobileConfig.maxAnnotations ??
+            (mobileConfig.strategy === "callout-list" ? 1 : 2),
+          minVisible: mobileConfig.minVisible ?? 1
+        }
+      : density
   const effectiveProgressiveDisclosure =
     progressiveDisclosure ||
-    (mobileActive && (mobileConfig.progressiveDisclosure !== false || mobileConfig.strategy === "callout-list"))
-  const effectiveResponsive = mobileActive && !responsive
-    ? (mobileConfig.responsive ?? { minWidth: mobileBreakpoint })
-    : responsive
-  const effectiveCohesion = mobileActive && !cohesion ? mobileConfig.cohesion : cohesion
-  if (annotations.length === 0 || width <= 0 || height <= 0) return annotations.slice()
+    (mobileActive &&
+      (mobileConfig.progressiveDisclosure !== false ||
+        mobileConfig.strategy === "callout-list"))
+  const effectiveResponsive =
+    mobileActive && !responsive
+      ? (mobileConfig.responsive ?? { minWidth: mobileBreakpoint })
+      : responsive
+  const effectiveCohesion =
+    mobileActive && !cohesion ? mobileConfig.cohesion : cohesion
+  if (annotations.length === 0 || width <= 0 || height <= 0)
+    return annotations.slice()
 
   const placedBoxes: Box[] = []
   const pointBoxes = pointObstacleBoxes(context, markPadding)
@@ -468,7 +530,9 @@ export function annotationLayout(options: AnnotationLayoutOptions): Datum[] {
       const fallback = rendererOffset(annotation)
       const dx = typeof annotation.dx === "number" ? annotation.dx : fallback.dx
       const dy = typeof annotation.dy === "number" ? annotation.dy : fallback.dy
-      placedBoxes.push(expandBox(noteBox(anchor.x, anchor.y, dx, dy, size), notePadding))
+      placedBoxes.push(
+        expandBox(noteBox(anchor.x, anchor.y, dx, dy, size), notePadding)
+      )
       return annotation
     }
 
@@ -494,12 +558,18 @@ export function annotationLayout(options: AnnotationLayoutOptions): Datum[] {
 
     if (!best) return annotation
 
-    const placed = expandBox(noteBox(anchor.x, anchor.y, best.dx, best.dy, size), notePadding)
+    const placed = expandBox(
+      noteBox(anchor.x, anchor.y, best.dx, best.dy, size),
+      notePadding
+    )
     placedBoxes.push(placed)
 
     const dist = Math.hypot(best.dx, best.dy)
     const connector =
-      routeLongConnectors && dist >= connectorThreshold && annotation.type !== "text" && annotation.type !== "widget"
+      routeLongConnectors &&
+      dist >= connectorThreshold &&
+      annotation.type !== "text" &&
+      annotation.type !== "widget"
         ? { ...(annotation.connector || { end: "arrow" }), type: "curve" }
         : annotation.connector
     changed = true
@@ -507,7 +577,7 @@ export function annotationLayout(options: AnnotationLayoutOptions): Datum[] {
       ...annotation,
       dx: best.dx,
       dy: best.dy,
-      ...(connector ? { connector } : {}),
+      ...(connector ? { connector } : {})
     }
   })
 
@@ -547,7 +617,8 @@ export function annotationLayout(options: AnnotationLayoutOptions): Datum[] {
   const toShed = new Set<Datum>()
 
   if (effectiveDensity) {
-    const densityConfig = typeof effectiveDensity === "object" ? effectiveDensity : {}
+    const densityConfig =
+      typeof effectiveDensity === "object" ? effectiveDensity : {}
     // M6 — audience biases amount by scaling the budget: a low-familiarity
     // audience keeps more orienting notes, an expert audience fewer.
     const factor = audienceBudgetFactor(audience)
@@ -560,10 +631,18 @@ export function annotationLayout(options: AnnotationLayoutOptions): Datum[] {
             // (callers can lean on `minVisible` alone), so scaling must preserve it.
             maxAnnotations: Math.max(
               0,
-              Math.round((densityConfig.maxAnnotations ?? annotationBudget(width, height, densityConfig)) * factor)
-            ),
+              Math.round(
+                (densityConfig.maxAnnotations ??
+                  annotationBudget(width, height, densityConfig)) * factor
+              )
+            )
           }
-    const { deferred } = annotationDensity({ annotations: placed, width, height, ...scaledConfig })
+    const { deferred } = annotationDensity({
+      annotations: placed,
+      width,
+      height,
+      ...scaledConfig
+    })
     for (const a of deferred) toShed.add(a)
   }
 
@@ -572,12 +651,14 @@ export function annotationLayout(options: AnnotationLayoutOptions): Datum[] {
   // `primary` and unmarked notes.
   if (effectiveResponsive) {
     const minWidth =
-      typeof effectiveResponsive === "object" && typeof effectiveResponsive.minWidth === "number"
+      typeof effectiveResponsive === "object" &&
+      typeof effectiveResponsive.minWidth === "number"
         ? effectiveResponsive.minWidth
         : DEFAULT_RESPONSIVE_MIN_WIDTH
     if (width <= minWidth) {
       for (const a of placed) {
-        if (isPlaceableAnnotation(a) && a.emphasis === "secondary") toShed.add(a)
+        if (isPlaceableAnnotation(a) && a.emphasis === "secondary")
+          toShed.add(a)
       }
     }
   }
@@ -599,7 +680,9 @@ export function annotationLayout(options: AnnotationLayoutOptions): Datum[] {
   } else if (effectiveProgressiveDisclosure) {
     // Keep shed notes tagged so the SVG overlay hides them until hover/focus —
     // the kept set is the floor a non-hover reader still receives.
-    result = placed.map((a) => (toShed.has(a) ? { ...a, _annotationDeferred: true } : a))
+    result = placed.map((a) =>
+      toShed.has(a) ? { ...a, _annotationDeferred: true } : a
+    )
   } else {
     result = placed.filter((a) => !toShed.has(a))
   }

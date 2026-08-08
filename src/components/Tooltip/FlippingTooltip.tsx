@@ -1,8 +1,5 @@
 import * as React from "react"
-import {
-  defaultTooltipStyle,
-  hasOwnTooltipChrome,
-} from "./tooltipChrome"
+import { defaultTooltipStyle, hasOwnTooltipChrome } from "./tooltipChrome"
 
 interface FlippingTooltipProps {
   /** X position within the chart area (relative to margin.left) */
@@ -139,7 +136,8 @@ export function FlippingTooltip({
     transform = `translate(${tx}, ${ty})`
   } else {
     // Heuristic fallback on first render (before measurement)
-    const tx = x > containerWidth * 0.7 ? `calc(-100% - ${offset}px)` : `${offset}px`
+    const tx =
+      x > containerWidth * 0.7 ? `calc(-100% - ${offset}px)` : `${offset}px`
     const ty = y < containerHeight * 0.3 ? "4px" : "calc(-100% - 4px)"
     transform = `translate(${tx}, ${ty})`
   }
@@ -153,7 +151,9 @@ export function FlippingTooltip({
   // tokens. `pointerEvents` is set on the wrapper regardless.
   const ownsChrome = hasOwnTooltipChrome(children)
   const chromeStyle = ownsChrome ? null : defaultTooltipStyle
-  const compositeClassName = ownsChrome ? className : `${className} semiotic-tooltip`.trim()
+  const compositeClassName = ownsChrome
+    ? className
+    : `${className} semiotic-tooltip`.trim()
   // Late guard return: bail AFTER all hooks have run so the hook call
   // order stays stable across re-renders. An earlier early-return form
   // (before useRef / useState / useLayoutEffect) tripped React's
@@ -172,7 +172,7 @@ export function FlippingTooltip({
         transform,
         pointerEvents: "none",
         zIndex,
-        width: "max-content",
+        width: "max-content"
       }}
     >
       {children}

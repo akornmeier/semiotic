@@ -10,7 +10,7 @@ describe("buildStatsTooltip", () => {
     const { container } = render(
       tooltip({
         category: "Group A",
-        stats: { n: 50, min: 1, q1: 3, median: 5, q3: 7, max: 10, mean: 5.2 },
+        stats: { n: 50, min: 1, q1: 3, median: 5, q3: 7, max: 10, mean: 5.2 }
       }) as React.ReactElement
     )
     const text = container.textContent!
@@ -37,7 +37,7 @@ describe("buildStatsTooltip", () => {
     const { container } = render(
       tooltip({
         category: "Test",
-        data: [{ val: 10 }, { val: 20 }, { val: 30 }],
+        data: [{ val: 10 }, { val: 20 }, { val: 30 }]
       }) as React.ReactElement
     )
     const text = container.textContent!
@@ -50,7 +50,7 @@ describe("buildStatsTooltip", () => {
     const { container } = render(
       tooltip({
         category: "Even",
-        data: [{ v: 2 }, { v: 4 }, { v: 6 }, { v: 8 }],
+        data: [{ v: 2 }, { v: 4 }, { v: 6 }, { v: 8 }]
       }) as React.ReactElement
     )
     // True median of [2,4,6,8] is (4+6)/2 = 5
@@ -62,7 +62,7 @@ describe("buildStatsTooltip", () => {
     const { container } = render(
       tooltip({
         category: "Filtered",
-        data: [{ x: 1 }, { x: NaN }, { x: Infinity }, { x: 3 }, { x: 5 }],
+        data: [{ x: 1 }, { x: NaN }, { x: Infinity }, { x: 3 }, { x: 5 }]
       }) as React.ReactElement
     )
     // Only [1, 3, 5] survive — median is 3
@@ -72,11 +72,17 @@ describe("buildStatsTooltip", () => {
   })
 
   it("works with function valueAccessor", () => {
-    const tooltip = buildStatsTooltip({ valueAccessor: (d: Datum) => d.nested.val })
+    const tooltip = buildStatsTooltip({
+      valueAccessor: (d: Datum) => d.nested.val
+    })
     const { container } = render(
       tooltip({
         category: "Fn",
-        data: [{ nested: { val: 100 } }, { nested: { val: 200 } }, { nested: { val: 300 } }],
+        data: [
+          { nested: { val: 100 } },
+          { nested: { val: 200 } },
+          { nested: { val: 300 } }
+        ]
       }) as React.ReactElement
     )
     expect(container.textContent).toContain("Median: 200")
@@ -87,7 +93,7 @@ describe("buildStatsTooltip", () => {
     const { container } = render(
       tooltip({
         data: { stats: { n: 10, min: 0, q1: 2, median: 4, q3: 6, max: 8 } },
-        category: "Wrapped",
+        category: "Wrapped"
       }) as React.ReactElement
     )
     expect(container.textContent).toContain("Median: 4")
@@ -98,7 +104,7 @@ describe("buildStatsTooltip", () => {
     const { container } = render(
       tooltip({
         category: "NoMean",
-        stats: { n: 5, min: 1, q1: 2, median: 3, q3: 4, max: 5 },
+        stats: { n: 5, min: 1, q1: 2, median: 3, q3: 4, max: 5 }
       }) as React.ReactElement
     )
     expect(container.textContent).not.toContain("Mean:")

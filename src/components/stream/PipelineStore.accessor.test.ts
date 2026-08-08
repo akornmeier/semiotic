@@ -18,10 +18,12 @@ function rebuildFlag(store: PipelineStore): { needsFullRebuild: boolean } {
 
 describe("PipelineStore — Accessor Stability", () => {
   it("does not set needsFullRebuild when string accessors are unchanged", () => {
-    const store = new PipelineStore(makeConfig({
-      xAccessor: "time",
-      yAccessor: "value"
-    }))
+    const store = new PipelineStore(
+      makeConfig({
+        xAccessor: "time",
+        yAccessor: "value"
+      })
+    )
     store.ingest({ inserts: [{ time: 1, value: 2 }], bounded: false })
     store.computeScene({ width: 100, height: 100 })
     rebuildFlag(store).needsFullRebuild = false
@@ -32,10 +34,12 @@ describe("PipelineStore — Accessor Stability", () => {
   })
 
   it("sets needsFullRebuild when string accessors change", () => {
-    const store = new PipelineStore(makeConfig({
-      xAccessor: "time",
-      yAccessor: "value"
-    }))
+    const store = new PipelineStore(
+      makeConfig({
+        xAccessor: "time",
+        yAccessor: "value"
+      })
+    )
     rebuildFlag(store).needsFullRebuild = false
 
     store.updateConfig({ yAccessor: "price" })
@@ -43,18 +47,20 @@ describe("PipelineStore — Accessor Stability", () => {
   })
 
   it("rebuilds tracked extents when positional accessors change", () => {
-    const store = new PipelineStore(makeConfig({
-      chartType: "line",
-      runtimeMode: "bounded",
-      xAccessor: "x1",
-      yAccessor: "y1",
-    }))
+    const store = new PipelineStore(
+      makeConfig({
+        chartType: "line",
+        runtimeMode: "bounded",
+        xAccessor: "x1",
+        yAccessor: "y1"
+      })
+    )
     store.ingest({
       inserts: [
         { x1: 1, y1: 10, x2: 100, y2: 1000 },
-        { x1: 2, y1: 20, x2: 200, y2: 2000 },
+        { x1: 2, y1: 20, x2: 200, y2: 2000 }
       ],
-      bounded: true,
+      bounded: true
     })
     expect(store.getExtents()).toEqual({ x: [1, 2], y: [10, 20] })
 
@@ -64,18 +70,20 @@ describe("PipelineStore — Accessor Stability", () => {
   })
 
   it("keeps the existing x accessor when a partial update changes only y", () => {
-    const store = new PipelineStore(makeConfig({
-      chartType: "line",
-      runtimeMode: "bounded",
-      xAccessor: "x1",
-      yAccessor: "y1",
-    }))
+    const store = new PipelineStore(
+      makeConfig({
+        chartType: "line",
+        runtimeMode: "bounded",
+        xAccessor: "x1",
+        yAccessor: "y1"
+      })
+    )
     store.ingest({
       inserts: [
         { x1: 1, y1: 10, y2: 100 },
-        { x1: 2, y1: 20, y2: 200 },
+        { x1: 2, y1: 20, y2: 200 }
       ],
-      bounded: true,
+      bounded: true
     })
 
     store.updateConfig({ yAccessor: "y2" })
@@ -85,10 +93,12 @@ describe("PipelineStore — Accessor Stability", () => {
   })
 
   it("sets needsFullRebuild for a new inline-arrow accessor identity (identity semantics)", () => {
-    const store = new PipelineStore(makeConfig({
-      xAccessor: (d: Datum) => d.time,
-      yAccessor: (d: Datum) => d.value
-    }))
+    const store = new PipelineStore(
+      makeConfig({
+        xAccessor: (d: Datum) => d.time,
+        yAccessor: (d: Datum) => d.value
+      })
+    )
     store.ingest({ inserts: [{ time: 1, value: 2 }], bounded: false })
     store.computeScene({ width: 100, height: 100 })
     rebuildFlag(store).needsFullRebuild = false
@@ -119,13 +129,21 @@ describe("PipelineStore — Accessor Stability", () => {
   it("re-resolves derived extents when a same-source closure captures a new value", () => {
     // The P0 correctness regression, exercised end-to-end at the store level.
     const makeY = (mult: number) => (d: Datum) => (d.value as number) * mult
-    const store = new PipelineStore(makeConfig({
-      chartType: "line",
-      runtimeMode: "bounded",
-      xAccessor: "t",
-      yAccessor: makeY(1),
-    }))
-    store.ingest({ inserts: [{ t: 0, value: 10 }, { t: 1, value: 20 }], bounded: true })
+    const store = new PipelineStore(
+      makeConfig({
+        chartType: "line",
+        runtimeMode: "bounded",
+        xAccessor: "t",
+        yAccessor: makeY(1)
+      })
+    )
+    store.ingest({
+      inserts: [
+        { t: 0, value: 10 },
+        { t: 1, value: 20 }
+      ],
+      bounded: true
+    })
     expect(store.getExtents()!.y).toEqual([10, 20])
 
     // Same source text (`d => d.value * mult`), different captured `mult`.
@@ -136,10 +154,12 @@ describe("PipelineStore — Accessor Stability", () => {
   })
 
   it("sets needsFullRebuild when function accessor source changes", () => {
-    const store = new PipelineStore(makeConfig({
-      xAccessor: (d: Datum) => d.time,
-      yAccessor: (d: Datum) => d.value
-    }))
+    const store = new PipelineStore(
+      makeConfig({
+        xAccessor: (d: Datum) => d.time,
+        yAccessor: (d: Datum) => d.value
+      })
+    )
     rebuildFlag(store).needsFullRebuild = false
 
     store.updateConfig({ yAccessor: (d: Datum) => d.price })
@@ -147,9 +167,11 @@ describe("PipelineStore — Accessor Stability", () => {
   })
 
   it("does not set needsFullRebuild for equivalent groupAccessor", () => {
-    const store = new PipelineStore(makeConfig({
-      groupAccessor: "region"
-    }))
+    const store = new PipelineStore(
+      makeConfig({
+        groupAccessor: "region"
+      })
+    )
     rebuildFlag(store).needsFullRebuild = false
 
     store.updateConfig({ groupAccessor: "region" })
@@ -163,9 +185,20 @@ describe("PipelineStore — Accessor Stability", () => {
     let mult = 1
     const yAccessor = (d: Datum) => (d.value as number) * mult
     // Re-pass the full accessor set each render, as the frame does.
-    const accessors = { chartType: "line" as const, runtimeMode: "bounded" as const, xAccessor: "t", yAccessor }
+    const accessors = {
+      chartType: "line" as const,
+      runtimeMode: "bounded" as const,
+      xAccessor: "t",
+      yAccessor
+    }
     const store = new PipelineStore(makeConfig(accessors))
-    store.ingest({ inserts: [{ t: 0, value: 10 }, { t: 1, value: 20 }], bounded: true })
+    store.ingest({
+      inserts: [
+        { t: 0, value: 10 },
+        { t: 1, value: 20 }
+      ],
+      bounded: true
+    })
     expect(store.getExtents()!.y).toEqual([10, 20])
 
     // Mutate the captured value; re-passing the SAME references is a no-op.
@@ -188,10 +221,12 @@ describe("PipelineStore — Accessor Stability", () => {
   })
 
   it("sets needsFullRebuild when non-accessor config changes alongside equivalent accessors", () => {
-    const store = new PipelineStore(makeConfig({
-      xAccessor: "time",
-      yAccessor: "value"
-    }))
+    const store = new PipelineStore(
+      makeConfig({
+        xAccessor: "time",
+        yAccessor: "value"
+      })
+    )
     rebuildFlag(store).needsFullRebuild = false
 
     // Accessors equivalent, but chartType changed
@@ -206,7 +241,10 @@ describe("PipelineStore — Accessor Stability", () => {
       groupAccessor: "region"
     })
     const store = new PipelineStore(config)
-    store.ingest({ inserts: [{ time: 1, value: 2, region: "A" }], bounded: false })
+    store.ingest({
+      inserts: [{ time: 1, value: 2, region: "A" }],
+      bounded: false
+    })
     store.computeScene({ width: 100, height: 100 })
     rebuildFlag(store).needsFullRebuild = false
 
@@ -216,11 +254,13 @@ describe("PipelineStore — Accessor Stability", () => {
   })
 
   it("resolved accessor functions still work after re-resolution from new identities", () => {
-    const store = new PipelineStore(makeConfig({
-      xAccessor: (d: Datum) => d.ts,
-      yAccessor: (d: Datum) => d.val,
-      runtimeMode: "bounded"
-    }))
+    const store = new PipelineStore(
+      makeConfig({
+        xAccessor: (d: Datum) => d.ts,
+        yAccessor: (d: Datum) => d.val,
+        runtimeMode: "bounded"
+      })
+    )
     store.ingest({ inserts: [{ ts: 10, val: 20 }], bounded: true })
     store.computeScene({ width: 100, height: 100 })
 
@@ -240,16 +280,18 @@ describe("PipelineStore — Accessor Stability", () => {
 
 describe("PipelineStore — xIsDate auto-detection", () => {
   it("detects Date objects from function xAccessor", () => {
-    const store = new PipelineStore(makeConfig({
-      chartType: "line",
-      runtimeMode: "bounded",
-      xAccessor: (d: Datum) => new Date(d.timestamp),
-      yAccessor: "value"
-    }))
+    const store = new PipelineStore(
+      makeConfig({
+        chartType: "line",
+        runtimeMode: "bounded",
+        xAccessor: (d: Datum) => new Date(d.timestamp),
+        yAccessor: "value"
+      })
+    )
     store.ingest({
       inserts: [
         { timestamp: "2003-01-06 00:00:00.000000", value: 72 },
-        { timestamp: "2003-01-09 00:00:00.000000", value: 71 },
+        { timestamp: "2003-01-09 00:00:00.000000", value: 71 }
       ],
       bounded: true
     })
@@ -257,16 +299,18 @@ describe("PipelineStore — xIsDate auto-detection", () => {
   })
 
   it("detects date strings from string xAccessor", () => {
-    const store = new PipelineStore(makeConfig({
-      chartType: "line",
-      runtimeMode: "bounded",
-      xAccessor: "timestamp",
-      yAccessor: "value"
-    }))
+    const store = new PipelineStore(
+      makeConfig({
+        chartType: "line",
+        runtimeMode: "bounded",
+        xAccessor: "timestamp",
+        yAccessor: "value"
+      })
+    )
     store.ingest({
       inserts: [
         { timestamp: "2003-01-06 00:00:00.000000", value: 72 },
-        { timestamp: "2003-01-09 00:00:00.000000", value: 71 },
+        { timestamp: "2003-01-09 00:00:00.000000", value: 71 }
       ],
       bounded: true
     })
@@ -274,16 +318,18 @@ describe("PipelineStore — xIsDate auto-detection", () => {
   })
 
   it("does not flag numeric x values as dates", () => {
-    const store = new PipelineStore(makeConfig({
-      chartType: "line",
-      runtimeMode: "bounded",
-      xAccessor: "x",
-      yAccessor: "y"
-    }))
+    const store = new PipelineStore(
+      makeConfig({
+        chartType: "line",
+        runtimeMode: "bounded",
+        xAccessor: "x",
+        yAccessor: "y"
+      })
+    )
     store.ingest({
       inserts: [
         { x: 0, y: 10 },
-        { x: 1, y: 20 },
+        { x: 1, y: 20 }
       ],
       bounded: true
     })
@@ -291,16 +337,18 @@ describe("PipelineStore — xIsDate auto-detection", () => {
   })
 
   it("produces valid scene nodes (not NaN) for date-string x values", () => {
-    const store = new PipelineStore(makeConfig({
-      chartType: "line",
-      runtimeMode: "bounded",
-      xAccessor: "timestamp",
-      yAccessor: "value"
-    }))
+    const store = new PipelineStore(
+      makeConfig({
+        chartType: "line",
+        runtimeMode: "bounded",
+        xAccessor: "timestamp",
+        yAccessor: "value"
+      })
+    )
     store.ingest({
       inserts: [
         { timestamp: "2003-01-06 00:00:00.000000", value: 72 },
-        { timestamp: "2003-01-09 00:00:00.000000", value: 71 },
+        { timestamp: "2003-01-09 00:00:00.000000", value: 71 }
       ],
       bounded: true
     })
@@ -313,16 +361,18 @@ describe("PipelineStore — xIsDate auto-detection", () => {
   })
 
   it("does not flag numeric string values as dates", () => {
-    const store = new PipelineStore(makeConfig({
-      chartType: "line",
-      runtimeMode: "bounded",
-      xAccessor: "x",
-      yAccessor: "y"
-    }))
+    const store = new PipelineStore(
+      makeConfig({
+        chartType: "line",
+        runtimeMode: "bounded",
+        xAccessor: "x",
+        yAccessor: "y"
+      })
+    )
     store.ingest({
       inserts: [
         { x: "100", y: 10 },
-        { x: "200", y: 20 },
+        { x: "200", y: 20 }
       ],
       bounded: true
     })
@@ -338,12 +388,14 @@ describe("PipelineStore — xIsDate auto-detection", () => {
   // Switched to `"X" in config`.
 
   it("explicitly clearing xAccessor reverts the resolver to the default key", () => {
-    const store = new PipelineStore(makeConfig({
-      chartType: "line",
-      runtimeMode: "bounded",
-      xAccessor: "time",
-      yAccessor: "value"
-    }))
+    const store = new PipelineStore(
+      makeConfig({
+        chartType: "line",
+        runtimeMode: "bounded",
+        xAccessor: "time",
+        yAccessor: "value"
+      })
+    )
     const d = { time: 99, value: 10, x: 42, y: 5 }
     expect(store.getXAccessor()(d)).toBe(99)
 
@@ -353,12 +405,14 @@ describe("PipelineStore — xIsDate auto-detection", () => {
   })
 
   it("explicitly clearing yAccessor reverts the resolver to the default key", () => {
-    const store = new PipelineStore(makeConfig({
-      chartType: "line",
-      runtimeMode: "bounded",
-      xAccessor: "x",
-      yAccessor: "price"
-    }))
+    const store = new PipelineStore(
+      makeConfig({
+        chartType: "line",
+        runtimeMode: "bounded",
+        xAccessor: "x",
+        yAccessor: "price"
+      })
+    )
     const d = { x: 1, price: 200, y: 7 }
     expect(store.getYAccessor()(d)).toBe(200)
 

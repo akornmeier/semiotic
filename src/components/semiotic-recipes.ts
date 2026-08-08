@@ -7,4 +7,3 @@
 
 export * from "./semiotic-recipes-core"
 export * from "./semiotic-recipes-react"
-

@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it } from "vitest"
 import {
   disableConversationArc,
   enableConversationArc,
-  getConversationArcStore,
+  getConversationArcStore
 } from "./conversationArc"
 import { useConversationArc, summarizeArc } from "./useConversationArc"
 
@@ -20,7 +20,7 @@ describe("summarizeArc", () => {
       audiencesSeen: [],
       startedAt: null,
       lastAt: null,
-      durationMs: 0,
+      durationMs: 0
     })
   })
 
@@ -30,25 +30,40 @@ describe("summarizeArc", () => {
         type: "suggestion-shown",
         timestamp: 100,
         sessionId: "s",
-        components: ["LineChart", "AreaChart"],
+        components: ["LineChart", "AreaChart"]
       },
-      { type: "audience-set", timestamp: 200, sessionId: "s", audience: "analyst" },
-      { type: "suggestion-chosen", timestamp: 300, sessionId: "s", component: "LineChart" },
+      {
+        type: "audience-set",
+        timestamp: 200,
+        sessionId: "s",
+        audience: "analyst"
+      },
+      {
+        type: "suggestion-chosen",
+        timestamp: 300,
+        sessionId: "s",
+        component: "LineChart"
+      },
       {
         type: "proposal-refused",
         timestamp: 350,
         sessionId: "s",
         component: "Scatterplot",
         stage: "diagnosis",
-        codes: ["DEGENERATE_EXTENT"],
+        codes: ["DEGENERATE_EXTENT"]
       },
-      { type: "audience-set", timestamp: 400, sessionId: "s", audience: "executive" },
+      {
+        type: "audience-set",
+        timestamp: 400,
+        sessionId: "s",
+        audience: "executive"
+      },
       {
         type: "chart-replaced",
         timestamp: 500,
         sessionId: "s",
         from: "LineChart",
-        to: "StackedAreaChart",
+        to: "StackedAreaChart"
       },
       {
         type: "render-evidence",
@@ -57,9 +72,15 @@ describe("summarizeArc", () => {
         component: "StackedAreaChart",
         markCount: 12,
         empty: false,
-        warnings: [],
+        warnings: []
       },
-      { type: "chart-exported", timestamp: 600, sessionId: "s", component: "StackedAreaChart", format: "jsx" },
+      {
+        type: "chart-exported",
+        timestamp: 600,
+        sessionId: "s",
+        component: "StackedAreaChart",
+        format: "jsx"
+      }
     ])
 
     expect(summary.total).toBe(8)
@@ -70,7 +91,7 @@ describe("summarizeArc", () => {
       "proposal-refused": 1,
       "chart-replaced": 1,
       "render-evidence": 1,
-      "chart-exported": 1,
+      "chart-exported": 1
     })
     expect(summary.componentsSeen.sort()).toEqual(
       ["AreaChart", "LineChart", "Scatterplot", "StackedAreaChart"].sort()
@@ -83,8 +104,20 @@ describe("summarizeArc", () => {
 
   it("captures the most recent arcId across events", () => {
     const summary = summarizeArc([
-      { type: "chart-rendered", timestamp: 100, sessionId: "s", component: "A", arcId: "first" },
-      { type: "chart-edited", timestamp: 200, sessionId: "s", component: "A", arcId: "second" },
+      {
+        type: "chart-rendered",
+        timestamp: 100,
+        sessionId: "s",
+        component: "A",
+        arcId: "first"
+      },
+      {
+        type: "chart-edited",
+        timestamp: 200,
+        sessionId: "s",
+        component: "A",
+        arcId: "second"
+      }
     ])
     expect(summary.latestArcId).toBe("second")
   })
@@ -92,7 +125,7 @@ describe("summarizeArc", () => {
   it("is pure — repeated calls on the same input return equal results", () => {
     const events: Parameters<typeof summarizeArc>[0] = [
       { type: "chart-rendered", timestamp: 1, sessionId: "s", component: "A" },
-      { type: "chart-rendered", timestamp: 2, sessionId: "s", component: "B" },
+      { type: "chart-rendered", timestamp: 2, sessionId: "s", component: "B" }
     ]
     expect(summarizeArc(events)).toEqual(summarizeArc(events))
   })
@@ -100,19 +133,25 @@ describe("summarizeArc", () => {
 
 describe("useConversationArc", () => {
   it("auto-enables on mount by default", () => {
-    const { result } = renderHook(() => useConversationArc({ sessionId: "hook-test" }))
+    const { result } = renderHook(() =>
+      useConversationArc({ sessionId: "hook-test" })
+    )
     expect(result.current.enabled).toBe(true)
     expect(result.current.sessionId).toBe("hook-test")
   })
 
   it("does not enable when enableOnMount is false", () => {
-    const { result } = renderHook(() => useConversationArc({ enableOnMount: false }))
+    const { result } = renderHook(() =>
+      useConversationArc({ enableOnMount: false })
+    )
     expect(result.current.enabled).toBe(false)
     expect(result.current.sessionId).toBeNull()
   })
 
   it("re-renders the buffer and summary on each recorded event", () => {
-    const { result } = renderHook(() => useConversationArc({ sessionId: "live" }))
+    const { result } = renderHook(() =>
+      useConversationArc({ sessionId: "live" })
+    )
     expect(result.current.history).toHaveLength(0)
     expect(result.current.summary.total).toBe(0)
 
@@ -120,7 +159,7 @@ describe("useConversationArc", () => {
       result.current.record({
         type: "suggestion-shown",
         components: ["LineChart", "AreaChart"],
-        intent: "trend",
+        intent: "trend"
       })
     })
 
@@ -145,7 +184,9 @@ describe("useConversationArc", () => {
   })
 
   it("disableOnUnmount cleans up only when explicitly opted in", () => {
-    const { unmount } = renderHook(() => useConversationArc({ disableOnUnmount: true }))
+    const { unmount } = renderHook(() =>
+      useConversationArc({ disableOnUnmount: true })
+    )
     expect(getConversationArcStore().enabled).toBe(true)
     unmount()
     expect(getConversationArcStore().enabled).toBe(false)
@@ -161,10 +202,18 @@ describe("useConversationArc", () => {
 
   it("reads events that arrived before mount (replay-from-file pattern)", () => {
     enableConversationArc({ sessionId: "pre-existing" })
-    getConversationArcStore().record({ type: "chart-rendered", component: "Bar" })
-    getConversationArcStore().record({ type: "chart-rendered", component: "Pie" })
+    getConversationArcStore().record({
+      type: "chart-rendered",
+      component: "Bar"
+    })
+    getConversationArcStore().record({
+      type: "chart-rendered",
+      component: "Pie"
+    })
 
-    const { result } = renderHook(() => useConversationArc({ enableOnMount: false }))
+    const { result } = renderHook(() =>
+      useConversationArc({ enableOnMount: false })
+    )
 
     expect(result.current.history).toHaveLength(2)
     expect(result.current.summary.componentsSeen.sort()).toEqual(["Bar", "Pie"])
@@ -190,10 +239,15 @@ describe("useConversationArc", () => {
   })
 
   it("returns null from record when the store is disabled", () => {
-    const { result } = renderHook(() => useConversationArc({ enableOnMount: false }))
+    const { result } = renderHook(() =>
+      useConversationArc({ enableOnMount: false })
+    )
     let stamped
     act(() => {
-      stamped = result.current.record({ type: "chart-rendered", component: "X" })
+      stamped = result.current.record({
+        type: "chart-rendered",
+        component: "X"
+      })
     })
     expect(stamped).toBeNull()
     // Need to refer to disableConversationArc explicitly to satisfy

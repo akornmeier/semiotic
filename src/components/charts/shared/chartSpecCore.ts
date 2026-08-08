@@ -40,7 +40,14 @@ export type PropType =
   | "function"
   | "null"
 export type DataShape = "array" | "object" | "network" | "realtime" | "none"
-export type ChartCategory = "xy" | "ordinal" | "network" | "geo" | "realtime" | "physics" | "value"
+export type ChartCategory =
+  | "xy"
+  | "ordinal"
+  | "network"
+  | "geo"
+  | "realtime"
+  | "physics"
+  | "value"
 
 /**
  * Capability tags for runtime behavior. Each chart declares which
@@ -177,28 +184,36 @@ const commonProps: Record<string, ChartPropSpec> = {
     type: "string",
     enum: ["primary", "context", "sparkline", "mobile"] as const,
     default: "primary",
-    description: "Display mode controlling default size, decoration, margins, labels, and interaction.",
+    description:
+      "Display mode controlling default size, decoration, margins, labels, and interaction."
   },
   width: { type: "number", default: 600 },
   height: { type: "number", default: 400 },
-  margin: { type: "object", description: "Object margin. A side value of \"auto\" or null leaves that side available for auto-reservation." },
+  margin: {
+    type: "object",
+    description:
+      'Object margin. A side value of "auto" or null leaves that side available for auto-reservation.'
+  },
   className: { type: "string" },
   title: {
     type: "string",
-    description: "Visible chart title and the chart's accessible name.",
+    description: "Visible chart title and the chart's accessible name."
   },
   description: {
     type: "string",
-    description: "Concise accessible description that overrides the chart's generated aria-label.",
+    description:
+      "Concise accessible description that overrides the chart's generated aria-label."
   },
   summary: {
     type: "string",
-    description: "Screen-reader-only summary of the chart's key takeaway; include keyboard interaction guidance when relevant.",
+    description:
+      "Screen-reader-only summary of the chart's key takeaway; include keyboard interaction guidance when relevant."
   },
   accessibleTable: {
     type: "boolean",
     default: true,
-    description: "Expose the chart data through Semiotic's screen-reader data table.",
+    description:
+      "Expose the chart data through Semiotic's screen-reader data table."
   },
   enableHover: { type: "boolean", default: true },
   showLegend: { type: "boolean" },
@@ -206,13 +221,14 @@ const commonProps: Record<string, ChartPropSpec> = {
     type: "string",
     enum: ["highlight", "isolate", "none"] as const,
     default: "none",
-    description: "Legend interaction mode: highlight on hover, isolate on click, or none.",
+    description:
+      "Legend interaction mode: highlight on hover, isolate on click, or none."
   },
   legendPosition: {
     type: "string",
     enum: ["right", "left", "top", "bottom"] as const,
     default: "right",
-    description: "Position the legend beside or above/below the plot.",
+    description: "Position the legend beside or above/below the plot."
   },
   // Advanced legend content can contain React nodes or custom group objects;
   // validate it at runtime without asking schema-driven callers to construct it.
@@ -232,37 +248,76 @@ const commonProps: Record<string, ChartPropSpec> = {
   tooltip: {
     type: ["boolean", "function", "object", "string"],
     description:
-      'Tooltip: true/false, "multi", { mode: "multi", content? }, a custom function, or { fields, title } config. Multi mode shows every series at the hovered x; custom multi content receives allSeries/xValue.',
+      'Tooltip: true/false, "multi", { mode: "multi", content? }, a custom function, or { fields, title } config. Multi mode shows every series at the hovered x; custom multi content receives allSeries/xValue.'
   },
   annotations: { type: "array" },
   autoPlaceAnnotations: {
     type: ["boolean", "object"],
     default: false,
-    description: "Opt-in annotation placement pass. Chooses dx/dy for note-like annotations without manual offsets and avoids note/mark/edge overlaps where possible.",
+    description:
+      "Opt-in annotation placement pass. Chooses dx/dy for note-like annotations without manual offsets and avoids note/mark/edge overlaps where possible."
   },
-  responsiveRules: { type: "array", description: "Semantic responsive transforms applied before chart-mode defaults." },
-  mobileSemantics: { type: "object", description: "Phone/mobile contract consumed by audits, recipes, adapters, and agents." },
-  mobileInteraction: { type: ["boolean", "object"], description: "Touch-first interaction policy for phone-sized chart slots." },
-  maxDevicePixelRatio: { type: "number", description: "Maximum canvas backing-store DPR. Defaults to 3 on desktop and 2 on coarse-pointer/small-screen devices; canvases repaint when browser zoom or display density changes." },
+  responsiveRules: {
+    type: "array",
+    description:
+      "Semantic responsive transforms applied before chart-mode defaults."
+  },
+  mobileSemantics: {
+    type: "object",
+    description:
+      "Phone/mobile contract consumed by audits, recipes, adapters, and agents."
+  },
+  mobileInteraction: {
+    type: ["boolean", "object"],
+    description: "Touch-first interaction policy for phone-sized chart slots."
+  },
+  maxDevicePixelRatio: {
+    type: "number",
+    description:
+      "Maximum canvas backing-store DPR. Defaults to 3 on desktop and 2 on coarse-pointer/small-screen devices; canvases repaint when browser zoom or display density changes."
+  },
   axisExtent: {
     type: "string",
     enum: ["nice", "exact"] as const,
     default: "nice",
-    description: 'Tick endpoint mode. "nice" rounds endpoints to readable values; "exact" pins the first and last tick to the actual data min and max with equidistant intermediates. Affects XY x/y axes and ordinal value axis only.',
+    description:
+      'Tick endpoint mode. "nice" rounds endpoints to readable values; "exact" pins the first and last tick to the actual data min and max with equidistant intermediates. Affects XY x/y axes and ordinal value axis only.'
   },
   animate: {
     type: ["boolean", "object"],
-    description: "Enable mark transitions (boolean or {duration?, easing?, intro?}).",
+    description:
+      "Enable mark transitions (boolean or {duration?, easing?, intro?})."
   },
-  loading: { type: "boolean", description: "Show loading skeleton / loadingContent." },
-  loadingContent: { type: ["boolean", "object"], omitFromSchema: true, description: "ReactNode override for loading state; false suppresses." },
-  emptyContent: { type: ["boolean", "object"], omitFromSchema: true, description: "ReactNode when data is empty; false suppresses." },
-  hoverHighlight: { type: "boolean", description: "Dim non-hovered series/categories (requires colorBy string field)." },
-  chartId: { type: "string", description: "Stable id for linked selection / observation / nav sync." },
+  loading: {
+    type: "boolean",
+    description: "Show loading skeleton / loadingContent."
+  },
+  loadingContent: {
+    type: ["boolean", "object"],
+    omitFromSchema: true,
+    description: "ReactNode override for loading state; false suppresses."
+  },
+  emptyContent: {
+    type: ["boolean", "object"],
+    omitFromSchema: true,
+    description: "ReactNode when data is empty; false suppresses."
+  },
+  hoverHighlight: {
+    type: "boolean",
+    description:
+      "Dim non-hovered series/categories (requires colorBy string field)."
+  },
+  chartId: {
+    type: "string",
+    description: "Stable id for linked selection / observation / nav sync."
+  },
   emphasis: { type: "string", enum: ["primary", "secondary"] as const },
   responsiveWidth: { type: "boolean" },
   responsiveHeight: { type: "boolean" },
-  color: { type: "string", description: "Uniform mark fill (primitive styling)." },
+  color: {
+    type: "string",
+    description: "Uniform mark fill (primitive styling)."
+  },
   stroke: { type: "string" },
   strokeWidth: { type: "number" },
   opacity: { type: "number" },
@@ -272,7 +327,7 @@ const commonProps: Record<string, ChartPropSpec> = {
   // overrides — too unstructured to be useful in LLM tool definitions.
   frameProps: { type: "object", omitFromSchema: true },
   // `onClick` is a function-only handler; LLMs can't populate it.
-  onClick: { type: "function", omitFromSchema: true },
+  onClick: { type: "function", omitFromSchema: true }
 }
 
 const xyAxisProps: Record<string, ChartPropSpec> = {
@@ -280,19 +335,31 @@ const xyAxisProps: Record<string, ChartPropSpec> = {
   yLabel: { type: "string" },
   xFormat: { type: "function", omitFromSchema: true },
   yFormat: { type: "function", omitFromSchema: true },
-  xScaleType: { type: "string", enum: ["linear", "log", "time"], description: "x scale type. \"time\" builds a scaleTime (required for landmark ticks on timestamps)." },
-  yScaleType: { type: "string", enum: ["linear", "log", "time"], description: "y scale type." },
+  xScaleType: {
+    type: "string",
+    enum: ["linear", "log", "time"],
+    description:
+      'x scale type. "time" builds a scaleTime (required for landmark ticks on timestamps).'
+  },
+  yScaleType: {
+    type: "string",
+    enum: ["linear", "log", "time"],
+    description: "y scale type."
+  }
 }
 
 const ordinalAxisProps: Record<string, ChartPropSpec> = {
   categoryLabel: { type: "string" },
   valueLabel: { type: "string" },
-  showCategoryTicks: { type: "boolean", description: "Show category labels on the ordinal axis." },
+  showCategoryTicks: {
+    type: "boolean",
+    description: "Show category labels on the ordinal axis."
+  },
   // Formatter callbacks remain valid React props, but JSON/MCP callers
   // cannot serialize executable functions. Keep them in runtime validation
   // while omitting them from the generated tool schema.
   valueFormat: { type: "function", omitFromSchema: true },
-  categoryFormat: { type: "function", omitFromSchema: true },
+  categoryFormat: { type: "function", omitFromSchema: true }
 }
 
 // Realtime charts share a different prop surface than static charts:
@@ -306,11 +373,21 @@ const realtimeProps: Record<string, ChartPropSpec> = {
   size: { type: "array", description: "[width, height] in pixels" },
   width: { type: "number", description: "Alias for size[0]" },
   height: { type: "number", description: "Alias for size[1]" },
-  maxDevicePixelRatio: { type: "number", description: "Maximum canvas backing-store DPR; canvases repaint when browser zoom or display density changes." },
+  maxDevicePixelRatio: {
+    type: "number",
+    description:
+      "Maximum canvas backing-store DPR; canvases repaint when browser zoom or display density changes."
+  },
   margin: { type: "object" },
   className: { type: "string" },
-  timeAccessor: { type: ["string", "function"], description: "Key for time/x values" },
-  valueAccessor: { type: ["string", "function"], description: "Key for y values" },
+  timeAccessor: {
+    type: ["string", "function"],
+    description: "Key for time/x values"
+  },
+  valueAccessor: {
+    type: ["string", "function"],
+    description: "Key for y values"
+  },
   windowSize: { type: "number", description: "Number of data points visible" },
   windowMode: { type: "string", enum: ["sliding", "stepping"] as const },
   arrowOfTime: { type: "string", enum: ["left", "right"] as const },
@@ -320,54 +397,114 @@ const realtimeProps: Record<string, ChartPropSpec> = {
   showAxes: { type: "boolean" },
   background: { type: "string" },
   enableHover: { type: ["boolean", "object"] },
-  tooltip: { type: ["function", "object"], description: "Tooltip content function or config" },
+  tooltip: {
+    type: ["function", "object"],
+    description: "Tooltip content function or config"
+  },
   // `tooltipContent` and `onHover` are function-only callbacks — runtime-only.
   tooltipContent: { type: "function", omitFromSchema: true },
   onHover: { type: "function", omitFromSchema: true },
   annotations: { type: "array" },
-  autoPlaceAnnotations: { type: ["boolean", "object"], description: "Opt-in annotation placement pass for note-like annotations without manual offsets." },
-  responsiveRules: { type: "array", description: "Semantic responsive transforms applied before chart-mode defaults." },
-  mobileSemantics: { type: "object", description: "Phone/mobile contract consumed by audits, recipes, adapters, and agents." },
-  mobileInteraction: { type: ["boolean", "object"], description: "Touch-first interaction policy for phone-sized chart slots." },
+  autoPlaceAnnotations: {
+    type: ["boolean", "object"],
+    description:
+      "Opt-in annotation placement pass for note-like annotations without manual offsets."
+  },
+  responsiveRules: {
+    type: "array",
+    description:
+      "Semantic responsive transforms applied before chart-mode defaults."
+  },
+  mobileSemantics: {
+    type: "object",
+    description:
+      "Phone/mobile contract consumed by audits, recipes, adapters, and agents."
+  },
+  mobileInteraction: {
+    type: ["boolean", "object"],
+    description: "Touch-first interaction policy for phone-sized chart slots."
+  },
   svgAnnotationRules: { type: "function", omitFromSchema: true },
   tickFormatTime: { type: "function", omitFromSchema: true },
   tickFormatValue: { type: "function", omitFromSchema: true },
-  decay: { type: "object", description: "Decay config: { type, halfLife, minOpacity }" },
-  pulse: { type: "object", description: "Pulse config: { duration, color, glowRadius }" },
-  staleness: { type: "object", description: "Staleness config: { threshold, dimOpacity, showBadge }" },
+  decay: {
+    type: "object",
+    description: "Decay config: { type, halfLife, minOpacity }"
+  },
+  pulse: {
+    type: "object",
+    description: "Pulse config: { duration, color, glowRadius }"
+  },
+  staleness: {
+    type: "object",
+    description: "Staleness config: { threshold, dimOpacity, showBadge }"
+  }
 }
 
 const physicsProps: Record<string, ChartPropSpec> = {
-  data: { type: "array", description: "Array of source records. Each record becomes one or more simulated bodies." },
+  data: {
+    type: "array",
+    description:
+      "Array of source records. Each record becomes one or more simulated bodies."
+  },
   size: { type: "array", description: "[width, height] in pixels" },
   width: { type: "number", description: "Alias for size[0]" },
   height: { type: "number", description: "Alias for size[1]" },
-  maxDevicePixelRatio: { type: "number", description: "Maximum canvas backing-store DPR; canvases repaint when browser zoom or display density changes." },
+  maxDevicePixelRatio: {
+    type: "number",
+    description:
+      "Maximum canvas backing-store DPR; canvases repaint when browser zoom or display density changes."
+  },
   className: { type: "string" },
   title: { type: "string" },
   description: {
     type: "string",
-    description: "Concise accessible description that overrides the generated aria-label.",
+    description:
+      "Concise accessible description that overrides the generated aria-label."
   },
   summary: {
     type: "string",
-    description: "Screen-reader-only takeaway and interaction guidance.",
+    description: "Screen-reader-only takeaway and interaction guidance."
   },
   accessibleTable: {
     type: ["boolean", "object"],
-    description: "Expose source data through Semiotic's screen-reader data table.",
+    description:
+      "Expose source data through Semiotic's screen-reader data table."
   },
-  chartId: { type: "string", description: "Stable chart identity for linked observation and navigation." },
+  chartId: {
+    type: "string",
+    description: "Stable chart identity for linked observation and navigation."
+  },
   emphasis: { type: "string", enum: ["primary", "secondary"] as const },
   responsiveWidth: { type: "boolean" },
   responsiveHeight: { type: "boolean" },
-  colorBy: { type: ["string", "function"], description: "Categorical field or accessor used to color simulated bodies." },
-  seed: { type: "number", default: 1, description: "Deterministic simulation seed." },
-  ballRadius: { type: "number", description: "Radius of each simulated circular body in pixels." },
-  hoverRadius: { type: "number", description: "Pixel hit radius for body hover tooltips." },
-  paused: { type: "boolean", description: "Pause the simulation at mount or on prop update." },
-  tooltip: { type: ["boolean", "function", "object"], description: "Tooltip content function/config, true for the default body tooltip, or false to disable hover tooltips." },
-  frameProps: { type: "object", omitFromSchema: true },
+  colorBy: {
+    type: ["string", "function"],
+    description: "Categorical field or accessor used to color simulated bodies."
+  },
+  seed: {
+    type: "number",
+    default: 1,
+    description: "Deterministic simulation seed."
+  },
+  ballRadius: {
+    type: "number",
+    description: "Radius of each simulated circular body in pixels."
+  },
+  hoverRadius: {
+    type: "number",
+    description: "Pixel hit radius for body hover tooltips."
+  },
+  paused: {
+    type: "boolean",
+    description: "Pause the simulation at mount or on prop update."
+  },
+  tooltip: {
+    type: ["boolean", "function", "object"],
+    description:
+      "Tooltip content function/config, true for the default body tooltip, or false to disable hover tooltips."
+  },
+  frameProps: { type: "object", omitFromSchema: true }
 }
 
 export const PROP_BAGS = {
@@ -375,7 +512,7 @@ export const PROP_BAGS = {
   xyAxis: xyAxisProps,
   ordinalAxis: ordinalAxisProps,
   realtime: realtimeProps,
-  physics: physicsProps,
+  physics: physicsProps
 } as const
 
 // ---------------------------------------------------------------------------
@@ -386,10 +523,22 @@ export const ORIENTATION_ENUM = ["vertical", "horizontal"] as const
 export const HORIZONTAL_VERTICAL_ENUM = ["horizontal", "vertical"] as const
 export const LEGEND_POSITION_ENUM = ["right", "left", "top", "bottom"] as const
 export const CURVE_ENUM = [
-  "linear", "monotoneX", "monotoneY", "step",
-  "stepAfter", "stepBefore", "basis", "cardinal", "catmullRom",
+  "linear",
+  "monotoneX",
+  "monotoneY",
+  "step",
+  "stepAfter",
+  "stepBefore",
+  "basis",
+  "cardinal",
+  "catmullRom"
 ] as const
-export const CHART_MODE_ENUM = ["primary", "context", "sparkline", "mobile"] as const
+export const CHART_MODE_ENUM = [
+  "primary",
+  "context",
+  "sparkline",
+  "mobile"
+] as const
 
 // ---------------------------------------------------------------------------
 // Chart specs (XY, ordinal, network, geo, and realtime families)
@@ -401,7 +550,6 @@ export const CHART_MODE_ENUM = ["primary", "context", "sparkline", "mobile"] as 
 // dropped from `ai/schema.json` (so tool-calling models don't try to fill
 // them). Drop the annotation if a prop becomes meaningfully callable from
 // a structured config.
-
 
 // ---------------------------------------------------------------------------
 // Helpers (used by generators)

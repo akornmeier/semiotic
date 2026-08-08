@@ -59,17 +59,25 @@ function captureFillStyleAssignments(): {
         ...args: Parameters<typeof proto.getContext>
       ) {
         const ctx = originalGetContext.apply(this, args)
-        if (!ctx || (ctx as { __fillStyleSpyInstalled?: boolean }).__fillStyleSpyInstalled) return ctx
+        if (
+          !ctx ||
+          (ctx as { __fillStyleSpyInstalled?: boolean }).__fillStyleSpyInstalled
+        )
+          return ctx
         let stored: unknown = ""
         Object.defineProperty(ctx, "fillStyle", {
           configurable: true,
-          get() { return stored },
+          get() {
+            return stored
+          },
           set(v) {
             stored = v
             log.push(String(v))
-          },
+          }
         })
-        ;(ctx as { __fillStyleSpyInstalled?: boolean }).__fillStyleSpyInstalled = true
+        ;(
+          ctx as { __fillStyleSpyInstalled?: boolean }
+        ).__fillStyleSpyInstalled = true
         return ctx
       } as typeof proto.getContext
     },
@@ -77,7 +85,7 @@ function captureFillStyleAssignments(): {
       if (!installed) return
       installed = false
       proto.getContext = originalGetContext
-    },
+    }
   }
 }
 
@@ -124,7 +132,7 @@ describe("Stream Frame: background prop with var() syntax", () => {
           edges={[{ source: "A", target: "B", value: 10 }]}
           size={[400, 300]}
           background={VAR_BG}
-        />,
+        />
       )
     })
     // The raw `var(...)` token must never reach fillStyle — that's the
@@ -140,12 +148,15 @@ describe("Stream Frame: background prop with var() syntax", () => {
       render(
         <StreamXYFrame
           chartType="line"
-          data={[{ x: 0, y: 1 }, { x: 1, y: 2 }]}
+          data={[
+            { x: 0, y: 1 },
+            { x: 1, y: 2 }
+          ]}
           xAccessor="x"
           yAccessor="y"
           size={[400, 300]}
           background={VAR_BG}
-        />,
+        />
       )
     })
     expect(spy.log).not.toContain(VAR_BG)
@@ -158,17 +169,20 @@ describe("Stream Frame: background prop with var() syntax", () => {
       ;({ container } = render(
         <StreamOrdinalFrame
           chartType="bar"
-          data={[{ cat: "A", v: 10 }, { cat: "B", v: 20 }]}
+          data={[
+            { cat: "A", v: 10 },
+            { cat: "B", v: 20 }
+          ]}
           oAccessor="cat"
           rAccessor="v"
           size={[400, 300]}
           background={VAR_BG}
-        />,
+        />
       ))
     })
     expect(spy.log).not.toContain(VAR_BG)
     expect(
-      container!.querySelector('[data-semiotic-layer="canvas-background"]'),
+      container!.querySelector('[data-semiotic-layer="canvas-background"]')
     ).toHaveAttribute("fill", VAR_BG)
   })
 
@@ -181,7 +195,7 @@ describe("Stream Frame: background prop with var() syntax", () => {
           projection="equalEarth"
           size={[400, 300]}
           background={VAR_BG}
-        />,
+        />
       )
     })
     expect(spy.log).not.toContain(VAR_BG)

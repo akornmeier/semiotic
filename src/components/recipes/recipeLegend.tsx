@@ -1,7 +1,11 @@
 import * as React from "react"
 import type { CSSProperties, ReactElement } from "react"
 import type { LegendGroup, LegendItem } from "../types/legendTypes"
-import { symbolPathString, symbolExtent, type NetworkSymbolName } from "../stream/symbolPath"
+import {
+  symbolPathString,
+  symbolExtent,
+  type NetworkSymbolName
+} from "../stream/symbolPath"
 
 /**
  * `legendGroupsFrom` — build the `LegendGroup[]` a custom-layout recipe passes
@@ -71,7 +75,9 @@ const SWATCH_C = SWATCH / 2
  *  (pointy shapes reach further for the same area; extent ∝ √size). */
 function sizeForRadius(shape: NetworkSymbolName, radius: number): number {
   const ref = symbolExtent(shape, 100)
-  return ref > 0 ? 100 * (radius / ref) * (radius / ref) : Math.PI * radius * radius
+  return ref > 0
+    ? 100 * (radius / ref) * (radius / ref)
+    : Math.PI * radius * radius
 }
 
 export function legendGroupsFrom(input: LegendGroupsInput): LegendGroup[] {
@@ -85,22 +91,34 @@ export function legendGroupsFrom(input: LegendGroupsInput): LegendGroup[] {
       : []
   if (colorEntries.length > 0) {
     const type = input.colorType ?? "fill"
-    const items: LegendItem[] = colorEntries.map(([label, c]) => ({ label, color: c }))
+    const items: LegendItem[] = colorEntries.map(([label, c]) => ({
+      label,
+      color: c
+    }))
     const styleFn: (item: LegendItem) => CSSProperties =
       type === "line"
-        ? (item) => ({ stroke: (item.color as string) ?? INK, strokeWidth: 2, fill: "none" })
-        : (item) => ({ fill: (item.color as string) ?? INK, stroke: (item.color as string) ?? INK })
+        ? (item) => ({
+            stroke: (item.color as string) ?? INK,
+            strokeWidth: 2,
+            fill: "none"
+          })
+        : (item) => ({
+            fill: (item.color as string) ?? INK,
+            stroke: (item.color as string) ?? INK
+          })
     groups.push({ type, label: input.colorLabel ?? "", items, styleFn })
   }
 
   // ── Symbol (shape replaces the mark) ──────────────────────────────────────────
   if (input.symbolMap && Object.keys(input.symbolMap).length > 0) {
     const fill = input.symbolColor ?? INK
-    const items: LegendItem[] = Object.entries(input.symbolMap).map(([label, shape]) => ({
-      label,
-      shape,
-      color: fill,
-    }))
+    const items: LegendItem[] = Object.entries(input.symbolMap).map(
+      ([label, shape]) => ({
+        label,
+        shape,
+        color: fill
+      })
+    )
     groups.push({
       label: input.symbolLabel ?? "",
       items,
@@ -114,7 +132,7 @@ export function legendGroupsFrom(input: LegendGroupsInput): LegendGroup[] {
             fill={(item.color as string) ?? fill}
           />
         )
-      },
+      }
     })
   }
 
@@ -126,15 +144,20 @@ export function legendGroupsFrom(input: LegendGroupsInput): LegendGroup[] {
     const items: LegendItem[] = input.sizeStops.map((v) => ({
       label: fmt(v),
       r: Math.max(0.5, radius(v)),
-      color: fill,
+      color: fill
     }))
     groups.push({
       label: input.sizeLabel ?? "",
       items,
       styleFn: () => ({}),
       type: (item) => (
-        <circle cx={SWATCH_C} cy={SWATCH_C} r={item.r as number} fill={(item.color as string) ?? fill} />
-      ),
+        <circle
+          cx={SWATCH_C}
+          cy={SWATCH_C}
+          r={item.r as number}
+          fill={(item.color as string) ?? fill}
+        />
+      )
     })
   }
 
@@ -222,7 +245,7 @@ export function legendSwatches(p: LegendSwatchesProps): ReactElement {
         >
           {entry.label}
         </text>
-      </g>,
+      </g>
     )
     if (orientation === "vertical") {
       cursor += rowHeight
@@ -248,7 +271,7 @@ function renderSwatch(
   entry: LegendSwatch,
   sw: number,
   swatchColor: string,
-  labelColor: string,
+  labelColor: string
 ): ReactElement {
   if (entry.shape) {
     const size = sizeForRadius(entry.shape, sw / 2 - 1)
@@ -268,15 +291,34 @@ function renderSwatch(
       <g>
         <svg width={sw} height={sw} style={{ overflow: "hidden" }}>
           {[-sw, -sw / 2, 0, sw / 2].map((o, k) => (
-            <line key={k} x1={o} y1={sw} x2={o + sw} y2={0} stroke={stroke} strokeWidth={1} opacity={0.7} />
+            <line
+              key={k}
+              x1={o}
+              y1={sw}
+              x2={o + sw}
+              y2={0}
+              stroke={stroke}
+              strokeWidth={1}
+              opacity={0.7}
+            />
           ))}
         </svg>
-        <rect width={sw} height={sw} fill="none" stroke={stroke} strokeWidth={1} opacity={0.5} rx={2} />
+        <rect
+          width={sw}
+          height={sw}
+          fill="none"
+          stroke={stroke}
+          strokeWidth={1}
+          opacity={0.5}
+          rx={2}
+        />
       </g>
     )
   }
   if (entry.line) {
-    return <rect y={sw / 2 - 1.5} width={sw} height={3} rx={1.5} fill={entry.line} />
+    return (
+      <rect y={sw / 2 - 1.5} width={sw} height={3} rx={1.5} fill={entry.line} />
+    )
   }
   return <rect width={sw} height={sw} rx={2} fill={swatchColor} />
 }

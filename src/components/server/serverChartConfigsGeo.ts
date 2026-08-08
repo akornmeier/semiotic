@@ -1,10 +1,17 @@
 import type { Datum } from "../charts/shared/datumTypes"
-import { createColorScale, getColor, getSize } from "../charts/shared/colorUtils"
+import {
+  createColorScale,
+  getColor,
+  getSize
+} from "../charts/shared/colorUtils"
 import { DEFAULT_COLOR } from "../charts/shared/hooks"
 import { getMinMax } from "../charts/shared/minMax"
 import { GEO_BACKGROUND_AREA_STYLE } from "../charts/shared/geoStyleDefaults"
 import { type ChartConfig } from "./serverChartConfigShared"
-import { composeStyleRules, makeNodeRuleContext } from "../charts/shared/styleRules"
+import {
+  composeStyleRules,
+  makeNodeRuleContext
+} from "../charts/shared/styleRules"
 import { getSequentialInterpolator } from "../charts/shared/colorPalettes"
 import { scaleSequential } from "d3-scale"
 
@@ -20,7 +27,13 @@ function buildGeoPointBaseStyle(
   points: unknown,
   colorBy: string | ((d: Datum) => unknown) | undefined,
   colorScheme: string | string[] | Record<string, string> | undefined,
-  opts: { sizeBy?: string | ((d: Datum) => number); sizeRange?: [number, number]; pointRadius?: number; fillOpacity: number; strokeWidth: number },
+  opts: {
+    sizeBy?: string | ((d: Datum) => number)
+    sizeRange?: [number, number]
+    pointRadius?: number
+    fillOpacity: number
+    strokeWidth: number
+  }
 ): (d: Datum) => Datum {
   const arr: Datum[] = Array.isArray(points) ? (points as Datum[]) : []
   let colorScale: ((v: string) => string) | undefined
@@ -28,27 +41,45 @@ function buildGeoPointBaseStyle(
     // createColorScale keys off a string field; project a function accessor
     // onto a synthetic field so getColor(d, fn, scale) still resolves.
     const key = typeof colorBy === "string" ? colorBy : "__geoColorBy"
-    const scaleData = typeof colorBy === "string" ? arr : arr.map((p) => ({ ...p, __geoColorBy: (colorBy as (d: Datum) => unknown)(p) }))
+    const scaleData =
+      typeof colorBy === "string"
+        ? arr
+        : arr.map((p) => ({
+            ...p,
+            __geoColorBy: (colorBy as (d: Datum) => unknown)(p)
+          }))
     colorScale = createColorScale(scaleData, key, colorScheme)
   }
   let sizeDomain: [number, number] | undefined
   if (opts.sizeBy) {
-    const acc = typeof opts.sizeBy === "function" ? opts.sizeBy : (d: Datum) => d?.[opts.sizeBy as string]
-    const vals = arr.map(acc).filter((v): v is number => v != null && isFinite(v as number))
+    const acc =
+      typeof opts.sizeBy === "function"
+        ? opts.sizeBy
+        : (d: Datum) => d?.[opts.sizeBy as string]
+    const vals = arr
+      .map(acc)
+      .filter((v): v is number => v != null && isFinite(v as number))
     if (vals.length > 0) sizeDomain = getMinMax(vals)
   }
   return (d: Datum): Datum => ({
-    fill: colorBy && colorScale ? getColor(d, colorBy as string | ((x: Datum) => string), colorScale) : DEFAULT_COLOR,
+    fill:
+      colorBy && colorScale
+        ? getColor(d, colorBy as string | ((x: Datum) => string), colorScale)
+        : DEFAULT_COLOR,
     fillOpacity: opts.fillOpacity,
     stroke: "#fff",
     strokeWidth: opts.strokeWidth,
-    r: opts.sizeBy ? getSize(d, opts.sizeBy, opts.sizeRange, sizeDomain) : (opts.pointRadius ?? 6),
+    r: opts.sizeBy
+      ? getSize(d, opts.sizeBy, opts.sizeRange, sizeDomain)
+      : (opts.pointRadius ?? 6)
   })
 }
 
 /** Flatten a GeoJSON feature's `properties` up so field thresholds can read them. */
 function flattenFeature(f: Datum): Datum {
-  return f && typeof f === "object" && (f as Datum).properties ? { ...(f as Datum).properties, ...f } : f
+  return f && typeof f === "object" && (f as Datum).properties
+    ? { ...(f as Datum).properties, ...f }
+    : f
 }
 
 /**
@@ -64,14 +95,16 @@ function buildChoroplethAreaStyle(
   areas: unknown,
   valueAccessor: string | ((d: Datum) => number | undefined) | undefined,
   colorScheme: string | undefined,
-  areaOpacity: number,
+  areaOpacity: number
 ): ((f: Datum) => Datum) | undefined {
   if (!Array.isArray(areas)) return undefined
   const valAcc = (d: Datum): number | undefined =>
     typeof valueAccessor === "function"
       ? valueAccessor(d)
       : valueAccessor != null
-        ? (d?.properties?.[valueAccessor] ?? d?.[valueAccessor]) as number | undefined
+        ? ((d?.properties?.[valueAccessor] ?? d?.[valueAccessor]) as
+            | number
+            | undefined)
         : undefined
   let min = Infinity
   let max = -Infinity
@@ -83,7 +116,7 @@ function buildChoroplethAreaStyle(
   }
   const scale = scaleSequential(getSequentialInterpolator(colorScheme)).domain([
     Number.isFinite(min) ? min : 0,
-    Number.isFinite(max) ? max : 1,
+    Number.isFinite(max) ? max : 1
   ])
   return (f: Datum): Datum => {
     const v = valAcc(f)
@@ -91,7 +124,7 @@ function buildChoroplethAreaStyle(
       fill: v != null && isFinite(v) ? scale(v) : "#ccc",
       stroke: "#999",
       strokeWidth: 0.5,
-      fillOpacity: areaOpacity,
+      fillOpacity: areaOpacity
     }
   }
 }
@@ -107,17 +140,28 @@ export const choroplethMap: ChartConfig = {
     // the client where the built-in fill is used unless a style fn is supplied.
     const baseAreaStyle =
       rest.areaStyle ??
-      buildChoroplethAreaStyle(rest.areas, rest.valueAccessor, scheme, rest.areaOpacity ?? 1)
+      buildChoroplethAreaStyle(
+        rest.areas,
+        rest.valueAccessor,
+        scheme,
+        rest.areaOpacity ?? 1
+      )
     // Layer declarative style rules on top of the base fill (features flattened
     // so field thresholds can read `properties`; `ctx.value` = the feature value).
     const valAcc = (d: Datum): number | undefined =>
       typeof rest.valueAccessor === "function"
         ? rest.valueAccessor(d)
         : rest.valueAccessor != null
-          ? (d?.properties?.[rest.valueAccessor] ?? d?.[rest.valueAccessor]) as number | undefined
+          ? ((d?.properties?.[rest.valueAccessor] ??
+              d?.[rest.valueAccessor]) as number | undefined)
           : undefined
     const areaStyle = rest.styleRules
-      ? composeStyleRules(baseAreaStyle, rest.styleRules, (raw: Datum) => ({ value: valAcc(raw) }), flattenFeature)
+      ? composeStyleRules(
+          baseAreaStyle,
+          rest.styleRules,
+          (raw: Datum) => ({ value: valAcc(raw) }),
+          flattenFeature
+        )
       : baseAreaStyle
     return {
       areas: rest.areas,
@@ -127,9 +171,9 @@ export const choroplethMap: ChartConfig = {
       colorScheme: scheme,
       graticule: rest.graticule,
       fitPadding: rest.fitPadding,
-      ...common,
+      ...common
     }
-  },
+  }
 }
 
 export const proportionalSymbolMap: ChartConfig = {
@@ -140,20 +184,25 @@ export const proportionalSymbolMap: ChartConfig = {
     // Base per-point fill/size (CSR parity) — user `pointStyle` overrides it.
     const basePointStyle =
       rest.pointStyle ??
-      buildGeoPointBaseStyle(points, colorBy as string | ((d: Datum) => unknown) | undefined, colorScheme, {
-        sizeBy: rest.sizeBy,
-        sizeRange: rest.sizeRange || [3, 30],
-        fillOpacity: 0.7,
-        strokeWidth: 0.5,
-      })
+      buildGeoPointBaseStyle(
+        points,
+        colorBy as string | ((d: Datum) => unknown) | undefined,
+        colorScheme,
+        {
+          sizeBy: rest.sizeBy,
+          sizeRange: rest.sizeRange || [3, 30],
+          fillOpacity: 0.7,
+          strokeWidth: 0.5
+        }
+      )
     const pointStyle = rest.styleRules
       ? composeStyleRules(
           basePointStyle,
           rest.styleRules,
           makeNodeRuleContext(
             colorBy as string | ((d: Datum) => unknown) | undefined,
-            rest.sizeBy as string | ((d: Datum) => unknown) | undefined,
-          ),
+            rest.sizeBy as string | ((d: Datum) => unknown) | undefined
+          )
         )
       : basePointStyle
     return {
@@ -169,9 +218,9 @@ export const proportionalSymbolMap: ChartConfig = {
       projection: rest.projection || "equalEarth",
       graticule: rest.graticule,
       fitPadding: rest.fitPadding,
-      ...common,
+      ...common
     }
-  },
+  }
 }
 
 /**
@@ -204,12 +253,23 @@ export const flowMap: ChartConfig = {
     // That avoids the function-as-computed-key bug (where the key became
     // the stringified function source) and keeps line + point
     // accessor-resolution consistent.
-    const xAcc = typeof xAccessorIn === "function" ? xAccessorIn : (d: Datum) => d[xAccessorIn]
-    const yAcc = typeof yAccessorIn === "function" ? yAccessorIn : (d: Datum) => d[yAccessorIn]
+    const xAcc =
+      typeof xAccessorIn === "function"
+        ? xAccessorIn
+        : (d: Datum) => d[xAccessorIn]
+    const yAcc =
+      typeof yAccessorIn === "function"
+        ? yAccessorIn
+        : (d: Datum) => d[yAccessorIn]
 
-    const projectedNodes: Array<Datum> = nodes.map(n => ({ ...n, x: xAcc(n), y: yAcc(n) }))
+    const projectedNodes: Array<Datum> = nodes.map((n) => ({
+      ...n,
+      x: xAcc(n),
+      y: yAcc(n)
+    }))
     const nodeLookup = new Map<string, Datum>()
-    for (const node of projectedNodes) nodeLookup.set(String(node[nodeIdAccessor]), node)
+    for (const node of projectedNodes)
+      nodeLookup.set(String(node[nodeIdAccessor]), node)
 
     // Edge-color resolution — mirror the FlowMap HOC API. `edgeColorBy`
     // (domain-specific) wins over top-level `colorBy`; either can be a
@@ -224,7 +284,7 @@ export const flowMap: ChartConfig = {
     const isFnEdgeColor = typeof edgeColorByIn === "function"
 
     const lines = flows
-      .map(flow => {
+      .map((flow) => {
         if (!flow || flow.source == null || flow.target == null) return null
         const src = nodeLookup.get(String(flow.source))
         const tgt = nodeLookup.get(String(flow.target))
@@ -233,8 +293,8 @@ export const flowMap: ChartConfig = {
           ...flow,
           coordinates: [
             { x: src.x, y: src.y },
-            { x: tgt.x, y: tgt.y },
-          ],
+            { x: tgt.x, y: tgt.y }
+          ]
         }
       })
       .filter(Boolean) as Datum[]
@@ -250,16 +310,28 @@ export const flowMap: ChartConfig = {
     const colorScale = (() => {
       if (!edgeColorByIn) return null
       if (isFnEdgeColor) {
-        const domainSeed = lines.map(l => ({
-          [EDGE_COLOR_FIELD]: (edgeColorByIn as (d: Datum) => string)(l),
+        const domainSeed = lines.map((l) => ({
+          [EDGE_COLOR_FIELD]: (edgeColorByIn as (d: Datum) => string)(l)
         }))
-        return createColorScale(domainSeed, EDGE_COLOR_FIELD, colorScheme || "category10")
+        return createColorScale(
+          domainSeed,
+          EDGE_COLOR_FIELD,
+          colorScheme || "category10"
+        )
       }
-      return createColorScale(lines, edgeColorByIn as string, colorScheme || "category10")
+      return createColorScale(
+        lines,
+        edgeColorByIn as string,
+        colorScheme || "category10"
+      )
     })()
     const resolveEdgeColor = (d: Datum): string => {
       if (!edgeColorByIn || !colorScale) return FLOW_DEFAULT_COLOR
-      return getColor(d, edgeColorByIn as string | ((d: Datum) => string), colorScale)
+      return getColor(
+        d,
+        edgeColorByIn as string | ((d: Datum) => string),
+        colorScale
+      )
     }
 
     // Precompute min/max value range once per build. Recomputing inside
@@ -311,11 +383,11 @@ export const flowMap: ChartConfig = {
           strokeWidth: width,
           strokeLinecap: edgeLinecap,
           opacity: edgeOpacity,
-          fillOpacity: 0,
+          fillOpacity: 0
         }
       },
       pointStyle: () => ({ fill: "#333", r: 4, fillOpacity: 0.8 }),
-      ...common,
+      ...common
     }
-  },
+  }
 }

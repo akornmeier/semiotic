@@ -28,7 +28,7 @@ function ctx(
     height: 200,
     data,
     frameType: "xy",
-    ...overrides,
+    ...overrides
   }
 }
 
@@ -36,8 +36,10 @@ const rules = createDefaultAnnotationRules("xy")
 
 // The default rules return an <Annotation noteData={{ x, y, ... }} /> element.
 function notePos(node: React.ReactNode): { x: number; y: number } {
-  if (!React.isValidElement(node)) throw new Error("expected an annotation element")
-  const noteData = (node.props as { noteData: { x: number; y: number } }).noteData
+  if (!React.isValidElement(node))
+    throw new Error("expected an annotation element")
+  const noteData = (node.props as { noteData: { x: number; y: number } })
+    .noteData
   return { x: noteData.x, y: noteData.y }
 }
 
@@ -45,22 +47,61 @@ describe("annotation reflow binding", () => {
   const callout: Datum = { type: "callout", x: 5, y: 5, label: "peak" }
 
   it("resolves a value-anchored annotation through the scale, not the array index", () => {
-    const node = rules(callout, 0, ctx([{ x: 1, y: 1 }, { x: 5, y: 5 }, { x: 9, y: 9 }]))
+    const node = rules(
+      callout,
+      0,
+      ctx([
+        { x: 1, y: 1 },
+        { x: 5, y: 5 },
+        { x: 9, y: 9 }
+      ])
+    )
     // x=5 on a [0,10]→[0,200] scale is pixel 100; y=5 on [0,10]→[200,0] is 100.
     expect(notePos(node)).toEqual({ x: xScale(5), y: yScale(5) })
     expect(notePos(node)).toEqual({ x: 100, y: 100 })
   })
 
   it("stays pinned when the data array is reordered (sort)", () => {
-    const ascending = rules(callout, 0, ctx([{ x: 1, y: 1 }, { x: 5, y: 5 }, { x: 9, y: 9 }]))
-    const descending = rules(callout, 0, ctx([{ x: 9, y: 9 }, { x: 5, y: 5 }, { x: 1, y: 1 }]))
+    const ascending = rules(
+      callout,
+      0,
+      ctx([
+        { x: 1, y: 1 },
+        { x: 5, y: 5 },
+        { x: 9, y: 9 }
+      ])
+    )
+    const descending = rules(
+      callout,
+      0,
+      ctx([
+        { x: 9, y: 9 },
+        { x: 5, y: 5 },
+        { x: 1, y: 1 }
+      ])
+    )
     // Same data point, different array order → identical pixel position.
     expect(notePos(descending)).toEqual(notePos(ascending))
   })
 
   it("stays pinned when an unrelated datum is filtered out (domain unchanged)", () => {
-    const full = rules(callout, 0, ctx([{ x: 1, y: 1 }, { x: 5, y: 5 }, { x: 9, y: 9 }]))
-    const filtered = rules(callout, 0, ctx([{ x: 5, y: 5 }, { x: 9, y: 9 }]))
+    const full = rules(
+      callout,
+      0,
+      ctx([
+        { x: 1, y: 1 },
+        { x: 5, y: 5 },
+        { x: 9, y: 9 }
+      ])
+    )
+    const filtered = rules(
+      callout,
+      0,
+      ctx([
+        { x: 5, y: 5 },
+        { x: 9, y: 9 }
+      ])
+    )
     expect(notePos(filtered)).toEqual(notePos(full))
   })
 
@@ -69,7 +110,11 @@ describe("annotation reflow binding", () => {
     // [0,200] range. The annotation follows the axis because it is bound to
     // the data value, not a cached pixel.
     const zoomed = scaleLinear().domain([4, 6]).range([0, 200])
-    const node = rules(callout, 0, ctx([{ x: 5, y: 5 }], { x: zoomed, y: yScale }))
+    const node = rules(
+      callout,
+      0,
+      ctx([{ x: 5, y: 5 }], { x: zoomed, y: yScale })
+    )
     expect(notePos(node).x).toBe(zoomed(5))
     expect(notePos(node).x).toBe(100)
   })
@@ -80,8 +125,22 @@ describe("annotation reflow binding", () => {
     // that the value-binding above is a deliberate property of `fixed`, not an
     // accident of the resolver.
     const latest: Datum = { type: "callout", anchor: "latest", label: "now" }
-    const a = rules(latest, 0, ctx([{ x: 1, y: 1 }, { x: 9, y: 9 }]))
-    const b = rules(latest, 0, ctx([{ x: 1, y: 1 }, { x: 2, y: 2 }]))
+    const a = rules(
+      latest,
+      0,
+      ctx([
+        { x: 1, y: 1 },
+        { x: 9, y: 9 }
+      ])
+    )
+    const b = rules(
+      latest,
+      0,
+      ctx([
+        { x: 1, y: 1 },
+        { x: 2, y: 2 }
+      ])
+    )
     expect(notePos(a)).not.toEqual(notePos(b))
     expect(notePos(a)).toEqual({ x: xScale(9), y: yScale(9) })
     expect(notePos(b)).toEqual({ x: xScale(2), y: yScale(2) })
@@ -94,13 +153,9 @@ describe("annotation reflow binding", () => {
       y: 5,
       label: "Q3 spike",
       lifecycle: { anchor: "semantic" },
-      provenance: { stableId: "q3-spike" },
+      provenance: { stableId: "q3-spike" }
     }
-    const node = rules(
-      semantic,
-      0,
-      ctx([{ stableId: "q3-spike", x: 7, y: 3 }])
-    )
+    const node = rules(semantic, 0, ctx([{ stableId: "q3-spike", x: 7, y: 3 }]))
     expect(notePos(node)).toEqual({ x: xScale(7), y: yScale(3) })
   })
 
@@ -111,7 +166,7 @@ describe("annotation reflow binding", () => {
       y: 5,
       label: "Q3 spike",
       anchor: "semantic",
-      provenance: { stableId: "q3-spike" },
+      provenance: { stableId: "q3-spike" }
     }
     const before = rules(
       semantic,
@@ -134,9 +189,13 @@ describe("annotation reflow binding", () => {
       y: 5,
       label: "Q3 spike",
       anchor: "semantic",
-      provenance: { stableId: "q3-spike" },
+      provenance: { stableId: "q3-spike" }
     }
-    const node = rules(semantic, 0, ctx([{ stableId: "other-point", x: 8, y: 4 }]))
+    const node = rules(
+      semantic,
+      0,
+      ctx([{ stableId: "other-point", x: 8, y: 4 }])
+    )
     expect(notePos(node)).toEqual({ x: xScale(5), y: yScale(5) })
   })
 
@@ -147,7 +206,7 @@ describe("annotation reflow binding", () => {
       y: 5,
       label: "Q3 spike",
       anchor: "semantic",
-      provenance: { stableId: "q3-spike" },
+      provenance: { stableId: "q3-spike" }
     }
     const node = rules(
       semantic,

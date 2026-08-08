@@ -29,7 +29,7 @@ const DEFAULT_FOCUS_TYPES: ChartObservation["type"][] = [
   "click-end",
   "selection",
   "selection-end",
-  "brush-end",
+  "brush-end"
 ]
 
 /**
@@ -62,7 +62,9 @@ const DEFAULT_FOCUS_TYPES: ChartObservation["type"][] = [
  *   )
  * }
  */
-export function useChartFocus(options: UseChartFocusOptions = {}): InterrogationFocus | null {
+export function useChartFocus(
+  options: UseChartFocusOptions = {}
+): InterrogationFocus | null {
   const { chartId, types = DEFAULT_FOCUS_TYPES } = options
   const { latest } = useChartObserver({ chartId, types, limit: 1 })
 
@@ -92,7 +94,7 @@ export function useChartFocus(options: UseChartFocusOptions = {}): Interrogation
       datum: datum as Record<string, unknown>,
       x: (latest as { x?: number }).x,
       y: (latest as { y?: number }).y,
-      source: latest.type as InterrogationFocus["source"],
+      source: latest.type as InterrogationFocus["source"]
     }
   }, [latest])
 }

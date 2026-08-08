@@ -551,7 +551,7 @@ describe("StreamOrdinalFrame", () => {
         { region: "North", quarter: "Q1", value: 84 },
         { region: "North", quarter: "Q2", value: 92 },
         { region: "South", quarter: "Q1", value: 62 },
-        { region: "South", quarter: "Q2", value: 71 },
+        { region: "South", quarter: "Q2", value: 71 }
       ]
       try {
         const { container } = render(
@@ -585,7 +585,7 @@ describe("StreamOrdinalFrame", () => {
           height: 280,
           x: 0,
           y: 0,
-          toJSON: () => ({}),
+          toJSON: () => ({})
         })
 
         await act(async () => {
@@ -811,7 +811,8 @@ describe("StreamOrdinalFrame", () => {
       function captureFillRectStyles(ctx: CanvasContextMock) {
         const styles: string[] = []
         const orig = ctx.fillRect as
-          ((...args: unknown[]) => unknown) | undefined
+          | ((...args: unknown[]) => unknown)
+          | undefined
         ctx.fillRect = vi.fn((...args: unknown[]) => {
           styles.push(String(ctx.fillStyle))
           return orig?.apply(ctx, args)

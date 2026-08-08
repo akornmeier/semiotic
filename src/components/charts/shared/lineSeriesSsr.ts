@@ -17,7 +17,7 @@ import {
   createSegmentLineStyle,
   SEGMENT_FIELD,
   type AnomalyConfig,
-  type ForecastConfig,
+  type ForecastConfig
 } from "./statisticalOverlays"
 import { createColorScale, DEFAULT_COLOR, getColor } from "./colorUtils"
 import { filterSparseArray } from "./sparseArray"
@@ -61,7 +61,7 @@ export interface LineSeriesSsrResult {
 function bakeAccessors(
   rows: Datum[],
   xAccessor: string | ((d: Datum) => unknown),
-  yAccessor: string | ((d: Datum) => unknown),
+  yAccessor: string | ((d: Datum) => unknown)
 ): { rows: Datum[]; xKey: string; yKey: string } {
   const needsX = typeof xAccessor === "function"
   const needsY = typeof yAccessor === "function"
@@ -73,21 +73,24 @@ function bakeAccessors(
     yKey,
     rows: rows.map((d) => {
       const copy = { ...d }
-      if (needsX) copy[RESOLVED_X_KEY] = (xAccessor as (datum: Datum) => unknown)(d)
-      if (needsY) copy[RESOLVED_Y_KEY] = (yAccessor as (datum: Datum) => unknown)(d)
+      if (needsX)
+        copy[RESOLVED_X_KEY] = (xAccessor as (datum: Datum) => unknown)(d)
+      if (needsY)
+        copy[RESOLVED_Y_KEY] = (yAccessor as (datum: Datum) => unknown)(d)
       return copy
-    }),
+    })
   }
 }
 
-function isGap(
-  d: Datum,
-  xKey: string,
-  yKey: string,
-): boolean {
+function isGap(d: Datum, xKey: string, yKey: string): boolean {
   const xVal = d[xKey]
   const yVal = d[yKey]
-  return xVal == null || yVal == null || Number.isNaN(xVal as number) || Number.isNaN(yVal as number)
+  return (
+    xVal == null ||
+    yVal == null ||
+    Number.isNaN(xVal as number) ||
+    Number.isNaN(yVal as number)
+  )
 }
 
 /**
@@ -100,7 +103,7 @@ function applyGapStrategy(
   gapStrategy: "break" | "interpolate" | "zero",
   xKey: string,
   yKey: string,
-  groupKey: string | undefined,
+  groupKey: string | undefined
 ): { rows: Datum[]; groupKey: string | undefined } {
   // Group by groupKey (or single series).
   const groups = new Map<string, Datum[]>()
@@ -142,7 +145,8 @@ function applyGapStrategy(
     let segment: Datum[] = []
     const flush = () => {
       if (segment.length === 0) return
-      const segKey = gKey === "__single" ? `__seg${segIdx}` : `${gKey}__seg${segIdx}`
+      const segKey =
+        gKey === "__single" ? `__seg${segIdx}` : `${gKey}__seg${segIdx}`
       for (const d of segment) {
         out.push({ ...d, [gapGroupKey]: segKey })
       }
@@ -161,21 +165,23 @@ function applyGapStrategy(
 function expandEnvelopeYExtent(
   rows: Datum[],
   yKey: string,
-  forecast: ForecastConfig,
+  forecast: ForecastConfig
 ): [number, number] | undefined {
   const upperAcc = forecast.upperBounds
   const lowerAcc = forecast.lowerBounds
   if (!upperAcc && !lowerAcc) return undefined
-  const getUpper = typeof upperAcc === "function"
-    ? upperAcc
-    : typeof upperAcc === "string"
-      ? (d: Datum) => d[upperAcc] as number
-      : null
-  const getLower = typeof lowerAcc === "function"
-    ? lowerAcc
-    : typeof lowerAcc === "string"
-      ? (d: Datum) => d[lowerAcc] as number
-      : null
+  const getUpper =
+    typeof upperAcc === "function"
+      ? upperAcc
+      : typeof upperAcc === "string"
+        ? (d: Datum) => d[upperAcc] as number
+        : null
+  const getLower =
+    typeof lowerAcc === "function"
+      ? lowerAcc
+      : typeof lowerAcc === "string"
+        ? (d: Datum) => d[lowerAcc] as number
+        : null
   let min = Infinity
   let max = -Infinity
   for (const d of rows) {
@@ -211,13 +217,14 @@ function buildDirectLabelAnnotations(
   yKey: string,
   colorScheme: unknown,
   themeCategorical: string[] | undefined,
-  color: string | undefined,
+  color: string | undefined
 ): { annotations: Datum[]; marginExtra?: { left?: number; right?: number } } {
   if (!directLabel || !colorBy) return { annotations: [] }
   const cfg = typeof directLabel === "object" ? directLabel : {}
   const position = cfg.position || "end"
   const fontSize = cfg.fontSize || 11
-  const colorAcc = typeof colorBy === "function" ? colorBy : (d: Datum) => d[colorBy as string]
+  const colorAcc =
+    typeof colorBy === "function" ? colorBy : (d: Datum) => d[colorBy as string]
 
   // Group by color key, pick endpoint.
   const groups = new Map<string, Datum[]>()
@@ -240,7 +247,10 @@ function buildDirectLabelAnnotations(
   const colorScale = createColorScale(
     Array.from(endpoints.entries()).map(([label]) => ({ __lbl: label })),
     "__lbl",
-    (colorScheme ?? themeCategorical) as string | string[] | Record<string, string>,
+    (colorScheme ?? themeCategorical) as
+      | string
+      | string[]
+      | Record<string, string>
   )
 
   const labels = Array.from(endpoints.entries()).map(([label, d]) => ({
@@ -250,8 +260,10 @@ function buildDirectLabelAnnotations(
     [yKey]: d[yKey],
     dx: position === "end" ? 6 : -6,
     dy: 0,
-    color: colorScale ? getColor({ __lbl: label }, "__lbl", colorScale) : (color || DEFAULT_COLOR),
-    fontSize,
+    color: colorScale
+      ? getColor({ __lbl: label }, "__lbl", colorScale)
+      : color || DEFAULT_COLOR,
+    fontSize
   }))
 
   // Vertical collision avoidance (data-space dy offsets — matches HOC).
@@ -268,7 +280,7 @@ function buildDirectLabelAnnotations(
 
   const maxLabelWidth = labels.reduce(
     (max, l) => Math.max(max, String(l.label).length * (fontSize * 0.6)),
-    0,
+    0
   )
   const extra = maxLabelWidth + 10
   const marginExtra = position === "end" ? { right: extra } : { left: extra }
@@ -280,23 +292,35 @@ function buildDirectLabelAnnotations(
  * Prepare LineChart props for static SSR: forecast/anomaly data + annotations,
  * gap handling, direct labels, segment lineStyle.
  */
-export function prepareLineSeriesForSsr(input: LineSeriesSsrInput): LineSeriesSsrResult {
+export function prepareLineSeriesForSsr(
+  input: LineSeriesSsrInput
+): LineSeriesSsrResult {
   const xAccessor = input.xAccessor || "x"
   const yAccessor = input.yAccessor || "y"
   const lineBy = input.lineBy
   const colorBy = input.colorBy || lineBy
   let rows = Array.isArray(input.data)
-    ? filterSparseArray(input.data).filter((d): d is Datum => !!d && typeof d === "object")
+    ? filterSparseArray(input.data).filter(
+        (d): d is Datum => !!d && typeof d === "object"
+      )
     : []
 
-  const baked = bakeAccessors(rows, xAccessor as string | ((d: Datum) => unknown), yAccessor as string | ((d: Datum) => unknown))
+  const baked = bakeAccessors(
+    rows,
+    xAccessor as string | ((d: Datum) => unknown),
+    yAccessor as string | ((d: Datum) => unknown)
+  )
   rows = baked.rows
   const xKey = baked.xKey
   const yKey = baked.yKey
 
-  const annotations: Datum[] = Array.isArray(input.annotations) ? [...input.annotations] : []
+  const annotations: Datum[] = Array.isArray(input.annotations)
+    ? [...input.annotations]
+    : []
   let groupAccessor: string | ((d: Datum) => unknown) | undefined =
-    typeof lineBy === "string" || typeof lineBy === "function" ? lineBy : undefined
+    typeof lineBy === "string" || typeof lineBy === "function"
+      ? lineBy
+      : undefined
   let yExtent: [number, number] | undefined
   let lineStyle = input.baseLineStyle
 
@@ -314,7 +338,7 @@ export function prepareLineSeriesForSsr(input: LineSeriesSsrInput): LineSeriesSs
     if (lineBy && typeof lineBy === "string") {
       rows = rows.map((d) => ({
         ...d,
-        [COMPOUND_GROUP]: `${d[lineBy]}__${d[SEGMENT_FIELD] || "observed"}`,
+        [COMPOUND_GROUP]: `${d[lineBy]}__${d[SEGMENT_FIELD] || "observed"}`
       }))
       groupAccessor = COMPOUND_GROUP
     } else {
@@ -324,7 +348,7 @@ export function prepareLineSeriesForSsr(input: LineSeriesSsrInput): LineSeriesSs
     if (input.baseLineStyle) {
       const segmentStyle = createSegmentLineStyle(
         (d) => input.baseLineStyle!(d),
-        input.forecast,
+        input.forecast
       )
       lineStyle = (d) => segmentStyle(d)
     }
@@ -343,8 +367,15 @@ export function prepareLineSeriesForSsr(input: LineSeriesSsrInput): LineSeriesSs
       rows = rows.map((d) => ({ ...d, __semiotic_gapGroup: resolveGroup(d) }))
       groupAccessor = "__semiotic_gapGroup"
     }
-    const groupKey = typeof groupAccessor === "string" ? groupAccessor : undefined
-    const gapped = applyGapStrategy(rows, input.gapStrategy, xKey, yKey, groupKey)
+    const groupKey =
+      typeof groupAccessor === "string" ? groupAccessor : undefined
+    const gapped = applyGapStrategy(
+      rows,
+      input.gapStrategy,
+      xKey,
+      yKey,
+      groupKey
+    )
     rows = gapped.rows
     if (gapped.groupKey) groupAccessor = gapped.groupKey
   }
@@ -355,12 +386,14 @@ export function prepareLineSeriesForSsr(input: LineSeriesSsrInput): LineSeriesSs
     const dl = buildDirectLabelAnnotations(
       rows,
       input.directLabel,
-      typeof colorBy === "string" || typeof colorBy === "function" ? colorBy : undefined,
+      typeof colorBy === "string" || typeof colorBy === "function"
+        ? colorBy
+        : undefined,
       xKey,
       yKey,
       input.colorScheme,
       input.themeCategorical,
-      input.color,
+      input.color
     )
     annotations.push(...dl.annotations)
     marginExtra = dl.marginExtra
@@ -375,6 +408,6 @@ export function prepareLineSeriesForSsr(input: LineSeriesSsrInput): LineSeriesSs
     annotations,
     lineStyle,
     yExtent,
-    marginExtra,
+    marginExtra
   }
 }

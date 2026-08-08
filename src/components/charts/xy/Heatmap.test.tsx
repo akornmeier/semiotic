@@ -1,4 +1,3 @@
-
 import { render } from "@testing-library/react"
 import { Heatmap } from "./Heatmap"
 import { TooltipProvider } from "../../store/TooltipStore"
@@ -13,8 +12,12 @@ describe("Heatmap", () => {
   ]
 
   let cleanup: () => void
-  beforeEach(() => { cleanup = setupCanvasMock() })
-  afterEach(() => { cleanup() })
+  beforeEach(() => {
+    cleanup = setupCanvasMock()
+  })
+  afterEach(() => {
+    cleanup()
+  })
 
   it("renders without crashing with minimal props", () => {
     const { container } = render(
@@ -54,11 +57,7 @@ describe("Heatmap", () => {
   it("accepts xLabel and yLabel props", () => {
     const { container } = render(
       <TooltipProvider>
-        <Heatmap
-          data={sampleData}
-          xLabel="Time"
-          yLabel="Category"
-        />
+        <Heatmap data={sampleData} xLabel="Time" yLabel="Category" />
       </TooltipProvider>
     )
 
@@ -108,12 +107,14 @@ describe("Heatmap", () => {
       </TooltipProvider>
     )
 
-    expect(fillStyles).toEqual(expect.arrayContaining([
-      "rgb(10, 7, 9)",
-      "rgb(15, 7, 9)",
-      "rgb(20, 7, 9)",
-      "rgb(25, 7, 9)",
-    ]))
+    expect(fillStyles).toEqual(
+      expect.arrayContaining([
+        "rgb(10, 7, 9)",
+        "rgb(15, 7, 9)",
+        "rgb(20, 7, 9)",
+        "rgb(25, 7, 9)"
+      ])
+    )
   })
 
   it("falls back to the scheme LUT when customColorScale is not callable", () => {
@@ -134,14 +135,20 @@ describe("Heatmap", () => {
           <Heatmap
             data={sampleData}
             colorScheme="custom"
-            customColorScale={{ range: ["#000", "#fff"] } as unknown as (value: number) => string}
+            customColorScale={
+              { range: ["#000", "#fff"] } as unknown as (
+                value: number
+              ) => string
+            }
           />
         </TooltipProvider>
       )
     ).not.toThrow()
 
     expect(fillStyles.length).toBeGreaterThan(0)
-    expect(fillStyles.some((fill) => fill.includes("NaN") || fill === "")).toBe(false)
+    expect(fillStyles.some((fill) => fill.includes("NaN") || fill === "")).toBe(
+      false
+    )
   })
 
   it("uses frameProps.colorScheme as the final custom-scale override", () => {
@@ -164,10 +171,9 @@ describe("Heatmap", () => {
       </TooltipProvider>
     )
 
-    expect(fillStyles).toEqual(expect.arrayContaining([
-      "rgb(10, 17, 19)",
-      "rgb(25, 17, 19)",
-    ]))
+    expect(fillStyles).toEqual(
+      expect.arrayContaining(["rgb(10, 17, 19)", "rgb(25, 17, 19)"])
+    )
   })
 
   it("shows values when showValues is true", () => {
@@ -200,11 +206,7 @@ describe("Heatmap", () => {
   it("applies custom cell border styling", () => {
     const { container } = render(
       <TooltipProvider>
-        <Heatmap
-          data={sampleData}
-          cellBorderColor="#000"
-          cellBorderWidth={2}
-        />
+        <Heatmap data={sampleData} cellBorderColor="#000" cellBorderWidth={2} />
       </TooltipProvider>
     )
 

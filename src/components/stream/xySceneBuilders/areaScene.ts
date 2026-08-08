@@ -13,9 +13,16 @@ import { buildAreaNode, buildStackedAreaNodes } from "../SceneGraph"
 import type { XYSceneContext } from "./types"
 import { emitPointNodes } from "./emitPointNodes"
 import { resolveAreaGradient } from "./areaGradient"
-import { buildAggregateRibbons, buildPerSeriesRibbons, partitionRibbons } from "./ribbonScene"
+import {
+  buildAggregateRibbons,
+  buildPerSeriesRibbons,
+  partitionRibbons
+} from "./ribbonScene"
 
-export function buildAreaScene(ctx: XYSceneContext, data: Datum[]): SceneNode[] {
+export function buildAreaScene(
+  ctx: XYSceneContext,
+  data: Datum[]
+): SceneNode[] {
   const groups = ctx.groupData(data)
   const nodes: SceneNode[] = []
 
@@ -37,42 +44,51 @@ export function buildAreaScene(ctx: XYSceneContext, data: Datum[]): SceneNode[] 
   const semanticLineThresholds = ctx.config.semanticLineStops
     ?.filter((stop) => Number.isFinite(stop.offset))
     .map((stop) => ({
-      value: yDomain[0] + Math.max(0, Math.min(1, stop.offset)) * (yDomain[1] - yDomain[0]),
+      value:
+        yDomain[0] +
+        Math.max(0, Math.min(1, stop.offset)) * (yDomain[1] - yDomain[0]),
       color: stop.color,
-      thresholdType: "greater" as const,
+      thresholdType: "greater" as const
     }))
     .sort((a, b) => a.value - b.value)
-  const semanticStrokeBands = semanticLineThresholds && semanticLineThresholds.length > 0
-    ? (() => {
-        // Duplicate threshold values have the same "last matching wins"
-        // semantics as LineChart thresholds.
-        const uniqueThresholds = semanticLineThresholds.reduce<typeof semanticLineThresholds>(
-          (bands, threshold) => {
-            if (bands.at(-1)?.value === threshold.value) bands[bands.length - 1] = threshold
+  const semanticStrokeBands =
+    semanticLineThresholds && semanticLineThresholds.length > 0
+      ? (() => {
+          // Duplicate threshold values have the same "last matching wins"
+          // semantics as LineChart thresholds.
+          const uniqueThresholds = semanticLineThresholds.reduce<
+            typeof semanticLineThresholds
+          >((bands, threshold) => {
+            if (bands.at(-1)?.value === threshold.value)
+              bands[bands.length - 1] = threshold
             else bands.push(threshold)
             return bands
-          },
-          [],
-        )
-        const valueBands: Array<{ from: number; to: number; color?: string }> = [
-          { from: yDomain[0], to: uniqueThresholds[0].value },
-        ]
-        for (let i = 0; i < uniqueThresholds.length; i++) {
-          valueBands.push({
-            from: uniqueThresholds[i].value,
-            to: uniqueThresholds[i + 1]?.value ?? yDomain[1],
-            color: uniqueThresholds[i].color,
-          })
-        }
-        return valueBands
-          .map(({ from, to, color }) => {
-            const fromY = ctx.scales.y(from)
-            const toY = ctx.scales.y(to)
-            return { y: Math.min(fromY, toY), height: Math.abs(toY - fromY), color }
-          })
-          .filter((band) => band.height > 0)
-      })()
-    : undefined
+          }, [])
+          const valueBands: Array<{
+            from: number
+            to: number
+            color?: string
+          }> = [{ from: yDomain[0], to: uniqueThresholds[0].value }]
+          for (let i = 0; i < uniqueThresholds.length; i++) {
+            valueBands.push({
+              from: uniqueThresholds[i].value,
+              to: uniqueThresholds[i + 1]?.value ?? yDomain[1],
+              color: uniqueThresholds[i].color
+            })
+          }
+          return valueBands
+            .map(({ from, to, color }) => {
+              const fromY = ctx.scales.y(from)
+              const toY = ctx.scales.y(to)
+              return {
+                y: Math.min(fromY, toY),
+                height: Math.abs(toY - fromY),
+                color
+              }
+            })
+            .filter((band) => band.height > 0)
+        })()
+      : undefined
 
   const y0Get = ctx.getY0
     ? (d: Datum): number => {
@@ -83,7 +99,16 @@ export function buildAreaScene(ctx: XYSceneContext, data: Datum[]): SceneNode[] 
 
   for (const g of groups) {
     const style = ctx.resolveAreaStyle(g.key, g.data[0])
-    const node = buildAreaNode(g.data, ctx.scales, ctx.getX, ctx.getY, baseline, style, g.key, y0Get)
+    const node = buildAreaNode(
+      g.data,
+      ctx.scales,
+      ctx.getX,
+      ctx.getY,
+      baseline,
+      style,
+      g.key,
+      y0Get
+    )
     const fillGradient = resolveAreaGradient(ctx.config.gradientFill)
     if (fillGradient) {
       node.fillGradient = fillGradient
@@ -106,7 +131,10 @@ export function buildAreaScene(ctx: XYSceneContext, data: Datum[]): SceneNode[] 
   return nodes
 }
 
-export function buildStackedAreaScene(ctx: XYSceneContext, data: Datum[]): SceneNode[] {
+export function buildStackedAreaScene(
+  ctx: XYSceneContext,
+  data: Datum[]
+): SceneNode[] {
   const groups = ctx.groupData(data)
   const stackOrder = ctx.config.stackOrder ?? "key"
 
@@ -122,12 +150,17 @@ export function buildStackedAreaScene(ctx: XYSceneContext, data: Datum[]): Scene
   // stable order. PipelineStore's extent computation does the same
   // (`config.stackOrder ?? "key"`); the two paths must agree on order
   // because wiggle offsets are order-dependent.
-  const sortByKey = () => groups.sort((a, b) => a.key < b.key ? -1 : a.key > b.key ? 1 : 0)
+  const sortByKey = () =>
+    groups.sort((a, b) => (a.key < b.key ? -1 : a.key > b.key ? 1 : 0))
   if (stackOrder === "input") {
     // Preserve first-seen group order from ctx.groupData(data).
   } else if (stackOrder === "key") {
     sortByKey()
-  } else if (stackOrder === "asc" || stackOrder === "desc" || stackOrder === "insideOut") {
+  } else if (
+    stackOrder === "asc" ||
+    stackOrder === "desc" ||
+    stackOrder === "insideOut"
+  ) {
     // Compute per-group totals using the SAME validity filter as the
     // stacking pipeline (`Number.isFinite` on both x and y). Without
     // matching the filter, a group whose only y-finite rows have
@@ -150,7 +183,7 @@ export function buildStackedAreaScene(ctx: XYSceneContext, data: Datum[]): Scene
     // groups would swap, causing layer flicker. The lexicographic tie-
     // breaker matches the "key" sort default and PipelineStore's
     // extent comparator so both paths stay in sync.
-    const keyCmp = (a: string, b: string) => a < b ? -1 : a > b ? 1 : 0
+    const keyCmp = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0)
     if (stackOrder === "asc") {
       groups.sort((a, b) => {
         const d = (totals.get(a.key) ?? 0) - (totals.get(b.key) ?? 0)
@@ -195,12 +228,17 @@ export function buildStackedAreaScene(ctx: XYSceneContext, data: Datum[]): Scene
 
   const styleFn = (group: string, sampleDatum?: Datum) =>
     ctx.resolveAreaStyle(group, sampleDatum)
-  const curveType = (ctx.config.curve && ctx.config.curve !== "linear") ? ctx.config.curve : undefined
+  const curveType =
+    ctx.config.curve && ctx.config.curve !== "linear"
+      ? ctx.config.curve
+      : undefined
   // Normalized stacks assume a fixed [0, 1] y-domain; non-zero baselines
   // would shift layers negative and clip against that domain. Force "zero"
   // when normalize is set so the two props can't conflict at the scene level
   // even if a caller bypasses the HOC's coercion.
-  const baseline = ctx.config.normalize ? "zero" : (ctx.config.baseline ?? "zero")
+  const baseline = ctx.config.normalize
+    ? "zero"
+    : (ctx.config.baseline ?? "zero")
   const { nodes: areaNodes, stackedTops } = buildStackedAreaNodes(
     groups,
     ctx.scales,
@@ -223,7 +261,13 @@ export function buildStackedAreaScene(ctx: XYSceneContext, data: Datum[]): Scene
       for (const d of g.data) {
         const x = ctx.getX(d)
         const y = ctx.getY(d)
-        if (x != null && !Number.isNaN(x) && y != null && !Number.isNaN(y) && groupTops.has(x)) {
+        if (
+          x != null &&
+          !Number.isNaN(x) &&
+          y != null &&
+          !Number.isNaN(y) &&
+          groupTops.has(x)
+        ) {
           stackedYMap.set(d, groupTops.get(x)!)
         }
       }

@@ -26,7 +26,11 @@ describe("xySceneNodeToSVG — line", () => {
   it("renders a path with correct d attribute", () => {
     const node = {
       type: "line",
-      path: [[0, 0], [50, 25], [100, 50]],
+      path: [
+        [0, 0],
+        [50, 25],
+        [100, 50]
+      ],
       style: { stroke: "#f00", strokeWidth: 3 }
     }
     const html = markup(xySceneNodeToSVG(node as XYSceneNode, 0))
@@ -48,13 +52,27 @@ describe("xySceneNodeToSVG — line", () => {
   })
 
   it("uses default stroke when not specified", () => {
-    const node = { type: "line", path: [[0, 0], [10, 10]], style: {} }
+    const node = {
+      type: "line",
+      path: [
+        [0, 0],
+        [10, 10]
+      ],
+      style: {}
+    }
     const html = markup(xySceneNodeToSVG(node as XYSceneNode, 0))
     expect(html).toContain('stroke="#4e79a7"')
   })
 
   it("includes strokeDasharray when set", () => {
-    const node = { type: "line", path: [[0, 0], [10, 10]], style: { strokeDasharray: "5,3" } }
+    const node = {
+      type: "line",
+      path: [
+        [0, 0],
+        [10, 10]
+      ],
+      style: { strokeDasharray: "5,3" }
+    }
     const html = markup(xySceneNodeToSVG(node as XYSceneNode, 0))
     expect(html).toContain('stroke-dasharray="5,3"')
   })
@@ -62,7 +80,11 @@ describe("xySceneNodeToSVG — line", () => {
   it("serializes a configured curve instead of flattening it to line segments", () => {
     const node = {
       type: "line",
-      path: [[0, 0], [50, 80], [100, 20]],
+      path: [
+        [0, 0],
+        [50, 80],
+        [100, 20]
+      ],
       curve: "monotoneX",
       style: {}
     }
@@ -74,14 +96,18 @@ describe("xySceneNodeToSVG — line", () => {
   it("serializes a horizontal stroke gradient", () => {
     const node = {
       type: "line",
-      path: [[0, 0], [50, 25], [100, 10]],
+      path: [
+        [0, 0],
+        [50, 25],
+        [100, 10]
+      ],
       style: { stroke: "#999", strokeWidth: 2 },
       strokeGradient: {
         stops: [
           { offset: 0, color: "#ff0000" },
-          { offset: 1, color: "#0000ff" },
-        ],
-      },
+          { offset: 1, color: "#0000ff" }
+        ]
+      }
     }
     const html = markup(xySceneNodeToSVG(node as XYSceneNode, 0, "chart"))
     expect(html).toContain('<linearGradient id="chart-line-0-stroke-gradient"')
@@ -117,12 +143,11 @@ describe("xySceneNodeToSVG — point", () => {
       x: 4,
       y: 8,
       r: 3,
-      style: { fill: "#0f0", fillOpacity: 0.35 },
+      style: { fill: "#0f0", fillOpacity: 0.35 }
     }
     const html = markup(xySceneNodeToSVG(node as XYSceneNode, 0))
     expect(html).toContain('opacity="0.35"')
   })
-
 })
 
 describe("xySceneNodeToSVG — symbol", () => {
@@ -133,7 +158,7 @@ describe("xySceneNodeToSVG — symbol", () => {
       y: 84,
       size: 120,
       symbolType: "star",
-      style: { fill: "#7b52c9", opacity: 0.9 },
+      style: { fill: "#7b52c9", opacity: 0.9 }
     }
     const html = markup(xySceneNodeToSVG(node as XYSceneNode, 0))
     expect(html).toContain("<path")
@@ -149,7 +174,7 @@ describe("xySceneNodeToSVG — symbol", () => {
       y: 2,
       size: 80,
       symbolType: "triangle",
-      style: { stroke: "#fff", strokeWidth: 1 },
+      style: { stroke: "#fff", strokeWidth: 1 }
     }
     const html = markup(xySceneNodeToSVG(node as XYSceneNode, 0))
     expect(html).toContain('fill="none"')
@@ -162,7 +187,7 @@ describe("xySceneNodeToSVG — symbol", () => {
       y: 2,
       size: 80,
       symbolType: "triangle",
-      style: { fill: "#f00", fillOpacity: 0.4, stroke: "#000" },
+      style: { fill: "#f00", fillOpacity: 0.4, stroke: "#000" }
     }
     const html = markup(xySceneNodeToSVG(node as XYSceneNode, 0))
     expect(html).toContain('fill-opacity="0.4"')
@@ -177,7 +202,7 @@ describe("ordinalSceneNodeToSVG — symbol", () => {
       y: 20,
       size: 100,
       symbolType: "diamond",
-      style: { fill: "#abc" },
+      style: { fill: "#abc" }
     }
     const html = markup(ordinalSceneNodeToSVG(node as OrdinalSceneNode, 0))
     expect(html).toContain("<path")
@@ -193,8 +218,8 @@ const SERVER_SIGN = {
   anchor: [0.5, 1],
   parts: [
     { d: "M8 3h24v34H8z", fill: "color" },
-    { d: "M12 9h16v5H12z", fill: "accent" },
-  ],
+    { d: "M12 9h16v5H12z", fill: "accent" }
+  ]
 }
 
 describe("glyph scene nodes — all four converters", () => {
@@ -207,7 +232,7 @@ describe("glyph scene nodes — all four converters", () => {
       glyph: SERVER_SIGN,
       color: "#d72f3f",
       accent: "#fffdf4",
-      style: {},
+      style: {}
     }
     const html = markup(xySceneNodeToSVG(node as XYSceneNode, 0))
     expect(html).toContain("translate(100,200) translate(-10,-20) scale(0.5)")
@@ -227,7 +252,7 @@ describe("glyph scene nodes — all four converters", () => {
       ghostColor: "#e6dfca",
       fraction: 0.5,
       style: {},
-      pointId: "sign-3",
+      pointId: "sign-3"
     }
     const html = markup(xySceneNodeToSVG(node as XYSceneNode, 3))
     expect(html).toContain("<clipPath")
@@ -246,7 +271,7 @@ describe("glyph scene nodes — all four converters", () => {
       color: "#d8ad43",
       fraction: 1,
       fractionStart: 0.56,
-      style: {},
+      style: {}
     }
     const html = markup(xySceneNodeToSVG(node as XYSceneNode, 0))
     expect(html).toContain('x="22.400000000000002"') // 0.56 × 40
@@ -261,7 +286,7 @@ describe("glyph scene nodes — all four converters", () => {
       glyph: SERVER_SIGN,
       color: "#34383b",
       style: {},
-      id: "plant",
+      id: "plant"
     }
     const html = markup(networkSceneNodeToSVG(node as NetworkSceneNode, 0))
     expect(html).toContain("translate(30,60)")
@@ -275,9 +300,11 @@ describe("glyph scene nodes — all four converters", () => {
       y: 0,
       size: 20,
       glyph: SERVER_SIGN,
-      style: { fill: "#123456" },
+      style: { fill: "#123456" }
     }
-    expect(markup(xySceneNodeToSVG(node as XYSceneNode, 0))).toContain('fill="#123456"')
+    expect(markup(xySceneNodeToSVG(node as XYSceneNode, 0))).toContain(
+      'fill="#123456"'
+    )
     expect(xySceneNodeToSVG({ ...node, size: 0 } as XYSceneNode, 0)).toBeNull()
   })
 })
@@ -301,23 +328,25 @@ describe("xySceneNodeToSVG — rect", () => {
     expect(html).toContain('fill="blue"')
     expect(html).toContain('opacity="0.9"')
   })
-
 })
 
 describe("ordinalSceneNodeToSVG — rect gradientFill", () => {
-  it("emits a <linearGradient> and fill=\"url(#id)\" when fillGradient.stops is set", () => {
+  it('emits a <linearGradient> and fill="url(#id)" when fillGradient.stops is set', () => {
     const node = {
       type: "rect",
-      x: 10, y: 20, w: 30, h: 40,
+      x: 10,
+      y: 20,
+      w: 30,
+      h: 40,
       roundedEdge: "top",
       style: { fill: "blue" },
       fillGradient: {
         stops: [
           { offset: 0, color: "#ff0000" },
-          { offset: 1, color: "#0000ff" },
-        ],
+          { offset: 1, color: "#0000ff" }
+        ]
       },
-      datum: { category: "A" },
+      datum: { category: "A" }
     }
     const html = markup(ordinalSceneNodeToSVG(node as OrdinalSceneNode, 0))
     expect(html).toContain("<linearGradient")
@@ -325,7 +354,7 @@ describe("ordinalSceneNodeToSVG — rect gradientFill", () => {
     expect(html).toContain('x1="10"')
     expect(html).toContain('y1="20"')
     expect(html).toContain('x2="10"')
-    expect(html).toContain('y2="60"')  // y + h = 20 + 40
+    expect(html).toContain('y2="60"') // y + h = 20 + 40
     expect(html).toContain('stop-color="#ff0000"')
     expect(html).toContain('stop-color="#0000ff"')
     expect(html).toContain('fill="url(#')
@@ -334,14 +363,19 @@ describe("ordinalSceneNodeToSVG — rect gradientFill", () => {
   it("emits stop-opacity values for inherited-color stops", () => {
     const node = {
       type: "rect",
-      x: 0, y: 0, w: 20, h: 50,
+      x: 0,
+      y: 0,
+      w: 20,
+      h: 50,
       roundedEdge: "top",
       style: { fill: "#3366cc" },
-      fillGradient: { stops: [
-        { offset: 0, opacity: 0.8 },
-        { offset: 1, opacity: 0.05 },
-      ] },
-      datum: { category: "B" },
+      fillGradient: {
+        stops: [
+          { offset: 0, opacity: 0.8 },
+          { offset: 1, opacity: 0.05 }
+        ]
+      },
+      datum: { category: "B" }
     }
     const html = markup(ordinalSceneNodeToSVG(node as OrdinalSceneNode, 0))
     expect(html).toContain('stop-color="#3366cc"')
@@ -352,10 +386,13 @@ describe("ordinalSceneNodeToSVG — rect gradientFill", () => {
   it("falls back to solid fill when fillGradient has fewer than 2 stops", () => {
     const node = {
       type: "rect",
-      x: 0, y: 0, w: 20, h: 50,
+      x: 0,
+      y: 0,
+      w: 20,
+      h: 50,
       style: { fill: "#abcdef" },
       fillGradient: { stops: [{ offset: 0, color: "#ff0000" }] },
-      datum: { category: "C" },
+      datum: { category: "C" }
     }
     const html = markup(ordinalSceneNodeToSVG(node as OrdinalSceneNode, 0))
     expect(html).not.toContain("<linearGradient")
@@ -365,13 +402,18 @@ describe("ordinalSceneNodeToSVG — rect gradientFill", () => {
   it("falls back to solid fill when NaN offsets leave < 2 valid stops", () => {
     const node = {
       type: "rect",
-      x: 0, y: 0, w: 20, h: 50,
+      x: 0,
+      y: 0,
+      w: 20,
+      h: 50,
       style: { fill: "#abcdef" },
-      fillGradient: { stops: [
-        { offset: NaN, color: "#ff0000" },
-        { offset: 1, color: "#0000ff" },
-      ]},
-      datum: { category: "E" },
+      fillGradient: {
+        stops: [
+          { offset: NaN, color: "#ff0000" },
+          { offset: 1, color: "#0000ff" }
+        ]
+      },
+      datum: { category: "E" }
     }
     const html = markup(ordinalSceneNodeToSVG(node as OrdinalSceneNode, 0))
     expect(html).not.toContain("<linearGradient")
@@ -381,20 +423,25 @@ describe("ordinalSceneNodeToSVG — rect gradientFill", () => {
   it("sanitizes category names with spaces/punctuation in the gradient id", () => {
     const node = {
       type: "rect",
-      x: 10, y: 20, w: 30, h: 40,
+      x: 10,
+      y: 20,
+      w: 30,
+      h: 40,
       roundedEdge: "top",
       style: { fill: "blue" },
-      fillGradient: { stops: [
-        { offset: 0, color: "#ff0000" },
-        { offset: 1, color: "#0000ff" },
-      ]},
+      fillGradient: {
+        stops: [
+          { offset: 0, color: "#ff0000" },
+          { offset: 1, color: "#0000ff" }
+        ]
+      },
       datum: { category: "Q1 2026 (revenue)" },
-      category: "Q1 2026 (revenue)",
+      category: "Q1 2026 (revenue)"
     }
     const html = markup(ordinalSceneNodeToSVG(node as OrdinalSceneNode, 0))
     // The raw category never appears inside the id/url — only the sanitized form.
-    expect(html).not.toMatch(/id="[^"]* [^"]*"/)  // no spaces in id
-    expect(html).not.toMatch(/url\(#[^)]* [^)]*\)/)  // no spaces in url(#...)
+    expect(html).not.toMatch(/id="[^"]* [^"]*"/) // no spaces in id
+    expect(html).not.toMatch(/url\(#[^)]* [^)]*\)/) // no spaces in url(#...)
     // Both the linearGradient id and the fill reference land on the same
     // sanitized string — otherwise the gradient would fail to resolve.
     const idMatch = html.match(/id="([^"]+-grad)"/)
@@ -405,14 +452,19 @@ describe("ordinalSceneNodeToSVG — rect gradientFill", () => {
   it("flips gradient direction for horizontal (roundedEdge=right) bars", () => {
     const node = {
       type: "rect",
-      x: 10, y: 20, w: 80, h: 20,
+      x: 10,
+      y: 20,
+      w: 80,
+      h: 20,
       roundedEdge: "right",
       style: { fill: "blue" },
-      fillGradient: { stops: [
-        { offset: 0, color: "#ff0000" },
-        { offset: 1, color: "#0000ff" },
-      ]},
-      datum: { category: "D" },
+      fillGradient: {
+        stops: [
+          { offset: 0, color: "#ff0000" },
+          { offset: 1, color: "#0000ff" }
+        ]
+      },
+      datum: { category: "D" }
     }
     const html = markup(ordinalSceneNodeToSVG(node as OrdinalSceneNode, 0))
     // Tip (right) at x+w=90 → base at x=10, y stays at 20.
@@ -443,7 +495,7 @@ describe("ordinalSceneNodeToSVG — wedge _gradientBand", () => {
       _gradientBand: { colors: ["#ef4444", "#f59e0b", "#fbbf24", "#3b82f6"] },
       style: {},
       datum: null,
-      category: "band",
+      category: "band"
     }
     const html = markup(ordinalSceneNodeToSVG(node as OrdinalSceneNode, 0))
     expect(html).toContain("<clipPath")
@@ -460,33 +512,39 @@ describe("ordinalSceneNodeToSVG — wedge _gradientBand", () => {
   it("strokes the rounded outline when style.stroke is set", () => {
     const node = {
       type: "wedge",
-      cx: 0, cy: 0,
-      innerRadius: 30, outerRadius: 60,
-      startAngle: 0, endAngle: Math.PI,
+      cx: 0,
+      cy: 0,
+      innerRadius: 30,
+      outerRadius: 60,
+      startAngle: 0,
+      endAngle: Math.PI,
       cornerRadius: 10,
       roundedEnds: { start: true, end: true },
       _gradientBand: { colors: ["#ef4444", "#3b82f6"] },
       style: { stroke: "#222", strokeWidth: 2 },
       datum: null,
-      category: "stroked",
+      category: "stroked"
     }
     const html = markup(ordinalSceneNodeToSVG(node as OrdinalSceneNode, 0))
     expect(html).toContain('stroke="#222"')
     expect(html).toContain('stroke-width="2"')
-    expect(html).toContain('fill="none"')  // the stroke-only outline path
+    expect(html).toContain('fill="none"') // the stroke-only outline path
   })
 
   it("omits the outline stroke when style.stroke is unset or 'none'", () => {
     const node = {
       type: "wedge",
-      cx: 0, cy: 0,
-      innerRadius: 30, outerRadius: 60,
-      startAngle: 0, endAngle: Math.PI,
+      cx: 0,
+      cy: 0,
+      innerRadius: 30,
+      outerRadius: 60,
+      startAngle: 0,
+      endAngle: Math.PI,
       roundedEnds: { start: true, end: true },
       _gradientBand: { colors: ["#ef4444"] },
       style: { stroke: "none" },
       datum: null,
-      category: "nostroke",
+      category: "nostroke"
     }
     const html = markup(ordinalSceneNodeToSVG(node as OrdinalSceneNode, 0))
     expect(html).not.toContain('fill="none"')
@@ -505,7 +563,7 @@ describe("ordinalSceneNodeToSVG — wedge _gradientBand", () => {
       _gradientBand: { colors: ["#000", "#fff"] },
       style: {},
       datum: null,
-      category: "noround",
+      category: "noround"
     }
     const html = markup(ordinalSceneNodeToSVG(node as OrdinalSceneNode, 0))
     // Still emits clipPath + slice paths — the rounding just degrades.
@@ -519,8 +577,16 @@ describe("xySceneNodeToSVG — area", () => {
   it("renders a closed path from topPath and bottomPath", () => {
     const node = {
       type: "area",
-      topPath: [[0, 10], [50, 5], [100, 15]],
-      bottomPath: [[0, 50], [50, 50], [100, 50]],
+      topPath: [
+        [0, 10],
+        [50, 5],
+        [100, 15]
+      ],
+      bottomPath: [
+        [0, 50],
+        [50, 50],
+        [100, 50]
+      ],
       style: { fill: "#abc", fillOpacity: 0.6 }
     }
     const html = markup(xySceneNodeToSVG(node as XYSceneNode, 0))
@@ -546,8 +612,14 @@ describe("xySceneNodeToSVG — area", () => {
   it("defaults fillOpacity from style.opacity when fillOpacity absent", () => {
     const node = {
       type: "area",
-      topPath: [[0, 0], [10, 10]],
-      bottomPath: [[0, 20], [10, 20]],
+      topPath: [
+        [0, 0],
+        [10, 10]
+      ],
+      bottomPath: [
+        [0, 20],
+        [10, 20]
+      ],
       style: { opacity: 0.3 }
     }
     const html = markup(xySceneNodeToSVG(node as XYSceneNode, 0))
@@ -557,8 +629,14 @@ describe("xySceneNodeToSVG — area", () => {
   it("defaults fillOpacity to 0.7 when neither fillOpacity nor opacity set", () => {
     const node = {
       type: "area",
-      topPath: [[0, 0], [10, 10]],
-      bottomPath: [[0, 20], [10, 20]],
+      topPath: [
+        [0, 0],
+        [10, 10]
+      ],
+      bottomPath: [
+        [0, 20],
+        [10, 20]
+      ],
       style: {}
     }
     const html = markup(xySceneNodeToSVG(node as XYSceneNode, 0))
@@ -568,8 +646,16 @@ describe("xySceneNodeToSVG — area", () => {
   it("serializes configured curves on both edges of an area", () => {
     const node = {
       type: "area",
-      topPath: [[0, 10], [50, 5], [100, 15]],
-      bottomPath: [[0, 50], [50, 50], [100, 50]],
+      topPath: [
+        [0, 10],
+        [50, 5],
+        [100, 15]
+      ],
+      bottomPath: [
+        [0, 50],
+        [50, 50],
+        [100, 50]
+      ],
       curve: "monotoneX",
       style: {}
     }
@@ -581,13 +667,23 @@ describe("xySceneNodeToSVG — area", () => {
   it("emits a vertical SVG gradient for area fillGradient", () => {
     const node = {
       type: "area",
-      topPath: [[0, 10], [50, 5], [100, 15]],
-      bottomPath: [[0, 50], [50, 50], [100, 50]],
+      topPath: [
+        [0, 10],
+        [50, 5],
+        [100, 15]
+      ],
+      bottomPath: [
+        [0, 50],
+        [50, 50],
+        [100, 50]
+      ],
       style: { fill: "#3366cc", fillOpacity: 0.2 },
-      fillGradient: { stops: [
-        { offset: 0, opacity: 0.8 },
-        { offset: 1, opacity: 0.05 },
-      ] },
+      fillGradient: {
+        stops: [
+          { offset: 0, opacity: 0.8 },
+          { offset: 1, opacity: 0.05 }
+        ]
+      }
     }
     const html = markup(xySceneNodeToSVG(node as XYSceneNode, 0))
     expect(html).toContain("<linearGradient")
@@ -604,9 +700,17 @@ describe("xySceneNodeToSVG — area", () => {
   it("strokes only an area's top edge, not its closed fill outline", () => {
     const node = {
       type: "area",
-      topPath: [[0, 10], [50, 5], [100, 15]],
-      bottomPath: [[0, 50], [50, 50], [100, 50]],
-      style: { fill: "#007bff", stroke: "#007bff", strokeWidth: 2 },
+      topPath: [
+        [0, 10],
+        [50, 5],
+        [100, 15]
+      ],
+      bottomPath: [
+        [0, 50],
+        [50, 50],
+        [100, 50]
+      ],
+      style: { fill: "#007bff", stroke: "#007bff", strokeWidth: 2 }
     }
     const html = markup(xySceneNodeToSVG(node as XYSceneNode, 0))
     const closedFill = html.match(/<path[^>]*d="[^"]*Z"[^>]*>/)?.[0]
@@ -619,32 +723,42 @@ describe("xySceneNodeToSVG — area", () => {
   it("serializes hard-edged value colors on an area's top stroke", () => {
     const node = {
       type: "area",
-      topPath: [[0, 90], [50, 40], [100, 10]],
-      bottomPath: [[0, 100], [50, 100], [100, 100]],
+      topPath: [
+        [0, 90],
+        [50, 40],
+        [100, 10]
+      ],
+      bottomPath: [
+        [0, 100],
+        [50, 100],
+        [100, 100]
+      ],
       rawValues: [10, 50, 90],
       colorThresholds: [
         { value: 40, color: "#e5a800", thresholdType: "greater" },
-        { value: 70, color: "#ff7077", thresholdType: "greater" },
+        { value: 70, color: "#ff7077", thresholdType: "greater" }
       ],
       strokeColorBands: [
         { y: 60, height: 40 },
         { y: 30, height: 30, color: "#e5a800" },
-        { y: 0, height: 30, color: "#ff7077" },
+        { y: 0, height: 30, color: "#ff7077" }
       ],
       strokeGradient: {
         stops: [
           { offset: 0, color: "#111111" },
-          { offset: 1, color: "#eeeeee" },
-        ],
+          { offset: 1, color: "#eeeeee" }
+        ]
       },
       curve: "monotoneX",
-      style: { fill: "#4e79a7", stroke: "#4e79a7", strokeWidth: 2 },
+      style: { fill: "#4e79a7", stroke: "#4e79a7", strokeWidth: 2 }
     }
     const html = markup(xySceneNodeToSVG(node as XYSceneNode, 0))
 
     expect(html).toContain('<clipPath id="area-0-stroke-band-0"')
     expect(html).toContain('d="M0,90C')
-    expect((html.match(/clip-path="url\(#area-0-stroke-band-/g) ?? []).length).toBe(3)
+    expect(
+      (html.match(/clip-path="url\(#area-0-stroke-band-/g) ?? []).length
+    ).toBe(3)
     expect(html).toContain('stroke="#4e79a7"')
     expect(html).toContain('stroke="#e5a800"')
     expect(html).toContain('stroke="#ff7077"')
@@ -654,22 +768,30 @@ describe("xySceneNodeToSVG — area", () => {
   it("clips both the area fill and its gradient top stroke", () => {
     const node = {
       type: "area",
-      topPath: [[0, 10], [50, 5], [100, 15]],
-      bottomPath: [[0, 50], [50, 50], [100, 50]],
+      topPath: [
+        [0, 10],
+        [50, 5],
+        [100, 15]
+      ],
+      bottomPath: [
+        [0, 50],
+        [50, 50],
+        [100, 50]
+      ],
       clipRect: { x: 10, y: 0, width: 70, height: 60 },
       style: { fill: "#ddd", stroke: "#333", strokeWidth: 2 },
       strokeGradient: {
         stops: [
           { offset: 0, color: "#f00" },
-          { offset: 1, color: "#00f" },
-        ],
-      },
+          { offset: 1, color: "#00f" }
+        ]
+      }
     }
     const html = markup(xySceneNodeToSVG(node as XYSceneNode, 0, "chart"))
     expect(html).toContain('clip-path="url(#chart-area-clip-0)"')
     expect(html).toContain('stroke="url(#chart-area-0-stroke-gradient)"')
     expect(html.indexOf('clip-path="url(#chart-area-clip-0)"')).toBeLessThan(
-      html.indexOf('stroke="url(#chart-area-0-stroke-gradient)"'),
+      html.indexOf('stroke="url(#chart-area-0-stroke-gradient)"')
     )
   })
 })
@@ -701,7 +823,7 @@ describe("xySceneNodeToSVG — heatcell", () => {
       w: 15,
       h: 20,
       fill: "rgb(255,0,0)",
-      style: { stroke: "#11110e", strokeWidth: 0 },
+      style: { stroke: "#11110e", strokeWidth: 0 }
     }
 
     const html = markup(xySceneNodeToSVG(node as XYSceneNode, 0))
@@ -815,7 +937,6 @@ describe("networkSceneNodeToSVG", () => {
     // d3-arc produces an actual path string
     expect(html).toContain('d="M')
   })
-
 })
 
 // ── networkSceneEdgeToSVG ───────────────────────────────────────────────
@@ -1028,7 +1149,13 @@ describe("ordinalSceneNodeToSVG", () => {
       pathString: "M0,0 Z",
       translateX: 0,
       translateY: 0,
-      iqrLine: { q1Pos: 70, medianPos: 50, q3Pos: 30, centerPos: 50, isVertical: true },
+      iqrLine: {
+        q1Pos: 70,
+        medianPos: 50,
+        q3Pos: 30,
+        centerPos: 50,
+        isVertical: true
+      },
       bounds: { x: 40, y: 10, width: 20, height: 80 },
       style: {},
       datum: {}
@@ -1057,5 +1184,4 @@ describe("ordinalSceneNodeToSVG", () => {
     expect(html).toContain('x2="30"')
     expect(html).toContain('y2="40"')
   })
-
 })

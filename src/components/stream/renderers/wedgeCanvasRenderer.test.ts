@@ -1,11 +1,21 @@
 import { describe, it, expect } from "vitest"
 import { wedgeCanvasRenderer } from "./wedgeCanvasRenderer"
 import { scaleLinear, scaleBand } from "d3-scale"
-import type { WedgeSceneNode, OrdinalScales, OrdinalLayout, RectSceneNode } from "../ordinalTypes"
-import { createMockCanvasContext, recordCanvasOps, type CanvasContextMock } from "../../../test-utils/canvasMock"
+import type {
+  WedgeSceneNode,
+  OrdinalScales,
+  OrdinalLayout,
+  RectSceneNode
+} from "../ordinalTypes"
+import {
+  createMockCanvasContext,
+  recordCanvasOps,
+  type CanvasContextMock
+} from "../../../test-utils/canvasMock"
 
 function createMockCtx() {
-  return createMockCanvasContext() as CanvasContextMock & CanvasRenderingContext2D
+  return createMockCanvasContext() as CanvasContextMock &
+    CanvasRenderingContext2D
 }
 
 function makeScales(): OrdinalScales {
@@ -62,13 +72,20 @@ describe("wedgeCanvasRenderer", () => {
 
   it("applies fill color", () => {
     const ctx = createMockCtx()
-    wedgeCanvasRenderer(ctx, [makeWedge({ style: { fill: "#ff0000" } })], makeScales(), makeLayout())
+    wedgeCanvasRenderer(
+      ctx,
+      [makeWedge({ style: { fill: "#ff0000" } })],
+      makeScales(),
+      makeLayout()
+    )
     expect(ctx.fillStyle).toBe("#ff0000")
   })
 
   it("applies stroke when specified", () => {
     const ctx = createMockCtx()
-    const node = makeWedge({ style: { fill: "#fff", stroke: "#000", strokeWidth: 2 } })
+    const node = makeWedge({
+      style: { fill: "#fff", stroke: "#000", strokeWidth: 2 }
+    })
     wedgeCanvasRenderer(ctx, [node], makeScales(), makeLayout())
     expect(ctx.stroke).toHaveBeenCalled()
     expect(ctx.strokeStyle).toBe("#000")
@@ -122,7 +139,15 @@ describe("wedgeCanvasRenderer", () => {
 
   it("skips non-wedge nodes", () => {
     const ctx = createMockCtx()
-    const rect: RectSceneNode = { type: "rect", x: 0, y: 0, w: 50, h: 100, style: {}, datum: {} }
+    const rect: RectSceneNode = {
+      type: "rect",
+      x: 0,
+      y: 0,
+      w: 50,
+      h: 100,
+      style: {},
+      datum: {}
+    }
     wedgeCanvasRenderer(ctx, [rect], makeScales(), makeLayout())
     expect(ctx.fill).not.toHaveBeenCalled()
   })
@@ -131,8 +156,16 @@ describe("wedgeCanvasRenderer", () => {
     const ctx = createMockCtx()
     const ops = recordCanvasOps(ctx)
     const nodes = [
-      makeWedge({ startAngle: 0, endAngle: Math.PI, style: { fill: "#e41a1c" } }),
-      makeWedge({ startAngle: Math.PI, endAngle: 2 * Math.PI, style: { fill: "#377eb8" } })
+      makeWedge({
+        startAngle: 0,
+        endAngle: Math.PI,
+        style: { fill: "#e41a1c" }
+      }),
+      makeWedge({
+        startAngle: Math.PI,
+        endAngle: 2 * Math.PI,
+        style: { fill: "#377eb8" }
+      })
     ]
     wedgeCanvasRenderer(ctx, nodes, makeScales(), makeLayout())
 
@@ -157,7 +190,7 @@ describe("wedgeCanvasRenderer", () => {
       cornerRadius: 14,
       roundedEnds: { start: true, end: true },
       _gradientBand: { colors: ["#ef4444", "#f59e0b", "#fbbf24", "#3b82f6"] },
-      style: { fill: "#ef4444" },  // fallback for renderers that ignore _gradientBand
+      style: { fill: "#ef4444" } // fallback for renderers that ignore _gradientBand
     })
     wedgeCanvasRenderer(ctx, [node], makeScales(), makeLayout())
 
@@ -180,7 +213,7 @@ describe("wedgeCanvasRenderer", () => {
       cornerRadius: 14,
       roundedEnds: { start: true, end: true },
       _gradientBand: { colors: ["#ef4444", "#3b82f6"] },
-      style: { fill: "#ef4444", stroke: "#000", strokeWidth: 2 },
+      style: { fill: "#ef4444", stroke: "#000", strokeWidth: 2 }
     })
     wedgeCanvasRenderer(ctx, [node], makeScales(), makeLayout())
     // `recordCanvasOps` replaces ctx.stroke with a non-spy wrapper, so
@@ -193,7 +226,7 @@ describe("wedgeCanvasRenderer", () => {
     const ctx = createMockCtx()
     const node = makeWedge({
       _gradientBand: { colors: ["#ef4444"] },
-      style: { fill: "#ef4444", stroke: "none" },
+      style: { fill: "#ef4444", stroke: "none" }
     })
     wedgeCanvasRenderer(ctx, [node], makeScales(), makeLayout())
     expect(ctx.stroke).not.toHaveBeenCalled()
@@ -211,7 +244,7 @@ describe("wedgeCanvasRenderer", () => {
       cornerRadius: 14,
       roundedEnds: { start: true, end: true },
       _gradientBand: { colors: [] },
-      style: { fill: "#deadbe" },
+      style: { fill: "#deadbe" }
     })
     wedgeCanvasRenderer(ctx, [node], makeScales(), makeLayout())
 

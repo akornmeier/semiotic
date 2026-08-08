@@ -206,7 +206,7 @@ function symbolPathString(symbolType: string | undefined, size: number, customPa
 function symbolRadius(size: number): number
 function thresholdBandsForReserve(levels?: ReserveLevels | undefined, options?: { field?: string; tightHatch?: HatchFill; tightFill?: string; watchFill?: string; comfortableFill?: string; } | undefined): StyleRule[]
 function tightestHours(reserves: readonly ReserveSnapshot[], n?: number | undefined): ReserveSnapshot[]
-function tokenLayer<D = unknown>({ input, encoding, options, }: TokenLayerConfig<D>): TokenLayerResult<D>
+function tokenLayer<D = unknown>({ input, encoding, options }: TokenLayerConfig<D>): TokenLayerResult<D>
 function tokenTaskIntentToCapabilityIntents(intent: TokenTaskIntent): TokenCapabilityIntent[]
 function unitize(value: number, options: UnitizeOptions): UnitizeResult
 function unitizeRange(value: number, rangeValue: number, options: UnitizeOptions): UnitizeRangeResult

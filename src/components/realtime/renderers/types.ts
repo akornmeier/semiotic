@@ -1,4 +1,12 @@
-import type { RealtimeScales, RealtimeLayout, LineStyle, RealtimeAccessors, BarStyle, WaterfallStyle, SwarmStyle } from "../types"
+import type {
+  RealtimeScales,
+  RealtimeLayout,
+  LineStyle,
+  RealtimeAccessors,
+  BarStyle,
+  WaterfallStyle,
+  SwarmStyle
+} from "../types"
 import type { Datum } from "../../charts/shared/datumTypes"
 
 export interface RendererOptions {

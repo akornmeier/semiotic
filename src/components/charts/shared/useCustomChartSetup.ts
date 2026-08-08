@@ -29,12 +29,16 @@ import type {
   SelectionConfig,
   LinkedHoverProp,
   MobileInteractionProp,
-  HoverHighlightMode,
+  HoverHighlightMode
 } from "./types"
 import type { MobileVisualizationContract } from "./auditMobileVisualization"
 import type { ResponsiveRule } from "./responsiveRules"
 import type { OnObservationCallback } from "../../store/ObservationStore"
-import { normalizePartialMargin, type PartialMargin, type MarginType } from "../../types/marginType"
+import {
+  normalizePartialMargin,
+  type PartialMargin,
+  type MarginType
+} from "../../types/marginType"
 import type { Datum } from "./datumTypes"
 import type { RealtimeFrameHandle } from "../../realtime/types"
 import { useFrameImperativeHandle } from "./useFrameImperativeHandle"
@@ -47,7 +51,9 @@ import type { LegendInteractionMode, LegendPosition } from "./useChartLegend"
  * number shorthand have to expand it themselves. Centralized here so
  * every custom-layout HOC normalizes consistently.
  */
-export function normalizeUserMargin(m: PartialMargin | undefined): Partial<MarginType> | undefined {
+export function normalizeUserMargin(
+  m: PartialMargin | undefined
+): Partial<MarginType> | undefined {
   return normalizePartialMargin(m)
 }
 
@@ -97,7 +103,7 @@ export function useCustomChartScaffold<TFrameHandle>(
   const frameRef = useRef<TFrameHandle | null>(null)
   useFrameImperativeHandle(options.imperativeRef, {
     variant: options.imperativeVariant,
-    frameRef: frameRef as RefObject<unknown>,
+    frameRef: frameRef as RefObject<unknown>
   })
 
   const resolved = useChartMode(options.mode, {
@@ -114,12 +120,12 @@ export function useCustomChartScaffold<TFrameHandle>(
     yLabel: options.yLabel,
     mobileInteraction: options.mobileInteraction,
     mobileSemantics: options.mobileSemantics,
-    responsiveRules: options.responsiveRules,
+    responsiveRules: options.responsiveRules
   })
 
   const normalizedMargin = useMemo(
     () => normalizeUserMargin(options.margin),
-    [options.margin],
+    [options.margin]
   )
 
   return { frameRef, resolved, normalizedMargin }
@@ -192,7 +198,8 @@ export function useCustomChartSetup<TFrameHandle>(
     selection: options.selection,
     linkedHover: options.linkedHover,
     hoverHighlight: options.hoverHighlight,
-    fallbackFields: typeof options.colorBy === "string" ? [options.colorBy] : [],
+    fallbackFields:
+      typeof options.colorBy === "string" ? [options.colorBy] : [],
     unwrapData: options.unwrapData,
     onObservation: options.onObservation,
     onClick: options.onClick,
@@ -208,13 +215,13 @@ export function useCustomChartSetup<TFrameHandle>(
     loadingContent: options.loadingContent,
     emptyContent: options.emptyContent,
     width: resolved.width,
-    height: resolved.height,
+    height: resolved.height
   })
 
   return {
     ...scaffold,
     safeData: setup.data,
     setup,
-    earlyReturn: setup.earlyReturn,
+    earlyReturn: setup.earlyReturn
   }
 }

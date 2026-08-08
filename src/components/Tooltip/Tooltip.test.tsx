@@ -9,7 +9,7 @@ import {
   markTooltipChrome,
   normalizeTooltip,
   resolveTooltipContent,
-  resolveMultiCapableTooltip,
+  resolveMultiCapableTooltip
 } from "./Tooltip"
 import { ThemeProvider } from "../ThemeProvider"
 import { buildDefaultTooltip } from "../charts/shared/tooltipUtils"
@@ -77,9 +77,7 @@ describe("Tooltip", () => {
   it("applies custom format to field values", () => {
     const tooltipFn = Tooltip({
       title: "category",
-      fields: [
-        { key: "y", label: "Price", format: (v) => `$${v}` }
-      ]
+      fields: [{ key: "y", label: "Price", format: (v) => `$${v}` }]
     })
     const { container } = render(<>{tooltipFn(sampleData)}</>)
 
@@ -166,7 +164,11 @@ describe("MultiLineTooltip", () => {
 
 describe("Tooltip with piece hover data", () => {
   // pieceHoverAnnotation passes { ...piece, ...piece.data } — fields at top level
-  const pieceHoverData = { category: "Product A", value: 45, subcategory: "Sales" }
+  const pieceHoverData = {
+    category: "Product A",
+    value: 45,
+    subcategory: "Sales"
+  }
 
   it("renders category and value from piece hover data", () => {
     const tooltipFn = Tooltip({ title: "category", fields: ["value"] })
@@ -177,7 +179,10 @@ describe("Tooltip with piece hover data", () => {
   })
 
   it("renders subcategory from piece hover data", () => {
-    const tooltipFn = Tooltip({ title: "subcategory", fields: ["category", "value"] })
+    const tooltipFn = Tooltip({
+      title: "subcategory",
+      fields: ["category", "value"]
+    })
     const { container } = render(<>{tooltipFn(pieceHoverData)}</>)
 
     expect(container.textContent).toContain("Sales")
@@ -227,21 +232,35 @@ describe("normalizeTooltip", () => {
 
   it("does not add a second chrome root around TooltipRoot content", () => {
     const wrapped = normalizeTooltip((d: Datum) => (
-      <TooltipRoot chrome="css" className="consumer-tooltip">{d.name}</TooltipRoot>
+      <TooltipRoot chrome="css" className="consumer-tooltip">
+        {d.name}
+      </TooltipRoot>
     )) as (d: Datum) => ReactElement
 
     const rendered = wrapped({ name: "Owned" })
     expect(rendered.type).toBe(TooltipRoot)
     const { container } = render(<>{rendered}</>)
     expect(container.querySelectorAll(".semiotic-tooltip")).toHaveLength(1)
-    expect(container.querySelector(".consumer-tooltip")?.textContent).toBe("Owned")
+    expect(container.querySelector(".consumer-tooltip")?.textContent).toBe(
+      "Owned"
+    )
   })
 
   it("respects wrapper components explicitly marked as chrome owners", () => {
-    const Owned = markTooltipChrome(function Owned({ label }: { label: string }) {
-      return <TooltipRoot chrome="css" className="owned-wrapper">{label}</TooltipRoot>
+    const Owned = markTooltipChrome(function Owned({
+      label
+    }: {
+      label: string
+    }) {
+      return (
+        <TooltipRoot chrome="css" className="owned-wrapper">
+          {label}
+        </TooltipRoot>
+      )
     })
-    const wrapped = normalizeTooltip(() => <Owned label="Wrapper" />) as (datum: Datum) => ReactElement
+    const wrapped = normalizeTooltip(() => <Owned label="Wrapper" />) as (
+      datum: Datum
+    ) => ReactElement
 
     const rendered = wrapped({})
     expect(rendered.type).toBe(Owned)
@@ -266,7 +285,7 @@ describe("normalizeTooltip", () => {
       data: { fieldName: "hello" },
       x: 10,
       y: 20,
-      __semioticHoverData: true,
+      __semioticHoverData: true
     }
     const rendered = wrapped(hoverData)
     expect(rendered).not.toBeNull()
@@ -280,7 +299,7 @@ describe("normalizeTooltip", () => {
       x: 10,
       y: 20,
       data: { fieldName: "nested value" },
-      fieldName: "top-level value",
+      fieldName: "top-level value"
     }
     const rendered = wrapped(rawDatum)
     expect(rendered).not.toBeNull()
@@ -295,7 +314,7 @@ describe("normalizeTooltip", () => {
       y: 20,
       data: "raw payload",
       category: "A",
-      label: "visible label",
+      label: "visible label"
     }
     const rendered = wrapped(rawDatum)
     expect(rendered).not.toBeNull()
@@ -307,12 +326,16 @@ describe("normalizeTooltip", () => {
     expect(configured).toBeTypeOf("function")
     const renderConfigured = configured as (datum: Datum) => React.ReactNode
     const raw = render(<>{renderConfigured({ label: "Alpha", value: 42 })}</>)
-    const wrapped = render(<>{renderConfigured({
-      __semioticHoverData: true,
-      data: { label: "Alpha", value: 42 },
-      x: 20,
-      y: 30,
-    })}</>)
+    const wrapped = render(
+      <>
+        {renderConfigured({
+          __semioticHoverData: true,
+          data: { label: "Alpha", value: 42 },
+          x: 20,
+          y: 30
+        })}
+      </>
+    )
 
     expect(raw.container.textContent).toBe(wrapped.container.textContent)
     expect(wrapped.container.textContent).toContain("Alpha")
@@ -341,8 +364,8 @@ describe("normalizeTooltip", () => {
         target: { id: "B", x0: 80, x1: 92, sourceLinks: [], targetLinks: [] },
         value: 5,
         sankeyWidth: 5,
-        data: { source: "A", target: "B", value: 5, flowType: "transition" },
-      },
+        data: { source: "A", target: "B", value: 5, flowType: "transition" }
+      }
     }
     const rendered = wrapped(hoverData)
     expect(rendered).not.toBeNull()
@@ -364,8 +387,8 @@ describe("normalizeTooltip", () => {
         value: 5,
         sourceLinks: [],
         targetLinks: [],
-        data: { id: "A", label: "Alpha", type: "Teacher" },
-      },
+        data: { id: "A", label: "Alpha", type: "Teacher" }
+      }
     }
     const rendered = wrapped(hoverData)
     expect(rendered).not.toBeNull()
@@ -380,7 +403,7 @@ describe("normalizeTooltip", () => {
       nodeOrEdge: "node",
       x: 10,
       y: 20,
-      data: { id: "A", x0: 0, x1: 12, value: 5 },
+      data: { id: "A", x0: 0, x1: 12, value: 5 }
     }
     const rendered = wrapped(hoverData)
     expect(rendered).not.toBeNull()
@@ -395,7 +418,7 @@ describe("normalizeTooltip", () => {
       nodeOrEdge: "node",
       x: 10,
       y: 20,
-      data: { id: "A", data: { nested: true } },
+      data: { id: "A", data: { nested: true } }
     }
     const rendered = wrapped(hoverData)
     expect(rendered).not.toBeNull()
@@ -408,11 +431,17 @@ describe("TooltipRoot", () => {
     const { container } = render(
       <>
         <TooltipRoot data-testid="default-root">Default</TooltipRoot>
-        <TooltipRoot data-testid="css-root" chrome="css" style={{ padding: 3 }}>CSS</TooltipRoot>
+        <TooltipRoot data-testid="css-root" chrome="css" style={{ padding: 3 }}>
+          CSS
+        </TooltipRoot>
       </>
     )
-    const defaultRoot = container.querySelector("[data-testid='default-root']") as HTMLElement
-    const cssRoot = container.querySelector("[data-testid='css-root']") as HTMLElement
+    const defaultRoot = container.querySelector(
+      "[data-testid='default-root']"
+    ) as HTMLElement
+    const cssRoot = container.querySelector(
+      "[data-testid='css-root']"
+    ) as HTMLElement
 
     expect(defaultRoot.dataset.semioticTooltipChrome).toBe("true")
     expect(defaultRoot.style.background).toContain("--semiotic-tooltip-bg")
@@ -429,8 +458,8 @@ describe("TooltipRoot", () => {
         text: "#f8f9f9",
         borderRadius: "2px",
         fontSize: "13px",
-        shadow: "none",
-      },
+        shadow: "none"
+      }
     }
     const { container } = render(
       <ThemeProvider theme={themed}>
@@ -440,8 +469,12 @@ describe("TooltipRoot", () => {
     const scope = container.firstChild as HTMLElement
     const root = container.querySelector(".semiotic-tooltip") as HTMLElement
 
-    expect(scope.style.getPropertyValue("--semiotic-tooltip-bg")).toBe("#17202a")
-    expect(scope.style.getPropertyValue("--semiotic-tooltip-text")).toBe("#f8f9f9")
+    expect(scope.style.getPropertyValue("--semiotic-tooltip-bg")).toBe(
+      "#17202a"
+    )
+    expect(scope.style.getPropertyValue("--semiotic-tooltip-text")).toBe(
+      "#f8f9f9"
+    )
     expect(root.style.background).toContain("--semiotic-tooltip-bg")
     expect(root.style.color).toContain("--semiotic-tooltip-text")
   })
@@ -452,18 +485,20 @@ describe("resolveTooltipContent", () => {
 
   it.each([
     [undefined, defaultContent],
-    [true, defaultContent],
+    [true, defaultContent]
   ])("uses the chart default for %s", (tooltip, expected) => {
-    expect(resolveTooltipContent({
-      tooltip,
-      defaultTooltipContent: defaultContent,
-    }).tooltipContent).toBe(expected)
+    expect(
+      resolveTooltipContent({
+        tooltip,
+        defaultTooltipContent: defaultContent
+      }).tooltipContent
+    ).toBe(expected)
   })
 
   it("suppresses content for false", () => {
     const { tooltipContent: resolved } = resolveTooltipContent({
       tooltip: false,
-      defaultTooltipContent: defaultContent,
+      defaultTooltipContent: defaultContent
     })
     expect(resolved({ data: { value: 1 } })).toBeNull()
   })
@@ -473,9 +508,14 @@ describe("resolveTooltipContent", () => {
     const { tooltipContent: resolved } = resolveTooltipContent({
       tooltip: legacy,
       defaultTooltipContent: defaultContent,
-      customFunctionContext: "hover",
+      customFunctionContext: "hover"
     })
-    const hover = { __semioticHoverData: true, data: { value: 4 }, x: 10, y: 20 }
+    const hover = {
+      __semioticHoverData: true,
+      data: { value: 4 },
+      x: 10,
+      y: 20
+    }
     resolved(hover)
     expect(legacy).toHaveBeenCalledWith(hover)
   })
@@ -486,9 +526,13 @@ describe("buildDefaultTooltip with title role", () => {
     const fn = buildDefaultTooltip([
       { label: "product", accessor: "product", role: "title" },
       { label: "share", accessor: "share", role: "x" },
-      { label: "growth", accessor: "growth", role: "y" },
+      { label: "growth", accessor: "growth", role: "y" }
     ])
-    const hoverData = { data: { product: "TurboEncabulator", share: 0.75, growth: 0.82 }, x: 0, y: 0 }
+    const hoverData = {
+      data: { product: "TurboEncabulator", share: 0.75, growth: 0.82 },
+      x: 0,
+      y: 0
+    }
     const { container } = render(<>{fn(hoverData)}</>)
 
     // Title should be bold
@@ -506,7 +550,7 @@ describe("buildDefaultTooltip with title role", () => {
   it("renders without title when no title role", () => {
     const fn = buildDefaultTooltip([
       { label: "x", accessor: "x", role: "x" },
-      { label: "y", accessor: "y", role: "y" },
+      { label: "y", accessor: "y", role: "y" }
     ])
     const hoverData = { data: { x: 1, y: 2 }, x: 0, y: 0 }
     const { container } = render(<>{fn(hoverData)}</>)
@@ -529,8 +573,8 @@ describe("MultiPointTooltip", () => {
       allSeries: [
         { group: "Revenue", value: 100, color: "red" },
         { group: "Cost", value: 60, color: "blue" },
-        { group: "Profit", value: 40, color: "green" },
-      ],
+        { group: "Profit", value: 40, color: "green" }
+      ]
     }
     const { container } = render(<>{fn(data)}</>)
 
@@ -548,8 +592,8 @@ describe("MultiPointTooltip", () => {
       time: 1,
       allSeries: [
         { group: "A", value: 10, color: "#ff0000" },
-        { group: "B", value: 20, color: "#0000ff" },
-      ],
+        { group: "B", value: 20, color: "#0000ff" }
+      ]
     }
     const { container } = render(<>{fn(data)}</>)
     const swatches = container.querySelectorAll("span[style*='border-radius']")
@@ -573,21 +617,31 @@ describe("MultiPointTooltip", () => {
     let seen: Record<string, unknown> | undefined
     const fn = normalizeTooltip((d) => {
       seen = d
-      return <div>{(d.allSeries as Array<{ group: string }>).map(s => s.group).join(",")}</div>
+      return (
+        <div>
+          {(d.allSeries as Array<{ group: string }>)
+            .map((s) => s.group)
+            .join(",")}
+        </div>
+      )
     })
     expect(typeof fn).toBe("function")
 
-    const { container } = render(<>{(fn as (d: Record<string, unknown>) => React.ReactNode)({
-      __semioticHoverData: true,
-      data: { time: 5, y: 10 },
-      x: 100,
-      y: 50,
-      xValue: 5,
-      allSeries: [
-        { group: "A", value: 10, color: "red" },
-        { group: "B", value: 20, color: "blue" },
-      ],
-    })}</>)
+    const { container } = render(
+      <>
+        {(fn as (d: Record<string, unknown>) => React.ReactNode)({
+          __semioticHoverData: true,
+          data: { time: 5, y: 10 },
+          x: 100,
+          y: 50,
+          xValue: 5,
+          allSeries: [
+            { group: "A", value: 10, color: "red" },
+            { group: "B", value: 20, color: "blue" }
+          ]
+        })}
+      </>
+    )
 
     expect(seen).toBeDefined()
     // The raw datum is still unwrapped as usual...
@@ -600,16 +654,23 @@ describe("MultiPointTooltip", () => {
 
   it("a real datum field wins over the cursor's xValue", () => {
     let seen: Record<string, unknown> | undefined
-    const fn = normalizeTooltip((d) => { seen = d; return <div>ok</div> })
-    render(<>{(fn as (d: Record<string, unknown>) => React.ReactNode)({
-      __semioticHoverData: true,
-      // A data row that legitimately carries its own `xValue` column.
-      data: { xValue: "from-data", y: 1 },
-      x: 10,
-      y: 20,
-      xValue: 999,
-      allSeries: [{ group: "A", value: 1, color: "red" }],
-    })}</>)
+    const fn = normalizeTooltip((d) => {
+      seen = d
+      return <div>ok</div>
+    })
+    render(
+      <>
+        {(fn as (d: Record<string, unknown>) => React.ReactNode)({
+          __semioticHoverData: true,
+          // A data row that legitimately carries its own `xValue` column.
+          data: { xValue: "from-data", y: 1 },
+          x: 10,
+          y: 20,
+          xValue: 999,
+          allSeries: [{ group: "A", value: 1, color: "red" }]
+        })}
+      </>
+    )
     expect(seen!.xValue).toBe("from-data")
     expect((seen!.allSeries as unknown[]).length).toBe(1)
   })
@@ -619,12 +680,18 @@ describe("MultiPointTooltip", () => {
     // Fallback: multi content so unsupported charts still get a multi-series tooltip.
     const result = normalizeTooltip("multi")
     expect(typeof result).toBe("function")
-    const { container } = render(<>{typeof result === "function" ? result({
-      __semioticHoverData: true,
-      data: { label: "Single geometry", value: 9 },
-      x: 10,
-      y: 20,
-    }) : null}</>)
+    const { container } = render(
+      <>
+        {typeof result === "function"
+          ? result({
+              __semioticHoverData: true,
+              data: { label: "Single geometry", value: 9 },
+              x: 10,
+              y: 20
+            })
+          : null}
+      </>
+    )
     expect(container.textContent).toContain("Single geometry")
     expect(container.textContent).toContain("9")
   })
@@ -632,12 +699,18 @@ describe("MultiPointTooltip", () => {
   it("uses the same useful single-datum fallback for an unsupported object multi request", () => {
     const result = normalizeTooltip({ mode: "multi" })
     expect(typeof result).toBe("function")
-    const { container } = render(<>{typeof result === "function" ? result({
-      __semioticHoverData: true,
-      data: { label: "Single geometry", value: 9 },
-      x: 10,
-      y: 20,
-    }) : null}</>)
+    const { container } = render(
+      <>
+        {typeof result === "function"
+          ? result({
+              __semioticHoverData: true,
+              data: { label: "Single geometry", value: 9 },
+              x: 10,
+              y: 20
+            })
+          : null}
+      </>
+    )
     expect(container.textContent).toContain("Single geometry")
     expect(container.textContent).toContain("9")
   })
@@ -647,14 +720,16 @@ describe("MultiPointTooltip", () => {
     circular.self = circular
     const fn = Tooltip({ fields: ["payload"] })
     expect(() => render(<>{fn({ payload: circular })}</>)).not.toThrow()
-    expect(render(<>{fn({ payload: circular })}</>).container.textContent).toContain("[Object]")
+    expect(
+      render(<>{fn({ payload: circular })}</>).container.textContent
+    ).toContain("[Object]")
   })
 
   it("resolveMultiCapableTooltip enables multi mode for the object form", () => {
     const { tooltipContent, tooltipMode } = resolveMultiCapableTooltip({
       tooltip: { mode: "multi" },
       defaultTooltipContent: () => null,
-      multiDefaultContent: MultiPointTooltip(),
+      multiDefaultContent: MultiPointTooltip()
     })
     expect(tooltipMode).toBe("multi")
     expect(typeof tooltipContent).toBe("function")
@@ -668,20 +743,24 @@ describe("MultiPointTooltip", () => {
         content: (d) => {
           seen = d
           return <div>custom</div>
-        },
+        }
       },
-      defaultTooltipContent: () => null,
+      defaultTooltipContent: () => null
     })
     expect(tooltipMode).toBe("multi")
 
-    render(<>{tooltipContent({
-      __semioticHoverData: true,
-      data: { time: 1, y: 2 },
-      x: 10,
-      y: 20,
-      xValue: 1,
-      allSeries: [{ group: "A", value: 2, color: "red" }],
-    })}</>)
+    render(
+      <>
+        {tooltipContent({
+          __semioticHoverData: true,
+          data: { time: 1, y: 2 },
+          x: 10,
+          y: 20,
+          xValue: 1,
+          allSeries: [{ group: "A", value: 2, color: "red" }]
+        })}
+      </>
+    )
     expect(seen!.allSeries).toHaveLength(1)
     expect(seen!.xValue).toBe(1)
   })
@@ -693,12 +772,21 @@ describe("MultiPointTooltip", () => {
       return "ok"
     })
 
-    render(<>{typeof fn === "function" ? fn({
-      __semioticHoverData: true,
-      data: [{ category: "A", value: 1 }, { category: "B", value: 2 }],
-      x: 0,
-      y: 0,
-    }) : null}</>)
+    render(
+      <>
+        {typeof fn === "function"
+          ? fn({
+              __semioticHoverData: true,
+              data: [
+                { category: "A", value: 1 },
+                { category: "B", value: 2 }
+              ],
+              x: 0,
+              y: 0
+            })
+          : null}
+      </>
+    )
 
     expect(received).toEqual({ category: "A", value: 1 })
   })

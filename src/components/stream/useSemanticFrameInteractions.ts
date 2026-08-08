@@ -45,37 +45,37 @@ export function useSemanticFrameInteractions<Hover extends HoverLike>({
   const needsHover = Boolean(customHoverBehaviorProp || onObservation)
   const needsClick = Boolean(customClickBehaviorProp || onObservation)
 
-  const customHoverBehavior = useCallback((
-    hover: Hover | null,
-    context?: SemanticInteractionContext
-  ) => {
-    customHoverBehaviorProp?.(hover, context)
-    emitHoverObservations({
-      onObservation,
-      datum: hover ? ((hover.data || hover) as Datum) : null,
-      x: hover?.x,
-      y: hover?.y,
-      chartType,
-      chartId,
-      context
-    })
-  }, [chartId, chartType, customHoverBehaviorProp, onObservation])
+  const customHoverBehavior = useCallback(
+    (hover: Hover | null, context?: SemanticInteractionContext) => {
+      customHoverBehaviorProp?.(hover, context)
+      emitHoverObservations({
+        onObservation,
+        datum: hover ? ((hover.data || hover) as Datum) : null,
+        x: hover?.x,
+        y: hover?.y,
+        chartType,
+        chartId,
+        context
+      })
+    },
+    [chartId, chartType, customHoverBehaviorProp, onObservation]
+  )
 
-  const customClickBehavior = useCallback((
-    hover: Hover | null,
-    context?: SemanticInteractionContext
-  ) => {
-    customClickBehaviorProp?.(hover, context)
-    emitClickObservations({
-      onObservation,
-      datum: hover ? ((hover.data || hover) as Datum) : null,
-      x: hover?.x,
-      y: hover?.y,
-      chartType,
-      chartId,
-      context
-    })
-  }, [chartId, chartType, customClickBehaviorProp, onObservation])
+  const customClickBehavior = useCallback(
+    (hover: Hover | null, context?: SemanticInteractionContext) => {
+      customClickBehaviorProp?.(hover, context)
+      emitClickObservations({
+        onObservation,
+        datum: hover ? ((hover.data || hover) as Datum) : null,
+        x: hover?.x,
+        y: hover?.y,
+        chartType,
+        chartId,
+        context
+      })
+    },
+    [chartId, chartType, customClickBehaviorProp, onObservation]
+  )
 
   return {
     customHoverBehavior: needsHover ? customHoverBehavior : undefined,

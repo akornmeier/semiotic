@@ -1,12 +1,9 @@
 import type { Datum } from "../charts/shared/datumTypes"
-import type {
-  NumericContracts,
-  NumericFieldContract,
-} from "./numericContracts"
+import type { NumericContracts, NumericFieldContract } from "./numericContracts"
 
 function nestedAccessor(
   field: NumericFieldContract,
-  props: Datum,
+  props: Datum
 ): string | undefined {
   const configured = field.nestedDataAccessorProp
     ? props[field.nestedDataAccessorProp]
@@ -20,7 +17,7 @@ function nestedAccessor(
 export function rowsForNumericField(
   field: NumericFieldContract,
   props: Datum,
-  data: ReadonlyArray<Datum> | undefined,
+  data: ReadonlyArray<Datum> | undefined
 ): { dataProp: string; rows: ReadonlyArray<Datum> } {
   const dataProp = field.dataProp ?? "data"
   const propRows = props[dataProp]
@@ -47,7 +44,7 @@ export function rowsForNumericField(
 export function explicitEmptyNumericSources(
   contracts: NumericContracts,
   props: Datum,
-  data: ReadonlyArray<Datum> | undefined,
+  data: ReadonlyArray<Datum> | undefined
 ): string[] {
   const sources = new Set<string>()
   for (const field of contracts.fields) {

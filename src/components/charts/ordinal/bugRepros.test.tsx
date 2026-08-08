@@ -16,19 +16,28 @@ let lastFrameProps = {} as CapturedOrdinalFrameProps
 vi.mock("../../stream/StreamOrdinalFrame", () => {
   return {
     __esModule: true,
-    default: React.forwardRef<Partial<StreamOrdinalFrameHandle>, CapturedOrdinalFrameProps>((props, _ref) => {
+    default: React.forwardRef<
+      Partial<StreamOrdinalFrameHandle>,
+      CapturedOrdinalFrameProps
+    >((props, _ref) => {
       lastFrameProps = props
-      return <div className="stream-ordinal-frame"><svg /></div>
+      return (
+        <div className="stream-ordinal-frame">
+          <svg />
+        </div>
+      )
     })
   }
 })
 
-beforeEach(() => { lastFrameProps = {} as CapturedOrdinalFrameProps })
+beforeEach(() => {
+  lastFrameProps = {} as CapturedOrdinalFrameProps
+})
 
 const barData = [
   { category: "A", value: 10 },
   { category: "B", value: 20 },
-  { category: "C", value: 15 },
+  { category: "C", value: 15 }
 ]
 
 // ── BR-1: ThemeProvider categorical colors should flow to data elements ──
@@ -36,21 +45,32 @@ const barData = [
 describe("BR-1: ThemeProvider categorical colors", () => {
   it("bar fill uses theme categorical[0] when no colorBy or colorScheme", () => {
     render(
-      <ThemeProvider theme={{
-        colors: {
-          categorical: ["#9E8FFF", "#FF6B6B", "#4ECDC4"],
-          primary: "#9E8FFF",
-          background: "#fff",
-          text: "#333",
-          textSecondary: "#666",
-          grid: "#e0e0e0",
-          border: "#ccc",
-          sequential: "blues",
-        },
-        typography: { fontFamily: "sans-serif", titleSize: 16, labelSize: 12, tickSize: 10 },
-        mode: "light",
-      }}>
-        <BarChart data={barData} categoryAccessor="category" valueAccessor="value" />
+      <ThemeProvider
+        theme={{
+          colors: {
+            categorical: ["#9E8FFF", "#FF6B6B", "#4ECDC4"],
+            primary: "#9E8FFF",
+            background: "#fff",
+            text: "#333",
+            textSecondary: "#666",
+            grid: "#e0e0e0",
+            border: "#ccc",
+            sequential: "blues"
+          },
+          typography: {
+            fontFamily: "sans-serif",
+            titleSize: 16,
+            labelSize: 12,
+            tickSize: 10
+          },
+          mode: "light"
+        }}
+      >
+        <BarChart
+          data={barData}
+          categoryAccessor="category"
+          valueAccessor="value"
+        />
       </ThemeProvider>
     )
 
@@ -113,7 +133,7 @@ describe("BR-3: Histogram shared bins", () => {
       // Category B: values 60-100
       { category: "B", value: 60 },
       { category: "B", value: 80 },
-      { category: "B", value: 100 },
+      { category: "B", value: 100 }
     ]
 
     render(

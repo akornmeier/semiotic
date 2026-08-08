@@ -1,7 +1,18 @@
 import * as React from "react"
 import Annotation from "../../Annotation"
 import { packEnclose } from "d3-hierarchy"
-import { area as d3Area, curveLinear, curveMonotoneX, curveMonotoneY, curveStep, curveStepAfter, curveStepBefore, curveBasis, curveCardinal, curveCatmullRom } from "d3-shape"
+import {
+  area as d3Area,
+  curveLinear,
+  curveMonotoneX,
+  curveMonotoneY,
+  curveStep,
+  curveStepAfter,
+  curveStepBefore,
+  curveBasis,
+  curveCardinal,
+  curveCatmullRom
+} from "d3-shape"
 import type { CurveFactory } from "d3-shape"
 import type { AnnotationContext } from "../../realtime/types"
 import type { CurveType } from "../../stream/types"
@@ -11,18 +22,36 @@ import {
   polynomialRegression,
   fitLinearForForecast,
   forecastIntervalStats,
-  confidenceZScore,
+  confidenceZScore
 } from "./leastSquaresRegression"
-import { resolveX, resolveY, resolveAnchoredPosition, isInBounds } from "./annotationResolvers"
+import {
+  resolveX,
+  resolveY,
+  resolveAnchoredPosition,
+  isInBounds
+} from "./annotationResolvers"
 import type { Datum } from "./datumTypes"
-import { applyAnnotationEmphasis, type AnnotationRenderPair } from "./annotationHierarchy"
+import {
+  applyAnnotationEmphasis,
+  type AnnotationRenderPair
+} from "./annotationHierarchy"
 import { getMinMax } from "./minMax"
-import { annotationActivationProps, type AnnotationActivationOptions } from "./annotationActivation"
-import { bandLabelY, thresholdLabelY, TOP_LABEL_BASELINE } from "./annotationLabelLayout"
+import {
+  annotationActivationProps,
+  type AnnotationActivationOptions
+} from "./annotationActivation"
+import {
+  bandLabelY,
+  thresholdLabelY,
+  TOP_LABEL_BASELINE
+} from "./annotationLabelLayout"
 import { AnnotationLabel } from "./AnnotationLabel"
 import { resolveSvgFill } from "./hatchFill"
 
-export { applyAnnotationEmphasis, type AnnotationRenderPair } from "./annotationHierarchy"
+export {
+  applyAnnotationEmphasis,
+  type AnnotationRenderPair
+} from "./annotationHierarchy"
 
 // `"natural"` is a valid CurveType but unsupported here — Partial<Record<...>>
 // keeps that an intentional omission rather than a required-but-missing key,
@@ -36,7 +65,7 @@ const CURVE_FACTORIES: Partial<Record<CurveType, CurveFactory>> = {
   stepBefore: curveStepBefore,
   basis: curveBasis,
   cardinal: curveCardinal,
-  catmullRom: curveCatmullRom,
+  catmullRom: curveCatmullRom
 }
 
 type AnnotationRule = (
@@ -69,7 +98,10 @@ export function renderAnnotationPass(
     let node: React.ReactNode
     if (userRule) {
       const userResult = userRule(annotation, i, context)
-      node = userResult !== null && userResult !== undefined ? userResult : defaultRule(annotation, i, context)
+      node =
+        userResult !== null && userResult !== undefined
+          ? userResult
+          : defaultRule(annotation, i, context)
     } else {
       node = defaultRule(annotation, i, context)
     }
@@ -103,7 +135,8 @@ export function createDefaultAnnotationRules(
         if (!pos) return null
         const { x: px, y: py } = pos
         if (!isInBounds(px, py, context)) return null
-        const renderedType = ann.type === "callout" ? "callout-circle" : ann.type
+        const renderedType =
+          ann.type === "callout" ? "callout-circle" : ann.type
         const subject =
           renderedType === "callout-circle"
             ? { radius: ann.radius ?? 12, radiusPadding: ann.radiusPadding }
@@ -145,9 +178,10 @@ export function createDefaultAnnotationRules(
         // `resolveX` itself so non-threshold annotations (label, widget,
         // text) don't accidentally interpret a payload `value` field as a
         // coordinate.
-        const px = ann.value != null
-          ? resolveX({ ...ann, x: ann.value }, context)
-          : resolveX(ann, context)
+        const px =
+          ann.value != null
+            ? resolveX({ ...ann, x: ann.value }, context)
+            : resolveX(ann, context)
         if (px == null) return null
         const color = ann.color || "#f97316"
         const labelPos = ann.labelPosition || "top"
@@ -200,9 +234,10 @@ export function createDefaultAnnotationRules(
         // Standardize on `value` for threshold annotations (see x-threshold
         // comment). Falls through to legacy `y` so existing annotations
         // continue to render.
-        const py = ann.value != null
-          ? resolveY({ ...ann, y: ann.value }, context)
-          : resolveY(ann, context)
+        const py =
+          ann.value != null
+            ? resolveY({ ...ann, y: ann.value }, context)
+            : resolveY(ann, context)
         if (py == null) return null
         const color = ann.color || "#f97316"
         const labelPos = ann.labelPosition || "right"
@@ -358,13 +393,12 @@ export function createDefaultAnnotationRules(
               const px = resolveX(d, context)
               const py = resolveY(d, context)
               if (px == null || py == null) return null
-              const r = typeof ann.r === "function" ? ann.r(d) : (ann.r || 6)
-              const style = typeof ann.style === "function"
-                ? ann.style(d)
-                : (ann.style || defaultStyle)
-              return (
-                <circle key={`hl-${i}`} cx={px} cy={py} r={r} {...style} />
-              )
+              const r = typeof ann.r === "function" ? ann.r(d) : ann.r || 6
+              const style =
+                typeof ann.style === "function"
+                  ? ann.style(d)
+                  : ann.style || defaultStyle
+              return <circle key={`hl-${i}`} cx={px} cy={py} r={r} {...style} />
             })}
           </g>
         )
@@ -475,14 +509,15 @@ export function createDefaultAnnotationRules(
         const scaleY = context.scales?.y ?? context.scales?.value
         if (!scaleX || !scaleY) return null
 
-        const interpolateBandScale = (bandScale: (k: string) => number) => (idx: number) => {
-          const i0 = Math.max(0, Math.floor(idx))
-          const i1 = Math.min(categoryNames.length - 1, i0 + 1)
-          const t = idx - i0
-          const p0 = bandScale(categoryNames[i0])
-          const p1 = bandScale(categoryNames[i1])
-          return p0 + (p1 - p0) * t
-        }
+        const interpolateBandScale =
+          (bandScale: (k: string) => number) => (idx: number) => {
+            const i0 = Math.max(0, Math.floor(idx))
+            const i1 = Math.min(categoryNames.length - 1, i0 + 1)
+            const t = idx - i0
+            const p0 = bandScale(categoryNames[i0])
+            const p1 = bandScale(categoryNames[i1])
+            return p0 + (p1 - p0) * t
+          }
 
         // Build (xPixel, yPixel) projector for regression output.
         // The cast through `unknown` is intentional: ordinal frames
@@ -502,7 +537,10 @@ export function createDefaultAnnotationRules(
         //   `categoryIndex`).
         const sxAny = scaleX as (key: string | number | Date) => number
         const syAny = scaleY as (key: string | number | Date) => number
-        let project: (regressionX: number, regressionY: number) => [number, number]
+        let project: (
+          regressionX: number,
+          regressionY: number
+        ) => [number, number]
         if (isOrdinal) {
           if (isHoriz) {
             // regressionX = categoryIndex → through band-scale (y axis)
@@ -551,12 +589,7 @@ export function createDefaultAnnotationRules(
               strokeDasharray={ann.strokeDasharray || "6,3"}
             />
             {ann.label && (
-              <text
-                x={labelPx + 4}
-                y={labelPy - 4}
-                fill={color}
-                fontSize={11}
-              >
+              <text x={labelPx + 4} y={labelPy - 4} fill={color} fontSize={11}>
                 {ann.label}
               </text>
             )}
@@ -573,9 +606,14 @@ export function createDefaultAnnotationRules(
         const y0Value = ann.y0 ?? yDomain?.[0]
         const y1Value = ann.y1 ?? yDomain?.[1]
         const y0px = y0Value != null && scaleY ? scaleY(y0Value) : 0
-        const y1px = y1Value != null && scaleY ? scaleY(y1Value) : (context.height || 0)
+        const y1px =
+          y1Value != null && scaleY ? scaleY(y1Value) : context.height || 0
         // Region fill may be a declarative HatchFill → inline <pattern>.
-        const bandFill = resolveSvgFill(ann.fill, `ann-${index}`, "var(--semiotic-primary, #6366f1)")
+        const bandFill = resolveSvgFill(
+          ann.fill,
+          `ann-${index}`,
+          "var(--semiotic-primary, #6366f1)"
+        )
         return (
           <g key={`ann-${index}`} opacity={ann.opacity}>
             {bandFill.def && <defs>{bandFill.def}</defs>}
@@ -614,7 +652,11 @@ export function createDefaultAnnotationRules(
         const x0px = x0Value != null && scaleX ? scaleX(x0Value) : null
         const x1px = x1Value != null && scaleX ? scaleX(x1Value) : null
         if (x0px == null || x1px == null) return null
-        const xBandFill = resolveSvgFill(ann.fill || ann.color, `ann-${index}`, "var(--semiotic-primary, #6366f1)")
+        const xBandFill = resolveSvgFill(
+          ann.fill || ann.color,
+          `ann-${index}`,
+          "var(--semiotic-primary, #6366f1)"
+        )
         return (
           <g key={`ann-${index}`} opacity={ann.opacity}>
             {xBandFill.def && <defs>{xBandFill.def}</defs>}
@@ -666,7 +708,9 @@ export function createDefaultAnnotationRules(
         if (bounded.length < 2) return null
 
         // Build envelope area using d3-shape area generator with curve interpolation
-        const curveFn = CURVE_FACTORIES[(context.curve || "linear") as CurveType] || curveLinear
+        const curveFn =
+          CURVE_FACTORIES[(context.curve || "linear") as CurveType] ||
+          curveLinear
         const envelopeArea = d3Area<Datum>()
           .x((d) => scaleX(d[xAcc]))
           .y0((d) => scaleY(d[lowerAcc]))
@@ -792,7 +836,10 @@ export function createDefaultAnnotationRules(
 
         const points: [number, number][] = data
           .map((d) => [d[xAcc], d[yAcc]] as [number, number])
-          .filter((p) => p[0] != null && p[1] != null && isFinite(p[0]) && isFinite(p[1]))
+          .filter(
+            (p) =>
+              p[0] != null && p[1] != null && isFinite(p[0]) && isFinite(p[1])
+          )
           .sort((a, b) => a[0] - b[0])
         if (points.length < 3) return null
 
@@ -830,10 +877,18 @@ export function createDefaultAnnotationRules(
         }
 
         // Compute upper/lower bounds for forecast region
-        const envelopePoints: { x: number; yCenter: number; yUpper: number; yLower: number }[] = []
+        const envelopePoints: {
+          x: number
+          yCenter: number
+          yUpper: number
+          yLower: number
+        }[] = []
         for (const x of forecastXs) {
           const yCenter = predict(x)
-          const predInterval = se * Math.sqrt(1 + 1 / n + (ssX > 0 ? (x - meanX) ** 2 / ssX : 0)) * z
+          const predInterval =
+            se *
+            Math.sqrt(1 + 1 / n + (ssX > 0 ? (x - meanX) ** 2 / ssX : 0)) *
+            z
           envelopePoints.push({
             x,
             yCenter,
@@ -882,7 +937,9 @@ export function createDefaultAnnotationRules(
             {ann.label && envelopePoints.length > 0 && (
               <text
                 x={scaleX(envelopePoints[envelopePoints.length - 1].x) + 4}
-                y={scaleY(envelopePoints[envelopePoints.length - 1].yCenter) - 4}
+                y={
+                  scaleY(envelopePoints[envelopePoints.length - 1].yCenter) - 4
+                }
                 fill={strokeColor}
                 fontSize={11}
               >
@@ -917,7 +974,10 @@ export function createDefaultAnnotationRules(
 
         // Default content: info emoji
         const content = ann.content ?? (
-          <span style={{ fontSize: 18, cursor: "default" }} title={ann.label || "Info"}>
+          <span
+            style={{ fontSize: 18, cursor: "default" }}
+            title={ann.label || "Info"}
+          >
             {"ℹ️"}
           </span>
         )
@@ -938,7 +998,7 @@ export function createDefaultAnnotationRules(
                 height: widgetHeight,
                 display: "flex",
                 alignItems: "center",
-                justifyContent: "center",
+                justifyContent: "center"
               }}
             >
               {content}
@@ -977,7 +1037,11 @@ export function createDefaultAnnotationRules(
           return React.cloneElement(textEl, { key: `ann-text-${index}` })
         }
         return (
-          <g key={`ann-text-${index}`} opacity={ann.opacity} strokeDasharray={ann.strokeDasharray}>
+          <g
+            key={`ann-text-${index}`}
+            opacity={ann.opacity}
+            strokeDasharray={ann.strokeDasharray}
+          >
             <line
               x1={px}
               y1={py}
@@ -988,7 +1052,10 @@ export function createDefaultAnnotationRules(
               strokeOpacity={0.5}
               style={{ pointerEvents: "none" }}
             />
-            {React.cloneElement(textEl, { opacity: undefined, strokeDasharray: undefined })}
+            {React.cloneElement(textEl, {
+              opacity: undefined,
+              strokeDasharray: undefined
+            })}
           </g>
         )
       }
@@ -1012,9 +1079,11 @@ export function createDefaultAnnotationRules(
         const altScale = context.scales?.y
         const scale = isBandScale(rawO)
           ? rawO
-          : isBandScale(oScale) ? oScale
-          : isBandScale(altScale) ? altScale
-          : null
+          : isBandScale(oScale)
+            ? oScale
+            : isBandScale(altScale)
+              ? altScale
+              : null
         if (!scale) return null
 
         const pos = scale(String(catValue))
@@ -1033,24 +1102,50 @@ export function createDefaultAnnotationRules(
         if (isVertical) {
           return (
             <g key={`ann-${index}`}>
-              <rect x={pos} y={0} width={bandwidth} height={context.height || 0}
-                    fill={color} fillOpacity={opacity} />
+              <rect
+                x={pos}
+                y={0}
+                width={bandwidth}
+                height={context.height || 0}
+                fill={color}
+                fillOpacity={opacity}
+              />
               {label && (
-                <AnnotationLabel x={pos + bandwidth / 2} y={TOP_LABEL_BASELINE} textAnchor="middle"
-                      fill={color} fontSize={12} fontWeight="bold" text={label}
-                      background={ann.labelBackground ?? "none"} />
+                <AnnotationLabel
+                  x={pos + bandwidth / 2}
+                  y={TOP_LABEL_BASELINE}
+                  textAnchor="middle"
+                  fill={color}
+                  fontSize={12}
+                  fontWeight="bold"
+                  text={label}
+                  background={ann.labelBackground ?? "none"}
+                />
               )}
             </g>
           )
         } else {
           return (
             <g key={`ann-${index}`}>
-              <rect x={0} y={pos} width={context.width || 0} height={bandwidth}
-                    fill={color} fillOpacity={opacity} />
+              <rect
+                x={0}
+                y={pos}
+                width={context.width || 0}
+                height={bandwidth}
+                fill={color}
+                fillOpacity={opacity}
+              />
               {label && (
-                <AnnotationLabel x={12} y={pos + bandwidth / 2} dominantBaseline="middle"
-                      fill={color} fontSize={12} fontWeight="bold" text={label}
-                      background={ann.labelBackground ?? "none"} />
+                <AnnotationLabel
+                  x={12}
+                  y={pos + bandwidth / 2}
+                  dominantBaseline="middle"
+                  fill={color}
+                  fontSize={12}
+                  fontWeight="bold"
+                  text={label}
+                  background={ann.labelBackground ?? "none"}
+                />
               )}
             </g>
           )

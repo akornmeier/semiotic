@@ -36,14 +36,15 @@ export function mergeData<T extends Datum>(
     type NestedValue = string | number | boolean | object | null | undefined
     let val: NestedValue = feature
     for (const part of parts) {
-      val = val !== null && typeof val === "object"
-        ? (val as Record<string, NestedValue>)[part]
-        : undefined
+      val =
+        val !== null && typeof val === "object"
+          ? (val as Record<string, NestedValue>)[part]
+          : undefined
     }
     return String(val ?? "")
   }
 
-  return features.map(feature => {
+  return features.map((feature) => {
     const key = getFeatureKey(feature)
     const match = lookup.get(key)
     if (!match) return feature

@@ -10,11 +10,13 @@ import {
   renderStaticGradientLegend,
   measureStaticLegend,
   measureStaticLegendGroups,
-  extractCategories,
+  extractCategories
 } from "./staticLegend"
 import { LIGHT_THEME, DARK_THEME } from "../store/ThemeStore"
 
-function renderLegendString(config: Parameters<typeof renderStaticLegend>[0]): string {
+function renderLegendString(
+  config: Parameters<typeof renderStaticLegend>[0]
+): string {
   const node = renderStaticLegend(config)
   if (!node) return ""
   return ReactDOMServer.renderToStaticMarkup(<svg>{node}</svg>)
@@ -26,7 +28,7 @@ describe("renderStaticLegend", () => {
     theme: LIGHT_THEME,
     totalWidth: 600,
     totalHeight: 400,
-    margin: { top: 20, right: 20, bottom: 30, left: 40 },
+    margin: { top: 20, right: 20, bottom: 30, left: 40 }
   }
 
   it("returns null for empty categories", () => {
@@ -61,7 +63,7 @@ describe("renderStaticLegend", () => {
   it("uses custom colorScheme array", () => {
     const svg = renderLegendString({
       ...baseConfig,
-      colorScheme: ["#ff0000", "#00ff00", "#0000ff"],
+      colorScheme: ["#ff0000", "#00ff00", "#0000ff"]
     })
     expect(svg).toContain("#ff0000")
     expect(svg).toContain("#00ff00")
@@ -71,7 +73,7 @@ describe("renderStaticLegend", () => {
   it("positions legend on the right by default", () => {
     const svg = renderLegendString({
       ...baseConfig,
-      margin: { ...baseConfig.margin, right: 100 },
+      margin: { ...baseConfig.margin, right: 100 }
     })
     // Right position aligns 10px after chart content: totalWidth - margin.right + 10 = 510
     expect(svg).toContain("translate(510,")
@@ -92,7 +94,7 @@ describe("renderStaticLegend", () => {
     const svg = renderLegendString({
       ...baseConfig,
       position: "left",
-      margin: { ...baseConfig.margin, left: 100 },
+      margin: { ...baseConfig.margin, left: 100 }
     })
     expect(svg).toContain("translate(-10,")
   })
@@ -101,7 +103,7 @@ describe("renderStaticLegend", () => {
     const svg = renderLegendString({
       ...baseConfig,
       margin: { ...baseConfig.margin, right: 140 },
-      legendDistance: 24,
+      legendDistance: 24
     })
     expect(svg).toContain("translate(484,")
   })
@@ -110,13 +112,13 @@ describe("renderStaticLegend", () => {
     const right = renderLegendString({
       ...baseConfig,
       margin: { ...baseConfig.margin, right: 180 },
-      legendLayout: { sideGutter: 70 },
+      legendLayout: { sideGutter: 70 }
     })
     const left = renderLegendString({
       ...baseConfig,
       position: "left",
       margin: { ...baseConfig.margin, left: 180 },
-      legendLayout: { sideGutter: 70 },
+      legendLayout: { sideGutter: 70 }
     })
 
     expect(right).toContain("translate(500,")
@@ -131,11 +133,11 @@ describe("renderStaticLegend", () => {
         typography: {
           ...LIGHT_THEME.typography,
           tickSize: 10,
-          legendSize: 20,
-        },
-      },
+          legendSize: 20
+        }
+      }
     })
-    expect(compact).toContain("font-size=\"20\"")
+    expect(compact).toContain('font-size="20"')
   })
 
   it("reports actual horizontal width when a single item exceeds maxWidth", () => {
@@ -143,7 +145,7 @@ describe("renderStaticLegend", () => {
       ...baseConfig,
       position: "top",
       categories: ["A very long category name"],
-      legendLayout: { maxWidth: 24 },
+      legendLayout: { maxWidth: 24 }
     })
 
     expect(metrics.width).toBeGreaterThan(24)
@@ -156,7 +158,7 @@ describe("renderStaticLegend", () => {
     expect(matches).toBeTruthy()
     // Multiple different x translations for horizontal items
     if (matches) {
-      const xValues = matches.map(m => parseInt(m.replace("translate(", "")))
+      const xValues = matches.map((m) => parseInt(m.replace("translate(", "")))
       const unique = new Set(xValues)
       expect(unique.size).toBeGreaterThan(1)
     }
@@ -169,24 +171,25 @@ describe("renderStaticLegendGroups", () => {
     totalWidth: 600,
     totalHeight: 400,
     margin: { top: 20, right: 20, bottom: 30, left: 80 },
-    legendGroups: [{
-      label: "Group A",
-      type: "line" as const,
-      styleFn: () => ({ stroke: "#e41a1c" }),
-      items: [
-        { label: "Alpha" },
-        { label: "Beta" },
-      ],
-    }],
+    legendGroups: [
+      {
+        label: "Group A",
+        type: "line" as const,
+        styleFn: () => ({ stroke: "#e41a1c" }),
+        items: [{ label: "Alpha" }, { label: "Beta" }]
+      }
+    ]
   }
 
   it("includes group labels in measurement and output", () => {
     const grouped = measureStaticLegendGroups(baseConfig)
     const flat = measureStaticLegend({
       ...baseConfig,
-      categories: ["Alpha", "Beta"],
+      categories: ["Alpha", "Beta"]
     })
-    const svg = ReactDOMServer.renderToStaticMarkup(<svg>{renderStaticLegendGroups(baseConfig)}</svg>)
+    const svg = ReactDOMServer.renderToStaticMarkup(
+      <svg>{renderStaticLegendGroups(baseConfig)}</svg>
+    )
 
     expect(grouped.height).toBeGreaterThan(flat.height)
     expect(svg).toContain(">Group A<")
@@ -196,10 +199,12 @@ describe("renderStaticLegendGroups", () => {
     const grouped = measureStaticLegendGroups({
       ...baseConfig,
       position: "top",
-      legendGroups: [{
-        ...baseConfig.legendGroups[0],
-        label: "Long Rotated Group Label",
-      }],
+      legendGroups: [
+        {
+          ...baseConfig.legendGroups[0],
+          label: "Long Rotated Group Label"
+        }
+      ]
     })
 
     expect(grouped.height).toBeGreaterThan(60)
@@ -217,8 +222,8 @@ describe("renderStaticLegendGroups", () => {
       theme: DARK_THEME,
       legendGroups: [
         baseConfig.legendGroups[0],
-        { ...baseConfig.legendGroups[0], label: "Group B" },
-      ],
+        { ...baseConfig.legendGroups[0], label: "Group B" }
+      ]
     })
     const svg = ReactDOMServer.renderToStaticMarkup(<svg>{node}</svg>)
     expect(svg).toContain('y1="29" x2="100" y2="29" stroke="gray"')
@@ -239,12 +244,14 @@ describe("renderStaticGradientLegend", () => {
       idPrefix: "chart-2",
       gradient: {
         domain: [0, 1],
-        colorFn: (value) => value > 0.5 ? "#08519c" : "#deebf7",
-      },
+        colorFn: (value) => (value > 0.5 ? "#08519c" : "#deebf7")
+      }
     })
     const svg = ReactDOMServer.renderToStaticMarkup(<svg>{node}</svg>)
     expect(svg).toContain('id="chart-2-semiotic-static-gradient-legend"')
-    expect(svg).toContain('fill="url(#chart-2-semiotic-static-gradient-legend)"')
+    expect(svg).toContain(
+      'fill="url(#chart-2-semiotic-static-gradient-legend)"'
+    )
   })
 })
 
@@ -261,13 +268,17 @@ describe("extractCategories", () => {
     const data = [
       { category: "A", value: 1 },
       { category: "B", value: 2 },
-      { category: "A", value: 3 },
+      { category: "A", value: 3 }
     ]
     expect(extractCategories(data, "category")).toEqual(["A", "B"])
   })
 
   it("extracts unique categories with function accessor", () => {
-    const data = [{ x: 1, group: "X" }, { x: 2, group: "Y" }, { x: 3, group: "X" }]
+    const data = [
+      { x: 1, group: "X" },
+      { x: 2, group: "Y" },
+      { x: 3, group: "X" }
+    ]
     expect(extractCategories(data, (d) => d.group)).toEqual(["X", "Y"])
   })
 

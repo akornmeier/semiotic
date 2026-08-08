@@ -61,7 +61,11 @@ import {
   defaultCrucibleTooltipContent,
   resolveCrucibleBodyStyle
 } from "./crucibleChrome"
-import { crucibleBodySemanticItem, drawCrucibleBody, drawCrucibleBonds } from "./crucibleBodyRenderers"
+import {
+  crucibleBodySemanticItem,
+  drawCrucibleBody,
+  drawCrucibleBonds
+} from "./crucibleBodyRenderers"
 import {
   boundedCruciblePlaybackRate,
   crucibleColorForKey,
@@ -74,10 +78,7 @@ import type {
   CrucibleChartHandle,
   CrucibleChartProps
 } from "./crucibleChartProps"
-import type {
-  CrucibleBodyDatum,
-  CrucibleProjectionSpec
-} from "./crucibleTypes"
+import type { CrucibleBodyDatum, CrucibleProjectionSpec } from "./crucibleTypes"
 
 // Public pure API (also consumed by SSR, evidence, and focused tests).
 export * from "./crucibleTypes"
@@ -699,7 +700,10 @@ export const CrucibleChart = forwardRef(function CrucibleChart<
       if (!wrapped?.__crucible) return "var(--semiotic-primary, #b8792d)"
       if (wrapped.kind === "product") {
         const product = runtimeRef.current.state.products[wrapped.semanticId]
-        return product?.color ?? crucibleColorForKey(product?.id ?? wrapped.semanticId)
+        return (
+          product?.color ??
+          crucibleColorForKey(product?.id ?? wrapped.semanticId)
+        )
       }
       const component = runtimeRef.current.state.components[wrapped.semanticId]
       if (!component) return "var(--semiotic-primary, #356b63)"

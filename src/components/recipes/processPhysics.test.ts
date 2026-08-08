@@ -80,7 +80,10 @@ describe("processStageLayout", () => {
     expect(layout.regionEffects[0].damping).toBeCloseTo(0.24 * 0.36, 5)
 
     // Pinch is narrower than the ends.
-    const midTop = layout.boundaryY((layout.centerLeft + layout.centerRight) / 2, "top")
+    const midTop = layout.boundaryY(
+      (layout.centerLeft + layout.centerRight) / 2,
+      "top"
+    )
     const leftTop = layout.boundaryY(layout.left + 10, "top")
     expect(midTop).toBeGreaterThan(leftTop)
   })
@@ -202,11 +205,7 @@ describe("processStageLayout", () => {
       width: 800,
       height: 400,
       shape: "bowtie",
-      stages: [
-        { id: "left" },
-        { id: "center" },
-        { id: "right" }
-      ]
+      stages: [{ id: "left" }, { id: "center" }, { id: "right" }]
     })
     let i = 0
     const random = () => {
@@ -274,7 +273,16 @@ describe("processStageLayout", () => {
 
 describe("process region factories", () => {
   it("stamps primitive metadata on route, pressure, portal, absorb, and capacity regions", () => {
-    expect(routeSurfaceRegion({ id: "r", x: 10, y: 20, width: 100, height: 50, force: 14 }).attributes).toMatchObject({
+    expect(
+      routeSurfaceRegion({
+        id: "r",
+        x: 10,
+        y: 20,
+        width: 100,
+        height: 50,
+        force: 14
+      }).attributes
+    ).toMatchObject({
       primitive: "routeSurface"
     })
     expect(

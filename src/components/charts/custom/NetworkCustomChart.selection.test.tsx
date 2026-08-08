@@ -2,7 +2,10 @@ import { vi, describe, it, expect, beforeEach, afterEach } from "vitest"
 import React, { useEffect } from "react"
 import { render, waitFor } from "@testing-library/react"
 import { NetworkCustomChart } from "./NetworkCustomChart"
-import type { NetworkCustomLayout, NetworkLayoutSelection } from "../../stream/networkCustomLayout"
+import type {
+  NetworkCustomLayout,
+  NetworkLayoutSelection
+} from "../../stream/networkCustomLayout"
 import { LinkedCharts } from "../../LinkedCharts"
 import { useSelection } from "../../store/useSelection"
 import { TooltipProvider } from "../../store/TooltipStore"
@@ -19,14 +22,27 @@ vi.mock("../../stream/StreamNetworkFrame", () => ({
   __esModule: true,
   default: React.forwardRef((props: Record<string, unknown>, _ref: unknown) => {
     lastProps = props as typeof lastProps
-    return <div className="stream-network-frame"><canvas /><svg /></div>
-  }),
+    return (
+      <div className="stream-network-frame">
+        <canvas />
+        <svg />
+      </div>
+    )
+  })
 }))
 
 const trivialLayout: NetworkCustomLayout = (ctx) => ({
-  sceneNodes: ctx.nodes.map((n, i) => ({ type: "circle" as const, cx: i * 10, cy: 0, r: 4, style: {}, datum: n, id: n.id })),
+  sceneNodes: ctx.nodes.map((n, i) => ({
+    type: "circle" as const,
+    cx: i * 10,
+    cy: 0,
+    r: 4,
+    style: {},
+    datum: n,
+    id: n.id
+  })),
   sceneEdges: [],
-  labels: [],
+  labels: []
 })
 
 describe("NetworkCustomChart — selection / LinkedCharts wiring", () => {
@@ -58,7 +74,11 @@ describe("NetworkCustomChart — selection / LinkedCharts wiring", () => {
   it("does not wire hover/click behaviors when nothing consumes them", () => {
     render(
       <TooltipProvider>
-        <NetworkCustomChart nodes={[{ id: "a" }]} edges={[]} layout={trivialLayout} />
+        <NetworkCustomChart
+          nodes={[{ id: "a" }]}
+          edges={[]}
+          layout={trivialLayout}
+        />
       </TooltipProvider>
     )
     expect(lastProps!.customHoverBehavior).toBeUndefined()
@@ -78,7 +98,12 @@ describe("NetworkCustomChart — selection / LinkedCharts wiring", () => {
       <TooltipProvider>
         <LinkedCharts>
           <Emitter />
-          <NetworkCustomChart nodes={[{ id: "a" }, { id: "b" }]} edges={[]} layout={trivialLayout} selection={{ name: "s" }} />
+          <NetworkCustomChart
+            nodes={[{ id: "a" }, { id: "b" }]}
+            edges={[]}
+            layout={trivialLayout}
+            selection={{ name: "s" }}
+          />
         </LinkedCharts>
       </TooltipProvider>
     )

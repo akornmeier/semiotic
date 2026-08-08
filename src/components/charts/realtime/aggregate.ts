@@ -14,7 +14,7 @@ import {
   bandBounds,
   type WindowType,
   type AggregateStat,
-  type AggregateBand,
+  type AggregateBand
 } from "../../realtime/WindowAccumulator"
 import { parseWindowDuration } from "../../realtime/parseWindowDuration"
 import type { Datum } from "../shared/datumTypes"
@@ -62,7 +62,9 @@ export const AGG_END = "__aggEnd"
  * Returns `null` when the window width is unparseable, so the caller can
  * skip aggregation rather than bucket on a zero-width window.
  */
-export function createAccumulator(config: AggregateConfig): WindowAccumulator | null {
+export function createAccumulator(
+  config: AggregateConfig
+): WindowAccumulator | null {
   const window = config.window ?? "tumbling"
   // For session windows, `gap` is the meaningful width; `size` is unused
   // by the accumulator but still required by its config shape.
@@ -80,7 +82,7 @@ export function createAccumulator(config: AggregateConfig): WindowAccumulator | 
     size: sizeMs,
     hop: hopMs ?? undefined,
     gap: gapMs ?? undefined,
-    retain: config.retain,
+    retain: config.retain
   })
 }
 
@@ -98,14 +100,14 @@ export function aggregatedRows(
   const band: AggregateBand = config.band ?? "none"
   const sigma = config.sigma ?? 1
 
-  return acc.emit().map(w => {
+  return acc.emit().map((w) => {
     const row: Datum = {
       [AGG_TIME]: (w.start + w.end) / 2,
       [AGG_VALUE]: statValue(w, stat),
       [AGG_COUNT]: w.count,
       [AGG_PARTIAL]: w.partial,
       [AGG_START]: w.start,
-      [AGG_END]: w.end,
+      [AGG_END]: w.end
     }
     const bounds = bandBounds(w, band, stat, sigma)
     if (bounds) {

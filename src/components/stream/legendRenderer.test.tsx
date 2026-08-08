@@ -3,12 +3,14 @@ import * as ReactDOMServer from "react-dom/server"
 import { renderLegendFromConfig } from "./legendRenderer"
 
 const legend = {
-  legendGroups: [{
-    label: "",
-    styleFn: () => ({ fill: "#555" }),
-    items: [{ label: "A" }],
-  }],
-  legendDistance: 20,
+  legendGroups: [
+    {
+      label: "",
+      styleFn: () => ({ fill: "#555" }),
+      items: [{ label: "A" }]
+    }
+  ],
+  legendDistance: 20
 }
 
 function render(position: "right" | "left" | "top" | "bottom") {
@@ -19,9 +21,9 @@ function render(position: "right" | "left" | "top" | "bottom") {
         legendPosition: position,
         totalWidth: 500,
         totalHeight: 300,
-        margin: { top: 60, right: 140, bottom: 70, left: 150 },
+        margin: { top: 60, right: 140, bottom: 70, left: 150 }
       })}
-    </svg>,
+    </svg>
   )
 }
 
@@ -48,12 +50,14 @@ describe("renderLegendFromConfig sideGutter", () => {
             legendLayout: { sideGutter: 60 },
             totalWidth: 500,
             totalHeight: 300,
-            margin: { top: 60, right: 180, bottom: 70, left: 180 },
+            margin: { top: 60, right: 180, bottom: 70, left: 180 }
           })}
-        </svg>,
+        </svg>
       )
 
-    expect(renderWithGutter("right")).toContain('transform="translate(400, 60)"')
+    expect(renderWithGutter("right")).toContain(
+      'transform="translate(400, 60)"'
+    )
     expect(renderWithGutter("left")).toContain('transform="translate(0, 60)"')
   })
 })

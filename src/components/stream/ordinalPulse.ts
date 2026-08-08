@@ -22,7 +22,12 @@ export function applyOrdinalPulse(
   let changed = false
 
   for (const node of nodes) {
-    if (node.type === "connector" || node.type === "violin" || node.type === "boxplot") continue
+    if (
+      node.type === "connector" ||
+      node.type === "violin" ||
+      node.type === "boxplot"
+    )
+      continue
 
     if (node.type === "wedge") {
       const category = node.category
@@ -31,7 +36,10 @@ export function applyOrdinalPulse(
       for (const index of getCategoryIndices(category) ?? []) {
         const insertedAt = timestampBuffer.get(index)
         if (insertedAt != null) {
-          intensity = Math.max(intensity, computePulseIntensity(pulse, insertedAt, now))
+          intensity = Math.max(
+            intensity,
+            computePulseIntensity(pulse, insertedAt, now)
+          )
         }
       }
       changed = setPulseState(node, intensity, pulseColor) || changed
@@ -42,7 +50,8 @@ export function applyOrdinalPulse(
     const index = datumIndex.get(node.datum)
     if (index == null) continue
     const insertedAt = timestampBuffer.get(index)
-    const intensity = insertedAt == null ? 0 : computePulseIntensity(pulse, insertedAt, now)
+    const intensity =
+      insertedAt == null ? 0 : computePulseIntensity(pulse, insertedAt, now)
     changed = setPulseState(node, intensity, pulseColor, glowRadius) || changed
   }
 

@@ -25,8 +25,14 @@ import type { StreamScales } from "./types"
 // exist; the jagged baseline path itself is computed from `width` /
 // `height` and doesn't read tick values.
 function makeStubScales(): StreamScales {
-  const x = Object.assign((v: number) => v, { ticks: () => [0, 50, 100], domain: () => [0, 100] })
-  const y = Object.assign((v: number) => v, { ticks: () => [4000, 5000], domain: () => [4000, 5000] })
+  const x = Object.assign((v: number) => v, {
+    ticks: () => [0, 50, 100],
+    domain: () => [0, 100]
+  })
+  const y = Object.assign((v: number) => v, {
+    ticks: () => [4000, 5000],
+    domain: () => [4000, 5000]
+  })
   return { x, y } as unknown as StreamScales
 }
 
@@ -35,7 +41,7 @@ const baseProps = {
   height: 200,
   totalWidth: 360,
   totalHeight: 240,
-  margin: { top: 10, right: 20, bottom: 30, left: 40 },
+  margin: { top: 10, right: 20, bottom: 30, left: 40 }
 }
 
 describe("jaggedBase rendering", () => {
@@ -50,9 +56,9 @@ describe("jaggedBase rendering", () => {
         showAxes={true}
         axes={[
           { orient: "left", baseline: false, jaggedBase: true },
-          { orient: "bottom" },
+          { orient: "bottom" }
         ]}
-      />,
+      />
     )
     // The jagged baseline is emitted as a `<path>` with a multi-segment
     // `d` attribute. Plain straight baselines use `<line>` elements, so
@@ -66,7 +72,8 @@ describe("jaggedBase rendering", () => {
     // width=300 we expect ~37 teeth ≈ 75 line commands. A regression
     // that emitted a single straight path would have only one or two L
     // commands.
-    const lCommandCount = (paths[0].getAttribute("d") ?? "").split("L").length - 1
+    const lCommandCount =
+      (paths[0].getAttribute("d") ?? "").split("L").length - 1
     expect(lCommandCount).toBeGreaterThan(20)
   })
 
@@ -80,11 +87,8 @@ describe("jaggedBase rendering", () => {
         {...baseProps}
         scales={makeStubScales()}
         showAxes={true}
-        axes={[
-          { orient: "left" },
-          { orient: "bottom" },
-        ]}
-      />,
+        axes={[{ orient: "left" }, { orient: "bottom" }]}
+      />
     )
     expect(container.querySelectorAll("path").length).toBe(0)
     // Both standard baselines should be present as straight lines.
@@ -106,9 +110,9 @@ describe("jaggedBase rendering", () => {
         showAxes={true}
         axes={[
           { orient: "left", baseline: false, jaggedBase: true },
-          { orient: "bottom" },
+          { orient: "bottom" }
         ]}
-      />,
+      />
     )
     expect(container.querySelectorAll("path").length).toBeGreaterThan(0)
   })
@@ -124,9 +128,9 @@ describe("jaggedBase rendering", () => {
         showAxes={true}
         axes={[
           { orient: "left", baseline: false, jaggedBase: true },
-          { orient: "bottom" },
+          { orient: "bottom" }
         ]}
-      />,
+      />
     )
     expect(container.querySelectorAll("path").length).toBeGreaterThan(0)
   })
@@ -149,9 +153,9 @@ describe("jaggedBase rendering", () => {
         underlayRendered={true}
         axes={[
           { orient: "left", baseline: false, jaggedBase: true },
-          { orient: "bottom" },
+          { orient: "bottom" }
         ]}
-      />,
+      />
     )
     expect(container.querySelectorAll("path").length).toBeGreaterThan(0)
   })
@@ -169,11 +173,8 @@ describe("jaggedBase rendering", () => {
         showAxes={true}
         showGrid={true}
         underlayRendered={true}
-        axes={[
-          { orient: "left" },
-          { orient: "bottom" },
-        ]}
-      />,
+        axes={[{ orient: "left" }, { orient: "bottom" }]}
+      />
     )
     // Grid + baseline + ticks all use `<line>`. We need at minimum
     // the two baseline lines (X + Y) plus the grid lines and tick
@@ -200,9 +201,9 @@ describe("jaggedBase rendering", () => {
         canvasObscuresUnderlay={false}
         axes={[
           { orient: "left", baseline: false, jaggedBase: true },
-          { orient: "bottom" },
+          { orient: "bottom" }
         ]}
-      />,
+      />
     )
     // The overlay must emit zero `<path>` elements in this state —
     // the underlay still renders the jagged baseline.
@@ -219,11 +220,8 @@ describe("jaggedBase rendering", () => {
         showGrid={true}
         underlayRendered={true}
         canvasObscuresUnderlay={false}
-        axes={[
-          { orient: "left" },
-          { orient: "bottom" },
-        ]}
-      />,
+        axes={[{ orient: "left" }, { orient: "bottom" }]}
+      />
     )
     // Tick marks (5px notch lines from each tick) should still
     // render — they're painted at the tick position regardless of

@@ -85,7 +85,7 @@ export type FieldBand = "narrow" | "typical" | "wide"
 export const DEFAULT_SCALE_THRESHOLDS = {
   rows: { tiny: 3, small: 25, medium: 250, large: 5000 },
   cardinality: { low: 7, medium: 25 },
-  fields: { narrow: 3, typical: 10 },
+  fields: { narrow: 3, typical: 10 }
 } as const
 
 export interface ScaleThresholds {
@@ -208,15 +208,24 @@ const BAND_ORDER: ScaleBand[] = ["tiny", "small", "medium", "large", "huge"]
 function resolveThresholds(thresholds?: ScaleThresholds) {
   return {
     rows: { ...DEFAULT_SCALE_THRESHOLDS.rows, ...(thresholds?.rows ?? {}) },
-    cardinality: { ...DEFAULT_SCALE_THRESHOLDS.cardinality, ...(thresholds?.cardinality ?? {}) },
-    fields: { ...DEFAULT_SCALE_THRESHOLDS.fields, ...(thresholds?.fields ?? {}) },
+    cardinality: {
+      ...DEFAULT_SCALE_THRESHOLDS.cardinality,
+      ...(thresholds?.cardinality ?? {})
+    },
+    fields: {
+      ...DEFAULT_SCALE_THRESHOLDS.fields,
+      ...(thresholds?.fields ?? {})
+    }
   }
 }
 
 /**
  * Classify a row count into a ScaleBand using the profile's thresholds (or defaults).
  */
-export function classifyRowBand(rows: number, scale?: DataScaleProfile): ScaleBand {
+export function classifyRowBand(
+  rows: number,
+  scale?: DataScaleProfile
+): ScaleBand {
   if (!Number.isFinite(rows) || rows < 0) return "tiny"
   const t = resolveThresholds(scale?.thresholds).rows
   if (rows <= t.tiny) return "tiny"
@@ -231,7 +240,7 @@ export function classifyRowBand(rows: number, scale?: DataScaleProfile): ScaleBa
  */
 export function classifyCardinalityBand(
   count: number,
-  scale?: DataScaleProfile,
+  scale?: DataScaleProfile
 ): CardinalityBand {
   if (!Number.isFinite(count) || count < 0) return "low"
   const t = resolveThresholds(scale?.thresholds).cardinality
@@ -243,7 +252,10 @@ export function classifyCardinalityBand(
 /**
  * Classify field count.
  */
-export function classifyFieldBand(count: number, scale?: DataScaleProfile): FieldBand {
+export function classifyFieldBand(
+  count: number,
+  scale?: DataScaleProfile
+): FieldBand {
   if (!Number.isFinite(count) || count < 0) return "narrow"
   const t = resolveThresholds(scale?.thresholds).fields
   if (count <= t.narrow) return "narrow"
@@ -270,18 +282,23 @@ export function compareBands(a: ScaleBand, b: ScaleBand): number {
 export function resolveRowsToNumber(
   declared: number | ScaleBand | undefined,
   measuredRows: number,
-  scale?: DataScaleProfile,
+  scale?: DataScaleProfile
 ): number {
   if (typeof declared === "number" && Number.isFinite(declared)) return declared
   if (declared !== undefined) {
     // Band → representative midpoint
     const t = resolveThresholds(scale?.thresholds).rows
     switch (declared) {
-      case "tiny": return Math.max(1, Math.floor(t.tiny / 2))
-      case "small": return Math.floor((t.tiny + t.small) / 2)
-      case "medium": return Math.floor((t.small + t.medium) / 2)
-      case "large": return Math.floor((t.medium + t.large) / 2)
-      case "huge": return Math.floor(t.large * 2)
+      case "tiny":
+        return Math.max(1, Math.floor(t.tiny / 2))
+      case "small":
+        return Math.floor((t.tiny + t.small) / 2)
+      case "medium":
+        return Math.floor((t.small + t.medium) / 2)
+      case "large":
+        return Math.floor((t.medium + t.large) / 2)
+      case "huge":
+        return Math.floor(t.large * 2)
     }
   }
   return measuredRows
@@ -293,15 +310,18 @@ export function resolveRowsToNumber(
 export function resolveCardinalityToNumber(
   declared: number | CardinalityBand | undefined,
   measured: number | undefined,
-  scale?: DataScaleProfile,
+  scale?: DataScaleProfile
 ): number | undefined {
   if (typeof declared === "number" && Number.isFinite(declared)) return declared
   if (declared !== undefined) {
     const t = resolveThresholds(scale?.thresholds).cardinality
     switch (declared) {
-      case "low": return Math.max(1, Math.floor(t.low / 2))
-      case "medium": return Math.floor((t.low + t.medium) / 2)
-      case "high": return Math.floor(t.medium * 2)
+      case "low":
+        return Math.max(1, Math.floor(t.low / 2))
+      case "medium":
+        return Math.floor((t.low + t.medium) / 2)
+      case "high":
+        return Math.floor(t.medium * 2)
     }
   }
   return measured
@@ -342,7 +362,7 @@ export interface EffectiveScale {
  */
 export function computeEffectiveScale(
   profile: ChartDataProfile,
-  scale?: DataScaleProfile,
+  scale?: DataScaleProfile
 ): EffectiveScale {
   const measuredRows = profile.rowCount ?? 0
   const declaredRows = scale?.rows
@@ -351,23 +371,27 @@ export function computeEffectiveScale(
 
   const measuredFields = Object.keys(profile.fields ?? {}).length
   const declaredFields = scale?.fields
-  const fields = typeof declaredFields === "number"
-    ? declaredFields
-    : typeof declaredFields === "string"
-      ? resolveFieldBandToNumber(declaredFields, scale)
-      : measuredFields
+  const fields =
+    typeof declaredFields === "number"
+      ? declaredFields
+      : typeof declaredFields === "string"
+        ? resolveFieldBandToNumber(declaredFields, scale)
+        : measuredFields
   const fieldBand = classifyFieldBand(fields, scale)
 
   // Cardinality: prefer per-field declared on the *primary category field*; fall
   // back to typical declared, then to measured categoryCount.
   const primaryCat = profile.primary.category
-  const perFieldDeclared = primaryCat ? scale?.cardinality?.[primaryCat] : undefined
+  const perFieldDeclared = primaryCat
+    ? scale?.cardinality?.[primaryCat]
+    : undefined
   const typical = resolveCardinalityToNumber(
     perFieldDeclared ?? scale?.typicalCardinality,
     profile.categoryCount,
-    scale,
+    scale
   )
-  const cardinalityBand = typical !== undefined ? classifyCardinalityBand(typical, scale) : undefined
+  const cardinalityBand =
+    typical !== undefined ? classifyCardinalityBand(typical, scale) : undefined
 
   return {
     rows,
@@ -377,16 +401,22 @@ export function computeEffectiveScale(
     typicalCardinality: typical,
     cardinalityBand,
     growth: scale?.growth ?? "static",
-    rowsSource: declaredRows !== undefined ? "declared" : "measured",
+    rowsSource: declaredRows !== undefined ? "declared" : "measured"
   }
 }
 
-function resolveFieldBandToNumber(band: FieldBand, scale?: DataScaleProfile): number {
+function resolveFieldBandToNumber(
+  band: FieldBand,
+  scale?: DataScaleProfile
+): number {
   const t = resolveThresholds(scale?.thresholds).fields
   switch (band) {
-    case "narrow": return Math.max(1, Math.floor(t.narrow / 2))
-    case "typical": return Math.floor((t.narrow + t.typical) / 2)
-    case "wide": return Math.floor(t.typical * 2)
+    case "narrow":
+      return Math.max(1, Math.floor(t.narrow / 2))
+    case "typical":
+      return Math.floor((t.narrow + t.typical) / 2)
+    case "wide":
+      return Math.floor(t.typical * 2)
   }
 }
 
@@ -432,7 +462,7 @@ export function applyScaleBias(
   profile: ChartDataProfile,
   effectiveScale: EffectiveScale,
   scale: DataScaleProfile | undefined,
-  quality: DataQualityProfile | undefined,
+  quality: DataQualityProfile | undefined
 ): ScaleBiasResult {
   const reasons: string[] = []
   const caveats: string[] = []
@@ -443,7 +473,10 @@ export function applyScaleBias(
   if (capability.scaleFit) {
     const fit = capability.scaleFit(profile, effectiveScale, scale)
     if (fit) {
-      const clamped = Math.max(-SCALE_BIAS_MAX, Math.min(SCALE_BIAS_MAX, fit.delta ?? 0))
+      const clamped = Math.max(
+        -SCALE_BIAS_MAX,
+        Math.min(SCALE_BIAS_MAX, fit.delta ?? 0)
+      )
       delta += clamped
       if (fit.reason) reasons.push(fit.reason)
       if (fit.caveats) for (const c of fit.caveats) caveats.push(c)
@@ -453,12 +486,21 @@ export function applyScaleBias(
   // 2. Org per-chart preference.
   const pref = scale?.charts?.[capability.component]
   if (pref) {
-    if (pref.minBand && compareBands(effectiveScale.rowBand, pref.minBand) < 0) {
+    if (
+      pref.minBand &&
+      compareBands(effectiveScale.rowBand, pref.minBand) < 0
+    ) {
       excluded = true
-    } else if (pref.maxBand && compareBands(effectiveScale.rowBand, pref.maxBand) > 0) {
+    } else if (
+      pref.maxBand &&
+      compareBands(effectiveScale.rowBand, pref.maxBand) > 0
+    ) {
       excluded = true
     } else if (typeof pref.bias === "number") {
-      const clamped = Math.max(-PREFERENCE_BIAS_MAX, Math.min(PREFERENCE_BIAS_MAX, pref.bias))
+      const clamped = Math.max(
+        -PREFERENCE_BIAS_MAX,
+        Math.min(PREFERENCE_BIAS_MAX, pref.bias)
+      )
       delta += clamped
       if (pref.reason) {
         const prefix = scale?.name ? `${scale.name}: ` : ""
@@ -475,7 +517,10 @@ export function applyScaleBias(
   if (quality && capability.qualityFit) {
     const fit = capability.qualityFit(profile, quality)
     if (fit) {
-      const clamped = Math.max(-QUALITY_BIAS_MAX, Math.min(QUALITY_BIAS_MAX, fit.delta ?? 0))
+      const clamped = Math.max(
+        -QUALITY_BIAS_MAX,
+        Math.min(QUALITY_BIAS_MAX, fit.delta ?? 0)
+      )
       delta += clamped
       if (fit.reason) reasons.push(fit.reason)
       if (fit.caveats) for (const c of fit.caveats) caveats.push(c)
@@ -487,7 +532,9 @@ export function applyScaleBias(
     if (yField) {
       const c = pickFieldNumber(quality.completeness, yField)
       if (c !== undefined && c < 0.85) {
-        caveats.push(`${yField} is only ${Math.round(c * 100)}% complete — expect gaps`)
+        caveats.push(
+          `${yField} is only ${Math.round(c * 100)}% complete — expect gaps`
+        )
       }
     }
   }
@@ -497,7 +544,7 @@ export function applyScaleBias(
 
 function pickFieldNumber(
   source: Partial<Record<string, number>> | number | undefined,
-  field: string,
+  field: string
 ): number | undefined {
   if (source === undefined) return undefined
   if (typeof source === "number") return source
@@ -535,7 +582,7 @@ export interface ScaleHintInput {
 export type ScaleFitFn = (
   profile: ChartDataProfile,
   effective: EffectiveScale,
-  scale: DataScaleProfile | undefined,
+  scale: DataScaleProfile | undefined
 ) => ScaleFitResult | null
 
 export interface ScaleFitResult {
@@ -546,7 +593,7 @@ export interface ScaleFitResult {
 
 export type QualityFitFn = (
   profile: ChartDataProfile,
-  quality: DataQualityProfile,
+  quality: DataQualityProfile
 ) => ScaleFitResult | null
 
 /**
@@ -570,15 +617,23 @@ export function scaleHints(hint: ScaleHintInput): ScaleFitFn {
         // Below sweet spot: linear penalty proportional to how far we are
         const distance = lo === 0 ? 1 : (lo - effective.rows) / lo
         delta -= Math.min(SCALE_BIAS_MAX, distance * 0.8)
-        if (hint.rows.caveatBelow !== undefined && effective.rows <= hint.rows.caveatBelow) {
+        if (
+          hint.rows.caveatBelow !== undefined &&
+          effective.rows <= hint.rows.caveatBelow
+        ) {
           caveats.push(`only ${effective.rows} rows — chart may feel sparse`)
         }
       } else {
         // Above sweet spot: linear penalty proportional to how far past
         const distance = hi === 0 ? 1 : (effective.rows - hi) / hi
         delta -= Math.min(SCALE_BIAS_MAX, distance * 0.4)
-        if (hint.rows.caveatAbove !== undefined && effective.rows >= hint.rows.caveatAbove) {
-          caveats.push(`${effective.rows} rows is past this chart's comfortable density`)
+        if (
+          hint.rows.caveatAbove !== undefined &&
+          effective.rows >= hint.rows.caveatAbove
+        ) {
+          caveats.push(
+            `${effective.rows} rows is past this chart's comfortable density`
+          )
         }
       }
     }
@@ -591,7 +646,10 @@ export function scaleHints(hint: ScaleHintInput): ScaleFitFn {
       } else if (card > hi) {
         const distance = hi === 0 ? 1 : (card - hi) / hi
         delta -= Math.min(SCALE_BIAS_MAX, distance * 0.5)
-        if (hint.cardinality.caveatAbove !== undefined && card >= hint.cardinality.caveatAbove) {
+        if (
+          hint.cardinality.caveatAbove !== undefined &&
+          card >= hint.cardinality.caveatAbove
+        ) {
           caveats.push(`${card} distinct categories may overwhelm this chart`)
         }
       }

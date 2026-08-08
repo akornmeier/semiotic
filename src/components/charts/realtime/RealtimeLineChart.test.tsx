@@ -1,4 +1,3 @@
-
 import React from "react"
 import { render, act } from "@testing-library/react"
 import { RealtimeLineChart } from "./RealtimeLineChart"
@@ -7,8 +6,12 @@ import { setupCanvasMock } from "../../../test-utils/canvasMock"
 
 describe("RealtimeLineChart", () => {
   let cleanup: () => void
-  beforeEach(() => { cleanup = setupCanvasMock() })
-  afterEach(() => { cleanup() })
+  beforeEach(() => {
+    cleanup = setupCanvasMock()
+  })
+  afterEach(() => {
+    cleanup()
+  })
 
   it("renders a canvas-based frame", () => {
     const { container } = render(
@@ -42,8 +45,12 @@ describe("RealtimeLineChart", () => {
         <RealtimeLineChart ref={ref} timeAccessor="t" valueAccessor="v" />
       </TooltipProvider>
     )
-    act(() => { ref.current!.push({ t: 1, v: 10 }) })
-    act(() => { ref.current!.push({ t: 2, v: 20 }) })
+    act(() => {
+      ref.current!.push({ t: 1, v: 10 })
+    })
+    act(() => {
+      ref.current!.push({ t: 2, v: 20 })
+    })
     const data = ref.current!.getData()
     expect(data.length).toBe(2)
   })
@@ -55,8 +62,12 @@ describe("RealtimeLineChart", () => {
         <RealtimeLineChart ref={ref} timeAccessor="t" valueAccessor="v" />
       </TooltipProvider>
     )
-    act(() => { ref.current!.push({ t: 1, v: 10 }) })
-    act(() => { ref.current!.clear() })
+    act(() => {
+      ref.current!.push({ t: 1, v: 10 })
+    })
+    act(() => {
+      ref.current!.clear()
+    })
     expect(ref.current!.getData().length).toBe(0)
   })
 
@@ -108,7 +119,11 @@ describe("RealtimeLineChart", () => {
     ]
     const { container } = render(
       <TooltipProvider>
-        <RealtimeLineChart data={data} timeAccessor="time" valueAccessor="value" />
+        <RealtimeLineChart
+          data={data}
+          timeAccessor="time"
+          valueAccessor="value"
+        />
       </TooltipProvider>
     )
     expect(container.querySelector(".stream-xy-frame")).toBeTruthy()

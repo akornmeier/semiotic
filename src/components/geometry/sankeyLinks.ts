@@ -349,7 +349,7 @@ export const areaLink = (d) => {
     tTop: d.y1 - hw,
     tBot: d.y1 + hw,
     cp1X: horizontalXi(curvature),
-    cp2X: horizontalXi(1 - curvature),
+    cp2X: horizontalXi(1 - curvature)
   })
   return pathD
 }
@@ -374,8 +374,14 @@ export function circularAreaLink(link) {
 
     // Stub length: 1/3 of the gap between source right edge and next column
     // (or a fixed reasonable length)
-    const stubLen = Math.max(15, Math.min(40, (cpd.rightFullExtent - sx) * 0.33))
-    const stubLenT = Math.max(15, Math.min(40, (tx - cpd.leftFullExtent) * 0.33))
+    const stubLen = Math.max(
+      15,
+      Math.min(40, (cpd.rightFullExtent - sx) * 0.33)
+    )
+    const stubLenT = Math.max(
+      15,
+      Math.min(40, (tx - cpd.leftFullExtent) * 0.33)
+    )
 
     // Outbound stub (source side) — rectangle fading out
     const outbound =

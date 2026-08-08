@@ -2,9 +2,21 @@
 import type { Datum } from "../shared/datumTypes"
 import { filterSparseArray } from "../shared/sparseArray"
 import * as React from "react"
-import { useMemo, useRef, useState, useEffect, useCallback, forwardRef } from "react"
+import {
+  useMemo,
+  useRef,
+  useState,
+  useEffect,
+  useCallback,
+  forwardRef
+} from "react"
 import StreamGeoFrame from "../../stream/StreamGeoFrame"
-import type { StreamGeoFrameProps, StreamGeoFrameHandle, ProjectionProp, DistanceCartogramConfig } from "../../stream/geoTypes"
+import type {
+  StreamGeoFrameProps,
+  StreamGeoFrameHandle,
+  ProjectionProp,
+  DistanceCartogramConfig
+} from "../../stream/geoTypes"
 import type { BaseChartProps, ChartAccessor } from "../shared/types"
 import { normalizeTooltip, type TooltipProp } from "../../Tooltip/Tooltip"
 import { getColor } from "../shared/colorUtils"
@@ -12,7 +24,11 @@ import { useChartMode, DEFAULT_COLOR } from "../shared/hooks"
 import { resolveAxisFreeMarginDefaults } from "../shared/chartMode"
 import type { LegendPosition } from "../shared/hooks"
 import { mergeShapeStyle } from "../shared/mergeShapeStyle"
-import { composeStyleRules, makeNodeRuleContext, type StyleRule } from "../shared/styleRules"
+import {
+  composeStyleRules,
+  makeNodeRuleContext,
+  type StyleRule
+} from "../shared/styleRules"
 
 import { SafeRender, warnMissingField } from "../shared/withChartWrapper"
 import { wrapStyleWithSelection } from "../shared/selectionUtils"
@@ -22,11 +38,18 @@ import { useChartSetup } from "../shared/useChartSetup"
 import { buildCustomBehaviorProps } from "../shared/streamPropsHelpers"
 import { useFrameImperativeHandle } from "../shared/useFrameImperativeHandle"
 
-export interface DistanceCartogramProps<TDatum extends Datum = Datum> extends BaseChartProps {
+export interface DistanceCartogramProps<
+  TDatum extends Datum = Datum
+> extends BaseChartProps {
   /** Point data with geographic coordinates */
   points?: TDatum[]
   /** Route/edge data with source/target fields */
-  lines?: Array<{ source: string; target: string; coordinates?: Datum[] } & Record<string, unknown>>
+  lines?: Array<
+    { source: string; target: string; coordinates?: Datum[] } & Record<
+      string,
+      unknown
+    >
+  >
   /** Longitude accessor @default "lon" */
   xAccessor?: ChartAccessor<TDatum, number>
   /** Latitude accessor @default "lat" */
@@ -101,7 +124,13 @@ export interface DistanceCartogramProps<TDatum extends Datum = Datum> extends Ba
   /** Show numeric labels on distance rings. Defaults to false in context and sparkline modes. */
   showRingLabels?: boolean
   /** Ring / strip-tick style overrides */
-  ringStyle?: { stroke?: string; strokeWidth?: number; strokeDasharray?: string; labelColor?: string; labelSize?: number }
+  ringStyle?: {
+    stroke?: string
+    strokeWidth?: number
+    strokeDasharray?: string
+    labelColor?: string
+    labelSize?: number
+  }
   /** Show north indicator arrow. Defaults to true, or false in sparkline mode. */
   showNorth?: boolean
   /** Label for cost units shown on rings (e.g. "hrs", "km") */
@@ -181,7 +210,9 @@ export interface DistanceCartogramProps<TDatum extends Datum = Datum> extends Ba
  * />
  * ```
  */
-export const DistanceCartogram = forwardRef(function DistanceCartogram<TDatum extends Datum = Datum>(props: DistanceCartogramProps<TDatum>, ref: React.Ref<RealtimeFrameHandle>) {
+export const DistanceCartogram = forwardRef(function DistanceCartogram<
+  TDatum extends Datum = Datum
+>(props: DistanceCartogramProps<TDatum>, ref: React.Ref<RealtimeFrameHandle>) {
   const resolved = useChartMode(props.mode, {
     width: props.width,
     height: props.height,
@@ -192,10 +223,10 @@ export const DistanceCartogram = forwardRef(function DistanceCartogram<TDatum ex
     description: props.description,
     accessibleTable: props.accessibleTable,
     summary: props.summary,
-      mobileInteraction: props.mobileInteraction,
+    mobileInteraction: props.mobileInteraction,
     mobileSemantics: props.mobileSemantics,
-    responsiveRules: props.responsiveRules,
-})
+    responsiveRules: props.responsiveRules
+  })
 
   const {
     points,
@@ -244,7 +275,7 @@ export const DistanceCartogram = forwardRef(function DistanceCartogram<TDatum ex
     frameProps = {},
     stroke,
     strokeWidth,
-    opacity,
+    opacity
   } = props
 
   const isSparkline = resolved.mode === "sparkline"
@@ -256,8 +287,10 @@ export const DistanceCartogram = forwardRef(function DistanceCartogram<TDatum ex
   // Strip labels are rarely useful at sparkline height; keep ring labels off
   // for compact modes and always off for strip unless the author opts in.
   const showRingLabels =
-    showRingLabelsProp ?? (cartogramLayoutMode === "strip" ? false : !resolved.compactMode)
-  const showNorth = showNorthProp ?? (cartogramLayoutMode === "strip" ? false : !isSparkline)
+    showRingLabelsProp ??
+    (cartogramLayoutMode === "strip" ? false : !resolved.compactMode)
+  const showNorth =
+    showNorthProp ?? (cartogramLayoutMode === "strip" ? false : !isSparkline)
 
   // Tile maps default to zoomable; non-tile maps default to not zoomable
   const zoomable = zoomableProp ?? (tileURL ? true : false)
@@ -291,7 +324,7 @@ export const DistanceCartogram = forwardRef(function DistanceCartogram<TDatum ex
     emptyContent,
     width: resolved.width,
     height: resolved.height,
-    hasTitle: !!resolved.title,
+    hasTitle: !!resolved.title
   })
 
   const pointStyleFn = useMemo(() => {
@@ -305,36 +338,74 @@ export const DistanceCartogram = forwardRef(function DistanceCartogram<TDatum ex
         fillOpacity: isCenter ? 1 : 0.8,
         stroke: isCenter ? "var(--semiotic-text, #222)" : "#fff",
         strokeWidth: isCenter ? 1.25 : 1,
-        r: isCenter ? pointRadius * 1.35 : pointRadius,
+        r: isCenter ? pointRadius * 1.35 : pointRadius
       }
     }
     const ruled = composeStyleRules(
       base,
       styleRules,
-      makeNodeRuleContext(colorBy as string | ((d: Datum) => unknown) | undefined),
+      makeNodeRuleContext(
+        colorBy as string | ((d: Datum) => unknown) | undefined
+      )
     ) as (d: Datum) => Style & { r?: number }
-    const withPrimitives = mergeShapeStyle(ruled, { stroke, strokeWidth, opacity }) as (d: Datum) => Style & { r?: number }
+    const withPrimitives = mergeShapeStyle(ruled, {
+      stroke,
+      strokeWidth,
+      opacity
+    }) as (d: Datum) => Style & { r?: number }
     if (setup.effectiveSelectionHook) {
-      return wrapStyleWithSelection(withPrimitives, setup.effectiveSelectionHook, setup.resolvedSelection) as (d: Datum) => Style & { r?: number }
+      return wrapStyleWithSelection(
+        withPrimitives,
+        setup.effectiveSelectionHook,
+        setup.resolvedSelection
+      ) as (d: Datum) => Style & { r?: number }
     }
     return withPrimitives
-  }, [colorBy, setup.colorScale, setup.effectiveSelectionHook, setup.resolvedSelection, pointRadius, stroke, strokeWidth, opacity, styleRules, center, nodeIdAccessor])
+  }, [
+    colorBy,
+    setup.colorScale,
+    setup.effectiveSelectionHook,
+    setup.resolvedSelection,
+    pointRadius,
+    stroke,
+    strokeWidth,
+    opacity,
+    styleRules,
+    center,
+    nodeIdAccessor
+  ])
 
   // Build cartogram config
-  const cartogramConfig: DistanceCartogramConfig = useMemo(() => ({
-    center,
-    centerAccessor: nodeIdAccessor,
-    costAccessor,
-    strength,
-    lineMode,
-    layout: cartogramLayoutMode,
-  }), [center, nodeIdAccessor, costAccessor, strength, lineMode, cartogramLayoutMode])
+  const cartogramConfig: DistanceCartogramConfig = useMemo(
+    () => ({
+      center,
+      centerAccessor: nodeIdAccessor,
+      costAccessor,
+      strength,
+      lineMode,
+      layout: cartogramLayoutMode
+    }),
+    [
+      center,
+      nodeIdAccessor,
+      costAccessor,
+      strength,
+      lineMode,
+      cartogramLayoutMode
+    ]
+  )
 
   // Convert lines to format StreamGeoFrame expects
   const lineData = useMemo(() => {
     if (!lines) return undefined
-    const xAcc = typeof xAccessor === "function" ? xAccessor : (d: Datum) => d[xAccessor as string]
-    const yAcc = typeof yAccessor === "function" ? yAccessor : (d: Datum) => d[yAccessor as string]
+    const xAcc =
+      typeof xAccessor === "function"
+        ? xAccessor
+        : (d: Datum) => d[xAccessor as string]
+    const yAcc =
+      typeof yAccessor === "function"
+        ? yAccessor
+        : (d: Datum) => d[yAccessor as string]
 
     // Build node lookup for edge coordinates
     const nodeLookup = new Map<string, Datum>()
@@ -342,32 +413,58 @@ export const DistanceCartogram = forwardRef(function DistanceCartogram<TDatum ex
       nodeLookup.set(String(node[nodeIdAccessor]), node)
     }
 
-    return lines.map(line => {
-      if (line.coordinates) return line
-      const src = nodeLookup.get(String(line.source))
-      const tgt = nodeLookup.get(String(line.target))
-      if (!src || !tgt) return null
-      return {
-        ...line,
-        coordinates: [
-          { [xAccessor as string]: xAcc(src), [yAccessor as string]: yAcc(src) },
-          { [xAccessor as string]: xAcc(tgt), [yAccessor as string]: yAcc(tgt) }
-        ]
-      }
-    }).filter(Boolean) as Datum[]
+    return lines
+      .map((line) => {
+        if (line.coordinates) return line
+        const src = nodeLookup.get(String(line.source))
+        const tgt = nodeLookup.get(String(line.target))
+        if (!src || !tgt) return null
+        return {
+          ...line,
+          coordinates: [
+            {
+              [xAccessor as string]: xAcc(src),
+              [yAccessor as string]: yAcc(src)
+            },
+            {
+              [xAccessor as string]: xAcc(tgt),
+              [yAccessor as string]: yAcc(tgt)
+            }
+          ]
+        }
+      })
+      .filter(Boolean) as Datum[]
   }, [lines, safeData, xAccessor, yAccessor, nodeIdAccessor])
 
-  const defaultTooltip = useMemo(() => (d: Datum) => {
-    const costAcc = typeof costAccessor === "function" ? costAccessor : (datum: Datum) => datum[costAccessor as string]
-    const cost = costAcc(d)
-    const name = d[nodeIdAccessor] || d.name || d.id || "Point"
-    return (
-      <div style={{ background: "rgba(0,0,0,0.85)", color: "white", padding: "6px 10px", borderRadius: 4, fontSize: 12 }}>
-        <div style={{ fontWeight: 600 }}>{name}</div>
-        {cost != null && <div style={{ opacity: 0.7 }}>Cost: {typeof cost === "number" ? cost.toFixed(1) : cost}</div>}
-      </div>
-    )
-  }, [costAccessor, nodeIdAccessor])
+  const defaultTooltip = useMemo(
+    () => (d: Datum) => {
+      const costAcc =
+        typeof costAccessor === "function"
+          ? costAccessor
+          : (datum: Datum) => datum[costAccessor as string]
+      const cost = costAcc(d)
+      const name = d[nodeIdAccessor] || d.name || d.id || "Point"
+      return (
+        <div
+          style={{
+            background: "rgba(0,0,0,0.85)",
+            color: "white",
+            padding: "6px 10px",
+            borderRadius: 4,
+            fontSize: 12
+          }}
+        >
+          <div style={{ fontWeight: 600 }}>{name}</div>
+          {cost != null && (
+            <div style={{ opacity: 0.7 }}>
+              Cost: {typeof cost === "number" ? cost.toFixed(1) : cost}
+            </div>
+          )}
+        </div>
+      )
+    },
+    [costAccessor, nodeIdAccessor]
+  )
 
   // ── Ref + layout state for overlay rendering ─────────────────────
   const geoRef = useRef<StreamGeoFrameHandle>(null)
@@ -385,7 +482,7 @@ export const DistanceCartogram = forwardRef(function DistanceCartogram<TDatum ex
   const readLayout = useCallback(() => {
     const layout = geoRef.current?.getCartogramLayout?.()
     if (layout) {
-      setCartogramLayout(prev => {
+      setCartogramLayout((prev) => {
         if (
           prev &&
           prev.cx === layout.cx &&
@@ -401,7 +498,7 @@ export const DistanceCartogram = forwardRef(function DistanceCartogram<TDatum ex
           cy: layout.cy,
           maxCost: layout.maxCost,
           availableRadius: layout.availableRadius,
-          layout: layout.layout ?? "radial",
+          layout: layout.layout ?? "radial"
         }
       })
     }
@@ -412,7 +509,15 @@ export const DistanceCartogram = forwardRef(function DistanceCartogram<TDatum ex
     // Use rAF to read after the frame renders
     const id = requestAnimationFrame(readLayout)
     return () => cancelAnimationFrame(id)
-  }, [readLayout, strength, center, resolved.width, resolved.height, safeData, cartogramLayoutMode])
+  }, [
+    readLayout,
+    strength,
+    center,
+    resolved.width,
+    resolved.height,
+    safeData,
+    cartogramLayoutMode
+  ])
 
   // ── Compute ring / tick values ──────────────────────────────────
   const ringValues = useMemo(() => {
@@ -420,7 +525,8 @@ export const DistanceCartogram = forwardRef(function DistanceCartogram<TDatum ex
     const { maxCost } = cartogramLayout
     if (maxCost <= 0) return []
 
-    if (Array.isArray(showRings)) return showRings.filter(v => v > 0 && v <= maxCost)
+    if (Array.isArray(showRings))
+      return showRings.filter((v) => v > 0 && v <= maxCost)
 
     // Auto or explicit count — fewer ticks on the strip so sparkline stays quiet.
     const defaultCount = cartogramLayout.layout === "strip" ? 3 : 5
@@ -439,7 +545,13 @@ export const DistanceCartogram = forwardRef(function DistanceCartogram<TDatum ex
   // ── Foreground SVG overlay ──────────────────────────────────────
   const overlayGraphics = useMemo(() => {
     if (!cartogramLayout) return frameProps.foregroundGraphics || null
-    const { cx, cy, maxCost, availableRadius, layout: layoutKind } = cartogramLayout
+    const {
+      cx,
+      cy,
+      maxCost,
+      availableRadius,
+      layout: layoutKind
+    } = cartogramLayout
     const isStrip = layoutKind === "strip"
     const rs = {
       stroke: isStrip ? "var(--semiotic-border, #999)" : "#999",
@@ -484,7 +596,8 @@ export const DistanceCartogram = forwardRef(function DistanceCartogram<TDatum ex
             {/* Cost ticks along the strip */}
             {showRings &&
               ringValues.map((cost) => {
-                const x = ox + (maxCost > 0 ? (cost / maxCost) * availableRadius : 0)
+                const x =
+                  ox + (maxCost > 0 ? (cost / maxCost) * availableRadius : 0)
                 return (
                   <g key={cost}>
                     <line
@@ -549,7 +662,13 @@ export const DistanceCartogram = forwardRef(function DistanceCartogram<TDatum ex
             {/* North indicator */}
             {showNorth && (
               <g transform={`translate(${mx + 24}, ${my + 24})`}>
-                <circle r={16} fill="white" fillOpacity={0.85} stroke="#bbb" strokeWidth={0.8} />
+                <circle
+                  r={16}
+                  fill="white"
+                  fillOpacity={0.85}
+                  stroke="#bbb"
+                  strokeWidth={0.8}
+                />
                 <path
                   d="M0,-11 L3,-3 L1,-4 L1,7 L-1,7 L-1,-4 L-3,-3 Z"
                   fill="#555"
@@ -565,9 +684,30 @@ export const DistanceCartogram = forwardRef(function DistanceCartogram<TDatum ex
                 >
                   N
                 </text>
-                <line x1={11} y1={0} x2={13} y2={0} stroke="#bbb" strokeWidth={0.8} />
-                <line x1={-11} y1={0} x2={-13} y2={0} stroke="#bbb" strokeWidth={0.8} />
-                <line x1={0} y1={11} x2={0} y2={13} stroke="#bbb" strokeWidth={0.8} />
+                <line
+                  x1={11}
+                  y1={0}
+                  x2={13}
+                  y2={0}
+                  stroke="#bbb"
+                  strokeWidth={0.8}
+                />
+                <line
+                  x1={-11}
+                  y1={0}
+                  x2={-13}
+                  y2={0}
+                  stroke="#bbb"
+                  strokeWidth={0.8}
+                />
+                <line
+                  x1={0}
+                  y1={11}
+                  x2={0}
+                  y2={13}
+                  stroke="#bbb"
+                  strokeWidth={0.8}
+                />
               </g>
             )}
           </>
@@ -577,7 +717,17 @@ export const DistanceCartogram = forwardRef(function DistanceCartogram<TDatum ex
         {frameProps.foregroundGraphics}
       </g>
     )
-  }, [cartogramLayout, ringValues, showRings, showRingLabels, showNorth, costLabel, ringStyle, setup.margin, frameProps.foregroundGraphics])
+  }, [
+    cartogramLayout,
+    ringValues,
+    showRings,
+    showRingLabels,
+    showNorth,
+    costLabel,
+    ringStyle,
+    setup.margin,
+    frameProps.foregroundGraphics
+  ])
 
   // Loading / empty state — returned only after every hook above has run, so
   // the hook count is identical whether or not data is present. Mounting empty
@@ -612,9 +762,10 @@ export const DistanceCartogram = forwardRef(function DistanceCartogram<TDatum ex
     maxDevicePixelRatio: props.maxDevicePixelRatio,
     margin: setup.margin,
     enableHover: resolved.enableHover,
-    tooltipContent: tooltip === false
-      ? () => null
-      : (normalizeTooltip(tooltip) || defaultTooltip),
+    tooltipContent:
+      tooltip === false
+        ? () => null
+        : normalizeTooltip(tooltip) || defaultTooltip,
     ...setup.legendBehaviorProps,
     ...buildCustomBehaviorProps({
       linkedHover,
@@ -624,14 +775,18 @@ export const DistanceCartogram = forwardRef(function DistanceCartogram<TDatum ex
       mobileInteraction: setup.mobileInteraction,
       customHoverBehavior: setup.customHoverBehavior,
       customClickBehavior: setup.customClickBehavior,
-      linkedHoverInClickPredicate: false,
+      linkedHoverInClickPredicate: false
     }),
     ...(annotations && annotations.length > 0 && { annotations }),
-    ...(props.autoPlaceAnnotations !== undefined && { autoPlaceAnnotations: props.autoPlaceAnnotations }),
+    ...(props.autoPlaceAnnotations !== undefined && {
+      autoPlaceAnnotations: props.autoPlaceAnnotations
+    }),
     ...(resolved.title && { title: resolved.title }),
     ...(resolved.description && { description: resolved.description }),
     ...(resolved.summary && { summary: resolved.summary }),
-    ...(resolved.accessibleTable !== undefined && { accessibleTable: resolved.accessibleTable }),
+    ...(resolved.accessibleTable !== undefined && {
+      accessibleTable: resolved.accessibleTable
+    }),
     ...(className && { className }),
     ...(props.animate != null && { animate: props.animate }),
     ...frameProps,
@@ -640,12 +795,19 @@ export const DistanceCartogram = forwardRef(function DistanceCartogram<TDatum ex
   }
 
   return (
-    <SafeRender componentName="DistanceCartogram" width={resolved.width} height={resolved.height}>
+    <SafeRender
+      componentName="DistanceCartogram"
+      width={resolved.width}
+      height={resolved.height}
+    >
       <StreamGeoFrame ref={geoRef} {...streamProps} />
     </SafeRender>
   )
 }) as unknown as {
-  <TDatum extends Datum = Datum>(props: DistanceCartogramProps<TDatum> & React.RefAttributes<RealtimeFrameHandle>): React.ReactElement | null
+  <TDatum extends Datum = Datum>(
+    props: DistanceCartogramProps<TDatum> &
+      React.RefAttributes<RealtimeFrameHandle>
+  ): React.ReactElement | null
   displayName?: string
 }
 DistanceCartogram.displayName = "DistanceCartogram"

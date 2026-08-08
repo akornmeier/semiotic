@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest"
 import {
   getDevicePixelRatio,
-  subscribeToDevicePixelRatioChange,
+  subscribeToDevicePixelRatioChange
 } from "./canvasSetup"
 
 afterEach(() => {
@@ -11,19 +11,31 @@ afterEach(() => {
 
 describe("canvas device pixel ratio", () => {
   it("keeps the default desktop cap but accepts a consumer override", () => {
-    Object.defineProperty(window, "devicePixelRatio", { configurable: true, value: 4 })
-    Object.defineProperty(window, "innerWidth", { configurable: true, value: 1200 })
-    Object.defineProperty(window, "innerHeight", { configurable: true, value: 900 })
-    Object.defineProperty(window, "matchMedia", { configurable: true, value: vi.fn((query: string) => ({
-      matches: query === "(pointer: coarse)" ? false : true,
-      media: query,
-      onchange: null,
-      addEventListener: vi.fn(),
-      removeEventListener: vi.fn(),
-      addListener: vi.fn(),
-      removeListener: vi.fn(),
-      dispatchEvent: vi.fn(),
-    })) })
+    Object.defineProperty(window, "devicePixelRatio", {
+      configurable: true,
+      value: 4
+    })
+    Object.defineProperty(window, "innerWidth", {
+      configurable: true,
+      value: 1200
+    })
+    Object.defineProperty(window, "innerHeight", {
+      configurable: true,
+      value: 900
+    })
+    Object.defineProperty(window, "matchMedia", {
+      configurable: true,
+      value: vi.fn((query: string) => ({
+        matches: query === "(pointer: coarse)" ? false : true,
+        media: query,
+        onchange: null,
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+        addListener: vi.fn(),
+        removeListener: vi.fn(),
+        dispatchEvent: vi.fn()
+      }))
+    })
 
     expect(getDevicePixelRatio()).toBe(3)
     expect(getDevicePixelRatio(5)).toBe(4)
@@ -31,29 +43,42 @@ describe("canvas device pixel ratio", () => {
   })
 
   it("re-arms the resolution query and notifies when effective DPR changes", async () => {
-    Object.defineProperty(window, "devicePixelRatio", { configurable: true, writable: true, value: 2 })
+    Object.defineProperty(window, "devicePixelRatio", {
+      configurable: true,
+      writable: true,
+      value: 2
+    })
     const queries: Array<{
       query: string
       change?: () => void
       removeEventListener: ReturnType<typeof vi.fn>
     }> = []
 
-    Object.defineProperty(window, "matchMedia", { configurable: true, value: vi.fn((query: string) => {
-      const record = { query, removeEventListener: vi.fn() } as (typeof queries)[number]
-      queries.push(record)
-      return {
-        matches: true,
-        media: query,
-        onchange: null,
-        addEventListener: (_type: string, listener: EventListenerOrEventListenerObject) => {
-          record.change = listener as () => void
-        },
-        removeEventListener: record.removeEventListener,
-        addListener: vi.fn(),
-        removeListener: vi.fn(),
-        dispatchEvent: vi.fn(),
-      }
-    }) })
+    Object.defineProperty(window, "matchMedia", {
+      configurable: true,
+      value: vi.fn((query: string) => {
+        const record = {
+          query,
+          removeEventListener: vi.fn()
+        } as (typeof queries)[number]
+        queries.push(record)
+        return {
+          matches: true,
+          media: query,
+          onchange: null,
+          addEventListener: (
+            _type: string,
+            listener: EventListenerOrEventListenerObject
+          ) => {
+            record.change = listener as () => void
+          },
+          removeEventListener: record.removeEventListener,
+          addListener: vi.fn(),
+          removeListener: vi.fn(),
+          dispatchEvent: vi.fn()
+        }
+      })
+    })
 
     const listener = vi.fn()
     const unsubscribe = subscribeToDevicePixelRatioChange(listener)
@@ -64,10 +89,16 @@ describe("canvas device pixel ratio", () => {
     await Promise.resolve()
 
     expect(listener).toHaveBeenCalledTimes(1)
-    expect(queries[0].removeEventListener).toHaveBeenCalledWith("change", expect.any(Function))
+    expect(queries[0].removeEventListener).toHaveBeenCalledWith(
+      "change",
+      expect.any(Function)
+    )
     expect(queries[1].query).toBe("(resolution: 4dppx)")
 
     unsubscribe()
-    expect(queries[1].removeEventListener).toHaveBeenCalledWith("change", expect.any(Function))
+    expect(queries[1].removeEventListener).toHaveBeenCalledWith(
+      "change",
+      expect.any(Function)
+    )
   })
 })

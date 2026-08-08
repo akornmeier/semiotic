@@ -25,8 +25,10 @@ describe("SceneGraph — buildLineNode", () => {
     ]
     const scales = makeScales()
     const node = buildLineNode(
-      data, scales,
-      d => d.x, d => d.y,
+      data,
+      scales,
+      (d) => d.x,
+      (d) => d.y,
       { stroke: "#000" }
     )
 
@@ -44,8 +46,10 @@ describe("SceneGraph — buildLineNode", () => {
     ]
     const scales = makeScales()
     const node = buildLineNode(
-      data, scales,
-      d => d.x, d => d.y,
+      data,
+      scales,
+      (d) => d.x,
+      (d) => d.y,
       { stroke: "#000" }
     )
 
@@ -63,8 +67,10 @@ describe("SceneGraph — buildLineNode", () => {
     ]
     const scales = makeScales()
     const node = buildLineNode(
-      data, scales,
-      d => d.x, d => d.y,
+      data,
+      scales,
+      (d) => d.x,
+      (d) => d.y,
       { stroke: "#000" }
     )
 
@@ -74,7 +80,13 @@ describe("SceneGraph — buildLineNode", () => {
   })
 
   it("handles empty data", () => {
-    const node = buildLineNode([], makeScales(), d => d.x, d => d.y, { stroke: "#000" })
+    const node = buildLineNode(
+      [],
+      makeScales(),
+      (d) => d.x,
+      (d) => d.y,
+      { stroke: "#000" }
+    )
     expect(node.path).toHaveLength(0)
     expect(node.rawValues).toHaveLength(0)
     expect(node.datum).toHaveLength(0)
@@ -89,8 +101,10 @@ describe("SceneGraph — buildLineNode", () => {
     ]
     const scales = makeScales()
     const node = buildLineNode(
-      data, scales,
-      d => d.x, d => d.y,
+      data,
+      scales,
+      (d) => d.x,
+      (d) => d.y,
       { stroke: "#000" }
     )
 
@@ -111,8 +125,10 @@ describe("SceneGraph — buildLineNode", () => {
     ]
     const scales = makeScales()
     const node = buildLineNode(
-      data, scales,
-      d => d.x, d => d.y,
+      data,
+      scales,
+      (d) => d.x,
+      (d) => d.y,
       { stroke: "#000" }
     )
     expect(node.path).toHaveLength(2)
@@ -132,14 +148,19 @@ describe("SceneGraph — buildAreaNode", () => {
     ]
     const scales = makeScales()
     const node = buildAreaNode(
-      data, scales,
-      d => d.x, d => d.y,
-      0, { fill: "#000" }
+      data,
+      scales,
+      (d) => d.x,
+      (d) => d.y,
+      0,
+      { fill: "#000" }
     )
 
     for (let i = 1; i < node.topPath.length; i++) {
       expect(node.topPath[i][0]).toBeGreaterThanOrEqual(node.topPath[i - 1][0])
-      expect(node.bottomPath[i][0]).toBeGreaterThanOrEqual(node.bottomPath[i - 1][0])
+      expect(node.bottomPath[i][0]).toBeGreaterThanOrEqual(
+        node.bottomPath[i - 1][0]
+      )
     }
   })
 
@@ -150,11 +171,14 @@ describe("SceneGraph — buildAreaNode", () => {
     ]
     const scales = makeScales()
     const node = buildAreaNode(
-      data, scales,
-      d => d.x, d => d.y,
-      0, { fill: "#000" },
+      data,
+      scales,
+      (d) => d.x,
+      (d) => d.y,
+      0,
+      { fill: "#000" },
       undefined,
-      d => d.y0
+      (d) => d.y0
     )
 
     expect(node.topPath[0][0]).toBe(node.bottomPath[0][0])
@@ -165,19 +189,35 @@ describe("SceneGraph — buildAreaNode", () => {
 describe("SceneGraph — buildStackedAreaNodes", () => {
   it("produces sorted paths (inherently sorted by xValues)", () => {
     const groups = [
-      { key: "a", data: [{ x: 3, y: 10 }, { x: 1, y: 20 }] },
-      { key: "b", data: [{ x: 3, y: 5 }, { x: 1, y: 15 }] }
+      {
+        key: "a",
+        data: [
+          { x: 3, y: 10 },
+          { x: 1, y: 20 }
+        ]
+      },
+      {
+        key: "b",
+        data: [
+          { x: 3, y: 5 },
+          { x: 1, y: 15 }
+        ]
+      }
     ]
     const scales = makeScales()
     const { nodes } = buildStackedAreaNodes(
-      groups, scales,
-      d => d.x, d => d.y,
+      groups,
+      scales,
+      (d) => d.x,
+      (d) => d.y,
       (g) => ({ fill: g === "a" ? "red" : "blue" })
     )
 
     for (const node of nodes) {
       for (let i = 1; i < node.topPath.length; i++) {
-        expect(node.topPath[i][0]).toBeGreaterThanOrEqual(node.topPath[i - 1][0])
+        expect(node.topPath[i][0]).toBeGreaterThanOrEqual(
+          node.topPath[i - 1][0]
+        )
       }
     }
   })
@@ -191,9 +231,27 @@ describe("SceneGraph — buildStackedAreaNodes", () => {
       yInvert: (v: number) => v
     }
     const groups = [
-      { key: "risk", data: [{ x: 0, y: -2 }, { x: 1, y: -1 }] },
-      { key: "benefit", data: [{ x: 0, y: 3 }, { x: 1, y: 4 }] },
-      { key: "risk2", data: [{ x: 0, y: -1 }, { x: 1, y: -2 }] }
+      {
+        key: "risk",
+        data: [
+          { x: 0, y: -2 },
+          { x: 1, y: -1 }
+        ]
+      },
+      {
+        key: "benefit",
+        data: [
+          { x: 0, y: 3 },
+          { x: 1, y: 4 }
+        ]
+      },
+      {
+        key: "risk2",
+        data: [
+          { x: 0, y: -1 },
+          { x: 1, y: -2 }
+        ]
+      }
     ]
     const { nodes, stackedTops } = buildStackedAreaNodes(
       groups,

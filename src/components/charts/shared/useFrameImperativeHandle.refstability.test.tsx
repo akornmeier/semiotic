@@ -43,17 +43,22 @@ describe("useFrameImperativeHandle reference stability", () => {
         update: () => [],
         clear: () => {},
         getData: () => [],
-        getScales: () => null,
+        getScales: () => null
       })
       // Stable callback ref — same identity across renders.
       const cbRef = useCallback((handle: unknown) => {
         callbackArgs.push(handle)
       }, [])
-      useFrameImperativeHandle(cbRef, { variant: "xy", frameRef: frameRef as React.RefObject<unknown> })
+      useFrameImperativeHandle(cbRef, {
+        variant: "xy",
+        frameRef: frameRef as React.RefObject<unknown>
+      })
       return null
     }
 
-    await act(async () => { render(<Wrapper />) })
+    await act(async () => {
+      render(<Wrapper />)
+    })
     // After mount: callback fired once with the handle.
     expect(callbackArgs.length).toBe(1)
     expect(callbackArgs[0]).not.toBeNull()
@@ -63,9 +68,15 @@ describe("useFrameImperativeHandle reference stability", () => {
     // each render re-emits the callback ref with `null` then a fresh
     // handle (3 × 2 = 6 extra calls). With the fix, the callback
     // never re-fires.
-    await act(async () => { bumpParent?.() })
-    await act(async () => { bumpParent?.() })
-    await act(async () => { bumpParent?.() })
+    await act(async () => {
+      bumpParent?.()
+    })
+    await act(async () => {
+      bumpParent?.()
+    })
+    await act(async () => {
+      bumpParent?.()
+    })
     expect(callbackArgs.length).toBe(1)
     expect(callbackArgs[0]).toBe(handleAtMount)
   })
@@ -86,16 +97,23 @@ describe("useFrameImperativeHandle reference stability", () => {
     function Inner() {
       const initialized = useRef(false)
       const frameRef = useRef<RealtimeFrameHandle>({
-        push: () => { pushCalls++ },
-        pushMany: () => { pushCalls++ },
+        push: () => {
+          pushCalls++
+        },
+        pushMany: () => {
+          pushCalls++
+        },
         remove: () => [],
         update: () => [],
         clear: () => {},
         getData: () => [],
-        getScales: () => null,
+        getScales: () => null
       })
       const initRef = useCallback((handle: RealtimeFrameHandle | null) => {
-        if (!handle) { initialized.current = false; return }
+        if (!handle) {
+          initialized.current = false
+          return
+        }
         if (!initialized.current) {
           initialized.current = true
           handle.push({})
@@ -107,13 +125,21 @@ describe("useFrameImperativeHandle reference stability", () => {
       return null
     }
 
-    await act(async () => { render(<Wrapper />) })
+    await act(async () => {
+      render(<Wrapper />)
+    })
     expect(pushCalls).toBe(3)
 
     // Three parent re-renders — must not re-trigger the seed.
-    await act(async () => { bumpParent?.() })
-    await act(async () => { bumpParent?.() })
-    await act(async () => { bumpParent?.() })
+    await act(async () => {
+      bumpParent?.()
+    })
+    await act(async () => {
+      bumpParent?.()
+    })
+    await act(async () => {
+      bumpParent?.()
+    })
     expect(pushCalls).toBe(3)
   })
 
@@ -126,14 +152,16 @@ describe("useFrameImperativeHandle reference stability", () => {
     let pushCalls = 0
     const frameRef = {
       current: {
-        push: () => { pushCalls += 1 },
+        push: () => {
+          pushCalls += 1
+        },
         pushMany: () => {},
         remove: () => [],
         update: () => [],
         clear: () => {},
         getData: () => [],
-        getScales: () => null,
-      },
+        getScales: () => null
+      }
     }
 
     function Wrapper() {
@@ -151,17 +179,25 @@ describe("useFrameImperativeHandle reference stability", () => {
         variant: "xy",
         frameRef,
         overrides: {
-          getData: () => [{ id: "from-override" }],
-        },
+          getData: () => [{ id: "from-override" }]
+        }
       })
       return null
     }
 
-    await act(async () => { render(<Wrapper />) })
+    await act(async () => {
+      render(<Wrapper />)
+    })
     expect(pushCalls).toBe(1)
-    await act(async () => { bumpParent?.() })
-    await act(async () => { bumpParent?.() })
-    await act(async () => { bumpParent?.() })
+    await act(async () => {
+      bumpParent?.()
+    })
+    await act(async () => {
+      bumpParent?.()
+    })
+    await act(async () => {
+      bumpParent?.()
+    })
     expect(pushCalls).toBe(1)
   })
 })

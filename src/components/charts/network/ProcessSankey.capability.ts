@@ -7,7 +7,8 @@ export const ProcessSankeyCapability: ChartCapability = {
   rubric: { familiarity: 2, accuracy: 4, precision: 3 },
 
   fits: (profile) => {
-    if (!profile.hasNetwork || !profile.network) return "needs a {nodes, edges} network"
+    if (!profile.hasNetwork || !profile.network)
+      return "needs a {nodes, edges} network"
     // Edges need BOTH startTime and endTime (or start/end) — a process sankey
     // lays each edge along a time axis that runs from one to the other.
     const first = profile.network.edges[0]
@@ -21,9 +22,9 @@ export const ProcessSankeyCapability: ChartCapability = {
   },
 
   intentScores: {
-    "flow": 5,
+    flow: 5,
     "composition-over-time": 4,
-    "change-detection": 3,
+    "change-detection": 3
   },
 
   buildProps: (profile) => {
@@ -32,19 +33,21 @@ export const ProcessSankeyCapability: ChartCapability = {
       nodes: profile.network?.nodes ?? [],
       edges,
       pairing: "temporal",
-      laneOrder: "crossing-min",
+      laneOrder: "crossing-min"
     }
     // ProcessSankey defaults to `startTime` / `endTime` field names. If the
     // input data uses `start` / `end` instead (the alternative form fits()
     // accepts), emit the matching accessor props so the suggestion is
     // runnable without further patching.
     const first = edges[0]
-    const startKey = first && first.startTime === undefined && first.start !== undefined
-      ? "start"
-      : "startTime"
-    const endKey = first && first.endTime === undefined && first.end !== undefined
-      ? "end"
-      : "endTime"
+    const startKey =
+      first && first.startTime === undefined && first.start !== undefined
+        ? "start"
+        : "startTime"
+    const endKey =
+      first && first.endTime === undefined && first.end !== undefined
+        ? "end"
+        : "endTime"
     if (first) {
       if (startKey === "start") props.startTimeAccessor = "start"
       if (endKey === "end") props.endTimeAccessor = "end"
@@ -56,14 +59,34 @@ export const ProcessSankeyCapability: ChartCapability = {
     for (const e of edges) {
       const s = e?.[startKey]
       const en = e?.[endKey]
-      const sN = s instanceof Date ? s.getTime() : typeof s === "number" ? s : s != null ? new Date(s as string).getTime() : NaN
-      const eN = en instanceof Date ? en.getTime() : typeof en === "number" ? en : en != null ? new Date(en as string).getTime() : NaN
-      if (Number.isFinite(sN)) { tMin = Math.min(tMin, sN); tMax = Math.max(tMax, sN) }
-      if (Number.isFinite(eN)) { tMin = Math.min(tMin, eN); tMax = Math.max(tMax, eN) }
+      const sN =
+        s instanceof Date
+          ? s.getTime()
+          : typeof s === "number"
+            ? s
+            : s != null
+              ? new Date(s as string).getTime()
+              : NaN
+      const eN =
+        en instanceof Date
+          ? en.getTime()
+          : typeof en === "number"
+            ? en
+            : en != null
+              ? new Date(en as string).getTime()
+              : NaN
+      if (Number.isFinite(sN)) {
+        tMin = Math.min(tMin, sN)
+        tMax = Math.max(tMax, sN)
+      }
+      if (Number.isFinite(eN)) {
+        tMin = Math.min(tMin, eN)
+        tMax = Math.max(tMax, eN)
+      }
     }
     if (Number.isFinite(tMin) && Number.isFinite(tMax) && tMax >= tMin) {
       props.domain = [tMin, tMax === tMin ? tMin + 1 : tMax]
     }
     return props
-  },
+  }
 }

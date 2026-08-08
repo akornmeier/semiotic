@@ -1,7 +1,10 @@
 import * as React from "react"
 import { render, screen } from "@testing-library/react"
 import { describe, expect, it } from "vitest"
-import { ChainReactionChart, type ChainReactionChartHandle } from "./ChainReactionChart"
+import {
+  ChainReactionChart,
+  type ChainReactionChartHandle
+} from "./ChainReactionChart"
 
 type Row = { id: string; label: string; lane: string; deps: string[] }
 
@@ -69,7 +72,15 @@ describe("ChainReactionChart", () => {
       { id: "b", label: "B", lane: "L", deps: ["a"] },
       { id: "c", label: "C", lane: "L", deps: ["b"] }
     ]
-    render(<ChainReactionChart data={cyclic} {...accessors} mode="snapshot" width={400} height={300} />)
+    render(
+      <ChainReactionChart
+        data={cyclic}
+        {...accessors}
+        mode="snapshot"
+        width={400}
+        height={300}
+      />
+    )
     expect(screen.getByRole("alert")).toBeTruthy()
   })
 })

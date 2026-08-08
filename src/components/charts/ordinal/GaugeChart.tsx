@@ -3,7 +3,10 @@ import type { Datum } from "../shared/datumTypes"
 import * as React from "react"
 import { useMemo, forwardRef, useRef } from "react"
 import StreamOrdinalFrame from "../../stream/StreamOrdinalFrame"
-import type { StreamOrdinalFrameProps, StreamOrdinalFrameHandle } from "../../stream/ordinalTypes"
+import type {
+  StreamOrdinalFrameProps,
+  StreamOrdinalFrameHandle
+} from "../../stream/ordinalTypes"
 import type { BaseChartProps } from "../shared/types"
 import { normalizeTooltip, type TooltipProp } from "../../Tooltip/Tooltip"
 import ChartError from "../shared/ChartError"
@@ -12,7 +15,10 @@ import { mergeShapeStyle } from "../shared/mergeShapeStyle"
 import { sweepToAngles, computeArcBoundingBox } from "../shared/radialGeometry"
 import { useChartMode } from "../shared/hooks"
 import type { RealtimeFrameHandle } from "../../realtime/types"
-import { buildGaugeArcModel, type GaugeGradientFill } from "../shared/gaugeGradient"
+import {
+  buildGaugeArcModel,
+  type GaugeGradientFill
+} from "../shared/gaugeGradient"
 import { normalizeColorGradient } from "../shared/gradient"
 
 // ── Types ─────────────────────────────────────────────────────────────────
@@ -63,7 +69,9 @@ export interface GaugeChartProps extends BaseChartProps {
   /** Needle color (default: var(--semiotic-text, #333)) */
   needleColor?: string
   /** Center content — ReactNode rendered at the gauge center. If not provided, shows the value. */
-  centerContent?: React.ReactNode | ((value: number, min: number, max: number) => React.ReactNode)
+  centerContent?:
+    | React.ReactNode
+    | ((value: number, min: number, max: number) => React.ReactNode)
   /** Format function for the default center value label */
   valueFormat?: (value: number) => string
   /** Show scale tick labels at min, max, and threshold boundaries (default true) */
@@ -144,23 +152,30 @@ export interface GaugeChartProps extends BaseChartProps {
  * />
  * ```
  */
-export const GaugeChart = forwardRef(function GaugeChart(props: GaugeChartProps, _ref: React.Ref<RealtimeFrameHandle>) {
+export const GaugeChart = forwardRef(function GaugeChart(
+  props: GaugeChartProps,
+  _ref: React.Ref<RealtimeFrameHandle>
+) {
   // Width/height passed through unmassaged so `useChartMode` can substitute
   // the mode default (context: 400×250, sparkline: 120×24). Primary-mode
   // default is 300×250 via the third arg — a gauge reads better compact.
-  const resolved = useChartMode(props.mode, {
-    width: props.width,
-    height: props.height,
-    enableHover: props.enableHover,
-    showLegend: false,
-    title: props.title,
-    description: props.description,
-    accessibleTable: props.accessibleTable,
-    summary: props.summary,
+  const resolved = useChartMode(
+    props.mode,
+    {
+      width: props.width,
+      height: props.height,
+      enableHover: props.enableHover,
+      showLegend: false,
+      title: props.title,
+      description: props.description,
+      accessibleTable: props.accessibleTable,
+      summary: props.summary,
       mobileInteraction: props.mobileInteraction,
-    mobileSemantics: props.mobileSemantics,
-    responsiveRules: props.responsiveRules,
-}, { width: 300, height: 250 })
+      mobileSemantics: props.mobileSemantics,
+      responsiveRules: props.responsiveRules
+    },
+    { width: 300, height: 250 }
+  )
 
   const frameRef = useRef<StreamOrdinalFrameHandle>(null)
 
@@ -194,10 +209,11 @@ export const GaugeChart = forwardRef(function GaugeChart(props: GaugeChartProps,
     className,
     stroke,
     strokeWidth,
-    opacity,
+    opacity
   } = props
 
-  const { width, height, title, description, summary, accessibleTable } = resolved
+  const { width, height, title, description, summary, accessibleTable } =
+    resolved
   const resolvedGradientFill = normalizeColorGradient(gradientFill)
 
   // Clamp value to [min, max]
@@ -209,17 +225,31 @@ export const GaugeChart = forwardRef(function GaugeChart(props: GaugeChartProps,
   // Each threshold zone becomes a category with its proportional arc size.
   // The "remaining" (unfilled) portion of each zone is a separate category.
 
-  const { gaugeData, pieceStyle, gaugeAnnotations } = useMemo(() => buildGaugeArcModel({
-    min,
-    max,
-    value,
-    thresholds,
-    fillColor,
-    backgroundColor,
-    fillZones,
-    showScaleLabels,
-    gradientFill: resolvedGradientFill,
-  }), [value, min, max, thresholds, fillColor, backgroundColor, showScaleLabels, fillZones, resolvedGradientFill])
+  const { gaugeData, pieceStyle, gaugeAnnotations } = useMemo(
+    () =>
+      buildGaugeArcModel({
+        min,
+        max,
+        value,
+        thresholds,
+        fillColor,
+        backgroundColor,
+        fillZones,
+        showScaleLabels,
+        gradientFill: resolvedGradientFill
+      }),
+    [
+      value,
+      min,
+      max,
+      thresholds,
+      fillColor,
+      backgroundColor,
+      showScaleLabels,
+      fillZones,
+      resolvedGradientFill
+    ]
+  )
 
   // Overlay top-level primitive props (stroke/strokeWidth/opacity) so each
   // zone arc respects them without the user needing a per-zone pieceStyle.
@@ -249,14 +279,17 @@ export const GaugeChart = forwardRef(function GaugeChart(props: GaugeChartProps,
   // to detect painted pixels) rather than 10, since a 10 floor at 120×24 would
   // push the gauge outside its own bbox. The arc stays legible at any realistic
   // primary/context size and remains detectable as "has content" at sparkline.
-  const radius = Math.max(4, Math.min(
-    (width - 2 * PAD) / arcW,
-    (height - 2 * PAD) / arcH
-  ) - 2)
+  const radius = Math.max(
+    4,
+    Math.min((width - 2 * PAD) / arcW, (height - 2 * PAD) / arcH) - 2
+  )
   // Minimum visible thickness: ensure `radius - innerRadius >= 1.5px` so the
   // arc always has SOME width to paint, even when the outer radius itself is
   // near the floor.
-  const innerRadius = Math.max(0, Math.min(radius - 1.5, radius * (1 - arcWidth)))
+  const innerRadius = Math.max(
+    0,
+    Math.min(radius - 1.5, radius * (1 - arcWidth))
+  )
 
   // Position the frame center so the arc bbox is centered in the widget.
   // The arc center (0,0 in unit circle) maps to the frame layout center.
@@ -278,29 +311,55 @@ export const GaugeChart = forwardRef(function GaugeChart(props: GaugeChartProps,
   const centerEl = useMemo(() => {
     if (compactMode && centerContent == null) return null
     if (centerContent != null) {
-      return typeof centerContent === "function" ? centerContent(clampedValue, min, max) : centerContent
+      return typeof centerContent === "function"
+        ? centerContent(clampedValue, min, max)
+        : centerContent
     }
-    const formatted = valueFormat ? valueFormat(clampedValue) : String(Math.round(clampedValue))
+    const formatted = valueFormat
+      ? valueFormat(clampedValue)
+      : String(Math.round(clampedValue))
     return (
       <div style={{ textAlign: "center", lineHeight: 1.2 }}>
-        <div style={{ fontSize: Math.max(16, radius * 0.3), fontWeight: 700, color: "var(--semiotic-text, #333)" }}>
+        <div
+          style={{
+            fontSize: Math.max(16, radius * 0.3),
+            fontWeight: 700,
+            color: "var(--semiotic-text, #333)"
+          }}
+        >
           {formatted}
         </div>
         {showScaleLabels && (
-          <div style={{ fontSize: 11, color: "var(--semiotic-text-secondary, #666)" }}>
+          <div
+            style={{
+              fontSize: 11,
+              color: "var(--semiotic-text-secondary, #666)"
+            }}
+          >
             {min} – {max}
           </div>
         )}
       </div>
     )
-  }, [centerContent, clampedValue, min, max, valueFormat, showScaleLabels, radius, compactMode])
+  }, [
+    centerContent,
+    clampedValue,
+    min,
+    max,
+    valueFormat,
+    showScaleLabels,
+    radius,
+    compactMode
+  ])
 
   // Context-mode value annotation: rendered as SVG text inside the bottom gap
   // of the arc (the 120° wedge the 240° sweep leaves at 6 o'clock). User-
   // supplied centerContent short-circuits this since they've expressed intent.
   const contextValueAnnotation = useMemo(() => {
     if (!modeIsContext || centerContent != null) return null
-    const formatted = valueFormat ? valueFormat(clampedValue) : String(Math.round(clampedValue))
+    const formatted = valueFormat
+      ? valueFormat(clampedValue)
+      : String(Math.round(clampedValue))
     return { type: "gauge-value", text: formatted }
   }, [modeIsContext, centerContent, clampedValue, valueFormat])
 
@@ -321,7 +380,15 @@ export const GaugeChart = forwardRef(function GaugeChart(props: GaugeChartProps,
     const tipX = Math.cos(needleAngle) * needleLength
     const tipY = Math.sin(needleAngle) * needleLength
     return { type: "gauge-needle", tipX, tipY, color: needleColor }
-  }, [showNeedle, startAngleDegFinal, pct, sweepRad, innerRadius, radius, needleColor])
+  }, [
+    showNeedle,
+    startAngleDegFinal,
+    pct,
+    sweepRad,
+    innerRadius,
+    radius,
+    needleColor
+  ])
 
   // Custom SVG annotation rule for gauge-specific annotations
   const svgAnnotationRules = useMemo(() => {
@@ -337,8 +404,15 @@ export const GaugeChart = forwardRef(function GaugeChart(props: GaugeChartProps,
         const hubR = Math.max(1, Math.min(5, arcThickness * 0.6))
         return (
           <g key={`gauge-needle-${index}`} transform={`translate(${cx},${cy})`}>
-            <line x1={0} y1={0} x2={ann.tipX} y2={ann.tipY}
-              stroke={ann.color} strokeWidth={needleStroke} strokeLinecap="round" />
+            <line
+              x1={0}
+              y1={0}
+              x2={ann.tipX}
+              y2={ann.tipY}
+              stroke={ann.color}
+              strokeWidth={needleStroke}
+              strokeLinecap="round"
+            />
             <circle cx={0} cy={0} r={hubR} fill={ann.color} />
           </g>
         )
@@ -365,7 +439,8 @@ export const GaugeChart = forwardRef(function GaugeChart(props: GaugeChartProps,
         const lx = Math.cos(labelAngle) * labelR
         const ly = Math.sin(labelAngle) * labelR
         // Clock hour from labelAngle: 12 at top, clockwise.
-        const hour = (((labelAngle + Math.PI / 2) / (2 * Math.PI)) * 12 + 12) % 12
+        const hour =
+          (((labelAngle + Math.PI / 2) / (2 * Math.PI)) * 12 + 12) % 12
         let textAnchor: "start" | "middle" | "end"
         let dominantBaseline: "auto" | "middle" | "hanging"
         if (hour >= 11 || hour < 1) {
@@ -384,19 +459,24 @@ export const GaugeChart = forwardRef(function GaugeChart(props: GaugeChartProps,
         return (
           <g key={`gauge-label-${index}`} transform={`translate(${cx},${cy})`}>
             <line
-              x1={mx1} y1={my1} x2={mx2} y2={my2}
+              x1={mx1}
+              y1={my1}
+              x2={mx2}
+              y2={my2}
               stroke="var(--semiotic-border, #ccc)"
               strokeWidth={2}
               strokeLinecap="round"
             />
             <text
-              x={lx} y={ly}
-              textAnchor={textAnchor} dominantBaseline={dominantBaseline}
+              x={lx}
+              y={ly}
+              textAnchor={textAnchor}
+              dominantBaseline={dominantBaseline}
               fill="var(--semiotic-text-secondary, #666)"
               fontSize={10}
               style={{
                 userSelect: "none",
-                fontSize: "var(--semiotic-gauge-label-font-size, 10px)",
+                fontSize: "var(--semiotic-gauge-label-font-size, 10px)"
               }}
             >
               {ann.label}
@@ -417,10 +497,14 @@ export const GaugeChart = forwardRef(function GaugeChart(props: GaugeChartProps,
         const ty = cy - innerRadius * 0.2
         const fontSize = Math.max(12, Math.min(22, radius * 0.28))
         return (
-          <text key={`gauge-value-${index}`}
-            x={cx} y={ty}
-            textAnchor="middle" dominantBaseline="middle"
-            fontSize={fontSize} fontWeight={700}
+          <text
+            key={`gauge-value-${index}`}
+            x={cx}
+            y={ty}
+            textAnchor="middle"
+            dominantBaseline="middle"
+            fontSize={fontSize}
+            fontWeight={700}
             fill="var(--semiotic-text, #333)"
             style={{ userSelect: "none" }}
           >
@@ -430,7 +514,16 @@ export const GaugeChart = forwardRef(function GaugeChart(props: GaugeChartProps,
       }
       return null
     }
-  }, [width, height, min, range, startAngleDegFinal, sweepRad, innerRadius, radius])
+  }, [
+    width,
+    height,
+    min,
+    range,
+    startAngleDegFinal,
+    sweepRad,
+    innerRadius,
+    radius
+  ])
 
   // Combine annotations
   const allAnnotations = useMemo(() => {
@@ -447,9 +540,23 @@ export const GaugeChart = forwardRef(function GaugeChart(props: GaugeChartProps,
       const zone = datum?._zone || ""
       const isFill = datum?._isFill
       return (
-        <div className="semiotic-tooltip" style={{ padding: "6px 10px", background: "var(--semiotic-tooltip-bg, white)", borderRadius: "var(--semiotic-tooltip-radius, 6px)", boxShadow: "var(--semiotic-tooltip-shadow, 0 2px 8px rgba(0,0,0,0.15))" }}>
+        <div
+          className="semiotic-tooltip"
+          style={{
+            padding: "6px 10px",
+            background: "var(--semiotic-tooltip-bg, white)",
+            borderRadius: "var(--semiotic-tooltip-radius, 6px)",
+            boxShadow:
+              "var(--semiotic-tooltip-shadow, 0 2px 8px rgba(0,0,0,0.15))"
+          }}
+        >
           <div style={{ fontWeight: 600 }}>{zone}</div>
-          <div style={{ fontSize: "0.85em", color: "var(--semiotic-text-secondary, #666)" }}>
+          <div
+            style={{
+              fontSize: "0.85em",
+              color: "var(--semiotic-text-secondary, #666)"
+            }}
+          >
             {isFill ? `Current: ${Math.round(clampedValue)}` : "Remaining"}
           </div>
         </div>
@@ -458,7 +565,14 @@ export const GaugeChart = forwardRef(function GaugeChart(props: GaugeChartProps,
   }, [clampedValue])
 
   if (gaugeData.length === 0) {
-    return <ChartError componentName="GaugeChart" message="No data to display" width={width} height={height} />
+    return (
+      <ChartError
+        componentName="GaugeChart"
+        message="No data to display"
+        width={width}
+        height={height}
+      />
+    )
   }
 
   const streamProps: StreamOrdinalFrameProps = {
@@ -466,7 +580,7 @@ export const GaugeChart = forwardRef(function GaugeChart(props: GaugeChartProps,
     data: gaugeData,
     oAccessor: "category",
     rAccessor: "value",
-    oSort: false,  // preserve threshold zone order (don't sort by value)
+    oSort: false, // preserve threshold zone order (don't sort by value)
     projection: "radial",
     pieceStyle: pieceStyleWithPrimitives,
     innerRadius,
@@ -486,14 +600,15 @@ export const GaugeChart = forwardRef(function GaugeChart(props: GaugeChartProps,
       top: frameCenterY - S / 2,
       bottom: height - frameCenterY - S / 2,
       left: frameCenterX - S / 2,
-      right: width - frameCenterX - S / 2,
+      right: width - frameCenterX - S / 2
     },
     enableHover: resolved.enableHover,
     showAxes: false,
     showCategoryTicks: false,
-    tooltipContent: tooltip === false
-      ? () => null
-      : (normalizeTooltip(tooltip) || defaultTooltipContent),
+    tooltipContent:
+      tooltip === false
+        ? () => null
+        : normalizeTooltip(tooltip) || defaultTooltipContent,
     svgAnnotationRules,
     ...(allAnnotations.length > 0 && { annotations: allAnnotations }),
     ...(title && { title }),
@@ -502,7 +617,7 @@ export const GaugeChart = forwardRef(function GaugeChart(props: GaugeChartProps,
     ...(accessibleTable !== undefined && { accessibleTable }),
     ...(className && { className }),
     ...(props.animate != null && { animate: props.animate }),
-    ...frameProps,
+    ...frameProps
   }
 
   return (
@@ -511,7 +626,9 @@ export const GaugeChart = forwardRef(function GaugeChart(props: GaugeChartProps,
     </SafeRender>
   )
 }) as unknown as {
-  (props: GaugeChartProps & React.RefAttributes<RealtimeFrameHandle>): React.ReactElement | null
+  (
+    props: GaugeChartProps & React.RefAttributes<RealtimeFrameHandle>
+  ): React.ReactElement | null
   displayName?: string
 }
 GaugeChart.displayName = "GaugeChart"

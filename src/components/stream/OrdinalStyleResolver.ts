@@ -31,7 +31,9 @@ export class OrdinalStyleResolver {
     if (config.barColors && category) {
       return { fill: config.barColors[category] || "#007bff" }
     }
-    return { fill: category ? this.getColorFromScheme(config, category) : "#007bff" }
+    return {
+      fill: category ? this.getColorFromScheme(config, category) : "#007bff"
+    }
   }
 
   resolveSummaryStyle(

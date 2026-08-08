@@ -7,13 +7,13 @@ import { NetworkCustomChart } from "../charts/custom/NetworkCustomChart"
 import { GeoCustomChart } from "../charts/custom/GeoCustomChart"
 import type {
   ChartRecipe as ChartRecipeDefinition,
-  CustomLayoutFunction,
+  CustomLayoutFunction
 } from "./chartRecipes"
 import { isRegisteredRecipeLayout } from "./chartRecipes"
 import {
   getChartRecipe,
   getRecipeLayout,
-  resolveChartRecipe,
+  resolveChartRecipe
 } from "./chartRecipeRegistry"
 
 export type ChartRecipe = ChartRecipeDefinition
@@ -27,7 +27,7 @@ export interface ChartRecipeProps extends Datum {
 }
 
 function runtimeLayout(
-  recipe: ChartRecipeDefinition,
+  recipe: ChartRecipeDefinition
 ): CustomLayoutFunction | undefined {
   if (typeof recipe.layout === "function") return recipe.layout
   if (isRegisteredRecipeLayout(recipe.layout)) {
@@ -46,7 +46,7 @@ export function ChartRecipe(props: ChartRecipeProps): React.ReactElement {
     (props.recipeId ? getChartRecipe(props.recipeId) : undefined)
   if (!recipe) {
     throw new Error(
-      `Unknown chart recipe "${props.recipeId ?? "(missing recipeId)"}". Register it before rendering.`,
+      `Unknown chart recipe "${props.recipeId ?? "(missing recipeId)"}". Register it before rendering.`
     )
   }
   const layout = runtimeLayout(recipe)
@@ -55,7 +55,7 @@ export function ChartRecipe(props: ChartRecipeProps): React.ReactElement {
       ? recipe.layout.id
       : recipe.id
     throw new Error(
-      `No runtime layout registered for chart recipe "${recipe.id}" (${id}).`,
+      `No runtime layout registered for chart recipe "${recipe.id}" (${id}).`
     )
   }
 
@@ -68,7 +68,7 @@ export function ChartRecipe(props: ChartRecipeProps): React.ReactElement {
       : recipeClassName,
     recipeId: recipe.id,
     recipe,
-    layout,
+    layout
   }
   const Component =
     recipe.frameFamily === "XYFrame" || recipe.frameFamily === "XYCustomChart"
@@ -86,7 +86,7 @@ export function ChartRecipe(props: ChartRecipeProps): React.ReactElement {
 
   if (!Component) {
     throw new Error(
-      `Chart recipe "${recipe.id}" uses unsupported frame family "${recipe.frameFamily}".`,
+      `Chart recipe "${recipe.id}" uses unsupported frame family "${recipe.frameFamily}".`
     )
   }
   const RenderComponent = Component as unknown as React.ComponentType<

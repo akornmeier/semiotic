@@ -82,7 +82,6 @@ describe("physics chart server rendering", () => {
     expect(evidence.markCount).toBeGreaterThan(0)
   })
 
-
   it("server-renders PacketFlowChart as settled packet SVG", () => {
     const { svg, evidence } = renderChartWithEvidence("PacketFlowChart", {
       nodes: [
@@ -115,7 +114,13 @@ describe("physics chart server rendering", () => {
       colliders: [
         {
           id: "floor",
-          shape: { type: "aabb" as const, x: 100, y: 150, width: 200, height: 12 }
+          shape: {
+            type: "aabb" as const,
+            x: 100,
+            y: 150,
+            width: 200,
+            height: 12
+          }
         }
       ]
     })
@@ -141,11 +146,49 @@ describe("physics chart server rendering", () => {
   // not the authored start — no simulation runs on the server.
   it("server-renders ChainReactionChart's derived settled state via the HOC path", () => {
     const tasks = [
-      { id: "brief", title: "Brief", lane: "Product", dependsOn: [], status: "done", completed: 1, progress: 1 },
-      { id: "spec", title: "Spec", lane: "Product", dependsOn: ["brief"], status: "done", completed: 3, progress: 1 },
-      { id: "privacy", title: "Privacy", lane: "Product", dependsOn: ["brief"], status: "blocked", blocker: "Legal review", progress: 0.9 },
-      { id: "schema", title: "Schema", lane: "Data", dependsOn: ["privacy", "spec"], status: "waiting", progress: 0.25 },
-      { id: "ingest", title: "Ingest", lane: "Data", dependsOn: ["schema"], status: "waiting", progress: 0 }
+      {
+        id: "brief",
+        title: "Brief",
+        lane: "Product",
+        dependsOn: [],
+        status: "done",
+        completed: 1,
+        progress: 1
+      },
+      {
+        id: "spec",
+        title: "Spec",
+        lane: "Product",
+        dependsOn: ["brief"],
+        status: "done",
+        completed: 3,
+        progress: 1
+      },
+      {
+        id: "privacy",
+        title: "Privacy",
+        lane: "Product",
+        dependsOn: ["brief"],
+        status: "blocked",
+        blocker: "Legal review",
+        progress: 0.9
+      },
+      {
+        id: "schema",
+        title: "Schema",
+        lane: "Data",
+        dependsOn: ["privacy", "spec"],
+        status: "waiting",
+        progress: 0.25
+      },
+      {
+        id: "ingest",
+        title: "Ingest",
+        lane: "Data",
+        dependsOn: ["schema"],
+        status: "waiting",
+        progress: 0
+      }
     ]
 
     const html = renderToString(

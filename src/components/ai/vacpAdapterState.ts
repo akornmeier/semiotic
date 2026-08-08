@@ -1,20 +1,16 @@
 import type { SerializedSelections } from "../export/selectionSerializer"
 import type { ChartObservation } from "../store/ObservationStore"
-import {
-  clock,
-  findTreeNode,
-  matchFromNode,
-} from "./vacpAdapterModel"
+import { clock, findTreeNode, matchFromNode } from "./vacpAdapterModel"
 import { safeRecord } from "./vacpAdapterRuntime"
 import type {
   CreateSemioticVACPBridgeOptions,
   RuntimeModelBase,
-  SemioticVACPRefs,
+  SemioticVACPRefs
 } from "./vacpAdapterTypes"
 import {
   VACP_SCHEMA_VERSION,
   type VacpRef,
-  type VacpStateSnapshot,
+  type VacpStateSnapshot
 } from "./vacpTypes"
 
 function latestObservation(
@@ -44,19 +40,19 @@ export function buildStateSnapshot(
       description: chart.grounding.description,
       intent: chart.grounding.intent,
       physics: chart.grounding.physics,
-      audience: chart.chart.audience,
+      audience: chart.chart.audience
     })
     state[chart.configRef] = chart.config
     summary[chart.ref] = {
       component: chart.chart.component,
-      dataHandles: chart.dataHandles.length,
+      dataHandles: chart.dataHandles.length
     }
 
     for (const handle of chart.dataHandles) {
       state[handle.ref] = {
         kind: "DataHandle",
         collection: handle.collection,
-        rowCount: handle.rows.length,
+        rowCount: handle.rows.length
       }
       summary[handle.ref] = { rowCount: handle.rows.length }
     }
@@ -78,10 +74,10 @@ export function buildStateSnapshot(
         activeTargetRef: match
           ? chart.navigation.index.targetRef(match)
           : undefined,
-        diagnostic: chart.navigation.index.diagnostic,
+        diagnostic: chart.navigation.index.diagnostic
       })
       summary[chart.navigation.ref] = {
-        targetCount: chart.navigation.index.byKey.size,
+        targetCount: chart.navigation.index.byKey.size
       }
     }
 
@@ -93,7 +89,7 @@ export function buildStateSnapshot(
       if (observation) {
         summary[refs.observation(chart.chart.chartId)] = {
           type: observation.type,
-          timestamp: observation.timestamp,
+          timestamp: observation.timestamp
         }
       }
     }
@@ -106,12 +102,12 @@ export function buildStateSnapshot(
       ({
         name: selection.name,
         resolution: "union",
-        clauses: [],
+        clauses: []
       } satisfies SerializedSelections[string])
     summary[selection.ref] = {
       active: !!current?.clauses.length,
       clauseCount: current?.clauses.length ?? 0,
-      fields: selection.fields,
+      fields: selection.fields
     }
   }
 
@@ -119,6 +115,6 @@ export function buildStateSnapshot(
     version: VACP_SCHEMA_VERSION,
     createdAt: clock(options),
     state,
-    ...(Object.keys(summary).length ? { summary } : {}),
+    ...(Object.keys(summary).length ? { summary } : {})
   }
 }

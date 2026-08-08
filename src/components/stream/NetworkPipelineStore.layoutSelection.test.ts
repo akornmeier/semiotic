@@ -1,11 +1,22 @@
 import { describe, it, expect } from "vitest"
 import { NetworkPipelineStore } from "./NetworkPipelineStore"
 import type { NetworkPipelineConfig } from "./networkTypes"
-import type { NetworkLayoutContext, NetworkCustomLayout } from "./networkCustomLayout"
+import type {
+  NetworkLayoutContext,
+  NetworkCustomLayout
+} from "./networkCustomLayout"
 import type { Datum } from "../charts/shared/datumTypes"
 
-function baseConfig(extra: Partial<NetworkPipelineConfig> = {}): NetworkPipelineConfig {
-  return { chartType: "force", nodeIDAccessor: "id", sourceAccessor: "source", targetAccessor: "target", ...extra }
+function baseConfig(
+  extra: Partial<NetworkPipelineConfig> = {}
+): NetworkPipelineConfig {
+  return {
+    chartType: "force",
+    nodeIDAccessor: "id",
+    sourceAccessor: "source",
+    targetAccessor: "target",
+    ...extra
+  }
 }
 
 describe("NetworkPipelineStore — layoutSelection → ctx.selection", () => {
@@ -17,7 +28,10 @@ describe("NetworkPipelineStore — layoutSelection → ctx.selection", () => {
     }
     const predicate = (d: Datum) => d.id === "a"
     const store = new NetworkPipelineStore(
-      baseConfig({ customNetworkLayout: layout, layoutSelection: { isActive: true, predicate } })
+      baseConfig({
+        customNetworkLayout: layout,
+        layoutSelection: { isActive: true, predicate }
+      })
     )
     store.ingestBounded([{ id: "a" }, { id: "b" }], [], [200, 100])
     store.buildScene([200, 100])
@@ -33,7 +47,9 @@ describe("NetworkPipelineStore — layoutSelection → ctx.selection", () => {
       captured = ctx
       return { sceneNodes: [], sceneEdges: [], labels: [] }
     }
-    const store = new NetworkPipelineStore(baseConfig({ customNetworkLayout: layout }))
+    const store = new NetworkPipelineStore(
+      baseConfig({ customNetworkLayout: layout })
+    )
     store.ingestBounded([{ id: "a" }], [], [200, 100])
     store.buildScene([200, 100])
 
@@ -46,13 +62,20 @@ describe("NetworkPipelineStore — layoutSelection → ctx.selection", () => {
       seen.push(ctx.selection?.isActive)
       return { sceneNodes: [], sceneEdges: [], labels: [] }
     }
-    const store = new NetworkPipelineStore(baseConfig({ customNetworkLayout: layout }))
+    const store = new NetworkPipelineStore(
+      baseConfig({ customNetworkLayout: layout })
+    )
     store.ingestBounded([{ id: "a" }], [], [200, 100])
     store.buildScene([200, 100]) // selection inactive
 
     // Selection change arrives as a render-only config update; the frame then
     // rebuilds the scene without re-ingesting topology.
-    store.updateConfig(baseConfig({ customNetworkLayout: layout, layoutSelection: { isActive: true, predicate: () => true } }))
+    store.updateConfig(
+      baseConfig({
+        customNetworkLayout: layout,
+        layoutSelection: { isActive: true, predicate: () => true }
+      })
+    )
     store.buildScene([200, 100])
 
     expect(seen).toEqual([undefined, true])
@@ -62,7 +85,10 @@ describe("NetworkPipelineStore — layoutSelection → ctx.selection", () => {
     const sel = { isActive: true, predicate: (d: Datum) => d.id === "a" }
     const store = new NetworkPipelineStore(baseConfig({ layoutSelection: sel }))
     store.updateConfig(baseConfig()) // no layoutSelection in the new config
-    expect((store as unknown as { config: NetworkPipelineConfig }).config.layoutSelection).toBe(sel)
+    expect(
+      (store as unknown as { config: NetworkPipelineConfig }).config
+        .layoutSelection
+    ).toBe(sel)
   })
 })
 
@@ -78,15 +104,19 @@ describe("NetworkPipelineStore — custom-layout restyle pass", () => {
       r: 4,
       style: { fill: "#abc", opacity: 1 },
       datum: (n.data ?? n) as Datum,
-      id: n.id,
+      id: n.id
     })),
     sceneEdges: [],
     restyle: (node, selection) =>
-      selection?.isActive && !selection.predicate(node.datum as Datum) ? { opacity: 0.1 } : { opacity: 1 },
+      selection?.isActive && !selection.predicate(node.datum as Datum)
+        ? { opacity: 0.1 }
+        : { opacity: 1 }
   })
 
   function buildRestyleStore() {
-    const store = new NetworkPipelineStore(baseConfig({ customNetworkLayout: restyleLayout }))
+    const store = new NetworkPipelineStore(
+      baseConfig({ customNetworkLayout: restyleLayout })
+    )
     store.ingestBounded([{ id: "a" }, { id: "b" }], [], [200, 100])
     store.buildScene([200, 100])
     return store
@@ -101,9 +131,14 @@ describe("NetworkPipelineStore — custom-layout restyle pass", () => {
 
   it("restyleScene re-applies styles WITHOUT bumping the scene revision (quadtree stays)", () => {
     const store = buildRestyleStore()
-    const revBefore = (store as unknown as { _sceneNodesRevision: number })._sceneNodesRevision
-    store.restyleScene({ isActive: true, predicate: (d: Datum) => d.id === "a" })
-    const revAfter = (store as unknown as { _sceneNodesRevision: number })._sceneNodesRevision
+    const revBefore = (store as unknown as { _sceneNodesRevision: number })
+      ._sceneNodesRevision
+    store.restyleScene({
+      isActive: true,
+      predicate: (d: Datum) => d.id === "a"
+    })
+    const revAfter = (store as unknown as { _sceneNodesRevision: number })
+      ._sceneNodesRevision
     expect(revAfter).toBe(revBefore) // positions unchanged → no rebuild
     const byId = new Map(store.sceneNodes.map((n) => [n.id, n]))
     expect(byId.get("a")!.style.opacity).toBe(1)
@@ -112,8 +147,14 @@ describe("NetworkPipelineStore — custom-layout restyle pass", () => {
 
   it("restyles off the BASE style each pass (patches don't compound)", () => {
     const store = buildRestyleStore()
-    store.restyleScene({ isActive: true, predicate: (d: Datum) => d.id === "a" })
-    store.restyleScene({ isActive: true, predicate: (d: Datum) => d.id === "b" })
+    store.restyleScene({
+      isActive: true,
+      predicate: (d: Datum) => d.id === "a"
+    })
+    store.restyleScene({
+      isActive: true,
+      predicate: (d: Datum) => d.id === "b"
+    })
     const byId = new Map(store.sceneNodes.map((n) => [n.id, n]))
     // Second pass reflects ONLY the second selection, not an accumulation.
     expect(byId.get("a")!.style.opacity).toBe(0.1)
@@ -125,11 +166,19 @@ describe("NetworkPipelineStore — custom-layout restyle pass", () => {
   it("does NOT flag restyle for a layout that omits it (falls back to rebuild path)", () => {
     const plain = (ctx: NetworkLayoutContext) => ({
       sceneNodes: ctx.nodes.map((n) => ({
-        type: "circle" as const, cx: 0, cy: 0, r: 4, style: { fill: "#abc" }, datum: n as Datum, id: n.id,
+        type: "circle" as const,
+        cx: 0,
+        cy: 0,
+        r: 4,
+        style: { fill: "#abc" },
+        datum: n as Datum,
+        id: n.id
       })),
-      sceneEdges: [],
+      sceneEdges: []
     })
-    const store = new NetworkPipelineStore(baseConfig({ customNetworkLayout: plain }))
+    const store = new NetworkPipelineStore(
+      baseConfig({ customNetworkLayout: plain })
+    )
     store.ingestBounded([{ id: "a" }], [], [200, 100])
     store.buildScene([200, 100])
     expect(store.hasCustomRestyle).toBe(false)
@@ -141,9 +190,18 @@ describe("NetworkPipelineStore — custom-layout restyle pass", () => {
 
   it("setLayoutSelection updates what the next buildScene reads, without rebuilding", () => {
     const store = buildRestyleStore()
-    const rev = (store as unknown as { _sceneNodesRevision: number })._sceneNodesRevision
-    store.setLayoutSelection({ isActive: true, predicate: (d: Datum) => d.id === "a" })
-    expect((store as unknown as { _sceneNodesRevision: number })._sceneNodesRevision).toBe(rev)
-    expect((store as unknown as { config: NetworkPipelineConfig }).config.layoutSelection?.isActive).toBe(true)
+    const rev = (store as unknown as { _sceneNodesRevision: number })
+      ._sceneNodesRevision
+    store.setLayoutSelection({
+      isActive: true,
+      predicate: (d: Datum) => d.id === "a"
+    })
+    expect(
+      (store as unknown as { _sceneNodesRevision: number })._sceneNodesRevision
+    ).toBe(rev)
+    expect(
+      (store as unknown as { config: NetworkPipelineConfig }).config
+        .layoutSelection?.isActive
+    ).toBe(true)
   })
 })

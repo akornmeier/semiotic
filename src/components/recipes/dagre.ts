@@ -4,7 +4,7 @@ import type {
   NetworkCurvedEdge,
   NetworkLineEdge,
   NetworkLabel,
-  RealtimeNode,
+  RealtimeNode
 } from "../stream/networkTypes"
 import type { Datum } from "../charts/shared/datumTypes"
 import { readField } from "./recipeUtils"
@@ -72,11 +72,15 @@ export const dagreLayout: NetworkCustomLayout<DagreConfig> = (ctx) => {
   // Read labels from `node.data[labelAcc]` first (ingest-wrapper shape),
   // falling back to `node[labelAcc]` and finally `node.id`.
   const labelAcc = cfg.labelAccessor ?? "label"
-  const getLabel = typeof labelAcc === "function"
-    ? labelAcc
-    : (d: Datum) => String(readField(d, labelAcc, d.id ?? ""))
+  const getLabel =
+    typeof labelAcc === "function"
+      ? labelAcc
+      : (d: Datum) => String(readField(d, labelAcc, d.id ?? ""))
 
-  const positions = new Map<string, { x: number; y: number; w: number; h: number }>()
+  const positions = new Map<
+    string,
+    { x: number; y: number; w: number; h: number }
+  >()
   const sceneNodes: NetworkRectNode[] = []
   const labels: NetworkLabel[] = []
 
@@ -84,10 +88,16 @@ export const dagreLayout: NetworkCustomLayout<DagreConfig> = (ctx) => {
   // `node.data.{x,y,width,height}` first, fall back to the wrapper.
   const readPos = (node: RealtimeNode) => {
     const d = (node.data ?? {}) as Record<string, unknown>
-    const x = (typeof d.x === "number" ? d.x : node.x)
-    const y = (typeof d.y === "number" ? d.y : node.y)
-    const w = (typeof d.width === "number" ? d.width : (node as RealtimeNode & { width?: number }).width) ?? defaultW
-    const h = (typeof d.height === "number" ? d.height : (node as RealtimeNode & { height?: number }).height) ?? defaultH
+    const x = typeof d.x === "number" ? d.x : node.x
+    const y = typeof d.y === "number" ? d.y : node.y
+    const w =
+      (typeof d.width === "number"
+        ? d.width
+        : (node as RealtimeNode & { width?: number }).width) ?? defaultW
+    const h =
+      (typeof d.height === "number"
+        ? d.height
+        : (node as RealtimeNode & { height?: number }).height) ?? defaultH
     return { x, y, w, h }
   }
 
@@ -104,11 +114,11 @@ export const dagreLayout: NetworkCustomLayout<DagreConfig> = (ctx) => {
       style: {
         fill: cfg.nodeFill ?? ctx.resolveColor(node.id),
         stroke: `var(--semiotic-border, ${ctx.theme.semantic.border ?? "#888"})`,
-        strokeWidth: 1.5,
+        strokeWidth: 1.5
       },
       datum: node,
       id: node.id,
-      label: String(getLabel(node)),
+      label: String(getLabel(node))
     })
     if (showLabels) {
       labels.push({
@@ -117,12 +127,14 @@ export const dagreLayout: NetworkCustomLayout<DagreConfig> = (ctx) => {
         text: String(getLabel(node)),
         anchor: "middle",
         baseline: "middle",
-        fontSize: 11,
+        fontSize: 11
       })
     }
   }
 
-  const stroke = cfg.edgeStroke ?? `var(--semiotic-border, ${ctx.theme.semantic.border ?? "#666"})`
+  const stroke =
+    cfg.edgeStroke ??
+    `var(--semiotic-border, ${ctx.theme.semantic.border ?? "#666"})`
   const sceneEdges: (NetworkCurvedEdge | NetworkLineEdge)[] = []
   for (const edge of ctx.edges) {
     const sId = typeof edge.source === "string" ? edge.source : edge.source.id
@@ -135,17 +147,21 @@ export const dagreLayout: NetworkCustomLayout<DagreConfig> = (ctx) => {
     // Network ingest wraps user data on `edge.data` — read points from there
     // first, fall back to the wrapper for callers that mutate it directly.
     const edgeData = (edge.data ?? {}) as Record<string, unknown>
-    const points = (Array.isArray(edgeData.points)
-      ? edgeData.points
-      : (edge as { points?: { x: number; y: number }[] }).points
+    const points = (
+      Array.isArray(edgeData.points)
+        ? edgeData.points
+        : (edge as { points?: { x: number; y: number }[] }).points
     ) as { x: number; y: number }[] | undefined
 
     if (!points || points.length < 2) {
       sceneEdges.push({
         type: "line",
-        x1: s.x, y1: s.y, x2: t.x, y2: t.y,
+        x1: s.x,
+        y1: s.y,
+        x2: t.x,
+        y2: t.y,
         style: { stroke, strokeWidth: 1 },
-        datum: edge,
+        datum: edge
       })
       continue
     }
@@ -164,7 +180,7 @@ export const dagreLayout: NetworkCustomLayout<DagreConfig> = (ctx) => {
         type: "curved",
         pathD: d,
         style: { stroke, strokeWidth: 1, fill: "none" },
-        datum: edge,
+        datum: edge
       })
     } else {
       // Polyline through waypoints.
@@ -173,7 +189,7 @@ export const dagreLayout: NetworkCustomLayout<DagreConfig> = (ctx) => {
         type: "curved",
         pathD: d,
         style: { stroke, strokeWidth: 1, fill: "none" },
-        datum: edge,
+        datum: edge
       })
     }
   }

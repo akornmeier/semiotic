@@ -1,14 +1,25 @@
 "use client"
 import type { Datum } from "../shared/datumTypes"
 import { filterSparseArray } from "../shared/sparseArray"
-import { buildBaseMetadataProps, buildCustomBehaviorProps, buildTooltipProps } from "../shared/streamPropsHelpers"
+import {
+  buildBaseMetadataProps,
+  buildCustomBehaviorProps,
+  buildTooltipProps
+} from "../shared/streamPropsHelpers"
 import * as React from "react"
 import { useMemo, forwardRef, useRef } from "react"
 import StreamOrdinalFrame from "../../stream/StreamOrdinalFrame"
-import type { StreamOrdinalFrameProps, StreamOrdinalFrameHandle } from "../../stream/ordinalTypes"
+import type {
+  StreamOrdinalFrameProps,
+  StreamOrdinalFrameHandle
+} from "../../stream/ordinalTypes"
 import { useChartMode, useThemeCategorical } from "../shared/hooks"
 import type { LegendInteractionMode } from "../shared/hooks"
-import type { BaseChartProps, ChartAccessor, CategoryFormatFn } from "../shared/types"
+import type {
+  BaseChartProps,
+  ChartAccessor,
+  CategoryFormatFn
+} from "../shared/types"
 import { type TooltipProp } from "../../Tooltip/Tooltip"
 import { buildOrdinalTooltip } from "../shared/tooltipUtils"
 import ChartError from "../shared/ChartError"
@@ -22,7 +33,9 @@ import { resolveOrdinalAxisChrome } from "../../legendLayout"
 import { useOrdinalBrush } from "../shared/useOrdinalBrush"
 import { useOrdinalStreaming } from "../shared/useOrdinalStreaming"
 
-export interface SwimlaneChartProps<TDatum extends Datum = Datum> extends BaseChartProps {
+export interface SwimlaneChartProps<
+  TDatum extends Datum = Datum
+> extends BaseChartProps {
   /** Data array. Omit for push API mode. */
   data?: TDatum[]
   /** Accessor for lane categories (swim lanes). Default "category". */
@@ -130,7 +143,9 @@ export interface SwimlaneChartProps<TDatum extends Datum = Datum> extends BaseCh
  * />
  * ```
  */
-export const SwimlaneChart = forwardRef(function SwimlaneChart<TDatum extends Datum = Datum>(props: SwimlaneChartProps<TDatum>, ref: React.Ref<RealtimeFrameHandle>) {
+export const SwimlaneChart = forwardRef(function SwimlaneChart<
+  TDatum extends Datum = Datum
+>(props: SwimlaneChartProps<TDatum>, ref: React.Ref<RealtimeFrameHandle>) {
   const resolved = useChartMode(props.mode, {
     width: props.width,
     height: props.height,
@@ -145,15 +160,17 @@ export const SwimlaneChart = forwardRef(function SwimlaneChart<TDatum extends Da
     valueLabel: props.valueLabel,
     showCategoryTicks: props.showCategoryTicks,
     orientation: props.orientation,
-      mobileInteraction: props.mobileInteraction,
+    mobileInteraction: props.mobileInteraction,
     mobileSemantics: props.mobileSemantics,
-    responsiveRules: props.responsiveRules,
-})
+    responsiveRules: props.responsiveRules
+  })
 
   const frameRef = useRef<StreamOrdinalFrameHandle>(null)
 
   const {
-    data, margin: userMargin, className,
+    data,
+    margin: userMargin,
+    className,
     categoryAccessor = "category",
     subcategoryAccessor,
     valueAccessor = "value",
@@ -162,14 +179,21 @@ export const SwimlaneChart = forwardRef(function SwimlaneChart<TDatum extends Da
     colorBy,
     colorScheme,
     barPadding: userBarPadding,
-    tooltip, annotations,
+    tooltip,
+    annotations,
     brush: brushProp,
     onBrush: onBrushProp,
     linkedBrush,
     frameProps = {},
-    selection, linkedHover,
-    onObservation, onClick, hoverHighlight, chartId,
-    loading, loadingContent, emptyContent,
+    selection,
+    linkedHover,
+    onObservation,
+    onClick,
+    hoverHighlight,
+    chartId,
+    loading,
+    loadingContent,
+    emptyContent,
     legendInteraction,
     legendPosition: legendPositionProp,
     color,
@@ -183,10 +207,22 @@ export const SwimlaneChart = forwardRef(function SwimlaneChart<TDatum extends Da
     gradientFill,
     trackFill,
     roundedTop,
-    valueExtent,
+    valueExtent
   } = props
 
-  const { width, height, enableHover, showGrid, showLegend, title, description, summary, accessibleTable, categoryLabel, valueLabel } = resolved
+  const {
+    width,
+    height,
+    enableHover,
+    showGrid,
+    showLegend,
+    title,
+    description,
+    summary,
+    accessibleTable,
+    categoryLabel,
+    valueLabel
+  } = resolved
 
   const safeData = useMemo(() => filterSparseArray(data), [data])
   const effectiveColorBy = colorBy || subcategoryAccessor
@@ -199,7 +235,11 @@ export const SwimlaneChart = forwardRef(function SwimlaneChart<TDatum extends Da
     if (userBarPadding != null) return userBarPadding
     if (resolved.mode !== "sparkline") return 40
     const uniqueCategories = new Set(
-      safeData.map((d) => typeof categoryAccessor === "function" ? categoryAccessor(d) : d[categoryAccessor as string])
+      safeData.map((d) =>
+        typeof categoryAccessor === "function"
+          ? categoryAccessor(d)
+          : d[categoryAccessor as string]
+      )
     )
     const laneCount = Math.max(1, uniqueCategories.size)
     if (laneCount <= 1) return 1
@@ -211,7 +251,15 @@ export const SwimlaneChart = forwardRef(function SwimlaneChart<TDatum extends Da
     // pad = (avail - 2n) / (n - 1), capped at 1 (the target default).
     const maxPadForMinLane = (availableLength - 2 * laneCount) / (laneCount - 1)
     return Math.max(0, Math.min(1, maxPadForMinLane))
-  }, [userBarPadding, resolved.mode, safeData, categoryAccessor, orientation, width, height])
+  }, [
+    userBarPadding,
+    resolved.mode,
+    safeData,
+    categoryAccessor,
+    orientation,
+    width,
+    height
+  ])
 
   const setup = useChartSetup({
     data: safeData,
@@ -222,7 +270,9 @@ export const SwimlaneChart = forwardRef(function SwimlaneChart<TDatum extends Da
     legendPosition: legendPositionProp,
     selection,
     linkedHover,
-    fallbackFields: effectiveColorBy ? [typeof effectiveColorBy === "string" ? effectiveColorBy : ""] : [],
+    fallbackFields: effectiveColorBy
+      ? [typeof effectiveColorBy === "string" ? effectiveColorBy : ""]
+      : [],
     unwrapData: true,
     onObservation,
     onClick,
@@ -246,11 +296,16 @@ export const SwimlaneChart = forwardRef(function SwimlaneChart<TDatum extends Da
       showAxes: resolved.showAxes,
       projection: orientation === "horizontal" ? "horizontal" : "vertical",
       hasCategoryLabel: showCategoryTicks === false ? false : !!categoryLabel,
-      hasValueLabel: !!valueLabel,
-    }),
+      hasValueLabel: !!valueLabel
+    })
   })
 
-  const ordinalBrush = useOrdinalBrush({ brushProp, onBrushProp, linkedBrush, valueAccessor })
+  const ordinalBrush = useOrdinalBrush({
+    brushProp,
+    onBrushProp,
+    linkedBrush,
+    valueAccessor
+  })
 
   const themeCategorical = useThemeCategorical()
   const categoryIndexMap = useMemo(() => new Map<string, number>(), [])
@@ -261,33 +316,41 @@ export const SwimlaneChart = forwardRef(function SwimlaneChart<TDatum extends Da
   const pieceStyle = useOrdinalPieceStyle({
     colorBy: effectiveColorBy,
     colorScale: setup.colorScale,
-    color, themeCategorical, colorScheme, categoryIndexMap,
+    color,
+    themeCategorical,
+    colorScheme,
+    categoryIndexMap,
     userPieceStyle: frameProps?.pieceStyle,
-    stroke, strokeWidth, opacity,
+    stroke,
+    strokeWidth,
+    opacity,
     effectiveSelectionHook: setup.effectiveSelectionHook,
     resolvedSelection: setup.resolvedSelection,
-    cycleByCategory: true,
+    cycleByCategory: true
   })
 
   const defaultTooltipContent = useMemo(
-    () => buildOrdinalTooltip({
-      categoryAccessor: subcategoryAccessor,
-      valueAccessor,
-      groupAccessor: categoryAccessor,
-      valueFormat,
-    }),
+    () =>
+      buildOrdinalTooltip({
+        categoryAccessor: subcategoryAccessor,
+        valueAccessor,
+        groupAccessor: categoryAccessor,
+        valueFormat
+      }),
     [subcategoryAccessor, categoryAccessor, valueAccessor, valueFormat]
   )
 
   const validationError = validateArrayData({
-    componentName: "SwimlaneChart", data: data,
+    componentName: "SwimlaneChart",
+    data: data,
     accessors: { categoryAccessor, valueAccessor, subcategoryAccessor },
-    requiredProps: { subcategoryAccessor },
+    requiredProps: { subcategoryAccessor }
   })
 
   const { effectiveLegendProps, effectiveMargin } = useOrdinalStreaming({
-    ref, frameRef,
-    setup,
+    ref,
+    frameRef,
+    setup
   })
 
   // Loading / empty state — returned only after every hook above has run, so
@@ -298,7 +361,10 @@ export const SwimlaneChart = forwardRef(function SwimlaneChart<TDatum extends Da
   // Normalize once (memoized by the raw prop), before the early returns, so a
   // fresh gradient identity per render can't trip PipelineStore's by-reference
   // config comparison (rules-of-hooks: must precede any early return).
-  const normalizedGradientFill = useMemo(() => normalizeGradient(gradientFill), [gradientFill])
+  const normalizedGradientFill = useMemo(
+    () => normalizeGradient(gradientFill),
+    [gradientFill]
+  )
 
   if (setup.earlyReturn) return setup.earlyReturn
 
@@ -327,13 +393,27 @@ export const SwimlaneChart = forwardRef(function SwimlaneChart<TDatum extends Da
     ...(showCategoryTicks !== undefined && { showCategoryTicks }),
     showGrid,
     ...effectiveLegendProps,
-    ...buildBaseMetadataProps({ title, description, summary, accessibleTable, className, animate: props.animate, maxDevicePixelRatio: props.maxDevicePixelRatio, axisExtent: props.axisExtent, autoPlaceAnnotations: props.autoPlaceAnnotations }),
+    ...buildBaseMetadataProps({
+      title,
+      description,
+      summary,
+      accessibleTable,
+      className,
+      animate: props.animate,
+      maxDevicePixelRatio: props.maxDevicePixelRatio,
+      axisExtent: props.axisExtent,
+      autoPlaceAnnotations: props.autoPlaceAnnotations
+    }),
     ...buildTooltipProps({ tooltip, defaultTooltipContent }),
     ...buildCustomBehaviorProps({
-      linkedHover, selection, onObservation, onClick, hoverHighlight,
+      linkedHover,
+      selection,
+      onObservation,
+      onClick,
+      hoverHighlight,
       mobileInteraction: setup.mobileInteraction,
       customHoverBehavior: setup.customHoverBehavior,
-      customClickBehavior: setup.customClickBehavior,
+      customClickBehavior: setup.customClickBehavior
     }),
     ...(annotations && annotations.length > 0 && { annotations }),
     ...(normalizedGradientFill && { gradientFill: normalizedGradientFill }),
@@ -343,14 +423,30 @@ export const SwimlaneChart = forwardRef(function SwimlaneChart<TDatum extends Da
     ...ordinalBrush.brushStreamProps,
     // frameProps spread last for escape hatch, but pieceStyle excluded to prevent
     // clobbering the HOC's color-resolved, selection-wrapped style function.
-    ...Object.fromEntries(Object.entries(frameProps).filter(([k]) => k !== "pieceStyle")),
+    ...Object.fromEntries(
+      Object.entries(frameProps).filter(([k]) => k !== "pieceStyle")
+    )
   }
 
-  if (validationError) return <ChartError componentName="SwimlaneChart" message={validationError} width={width} height={height} />
+  if (validationError)
+    return (
+      <ChartError
+        componentName="SwimlaneChart"
+        message={validationError}
+        width={width}
+        height={height}
+      />
+    )
 
-  return <SafeRender componentName="SwimlaneChart" width={width} height={height}><StreamOrdinalFrame ref={frameRef} {...streamProps} /></SafeRender>
+  return (
+    <SafeRender componentName="SwimlaneChart" width={width} height={height}>
+      <StreamOrdinalFrame ref={frameRef} {...streamProps} />
+    </SafeRender>
+  )
 }) as unknown as {
-  <TDatum extends Datum = Datum>(props: SwimlaneChartProps<TDatum> & React.RefAttributes<RealtimeFrameHandle>): React.ReactElement | null
+  <TDatum extends Datum = Datum>(
+    props: SwimlaneChartProps<TDatum> & React.RefAttributes<RealtimeFrameHandle>
+  ): React.ReactElement | null
   displayName?: string
 }
 SwimlaneChart.displayName = "SwimlaneChart"

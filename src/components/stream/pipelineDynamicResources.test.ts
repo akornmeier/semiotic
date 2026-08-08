@@ -51,7 +51,9 @@ function expectAlignedTimestampBuffer(
 ) {
   expect(timestampBuffer).not.toBeNull()
   expect(timestampBuffer!.size).toBe(store.size)
-  expect(timestampBuffer!.capacity).toBe((store as unknown as TimestampStore).buffer.capacity)
+  expect(timestampBuffer!.capacity).toBe(
+    (store as unknown as TimestampStore).buffer.capacity
+  )
 }
 
 describe("pipeline dynamic resources", () => {
@@ -62,7 +64,11 @@ describe("pipeline dynamic resources", () => {
   it("creates, destroys, and reseeds XY pulse timestamps after mount", () => {
     const store = new PipelineStore(makeXYConfig())
     store.ingest({
-      inserts: [{ x: 1, y: 1 }, { x: 2, y: 2 }, { x: 3, y: 3 }],
+      inserts: [
+        { x: 1, y: 1 },
+        { x: 2, y: 2 },
+        { x: 3, y: 3 }
+      ],
       bounded: true,
       totalSize: 3
     })
@@ -73,9 +79,14 @@ describe("pipeline dynamic resources", () => {
     const firstTimestamps = getTimestampBuffer(store)
     expectAlignedTimestampBuffer(store, firstTimestamps)
     store.computeScene({ width: 100, height: 100 })
-    expect(store.scene.some(node =>
-      "_pulseIntensity" in node && typeof node._pulseIntensity === "number" && node._pulseIntensity > 0
-    )).toBe(true)
+    expect(
+      store.scene.some(
+        (node) =>
+          "_pulseIntensity" in node &&
+          typeof node._pulseIntensity === "number" &&
+          node._pulseIntensity > 0
+      )
+    ).toBe(true)
 
     // A pulse-style update uses the existing arrival history instead of
     // re-triggering every retained datum.
@@ -109,9 +120,14 @@ describe("pipeline dynamic resources", () => {
     const firstTimestamps = getTimestampBuffer(store)
     expectAlignedTimestampBuffer(store, firstTimestamps)
     store.computeScene({ width: 100, height: 100 })
-    expect(store.scene.some(node =>
-      "_pulseIntensity" in node && typeof node._pulseIntensity === "number" && node._pulseIntensity > 0
-    )).toBe(true)
+    expect(
+      store.scene.some(
+        (node) =>
+          "_pulseIntensity" in node &&
+          typeof node._pulseIntensity === "number" &&
+          node._pulseIntensity > 0
+      )
+    ).toBe(true)
 
     store.updateConfig({ pulse: { duration: 10_000, color: "blue" } })
     expect(getTimestampBuffer(store)).toBe(firstTimestamps)

@@ -288,7 +288,9 @@ export function clustering(
 }
 
 /** Rescale a score map to 0–1 by its maximum (for size/opacity encodings). */
-export function normalizeScores(scores: Record<string, number>): Record<string, number> {
+export function normalizeScores(
+  scores: Record<string, number>
+): Record<string, number> {
   let max = 0
   for (const id in scores) if (scores[id] > max) max = scores[id]
   const out: Record<string, number> = {}

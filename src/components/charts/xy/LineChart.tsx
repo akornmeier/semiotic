@@ -1,17 +1,36 @@
 "use client"
 import type { Datum } from "../shared/datumTypes"
 import * as React from "react"
-import { useMemo, useCallback, useState, useEffect, forwardRef, useRef } from "react"
+import {
+  useMemo,
+  useCallback,
+  useState,
+  useEffect,
+  forwardRef,
+  useRef
+} from "react"
 import { filterSparseArray } from "../shared/sparseArray"
 import StreamXYFrame from "../../stream/StreamXYFrame"
-import type { StreamXYFrameProps, StreamXYFrameHandle, BandConfig } from "../../stream/types"
+import type {
+  StreamXYFrameProps,
+  StreamXYFrameHandle,
+  BandConfig
+} from "../../stream/types"
 import type { RealtimeFrameHandle } from "../../realtime/types"
 import { getColor } from "../shared/colorUtils"
 import { useChartMode, DEFAULT_COLOR } from "../shared/hooks"
 import type { LegendInteractionMode } from "../shared/hooks"
 import type { BaseChartProps, AxisConfig, ChartAccessor } from "../shared/types"
-import { resolveMultiCapableTooltip, MultiPointTooltip, type TooltipProp } from "../../Tooltip/Tooltip"
-import { buildDefaultTooltip, accessorName, bandTooltipFields } from "../shared/tooltipUtils"
+import {
+  resolveMultiCapableTooltip,
+  MultiPointTooltip,
+  type TooltipProp
+} from "../../Tooltip/Tooltip"
+import {
+  buildDefaultTooltip,
+  accessorName,
+  bandTooltipFields
+} from "../shared/tooltipUtils"
 import ChartError from "../shared/ChartError"
 import { SafeRender, warnMissingField } from "../shared/withChartWrapper"
 import { validateArrayData } from "../shared/validateChartData"
@@ -21,9 +40,18 @@ import { useXYLineStyle } from "../shared/useXYLineStyle"
 import { makeXYRuleContext, type StyleRule } from "../shared/styleRules"
 import { useFrameImperativeHandle } from "../shared/useFrameImperativeHandle"
 import { buildCustomBehaviorProps } from "../shared/streamPropsHelpers"
-import type { AnomalyConfig, ForecastConfig } from "../shared/statisticalOverlays"
-import { normalizeColorGradient, type ColorGradientInput } from "../shared/gradient"
-import { createSegmentLineStyleLazy, SEGMENT_FIELD } from "../shared/statisticalOverlaysLazy"
+import type {
+  AnomalyConfig,
+  ForecastConfig
+} from "../shared/statisticalOverlays"
+import {
+  normalizeColorGradient,
+  type ColorGradientInput
+} from "../shared/gradient"
+import {
+  createSegmentLineStyleLazy,
+  SEGMENT_FIELD
+} from "../shared/statisticalOverlaysLazy"
 import { useSeriesFeatures } from "../shared/useSeriesFeatures"
 import type { LegendValue } from "../../types/legendTypes"
 import { composeLegendConfigs } from "../../types/legendTypes"
@@ -36,7 +64,8 @@ const LINE_OBJECT_SERIES_FIELD = "__lineObjectSeries"
 /**
  * LineChart component props
  */
-export interface LineChartProps<TDatum extends Datum = Datum> extends BaseChartProps, AxisConfig {
+export interface LineChartProps<TDatum extends Datum = Datum>
+  extends BaseChartProps, AxisConfig {
   /**
    * Array of data points or array of line objects with coordinates.
    * @example
@@ -124,7 +153,16 @@ export interface LineChartProps<TDatum extends Datum = Datum> extends BaseChartP
    * Curve interpolation type
    * @default "linear"
    */
-  curve?: "linear" | "monotoneX" | "monotoneY" | "step" | "stepAfter" | "stepBefore" | "basis" | "cardinal" | "catmullRom"
+  curve?:
+    | "linear"
+    | "monotoneX"
+    | "monotoneY"
+    | "step"
+    | "stepAfter"
+    | "stepBefore"
+    | "basis"
+    | "cardinal"
+    | "catmullRom"
 
   /**
    * Show points on the line
@@ -218,12 +256,14 @@ export interface LineChartProps<TDatum extends Datum = Datum> extends BaseChartP
    * When true, auto-hides the legend (override with `showLegend: true`).
    * Pass an object for fine-grained control.
    */
-  directLabel?: boolean | {
-    /** Where to place labels relative to the line. @default "end" */
-    position?: "end" | "start"
-    /** Font size for labels. @default 11 */
-    fontSize?: number
-  }
+  directLabel?:
+    | boolean
+    | {
+        /** Where to place labels relative to the line. @default "end" */
+        position?: "end" | "start"
+        /** Font size for labels. @default 11 */
+        fontSize?: number
+      }
 
   /**
    * How to handle null/undefined/NaN values in the data.
@@ -367,8 +407,9 @@ export interface LineChartProps<TDatum extends Datum = Datum> extends BaseChartP
  * @param props - LineChart configuration
  * @returns Rendered line chart
  */
-export const LineChart = forwardRef(
-  function LineChart<TDatum extends Datum = Datum>(props: LineChartProps<TDatum>, ref: React.Ref<RealtimeFrameHandle>) {
+export const LineChart = forwardRef(function LineChart<
+  TDatum extends Datum = Datum
+>(props: LineChartProps<TDatum>, ref: React.Ref<RealtimeFrameHandle>) {
   const frameRef = useRef<StreamXYFrameHandle>(null)
 
   useFrameImperativeHandle(ref, { variant: "xy", frameRef })
@@ -387,7 +428,7 @@ export const LineChart = forwardRef(
     yLabel: props.yLabel,
     mobileInteraction: props.mobileInteraction,
     mobileSemantics: props.mobileSemantics,
-    responsiveRules: props.responsiveRules,
+    responsiveRules: props.responsiveRules
   })
 
   const {
@@ -440,16 +481,28 @@ export const LineChart = forwardRef(
     color,
     stroke,
     strokeWidth: topLevelStrokeWidth,
-    opacity,
+    opacity
   } = props
 
   const { legend: frameLegend, ...framePropsWithoutLegend } = frameProps
   const additionalLegend = useMemo(
     () => composeLegendConfigs(frameLegend, legendProp),
-    [frameLegend, legendProp],
+    [frameLegend, legendProp]
   )
 
-  const { width, height, enableHover, showGrid, showLegend, title, description, summary, accessibleTable, xLabel, yLabel } = resolved
+  const {
+    width,
+    height,
+    enableHover,
+    showGrid,
+    showLegend,
+    title,
+    description,
+    summary,
+    accessibleTable,
+    xLabel,
+    yLabel
+  } = resolved
 
   // `useMemo`'d sparse-array filter — drops `null`/non-object entries
   // that data loaders commonly emit. Identity-preserving when nothing
@@ -462,7 +515,7 @@ export const LineChart = forwardRef(
   // object, otherwise valid `{ label, coordinates: [{ x, y }] }` data emits
   // false "x/y accessor not found" diagnostics.
   const warningData = Array.isArray(safeData[0]?.[lineDataAccessor])
-    ? safeData[0][lineDataAccessor] as Datum[]
+    ? (safeData[0][lineDataAccessor] as Datum[])
     : safeData
   warnMissingField("LineChart", warningData, "xAccessor", xAccessor)
   warnMissingField("LineChart", warningData, "yAccessor", yAccessor)
@@ -472,10 +525,7 @@ export const LineChart = forwardRef(
   // lazy module load, state management, and stale-clear-on-config-
   // removal. Any series-shaped XY HOC can adopt the same surface by
   // calling this hook.
-  const {
-    effectiveData,
-    statisticalAnnotations,
-  } = useSeriesFeatures({
+  const { effectiveData, statisticalAnnotations } = useSeriesFeatures({
     data: safeData as Datum[],
     xAccessor,
     yAccessor,
@@ -485,7 +535,7 @@ export const LineChart = forwardRef(
     // supplies `lineBy` as a string, the overlay pipeline tags
     // training/observed/forecast transitions per-group so multi-
     // metric data doesn't create stray boundary lines across groups.
-    groupBy: lineBy,
+    groupBy: lineBy
   })
 
   // When both lineBy and forecast are present, we need a compound group that
@@ -496,15 +546,19 @@ export const LineChart = forwardRef(
   const needsCompoundGroup = !!(forecast && lineBy)
   const effectiveGroupAccessor = needsCompoundGroup
     ? COMPOUND_GROUP
-    : forecast ? SEGMENT_FIELD : lineBy
+    : forecast
+      ? SEGMENT_FIELD
+      : lineBy
 
   // Stamp compound group field onto data when both lineBy and forecast are active
   const compoundData = useMemo(() => {
     if (!needsCompoundGroup) return effectiveData
-    const lineByAcc = typeof lineBy === "function" ? lineBy : (d: Datum) => d[lineBy as string]
-    return (effectiveData as Datum[]).map(d => {
+    const lineByAcc =
+      typeof lineBy === "function" ? lineBy : (d: Datum) => d[lineBy as string]
+    return (effectiveData as Datum[]).map((d) => {
       const copy: Datum = { ...d }
-      copy[COMPOUND_GROUP] = `${lineByAcc(d)}__${d[SEGMENT_FIELD] || "observed"}`
+      copy[COMPOUND_GROUP] =
+        `${lineByAcc(d)}__${d[SEGMENT_FIELD] || "observed"}`
       return copy
     })
   }, [effectiveData, needsCompoundGroup, lineBy])
@@ -522,12 +576,18 @@ export const LineChart = forwardRef(
     const lowerAcc = (forecast as ForecastConfig).lowerBounds
     if (!upperAcc && !lowerAcc) return undefined
 
-    const getUpper = typeof upperAcc === "function" ? upperAcc
-      : typeof upperAcc === "string" ? (d: Datum) => d[upperAcc] as number
-      : null
-    const getLower = typeof lowerAcc === "function" ? lowerAcc
-      : typeof lowerAcc === "string" ? (d: Datum) => d[lowerAcc] as number
-      : null
+    const getUpper =
+      typeof upperAcc === "function"
+        ? upperAcc
+        : typeof upperAcc === "string"
+          ? (d: Datum) => d[upperAcc] as number
+          : null
+    const getLower =
+      typeof lowerAcc === "function"
+        ? lowerAcc
+        : typeof lowerAcc === "string"
+          ? (d: Datum) => d[lowerAcc] as number
+          : null
 
     let min = Infinity
     let max = -Infinity
@@ -536,18 +596,27 @@ export const LineChart = forwardRef(
     const dataToScan = effectiveData
     for (const d of dataToScan as Datum[]) {
       // Include the y value itself
-      const yVal = typeof yAccessor === "function" ? (yAccessor as (d: Datum) => number)(d) : +(d[yAccessor as string])
+      const yVal =
+        typeof yAccessor === "function"
+          ? (yAccessor as (d: Datum) => number)(d)
+          : +d[yAccessor as string]
       if (isFinite(yVal)) {
         if (yVal < min) min = yVal
         if (yVal > max) max = yVal
       }
       if (getUpper) {
         const u = getUpper(d)
-        if (u != null && isFinite(u)) { if (u > max) max = u; if (u < min) min = u }
+        if (u != null && isFinite(u)) {
+          if (u > max) max = u
+          if (u < min) min = u
+        }
       }
       if (getLower) {
         const l = getLower(d)
-        if (l != null && isFinite(l)) { if (l < min) min = l; if (l > max) max = l }
+        if (l != null && isFinite(l)) {
+          if (l < min) min = l
+          if (l > max) max = l
+        }
       }
     }
     if (!isFinite(min) || !isFinite(max)) return undefined
@@ -555,11 +624,18 @@ export const LineChart = forwardRef(
   }, [forecast, effectiveData, yAccessor])
 
   // ── Gap handling helper ──────────────────────────────────────────────
-  const isGap = useCallback((d: Datum) => {
-    const xVal = typeof xAccessor === "function" ? xAccessor(d) : d[xAccessor as string]
-    const yVal = typeof yAccessor === "function" ? yAccessor(d) : d[yAccessor as string]
-    return xVal == null || yVal == null || Number.isNaN(xVal) || Number.isNaN(yVal)
-  }, [xAccessor, yAccessor])
+  const isGap = useCallback(
+    (d: Datum) => {
+      const xVal =
+        typeof xAccessor === "function" ? xAccessor(d) : d[xAccessor as string]
+      const yVal =
+        typeof yAccessor === "function" ? yAccessor(d) : d[yAccessor as string]
+      return (
+        xVal == null || yVal == null || Number.isNaN(xVal) || Number.isNaN(yVal)
+      )
+    },
+    [xAccessor, yAccessor]
+  )
 
   // ── Core chart logic ───────────────────────────────────────────────────
 
@@ -578,16 +654,18 @@ export const LineChart = forwardRef(
   const lineData = useMemo(() => {
     if (isLineObjectFormat) {
       return (chartData as Datum[]).map((line, lineIndex) => {
-        const parentGroup = typeof lineBy === "function"
-          ? lineBy(line)
-          : typeof lineBy === "string"
-            ? line[lineBy]
-            : undefined
+        const parentGroup =
+          typeof lineBy === "function"
+            ? lineBy(line)
+            : typeof lineBy === "string"
+              ? line[lineBy]
+              : undefined
         // A parent with no explicit group is still one distinct series. The
         // index is stable for the input order and never leaks into user data.
-        const group = parentGroup == null ? `line-${lineIndex}` : String(parentGroup)
+        const group =
+          parentGroup == null ? `line-${lineIndex}` : String(parentGroup)
         const coordinates = Array.isArray(line[lineDataAccessor])
-          ? line[lineDataAccessor] as Datum[]
+          ? (line[lineDataAccessor] as Datum[])
           : []
 
         return {
@@ -602,40 +680,53 @@ export const LineChart = forwardRef(
             parentLine: line,
             ...(typeof lineBy === "string" && line[lineBy] !== undefined
               ? { [lineBy]: line[lineBy] }
-              : {}),
-          })),
+              : {})
+          }))
         }
       })
     }
 
     if (effectiveGroupAccessor) {
       // Group data by lineBy field (or segment field for forecast)
-      const grouped = (chartData as Datum[]).reduce((acc, d) => {
-        const key = typeof effectiveGroupAccessor === "function" ? effectiveGroupAccessor(d) : d[effectiveGroupAccessor]
-        if (!acc[key]) {
-          const lineObj: Datum = { [lineDataAccessor]: [] }
-          // Add the grouping field
-          if (typeof effectiveGroupAccessor === "string") {
-            lineObj[effectiveGroupAccessor] = key
+      const grouped = (chartData as Datum[]).reduce(
+        (acc, d) => {
+          const key =
+            typeof effectiveGroupAccessor === "function"
+              ? effectiveGroupAccessor(d)
+              : d[effectiveGroupAccessor]
+          if (!acc[key]) {
+            const lineObj: Datum = { [lineDataAccessor]: [] }
+            // Add the grouping field
+            if (typeof effectiveGroupAccessor === "string") {
+              lineObj[effectiveGroupAccessor] = key
+            }
+            // When using compound grouping, also copy the segment and lineBy fields
+            // onto the line object so createSegmentLineStyle and color resolution work
+            if (needsCompoundGroup) {
+              lineObj[SEGMENT_FIELD] = d[SEGMENT_FIELD]
+              if (typeof lineBy === "string") lineObj[lineBy] = d[lineBy]
+            }
+            acc[key] = lineObj
           }
-          // When using compound grouping, also copy the segment and lineBy fields
-          // onto the line object so createSegmentLineStyle and color resolution work
-          if (needsCompoundGroup) {
-            lineObj[SEGMENT_FIELD] = d[SEGMENT_FIELD]
-            if (typeof lineBy === "string") lineObj[lineBy] = d[lineBy]
-          }
-          acc[key] = lineObj
-        }
-        acc[key][lineDataAccessor].push(d)
-        return acc
-      }, {} as Record<string, Datum>)
+          acc[key][lineDataAccessor].push(d)
+          return acc
+        },
+        {} as Record<string, Datum>
+      )
 
       return Object.values(grouped)
     }
 
     // Single line - wrap in line object
     return [{ [lineDataAccessor]: chartData }]
-  }, [isLineObjectFormat, effectiveGroupAccessor, lineDataAccessor, chartData, lineBy, needsCompoundGroup])
+  }, [
+    isLineObjectFormat,
+    effectiveGroupAccessor,
+    lineDataAccessor,
+    chartData,
+    lineBy,
+    needsCompoundGroup
+  ])
 
   // Apply gap strategy to line data
   //
@@ -658,8 +749,11 @@ export const LineChart = forwardRef(
       const result: Datum[] = []
       for (const line of lineData) {
         const coords: Datum[] = line[lineDataAccessor] || []
-        const filtered = coords.filter(d => {
-          if (isGap(d)) { found = true; return false }
+        const filtered = coords.filter((d) => {
+          if (isGap(d)) {
+            found = true
+            return false
+          }
           return true
         })
         if (filtered.length > 0) {
@@ -679,9 +773,10 @@ export const LineChart = forwardRef(
         const coords: Datum[] = line[lineDataAccessor] || []
         let segment: Datum[] = []
         let segIdx = 0
-        const groupVal = frameGroupAccessor && typeof frameGroupAccessor === "string"
-          ? line[frameGroupAccessor]
-          : undefined
+        const groupVal =
+          frameGroupAccessor && typeof frameGroupAccessor === "string"
+            ? line[frameGroupAccessor]
+            : undefined
 
         for (const d of coords) {
           if (isGap(d)) {
@@ -692,7 +787,8 @@ export const LineChart = forwardRef(
               segIdx++
             }
           } else {
-            const segKey = groupVal != null ? `${groupVal}__seg${segIdx}` : `__seg${segIdx}`
+            const segKey =
+              groupVal != null ? `${groupVal}__seg${segIdx}` : `__seg${segIdx}`
             segment.push({ ...d, _gapSegment: segKey })
           }
         }
@@ -725,7 +821,14 @@ export const LineChart = forwardRef(
     }
 
     return { gapProcessedLineData: lineData, hasGaps: false }
-  }, [lineData, gapStrategy, lineDataAccessor, isGap, frameGroupAccessor, yAccessor])
+  }, [
+    lineData,
+    gapStrategy,
+    lineDataAccessor,
+    isGap,
+    frameGroupAccessor,
+    yAccessor
+  ])
 
   // ── Direct-label pre-computation (texts only, no colors) ──────────────
   // Splitting label texts from full annotations lets the margin estimate
@@ -739,12 +842,16 @@ export const LineChart = forwardRef(
 
   const directLabelLabelTexts = useMemo(() => {
     if (!directLabel || !effectiveColorBy) return []
-    const colorAcc = typeof effectiveColorBy === "function" ? effectiveColorBy : (d: Datum) => d[effectiveColorBy as string]
+    const colorAcc =
+      typeof effectiveColorBy === "function"
+        ? effectiveColorBy
+        : (d: Datum) => d[effectiveColorBy as string]
     const seen = new Set<string>()
     for (const line of gapProcessedLineData) {
       const coords: Datum[] = line[lineDataAccessor] || []
       if (coords.length === 0) continue
-      const endpoint = directLabelPosition === "end" ? coords[coords.length - 1] : coords[0]
+      const endpoint =
+        directLabelPosition === "end" ? coords[coords.length - 1] : coords[0]
       // Coalesce nullish but keep falsy-but-valid values like 0 or false —
       // a categorical chart with numeric category values must still get a
       // direct label and have its margin estimated.
@@ -754,7 +861,13 @@ export const LineChart = forwardRef(
       if (label !== "") seen.add(label)
     }
     return Array.from(seen)
-  }, [directLabel, effectiveColorBy, gapProcessedLineData, lineDataAccessor, directLabelPosition])
+  }, [
+    directLabel,
+    effectiveColorBy,
+    gapProcessedLineData,
+    lineDataAccessor,
+    directLabelPosition
+  ])
 
   const directLabelMarginDefaults = useMemo(() => {
     if (!directLabel) return resolved.marginDefaults
@@ -765,12 +878,19 @@ export const LineChart = forwardRef(
     const side = directLabelPosition === "end" ? "right" : "left"
     return {
       ...resolved.marginDefaults,
-      [side]: Math.max(resolved.marginDefaults[side] || 0, extra),
+      [side]: Math.max(resolved.marginDefaults[side] || 0, extra)
     }
-  }, [directLabel, directLabelLabelTexts, directLabelFontSize, directLabelPosition, resolved.marginDefaults])
+  }, [
+    directLabel,
+    directLabelLabelTexts,
+    directLabelFontSize,
+    directLabelPosition,
+    resolved.marginDefaults
+  ])
 
   // Suppress legend when directLabel is active (unless explicitly overridden)
-  const effectiveShowLegend = directLabel && showLegend === undefined ? false : showLegend
+  const effectiveShowLegend =
+    directLabel && showLegend === undefined ? false : showLegend
 
   // ── Shared setup (color, legend, selection, margin, loading/empty) ────
   // Owns: useColorScale, useChartSelection, useLegendInteraction, the
@@ -788,7 +908,9 @@ export const LineChart = forwardRef(
     legendPosition: legendPositionProp,
     selection,
     linkedHover,
-    fallbackFields: effectiveColorBy ? [typeof effectiveColorBy === "string" ? effectiveColorBy : ""] : [],
+    fallbackFields: effectiveColorBy
+      ? [typeof effectiveColorBy === "string" ? effectiveColorBy : ""]
+      : [],
     unwrapData: false,
     onObservation,
     onClick,
@@ -807,7 +929,7 @@ export const LineChart = forwardRef(
     width,
     height,
     hasTitle: !!title,
-    axisChrome: resolveXYAxisChrome({ showAxes: resolved.showAxes, xLabel }),
+    axisChrome: resolveXYAxisChrome({ showAxes: resolved.showAxes, xLabel })
   })
 
   // Aliases so the rest of the file reads naturally — the existing render
@@ -822,9 +944,12 @@ export const LineChart = forwardRef(
   // Preserve the normal accessor identity when possible. For line objects,
   // adapt color resolution to the parent object once so the downstream style
   // callback stays memoizable across otherwise unchanged renders.
-  const lineStyleColorBy = useMemo<ChartAccessor<Datum, string> | undefined>(() => {
+  const lineStyleColorBy = useMemo<
+    ChartAccessor<Datum, string> | undefined
+  >(() => {
     if (!effectiveColorBy) return undefined
-    if (!isLineObjectFormat) return effectiveColorBy as ChartAccessor<Datum, string>
+    if (!isLineObjectFormat)
+      return effectiveColorBy as ChartAccessor<Datum, string>
     return (d: Datum) => {
       const source = d.parentLine || d
       return typeof effectiveColorBy === "function"
@@ -843,11 +968,12 @@ export const LineChart = forwardRef(
   // hook's `mergeShapeStyle` pass — consistent with the "top-level
   // primitive > chart-specific" precedence elsewhere.
   const lineRuleContext = useMemo(
-    () => makeXYRuleContext(
-      xAccessor as string | ((d: Datum) => unknown),
-      yAccessor as string | ((d: Datum) => unknown),
-    ),
-    [xAccessor, yAccessor],
+    () =>
+      makeXYRuleContext(
+        xAccessor as string | ((d: Datum) => unknown),
+        yAccessor as string | ((d: Datum) => unknown)
+      ),
+    [xAccessor, yAccessor]
   )
   const baseLineStyle = useXYLineStyle({
     lineWidth,
@@ -865,26 +991,32 @@ export const LineChart = forwardRef(
     effectiveSelectionHook,
     resolvedSelection,
     styleRules,
-    ruleContext: lineRuleContext,
+    ruleContext: lineRuleContext
   })
 
   // Lazy-load segment-aware styling — only loads module when forecast is set.
   // The post-pass wraps `baseLineStyle`'s output so forecast/anomaly
   // regions get their own visual treatment; selection dimming applied
   // upstream by `useXYLineStyle` is preserved per-segment.
-  const [segmentAwareStyle, setSegmentAwareStyle] = useState<((d: Datum) => Datum) | null>(null)
+  const [segmentAwareStyle, setSegmentAwareStyle] = useState<
+    ((d: Datum) => Datum) | null
+  >(null)
   useEffect(() => {
     if (!forecast) {
       setSegmentAwareStyle(null)
       return
     }
     let cancelled = false
-    createSegmentLineStyleLazy(baseLineStyle, forecast).then(result => {
-      if (!cancelled) setSegmentAwareStyle(() => result)
-    }).catch(() => {
-      if (!cancelled) setSegmentAwareStyle(null)
-    })
-    return () => { cancelled = true }
+    createSegmentLineStyleLazy(baseLineStyle, forecast)
+      .then((result) => {
+        if (!cancelled) setSegmentAwareStyle(() => result)
+      })
+      .catch(() => {
+        if (!cancelled) setSegmentAwareStyle(null)
+      })
+    return () => {
+      cancelled = true
+    }
   }, [baseLineStyle, forecast])
 
   const lineStyle = segmentAwareStyle || baseLineStyle
@@ -902,7 +1034,12 @@ export const LineChart = forwardRef(
       // Match line color — skip fill when colorScale unavailable (push API)
       // so the frame's own color map can fill in
       if (effectiveColorBy) {
-        if (colorScale) baseStyle.fill = getColor(d.parentLine || d, effectiveColorBy, colorScale)
+        if (colorScale)
+          baseStyle.fill = getColor(
+            d.parentLine || d,
+            effectiveColorBy,
+            colorScale
+          )
       } else {
         baseStyle.fill = color || DEFAULT_COLOR
       }
@@ -912,7 +1049,11 @@ export const LineChart = forwardRef(
   }, [showPoints, pointRadius, effectiveColorBy, colorScale, color])
 
   // Determine chart type for StreamXYFrame
-  const chartType = Array.isArray(fillArea) ? "mixed" as const : fillArea ? "area" as const : "line" as const
+  const chartType = Array.isArray(fillArea)
+    ? ("mixed" as const)
+    : fillArea
+      ? ("area" as const)
+      : ("line" as const)
 
   // Direct labeling — generate full annotations at line endpoints. The
   // text-only pre-pass (`directLabelLabelTexts`) ran earlier so the margin
@@ -920,9 +1061,18 @@ export const LineChart = forwardRef(
   // from the resolved color scale.
   const directLabelAnnotations = useMemo(() => {
     if (!directLabel || !effectiveColorBy) return []
-    const xAcc = typeof xAccessor === "function" ? xAccessor : (d: Datum) => d[xAccessor as string]
-    const yAcc = typeof yAccessor === "function" ? yAccessor : (d: Datum) => d[yAccessor as string]
-    const colorAcc = typeof effectiveColorBy === "function" ? effectiveColorBy : (d: Datum) => d[effectiveColorBy as string]
+    const xAcc =
+      typeof xAccessor === "function"
+        ? xAccessor
+        : (d: Datum) => d[xAccessor as string]
+    const yAcc =
+      typeof yAccessor === "function"
+        ? yAccessor
+        : (d: Datum) => d[yAccessor as string]
+    const colorAcc =
+      typeof effectiveColorBy === "function"
+        ? effectiveColorBy
+        : (d: Datum) => d[effectiveColorBy as string]
 
     // Get the endpoint of each line (by group). Mirror the null-aware
     // logic in `directLabelLabelTexts` so a `0`/`false` category value
@@ -931,7 +1081,8 @@ export const LineChart = forwardRef(
     for (const line of gapProcessedLineData) {
       const coords: Datum[] = line[lineDataAccessor] || []
       if (coords.length === 0) continue
-      const endpoint = directLabelPosition === "end" ? coords[coords.length - 1] : coords[0]
+      const endpoint =
+        directLabelPosition === "end" ? coords[coords.length - 1] : coords[0]
       const raw = colorAcc(endpoint) ?? colorAcc(line)
       if (raw == null) continue
       const label = String(raw)
@@ -941,17 +1092,16 @@ export const LineChart = forwardRef(
     }
 
     // Build text annotations at endpoints with simple collision avoidance
-    const labels = Array.from(groupEndpoints.entries())
-      .map(([label, d]) => ({
-        type: "text" as const,
-        label,
-        [typeof xAccessor === "string" ? xAccessor : "x"]: xAcc(d),
-        [typeof yAccessor === "string" ? yAccessor : "y"]: yAcc(d),
-        dx: directLabelPosition === "end" ? 6 : -6,
-        dy: 0,
-        color: colorScale ? colorScale(label) : DEFAULT_COLOR,
-        fontSize: directLabelFontSize,
-      }))
+    const labels = Array.from(groupEndpoints.entries()).map(([label, d]) => ({
+      type: "text" as const,
+      label,
+      [typeof xAccessor === "string" ? xAccessor : "x"]: xAcc(d),
+      [typeof yAccessor === "string" ? yAccessor : "y"]: yAcc(d),
+      dx: directLabelPosition === "end" ? 6 : -6,
+      dy: 0,
+      color: colorScale ? colorScale(label) : DEFAULT_COLOR,
+      fontSize: directLabelFontSize
+    }))
 
     // Simple vertical collision avoidance: offset labels that are too close
     labels.sort((a, b) => {
@@ -962,15 +1112,25 @@ export const LineChart = forwardRef(
       const yField = typeof yAccessor === "string" ? yAccessor : "y"
       const prev = labels[i - 1]
       const curr = labels[i]
-      const prevY = prev[yField] as number + prev.dy
-      const currY = curr[yField] as number + curr.dy
+      const prevY = (prev[yField] as number) + prev.dy
+      const currY = (curr[yField] as number) + curr.dy
       if (Math.abs(currY - prevY) < directLabelFontSize + 2) {
         curr.dy += directLabelFontSize + 2
       }
     }
 
     return labels
-  }, [directLabel, effectiveColorBy, colorScale, gapProcessedLineData, lineDataAccessor, xAccessor, yAccessor, directLabelPosition, directLabelFontSize])
+  }, [
+    directLabel,
+    effectiveColorBy,
+    colorScale,
+    gapProcessedLineData,
+    lineDataAccessor,
+    xAccessor,
+    yAccessor,
+    directLabelPosition,
+    directLabelFontSize
+  ])
 
   // `useChartSetup` now synthesizes the push-mode legend (using the
   // same provider → scheme → theme → STREAMING_PALETTE precedence the
@@ -984,32 +1144,54 @@ export const LineChart = forwardRef(
   // Default tooltip showing all configured fields. `xFormat`/`yFormat`
   // cascade from the HOC so the tooltip values read the same way as the axis.
   const groupField = lineBy || colorBy
-  const defaultTooltipContent = useMemo(() => buildDefaultTooltip([
-    { label: xLabel || accessorName(xAccessor), accessor: xAccessor, role: "x", format: xFormat },
-    { label: yLabel || accessorName(yAccessor), accessor: yAccessor, role: "y", format: yFormat },
-    ...(groupField ? [{ label: accessorName(groupField), accessor: groupField, role: "group" as const }] : []),
-    // Band rows — surfaced automatically when `band` is configured so a
-    // consumer that hasn't supplied a custom tooltip still sees the
-    // envelope values. The hovered datum carries `band` (first config)
-    // and `bands: [...]` from StreamXYFrame's enrichment path; we read
-    // them via function accessors here. Multi-band shows one row pair
-    // per configured band, labeled with the accessor name when string.
-    ...bandTooltipFields(band, yFormat),
-  ]), [xAccessor, yAccessor, xLabel, yLabel, groupField, xFormat, yFormat, band])
+  const defaultTooltipContent = useMemo(
+    () =>
+      buildDefaultTooltip([
+        {
+          label: xLabel || accessorName(xAccessor),
+          accessor: xAccessor,
+          role: "x",
+          format: xFormat
+        },
+        {
+          label: yLabel || accessorName(yAccessor),
+          accessor: yAccessor,
+          role: "y",
+          format: yFormat
+        },
+        ...(groupField
+          ? [
+              {
+                label: accessorName(groupField),
+                accessor: groupField,
+                role: "group" as const
+              }
+            ]
+          : []),
+        // Band rows — surfaced automatically when `band` is configured so a
+        // consumer that hasn't supplied a custom tooltip still sees the
+        // envelope values. The hovered datum carries `band` (first config)
+        // and `bands: [...]` from StreamXYFrame's enrichment path; we read
+        // them via function accessors here. Multi-band shows one row pair
+        // per configured band, labeled with the accessor name when string.
+        ...bandTooltipFields(band, yFormat)
+      ]),
+    [xAccessor, yAccessor, xLabel, yLabel, groupField, xFormat, yFormat, band]
+  )
 
   // Validate data (computed here, guard deferred to after all hooks)
   // When data is in line objects format, validate against the coordinates
   // inside the first line object rather than the top-level line objects
   const validationData = isLineObjectFormat
-    ? (effectiveData[0]?.[lineDataAccessor] || [])
+    ? effectiveData[0]?.[lineDataAccessor] || []
     : data
   const validationError = validateArrayData({
     componentName: "LineChart",
     data: validationData,
     accessors: {
       xAccessor,
-      yAccessor,
-    },
+      yAccessor
+    }
   })
 
   // Flatten line data into a single array for StreamXYFrame.
@@ -1024,14 +1206,22 @@ export const LineChart = forwardRef(
         if (frameGroupAccessor && typeof frameGroupAccessor === "string") {
           return coords.map((c: Datum) => ({
             ...c,
-            [frameGroupAccessor]: c[frameGroupAccessor] ?? line[frameGroupAccessor],
+            [frameGroupAccessor]:
+              c[frameGroupAccessor] ?? line[frameGroupAccessor]
           }))
         }
         return coords
       })
     }
     return chartData
-  }, [gapProcessedLineData, lineDataAccessor, isLineObjectFormat, frameGroupAccessor, chartData, hasGaps])
+  }, [
+    gapProcessedLineData,
+    lineDataAccessor,
+    isLineObjectFormat,
+    frameGroupAccessor,
+    chartData,
+    hasGaps
+  ])
 
   // Build StreamXYFrame props
   const normalizedLineGradient = normalizeColorGradient(lineGradient)
@@ -1051,10 +1241,15 @@ export const LineChart = forwardRef(
     // would silently suppress the forecast/anomaly envelope expansion
     // without actually pinning anything.
     ...(xExtent && { xExtent }),
-    ...((yExtent && (yExtent[0] != null || yExtent[1] != null))
+    ...(yExtent && (yExtent[0] != null || yExtent[1] != null)
       ? { yExtent }
-      : envelopeYExtent ? { yExtent: envelopeYExtent } : {}),
-    groupAccessor: gapStrategy === "break" && hasGaps ? "_gapSegment" : frameGroupAccessor || undefined,
+      : envelopeYExtent
+        ? { yExtent: envelopeYExtent }
+        : {}),
+    groupAccessor:
+      gapStrategy === "break" && hasGaps
+        ? "_gapSegment"
+        : frameGroupAccessor || undefined,
     ...(band && { band: band as StreamXYFrameProps["band"] }),
     curve,
     lineStyle,
@@ -1062,7 +1257,9 @@ export const LineChart = forwardRef(
     size: [width, height],
     responsiveWidth: props.responsiveWidth,
     responsiveHeight: props.responsiveHeight,
-    ...(props.maxDevicePixelRatio !== undefined && { maxDevicePixelRatio: props.maxDevicePixelRatio }),
+    ...(props.maxDevicePixelRatio !== undefined && {
+      maxDevicePixelRatio: props.maxDevicePixelRatio
+    }),
     margin: effectiveMargin,
     showAxes: resolved.showAxes,
     xLabel,
@@ -1070,7 +1267,9 @@ export const LineChart = forwardRef(
     xFormat,
     yFormat,
     ...(axisExtent !== undefined && { axisExtent }),
-    ...(props.autoPlaceAnnotations !== undefined && { autoPlaceAnnotations: props.autoPlaceAnnotations }),
+    ...(props.autoPlaceAnnotations !== undefined && {
+      autoPlaceAnnotations: props.autoPlaceAnnotations
+    }),
     enableHover,
     showGrid,
     // `setup.legendBehaviorProps` carries the legend slot, legend
@@ -1089,7 +1288,7 @@ export const LineChart = forwardRef(
     ...resolveMultiCapableTooltip({
       tooltip,
       defaultTooltipContent,
-      multiDefaultContent: MultiPointTooltip(),
+      multiDefaultContent: MultiPointTooltip()
     }),
     ...buildCustomBehaviorProps({
       linkedHover,
@@ -1100,11 +1299,17 @@ export const LineChart = forwardRef(
       hoverHighlight,
       mobileInteraction: setup.mobileInteraction,
       customHoverBehavior,
-      customClickBehavior,
+      customClickBehavior
     }),
     ...(pointIdAccessor && { pointIdAccessor }),
-    ...((annotations?.length || statisticalAnnotations.length || directLabelAnnotations.length) && {
-      annotations: [...(annotations || []), ...statisticalAnnotations, ...directLabelAnnotations],
+    ...((annotations?.length ||
+      statisticalAnnotations.length ||
+      directLabelAnnotations.length) && {
+      annotations: [
+        ...(annotations || []),
+        ...statisticalAnnotations,
+        ...directLabelAnnotations
+      ]
     }),
     ...crosshairFrameProps,
     ...framePropsWithoutLegend
@@ -1112,11 +1317,25 @@ export const LineChart = forwardRef(
 
   // ── Loading / empty / validation guards (deferred to after all hooks) ──
   if (setup.earlyReturn) return setup.earlyReturn
-  if (validationError) return <ChartError componentName="LineChart" message={validationError} width={width} height={height} />
+  if (validationError)
+    return (
+      <ChartError
+        componentName="LineChart"
+        message={validationError}
+        width={width}
+        height={height}
+      />
+    )
 
-  return <SafeRender componentName="LineChart" width={width} height={height}><StreamXYFrame ref={frameRef} {...streamProps} /></SafeRender>
+  return (
+    <SafeRender componentName="LineChart" width={width} height={height}>
+      <StreamXYFrame ref={frameRef} {...streamProps} />
+    </SafeRender>
+  )
 }) as unknown as {
-  <TDatum extends Datum = Datum>(props: LineChartProps<TDatum> & React.RefAttributes<RealtimeFrameHandle>): React.ReactElement | null
+  <TDatum extends Datum = Datum>(
+    props: LineChartProps<TDatum> & React.RefAttributes<RealtimeFrameHandle>
+  ): React.ReactElement | null
   displayName?: string
 }
 LineChart.displayName = "LineChart"

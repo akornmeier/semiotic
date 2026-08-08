@@ -24,7 +24,12 @@ export function collectAnnotationAnchors(
     if (n.type === "point") {
       anchors.push(n)
     } else if (n.type === "symbol") {
-      anchors.push({ pointId: n.pointId, x: n.x, y: n.y, r: symbolRadius(n.size) })
+      anchors.push({
+        pointId: n.pointId,
+        x: n.x,
+        y: n.y,
+        r: symbolRadius(n.size)
+      })
     } else if (n.type === "glyph") {
       const geometry = glyphHitGeometry(n.glyph, n.size)
       anchors.push({

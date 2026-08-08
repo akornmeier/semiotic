@@ -5,7 +5,7 @@ import {
   collidersFromScales,
   galtonPegs,
   sedimentBake,
-  spawnFromTokens,
+  spawnFromTokens
 } from "./physics"
 import { generateTokens, layoutTokenGrid } from "./tokenEncoding"
 
@@ -22,7 +22,7 @@ function sedimentBin(
     mean,
     min: mean,
     max: mean,
-    variance: 0,
+    variance: 0
   })
   return {
     id,
@@ -32,7 +32,7 @@ function sedimentBin(
     bodyIds: [],
     x: stats(0),
     y: stats(0),
-    value: stats(total),
+    value: stats(total)
   }
 }
 
@@ -53,13 +53,13 @@ describe("physics recipes", () => {
         domainStart: 0,
         domainStep: 1,
         xScale: (value) => 10 + value * 100,
-        includeBoundaryWalls: false,
+        includeBoundaryWalls: false
       },
       xBands: {
         values: ["a", "b", "c"],
         scale: bandScale,
-        includeInteriorWalls: false,
-      },
+        includeInteriorWalls: false
+      }
     })
 
     expect(colliders.map((collider) => collider.id)).toEqual([
@@ -70,12 +70,14 @@ describe("physics recipes", () => {
       "demo-xbin-wall-1",
       "demo-xbin-wall-2",
       "demo-xband-wall-0",
-      "demo-xband-wall-5",
+      "demo-xband-wall-5"
     ])
-    expect(colliders.find((collider) => collider.id === "demo-floor")?.shape).toMatchObject({
+    expect(
+      colliders.find((collider) => collider.id === "demo-floor")?.shape
+    ).toMatchObject({
       type: "aabb",
       x: 160,
-      y: 206,
+      y: 206
     })
   })
 
@@ -86,17 +88,17 @@ describe("physics recipes", () => {
       columns: 4,
       pegRadius: 2,
       yStart: 40,
-      yEnd: 100,
+      yEnd: 100
     })
 
     expect(pegs).toHaveLength(11)
     expect(pegs[0]).toMatchObject({
       id: "galton-peg-0-0",
-      shape: { type: "aabb", x: 47.5, y: 40, width: 4, height: 4 },
+      shape: { type: "aabb", x: 47.5, y: 40, width: 4, height: 4 }
     })
     expect(pegs[4]).toMatchObject({
       id: "galton-peg-1-0",
-      shape: { type: "aabb", x: 85, y: 70 },
+      shape: { type: "aabb", x: 85, y: 70 }
     })
   })
 
@@ -105,7 +107,7 @@ describe("physics recipes", () => {
       tokenType: "dot",
       tokenSemantics: "unitized-measure",
       countStrategy: "unitized",
-      unitValue: 10,
+      unitValue: 10
     })
     const tokens = layoutTokenGrid(tokenSet, {
       x: 20,
@@ -113,7 +115,7 @@ describe("physics recipes", () => {
       columns: 4,
       cellWidth: 10,
       cellHeight: 10,
-      gutter: 0,
+      gutter: 0
     })
 
     const spawns = spawnFromTokens(tokens, {
@@ -121,7 +123,7 @@ describe("physics recipes", () => {
       radius: (token) => 4 + token.fraction,
       jitter: { x: 2, y: 0 },
       seed: 4,
-      vy: 12,
+      vy: 12
     })
 
     expect(spawns).toHaveLength(4)
@@ -139,7 +141,7 @@ describe("physics recipes", () => {
         baselineY: 100,
         binWidth: 20,
         maxHeight: 40,
-        value: "total",
+        value: "total"
       }
     )
 
@@ -149,35 +151,49 @@ describe("physics recipes", () => {
         id: "sediment-a",
         shape: { type: "aabb", x: 10, y: 60.5, width: 20, height: 1 },
         restitution: 0.05,
-        friction: 0.2,
+        friction: 0.2
       },
       {
         id: "sediment-b",
         shape: { type: "aabb", x: 32, y: 80.5, width: 20, height: 1 },
         restitution: 0.05,
-        friction: 0.2,
-      },
+        friction: 0.2
+      }
     ])
   })
 
   it("prepares arrival-spaced spawns and pacing for custom charts", () => {
     const replay = arrivalReplay(
       [
-        { id: "late", x: 0, y: 0, shape: { type: "circle", radius: 3 }, datum: { arrivalTime: 14 } },
-        { id: "first", x: 0, y: 0, shape: { type: "circle", radius: 3 }, datum: { arrivalTime: 10 } },
+        {
+          id: "late",
+          x: 0,
+          y: 0,
+          shape: { type: "circle", radius: 3 },
+          datum: { arrivalTime: 14 }
+        },
+        {
+          id: "first",
+          x: 0,
+          y: 0,
+          shape: { type: "circle", radius: 3 },
+          datum: { arrivalTime: 10 }
+        }
       ],
       { timeScale: 0.5 }
     )
 
-    expect(replay.initialSpawns.map((spawn) => [spawn.id, spawn.spawnAt])).toEqual([
+    expect(
+      replay.initialSpawns.map((spawn) => [spawn.id, spawn.spawnAt])
+    ).toEqual([
       ["first", 0],
-      ["late", 4],
+      ["late", 4]
     ])
     expect(replay.initialSpawnPacing).toEqual({
       pacing: "arrival",
       startAt: 0,
       timeAccessor: "spawnAt",
-      timeScale: 0.5,
+      timeScale: 0.5
     })
   })
 })

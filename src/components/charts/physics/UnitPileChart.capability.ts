@@ -8,15 +8,17 @@ export const UnitPileChartCapability: ChartCapability = {
 
   fits: (profile) => {
     if (!profile.primary.category) return "needs a categorical field for piles"
-    if (!profile.primary.y) return "needs a numeric value to unitize into bodies"
-    if ((profile.categoryCount ?? 0) > 12) return "too many categories for readable physics piles"
+    if (!profile.primary.y)
+      return "needs a numeric value to unitize into bodies"
+    if ((profile.categoryCount ?? 0) > 12)
+      return "too many categories for readable physics piles"
     return null
   },
 
   intentScores: {
     "compare-categories": 3,
     "part-to-whole": 2,
-    distribution: 1,
+    distribution: 1
   },
 
   // `showProjection` decides whether the exact totals are stated alongside the
@@ -28,7 +30,7 @@ export const UnitPileChartCapability: ChartCapability = {
       description:
         "Countable units plus the exact per-category total, so accumulation is dramatized without losing precision.",
       props: { showProjection: true },
-      tags: ["observed"],
+      tags: ["observed"]
     },
     {
       key: "units-only",
@@ -38,12 +40,12 @@ export const UnitPileChartCapability: ChartCapability = {
       props: { showProjection: false },
       tags: ["narrative"],
       intentDeltas: { "compare-categories": -1, "part-to-whole": -1 },
-      rubricDeltas: { precision: -1 },
-    },
+      rubricDeltas: { precision: -1 }
+    }
   ],
 
   caveats: () => [
-    "Physics piles dramatize accumulation; use bars or dots when exact rank or precise value comparison is the task",
+    "Physics piles dramatize accumulation; use bars or dots when exact rank or precise value comparison is the task"
   ],
 
   buildProps: (profile) => {
@@ -58,7 +60,7 @@ export const UnitPileChartCapability: ChartCapability = {
       data: profile.data,
       categoryAccessor: profile.primary.category,
       valueAccessor: yField,
-      unitValue: Math.max(1, Math.ceil(maxValue / 40)),
+      unitValue: Math.max(1, Math.ceil(maxValue / 40))
     }
-  },
+  }
 }

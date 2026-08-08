@@ -17,18 +17,27 @@ const rules = createDefaultAnnotationRules("xy")
 const ctx: AnnotationContext = {
   scales: {
     x: scaleLinear().domain([0, 100]).range([0, 200]),
-    y: scaleLinear().domain([0, 100]).range([200, 0]),
+    y: scaleLinear().domain([0, 100]).range([200, 0])
   } as AnnotationContext["scales"],
   width: 200,
   height: 200,
-  frameType: "xy",
+  frameType: "xy"
 }
 
 const render = (ann: Datum) => renderToStaticMarkup(<>{rules(ann, 0, ctx)}</>)
 
 describe("text annotation redundant-cue leader line", () => {
   it("draws a leader line when _redundantConnector is set", () => {
-    const html = render({ type: "text", x: 50, y: 50, label: "Echo", color: "#ff0000", dx: 30, dy: 20, _redundantConnector: true })
+    const html = render({
+      type: "text",
+      x: 50,
+      y: 50,
+      label: "Echo",
+      color: "#ff0000",
+      dx: 30,
+      dy: 20,
+      _redundantConnector: true
+    })
     expect(html).toContain("<line")
     expect(html).toContain("Echo")
     // Leader inherits the note color so it visually ties to the same target.
@@ -36,7 +45,15 @@ describe("text annotation redundant-cue leader line", () => {
   })
 
   it("emits a bare text node without the flag", () => {
-    const html = render({ type: "text", x: 50, y: 50, label: "Echo", color: "#ff0000", dx: 30, dy: 20 })
+    const html = render({
+      type: "text",
+      x: 50,
+      y: 50,
+      label: "Echo",
+      color: "#ff0000",
+      dx: 30,
+      dy: 20
+    })
     expect(html).not.toContain("<line")
     expect(html).toContain("Echo")
   })

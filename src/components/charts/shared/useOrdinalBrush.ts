@@ -30,31 +30,37 @@ export interface OrdinalBrushResult {
   hasBrush: boolean
   handleBrush: (extent: { r: [number, number] } | null) => void
   /** Spread into streamProps: `...brushStreamProps` */
-  brushStreamProps: { brush: { dimension: "r" }; onBrush: (extent: { r: [number, number] } | null) => void } | Record<string, never>
+  brushStreamProps:
+    | {
+        brush: { dimension: "r" }
+        onBrush: (extent: { r: [number, number] } | null) => void
+      }
+    | Record<string, never>
 }
 
 export function useOrdinalBrush({
   brushProp,
   onBrushProp,
   linkedBrush,
-  valueAccessor,
+  valueAccessor
 }: OrdinalBrushInput): OrdinalBrushResult {
   // Normalize rField → xField for the selection store. Memoized so
   // `handleBrush`'s useCallback below (keyed on `brushConfig`) gets a stable
   // identity across renders instead of a fresh object every time.
   const brushConfig = useMemo(() => {
-    const normalizedLinkedBrush = typeof linkedBrush === "string"
-      ? linkedBrush
-      : linkedBrush
-        ? { name: linkedBrush.name, xField: linkedBrush.rField }
-        : undefined
+    const normalizedLinkedBrush =
+      typeof linkedBrush === "string"
+        ? linkedBrush
+        : linkedBrush
+          ? { name: linkedBrush.name, xField: linkedBrush.rField }
+          : undefined
     return normalizeLinkedBrush(normalizedLinkedBrush)
   }, [linkedBrush])
   const rFieldStr = typeof valueAccessor === "string" ? valueAccessor : "value"
 
   const brushHook = useBrushSelection({
     name: brushConfig?.name || "__unused_ordinal_brush__",
-    xField: brushConfig?.xField || rFieldStr,
+    xField: brushConfig?.xField || rFieldStr
   })
 
   const brushInteractionRef = useRef(brushHook.brushInteraction)
@@ -64,7 +70,11 @@ export function useOrdinalBrush({
     (extent: { r: [number, number] } | null) => {
       if (brushConfig) {
         const bi = brushInteractionRef.current
-        if (!extent) { bi.end(null) } else { bi.end(extent.r) }
+        if (!extent) {
+          bi.end(null)
+        } else {
+          bi.end(extent.r)
+        }
       }
       onBrushProp?.(extent)
     },
@@ -78,6 +88,6 @@ export function useOrdinalBrush({
     handleBrush,
     brushStreamProps: hasBrush
       ? { brush: { dimension: "r" as const }, onBrush: handleBrush }
-      : {} as Record<string, never>,
+      : ({} as Record<string, never>)
   }
 }

@@ -22,7 +22,11 @@ export const BigNumberCapability: ChartCapability = {
 
   fits: (profile) => {
     // Need at least one numeric field to display.
-    if (!profile.primary.y && !profile.primary.size && profile.candidates.y.length === 0) {
+    if (
+      !profile.primary.y &&
+      !profile.primary.size &&
+      profile.candidates.y.length === 0
+    ) {
       return "needs a numeric value to display"
     }
     // BigNumber is genuinely a single-value display. We allow a slightly
@@ -43,30 +47,34 @@ export const BigNumberCapability: ChartCapability = {
     // claiming trend coverage there would mislead the dashboard
     // suggester into picking a value tile for a question that needs a
     // line / area chart on a different dataset.
-    "trend": (p) => {
-      if (!(p.hasTimeAxis || p.xProvenance === "named" || p.monotonicX)) return 0
+    trend: (p) => {
+      if (!(p.hasTimeAxis || p.xProvenance === "named" || p.monotonicX))
+        return 0
       return p.rowCount <= 8 ? 3 : 1
     },
 
     // Comparing a single value to a target or prior period is exactly
     // what BigNumber + comparison + target props are for.
     "compare-categories": 1,
-    "rank": 1,
+    rank: 1,
     // 5 at rowCount === 1 (parity with GaugeChart) so BigNumber's
     // higher rubric + scaleFit boost tips it over Gauge as the default
     // single-value answer. Gauges remain ranked when bounded scale is
     // declared or the user explicitly asks for one.
     "part-to-whole": (p) => (p.rowCount === 1 ? 5 : 1),
     "change-detection": (p) => {
-      if (!(p.hasTimeAxis || p.xProvenance === "named" || p.monotonicX)) return 0
+      if (!(p.hasTimeAxis || p.xProvenance === "named" || p.monotonicX))
+        return 0
       return p.rowCount <= 8 ? 4 : 1
-    },
+    }
   },
 
   caveats: (profile) => {
     const out: string[] = []
     if (profile.rowCount > 1) {
-      out.push("BigNumber renders the latest row's value as the focal number; earlier rows feed an optional sparkline")
+      out.push(
+        "BigNumber renders the latest row's value as the focal number; earlier rows feed an optional sparkline"
+      )
     }
     return out
   },
@@ -84,7 +92,7 @@ export const BigNumberCapability: ChartCapability = {
 
     const props: Record<string, unknown> = {
       value: Number.isFinite(value) ? value : 0,
-      label: yField,
+      label: yField
     }
     // When two or more rows are present, the prior row's value becomes
     // a comparison so the auto-generated card carries a delta + ARIA
@@ -106,11 +114,19 @@ export const BigNumberCapability: ChartCapability = {
   // available when a declared min/max gives the arc an honest scale.
   scaleFit: (_profile, effective) => {
     if (effective.rowBand === "tiny") {
-      return { delta: 0.8, reason: "single-value displays beat charts when there is one number to show" }
+      return {
+        delta: 0.8,
+        reason:
+          "single-value displays beat charts when there is one number to show"
+      }
     }
     if (effective.rowBand === "small") {
-      return { delta: 0.2, reason: "the latest value with a trend spark is often more legible than a chart at small scale" }
+      return {
+        delta: 0.2,
+        reason:
+          "the latest value with a trend spark is often more legible than a chart at small scale"
+      }
     }
     return null
-  },
+  }
 }

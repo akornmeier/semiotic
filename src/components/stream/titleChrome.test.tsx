@@ -11,7 +11,7 @@ const dimensions = {
   height: 120,
   totalWidth: 240,
   totalHeight: 160,
-  margin: { top: 36, right: 20, bottom: 20, left: 20 },
+  margin: { top: 36, right: 20, bottom: 20, left: 20 }
 }
 
 describe("frame title chrome", () => {
@@ -26,22 +26,18 @@ describe("frame title chrome", () => {
           xValues={[]}
           yValues={[]}
           title={title}
-        />,
+        />
       ),
-      render(
-        <OrdinalSVGOverlay
-          {...dimensions}
-          scales={null}
-          title={title}
-        />,
-      ),
+      render(<OrdinalSVGOverlay {...dimensions} scales={null} title={title} />),
       render(<GeoSVGOverlay {...dimensions} title={title} />),
-      render(<NetworkSVGOverlay {...dimensions} labels={[]} title={title} />),
+      render(<NetworkSVGOverlay {...dimensions} labels={[]} title={title} />)
     ]
 
     for (const { container } of overlays) {
       expect(
-        container.querySelector("foreignObject [data-testid='custom-chart-title']"),
+        container.querySelector(
+          "foreignObject [data-testid='custom-chart-title']"
+        )
       ).not.toBeNull()
       expect(container.querySelector(".semiotic-chart-title")).toBeNull()
     }

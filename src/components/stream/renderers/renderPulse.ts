@@ -45,7 +45,13 @@ export function renderRectPulse(
  */
 export function renderCirclePulse(
   ctx: CanvasRenderingContext2D,
-  node: PulseFields & { x?: number; y?: number; cx?: number; cy?: number; r: number },
+  node: PulseFields & {
+    x?: number
+    y?: number
+    cx?: number
+    cy?: number
+    r: number
+  },
   alphaMultiplier = 0.6
 ): void {
   if (!hasPulse(node)) return

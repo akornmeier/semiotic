@@ -1,24 +1,45 @@
 "use client"
 import type { Datum } from "../shared/datumTypes"
 import { filterSparseArray } from "../shared/sparseArray"
-import { buildBaseMetadataProps, buildCustomBehaviorProps, buildTooltipProps } from "../shared/streamPropsHelpers"
+import {
+  buildBaseMetadataProps,
+  buildCustomBehaviorProps,
+  buildTooltipProps
+} from "../shared/streamPropsHelpers"
 import { useFrameImperativeHandle } from "../shared/useFrameImperativeHandle"
 import * as React from "react"
 import { useMemo, forwardRef, useRef } from "react"
 import StreamXYFrame from "../../stream/StreamXYFrame"
-import type { StreamXYFrameProps, StreamXYFrameHandle } from "../../stream/types"
+import type {
+  StreamXYFrameProps,
+  StreamXYFrameHandle
+} from "../../stream/types"
 import type { RealtimeFrameHandle } from "../../realtime/types"
 import type { CandlestickStyle } from "../../stream/types"
-import { useChartSelection, useChartMode, getCrosshairProps } from "../shared/hooks"
+import {
+  useChartSelection,
+  useChartMode,
+  getCrosshairProps
+} from "../shared/hooks"
 import type { BaseChartProps, AxisConfig, ChartAccessor } from "../shared/types"
 import { type TooltipProp } from "../../Tooltip/Tooltip"
-import { buildDefaultTooltip, accessorName, type TooltipFieldConfig } from "../shared/tooltipUtils"
+import {
+  buildDefaultTooltip,
+  accessorName,
+  type TooltipFieldConfig
+} from "../shared/tooltipUtils"
 import ChartError from "../shared/ChartError"
-import { SafeRender, warnMissingField, renderEmptyState, renderLoadingState } from "../shared/withChartWrapper"
+import {
+  SafeRender,
+  warnMissingField,
+  renderEmptyState,
+  renderLoadingState
+} from "../shared/withChartWrapper"
 import { validateArrayData } from "../shared/validateChartData"
 import { normalizePartialMargin } from "../../types/marginType"
 
-export interface CandlestickChartProps<TDatum extends Datum = Datum> extends BaseChartProps, AxisConfig {
+export interface CandlestickChartProps<TDatum extends Datum = Datum>
+  extends BaseChartProps, AxisConfig {
   data?: TDatum[]
   xAccessor?: ChartAccessor<TDatum, number>
   /** Required — upper bound (candlestick high, or range top) */
@@ -86,10 +107,9 @@ export interface CandlestickChartProps<TDatum extends Datum = Datum> extends Bas
  * />
  * ```
  */
-export const CandlestickChart = forwardRef(function CandlestickChart<TDatum extends Datum = Datum>(
-  props: CandlestickChartProps<TDatum>,
-  ref: React.Ref<RealtimeFrameHandle>
-) {
+export const CandlestickChart = forwardRef(function CandlestickChart<
+  TDatum extends Datum = Datum
+>(props: CandlestickChartProps<TDatum>, ref: React.Ref<RealtimeFrameHandle>) {
   const frameRef = useRef<StreamXYFrameHandle>(null)
 
   useFrameImperativeHandle(ref, { variant: "xy", frameRef })
@@ -107,7 +127,7 @@ export const CandlestickChart = forwardRef(function CandlestickChart<TDatum exte
     accessibleTable: props.accessibleTable,
     mobileInteraction: props.mobileInteraction,
     mobileSemantics: props.mobileSemantics,
-    responsiveRules: props.responsiveRules,
+    responsiveRules: props.responsiveRules
   })
 
   const {
@@ -134,13 +154,26 @@ export const CandlestickChart = forwardRef(function CandlestickChart<TDatum exte
     chartId,
     loading,
     loadingContent,
-    emptyContent,
+    emptyContent
   } = props
 
-  const { width, height, enableHover, showGrid, title, description, summary, accessibleTable, xLabel, yLabel } = resolved
+  const {
+    width,
+    height,
+    enableHover,
+    showGrid,
+    title,
+    description,
+    summary,
+    accessibleTable,
+    xLabel,
+    yLabel
+  } = resolved
 
   const loadingEl = renderLoadingState(loading, width, height, loadingContent)
-  const emptyEl = !loadingEl ? renderEmptyState(data, width, height, emptyContent) : null
+  const emptyEl = !loadingEl
+    ? renderEmptyState(data, width, height, emptyContent)
+    : null
 
   const safeData = useMemo(() => filterSparseArray(data), [data])
 
@@ -156,15 +189,30 @@ export const CandlestickChart = forwardRef(function CandlestickChart<TDatum exte
   // warn if the data doesn't actually carry those fields — otherwise the
   // scene builder silently drops bars and the chart renders blank.
   if (!isRange) {
-    warnMissingField("CandlestickChart", safeData, "openAccessor", openAccessor!)
-    warnMissingField("CandlestickChart", safeData, "closeAccessor", closeAccessor!)
+    warnMissingField(
+      "CandlestickChart",
+      safeData,
+      "openAccessor",
+      openAccessor!
+    )
+    warnMissingField(
+      "CandlestickChart",
+      safeData,
+      "closeAccessor",
+      closeAccessor!
+    )
   }
 
-  const { customHoverBehavior, customClickBehavior, crosshairSourceId } = useChartSelection({
-    selection, linkedHover,
-    onObservation, onClick, chartType: "CandlestickChart", chartId,
-    mobileInteraction: resolved.mobileInteraction,
-  })
+  const { customHoverBehavior, customClickBehavior, crosshairSourceId } =
+    useChartSelection({
+      selection,
+      linkedHover,
+      onObservation,
+      onClick,
+      chartType: "CandlestickChart",
+      chartId,
+      mobileInteraction: resolved.mobileInteraction
+    })
 
   const crosshairFrameProps = getCrosshairProps(linkedHover, crosshairSourceId)
 
@@ -174,7 +222,8 @@ export const CandlestickChart = forwardRef(function CandlestickChart<TDatum exte
   // default on each side is just dead space that compresses the price range.
   const margin = useMemo(() => {
     const base = resolved.marginDefaults
-    const d = resolved.mode === "sparkline" ? { ...base, top: 0, bottom: 0 } : base
+    const d =
+      resolved.mode === "sparkline" ? { ...base, top: 0, bottom: 0 } : base
     if (userMargin == null) return d
     return { ...d, ...normalizePartialMargin(userMargin) }
   }, [userMargin, resolved.marginDefaults, resolved.mode])
@@ -185,27 +234,64 @@ export const CandlestickChart = forwardRef(function CandlestickChart<TDatum exte
   const defaultTooltipContent = useMemo(() => {
     type Acc = TooltipFieldConfig["accessor"]
     const rows: TooltipFieldConfig[] = [
-      { label: xLabel || accessorName(xAccessor), accessor: xAccessor as Acc, role: "x", format: xFormat },
+      {
+        label: xLabel || accessorName(xAccessor),
+        accessor: xAccessor as Acc,
+        role: "x",
+        format: xFormat
+      }
     ]
     if (!isRange) {
-      rows.push({ label: "Open", accessor: openAccessor! as Acc, format: yFormat })
-      rows.push({ label: "High", accessor: highAccessor as Acc, format: yFormat })
+      rows.push({
+        label: "Open",
+        accessor: openAccessor! as Acc,
+        format: yFormat
+      })
+      rows.push({
+        label: "High",
+        accessor: highAccessor as Acc,
+        format: yFormat
+      })
       rows.push({ label: "Low", accessor: lowAccessor as Acc, format: yFormat })
-      rows.push({ label: "Close", accessor: closeAccessor! as Acc, format: yFormat })
+      rows.push({
+        label: "Close",
+        accessor: closeAccessor! as Acc,
+        format: yFormat
+      })
     } else {
-      rows.push({ label: "High", accessor: highAccessor as Acc, role: "y", format: yFormat })
+      rows.push({
+        label: "High",
+        accessor: highAccessor as Acc,
+        role: "y",
+        format: yFormat
+      })
       rows.push({ label: "Low", accessor: lowAccessor as Acc, format: yFormat })
     }
     return buildDefaultTooltip(rows)
-  }, [xAccessor, xLabel, xFormat, yFormat, highAccessor, lowAccessor, openAccessor, closeAccessor, isRange])
+  }, [
+    xAccessor,
+    xLabel,
+    xFormat,
+    yFormat,
+    highAccessor,
+    lowAccessor,
+    openAccessor,
+    closeAccessor,
+    isRange
+  ])
 
   const validationError = validateArrayData({
     componentName: "CandlestickChart",
     data: data,
     accessors: {
-      xAccessor, highAccessor, lowAccessor,
-      ...(!isRange && { openAccessor: openAccessor!, closeAccessor: closeAccessor! }),
-    },
+      xAccessor,
+      highAccessor,
+      lowAccessor,
+      ...(!isRange && {
+        openAccessor: openAccessor!,
+        closeAccessor: closeAccessor!
+      })
+    }
   })
 
   // yAccessor on the frame drives scale extent. Use high by default so the
@@ -244,25 +330,47 @@ export const CandlestickChart = forwardRef(function CandlestickChart<TDatum exte
     enableHover,
     showGrid,
     ...(props.pointIdAccessor && { pointIdAccessor: props.pointIdAccessor }),
-    ...buildBaseMetadataProps({ title, description, summary, accessibleTable, className, animate: props.animate, maxDevicePixelRatio: props.maxDevicePixelRatio, axisExtent: props.axisExtent, autoPlaceAnnotations: props.autoPlaceAnnotations }),
+    ...buildBaseMetadataProps({
+      title,
+      description,
+      summary,
+      accessibleTable,
+      className,
+      animate: props.animate,
+      maxDevicePixelRatio: props.maxDevicePixelRatio,
+      axisExtent: props.axisExtent,
+      autoPlaceAnnotations: props.autoPlaceAnnotations
+    }),
     ...buildTooltipProps({ tooltip, defaultTooltipContent }),
     ...buildCustomBehaviorProps({
       // CandlestickChart has no `hoverHighlight` prop, but the click
       // predicate still includes `linkedHover` (cross-chart click-to-lock).
-      linkedHover, selection, onObservation, onClick,
+      linkedHover,
+      selection,
+      onObservation,
+      onClick,
       mobileInteraction: resolved.mobileInteraction,
-      customHoverBehavior, customClickBehavior,
+      customHoverBehavior,
+      customClickBehavior
     }),
     ...(annotations && annotations.length > 0 && { annotations }),
     ...(xExtent && { xExtent }),
     ...(yExtent && { yExtent }),
     ...crosshairFrameProps,
-    ...frameProps,
+    ...frameProps
   }
 
   if (loadingEl) return loadingEl
   if (emptyEl) return emptyEl
-  if (validationError) return <ChartError componentName="CandlestickChart" message={validationError} width={width} height={height} />
+  if (validationError)
+    return (
+      <ChartError
+        componentName="CandlestickChart"
+        message={validationError}
+        width={width}
+        height={height}
+      />
+    )
 
   return (
     <SafeRender componentName="CandlestickChart" width={width} height={height}>
@@ -270,7 +378,10 @@ export const CandlestickChart = forwardRef(function CandlestickChart<TDatum exte
     </SafeRender>
   )
 }) as unknown as {
-  <TDatum extends Datum = Datum>(props: CandlestickChartProps<TDatum> & React.RefAttributes<RealtimeFrameHandle>): React.ReactElement | null
+  <TDatum extends Datum = Datum>(
+    props: CandlestickChartProps<TDatum> &
+      React.RefAttributes<RealtimeFrameHandle>
+  ): React.ReactElement | null
   displayName?: string
 }
 CandlestickChart.displayName = "CandlestickChart"

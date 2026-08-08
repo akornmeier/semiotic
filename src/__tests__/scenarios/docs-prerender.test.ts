@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest"
-import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
+import {
+  mkdtempSync,
+  mkdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync
+} from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import {
@@ -8,31 +14,37 @@ import {
   generatePage,
   loadExampleDefinitions,
   mergeExampleDefinitionRoutes,
-  sanitizeRouteHtml,
+  sanitizeRouteHtml
 } from "../../../scripts/prerender.mjs"
 
 describe("docs prerender helpers", () => {
   it("fails closed when the example manifest is missing or malformed", async () => {
     const tmpRoot = mkdtempSync(join(tmpdir(), "semiotic-example-manifest-"))
     try {
-      await expect(loadExampleDefinitions(join(tmpRoot, "missing.js"))).rejects.toThrow(
-        /manifest does not exist/,
-      )
+      await expect(
+        loadExampleDefinitions(join(tmpRoot, "missing.js"))
+      ).rejects.toThrow(/manifest does not exist/)
       const malformed = join(tmpRoot, "malformed.js")
       writeFileSync(malformed, "export const EXAMPLE_DEFINITIONS = []\n")
-      await expect(loadExampleDefinitions(malformed)).rejects.toThrow(/non-empty array/)
+      await expect(loadExampleDefinitions(malformed)).rejects.toThrow(
+        /non-empty array/
+      )
       const dynamic = join(tmpRoot, "dynamic.js")
       writeFileSync(
         dynamic,
-        "export const EXAMPLE_DEFINITIONS = [{ path: '/examples/:slug', title: 'Dynamic' }]\n",
+        "export const EXAMPLE_DEFINITIONS = [{ path: '/examples/:slug', title: 'Dynamic' }]\n"
       )
-      await expect(loadExampleDefinitions(dynamic)).rejects.toThrow(/valid static path/)
+      await expect(loadExampleDefinitions(dynamic)).rejects.toThrow(
+        /valid static path/
+      )
       const duplicate = join(tmpRoot, "duplicate.js")
       writeFileSync(
         duplicate,
-        "export const EXAMPLE_DEFINITIONS = [{ path: '/examples/same', title: 'One' }, { path: '/examples/same', title: 'Two' }]\n",
+        "export const EXAMPLE_DEFINITIONS = [{ path: '/examples/same', title: 'One' }, { path: '/examples/same', title: 'Two' }]\n"
       )
-      await expect(loadExampleDefinitions(duplicate)).rejects.toThrow(/duplicate path/)
+      await expect(loadExampleDefinitions(duplicate)).rejects.toThrow(
+        /duplicate path/
+      )
     } finally {
       rmSync(tmpRoot, { recursive: true, force: true })
     }
@@ -108,7 +120,7 @@ describe("docs prerender helpers", () => {
       { path: "/examples/insight-forge", title: "Insight Forge" },
       { path: "/examples/analyst-adventure/", title: "Analyst Adventure" },
       { path: "/blog/not-an-example", title: "Not an example" },
-      { path: "/examples/:slug", title: "Dynamic example" },
+      { path: "/examples/:slug", title: "Dynamic example" }
     ])
 
     expect(extracted).toEqual(["", "examples"])
@@ -116,7 +128,7 @@ describe("docs prerender helpers", () => {
       "",
       "examples",
       "examples/insight-forge",
-      "examples/analyst-adventure",
+      "examples/analyst-adventure"
     ])
   })
 
@@ -136,8 +148,12 @@ describe("docs prerender helpers", () => {
 
     const html = generatePage(shell, "")
 
-    expect(html).toContain("<title>Semiotic \u2014 Data Visualization for React</title>")
-    expect(html).toContain('property="og:url" content="https://semiotic.nteract.io"')
+    expect(html).toContain(
+      "<title>Semiotic \u2014 Data Visualization for React</title>"
+    )
+    expect(html).toContain(
+      'property="og:url" content="https://semiotic.nteract.io"'
+    )
     expect(html).toContain('rel="canonical" href="https://semiotic.nteract.io"')
     expect(html).toContain('data-jsonld="semiotic"')
     expect(html).toContain("AI / Machine-readable docs")
@@ -162,7 +178,7 @@ describe("docs prerender helpers", () => {
       text: "LineChart route content for agents.",
       headings: [{ level: 1, text: "LineChart" }],
       codeBlocks: ['import { LineChart } from "semiotic/xy"'],
-      links: [{ text: "LineChart", href: "/charts/line-chart" }],
+      links: [{ text: "LineChart", href: "/charts/line-chart" }]
     })
 
     expect(html).toContain('id="semiotic-route-doc"')
@@ -170,11 +186,14 @@ describe("docs prerender helpers", () => {
     expect(html).toContain('data-machine-readable-route="charts/line-chart"')
     expect(html).toContain("<h1>LineChart</h1>")
     expect(html).toContain('"route":"charts/line-chart"')
-    expect(html).toContain('"codeBlocks":["import { LineChart } from \\"semiotic/xy\\""]')
+    expect(html).toContain(
+      '"codeBlocks":["import { LineChart } from \\"semiotic/xy\\""]'
+    )
   })
 
   it("removes unsafe link protocols from sanitized route HTML", () => {
-    const doc = sanitizeRouteHtml(`
+    const doc = sanitizeRouteHtml(
+      `
       <main class="App">
         <h1>Links</h1>
         <p>
@@ -187,11 +206,13 @@ describe("docs prerender helpers", () => {
           <span href="javascript:alert(1)">Span</span>
         </p>
       </main>
-    `, "links")
+    `,
+      "links"
+    )
 
     expect(doc?.links).toEqual([
       { text: "Charts", href: "/charts" },
-      { text: "External", href: "https://example.com" },
+      { text: "External", href: "https://example.com" }
     ])
     expect(doc?.html).toContain('<a href="/charts">Charts</a>')
     expect(doc?.html).toContain('<a href="https://example.com">External</a>')
@@ -203,7 +224,8 @@ describe("docs prerender helpers", () => {
   })
 
   it("sanitizes links in blog article machine-readable HTML", () => {
-    const doc = sanitizeRouteHtml(`
+    const doc = sanitizeRouteHtml(
+      `
       <div class="App App--blog">
         <nav><a href="javascript:alert(1)">Unsafe chrome</a></nav>
         <article>
@@ -214,7 +236,9 @@ describe("docs prerender helpers", () => {
           </p>
         </article>
       </div>
-    `, "blog/example-post")
+    `,
+      "blog/example-post"
+    )
 
     expect(doc?.route).toBe("blog/example-post")
     expect(doc?.text).toContain("Blog Post")
@@ -227,30 +251,44 @@ describe("docs prerender helpers", () => {
 
   it("replaces minified canonical tags for nested routes", () => {
     const html = generatePage(
-      '<html><head><title>Shell</title><meta property=og:url content=https://example.com><link rel=canonical href=https://example.com></head><body><noscript>old</noscript></body></html>',
+      "<html><head><title>Shell</title><meta property=og:url content=https://example.com><link rel=canonical href=https://example.com></head><body><noscript>old</noscript></body></html>",
       "theming/styling"
     )
 
-    expect(html).toContain('property="og:url" content="https://semiotic.nteract.io/theming/styling"')
-    expect(html).toContain('rel="canonical" href="https://semiotic.nteract.io/theming/styling"')
+    expect(html).toContain(
+      'property="og:url" content="https://semiotic.nteract.io/theming/styling"'
+    )
+    expect(html).toContain(
+      'rel="canonical" href="https://semiotic.nteract.io/theming/styling"'
+    )
     expect(html).not.toContain("https://example.com")
   })
 
   it("does not duplicate injected metadata when rerun", () => {
-    const shell = '<html><head><title>Shell</title><meta property=og:url content=https://example.com><link rel=canonical href=https://example.com></head><body><noscript>old</noscript></body></html>'
+    const shell =
+      "<html><head><title>Shell</title><meta property=og:url content=https://example.com><link rel=canonical href=https://example.com></head><body><noscript>old</noscript></body></html>"
     const once = generatePage(shell, "")
     const twice = generatePage(once, "theming/styling")
 
-    expect(twice.match(/<link rel="alternate" type="text\/plain" href="\/llms\.txt"/g)).toHaveLength(1)
+    expect(
+      twice.match(
+        /<link rel="alternate" type="text\/plain" href="\/llms\.txt"/g
+      )
+    ).toHaveLength(1)
     expect(twice.match(/"@type":"SoftwareApplication"/g)).toHaveLength(1)
     expect(twice.match(/data-jsonld="semiotic"/g)).toHaveLength(1)
     expect(twice.match(/property="og:url"/g)).toHaveLength(1)
-    expect(twice).toContain('property="og:url" content="https://semiotic.nteract.io/theming/styling"')
-    expect(twice).toContain('rel="canonical" href="https://semiotic.nteract.io/theming/styling"')
+    expect(twice).toContain(
+      'property="og:url" content="https://semiotic.nteract.io/theming/styling"'
+    )
+    expect(twice).toContain(
+      'rel="canonical" href="https://semiotic.nteract.io/theming/styling"'
+    )
   })
 
   it("preserves unrelated JSON-LD scripts", () => {
-    const unrelatedJsonLd = '<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Other App"}</script>'
+    const unrelatedJsonLd =
+      '<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Other App"}</script>'
     const shell = `<html><head><title>Shell</title>${unrelatedJsonLd}<meta property=og:url content=https://example.com><link rel=canonical href=https://example.com></head><body><noscript>old</noscript></body></html>`
     const html = generatePage(shell, "")
 
@@ -265,22 +303,27 @@ describe("docs prerender helpers", () => {
   // deliberately omits </head> to mirror that minified shape and
   // assert the page-specific tags still land in the output.
   it("injects blog-entry meta tags into a minified shell with no </head>", () => {
-    const shell = '<html lang=en><head><meta name=description content="generic"><meta property=og:title content="generic"><meta property=og:description content="generic"><meta property=og:image content="generic.png"><meta property=og:url content=https://example.com><meta name=twitter:card content=summary><meta name=twitter:title content="generic"><link rel=canonical href=https://example.com><title>Shell</title><body><noscript>old</noscript></body></html>'
+    const shell =
+      '<html lang=en><head><meta name=description content="generic"><meta property=og:title content="generic"><meta property=og:description content="generic"><meta property=og:image content="generic.png"><meta property=og:url content=https://example.com><meta name=twitter:card content=summary><meta name=twitter:title content="generic"><link rel=canonical href=https://example.com><title>Shell</title><body><noscript>old</noscript></body></html>'
 
     const html = generatePage(shell, "blog/my-post", {
       slug: "my-post",
       title: "My Post",
-      subtitle: "A subtitle with <special> & \"chars\"",
+      subtitle: 'A subtitle with <special> & "chars"',
       author: "Jane",
       date: "2026-01-15",
-      tags: ["release", "case-study"],
+      tags: ["release", "case-study"]
     })
 
-    expect(html).toContain('<title>My Post — Semiotic Blog</title>')
+    expect(html).toContain("<title>My Post — Semiotic Blog</title>")
     expect(html).toContain('property="og:type" content="article"')
     expect(html).toContain('property="og:title" content="My Post"')
-    expect(html).toContain('property="og:image" content="https://semiotic.nteract.io/blog/og/my-post.png"')
-    expect(html).toContain('property="article:published_time" content="2026-01-15"')
+    expect(html).toContain(
+      'property="og:image" content="https://semiotic.nteract.io/blog/og/my-post.png"'
+    )
+    expect(html).toContain(
+      'property="article:published_time" content="2026-01-15"'
+    )
     expect(html).toContain('property="article:author" content="Jane"')
     expect(html).toContain('property="article:tag" content="release"')
     expect(html).toContain('property="article:tag" content="case-study"')
@@ -288,41 +331,52 @@ describe("docs prerender helpers", () => {
     expect(html).toContain('data-jsonld="blog-entry"')
     expect(html).toContain('"@type":"BlogPosting"')
     // Subtitle is HTML-escaped in description meta to defang special chars.
-    expect(html).toContain('name="description" content="A subtitle with &lt;special&gt; &amp; &quot;chars&quot;"')
+    expect(html).toContain(
+      'name="description" content="A subtitle with &lt;special&gt; &amp; &quot;chars&quot;"'
+    )
     // The shell's generic description/og/twitter tags get stripped so they
     // don't fight the per-entry ones.
     expect(html).not.toContain('content="generic"')
     // Body is preserved — we anchor injection at <body>, not </head>.
-    expect(html).toContain('<body')
+    expect(html).toContain("<body")
   })
 
   it("applies per-route ROUTE_META overrides for non-blog pages", () => {
-    const shell = '<html><head><meta name=description content="generic landing description"><meta property=og:title content="Generic"><meta property=og:description content="Generic"><meta property=og:image content="https://semiotic.nteract.io/assets/img/semiotic-social.png"><meta name=twitter:card content=summary><meta property=og:url content=https://example.com><link rel=canonical href=https://example.com><title>Shell</title></head><body><noscript>old</noscript></body></html>'
+    const shell =
+      '<html><head><meta name=description content="generic landing description"><meta property=og:title content="Generic"><meta property=og:description content="Generic"><meta property=og:image content="https://semiotic.nteract.io/assets/img/semiotic-social.png"><meta name=twitter:card content=summary><meta property=og:url content=https://example.com><link rel=canonical href=https://example.com><title>Shell</title></head><body><noscript>old</noscript></body></html>'
 
     const html = generatePage(shell, "charts")
     const head = html.match(/<head[^>]*>([\s\S]*?)<\/head>/i)?.[1] || ""
-    const afterHeadBeforeBody = html.slice(html.indexOf("</head>"), html.indexOf("<body"))
+    const afterHeadBeforeBody = html.slice(
+      html.indexOf("</head>"),
+      html.indexOf("<body")
+    )
 
-    expect(html).toContain('<title>Charts — Semiotic</title>')
+    expect(html).toContain("<title>Charts — Semiotic</title>")
     // Section description comes from the ROUTE_META map.
-    expect(html).toContain('name="description" content="The Semiotic chart catalog')
+    expect(html).toContain(
+      'name="description" content="The Semiotic chart catalog'
+    )
     expect(html).toContain('property="og:title" content="Charts — Semiotic"')
     expect(html).toContain('property="og:type" content="website"')
     expect(head).toContain('property="og:image"')
     expect(head).toContain('name="twitter:image"')
     expect(afterHeadBeforeBody).not.toContain('property="og:image"')
     // Generic shell description is gone.
-    expect(html).not.toContain('generic landing description')
+    expect(html).not.toContain("generic landing description")
   })
 
   it("falls back to slug-cased title and shell meta for routes with no ROUTE_META", () => {
-    const shell = '<html><head><meta name=description content="generic shell description"><meta property=og:url content=https://example.com><link rel=canonical href=https://example.com><title>Shell</title></head><body><noscript>old</noscript></body></html>'
+    const shell =
+      '<html><head><meta name=description content="generic shell description"><meta property=og:url content=https://example.com><link rel=canonical href=https://example.com><title>Shell</title></head><body><noscript>old</noscript></body></html>'
 
     const html = generatePage(shell, "cookbook/homerun-map")
 
-    expect(html).toContain('<title>Cookbook — Homerun Map — Semiotic</title>')
+    expect(html).toContain("<title>Cookbook — Homerun Map — Semiotic</title>")
     // No ROUTE_META entry → shell description is inherited unchanged.
-    expect(html).toContain('name=description content="generic shell description"')
+    expect(html).toContain(
+      'name=description content="generic shell description"'
+    )
   })
 
   it("copies generated API JSON assets into the static build", () => {
@@ -332,15 +386,31 @@ describe("docs prerender helpers", () => {
       const buildDir = join(tmpRoot, "build")
       mkdirSync(publicApiDir, { recursive: true })
 
-      writeFileSync(join(publicApiDir, "api.json"), '{"name":"Semiotic API Reference","children":[]}\n')
-      writeFileSync(join(publicApiDir, "component-descriptions.json"), '{"LineChart":"Line chart"}\n')
+      writeFileSync(
+        join(publicApiDir, "api.json"),
+        '{"name":"Semiotic API Reference","children":[]}\n'
+      )
+      writeFileSync(
+        join(publicApiDir, "component-descriptions.json"),
+        '{"LineChart":"Line chart"}\n'
+      )
       writeFileSync(join(publicApiDir, "notes.txt"), "not copied\n")
 
       const copied = copyDocsApiAssets(publicApiDir, buildDir)
 
-      expect(copied).toEqual(["api/api.json", "api/component-descriptions.json"])
-      expect(readFileSync(join(buildDir, "api", "api.json"), "utf8")).toContain("Semiotic API Reference")
-      expect(readFileSync(join(buildDir, "api", "component-descriptions.json"), "utf8")).toContain("LineChart")
+      expect(copied).toEqual([
+        "api/api.json",
+        "api/component-descriptions.json"
+      ])
+      expect(readFileSync(join(buildDir, "api", "api.json"), "utf8")).toContain(
+        "Semiotic API Reference"
+      )
+      expect(
+        readFileSync(
+          join(buildDir, "api", "component-descriptions.json"),
+          "utf8"
+        )
+      ).toContain("LineChart")
     } finally {
       rmSync(tmpRoot, { recursive: true, force: true })
     }

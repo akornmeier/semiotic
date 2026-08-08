@@ -4,7 +4,11 @@ import { EMPTY_ARRAY, filterSparseArray } from "../shared/sparseArray"
 import * as React from "react"
 import { useMemo, useCallback, useRef, forwardRef } from "react"
 import StreamGeoFrame from "../../stream/StreamGeoFrame"
-import type { StreamGeoFrameProps, ProjectionProp, StreamGeoFrameHandle } from "../../stream/geoTypes"
+import type {
+  StreamGeoFrameProps,
+  ProjectionProp,
+  StreamGeoFrameHandle
+} from "../../stream/geoTypes"
 import type { RealtimeFrameHandle } from "../../realtime/types"
 import { useFrameImperativeHandle } from "../shared/useFrameImperativeHandle"
 import { getMinMax } from "../shared/minMax"
@@ -25,7 +29,10 @@ import { resolveAxisFreeMarginDefaults } from "../shared/chartMode"
 import type { LegendInteractionMode, LegendPosition } from "../shared/hooks"
 import { mergeShapeStyle } from "../shared/mergeShapeStyle"
 import { SafeRender } from "../shared/withChartWrapper"
-import { normalizeLinkedHover, wrapStyleWithSelection } from "../shared/selectionUtils"
+import {
+  normalizeLinkedHover,
+  wrapStyleWithSelection
+} from "../shared/selectionUtils"
 import { useLinkedHover } from "../../store/useSelection"
 import { useObservationSelector } from "../../store/ObservationStore"
 import type { ChartObservation } from "../../store/ObservationStore"
@@ -37,7 +44,9 @@ import { scaleLinear } from "d3-scale"
 import { useReferenceAreas, type AreasProp } from "../../geo/useReferenceAreas"
 import { GEO_BACKGROUND_AREA_STYLE } from "../shared/geoStyleDefaults"
 
-export interface FlowMapProps<TDatum extends Datum = Datum> extends BaseChartProps {
+export interface FlowMapProps<
+  TDatum extends Datum = Datum
+> extends BaseChartProps {
   /** Flow edges with source/target/value */
   flows?: Array<Datum & { source: string; target: string; value?: number }>
   /** Geographic nodes with coordinates */
@@ -175,11 +184,9 @@ export interface FlowMapProps<TDatum extends Datum = Datum> extends BaseChartPro
  * />
  * ```
  */
-export const FlowMap = forwardRef(function FlowMap<TDatum extends Datum = Datum>(
-  props: FlowMapProps<TDatum>,
-  ref: React.Ref<RealtimeFrameHandle>,
-) {
-
+export const FlowMap = forwardRef(function FlowMap<
+  TDatum extends Datum = Datum
+>(props: FlowMapProps<TDatum>, ref: React.Ref<RealtimeFrameHandle>) {
   const resolved = useChartMode(props.mode, {
     width: props.width,
     height: props.height,
@@ -190,10 +197,10 @@ export const FlowMap = forwardRef(function FlowMap<TDatum extends Datum = Datum>
     description: props.description,
     accessibleTable: props.accessibleTable,
     summary: props.summary,
-      mobileInteraction: props.mobileInteraction,
+    mobileInteraction: props.mobileInteraction,
     mobileSemantics: props.mobileSemantics,
-    responsiveRules: props.responsiveRules,
-})
+    responsiveRules: props.responsiveRules
+  })
 
   const {
     flows,
@@ -242,7 +249,7 @@ export const FlowMap = forwardRef(function FlowMap<TDatum extends Datum = Datum>
     stroke,
     strokeWidth,
     opacity,
-    lineIdAccessor,
+    lineIdAccessor
   } = props
 
   // Tile maps default to zoomable; non-tile maps default to not zoomable
@@ -276,7 +283,9 @@ export const FlowMap = forwardRef(function FlowMap<TDatum extends Datum = Datum>
     legendPosition: legendPositionProp,
     selection,
     linkedHover,
-    fallbackFields: edgeColorBy ? [typeof edgeColorBy === "string" ? edgeColorBy : ""] : [],
+    fallbackFields: edgeColorBy
+      ? [typeof edgeColorBy === "string" ? edgeColorBy : ""]
+      : [],
     unwrapData: false,
     onObservation,
     onClick,
@@ -292,7 +301,7 @@ export const FlowMap = forwardRef(function FlowMap<TDatum extends Datum = Datum>
     emptyContent,
     width: resolved.width,
     height: resolved.height,
-    hasTitle: !!resolved.title,
+    hasTitle: !!resolved.title
   })
 
   // Alias `setup.data` (sparse-filtered by useChartSetup) so the rest
@@ -338,17 +347,25 @@ export const FlowMap = forwardRef(function FlowMap<TDatum extends Datum = Datum>
   yAccessorRef.current = yAccessor
 
   const resolveFlowToLine = useCallback((flow: Datum): Datum | null => {
-    if (!flow || typeof flow !== "object" || flow.source == null || flow.target == null) return null
+    if (
+      !flow ||
+      typeof flow !== "object" ||
+      flow.source == null ||
+      flow.target == null
+    )
+      return null
     const map = nodeLookupRef.current
     const src = map.get(String(flow.source))
     const tgt = map.get(String(flow.target))
     if (!src || !tgt) return null
-    const xAcc = typeof xAccessorRef.current === "function"
-      ? xAccessorRef.current
-      : (d: Datum) => d[xAccessorRef.current as string]
-    const yAcc = typeof yAccessorRef.current === "function"
-      ? yAccessorRef.current
-      : (d: Datum) => d[yAccessorRef.current as string]
+    const xAcc =
+      typeof xAccessorRef.current === "function"
+        ? xAccessorRef.current
+        : (d: Datum) => d[xAccessorRef.current as string]
+    const yAcc =
+      typeof yAccessorRef.current === "function"
+        ? yAccessorRef.current
+        : (d: Datum) => d[yAccessorRef.current as string]
     // Synthesized coords use stable keys. The frame reads them via
     // the hybrid `xReader` / `yReader` defined below, which prefer
     // these stable keys on coord objects and fall back to the
@@ -358,8 +375,8 @@ export const FlowMap = forwardRef(function FlowMap<TDatum extends Datum = Datum>
       ...flow,
       coordinates: [
         { [COORD_X_KEY]: xAcc(src), [COORD_Y_KEY]: yAcc(src) },
-        { [COORD_X_KEY]: xAcc(tgt), [COORD_Y_KEY]: yAcc(tgt) },
-      ],
+        { [COORD_X_KEY]: xAcc(tgt), [COORD_Y_KEY]: yAcc(tgt) }
+      ]
     }
   }, [])
 
@@ -378,8 +395,8 @@ export const FlowMap = forwardRef(function FlowMap<TDatum extends Datum = Datum>
           if (line) lines.push(line)
         }
         if (lines.length > 0) frameRef.current?.pushManyLines(lines)
-      },
-    },
+      }
+    }
   })
 
   // Reverse lookup: nodeId → first flow touching that node
@@ -388,8 +405,10 @@ export const FlowMap = forwardRef(function FlowMap<TDatum extends Datum = Datum>
     const map = new Map<string, (typeof safeFlows)[0]>()
     for (const flow of safeFlows) {
       if (!flow || typeof flow !== "object") continue
-      if (flow.source != null && !map.has(flow.source)) map.set(flow.source, flow)
-      if (flow.target != null && !map.has(flow.target)) map.set(flow.target, flow)
+      if (flow.source != null && !map.has(flow.source))
+        map.set(flow.source, flow)
+      if (flow.target != null && !map.has(flow.target))
+        map.set(flow.target, flow)
     }
     return map
   }, [safeFlows])
@@ -426,8 +445,11 @@ export const FlowMap = forwardRef(function FlowMap<TDatum extends Datum = Datum>
           let datum = d.data || d.datum || d
           if (Array.isArray(datum)) datum = datum[0]
           const obs: ChartObservation = {
-            ...base, type: "hover",
-            datum: datum || {}, x: d.x ?? 0, y: d.y ?? 0,
+            ...base,
+            type: "hover",
+            datum: datum || {},
+            x: d.x ?? 0,
+            y: d.y ?? 0
           }
           if (onObservation) onObservation(obs)
           if (pushObservation) pushObservation(obs)
@@ -438,7 +460,15 @@ export const FlowMap = forwardRef(function FlowMap<TDatum extends Datum = Datum>
         }
       }
     },
-    [linkedHover, linkedHoverHook, nodeIdAccessor, nodeFlowLookup, onObservation, chartId, pushObservation]
+    [
+      linkedHover,
+      linkedHoverHook,
+      nodeIdAccessor,
+      nodeFlowLookup,
+      onObservation,
+      chartId,
+      pushObservation
+    ]
   )
 
   // Click behavior is the standard pass-through — no translation needed.
@@ -447,22 +477,36 @@ export const FlowMap = forwardRef(function FlowMap<TDatum extends Datum = Datum>
   // Convert flows to line data. Coords use stable internal keys
   // (see resolveFlowToLine for the same pattern in the push path).
   const lineData = useMemo(() => {
-    const xAcc = typeof xAccessor === "function" ? xAccessor : (d: Datum) => d[xAccessor as string]
-    const yAcc = typeof yAccessor === "function" ? yAccessor : (d: Datum) => d[yAccessor as string]
+    const xAcc =
+      typeof xAccessor === "function"
+        ? xAccessor
+        : (d: Datum) => d[xAccessor as string]
+    const yAcc =
+      typeof yAccessor === "function"
+        ? yAccessor
+        : (d: Datum) => d[yAccessor as string]
 
-    return safeFlows.map(flow => {
-      if (!flow || typeof flow !== "object" || flow.source == null || flow.target == null) return null
-      const src = nodeLookup.get(String(flow.source))
-      const tgt = nodeLookup.get(String(flow.target))
-      if (!src || !tgt) return null
-      return {
-        ...flow,
-        coordinates: [
-          { [COORD_X_KEY]: xAcc(src), [COORD_Y_KEY]: yAcc(src) },
-          { [COORD_X_KEY]: xAcc(tgt), [COORD_Y_KEY]: yAcc(tgt) },
-        ]
-      }
-    }).filter(Boolean) as Datum[]
+    return safeFlows
+      .map((flow) => {
+        if (
+          !flow ||
+          typeof flow !== "object" ||
+          flow.source == null ||
+          flow.target == null
+        )
+          return null
+        const src = nodeLookup.get(String(flow.source))
+        const tgt = nodeLookup.get(String(flow.target))
+        if (!src || !tgt) return null
+        return {
+          ...flow,
+          coordinates: [
+            { [COORD_X_KEY]: xAcc(src), [COORD_Y_KEY]: yAcc(src) },
+            { [COORD_X_KEY]: xAcc(tgt), [COORD_Y_KEY]: yAcc(tgt) }
+          ]
+        }
+      })
+      .filter(Boolean) as Datum[]
   }, [safeFlows, nodeLookup, xAccessor, yAccessor])
 
   // Hybrid x/y readers passed to the frame as `xAccessor` /
@@ -473,40 +517,58 @@ export const FlowMap = forwardRef(function FlowMap<TDatum extends Datum = Datum>
   // FlowMap accept function accessors — the synthesized coords
   // never have to satisfy a user-defined function shape.
   const xReader = useMemo(() => {
-    const userRead = typeof xAccessor === "function"
-      ? xAccessor
-      : (d: Datum) => d[xAccessor as string]
+    const userRead =
+      typeof xAccessor === "function"
+        ? xAccessor
+        : (d: Datum) => d[xAccessor as string]
     return (d: Datum) => {
-      if (d != null && typeof d === "object" && COORD_X_KEY in d) return d[COORD_X_KEY]
+      if (d != null && typeof d === "object" && COORD_X_KEY in d)
+        return d[COORD_X_KEY]
       return userRead(d)
     }
   }, [xAccessor])
 
   const yReader = useMemo(() => {
-    const userRead = typeof yAccessor === "function"
-      ? yAccessor
-      : (d: Datum) => d[yAccessor as string]
+    const userRead =
+      typeof yAccessor === "function"
+        ? yAccessor
+        : (d: Datum) => d[yAccessor as string]
     return (d: Datum) => {
-      if (d != null && typeof d === "object" && COORD_Y_KEY in d) return d[COORD_Y_KEY]
+      if (d != null && typeof d === "object" && COORD_Y_KEY in d)
+        return d[COORD_Y_KEY]
       return userRead(d)
     }
   }, [yAccessor])
 
   // Edge width scale
   const widthScale = useMemo(() => {
-    const vals = safeFlows.filter(f => f && typeof f === "object").map(f => f[valueAccessor] ?? 0).filter(v => isFinite(v))
+    const vals = safeFlows
+      .filter((f) => f && typeof f === "object")
+      .map((f) => f[valueAccessor] ?? 0)
+      .filter((v) => isFinite(v))
     if (vals.length === 0) return () => edgeWidthRange[0]
-    return scaleLinear()
-      .domain(getMinMax(vals))
-      .range(edgeWidthRange)
+    return scaleLinear().domain(getMinMax(vals)).range(edgeWidthRange)
   }, [safeFlows, valueAccessor, edgeWidthRange])
 
-  const baseLineStyleFn = useMemo(() => (d: Datum): Style => ({
-    stroke: edgeColorBy ? getColor(d, edgeColorBy, setup.colorScale) : DEFAULT_COLOR,
-    strokeWidth: widthScale(d[valueAccessor] ?? 0),
-    strokeLinecap: edgeLinecap,
-    opacity: edgeOpacity
-  }), [edgeColorBy, setup.colorScale, widthScale, valueAccessor, edgeOpacity, edgeLinecap])
+  const baseLineStyleFn = useMemo(
+    () =>
+      (d: Datum): Style => ({
+        stroke: edgeColorBy
+          ? getColor(d, edgeColorBy, setup.colorScale)
+          : DEFAULT_COLOR,
+        strokeWidth: widthScale(d[valueAccessor] ?? 0),
+        strokeLinecap: edgeLinecap,
+        opacity: edgeOpacity
+      }),
+    [
+      edgeColorBy,
+      setup.colorScale,
+      widthScale,
+      valueAccessor,
+      edgeOpacity,
+      edgeLinecap
+    ]
+  )
 
   // Wrap line style with selection awareness so non-matching flows dim.
   // `fillOpacity: 0` is load-bearing — the line renderer interprets
@@ -514,65 +576,124 @@ export const FlowMap = forwardRef(function FlowMap<TDatum extends Datum = Datum>
   // opacity / strokeOpacity are left to wrapStyleWithSelection so the
   // per-chart `selection.unselectedOpacity` or theme value takes effect.
   const lineStyleFn = useMemo(() => {
-    const withPrimitives = mergeShapeStyle(baseLineStyleFn, { stroke, strokeWidth, opacity }) as (d: Datum) => Style
+    const withPrimitives = mergeShapeStyle(baseLineStyleFn, {
+      stroke,
+      strokeWidth,
+      opacity
+    }) as (d: Datum) => Style
     if (!setup.effectiveSelectionHook) return withPrimitives
     const mergedUnselectedStyle = {
       ...(setup.resolvedSelection?.unselectedStyle || {}),
-      fillOpacity: 0,
+      fillOpacity: 0
     }
-    return wrapStyleWithSelection(withPrimitives, setup.effectiveSelectionHook, {
-      ...(setup.resolvedSelection || {}),
-      unselectedStyle: mergedUnselectedStyle,
-    }) as (d: Datum) => Style
-  }, [baseLineStyleFn, setup.effectiveSelectionHook, setup.resolvedSelection, stroke, strokeWidth, opacity])
+    return wrapStyleWithSelection(
+      withPrimitives,
+      setup.effectiveSelectionHook,
+      {
+        ...(setup.resolvedSelection || {}),
+        unselectedStyle: mergedUnselectedStyle
+      }
+    ) as (d: Datum) => Style
+  }, [
+    baseLineStyleFn,
+    setup.effectiveSelectionHook,
+    setup.resolvedSelection,
+    stroke,
+    strokeWidth,
+    opacity
+  ])
 
   // Point style — not selection-wrapped because node datums lack flow
   // fields (source/target). Flow lines carry the selection visual signal.
-  const pointRadius = pointRadiusProp ?? (resolved.mode === "sparkline" ? 1.5 : 5)
+  const pointRadius =
+    pointRadiusProp ?? (resolved.mode === "sparkline" ? 1.5 : 5)
   const pointStyleFn = useMemo(
-    () => mergeShapeStyle(
-      () => ({ fill: "#333", r: pointRadius, fillOpacity: 0.8 } as Style & { r?: number }),
-      { stroke, strokeWidth, opacity }
-    ) as (d: Datum) => Style & { r?: number },
+    () =>
+      mergeShapeStyle(
+        () =>
+          ({ fill: "#333", r: pointRadius, fillOpacity: 0.8 }) as Style & {
+            r?: number
+          },
+        { stroke, strokeWidth, opacity }
+      ) as (d: Datum) => Style & { r?: number },
     [pointRadius, stroke, strokeWidth, opacity]
   )
 
-  const defaultTooltip = useMemo(() => (d: Datum) => {
-    // Area hover (country/region from background geography)
-    if (d?.geometry || d?.properties || d?.data?.geometry) {
-      const name = d?.properties?.name || d?.properties?.NAME || d?.name || d?.NAME || d?.data?.properties?.name || d?.data?.properties?.NAME
-      if (name) {
+  const defaultTooltip = useMemo(
+    () => (d: Datum) => {
+      // Area hover (country/region from background geography)
+      if (d?.geometry || d?.properties || d?.data?.geometry) {
+        const name =
+          d?.properties?.name ||
+          d?.properties?.NAME ||
+          d?.name ||
+          d?.NAME ||
+          d?.data?.properties?.name ||
+          d?.data?.properties?.NAME
+        if (name) {
+          return (
+            <div
+              style={{
+                background: "rgba(0,0,0,0.85)",
+                color: "white",
+                padding: "6px 10px",
+                borderRadius: 4,
+                fontSize: 12
+              }}
+            >
+              <div style={{ fontWeight: 600 }}>{name}</div>
+            </div>
+          )
+        }
+      }
+
+      // Line/flow hover (has source and target)
+      if (d?.source != null && d?.target != null) {
+        const val = d[valueAccessor]
         return (
-          <div style={{ background: "rgba(0,0,0,0.85)", color: "white", padding: "6px 10px", borderRadius: 4, fontSize: 12 }}>
+          <div
+            style={{
+              background: "rgba(0,0,0,0.85)",
+              color: "white",
+              padding: "6px 10px",
+              borderRadius: 4,
+              fontSize: 12
+            }}
+          >
+            <div style={{ fontWeight: 600 }}>
+              {d.source} → {d.target}
+            </div>
+            {val != null && (
+              <div style={{ opacity: 0.7 }}>
+                {typeof val === "number" ? val.toLocaleString() : val}
+              </div>
+            )}
+          </div>
+        )
+      }
+
+      // Point/node hover
+      const name = d?.name || d?.label || d?.[nodeIdAccessor]
+      if (name != null) {
+        return (
+          <div
+            style={{
+              background: "rgba(0,0,0,0.85)",
+              color: "white",
+              padding: "6px 10px",
+              borderRadius: 4,
+              fontSize: 12
+            }}
+          >
             <div style={{ fontWeight: 600 }}>{name}</div>
           </div>
         )
       }
-    }
 
-    // Line/flow hover (has source and target)
-    if (d?.source != null && d?.target != null) {
-      const val = d[valueAccessor]
-      return (
-        <div style={{ background: "rgba(0,0,0,0.85)", color: "white", padding: "6px 10px", borderRadius: 4, fontSize: 12 }}>
-          <div style={{ fontWeight: 600 }}>{d.source} → {d.target}</div>
-          {val != null && <div style={{ opacity: 0.7 }}>{typeof val === "number" ? val.toLocaleString() : val}</div>}
-        </div>
-      )
-    }
-
-    // Point/node hover
-    const name = d?.name || d?.label || d?.[nodeIdAccessor]
-    if (name != null) {
-      return (
-        <div style={{ background: "rgba(0,0,0,0.85)", color: "white", padding: "6px 10px", borderRadius: 4, fontSize: 12 }}>
-          <div style={{ fontWeight: 600 }}>{name}</div>
-        </div>
-      )
-    }
-
-    return null
-  }, [valueAccessor, nodeIdAccessor])
+      return null
+    },
+    [valueAccessor, nodeIdAccessor]
+  )
 
   // Loading / empty state — returned only after every hook above has run, so
   // the hook count is identical whether or not data is present. Mounting empty
@@ -613,9 +734,10 @@ export const FlowMap = forwardRef(function FlowMap<TDatum extends Datum = Datum>
     maxDevicePixelRatio: props.maxDevicePixelRatio,
     margin: setup.margin,
     enableHover: resolved.enableHover,
-    tooltipContent: tooltip === false
-      ? () => null
-      : (normalizeTooltip(tooltip) || defaultTooltip),
+    tooltipContent:
+      tooltip === false
+        ? () => null
+        : normalizeTooltip(tooltip) || defaultTooltip,
     ...setup.legendBehaviorProps,
     ...buildCustomBehaviorProps({
       linkedHover,
@@ -625,27 +747,35 @@ export const FlowMap = forwardRef(function FlowMap<TDatum extends Datum = Datum>
       mobileInteraction: setup.mobileInteraction,
       customHoverBehavior,
       customClickBehavior,
-      linkedHoverInClickPredicate: false,
+      linkedHoverInClickPredicate: false
     }),
     ...(annotations && annotations.length > 0 && { annotations }),
-    ...(props.autoPlaceAnnotations !== undefined && { autoPlaceAnnotations: props.autoPlaceAnnotations }),
+    ...(props.autoPlaceAnnotations !== undefined && {
+      autoPlaceAnnotations: props.autoPlaceAnnotations
+    }),
     ...(resolved.title && { title: resolved.title }),
     ...(resolved.description && { description: resolved.description }),
     ...(resolved.summary && { summary: resolved.summary }),
-    ...(resolved.accessibleTable !== undefined && { accessibleTable: resolved.accessibleTable }),
+    ...(resolved.accessibleTable !== undefined && {
+      accessibleTable: resolved.accessibleTable
+    }),
     ...(className && { className }),
     ...(props.animate != null && { animate: props.animate }),
     ...frameProps
   }
 
   return (
-    <SafeRender componentName="FlowMap" width={resolved.width} height={resolved.height}>
+    <SafeRender
+      componentName="FlowMap"
+      width={resolved.width}
+      height={resolved.height}
+    >
       <StreamGeoFrame ref={frameRef} {...streamProps} />
     </SafeRender>
   )
 }) as unknown as {
   <TDatum extends Datum = Datum>(
-    props: FlowMapProps<TDatum> & React.RefAttributes<RealtimeFrameHandle>,
+    props: FlowMapProps<TDatum> & React.RefAttributes<RealtimeFrameHandle>
   ): React.ReactElement | null
   displayName?: string
 }

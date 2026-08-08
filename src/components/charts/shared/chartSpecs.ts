@@ -12,7 +12,7 @@ export type {
   ChartCategory,
   ChartCapabilities,
   ChartPropSpec,
-  ChartSpec,
+  ChartSpec
 } from "./chartSpecCore"
 export {
   PROP_BAGS,
@@ -21,7 +21,7 @@ export {
   LEGEND_POSITION_ENUM,
   CURVE_ENUM,
   CHART_MODE_ENUM,
-  composeProps,
+  composeProps
 } from "./chartSpecCore"
 
 import type { ChartSpec } from "./chartSpecCore"
@@ -40,5 +40,5 @@ export const CHART_SPECS: Record<string, ChartSpec> = {
   ...GEO_CHART_SPECS,
   ...REALTIME_CHART_SPECS,
   ...PHYSICS_CHART_SPECS,
-  ...VALUE_CHART_SPECS,
+  ...VALUE_CHART_SPECS
 }

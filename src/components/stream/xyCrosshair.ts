@@ -25,7 +25,8 @@ export function drawCrosshair(
   const xPx = hover.xPx ?? hover.x
 
   ctx.save()
-  const crossStyle = typeof config.crosshair === "object" ? config.crosshair : {}
+  const crossStyle =
+    typeof config.crosshair === "object" ? config.crosshair : {}
   ctx.strokeStyle = crossStyle.stroke || theme.crosshair
   ctx.lineWidth = crossStyle.strokeWidth || 1
   if (crossStyle.strokeDasharray) {

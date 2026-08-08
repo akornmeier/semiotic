@@ -34,7 +34,14 @@ interface RecordingContext {
   // else is unreachable; we leave them as no-ops to satisfy the type.
   moveTo: (x: number, y: number) => void
   lineTo: (x: number, y: number) => void
-  bezierCurveTo: (cx1: number, cy1: number, cx2: number, cy2: number, x: number, y: number) => void
+  bezierCurveTo: (
+    cx1: number,
+    cy1: number,
+    cx2: number,
+    cy2: number,
+    x: number,
+    y: number
+  ) => void
   closePath: () => void
   arc: (...args: unknown[]) => void
   rect: (...args: unknown[]) => void
@@ -52,7 +59,7 @@ interface RecordingContext {
 export function sampleCurvePath(
   points: ReadonlyArray<readonly [number, number]>,
   curveFactory: CurveFactory | null,
-  samplesPerSegment: number = 8,
+  samplesPerSegment: number = 8
 ): [number, number][] {
   if (!curveFactory || points.length < 2) {
     return points.map(([x, y]) => [x, y])
@@ -86,22 +93,32 @@ export function sampleCurvePath(
       for (let i = 1; i <= samplesPerSegment; i++) {
         const t = i / samplesPerSegment
         const omt = 1 - t
-        const sx = omt * omt * omt * x0
-          + 3 * omt * omt * t * cx1
-          + 3 * omt * t * t * cx2
-          + t * t * t * x
-        const sy = omt * omt * omt * y0
-          + 3 * omt * omt * t * cy1
-          + 3 * omt * t * t * cy2
-          + t * t * t * y
+        const sx =
+          omt * omt * omt * x0 +
+          3 * omt * omt * t * cx1 +
+          3 * omt * t * t * cx2 +
+          t * t * t * x
+        const sy =
+          omt * omt * omt * y0 +
+          3 * omt * omt * t * cy1 +
+          3 * omt * t * t * cy2 +
+          t * t * t * y
         dense.push([sx, sy])
       }
       cursor = [x, y]
     },
-    closePath() { /* no-op — line/area builders never close */ },
-    arc() { /* d3-shape line/area generators don't emit arcs */ },
-    rect() { /* unused */ },
-    arcTo() { /* unused */ },
+    closePath() {
+      /* no-op — line/area builders never close */
+    },
+    arc() {
+      /* d3-shape line/area generators don't emit arcs */
+    },
+    rect() {
+      /* unused */
+    },
+    arcTo() {
+      /* unused */
+    },
     quadraticCurveTo(_cx, _cy, x, y) {
       // Quadratic isn't emitted by any current d3-shape line curve,
       // but stub it defensively so a future d3 minor-version that
@@ -110,7 +127,7 @@ export function sampleCurvePath(
       // additional precision is over-engineering; just lineTo.
       cursor = [x, y]
       dense.push([x, y])
-    },
+    }
   }
 
   // d3-line's curve(factory) needs an iterable; we feed the points

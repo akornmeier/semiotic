@@ -72,12 +72,14 @@ const browserFrameScheduler: FrameScheduler = {
   // `requestAnimationFrame` is a Window API. Prefer `window` when it exists
   // rather than retaining a different test/global host at module evaluation
   // time; this keeps the browser default and injected schedulers equivalent.
-  requestAnimationFrame: callback => (
-    typeof window === "undefined" ? globalThis : window
-  ).requestAnimationFrame(callback),
-  cancelAnimationFrame: handle => (
-    typeof window === "undefined" ? globalThis : window
-  ).cancelAnimationFrame(handle),
+  requestAnimationFrame: (callback) =>
+    (typeof window === "undefined" ? globalThis : window).requestAnimationFrame(
+      callback
+    ),
+  cancelAnimationFrame: (handle) =>
+    (typeof window === "undefined" ? globalThis : window).cancelAnimationFrame(
+      handle
+    )
 }
 
 // ── Margin handling ─────────────────────────────────────────────────────────
@@ -109,10 +111,12 @@ export type FrameGraphicsProp =
 function resolveGraphics(
   graphics: FrameGraphicsProp | undefined,
   size: number[],
-  margin: FrameMargin,
+  margin: FrameMargin
 ): ReactNode {
   if (typeof graphics === "function") {
-    return (graphics as (ctx: { size: number[]; margin: FrameMargin }) => ReactNode)({ size, margin })
+    return (
+      graphics as (ctx: { size: number[]; margin: FrameMargin }) => ReactNode
+    )({ size, margin })
   }
   return graphics
 }
@@ -269,7 +273,11 @@ export interface UseFrameResult {
   hoverLeaveRef: React.MutableRefObject<() => void>
   /** Stable callback to attach to canvas's onPointerMove (or onMouseMove).
    *  Captures the coords and queues a single rAF to drain into hoverHandlerRef. */
-  onPointerMove: (e: { clientX: number; clientY: number; pointerType?: string }) => void
+  onPointerMove: (e: {
+    clientX: number
+    clientY: number
+    pointerType?: string
+  }) => void
   /** Stable callback to attach to canvas's onPointerLeave (or onMouseLeave).
    *  Cancels any pending hover rAF and invokes hoverLeaveRef. */
   onPointerLeave: () => void
@@ -293,7 +301,7 @@ export function useFrame(input: UseFrameInput): UseFrameResult {
   const [responsiveRef, size] = useResponsiveSize(
     input.sizeProp,
     input.responsiveWidth,
-    input.responsiveHeight,
+    input.responsiveHeight
   )
 
   // ── Margin merge + adjusted dimensions ────────────────────────────────
@@ -301,30 +309,42 @@ export function useFrame(input: UseFrameInput): UseFrameResult {
   const hasTitle = Boolean(input.title)
   const hasTopLegend = Boolean(input.legend) && input.legendPosition === "top"
   const margin = useMemo<FrameMargin>(
-    () => reserveFrameChromeMargin(
-      { ...input.marginDefault, ...input.userMargin },
-      hasTitle,
-      hasTopLegend,
-    ),
-    [input.marginDefault, input.userMargin, hasTitle, hasTopLegend],
+    () =>
+      reserveFrameChromeMargin(
+        { ...input.marginDefault, ...input.userMargin },
+        hasTitle,
+        hasTopLegend
+      ),
+    [input.marginDefault, input.userMargin, hasTitle, hasTopLegend]
   )
   const adjustedWidth = size[0] - margin.left - margin.right
   const adjustedHeight = size[1] - margin.top - margin.bottom
 
   // ── Foreground / background resolution ────────────────────────────────
-  const resolvedForeground = resolveGraphics(input.foregroundGraphics, size, margin)
-  const resolvedBackground = resolveGraphics(input.backgroundGraphics, size, margin)
+  const resolvedForeground = resolveGraphics(
+    input.foregroundGraphics,
+    size,
+    margin
+  )
+  const resolvedBackground = resolveGraphics(
+    input.backgroundGraphics,
+    size,
+    margin
+  )
 
   // ── Theme tracking ────────────────────────────────────────────────────
   // The selector subscribes to `state.theme`, so a theme change anywhere
   // re-renders the frame. The frame typically also feeds this into a
   // theme-change effect that calls clearCSSColorCache + scheduleRender.
   const currentTheme = useThemeSelector(
-    (s: { theme: SemioticTheme }) => s.theme,
+    (s: { theme: SemioticTheme }) => s.theme
   )
 
   // ── Animate → transition resolution ───────────────────────────────────
-  const { transition, introEnabled } = resolveAnimateConfig(input.animate, input.transitionProp)
+  const { transition, introEnabled } = resolveAnimateConfig(
+    input.animate,
+    input.transitionProp
+  )
 
   // ── Stable table id ───────────────────────────────────────────────────
   // useId is stable across renders, hydration-safe, and unique per instance.
@@ -346,11 +366,15 @@ export function useFrame(input: UseFrameInput): UseFrameResult {
       random: input.random,
       seed: input.seed,
       paused: input.paused,
-      visible: initiallyVisible,
+      visible: initiallyVisible
     })
   }
   const frameRuntime = frameRuntimeRef.current
-  frameRuntime.configure({ clock: input.clock, random: input.random, seed: input.seed })
+  frameRuntime.configure({
+    clock: input.clock,
+    random: input.random,
+    seed: input.seed
+  })
 
   // ── rAF-coalesced render scheduling ──────────────────────────────────
   // Owned here so any future tweak to the coalescing semantics (deferred
@@ -359,7 +383,9 @@ export function useFrame(input: UseFrameInput): UseFrameResult {
   // distinct sentinel. This also makes coalescing independent of a test
   // scheduler's choice of handle values.
   const rafRef = useRef<number | null>(null)
-  const frameSchedulerRef = useRef<FrameScheduler>(input.frameScheduler ?? browserFrameScheduler)
+  const frameSchedulerRef = useRef<FrameScheduler>(
+    input.frameScheduler ?? browserFrameScheduler
+  )
   frameSchedulerRef.current = input.frameScheduler ?? browserFrameScheduler
   const pendingRafSchedulerRef = useRef<FrameScheduler | null>(null)
   const synchronouslyRenderingRef = useRef(false)
@@ -396,7 +422,8 @@ export function useFrame(input: UseFrameInput): UseFrameResult {
   }, [])
   const cancelRender = useCallback(() => {
     if (rafRef.current === null) return
-    const scheduler = pendingRafSchedulerRef.current ?? frameSchedulerRef.current
+    const scheduler =
+      pendingRafSchedulerRef.current ?? frameSchedulerRef.current
     scheduler.cancelAnimationFrame(rafRef.current)
     rafRef.current = null
     pendingRafSchedulerRef.current = null
@@ -417,7 +444,8 @@ export function useFrame(input: UseFrameInput): UseFrameResult {
     const updateVisibility = () => frameRuntime.setVisible(!document.hidden)
     updateVisibility()
     document.addEventListener("visibilitychange", updateVisibility)
-    return () => document.removeEventListener("visibilitychange", updateVisibility)
+    return () =>
+      document.removeEventListener("visibilitychange", updateVisibility)
   }, [frameRuntime, input.suspendWhenHidden])
 
   // Cancel any pending rAF on unmount. Frames may still install their own
@@ -441,27 +469,35 @@ export function useFrame(input: UseFrameInput): UseFrameResult {
     pendingMoveCoordsRef.current = null
     if (coords) hoverHandlerRef.current(coords)
   }, [])
-  const onPointerMove = useCallback((e: { clientX: number; clientY: number; pointerType?: string }) => {
-    pendingMoveCoordsRef.current = { clientX: e.clientX, clientY: e.clientY, pointerType: e.pointerType }
-    if (moveRafRef.current === null) {
-      const scheduler = frameSchedulerRef.current
-      let firedSynchronously = false
-      const handle = scheduler.requestAnimationFrame(() => {
-        firedSynchronously = true
-        moveRafRef.current = null
-        pendingMoveSchedulerRef.current = null
-        flushPendingMove()
-      })
-      if (!firedSynchronously) {
-        moveRafRef.current = handle
-        pendingMoveSchedulerRef.current = scheduler
+  const onPointerMove = useCallback(
+    (e: { clientX: number; clientY: number; pointerType?: string }) => {
+      pendingMoveCoordsRef.current = {
+        clientX: e.clientX,
+        clientY: e.clientY,
+        pointerType: e.pointerType
       }
-    }
-  }, [flushPendingMove])
+      if (moveRafRef.current === null) {
+        const scheduler = frameSchedulerRef.current
+        let firedSynchronously = false
+        const handle = scheduler.requestAnimationFrame(() => {
+          firedSynchronously = true
+          moveRafRef.current = null
+          pendingMoveSchedulerRef.current = null
+          flushPendingMove()
+        })
+        if (!firedSynchronously) {
+          moveRafRef.current = handle
+          pendingMoveSchedulerRef.current = scheduler
+        }
+      }
+    },
+    [flushPendingMove]
+  )
   const onPointerLeave = useCallback(() => {
     pendingMoveCoordsRef.current = null
     if (moveRafRef.current !== null) {
-      const scheduler = pendingMoveSchedulerRef.current ?? frameSchedulerRef.current
+      const scheduler =
+        pendingMoveSchedulerRef.current ?? frameSchedulerRef.current
       scheduler.cancelAnimationFrame(moveRafRef.current)
       moveRafRef.current = null
       pendingMoveSchedulerRef.current = null
@@ -474,7 +510,8 @@ export function useFrame(input: UseFrameInput): UseFrameResult {
     return () => {
       pendingMoveCoordsRef.current = null
       if (moveRafRef.current !== null) {
-        const scheduler = pendingMoveSchedulerRef.current ?? frameSchedulerRef.current
+        const scheduler =
+          pendingMoveSchedulerRef.current ?? frameSchedulerRef.current
         scheduler.cancelAnimationFrame(moveRafRef.current)
         moveRafRef.current = null
         pendingMoveSchedulerRef.current = null
@@ -503,7 +540,12 @@ export function useFrame(input: UseFrameInput): UseFrameResult {
     clearCSSColorCache()
     themeDirtyRef.current = true
     scheduleRender()
-  }, [currentTheme, input.skipInitialThemeInvalidation, scheduleRender, themeDirtyRef])
+  }, [
+    currentTheme,
+    input.skipInitialThemeInvalidation,
+    scheduleRender,
+    themeDirtyRef
+  ])
 
   // A scoped CSS override or external color-scheme/class toggle can change
   // canvas paints without changing ThemeStore. The shared CSS-color observer
@@ -542,6 +584,6 @@ export function useFrame(input: UseFrameInput): UseFrameResult {
     hoverHandlerRef,
     hoverLeaveRef,
     onPointerMove,
-    onPointerLeave,
+    onPointerLeave
   }
 }

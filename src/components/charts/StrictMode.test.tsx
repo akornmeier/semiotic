@@ -20,31 +20,27 @@ const xyData = [
   { x: 0, y: 10 },
   { x: 1, y: 20 },
   { x: 2, y: 15 },
-  { x: 3, y: 25 },
+  { x: 3, y: 25 }
 ]
 
 const barData = [
   { category: "A", value: 10 },
   { category: "B", value: 20 },
-  { category: "C", value: 15 },
+  { category: "C", value: 15 }
 ]
 
-const networkNodes = [
-  { id: "a" },
-  { id: "b" },
-  { id: "c" },
-]
+const networkNodes = [{ id: "a" }, { id: "b" }, { id: "c" }]
 const networkEdges = [
   { source: "a", target: "b", value: 10 },
-  { source: "b", target: "c", value: 5 },
+  { source: "b", target: "c", value: 5 }
 ]
 
 const hierarchyData = {
   name: "root",
   children: [
     { name: "A", value: 10 },
-    { name: "B", value: 20 },
-  ],
+    { name: "B", value: 20 }
+  ]
 }
 
 // ── Import all HOC charts ────────────────────────────────────────────────
@@ -79,8 +75,13 @@ describe("StrictMode compatibility", () => {
   // continuous-render frames; jsdom's setTimeout cadence introduces
   // ~16ms latency per double-mount. A microtask defer is the sweet spot.
   let restoreCanvas: (() => void) | null = null
-  beforeEach(() => { restoreCanvas = setupCanvasMock({ stubRaf: "microtask" }) })
-  afterEach(() => { restoreCanvas?.(); restoreCanvas = null })
+  beforeEach(() => {
+    restoreCanvas = setupCanvasMock({ stubRaf: "microtask" })
+  })
+  afterEach(() => {
+    restoreCanvas?.()
+    restoreCanvas = null
+  })
 
   // XY charts
   const xyCharts: [string, React.ElementType][] = [
@@ -88,7 +89,7 @@ describe("StrictMode compatibility", () => {
     ["AreaChart", AreaChart],
     ["StackedAreaChart", StackedAreaChart],
     ["Scatterplot", Scatterplot],
-    ["BubbleChart", BubbleChart],
+    ["BubbleChart", BubbleChart]
   ]
 
   for (const [name, Component] of xyCharts) {
@@ -106,7 +107,7 @@ describe("StrictMode compatibility", () => {
         xAccessor: "x",
         yAccessor: "y",
         width: 400,
-        height: 250,
+        height: 250
       }
       if (name === "BubbleChart") props.sizeBy = "y"
       if (name === "StackedAreaChart") props.areaBy = undefined
@@ -127,11 +128,18 @@ describe("StrictMode compatibility", () => {
       { x: 0, y: 0, value: 10 },
       { x: 1, y: 0, value: 20 },
       { x: 0, y: 1, value: 15 },
-      { x: 1, y: 1, value: 25 },
+      { x: 1, y: 1, value: 25 }
     ]
     const { container } = render(
       <React.StrictMode>
-        <Heatmap data={heatData} xAccessor="x" yAccessor="y" valueAccessor="value" width={400} height={250} />
+        <Heatmap
+          data={heatData}
+          xAccessor="x"
+          yAccessor="y"
+          valueAccessor="value"
+          width={400}
+          height={250}
+        />
       </React.StrictMode>
     )
     expect(container.querySelector(".stream-xy-frame")).toBeTruthy()
@@ -148,7 +156,7 @@ describe("StrictMode compatibility", () => {
     ["Histogram", Histogram, {}],
     ["ViolinPlot", ViolinPlot, {}],
     ["PieChart", PieChart, {}],
-    ["DonutChart", DonutChart, {}],
+    ["DonutChart", DonutChart, {}]
   ]
 
   for (const [name, Component, extra] of ordinalCharts) {
@@ -219,7 +227,7 @@ describe("StrictMode compatibility", () => {
   const hierarchyCharts: [string, React.ElementType][] = [
     ["TreeDiagram", TreeDiagram],
     ["Treemap", Treemap],
-    ["CirclePack", CirclePack],
+    ["CirclePack", CirclePack]
   ]
 
   for (const [name, Component] of hierarchyCharts) {

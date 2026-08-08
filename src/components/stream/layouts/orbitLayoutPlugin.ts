@@ -38,7 +38,8 @@ function getOrbitState(config: NetworkPipelineConfig): OrbitState {
   if (!state) {
     state = {
       metaMap: new Map<string, OrbitMeta>(),
-      startTime: typeof performance !== "undefined" ? performance.now() : Date.now(),
+      startTime:
+        typeof performance !== "undefined" ? performance.now() : Date.now()
     }
     config.__orbitState = state
   }
@@ -50,20 +51,27 @@ function getOrbitState(config: NetworkPipelineConfig): OrbitState {
 function resolveMode(mode: string | number[] | undefined): number[] {
   if (Array.isArray(mode)) return mode
   switch (mode) {
-    case "solar": return [1]
-    case "atomic": return [2, 8]
+    case "solar":
+      return [1]
+    case "atomic":
+      return [2, 8]
     case "flat":
-    default: return [9999]
+    default:
+      return [9999]
   }
 }
 
-function resolveChildrenAccessor(acc: string | ((d: Datum) => Datum[]) | undefined): (d: Datum) => Datum[] | null {
+function resolveChildrenAccessor(
+  acc: string | ((d: Datum) => Datum[]) | undefined
+): (d: Datum) => Datum[] | null {
   if (typeof acc === "function") return acc
   const field = acc || "children"
   return (d: Datum) => (d[field] as Datum[] | undefined) || null
 }
 
-function resolveNodeIdAccessor(acc: string | ((d: Datum) => string) | undefined): (d: Datum) => string {
+function resolveNodeIdAccessor(
+  acc: string | ((d: Datum) => string) | undefined
+): (d: Datum) => string {
   if (typeof acc === "function") return acc
   const field = acc || "name"
   return (d: Datum) => String(d[field] ?? "")
@@ -77,11 +85,13 @@ function resolveNodeIdAccessor(acc: string | ((d: Datum) => string) | undefined)
  */
 type DepthLike = { depth?: number }
 
-function resolveRevolutionStyle(style: "locked" | "decay" | "alternate" | undefined): (n: DepthLike) => number {
+function resolveRevolutionStyle(
+  style: "locked" | "decay" | "alternate" | undefined
+): (n: DepthLike) => number {
   switch (style) {
     case "decay":
       // Each depth level is exponentially slower — outer rings wind down
-      return (n) => Math.pow(0.6, (n.depth ?? 0))
+      return (n) => Math.pow(0.6, n.depth ?? 0)
     case "alternate":
       // Odd depths reverse direction — counter-rotating rings
       return (n) => {
@@ -110,8 +120,12 @@ function buildOrbitLayout(
   const ringCapacities = resolveMode(config.orbitMode)
   const orbitSizeOpt = config.orbitSize ?? 2.95
   const eccentricityOpt = config.orbitEccentricity ?? 1
-  const orbitSizeFn = typeof orbitSizeOpt === "number" ? () => orbitSizeOpt : orbitSizeOpt
-  const eccentricityFn = typeof eccentricityOpt === "number" ? () => eccentricityOpt : eccentricityOpt
+  const orbitSizeFn =
+    typeof orbitSizeOpt === "number" ? () => orbitSizeOpt : orbitSizeOpt
+  const eccentricityFn =
+    typeof eccentricityOpt === "number"
+      ? () => eccentricityOpt
+      : eccentricityOpt
 
   // Clear previous layout state (but preserve frame counter for continuous animation)
   const state = getOrbitState(config)
@@ -129,23 +143,42 @@ function buildOrbitLayout(
 
   const cx = size[0] / 2
   const cy = size[1] / 2
-  const maxRing = Math.min(size[0], size[1]) / 2 * 0.85
+  const maxRing = (Math.min(size[0], size[1]) / 2) * 0.85
 
   // Create root node
   const rootId = uniqueId(nodeIdFn(root))
   const rootNode: RealtimeNode = {
     id: rootId,
-    x: cx, y: cy,
-    x0: cx, x1: cx, y0: cy, y1: cy,
-    width: 0, height: 0,
+    x: cx,
+    y: cy,
+    x0: cx,
+    x1: cx,
+    y0: cy,
+    y1: cy,
+    width: 0,
+    height: 0,
     value: 0,
     depth: 0,
     data: root
   }
   nodes.push(rootNode)
-  state.metaMap.set(rootId, { ring: maxRing, angle: 0, depth: 0, parentId: null, eccentricity: 1 })
+  state.metaMap.set(rootId, {
+    ring: maxRing,
+    angle: 0,
+    depth: 0,
+    parentId: null,
+    eccentricity: 1
+  })
 
-  function buildTree(parentDatum: Datum, parentId: string, parentX: number, parentY: number, parentRing: number, depth: number, hasGrandparent: boolean) {
+  function buildTree(
+    parentDatum: Datum,
+    parentId: string,
+    parentX: number,
+    parentY: number,
+    parentRing: number,
+    depth: number,
+    hasGrandparent: boolean
+  ) {
     const kids = childrenFn(parentDatum)
     if (!kids?.length) return
 
@@ -163,13 +196,19 @@ function buildOrbitLayout(
 
     let childIndex = 0
     for (let currentRing = 0; currentRing < ringCount; currentRing++) {
-      const capacity = ringCapacities[Math.min(currentRing, ringCapacities.length - 1)]
+      const capacity =
+        ringCapacities[Math.min(currentRing, ringCapacities.length - 1)]
       const ringSlice = kids.slice(childIndex, childIndex + capacity)
       if (!ringSlice.length) break
 
       const ringFraction = (currentRing + 1) / ringCount
       // Build a context object for callbacks that matches what user functions expect
-      const depthContext = { id: parentId, depth, data: parentDatum, parentId: parentId }
+      const depthContext = {
+        id: parentId,
+        depth,
+        data: parentDatum,
+        parentId: parentId
+      }
       const r = hasGrandparent
         ? (parentRing / orbitSizeFn(depthContext)) * ringFraction
         : parentRing * ringFraction
@@ -195,23 +234,35 @@ function buildOrbitLayout(
 
         const kidNode: RealtimeNode = {
           id: kidId,
-          x, y,
-          x0: x, x1: x, y0: y, y1: y,
-          width: 0, height: 0,
+          x,
+          y,
+          x0: x,
+          x1: x,
+          y0: y,
+          y1: y,
+          width: 0,
+          height: 0,
           value: 0,
           depth,
           data: kidDatum
         }
         nodes.push(kidNode)
 
-        state.metaMap.set(kidId, { ring: r, angle, depth, parentId: parentId, eccentricity: ecc })
+        state.metaMap.set(kidId, {
+          ring: r,
+          angle,
+          depth,
+          parentId: parentId,
+          eccentricity: ecc
+        })
 
         // Edge from parent to child
         edges.push({
           source: parentId,
           target: kidId,
           value: 1,
-          y0: 0, y1: 0,
+          y0: 0,
+          y1: 0,
           sankeyWidth: 0,
           data: { source: parentId, target: kidId }
         })
@@ -236,11 +287,16 @@ function tickOrbitPositions(
 ): void {
   const state = getOrbitState(config)
   const speed = config.orbitSpeed ?? 0.25
-  const revolutionFn = config.orbitRevolution ?? resolveRevolutionStyle(config.orbitRevolutionStyle)
+  const revolutionFn =
+    config.orbitRevolution ??
+    resolveRevolutionStyle(config.orbitRevolutionStyle)
 
   // Use wall-clock elapsed time for deterministic animation regardless of
   // re-render frequency or frame rate
-  const elapsed = ((typeof performance !== "undefined" ? performance.now() : Date.now()) - state.startTime) / 1000 // seconds
+  const elapsed =
+    ((typeof performance !== "undefined" ? performance.now() : Date.now()) -
+      state.startTime) /
+    1000 // seconds
   const baseRate = speed * (Math.PI / 6) // radians per second (speed=0.25 → ~7.5°/s)
 
   // Build a node lookup for parent positions
@@ -257,7 +313,12 @@ function tickOrbitPositions(
     if (!parent) continue
 
     // Pass actual node context to revolutionFn
-    const nodeContext = { id: node.id, depth: meta.depth, data: node.data, parentId: meta.parentId }
+    const nodeContext = {
+      id: node.id,
+      depth: meta.depth,
+      data: node.data,
+      parentId: meta.parentId
+    }
     const a = meta.angle + elapsed * baseRate * revolutionFn(nodeContext)
     node.x = parent.x + meta.ring * Math.sin(a)
     node.y = parent.y + meta.ring * Math.cos(a) * meta.eccentricity
@@ -301,11 +362,12 @@ export const orbitLayoutPlugin: NetworkLayoutPlugin = {
   } {
     const nodeStyleFn = config.nodeStyle
     const nodeSize = config.nodeSize
-    const nodeSizeFn = typeof nodeSize === "number"
-      ? () => nodeSize
-      : typeof nodeSize === "function"
-        ? nodeSize
-        : () => 6
+    const nodeSizeFn =
+      typeof nodeSize === "number"
+        ? () => nodeSize
+        : typeof nodeSize === "function"
+          ? nodeSize
+          : () => 6
 
     const sceneNodes: NetworkCircleNode[] = []
     const sceneEdges: NetworkLineEdge[] = []
@@ -318,19 +380,31 @@ export const orbitLayoutPlugin: NetworkLayoutPlugin = {
       for (const n of nodes) nodeMap.set(n.id, n)
 
       // Collect unique rings: keyed by parentId + ring radius
-      const rings = new Map<string, { parentX: number; parentY: number; ring: number; ecc: number }>()
+      const rings = new Map<
+        string,
+        { parentX: number; parentY: number; ring: number; ecc: number }
+      >()
       for (const [, meta] of state.metaMap) {
         if (!meta.parentId) continue
         const parent = nodeMap.get(meta.parentId)
         if (!parent) continue
         const ringKey = `${meta.parentId}:${meta.ring}`
         if (!rings.has(ringKey)) {
-          rings.set(ringKey, { parentX: parent.x, parentY: parent.y, ring: meta.ring, ecc: meta.eccentricity })
+          rings.set(ringKey, {
+            parentX: parent.x,
+            parentY: parent.y,
+            ring: meta.ring,
+            ecc: meta.eccentricity
+          })
         }
       }
 
       const RING_SEGMENTS = 48
-      const ringStyle: Style = { stroke: "rgba(128,128,128,0.35)", strokeWidth: 0.5, opacity: 1 }
+      const ringStyle: Style = {
+        stroke: "rgba(128,128,128,0.35)",
+        strokeWidth: 0.5,
+        opacity: 1
+      }
       for (const [, { parentX, parentY, ring, ecc }] of rings) {
         for (let s = 0; s < RING_SEGMENTS; s++) {
           const a1 = (s / RING_SEGMENTS) * Math.PI * 2
@@ -355,7 +429,9 @@ export const orbitLayoutPlugin: NetworkLayoutPlugin = {
       if (node.x == null || node.y == null) continue
 
       const r = nodeSizeFn(wrapWithDataHint(node, "nodeSize"))
-      const userStyle = nodeStyleFn ? nodeStyleFn(wrapWithDataHint(node, "nodeStyle")) : {}
+      const userStyle = nodeStyleFn
+        ? nodeStyleFn(wrapWithDataHint(node, "nodeStyle"))
+        : {}
       const style: Style = {
         // Node fill: user > theme primary > hardcoded indigo fallback.
         fill: userStyle.fill || config.themeSemantic?.primary || "#6366f1",
@@ -383,8 +459,10 @@ export const orbitLayoutPlugin: NetworkLayoutPlugin = {
     for (const n of nodes) nodeMap.set(n.id, n)
 
     for (const edge of edges) {
-      const sourceNode = typeof edge.source === "object" ? edge.source : nodeMap.get(edge.source)
-      const targetNode = typeof edge.target === "object" ? edge.target : nodeMap.get(edge.target)
+      const sourceNode =
+        typeof edge.source === "object" ? edge.source : nodeMap.get(edge.source)
+      const targetNode =
+        typeof edge.target === "object" ? edge.target : nodeMap.get(edge.target)
       if (!sourceNode || !targetNode) continue
       if (sourceNode.x == null || targetNode.x == null) continue
 
@@ -411,11 +489,12 @@ export const orbitLayoutPlugin: NetworkLayoutPlugin = {
       for (const node of nodes) {
         const r = nodeSizeFn(wrapWithDataHint(node, "nodeSize"))
         if (r <= 4) continue
-        const text = typeof labelFn === "function"
-          ? labelFn(node)
-          : labelFn
-            ? (node.data?.[labelFn] ?? node.id)
-            : node.id
+        const text =
+          typeof labelFn === "function"
+            ? labelFn(node)
+            : labelFn
+              ? (node.data?.[labelFn] ?? node.id)
+              : node.id
 
         labels.push({
           x: node.x,

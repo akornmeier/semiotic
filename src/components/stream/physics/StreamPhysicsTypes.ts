@@ -5,7 +5,11 @@
  */
 
 import type * as React from "react"
-import type { FrameGraphicsProp, FrameMargin, FrameScheduler } from "../useFrame"
+import type {
+  FrameGraphicsProp,
+  FrameMargin,
+  FrameScheduler
+} from "../useFrame"
 import type { Style } from "../types"
 import type { Datum } from "../../charts/shared/datumTypes"
 import type { OnObservationCallback } from "../../store/ObservationStore"
@@ -410,8 +414,7 @@ export interface StreamPhysicsFrameProps {
   ) => void
 }
 
-export interface StreamPhysicsFrameHandle
-  extends PhysicsPipelineControlSurface {
+export interface StreamPhysicsFrameHandle extends PhysicsPipelineControlSurface {
   getData: () => PhysicsBodyState[]
   getRegionState: (
     bodyId?: string

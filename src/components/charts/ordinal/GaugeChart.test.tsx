@@ -12,9 +12,16 @@ let lastOrdinalFrameProps = {} as CapturedOrdinalFrameProps
 vi.mock("../../stream/StreamOrdinalFrame", () => {
   return {
     __esModule: true,
-    default: React.forwardRef<Partial<StreamOrdinalFrameHandle>, CapturedOrdinalFrameProps>((props, _ref) => {
+    default: React.forwardRef<
+      Partial<StreamOrdinalFrameHandle>,
+      CapturedOrdinalFrameProps
+    >((props, _ref) => {
       lastOrdinalFrameProps = props
-      return <div className="stream-ordinal-frame"><svg /></div>
+      return (
+        <div className="stream-ordinal-frame">
+          <svg />
+        </div>
+      )
     })
   }
 })
@@ -70,7 +77,7 @@ describe("GaugeChart", () => {
           thresholds={[
             { value: 50, color: "green", label: "Low" },
             { value: 80, color: "yellow", label: "Medium" },
-            { value: 100, color: "red", label: "High" },
+            { value: 100, color: "red", label: "High" }
           ]}
         />
       </TooltipProvider>
@@ -142,7 +149,7 @@ describe("GaugeChart", () => {
           thresholds={[
             { value: 33, color: "green", label: "Low" },
             { value: 66, color: "yellow", label: "Med" },
-            { value: 100, color: "red", label: "High" },
+            { value: 100, color: "red", label: "High" }
           ]}
         />
       </TooltipProvider>
@@ -173,7 +180,10 @@ describe("GaugeChart", () => {
   it("passes custom center content", () => {
     render(
       <TooltipProvider>
-        <GaugeChart value={50} centerContent={<span data-testid="custom">Custom</span>} />
+        <GaugeChart
+          value={50}
+          centerContent={<span data-testid="custom">Custom</span>}
+        />
       </TooltipProvider>
     )
     expect(lastOrdinalFrameProps.centerContent).toBeTruthy()
@@ -232,7 +242,7 @@ describe("GaugeChart", () => {
           thresholds={[
             { value: 60, color: "#22c55e" },
             { value: 80, color: "#f59e0b" },
-            { value: 100, color: "#ef4444" },
+            { value: 100, color: "#ef4444" }
           ]}
           cornerRadius={6}
         />
@@ -298,11 +308,15 @@ describe("GaugeChart", () => {
     it("context mode suppresses threshold scale labels and renders the value as an SVG annotation below the dial", () => {
       render(
         <TooltipProvider>
-          <GaugeChart value={50} thresholds={[
-            { value: 30, color: "#22c55e", label: "Low" },
-            { value: 70, color: "#eab308", label: "Mid" },
-            { value: 100, color: "#ef4444", label: "High" },
-          ]} mode="context" />
+          <GaugeChart
+            value={50}
+            thresholds={[
+              { value: 30, color: "#22c55e", label: "Low" },
+              { value: 70, color: "#eab308", label: "Mid" },
+              { value: 100, color: "#ef4444", label: "High" }
+            ]}
+            mode="context"
+          />
         </TooltipProvider>
       )
       const anns = lastOrdinalFrameProps.annotations || []
@@ -320,10 +334,14 @@ describe("GaugeChart", () => {
     it("sparkline mode suppresses threshold scale labels and the value readout", () => {
       render(
         <TooltipProvider>
-          <GaugeChart value={50} thresholds={[
-            { value: 30, color: "#22c55e", label: "Low" },
-            { value: 100, color: "#ef4444", label: "High" },
-          ]} mode="sparkline" />
+          <GaugeChart
+            value={50}
+            thresholds={[
+              { value: 30, color: "#22c55e", label: "Low" },
+              { value: 100, color: "#ef4444", label: "High" }
+            ]}
+            mode="sparkline"
+          />
         </TooltipProvider>
       )
       const anns = lastOrdinalFrameProps.annotations || []
@@ -335,24 +353,32 @@ describe("GaugeChart", () => {
     it("primary mode renders threshold scale labels", () => {
       render(
         <TooltipProvider>
-          <GaugeChart value={50} thresholds={[
-            { value: 30, color: "#22c55e", label: "Low" },
-            { value: 70, color: "#eab308", label: "Mid" },
-            { value: 100, color: "#ef4444", label: "High" },
-          ]} />
+          <GaugeChart
+            value={50}
+            thresholds={[
+              { value: 30, color: "#22c55e", label: "Low" },
+              { value: 70, color: "#eab308", label: "Mid" },
+              { value: 100, color: "#ef4444", label: "High" }
+            ]}
+          />
         </TooltipProvider>
       )
       const anns = lastOrdinalFrameProps.annotations || []
       expect(anns.some((a: Datum) => a.type === "gauge-label")).toBe(true)
     })
 
-  it("user-supplied showScaleLabels wins over mode default", () => {
+    it("user-supplied showScaleLabels wins over mode default", () => {
       render(
         <TooltipProvider>
-          <GaugeChart value={50} thresholds={[
-            { value: 30, color: "#22c55e", label: "Low" },
-            { value: 100, color: "#ef4444", label: "High" },
-          ]} mode="context" showScaleLabels />
+          <GaugeChart
+            value={50}
+            thresholds={[
+              { value: 30, color: "#22c55e", label: "Low" },
+              { value: 100, color: "#ef4444", label: "High" }
+            ]}
+            mode="context"
+            showScaleLabels
+          />
         </TooltipProvider>
       )
       const anns = lastOrdinalFrameProps.annotations || []
@@ -369,8 +395,8 @@ describe("GaugeChart", () => {
               stops: [
                 { offset: 0, color: "#ef4444" },
                 { offset: 0.5, color: "#f59e0b" },
-                { offset: 1, color: "#3b82f6" },
-              ],
+                { offset: 1, color: "#3b82f6" }
+              ]
             }}
           />
         </TooltipProvider>
@@ -394,8 +420,8 @@ describe("GaugeChart", () => {
             gradientFill={{
               stops: [
                 { offset: 0, color: "#ef4444" },
-                { offset: 1, color: "#3b82f6" },
-              ],
+                { offset: 1, color: "#3b82f6" }
+              ]
             }}
           />
         </TooltipProvider>
@@ -435,8 +461,8 @@ describe("GaugeChart", () => {
             gradientFill={{
               stops: [
                 { offset: 0, color: "var(--semiotic-low)" },
-                { offset: 1, color: "#3b82f6" },
-              ],
+                { offset: 1, color: "#3b82f6" }
+              ]
             }}
           />
         </TooltipProvider>
@@ -445,7 +471,9 @@ describe("GaugeChart", () => {
       // renderer reads them directly without going through pieceStyle,
       // so unparseable values flow through verbatim and CSS-var fills
       // still resolve in canvas/SVG paint.
-      const band = (lastOrdinalFrameProps.data || []).find((d: Datum) => d._gradientBand)!
+      const band = (lastOrdinalFrameProps.data || []).find(
+        (d: Datum) => d._gradientBand
+      )!
       const colors: string[] = band?._gradientBand?.colors || []
       const colorSet = new Set(colors)
       expect(colorSet.has("#808080")).toBe(false)
@@ -461,18 +489,20 @@ describe("GaugeChart", () => {
             fillZones={false}
             thresholds={Array.from({ length: 20 }, (_, i) => ({
               value: (i + 1) * 5,
-              color: "#999999",
+              color: "#999999"
             }))}
             gradientFill={{
               stops: [
                 { offset: 0, color: "#ef4444" },
-                { offset: 1, color: "#3b82f6" },
-              ],
+                { offset: 1, color: "#3b82f6" }
+              ]
             }}
           />
         </TooltipProvider>
       )
-      const band = (lastOrdinalFrameProps.data || []).find((d: Datum) => d._gradientBand)!
+      const band = (lastOrdinalFrameProps.data || []).find(
+        (d: Datum) => d._gradientBand
+      )!
       expect(band?._gradientBand?.colors.length).toBeLessThanOrEqual(240)
     })
   })

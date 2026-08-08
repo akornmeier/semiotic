@@ -1,4 +1,9 @@
-import type { ChartObservation, HoverObservation, ClickObservation, BrushObservation } from "./ObservationStore"
+import type {
+  ChartObservation,
+  HoverObservation,
+  ClickObservation,
+  BrushObservation
+} from "./ObservationStore"
 
 /**
  * Tests for ObservationStore's core push/eviction/clear logic.
@@ -32,15 +37,21 @@ function createTestStore() {
   }
 
   return {
-    get observations() { return observations },
-    get version() { return version },
+    get observations() {
+      return observations
+    },
+    get version() {
+      return version
+    },
     maxObservations,
     pushObservation,
     clearObservations
   }
 }
 
-function makeHover(overrides: Partial<HoverObservation> = {}): HoverObservation {
+function makeHover(
+  overrides: Partial<HoverObservation> = {}
+): HoverObservation {
   return {
     type: "hover",
     datum: { x: 1, y: 2 },
@@ -52,7 +63,9 @@ function makeHover(overrides: Partial<HoverObservation> = {}): HoverObservation 
   }
 }
 
-function makeClick(overrides: Partial<ClickObservation> = {}): ClickObservation {
+function makeClick(
+  overrides: Partial<ClickObservation> = {}
+): ClickObservation {
   return {
     type: "click",
     datum: { category: "A", value: 42 },
@@ -64,7 +77,9 @@ function makeClick(overrides: Partial<ClickObservation> = {}): ClickObservation 
   }
 }
 
-function makeBrush(overrides: Partial<BrushObservation> = {}): BrushObservation {
+function makeBrush(
+  overrides: Partial<BrushObservation> = {}
+): BrushObservation {
   return {
     type: "brush",
     extent: { x: [0, 100], y: [0, 50] },
@@ -92,7 +107,10 @@ describe("ObservationStore", () => {
 
     it("preserves observation type and payload", () => {
       const store = createTestStore()
-      const hover = makeHover({ datum: { metric: "latency", value: 350 }, chartId: "chart-1" })
+      const hover = makeHover({
+        datum: { metric: "latency", value: 350 },
+        chartId: "chart-1"
+      })
       store.pushObservation(hover)
 
       const stored = store.observations[0] as HoverObservation
@@ -107,11 +125,23 @@ describe("ObservationStore", () => {
     it("stores all observation types", () => {
       const store = createTestStore()
       store.pushObservation(makeHover())
-      store.pushObservation({ type: "hover-end", timestamp: Date.now(), chartType: "line" })
+      store.pushObservation({
+        type: "hover-end",
+        timestamp: Date.now(),
+        chartType: "line"
+      })
       store.pushObservation(makeClick())
-      store.pushObservation({ type: "click-end", timestamp: Date.now(), chartType: "bar" })
+      store.pushObservation({
+        type: "click-end",
+        timestamp: Date.now(),
+        chartType: "bar"
+      })
       store.pushObservation(makeBrush())
-      store.pushObservation({ type: "brush-end", timestamp: Date.now(), chartType: "scatter" })
+      store.pushObservation({
+        type: "brush-end",
+        timestamp: Date.now(),
+        chartType: "scatter"
+      })
       store.pushObservation({
         type: "selection",
         selection: { name: "highlight", fields: { region: "West" } },
@@ -147,11 +177,19 @@ describe("ObservationStore", () => {
       })
 
       expect(store.observations).toHaveLength(11)
-      const types = store.observations.map(o => o.type)
+      const types = store.observations.map((o) => o.type)
       expect(types).toEqual([
-        "hover", "hover-end", "click", "click-end",
-        "brush", "brush-end", "selection", "selection-end",
-        "focus", "activate", "annotation-activate"
+        "hover",
+        "hover-end",
+        "click",
+        "click-end",
+        "brush",
+        "brush-end",
+        "selection",
+        "selection-end",
+        "focus",
+        "activate",
+        "annotation-activate"
       ])
     })
   })

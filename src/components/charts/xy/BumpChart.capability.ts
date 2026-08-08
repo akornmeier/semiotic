@@ -31,15 +31,18 @@ export const BumpChartCapability: ChartCapability = {
     if (!orderedX && !profile.primary.category) {
       return "needs an ordered x (time or sequence) or a categorical ranking column"
     }
-    const columns = orderedX ? (profile.uniqueXCount ?? 0) : (profile.categoryCount ?? 0)
-    if (columns < 2) return "needs at least 2 ranking columns to show rank movement"
+    const columns = orderedX
+      ? (profile.uniqueXCount ?? 0)
+      : (profile.categoryCount ?? 0)
+    if (columns < 2)
+      return "needs at least 2 ranking columns to show rank movement"
     return null
   },
 
   intentScores: {
     // The canonical bump-chart job. Strong when a handful of series are tracked
     // across several columns; weaker as the series count climbs into spaghetti.
-    "rank": (p) => {
+    rank: (p) => {
       if (!p.seriesCount || p.seriesCount < 2) return 1
       const orderedX = !!(p.primary.x || p.primary.time)
       const columns = orderedX ? (p.uniqueXCount ?? 0) : (p.categoryCount ?? 0)
@@ -57,28 +60,33 @@ export const BumpChartCapability: ChartCapability = {
     // Rank crossings are a genuine change signal along an ordered axis; over
     // categorical columns there's no temporal change to detect.
     "change-detection": (p) =>
-      (p.primary.x || p.primary.time) && p.seriesCount && p.seriesCount >= 2 ? 3 : 1,
+      (p.primary.x || p.primary.time) && p.seriesCount && p.seriesCount >= 2
+        ? 3
+        : 1,
     // Shows the trend of *rank*, not of value, and only along a genuine
     // ordered/temporal axis. LineChart / AreaChart own value-trend; a
     // scatter-fallback numeric x ("just the other measure") or a purely
     // categorical ranking column is NOT a trend axis (same scatter guard
     // LineChart uses), so score those 0 so they can't falsely "cover" trend.
-    "trend": (p) => {
+    trend: (p) => {
       if (p.primary.time) return 2
-      if (p.primary.x && !(p.xProvenance === "scatter" && !p.monotonicX)) return 2
+      if (p.primary.x && !(p.xProvenance === "scatter" && !p.monotonicX))
+        return 2
       return 0
-    },
+    }
   },
 
   caveats: (p) => {
     const out: string[] = []
     if (p.seriesCount && p.seriesCount > 12) {
       out.push(
-        `${p.seriesCount} series will cross into a hard-to-follow tangle — use highlightTop to foreground the leaders`,
+        `${p.seriesCount} series will cross into a hard-to-follow tangle — use highlightTop to foreground the leaders`
       )
     }
     // Inherent to the encoding: order is shown, absolute magnitude is not.
-    out.push("rank position hides absolute magnitude — use ribbon to also encode value, or pair with a value chart")
+    out.push(
+      "rank position hides absolute magnitude — use ribbon to also encode value, or pair with a value chart"
+    )
     return out
   },
 
@@ -93,16 +101,17 @@ export const BumpChartCapability: ChartCapability = {
       // Magnitude ribbons are a precision refinement; they must not push
       // BumpChart above the value charts on compare-series/trend, so no
       // intent deltas here (see qualityScorecard canonical set).
-      rubricDeltas: { precision: +1 },
-    },
+      rubricDeltas: { precision: +1 }
+    }
   ],
 
   buildProps: (profile, variant) => {
     const base: Record<string, unknown> = {
       data: profile.data,
-      xAccessor: profile.primary.x ?? profile.primary.time ?? profile.primary.category,
+      xAccessor:
+        profile.primary.x ?? profile.primary.time ?? profile.primary.category,
       yAccessor: profile.primary.y,
-      lineBy: profile.primary.series,
+      lineBy: profile.primary.series
     }
     // With many series, foreground the leaders rather than draw every crossing.
     if (profile.seriesCount && profile.seriesCount > 6) {
@@ -115,6 +124,6 @@ export const BumpChartCapability: ChartCapability = {
   // rows is too little to rank, and thousands of series/columns collapse into
   // an unreadable tangle. Rows here are total observations (series × columns).
   scaleFit: scaleHints({
-    rows: { sweetSpot: [8, 200], caveatBelow: 4, caveatAbove: 1500 },
-  }),
+    rows: { sweetSpot: [8, 200], caveatBelow: 4, caveatAbove: 1500 }
+  })
 }

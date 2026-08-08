@@ -17,11 +17,15 @@ function smartOrdinalTooltip(d: Datum) {
   if (smart.title == null && smart.entries.length === 0) return null
   return (
     <div className="semiotic-tooltip" style={defaultTooltipStyle}>
-      {smart.title != null && <div style={{ fontWeight: "bold" }}>{String(smart.title)}</div>}
+      {smart.title != null && (
+        <div style={{ fontWeight: "bold" }}>{String(smart.title)}</div>
+      )}
       {smart.entries.map((e) => (
         <div key={e.key}>
           <span style={{ opacity: 0.7 }}>{e.key}:</span>{" "}
-          {typeof e.value === "number" ? e.value.toLocaleString() : String(e.value)}
+          {typeof e.value === "number"
+            ? e.value.toLocaleString()
+            : String(e.value)}
         </div>
       ))}
     </div>
@@ -39,21 +43,28 @@ function DefaultOrdinalTooltip({ hover }: { hover: HoverData }) {
     if (stats) {
       return (
         <div className="semiotic-tooltip" style={defaultTooltipStyle}>
-          {category && <div style={{ fontWeight: "bold" }}>{String(category)}</div>}
+          {category && (
+            <div style={{ fontWeight: "bold" }}>{String(category)}</div>
+          )}
           <div>n = {stats.n}</div>
           <div>Min: {stats.min.toLocaleString()}</div>
           <div>Q1: {stats.q1.toLocaleString()}</div>
           <div>Median: {stats.median.toLocaleString()}</div>
           <div>Q3: {stats.q3.toLocaleString()}</div>
           <div>Max: {stats.max.toLocaleString()}</div>
-          <div style={{ opacity: 0.8 }}>Mean: {stats.mean.toLocaleString(undefined, { maximumFractionDigits: 2 })}</div>
+          <div style={{ opacity: 0.8 }}>
+            Mean:{" "}
+            {stats.mean.toLocaleString(undefined, { maximumFractionDigits: 2 })}
+          </div>
         </div>
       )
     }
     const n = d.length
     return (
       <div className="semiotic-tooltip" style={defaultTooltipStyle}>
-        {category && <div style={{ fontWeight: "bold" }}>{String(category)}</div>}
+        {category && (
+          <div style={{ fontWeight: "bold" }}>{String(category)}</div>
+        )}
         <div>{n} items</div>
       </div>
     )
@@ -64,7 +75,9 @@ function DefaultOrdinalTooltip({ hover }: { hover: HoverData }) {
     const range = d.range || []
     return (
       <div className="semiotic-tooltip" style={defaultTooltipStyle}>
-        {d.category && <div style={{ fontWeight: "bold" }}>{String(d.category)}</div>}
+        {d.category && (
+          <div style={{ fontWeight: "bold" }}>{String(d.category)}</div>
+        )}
         <div>Count: {d.count}</div>
         {range.length === 2 && (
           <div style={{ opacity: 0.8 }}>
@@ -87,11 +100,20 @@ function DefaultOrdinalTooltip({ hover }: { hover: HoverData }) {
   }
 
   // For regular pieces (bar, pie, etc.) — use accessor names to find category and value
-  const category = (oAccessor && d[oAccessor] != null ? d[oAccessor] : null)
-    || d.category || d.name || d.group || d.__rName || ""
-  const value = d.__aggregateValue
-    ?? (rAccessor && d[rAccessor] != null ? d[rAccessor] : null)
-    ?? d.value ?? d.__rValue ?? d.pct ?? ""
+  const category =
+    (oAccessor && d[oAccessor] != null ? d[oAccessor] : null) ||
+    d.category ||
+    d.name ||
+    d.group ||
+    d.__rName ||
+    ""
+  const value =
+    d.__aggregateValue ??
+    (rAccessor && d[rAccessor] != null ? d[rAccessor] : null) ??
+    d.value ??
+    d.__rValue ??
+    d.pct ??
+    ""
 
   // If standard fields didn't match, fall back to the smart field selection
   // (custom ordinal layouts, unusual datums) instead of dumping every field.
@@ -102,7 +124,11 @@ function DefaultOrdinalTooltip({ hover }: { hover: HoverData }) {
   return (
     <div className="semiotic-tooltip" style={defaultTooltipStyle}>
       {category && <div style={{ fontWeight: "bold" }}>{String(category)}</div>}
-      {value !== "" && <div>{typeof value === "number" ? value.toLocaleString() : String(value)}</div>}
+      {value !== "" && (
+        <div>
+          {typeof value === "number" ? value.toLocaleString() : String(value)}
+        </div>
+      )}
     </div>
   )
 }

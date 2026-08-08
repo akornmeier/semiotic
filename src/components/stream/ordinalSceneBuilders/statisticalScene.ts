@@ -10,7 +10,10 @@ import type {
 } from "../ordinalTypes"
 import type { OrdinalSceneContext } from "./types"
 
-export function buildBoxplotScene(ctx: OrdinalSceneContext, _layout: OrdinalLayout): OrdinalSceneNode[] {
+export function buildBoxplotScene(
+  ctx: OrdinalSceneContext,
+  _layout: OrdinalLayout
+): OrdinalSceneNode[] {
   const { scales, columns, config, getR, resolveSummaryStyle } = ctx
   const { r: rScale, projection } = scales
   const nodes: OrdinalSceneNode[] = []
@@ -19,8 +22,8 @@ export function buildBoxplotScene(ctx: OrdinalSceneContext, _layout: OrdinalLayo
 
   for (const col of Object.values(columns)) {
     const values = col.pieceData
-      .map(d => getR(d))
-      .filter(v => v != null && !isNaN(v))
+      .map((d) => getR(d))
+      .filter((v) => v != null && !isNaN(v))
       .sort((a, b) => a - b)
 
     if (values.length === 0) continue
@@ -35,8 +38,8 @@ export function buildBoxplotScene(ctx: OrdinalSceneContext, _layout: OrdinalLayo
     const iqr = q3 - q1
     const lowerFence = q1 - 1.5 * iqr
     const upperFence = q3 + 1.5 * iqr
-    const whiskerMin = values.find(v => v >= lowerFence) ?? min
-    const whiskerMax = [...values].reverse().find(v => v <= upperFence) ?? max
+    const whiskerMin = values.find((v) => v >= lowerFence) ?? min
+    const whiskerMax = [...values].reverse().find((v) => v <= upperFence) ?? max
 
     const style = resolveSummaryStyle(col.pieceData[0], col.name)
 
@@ -63,7 +66,15 @@ export function buildBoxplotScene(ctx: OrdinalSceneContext, _layout: OrdinalLayo
       medianPos: rScale(median),
       q3Pos: rScale(q3),
       maxPos: rScale(whiskerMax),
-      stats: { n: values.length, min: whiskerMin, q1, median, q3, max: whiskerMax, mean: values.reduce((s, v) => s + v, 0) / values.length },
+      stats: {
+        n: values.length,
+        min: whiskerMin,
+        q1,
+        median,
+        q3,
+        max: whiskerMax,
+        mean: values.reduce((s, v) => s + v, 0) / values.length
+      },
       style,
       datum: col.pieceData,
       category: col.name,
@@ -103,7 +114,10 @@ function computeDistributionStats(sortedValues: number[]): DistributionStats {
   return { n, min, q1, median, q3, max, mean }
 }
 
-export function buildViolinScene(ctx: OrdinalSceneContext, _layout: OrdinalLayout): OrdinalSceneNode[] {
+export function buildViolinScene(
+  ctx: OrdinalSceneContext,
+  _layout: OrdinalLayout
+): OrdinalSceneNode[] {
   const { scales, columns, config, getR, resolveSummaryStyle } = ctx
   const { r: rScale, projection } = scales
   const nodes: OrdinalSceneNode[] = []
@@ -113,8 +127,8 @@ export function buildViolinScene(ctx: OrdinalSceneContext, _layout: OrdinalLayou
 
   for (const col of Object.values(columns)) {
     const values = col.pieceData
-      .map(d => getR(d))
-      .filter(v => v != null && !isNaN(v))
+      .map((d) => getR(d))
+      .filter((v) => v != null && !isNaN(v))
       .sort((a, b) => a - b)
 
     if (values.length < 2) continue
@@ -132,7 +146,7 @@ export function buildViolinScene(ctx: OrdinalSceneContext, _layout: OrdinalLayou
     const maxCount = getMax(counts, 1)
 
     // Build symmetric violin path
-    const halfWidth = col.width / 2 * 0.9
+    const halfWidth = (col.width / 2) * 0.9
     let pathStr: string
 
     if (isVertical) {
@@ -187,8 +201,18 @@ export function buildViolinScene(ctx: OrdinalSceneContext, _layout: OrdinalLayou
     }
 
     const violinBounds = isVertical
-      ? { x: col.x, y: Math.min(rScale(vMax), rScale(vMin)), width: col.width, height: Math.abs(rScale(vMax) - rScale(vMin)) }
-      : { x: Math.min(rScale(vMin), rScale(vMax)), y: col.x, width: Math.abs(rScale(vMax) - rScale(vMin)), height: col.width }
+      ? {
+          x: col.x,
+          y: Math.min(rScale(vMax), rScale(vMin)),
+          width: col.width,
+          height: Math.abs(rScale(vMax) - rScale(vMin))
+        }
+      : {
+          x: Math.min(rScale(vMin), rScale(vMax)),
+          y: col.x,
+          width: Math.abs(rScale(vMax) - rScale(vMin)),
+          height: col.width
+        }
 
     nodes.push({
       type: "violin",
@@ -207,7 +231,10 @@ export function buildViolinScene(ctx: OrdinalSceneContext, _layout: OrdinalLayou
   return nodes
 }
 
-export function buildHistogramScene(ctx: OrdinalSceneContext, _layout: OrdinalLayout): OrdinalSceneNode[] {
+export function buildHistogramScene(
+  ctx: OrdinalSceneContext,
+  _layout: OrdinalLayout
+): OrdinalSceneNode[] {
   const { scales, columns, config, getR, resolveSummaryStyle } = ctx
   const { r: rScale } = scales
   const nodes: OrdinalSceneNode[] = []
@@ -223,8 +250,8 @@ export function buildHistogramScene(ctx: OrdinalSceneContext, _layout: OrdinalLa
   // Histograms always render horizontally: categories on y-axis, value bins on x-axis
   for (const col of Object.values(columns)) {
     const values = col.pieceData
-      .map(d => getR(d))
-      .filter(v => v != null && !isNaN(v))
+      .map((d) => getR(d))
+      .filter((v) => v != null && !isNaN(v))
 
     if (values.length === 0) continue
 
@@ -262,19 +289,32 @@ export function buildHistogramScene(ctx: OrdinalSceneContext, _layout: OrdinalLa
       // Align bar to baseline (bottom of the column band)
       const y = col.x + col.width - barH
 
-      nodes.push(buildRectNode(
-        x, y, w, barH,
-        style,
-        { bin: i, count: counts[i], range: [vMin + i * binWidth, vMin + (i + 1) * binWidth], category: col.name },
-        col.name
-      ))
+      nodes.push(
+        buildRectNode(
+          x,
+          y,
+          w,
+          barH,
+          style,
+          {
+            bin: i,
+            count: counts[i],
+            range: [vMin + i * binWidth, vMin + (i + 1) * binWidth],
+            category: col.name
+          },
+          col.name
+        )
+      )
     }
   }
 
   return nodes
 }
 
-export function buildRidgelineScene(ctx: OrdinalSceneContext, _layout: OrdinalLayout): OrdinalSceneNode[] {
+export function buildRidgelineScene(
+  ctx: OrdinalSceneContext,
+  _layout: OrdinalLayout
+): OrdinalSceneNode[] {
   const { scales, columns, config, getR, resolveSummaryStyle } = ctx
   const { r: rScale, projection } = scales
   const nodes: OrdinalSceneNode[] = []
@@ -285,8 +325,8 @@ export function buildRidgelineScene(ctx: OrdinalSceneContext, _layout: OrdinalLa
 
   for (const col of Object.values(columns)) {
     const values = col.pieceData
-      .map(d => getR(d))
-      .filter(v => v != null && !isNaN(v))
+      .map((d) => getR(d))
+      .filter((v) => v != null && !isNaN(v))
       .sort((a, b) => a - b)
 
     if (values.length < 2) continue
@@ -341,8 +381,18 @@ export function buildRidgelineScene(ctx: OrdinalSceneContext, _layout: OrdinalLa
     }
 
     const ridgeBounds = isHorizontal
-      ? { x: Math.min(rScale(vMin), rScale(vMax)), y: col.x, width: Math.abs(rScale(vMax) - rScale(vMin)), height: col.width }
-      : { x: col.x, y: Math.min(rScale(vMax), rScale(vMin)), width: col.width, height: Math.abs(rScale(vMax) - rScale(vMin)) }
+      ? {
+          x: Math.min(rScale(vMin), rScale(vMax)),
+          y: col.x,
+          width: Math.abs(rScale(vMax) - rScale(vMin)),
+          height: col.width
+        }
+      : {
+          x: col.x,
+          y: Math.min(rScale(vMax), rScale(vMin)),
+          width: col.width,
+          height: Math.abs(rScale(vMax) - rScale(vMin))
+        }
 
     nodes.push({
       type: "violin",

@@ -34,7 +34,7 @@ const DRINKS: Drink[] = [
   { name: "Classic", tapioca: 95, tea: 470, ice: 60 },
   { name: "Extra Boba", tapioca: 240, tea: 360, ice: 45 },
   { name: "Light Ice", tapioca: 95, tea: 500, ice: 12 },
-  { name: "Mega", tapioca: 150, tea: 660, ice: 120 },
+  { name: "Mega", tapioca: 150, tea: 660, ice: 120 }
 ]
 
 const TEA = "#cda86a"
@@ -72,14 +72,24 @@ function buildBobaDisplayList(): GofishDisplayListDocument {
       return {
         kind: "path",
         d: `M ${cx - wb} ${baseline - y0} L ${cx + wb} ${baseline - y0} L ${cx + wt} ${baseline - y1} L ${cx - wt} ${baseline - y1} Z`,
-        style: { fill },
+        style: { fill }
       }
     }
 
     // tea (the main volume) — a data node
-    items.push({ ...slab(tapH, tapH + teaH, TEA), datum: [{ name: d.name, component: "tea", volume: d.tea }], role: "node", id: `${d.name}-tea` })
+    items.push({
+      ...slab(tapH, tapH + teaH, TEA),
+      datum: [{ name: d.name, component: "tea", volume: d.tea }],
+      role: "node",
+      id: `${d.name}-tea`
+    })
     // ice tint band behind the cubes — a data node
-    items.push({ ...slab(tapH + teaH, tapH + teaH + iceH, ICE_TINT), datum: [{ name: d.name, component: "ice", volume: d.ice }], role: "node", id: `${d.name}-ice` })
+    items.push({
+      ...slab(tapH + teaH, tapH + teaH + iceH, ICE_TINT),
+      datum: [{ name: d.name, component: "ice", volume: d.ice }],
+      role: "node",
+      id: `${d.name}-ice`
+    })
 
     // tapioca pearls: rows of dark circles from the bottom up to tapH
     const pr = 13
@@ -90,11 +100,29 @@ function buildBobaDisplayList(): GofishDisplayListDocument {
       const cols = Math.max(1, Math.floor((halfw * 2) / (pr * 2)))
       const span = cols * pr * 2
       for (let c = 0; c < cols; c++) {
-        items.push({ kind: "ellipse", cx: cx - span / 2 + pr + c * pr * 2, cy, rx: pr, ry: pr, style: { fill: PEARL }, role: "overlay" })
+        items.push({
+          kind: "ellipse",
+          cx: cx - span / 2 + pr + c * pr * 2,
+          cy,
+          rx: pr,
+          ry: pr,
+          style: { fill: PEARL },
+          role: "overlay"
+        })
       }
     }
     // transparent hit-rect over the pearl region — the tapioca data node
-    items.push({ kind: "rect", x: cx - hw(0), y: baseline - tapH, w: hw(0) * 2, h: tapH, style: { fill: "rgba(0,0,0,0)" }, datum: [{ name: d.name, component: "tapioca", volume: d.tapioca }], role: "node", id: `${d.name}-tapioca` })
+    items.push({
+      kind: "rect",
+      x: cx - hw(0),
+      y: baseline - tapH,
+      w: hw(0) * 2,
+      h: tapH,
+      style: { fill: "rgba(0,0,0,0)" },
+      datum: [{ name: d.name, component: "tapioca", volume: d.tapioca }],
+      role: "node",
+      id: `${d.name}-tapioca`
+    })
 
     // ice cubes: pale rounded squares scattered in the ice band
     const cube = 40
@@ -105,28 +133,71 @@ function buildBobaDisplayList(): GofishDisplayListDocument {
       const cols = Math.max(1, Math.floor((halfw * 2) / cube))
       const span = cols * cube
       for (let c = 0; c < cols; c++) {
-        items.push({ kind: "rect", x: cx - span / 2 + 4 + c * cube, y: yb - cube / 2, w: cube - 7, h: cube - 7, rx: 6, ry: 6, style: { fill: ICE, stroke: "#bcd9e3", strokeWidth: 1 }, role: "overlay" })
+        items.push({
+          kind: "rect",
+          x: cx - span / 2 + 4 + c * cube,
+          y: yb - cube / 2,
+          w: cube - 7,
+          h: cube - 7,
+          rx: 6,
+          ry: 6,
+          style: { fill: ICE, stroke: "#bcd9e3", strokeWidth: 1 },
+          role: "overlay"
+        })
       }
     }
 
     // cup outline (trapezoid, stroke only so the contents show through)
     const wb0 = hw(0)
     const wt0 = hw(cupH)
-    items.push({ kind: "path", d: `M ${cx - wb0} ${baseline} L ${cx + wb0} ${baseline} L ${cx + wt0} ${topY} L ${cx - wt0} ${topY} Z`, style: { fill: "none", stroke: CUP, strokeWidth: 4 }, role: "overlay" })
+    items.push({
+      kind: "path",
+      d: `M ${cx - wb0} ${baseline} L ${cx + wb0} ${baseline} L ${cx + wt0} ${topY} L ${cx - wt0} ${topY} Z`,
+      style: { fill: "none", stroke: CUP, strokeWidth: 4 },
+      role: "overlay"
+    })
     // lid bar across the rim
-    items.push({ kind: "rect", x: cx - wt0 - 10, y: topY - 4, w: (wt0 + 10) * 2, h: 8, style: { fill: CUP }, role: "overlay" })
+    items.push({
+      kind: "rect",
+      x: cx - wt0 - 10,
+      y: topY - 4,
+      w: (wt0 + 10) * 2,
+      h: 8,
+      style: { fill: CUP },
+      role: "overlay"
+    })
     // straw — a tilted parallelogram path (the adapter ignores `rotate` on rect)
     const sw = 13
     const tTop = cx + 22
     const tBot = cx - 14
     const yTop = topY - 64
     const yBot = baseline - 24
-    items.push({ kind: "path", d: `M ${tTop - sw} ${yTop} L ${tTop + sw} ${yTop} L ${tBot + sw} ${yBot} L ${tBot - sw} ${yBot} Z`, style: { fill: STRAW, opacity: 0.85 }, role: "overlay" })
+    items.push({
+      kind: "path",
+      d: `M ${tTop - sw} ${yTop} L ${tTop + sw} ${yTop} L ${tBot + sw} ${yBot} L ${tBot - sw} ${yBot} Z`,
+      style: { fill: STRAW, opacity: 0.85 },
+      role: "overlay"
+    })
     // label
-    items.push({ kind: "text", x: cx, y: baseline + 40, text: d.name, fontSize: 26, fontFamily: "system-ui, sans-serif", textAnchor: "middle", style: { fill: "#444444" }, role: "overlay" })
+    items.push({
+      kind: "text",
+      x: cx,
+      y: baseline + 40,
+      text: d.name,
+      fontSize: 26,
+      fontFamily: "system-ui, sans-serif",
+      textAnchor: "middle",
+      style: { fill: "#444444" },
+      role: "overlay"
+    })
   })
 
-  return { irVersion: 0, ir: "gofish-display-list", viewport: { w: W, h: H }, items }
+  return {
+    irVersion: 0,
+    ir: "gofish-display-list",
+    viewport: { w: W, h: H },
+    items
+  }
 }
 
 /** The hand-emitted boba DisplayList document (computed once, deterministic). */

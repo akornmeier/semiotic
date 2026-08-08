@@ -15,10 +15,12 @@ let capturedProps = {} as CapturedXYFrameProps
 // Mock StreamXYFrame to capture props
 vi.mock("../../stream/StreamXYFrame", () => ({
   __esModule: true,
-  default: React.forwardRef<Partial<StreamXYFrameHandle>, CapturedXYFrameProps>((props, _ref) => {
-    capturedProps = props
-    return React.createElement("div", { "data-testid": "mock-frame" })
-  })
+  default: React.forwardRef<Partial<StreamXYFrameHandle>, CapturedXYFrameProps>(
+    (props, _ref) => {
+      capturedProps = props
+      return React.createElement("div", { "data-testid": "mock-frame" })
+    }
+  )
 }))
 
 // Mock useResponsiveSize to avoid ResizeObserver issues in jsdom
@@ -121,7 +123,8 @@ describe("LineChart HOC → StreamXYFrame prop verification", () => {
     for (const d of data) {
       const result = xAccessor(d)
       expect(result instanceof Date).toBe(true)
-      if (!(result instanceof Date)) throw new Error("Expected Date x accessor result")
+      if (!(result instanceof Date))
+        throw new Error("Expected Date x accessor result")
       expect(isNaN(result.getTime())).toBe(false)
     }
 
@@ -258,11 +261,11 @@ describe("MultiAxisLineChart HOC → StreamXYFrame prop verification", () => {
         xAccessor: xAsDate,
         series: [
           { yAccessor: "requests", label: "requests" },
-          { yAccessor: "latencyMs", label: "latencyMs" },
+          { yAccessor: "latencyMs", label: "latencyMs" }
         ],
         legendPosition: "left",
         width: 800,
-        height: 400,
+        height: 400
       })
     )
 

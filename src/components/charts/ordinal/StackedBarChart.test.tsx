@@ -5,7 +5,10 @@ import React from "react"
 import { render } from "@testing-library/react"
 import { StackedBarChart, type StackedBarChartProps } from "./StackedBarChart"
 import { TooltipProvider } from "../../store/TooltipStore"
-import { STACKED_SAMPLE, type StackedBarDatum } from "../../../test-utils/ordinalFixtures"
+import {
+  STACKED_SAMPLE,
+  type StackedBarDatum
+} from "../../../test-utils/ordinalFixtures"
 import type { Datum } from "../shared/datumTypes"
 
 // Mock OrdinalFrame to capture props
@@ -13,9 +16,16 @@ let lastOrdinalFrameProps = {} as CapturedOrdinalFrameProps
 vi.mock("../../stream/StreamOrdinalFrame", () => {
   return {
     __esModule: true,
-    default: React.forwardRef<Partial<StreamOrdinalFrameHandle>, CapturedOrdinalFrameProps>((props, _ref) => {
+    default: React.forwardRef<
+      Partial<StreamOrdinalFrameHandle>,
+      CapturedOrdinalFrameProps
+    >((props, _ref) => {
       lastOrdinalFrameProps = props
-      return <div className="stream-ordinal-frame"><svg /></div>
+      return (
+        <div className="stream-ordinal-frame">
+          <svg />
+        </div>
+      )
     })
   }
 })
@@ -55,8 +65,8 @@ describe("StackedBarChart", () => {
     const gradientFill = {
       stops: [
         { offset: 0, opacity: 0.8 },
-        { offset: 1, opacity: 0.1 },
-      ],
+        { offset: 1, opacity: 0.1 }
+      ]
     }
     render(
       <TooltipProvider>
@@ -84,7 +94,10 @@ describe("StackedBarChart", () => {
   it("shows error when stackBy is missing", () => {
     const { container } = render(
       <TooltipProvider>
-        <StackedBarChart data={sampleData} stackBy={undefined as unknown as StackByAccessor} />
+        <StackedBarChart
+          data={sampleData}
+          stackBy={undefined as unknown as StackByAccessor}
+        />
       </TooltipProvider>
     )
 
@@ -96,7 +109,12 @@ describe("StackedBarChart", () => {
   it("applies custom width and height", () => {
     render(
       <TooltipProvider>
-        <StackedBarChart data={sampleData} stackBy="product" width={800} height={600} />
+        <StackedBarChart
+          data={sampleData}
+          stackBy="product"
+          width={800}
+          height={600}
+        />
       </TooltipProvider>
     )
     expect(frameProps().size).toEqual([800, 600])
@@ -123,7 +141,11 @@ describe("StackedBarChart", () => {
   it("supports vertical orientation (default)", () => {
     render(
       <TooltipProvider>
-        <StackedBarChart data={sampleData} stackBy="product" orientation="vertical" />
+        <StackedBarChart
+          data={sampleData}
+          stackBy="product"
+          orientation="vertical"
+        />
       </TooltipProvider>
     )
     expect(frameProps().projection).toBe("vertical")
@@ -132,7 +154,11 @@ describe("StackedBarChart", () => {
   it("supports horizontal orientation", () => {
     render(
       <TooltipProvider>
-        <StackedBarChart data={sampleData} stackBy="product" orientation="horizontal" />
+        <StackedBarChart
+          data={sampleData}
+          stackBy="product"
+          orientation="horizontal"
+        />
       </TooltipProvider>
     )
     expect(frameProps().projection).toBe("horizontal")
@@ -155,12 +181,16 @@ describe("StackedBarChart", () => {
     // (product values) here instead of ["Q1", "Q2"] (category values).
     render(
       <TooltipProvider>
-        <StackedBarChart data={sampleData} stackBy="product" colorBy="category" />
+        <StackedBarChart
+          data={sampleData}
+          stackBy="product"
+          colorBy="category"
+        />
       </TooltipProvider>
     )
     expect(typeof frameProps().pieceStyle).toBe("function")
     const labels = frameProps().legend?.legendGroups?.[0]?.items?.map(
-      (i) => i.label,
+      (i) => i.label
     )
     expect(labels).toEqual(expect.arrayContaining(["Q1", "Q2"]))
     expect(labels).not.toEqual(expect.arrayContaining(["A"])) // stackBy values shouldn't bleed in
@@ -184,7 +214,11 @@ describe("StackedBarChart", () => {
   it("disables hover when enableHover is false", () => {
     render(
       <TooltipProvider>
-        <StackedBarChart data={sampleData} stackBy="product" enableHover={false} />
+        <StackedBarChart
+          data={sampleData}
+          stackBy="product"
+          enableHover={false}
+        />
       </TooltipProvider>
     )
     expect(frameProps().enableHover).toBe(false)
@@ -205,7 +239,11 @@ describe("StackedBarChart", () => {
     it("disables enableHover when enableHover is false", () => {
       render(
         <TooltipProvider>
-          <StackedBarChart data={sampleData} stackBy="product" enableHover={false} />
+          <StackedBarChart
+            data={sampleData}
+            stackBy="product"
+            enableHover={false}
+          />
         </TooltipProvider>
       )
 
@@ -249,7 +287,11 @@ describe("StackedBarChart", () => {
 
       render(
         <TooltipProvider>
-          <StackedBarChart data={sampleData} stackBy="product" tooltip={customTooltip} />
+          <StackedBarChart
+            data={sampleData}
+            stackBy="product"
+            tooltip={customTooltip}
+          />
         </TooltipProvider>
       )
 
@@ -278,9 +320,10 @@ describe("StackedBarChart", () => {
         </TooltipProvider>
       )
       expect(frameProps().data).toEqual(sampleData)
-      const hookErr = errSpy.mock.calls.some((c) =>
-        String(c[0]).includes("Rendered more hooks") ||
-        String(c[0]).includes("change in the order of Hooks")
+      const hookErr = errSpy.mock.calls.some(
+        (c) =>
+          String(c[0]).includes("Rendered more hooks") ||
+          String(c[0]).includes("change in the order of Hooks")
       )
       expect(hookErr).toBe(false)
     } finally {

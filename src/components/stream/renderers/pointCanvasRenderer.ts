@@ -9,8 +9,15 @@ import { resolveCanvasFill } from "./canvasRenderHelpers"
  * and showPoints on LineChart, AreaChart, and StackedAreaChart.
  * Supports pulse glow effect via _pulseIntensity/_pulseColor fields.
  */
-export const pointCanvasRenderer: StreamRendererFn = (ctx, nodes, _scales, _layout) => {
-  const pointNodes = nodes.filter((n): n is PointSceneNode => n.type === "point")
+export const pointCanvasRenderer: StreamRendererFn = (
+  ctx,
+  nodes,
+  _scales,
+  _layout
+) => {
+  const pointNodes = nodes.filter(
+    (n): n is PointSceneNode => n.type === "point"
+  )
   if (pointNodes.length === 0) return
 
   ctx.save()
@@ -35,7 +42,11 @@ export const pointCanvasRenderer: StreamRendererFn = (ctx, nodes, _scales, _layo
       // black ring where SVG (stroke="none") paints nothing. Matches the
       // `!== "none"` guard every other canvas renderer already uses.
       if (node.style.stroke && node.style.stroke !== "none") {
-        ctx.strokeStyle = resolveCanvasFill(ctx, node.style.stroke, node.style.stroke)
+        ctx.strokeStyle = resolveCanvasFill(
+          ctx,
+          node.style.stroke,
+          node.style.stroke
+        )
         ctx.lineWidth = node.style.strokeWidth || 1
         ctx.stroke()
       }

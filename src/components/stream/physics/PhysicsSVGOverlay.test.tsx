@@ -9,12 +9,7 @@ import {
 } from "./PhysicsSVGOverlay"
 import type { PhysicsBodyState } from "./PhysicsKernel"
 
-function body(
-  id: string,
-  x: number,
-  y: number,
-  radius = 5
-): PhysicsBodyState {
+function body(id: string, x: number, y: number, radius = 5): PhysicsBodyState {
   return {
     id,
     x,
@@ -160,20 +155,24 @@ describe("PhysicsSVGOverlay", () => {
         totalHeight={100}
         margin={{ top: 0, right: 0, bottom: 0, left: 0 }}
         pointNodes={[{ pointId: "mort", x: 80, y: 50, r: 8 }]}
-        annotations={[{
-          id: "mort-body",
-          type: "widget",
-          bodyId: "mort",
-          content: <button>Wake Mort</button>
-        }]}
+        annotations={[
+          {
+            id: "mort-body",
+            type: "widget",
+            bodyId: "mort",
+            content: <button>Wake Mort</button>
+          }
+        ]}
         onAnnotationActivate={onAnnotationActivate}
       />
     )
 
     fireEvent.click(screen.getByRole("button"), { detail: 0 })
-    expect(onAnnotationActivate).toHaveBeenCalledWith(expect.objectContaining({
-      annotationId: "mort-body",
-      inputType: "keyboard"
-    }))
+    expect(onAnnotationActivate).toHaveBeenCalledWith(
+      expect.objectContaining({
+        annotationId: "mort-body",
+        inputType: "keyboard"
+      })
+    )
   })
 })

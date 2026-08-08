@@ -9,20 +9,23 @@ export const CollisionSwarmChartCapability: ChartCapability = {
   fits: (profile) => {
     const valueField = profile.primary.y ?? profile.primary.x
     if (!valueField) return "needs a numeric field for the swarm axis"
-    if (profile.rowCount < 8) return "needs enough points for collision density to matter"
-    if (profile.rowCount > 1200) return "too many points for browser collision relaxation"
-    if ((profile.categoryCount ?? 0) > 12) return "too many group lanes for a physics swarm"
+    if (profile.rowCount < 8)
+      return "needs enough points for collision density to matter"
+    if (profile.rowCount > 1200)
+      return "too many points for browser collision relaxation"
+    if ((profile.categoryCount ?? 0) > 12)
+      return "too many group lanes for a physics swarm"
     return null
   },
 
   intentScores: {
     distribution: 3,
     "outlier-detection": 3,
-    "compare-categories": 2,
+    "compare-categories": 2
   },
 
   caveats: () => [
-    "CollisionSwarmChart makes overlap and settling visible; use SwarmPlot when a static distribution is enough",
+    "CollisionSwarmChart makes overlap and settling visible; use SwarmPlot when a static distribution is enough"
   ],
 
   buildProps: (profile) => {
@@ -35,7 +38,7 @@ export const CollisionSwarmChartCapability: ChartCapability = {
       data: profile.data,
       xAccessor: valueField,
       ...(groupField ? { groupAccessor: groupField, colorBy: groupField } : {}),
-      ...(profile.primary.size ? { radiusAccessor: profile.primary.size } : {}),
+      ...(profile.primary.size ? { radiusAccessor: profile.primary.size } : {})
     }
-  },
+  }
 }

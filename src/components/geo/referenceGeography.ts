@@ -33,15 +33,19 @@ interface TopologyModuleShape {
   arcs: number[][][]
 }
 
-function unwrapModule(mod: TopologyModuleShape | { default: TopologyModuleShape }): Topology {
+function unwrapModule(
+  mod: TopologyModuleShape | { default: TopologyModuleShape }
+): Topology {
   return ("default" in mod ? mod.default : mod) as Topology
 }
 
 const WORLD_ATLAS_INSTALL_HINT =
-  'Install the optional peer dependency `world-atlas` (`npm install world-atlas`) ' +
+  "Install the optional peer dependency `world-atlas` (`npm install world-atlas`) " +
   "to use built-in reference geographies, or pass GeoJSON Feature[] to `areas`."
 
-async function loadTopology(name: ReferenceGeography): Promise<{ topology: Topology; objectName: string }> {
+async function loadTopology(
+  name: ReferenceGeography
+): Promise<{ topology: Topology; objectName: string }> {
   try {
     switch (name) {
       case "world-110m": {
@@ -63,7 +67,7 @@ async function loadTopology(name: ReferenceGeography): Promise<{ topology: Topol
       default:
         throw new Error(
           `Unknown reference geography: "${name}". ` +
-          `Supported: "world-110m", "world-50m", "land-110m", "land-50m".`
+            `Supported: "world-110m", "world-50m", "land-110m", "land-50m".`
         )
     }
   } catch (error) {
@@ -93,7 +97,7 @@ export async function resolveReferenceGeography(
   if (!topology || !topology.objects) {
     throw new Error(
       `resolveReferenceGeography("${name}"): Failed to load topology. ` +
-      `Got ${typeof topology} with keys: ${topology ? Object.keys(topology).join(", ") : "none"}`
+        `Got ${typeof topology} with keys: ${topology ? Object.keys(topology).join(", ") : "none"}`
     )
   }
 
@@ -103,9 +107,10 @@ export async function resolveReferenceGeography(
   )
 
   // topojson-client returns FeatureCollection or Feature
-  const features: GeoJSON.Feature[] = "features" in geojson
-    ? (geojson as GeoJSON.FeatureCollection).features
-    : [geojson as unknown as GeoJSON.Feature]
+  const features: GeoJSON.Feature[] =
+    "features" in geojson
+      ? (geojson as GeoJSON.FeatureCollection).features
+      : [geojson as unknown as GeoJSON.Feature]
 
   cache.set(name, features)
   return features
@@ -114,7 +119,9 @@ export async function resolveReferenceGeography(
 /**
  * Check whether a value is a known reference geography string.
  */
-export function isReferenceGeography(value: unknown): value is ReferenceGeography {
+export function isReferenceGeography(
+  value: unknown
+): value is ReferenceGeography {
   return (
     typeof value === "string" &&
     ["world-110m", "world-50m", "land-110m", "land-50m"].includes(value)

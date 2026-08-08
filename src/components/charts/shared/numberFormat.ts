@@ -59,7 +59,7 @@ const SI_PREFIXES = [
   { exp: -15, suffix: "f" },
   { exp: -18, suffix: "a" },
   { exp: -21, suffix: "z" },
-  { exp: -24, suffix: "y" },
+  { exp: -24, suffix: "y" }
 ]
 
 interface FormatSpec {
@@ -78,7 +78,7 @@ function parseSpec(spec: string): FormatSpec | null {
     comma: match[1] === ",",
     precision: match[2] != null ? parseInt(match[2], 10) : null,
     trim: match[3] === "~",
-    type: match[4] || "",
+    type: match[4] || ""
   }
 }
 
@@ -102,21 +102,35 @@ function applyGrouping(s: string): string {
   return (negative ? "-" : "") + grouped + fracPart
 }
 
-function formatFixed(value: number, precision: number, comma: boolean, trim: boolean): string {
+function formatFixed(
+  value: number,
+  precision: number,
+  comma: boolean,
+  trim: boolean
+): string {
   let s = value.toFixed(precision)
   if (trim) s = trimTrailingZeros(s)
   if (comma) s = applyGrouping(s)
   return s
 }
 
-function formatPercent(value: number, precision: number, comma: boolean, trim: boolean): string {
+function formatPercent(
+  value: number,
+  precision: number,
+  comma: boolean,
+  trim: boolean
+): string {
   let s = (value * 100).toFixed(precision)
   if (trim) s = trimTrailingZeros(s)
   if (comma) s = applyGrouping(s)
   return s + "%"
 }
 
-function formatExponential(value: number, precision: number, trim: boolean): string {
+function formatExponential(
+  value: number,
+  precision: number,
+  trim: boolean
+): string {
   // toExponential(p) gives p digits after the decimal in mantissa,
   // matching d3-format's `e` type (precision = mantissa-digits).
   let s = value.toExponential(precision)
@@ -134,7 +148,12 @@ function formatExponential(value: number, precision: number, trim: boolean): str
   return s
 }
 
-function formatRounded(value: number, precision: number, comma: boolean, trim: boolean): string {
+function formatRounded(
+  value: number,
+  precision: number,
+  comma: boolean,
+  trim: boolean
+): string {
   // d3's `r` type rounds to `precision` significant digits.
   // toPrecision throws on precision=0 — clamp to 1 so a malformed
   // `.0r` spec degrades to "round to 1 sig-fig" rather than crashing.
@@ -166,7 +185,8 @@ function formatSI(value: number, precision: number, trim: boolean): string {
   if (value === 0) return safe > 1 ? "0." + "0".repeat(safe - 1) : "0"
   const abs = Math.abs(value)
   const e = Math.floor(Math.log10(abs))
-  const prefix = SI_PREFIXES.find((p) => e >= p.exp) || SI_PREFIXES[SI_PREFIXES.length - 1]
+  const prefix =
+    SI_PREFIXES.find((p) => e >= p.exp) || SI_PREFIXES[SI_PREFIXES.length - 1]
   const mantissa = value / Math.pow(10, prefix.exp)
   let s = mantissa.toPrecision(safe)
   if (s.includes("e")) s = Number(s).toString()
@@ -174,7 +194,12 @@ function formatSI(value: number, precision: number, trim: boolean): string {
   return s + prefix.suffix
 }
 
-function formatGeneral(value: number, precision: number, comma: boolean, trim: boolean): string {
+function formatGeneral(
+  value: number,
+  precision: number,
+  comma: boolean,
+  trim: boolean
+): string {
   // d3's `g` type chooses between exponential and fixed based on
   // whether the number's exponent fits within ±precision. JS's
   // toPrecision approximates this well enough for chart labels.
@@ -209,7 +234,7 @@ export function format(spec: string): (value: number) => string {
   if (!parsed) {
     throw new Error(
       `Unsupported number format spec: "${spec}". Recognized form is ` +
-        `[,][.precision][~][type] with type ∈ {f, %, e, d, s, r, g}.`,
+        `[,][.precision][~][type] with type ∈ {f, %, e, d, s, r, g}.`
     )
   }
 
@@ -252,7 +277,7 @@ export function format(spec: string): (value: number) => string {
     default: {
       throw new Error(
         `Unsupported number format type: "${type}" (full spec: "${spec}"). ` +
-          `Recognized types: {f, %, e, d, s, r, g}.`,
+          `Recognized types: {f, %, e, d, s, r, g}.`
       )
     }
   }

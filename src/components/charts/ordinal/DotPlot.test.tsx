@@ -11,9 +11,16 @@ let lastOrdinalFrameProps = {} as CapturedOrdinalFrameProps
 vi.mock("../../stream/StreamOrdinalFrame", () => {
   return {
     __esModule: true,
-    default: React.forwardRef<Partial<StreamOrdinalFrameHandle>, CapturedOrdinalFrameProps>((props, _ref) => {
+    default: React.forwardRef<
+      Partial<StreamOrdinalFrameHandle>,
+      CapturedOrdinalFrameProps
+    >((props, _ref) => {
       lastOrdinalFrameProps = props
-      return <div className="stream-ordinal-frame"><svg /></div>
+      return (
+        <div className="stream-ordinal-frame">
+          <svg />
+        </div>
+      )
     })
   }
 })
@@ -45,11 +52,7 @@ describe("DotPlot", () => {
   it("accepts categoryLabel and valueLabel props", () => {
     render(
       <TooltipProvider>
-        <DotPlot
-          data={sampleData}
-          categoryLabel="Items"
-          valueLabel="Score"
-        />
+        <DotPlot data={sampleData} categoryLabel="Items" valueLabel="Score" />
       </TooltipProvider>
     )
 
@@ -121,7 +124,11 @@ describe("DotPlot", () => {
       ]
       render(
         <TooltipProvider>
-          <DotPlot data={customData} categoryAccessor="name" valueAccessor="score" />
+          <DotPlot
+            data={customData}
+            categoryAccessor="name"
+            valueAccessor="score"
+          />
         </TooltipProvider>
       )
       expect(lastOrdinalFrameProps.oAccessor).toBe("name")
@@ -135,7 +142,10 @@ describe("DotPlot", () => {
         </TooltipProvider>
       )
       expect(typeof lastOrdinalFrameProps.pieceStyle).toBe("function")
-      const style = lastOrdinalFrameProps.pieceStyle({ category: "Item A", value: 25 })
+      const style = lastOrdinalFrameProps.pieceStyle({
+        category: "Item A",
+        value: 25
+      })
       expect(style.r).toBe(8)
     })
 
@@ -145,7 +155,10 @@ describe("DotPlot", () => {
           <DotPlot data={sampleData} />
         </TooltipProvider>
       )
-      const style = lastOrdinalFrameProps.pieceStyle({ category: "Item A", value: 25 })
+      const style = lastOrdinalFrameProps.pieceStyle({
+        category: "Item A",
+        value: 25
+      })
       expect(style.r).toBe(5)
     })
 
@@ -191,7 +204,11 @@ describe("DotPlot", () => {
       const ref = React.createRef<React.ElementRef<typeof DotPlot>>()
       render(
         <TooltipProvider>
-          <DotPlot ref={ref} categoryAccessor="category" valueAccessor="value" />
+          <DotPlot
+            ref={ref}
+            categoryAccessor="category"
+            valueAccessor="value"
+          />
         </TooltipProvider>
       )
       expect(ref.current).toBeTruthy()
@@ -205,11 +222,19 @@ describe("DotPlot", () => {
       const ref = React.createRef<React.ElementRef<typeof DotPlot>>()
       render(
         <TooltipProvider>
-          <DotPlot ref={ref} categoryAccessor="category" valueAccessor="value" />
+          <DotPlot
+            ref={ref}
+            categoryAccessor="category"
+            valueAccessor="value"
+          />
         </TooltipProvider>
       )
-      expect(() => ref.current!.push({ category: "A", value: 10 })).not.toThrow()
-      expect(() => ref.current!.pushMany([{ category: "B", value: 20 }])).not.toThrow()
+      expect(() =>
+        ref.current!.push({ category: "A", value: 10 })
+      ).not.toThrow()
+      expect(() =>
+        ref.current!.pushMany([{ category: "B", value: 20 }])
+      ).not.toThrow()
       expect(() => ref.current!.clear()).not.toThrow()
     })
 
@@ -217,7 +242,11 @@ describe("DotPlot", () => {
       const ref = React.createRef<React.ElementRef<typeof DotPlot>>()
       render(
         <TooltipProvider>
-          <DotPlot ref={ref} categoryAccessor="category" valueAccessor="value" />
+          <DotPlot
+            ref={ref}
+            categoryAccessor="category"
+            valueAccessor="value"
+          />
         </TooltipProvider>
       )
       expect(ref.current!.getData()).toEqual([])
@@ -232,7 +261,9 @@ describe("DotPlot", () => {
         </TooltipProvider>
       )
       expect(typeof lastOrdinalFrameProps.tooltipContent).toBe("function")
-      expect(lastOrdinalFrameProps.tooltipContent({ category: "A", value: 10 })).toBeNull()
+      expect(
+        lastOrdinalFrameProps.tooltipContent({ category: "A", value: 10 })
+      ).toBeNull()
     })
   })
 
@@ -253,7 +284,9 @@ describe("DotPlot", () => {
           <DotPlot data={sampleData} regression />
         </TooltipProvider>
       )
-      expect(lastOrdinalFrameProps.annotations).toEqual([{ type: "trend", method: "linear" }])
+      expect(lastOrdinalFrameProps.annotations).toEqual([
+        { type: "trend", method: "linear" }
+      ])
     })
 
     it("forwards method shorthand", () => {
@@ -262,7 +295,10 @@ describe("DotPlot", () => {
           <DotPlot data={sampleData} regression="loess" />
         </TooltipProvider>
       )
-      expect(lastOrdinalFrameProps.annotations[0]).toEqual({ type: "trend", method: "loess" })
+      expect(lastOrdinalFrameProps.annotations[0]).toEqual({
+        type: "trend",
+        method: "loess"
+      })
     })
 
     it("prepends the trend annotation in front of user annotations", () => {
@@ -293,15 +329,21 @@ describe("DotPlot", () => {
       rerender(
         <TooltipProvider>
           {/* sort=false so the frame receives the array in insertion order */}
-          <DotPlot data={sampleData} sort={false} categoryAccessor="category" valueAccessor="value" />
+          <DotPlot
+            data={sampleData}
+            sort={false}
+            categoryAccessor="category"
+            valueAccessor="value"
+          />
         </TooltipProvider>
       )
       // The frame must actually render with the data — if a hooks-count error
       // fired, the chart's error boundary would swallow the render.
       expect(lastOrdinalFrameProps.data).toEqual(sampleData)
-      const hookErr = errSpy.mock.calls.some((c) =>
-        String(c[0]).includes("Rendered more hooks") ||
-        String(c[0]).includes("change in the order of Hooks")
+      const hookErr = errSpy.mock.calls.some(
+        (c) =>
+          String(c[0]).includes("Rendered more hooks") ||
+          String(c[0]).includes("change in the order of Hooks")
       )
       expect(hookErr).toBe(false)
     } finally {

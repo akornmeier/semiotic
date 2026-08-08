@@ -27,17 +27,24 @@ import { symbolPathString } from "./symbolPath"
 import { isHatchFill, hatchPatternDef } from "../charts/shared/hatchFill"
 import { ARC_NOOP, svgFill, glyphNodeToSVG } from "./sceneToSVGShared"
 
-export function networkSceneNodeToSVG(node: NetworkSceneNode, i: number): React.ReactNode {
+export function networkSceneNodeToSVG(
+  node: NetworkSceneNode,
+  i: number
+): React.ReactNode {
   switch (node.type) {
     case "circle": {
       const n = node as NetworkCircleNode
       // HatchFill (e.g. from node styleRules) → inline <pattern> (SSR parity).
-      const hatch = isHatchFill(n.style.fill) ? hatchPatternDef(n.style.fill, `net-circle-${i}-hatch`) : undefined
+      const hatch = isHatchFill(n.style.fill)
+        ? hatchPatternDef(n.style.fill, `net-circle-${i}-hatch`)
+        : undefined
       return (
         <React.Fragment key={`net-circle-${i}`}>
           {hatch && <defs>{hatch}</defs>}
           <circle
-            cx={n.cx} cy={n.cy} r={n.r}
+            cx={n.cx}
+            cy={n.cy}
+            r={n.r}
             fill={hatch ? `url(#net-circle-${i}-hatch)` : svgFill(n.style.fill)}
             stroke={n.style.stroke}
             strokeWidth={n.style.strokeWidth}
@@ -50,12 +57,17 @@ export function networkSceneNodeToSVG(node: NetworkSceneNode, i: number): React.
     }
     case "rect": {
       const n = node as NetworkRectNode
-      const hatch = isHatchFill(n.style.fill) ? hatchPatternDef(n.style.fill, `net-rect-${i}-hatch`) : undefined
+      const hatch = isHatchFill(n.style.fill)
+        ? hatchPatternDef(n.style.fill, `net-rect-${i}-hatch`)
+        : undefined
       return (
         <React.Fragment key={`net-rect-${i}`}>
           {hatch && <defs>{hatch}</defs>}
           <rect
-            x={n.x} y={n.y} width={n.w} height={n.h}
+            x={n.x}
+            y={n.y}
+            width={n.w}
+            height={n.h}
             fill={hatch ? `url(#net-rect-${i}-hatch)` : svgFill(n.style.fill)}
             stroke={n.style.stroke}
             strokeWidth={n.style.strokeWidth}
@@ -70,12 +82,15 @@ export function networkSceneNodeToSVG(node: NetworkSceneNode, i: number): React.
       const n = node as NetworkArcNode
       // Scene stores angles in canvas convention (0 = 3 o'clock).
       // d3-shape arc expects 0 = 12 o'clock. Add π/2 to compensate.
-      const arcPath = d3Arc()
-        .innerRadius(n.innerR)
-        .outerRadius(n.outerR)
-        .startAngle(n.startAngle + Math.PI / 2)
-        .endAngle(n.endAngle + Math.PI / 2)(ARC_NOOP) || ""
-      const hatch = isHatchFill(n.style.fill) ? hatchPatternDef(n.style.fill, `net-arc-${i}-hatch`) : undefined
+      const arcPath =
+        d3Arc()
+          .innerRadius(n.innerR)
+          .outerRadius(n.outerR)
+          .startAngle(n.startAngle + Math.PI / 2)
+          .endAngle(n.endAngle + Math.PI / 2)(ARC_NOOP) || ""
+      const hatch = isHatchFill(n.style.fill)
+        ? hatchPatternDef(n.style.fill, `net-arc-${i}-hatch`)
+        : undefined
       return (
         <React.Fragment key={`net-arc-${i}`}>
           {hatch && <defs>{hatch}</defs>}
@@ -121,14 +136,20 @@ export function networkSceneNodeToSVG(node: NetworkSceneNode, i: number): React.
   }
 }
 
-export function networkSceneEdgeToSVG(edge: NetworkSceneEdge, i: number): React.ReactNode {
+export function networkSceneEdgeToSVG(
+  edge: NetworkSceneEdge,
+  i: number
+): React.ReactNode {
   switch (edge.type) {
     case "line": {
       const e = edge as NetworkLineEdge
       return (
         <line
           key={`net-edge-${i}`}
-          x1={e.x1} y1={e.y1} x2={e.x2} y2={e.y2}
+          x1={e.x1}
+          y1={e.y1}
+          x2={e.x2}
+          y2={e.y2}
           stroke={e.style.stroke || "#999"}
           strokeWidth={e.style.strokeWidth || 1}
           opacity={e.style.opacity}
@@ -138,7 +159,9 @@ export function networkSceneEdgeToSVG(edge: NetworkSceneEdge, i: number): React.
     case "bezier": {
       const e = edge as NetworkBezierEdge
       const hatchId = `net-bezier-${i}-hatch`
-      const hatch = isHatchFill(e.style.fill) ? hatchPatternDef(e.style.fill, hatchId) : undefined
+      const hatch = isHatchFill(e.style.fill)
+        ? hatchPatternDef(e.style.fill, hatchId)
+        : undefined
       return (
         <React.Fragment key={`net-edge-${i}`}>
           {hatch && <defs>{hatch}</defs>}
@@ -156,7 +179,9 @@ export function networkSceneEdgeToSVG(edge: NetworkSceneEdge, i: number): React.
     case "ribbon": {
       const e = edge as NetworkRibbonEdge
       const hatchId = `net-ribbon-${i}-hatch`
-      const hatch = isHatchFill(e.style.fill) ? hatchPatternDef(e.style.fill, hatchId) : undefined
+      const hatch = isHatchFill(e.style.fill)
+        ? hatchPatternDef(e.style.fill, hatchId)
+        : undefined
       return (
         <React.Fragment key={`net-edge-${i}`}>
           {hatch && <defs>{hatch}</defs>}
@@ -189,18 +214,25 @@ export function networkSceneEdgeToSVG(edge: NetworkSceneEdge, i: number): React.
   }
 }
 
-export function networkLabelToSVG(label: NetworkLabel, i: number): React.ReactNode {
+export function networkLabelToSVG(
+  label: NetworkLabel,
+  i: number
+): React.ReactNode {
   return (
     <text
       key={`net-label-${i}`}
-      x={label.x} y={label.y}
+      x={label.x}
+      y={label.y}
       textAnchor={label.anchor || "middle"}
       // Cast via React's `SVGAttributes["dominantBaseline"]` rather
       // than `any`. `NetworkLabel.baseline` is a free-form string
       // (consumers control it); React types this attribute as a strict
       // SVG-spec union. The cast is the boundary, not a type-safety
       // bypass — runtime accepts whatever the user supplied.
-      dominantBaseline={(label.baseline || "auto") as React.SVGAttributes<SVGTextElement>["dominantBaseline"]}
+      dominantBaseline={
+        (label.baseline ||
+          "auto") as React.SVGAttributes<SVGTextElement>["dominantBaseline"]
+      }
       fontSize={label.fontSize || 11}
       fontWeight={label.fontWeight}
       fill={label.fill || "var(--semiotic-text, #333)"}

@@ -4,13 +4,13 @@ import type {
   ChartMode,
   LinkedHoverProp,
   MobileInteractionProp,
-  SelectionConfig,
+  SelectionConfig
 } from "./charts/shared/types"
 import type { MobileVisualizationContract } from "./charts/shared/auditMobileVisualization"
 import {
   LinkedCharts,
   useLinkedChartsActive,
-  type LinkedChartsProps,
+  type LinkedChartsProps
 } from "./LinkedCharts"
 
 export type SmallMultipleExtent = [number, number]
@@ -38,11 +38,16 @@ export interface SmallMultipleRenderContext<TItem> {
   sharedExtent: SmallMultipleSharedExtent
 }
 
-export interface SmallMultipleChartProps<TItem extends SmallMultipleItem = SmallMultipleItem> {
+export interface SmallMultipleChartProps<
+  TItem extends SmallMultipleItem = SmallMultipleItem
+> {
   items?: readonly TItem[]
   children:
     | React.ReactNode
-    | ((item: TItem, context: SmallMultipleRenderContext<TItem>) => React.ReactNode)
+    | ((
+        item: TItem,
+        context: SmallMultipleRenderContext<TItem>
+      ) => React.ReactNode)
   /** Columns above the tablet breakpoint. Default 3. */
   columns?: number
   /** Columns between mobile and tablet breakpoints. Default 2. */
@@ -95,7 +100,10 @@ export interface SmallMultipleChartProps<TItem extends SmallMultipleItem = Small
   style?: React.CSSProperties
 }
 
-function readValue(source: unknown, accessor: string | ((datum: unknown) => unknown) | undefined): unknown {
+function readValue(
+  source: unknown,
+  accessor: string | ((datum: unknown) => unknown) | undefined
+): unknown {
   if (!accessor) return undefined
   if (typeof accessor === "function") return accessor(source)
   return (source as Record<string, unknown> | null | undefined)?.[accessor]
@@ -147,7 +155,9 @@ function resolveSharedExtent<TItem extends SmallMultipleItem>(
     }
   }
 
-  const extent = numericExtent(dataValues.length ? dataValues : explicitItemValues)
+  const extent = numericExtent(
+    dataValues.length ? dataValues : explicitItemValues
+  )
   return extent ? { yExtent: extent, valueExtent: extent } : {}
 }
 
@@ -161,12 +171,12 @@ function defaultMobileSemantics(count: number): MobileVisualizationContract {
       primary: "tap",
       alternatives: ["panel summary", "linked selection"],
       hoverFallback: "tap-to-lock",
-      targetSize: 44,
+      targetSize: 44
     },
     labels: {
       strategy: "external",
-      minFontSize: 12,
-    },
+      minFontSize: 12
+    }
   }
 }
 
@@ -181,11 +191,16 @@ function injectChartProps(
     if (value !== undefined && childProps[key] == null) injected[key] = value
   }
   return Object.keys(injected).length > 0
-    ? React.cloneElement(child as React.ReactElement<Record<string, unknown>>, injected)
+    ? React.cloneElement(
+        child as React.ReactElement<Record<string, unknown>>,
+        injected
+      )
     : child
 }
 
-export function SmallMultipleChart<TItem extends SmallMultipleItem = SmallMultipleItem>({
+export function SmallMultipleChart<
+  TItem extends SmallMultipleItem = SmallMultipleItem
+>({
   items,
   children,
   columns = 3,
@@ -215,18 +230,26 @@ export function SmallMultipleChart<TItem extends SmallMultipleItem = SmallMultip
   labelMode = "panel",
   chartDefaults,
   className,
-  style,
+  style
 }: SmallMultipleChartProps<TItem>) {
   const linkedChartsActive = useLinkedChartsActive()
-  const childArray = !items && typeof children !== "function"
-    ? React.Children.toArray(children)
-    : []
+  const childArray =
+    !items && typeof children !== "function"
+      ? React.Children.toArray(children)
+      : []
   const resolvedItems: readonly TItem[] =
-    items ?? childArray.map((_, index) => ({ id: `panel-${index + 1}` }) as TItem)
+    items ??
+    childArray.map((_, index) => ({ id: `panel-${index + 1}` }) as TItem)
 
   const count = resolvedItems.length
   const resolvedSharedExtent = React.useMemo(
-    () => resolveSharedExtent(resolvedItems, sharedExtent, dataAccessor, valueAccessor),
+    () =>
+      resolveSharedExtent(
+        resolvedItems,
+        sharedExtent,
+        dataAccessor,
+        valueAccessor
+      ),
     [resolvedItems, sharedExtent, dataAccessor, valueAccessor]
   )
 
@@ -236,22 +259,24 @@ export function SmallMultipleChart<TItem extends SmallMultipleItem = SmallMultip
         name: undefined as string | undefined,
         fields: undefined as string[] | undefined,
         linkedHover,
-        selection,
+        selection
       }
     }
-    const name = Array.isArray(linkedBy) ? "small-multiples" : linkedBy.name || "small-multiples"
+    const name = Array.isArray(linkedBy)
+      ? "small-multiples"
+      : linkedBy.name || "small-multiples"
     const fields = Array.isArray(linkedBy) ? linkedBy : linkedBy.fields || []
     return {
       name,
       fields,
       linkedHover: linkedHover ?? { name, fields },
-      selection: selection ?? { name },
+      selection: selection ?? { name }
     }
   }, [linkedBy, linkedHover, selection])
   const linkedConfig = React.useMemo(
     () => ({
       linkedHover: resolvedLinking.linkedHover,
-      selection: resolvedLinking.selection,
+      selection: resolvedLinking.selection
     }),
     [resolvedLinking.linkedHover, resolvedLinking.selection]
   )
@@ -264,7 +289,7 @@ export function SmallMultipleChart<TItem extends SmallMultipleItem = SmallMultip
       mobileInteraction,
       mobileSemantics: mobileSemantics ?? defaultMobileSemantics(count),
       ...linkedConfig,
-      ...chartDefaults,
+      ...chartDefaults
     }
 
     if (labelMode !== "legend") defaults.showLegend = false
@@ -272,7 +297,8 @@ export function SmallMultipleChart<TItem extends SmallMultipleItem = SmallMultip
 
     for (const prop of extentProps) {
       if (prop in resolvedSharedExtent) {
-        defaults[prop] = resolvedSharedExtent[prop as keyof SmallMultipleSharedExtent]
+        defaults[prop] =
+          resolvedSharedExtent[prop as keyof SmallMultipleSharedExtent]
       }
     }
 
@@ -287,12 +313,14 @@ export function SmallMultipleChart<TItem extends SmallMultipleItem = SmallMultip
     chartDefaults,
     labelMode,
     extentProps,
-    resolvedSharedExtent,
+    resolvedSharedExtent
   ])
 
   const grid = (
     <section
-      className={["semiotic-small-multiple-chart", className].filter(Boolean).join(" ")}
+      className={["semiotic-small-multiple-chart", className]
+        .filter(Boolean)
+        .join(" ")}
       style={style}
       data-semiotic-small-multiple="true"
     >
@@ -360,7 +388,7 @@ export function SmallMultipleChart<TItem extends SmallMultipleItem = SmallMultip
           index,
           count,
           chartProps,
-          sharedExtent: resolvedSharedExtent,
+          sharedExtent: resolvedSharedExtent
         }
         const child =
           typeof children === "function"
@@ -376,13 +404,19 @@ export function SmallMultipleChart<TItem extends SmallMultipleItem = SmallMultip
             {(item.title || item.subtitle || item.summary) && (
               <header className="semiotic-small-multiple-heading">
                 {item.title && (
-                  <h3 className="semiotic-small-multiple-title">{item.title}</h3>
+                  <h3 className="semiotic-small-multiple-title">
+                    {item.title}
+                  </h3>
                 )}
                 {item.subtitle && (
-                  <p className="semiotic-small-multiple-subtitle">{item.subtitle}</p>
+                  <p className="semiotic-small-multiple-subtitle">
+                    {item.subtitle}
+                  </p>
                 )}
                 {item.summary && (
-                  <p className="semiotic-small-multiple-summary">{item.summary}</p>
+                  <p className="semiotic-small-multiple-summary">
+                    {item.summary}
+                  </p>
                 )}
               </header>
             )}
@@ -413,7 +447,9 @@ export function SmallMultipleChart<TItem extends SmallMultipleItem = SmallMultip
       showLegend={showLegend}
       legendPosition={legendPosition}
       legendInteraction={legendInteraction}
-      legendSelectionName={legendSelectionName ?? resolvedLinking.name ?? "small-multiples"}
+      legendSelectionName={
+        legendSelectionName ?? resolvedLinking.name ?? "small-multiples"
+      }
       legendField={legendField ?? resolvedLinking.fields?.[0] ?? "category"}
     >
       {grid}

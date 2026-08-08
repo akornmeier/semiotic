@@ -36,7 +36,10 @@ export function resolveThreshold(
  * neutral level falls through to `--semiotic-text` so the value reads
  * as the regular text colour when no thresholds fire.
  */
-export function colorForLevel(level: BigNumberLevel, explicit?: string): string {
+export function colorForLevel(
+  level: BigNumberLevel,
+  explicit?: string
+): string {
   if (explicit) return explicit
   if (level === "neutral") return "var(--semiotic-text, currentColor)"
   return `var(--semiotic-${level}, currentColor)`
@@ -73,7 +76,7 @@ export function buildSparklinePath(
     return {
       line: `M${cx},${cy}`,
       area: "",
-      points: [{ x: cx, y: cy }],
+      points: [{ x: cx, y: cy }]
     }
   }
 

@@ -9,7 +9,7 @@ import type {
   VacpRef,
   VacpStateDeltaPayload,
   VacpStateRequest,
-  VacpStateSnapshot,
+  VacpStateSnapshot
 } from "./vacpTypes"
 
 export function isRecord(value: unknown): value is Record<string, unknown> {
@@ -25,8 +25,7 @@ export function jsonSafe(
   options: { maxDepth?: number; maxArrayLength?: number } = {}
 ): unknown {
   const maxDepth =
-    typeof options.maxDepth === "number" &&
-    Number.isFinite(options.maxDepth)
+    typeof options.maxDepth === "number" && Number.isFinite(options.maxDepth)
       ? Math.max(1, Math.floor(options.maxDepth))
       : 10
   const maxArrayLength =
@@ -94,10 +93,7 @@ export function jsonSafe(
 
     const result = Object.create(null) as Record<string, unknown>
     for (const key of Object.keys(entry as Record<string, unknown>).sort()) {
-      const safe = visit(
-        (entry as Record<string, unknown>)[key],
-        depth + 1
-      )
+      const safe = visit((entry as Record<string, unknown>)[key], depth + 1)
       if (safe !== undefined) result[key] = safe
     }
     seen.delete(entry)
@@ -144,11 +140,13 @@ export function stableHash(value: unknown): string {
 export function stateToken(snapshot: VacpStateSnapshot): string {
   return `st_${stableHash({
     state: snapshot.state,
-    ...(snapshot.summary ? { summary: snapshot.summary } : {}),
+    ...(snapshot.summary ? { summary: snapshot.summary } : {})
   })}`
 }
 
-function uniqueSortedRefs(values: VacpRef[] | undefined): VacpRef[] | undefined {
+function uniqueSortedRefs(
+  values: VacpRef[] | undefined
+): VacpRef[] | undefined {
   if (!values?.length) return undefined
   const refs = Array.from(
     new Set(values.filter((value) => typeof value === "string" && value.length))
@@ -177,8 +175,8 @@ export function scopeStateSnapshot(
         state: snapshot.state,
         ...(includeSummary && snapshot.summary
           ? { summary: snapshot.summary }
-          : {}),
-      },
+          : {})
+      }
     }
   }
 
@@ -203,9 +201,9 @@ export function scopeStateSnapshot(
       version: snapshot.version,
       createdAt: snapshot.createdAt,
       state,
-      ...(Object.keys(summary).length ? { summary } : {}),
+      ...(Object.keys(summary).length ? { summary } : {})
     },
-    refs,
+    refs
   }
 }
 
@@ -234,8 +232,7 @@ export function diffStateSnapshots(
 
   const summaryChanged = {} as Record<VacpRef, unknown>
   const summaryRemoved: VacpRef[] = []
-  const previousSummary =
-    baseline.summary ?? ({} as Record<VacpRef, unknown>)
+  const previousSummary = baseline.summary ?? ({} as Record<VacpRef, unknown>)
   const nextSummary = current.summary ?? ({} as Record<VacpRef, unknown>)
 
   for (const [ref, value] of Object.entries(nextSummary) as Array<
@@ -258,7 +255,7 @@ export function diffStateSnapshots(
     changed,
     removed: removed.sort(),
     ...(Object.keys(summaryChanged).length ? { summaryChanged } : {}),
-    ...(summaryRemoved.length ? { summaryRemoved: summaryRemoved.sort() } : {}),
+    ...(summaryRemoved.length ? { summaryRemoved: summaryRemoved.sort() } : {})
   }
 }
 
@@ -280,7 +277,7 @@ function capabilityScope(request: VacpCapabilitiesRequest): CapabilityScope {
     layers: request.layers?.length ? new Set(request.layers) : undefined,
     includeActions: request.includeActions !== false,
     includeEdges: request.includeEdges !== false,
-    includeNodeData: request.includeNodeData !== false,
+    includeNodeData: request.includeNodeData !== false
   }
 }
 
@@ -334,8 +331,8 @@ export function scopeCapabilitiesSnapshot(
             (edge) => refs.has(edge.from) && refs.has(edge.to)
           )
         : [],
-      actions,
-    },
+      actions
+    }
   }
 }
 
@@ -381,7 +378,7 @@ function fieldTypes(
             ? "NULL"
             : new Set(material).size === 1
               ? material[0]
-              : "MIXED",
+              : "MIXED"
       }
     })
 }
@@ -399,7 +396,8 @@ function numericSummaries(
     for (const row of rows) {
       if (!isRecord(row)) continue
       const value = row[field]
-      if (typeof value === "number" && Number.isFinite(value)) values.push(value)
+      if (typeof value === "number" && Number.isFinite(value))
+        values.push(value)
     }
     if (!values.length) continue
     let min = values[0]
@@ -418,15 +416,17 @@ function numericSummaries(
 function temporalSummaries(
   rows: readonly unknown[],
   fields: readonly string[]
-): Record<
-  string,
-  {
-    minIso: string
-    maxIso: string
-    minEpochMs: number
-    maxEpochMs: number
-  }
-> | undefined {
+):
+  | Record<
+      string,
+      {
+        minIso: string
+        maxIso: string
+        minEpochMs: number
+        maxEpochMs: number
+      }
+    >
+  | undefined {
   const result = Object.create(null) as Record<
     string,
     {
@@ -452,7 +452,7 @@ function temporalSummaries(
       minIso: new Date(minEpochMs).toISOString(),
       maxIso: new Date(maxEpochMs).toISOString(),
       minEpochMs,
-      maxEpochMs,
+      maxEpochMs
     }
   }
   return Object.keys(result).length ? result : undefined
@@ -502,7 +502,7 @@ export function buildDataSchema(args: {
       detail: args.detail,
       table: null,
       rowCount: args.rows.length,
-      columns,
+      columns
     }
   }
   const numeric = numericSummaries(sampled, fields)
@@ -517,6 +517,6 @@ export function buildDataSchema(args: {
     ...(numeric ? { numeric } : {}),
     ...(temporal ? { temporal } : {}),
     ...(categoricalTopValues ? { categoricalTopValues } : {}),
-    sampledRows: sampled.length,
+    sampledRows: sampled.length
   }
 }

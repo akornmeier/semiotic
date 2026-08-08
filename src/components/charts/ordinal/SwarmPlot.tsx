@@ -1,17 +1,28 @@
 "use client"
 import type { Datum } from "../shared/datumTypes"
 import { filterSparseArray } from "../shared/sparseArray"
-import { buildBaseMetadataProps, buildCustomBehaviorProps, buildTooltipProps } from "../shared/streamPropsHelpers"
+import {
+  buildBaseMetadataProps,
+  buildCustomBehaviorProps,
+  buildTooltipProps
+} from "../shared/streamPropsHelpers"
 import * as React from "react"
 import { useMemo, forwardRef, useRef } from "react"
 import StreamOrdinalFrame from "../../stream/StreamOrdinalFrame"
-import type { StreamOrdinalFrameProps, StreamOrdinalFrameHandle } from "../../stream/ordinalTypes"
+import type {
+  StreamOrdinalFrameProps,
+  StreamOrdinalFrameHandle
+} from "../../stream/ordinalTypes"
 import type { SymbolName } from "../../stream/symbolPath"
 import { getSize } from "../shared/colorUtils"
 import { useChartMode, useThemeCategorical } from "../shared/hooks"
 import { resolveOrdinalAxisChrome } from "../../legendLayout"
 import type { LegendInteractionMode, LegendPosition } from "../shared/hooks"
-import type { BaseChartProps, ChartAccessor, CategoryFormatFn } from "../shared/types"
+import type {
+  BaseChartProps,
+  ChartAccessor,
+  CategoryFormatFn
+} from "../shared/types"
 import { type TooltipProp } from "../../Tooltip/Tooltip"
 import { buildOrdinalTooltip } from "../shared/tooltipUtils"
 import ChartError from "../shared/ChartError"
@@ -24,7 +35,9 @@ import { useFrameImperativeHandle } from "../shared/useFrameImperativeHandle"
 import { useOrdinalBrush } from "../shared/useOrdinalBrush"
 import { getMinMax } from "../shared/minMax"
 
-export interface SwarmPlotProps<TDatum extends Datum = Datum> extends BaseChartProps {
+export interface SwarmPlotProps<
+  TDatum extends Datum = Datum
+> extends BaseChartProps {
   data?: TDatum[]
   categoryAccessor?: ChartAccessor<TDatum, string>
   valueAccessor?: ChartAccessor<TDatum, number>
@@ -102,7 +115,9 @@ export interface SwarmPlotProps<TDatum extends Datum = Datum> extends BaseChartP
  * />
  * ```
  */
-export const SwarmPlot = forwardRef(function SwarmPlot<TDatum extends Datum = Datum>(props: SwarmPlotProps<TDatum>, ref: React.Ref<RealtimeFrameHandle>) {
+export const SwarmPlot = forwardRef(function SwarmPlot<
+  TDatum extends Datum = Datum
+>(props: SwarmPlotProps<TDatum>, ref: React.Ref<RealtimeFrameHandle>) {
   const resolved = useChartMode(props.mode, {
     width: props.width,
     height: props.height,
@@ -117,25 +132,47 @@ export const SwarmPlot = forwardRef(function SwarmPlot<TDatum extends Datum = Da
     valueLabel: props.valueLabel,
     showCategoryTicks: props.showCategoryTicks,
     orientation: props.orientation,
-      mobileInteraction: props.mobileInteraction,
+    mobileInteraction: props.mobileInteraction,
     mobileSemantics: props.mobileSemantics,
-    responsiveRules: props.responsiveRules,
-})
+    responsiveRules: props.responsiveRules
+  })
 
   const frameRef = useRef<StreamOrdinalFrameHandle>(null)
   useFrameImperativeHandle(ref, { variant: "xy", frameRef })
 
   const {
-    data, margin: userMargin, className,
-    categoryAccessor = "category", valueAccessor = "value",
-    orientation = "vertical", valueFormat,
-    colorBy, colorScheme,
-    sizeBy, sizeRange = [3, 8], symbolBy, symbolMap, pointRadius = 4, pointOpacity = 0.7,
-    categoryPadding = 20, tooltip, annotations, valueExtent,
-    brush: brushProp, onBrush: onBrushProp, linkedBrush,
-    frameProps = {}, selection, linkedHover,
-    onObservation, onClick, hoverHighlight, chartId,
-    loading, loadingContent, emptyContent,
+    data,
+    margin: userMargin,
+    className,
+    categoryAccessor = "category",
+    valueAccessor = "value",
+    orientation = "vertical",
+    valueFormat,
+    colorBy,
+    colorScheme,
+    sizeBy,
+    sizeRange = [3, 8],
+    symbolBy,
+    symbolMap,
+    pointRadius = 4,
+    pointOpacity = 0.7,
+    categoryPadding = 20,
+    tooltip,
+    annotations,
+    valueExtent,
+    brush: brushProp,
+    onBrush: onBrushProp,
+    linkedBrush,
+    frameProps = {},
+    selection,
+    linkedHover,
+    onObservation,
+    onClick,
+    hoverHighlight,
+    chartId,
+    loading,
+    loadingContent,
+    emptyContent,
     legendInteraction,
     legendPosition: legendPositionProp,
     color,
@@ -146,7 +183,19 @@ export const SwarmPlot = forwardRef(function SwarmPlot<TDatum extends Datum = Da
     categoryFormat
   } = props
 
-  const { width, height, enableHover, showGrid, showLegend, title, description, summary, accessibleTable, categoryLabel, valueLabel } = resolved
+  const {
+    width,
+    height,
+    enableHover,
+    showGrid,
+    showLegend,
+    title,
+    description,
+    summary,
+    accessibleTable,
+    categoryLabel,
+    valueLabel
+  } = resolved
 
   const safeData = useMemo(() => filterSparseArray(data), [data])
 
@@ -159,7 +208,9 @@ export const SwarmPlot = forwardRef(function SwarmPlot<TDatum extends Datum = Da
     legendPosition: legendPositionProp,
     selection,
     linkedHover,
-    fallbackFields: colorBy ? [typeof colorBy === "string" ? colorBy : ""] : [typeof categoryAccessor === "string" ? categoryAccessor : ""],
+    fallbackFields: colorBy
+      ? [typeof colorBy === "string" ? colorBy : ""]
+      : [typeof categoryAccessor === "string" ? categoryAccessor : ""],
     unwrapData: true,
     onObservation,
     onClick,
@@ -181,15 +232,22 @@ export const SwarmPlot = forwardRef(function SwarmPlot<TDatum extends Datum = Da
       showAxes: resolved.showAxes,
       projection: orientation === "horizontal" ? "horizontal" : "vertical",
       hasCategoryLabel: !!categoryLabel,
-      hasValueLabel: !!valueLabel,
-    }),
+      hasValueLabel: !!valueLabel
+    })
   })
 
-  const ordinalBrush = useOrdinalBrush({ brushProp, onBrushProp, linkedBrush, valueAccessor })
+  const ordinalBrush = useOrdinalBrush({
+    brushProp,
+    onBrushProp,
+    linkedBrush,
+    valueAccessor
+  })
 
   const sizeDomain = useMemo(() => {
     if (!sizeBy) return undefined
-    const sizes = safeData.map((d) => typeof sizeBy === "function" ? sizeBy(d) : d[sizeBy])
+    const sizes = safeData.map((d) =>
+      typeof sizeBy === "function" ? sizeBy(d) : d[sizeBy]
+    )
     return getMinMax(sizes)
   }, [safeData, sizeBy])
 
@@ -202,24 +260,30 @@ export const SwarmPlot = forwardRef(function SwarmPlot<TDatum extends Datum = Da
   const pieceStyle = useOrdinalPieceStyle({
     colorBy,
     colorScale: setup.colorScale,
-    color, themeCategorical, colorScheme, categoryIndexMap,
+    color,
+    themeCategorical,
+    colorScheme,
+    categoryIndexMap,
     userPieceStyle: frameProps?.pieceStyle,
-    stroke, strokeWidth, opacity,
+    stroke,
+    strokeWidth,
+    opacity,
     effectiveSelectionHook: setup.effectiveSelectionHook,
     resolvedSelection: setup.resolvedSelection,
     baseStyleExtras: (d) => ({
       fillOpacity: pointOpacity,
-      r: sizeBy ? getSize(d, sizeBy, sizeRange, sizeDomain) : pointRadius,
-    }),
+      r: sizeBy ? getSize(d, sizeBy, sizeRange, sizeDomain) : pointRadius
+    })
   })
 
   const defaultTooltipContent = useMemo(
-    () => buildOrdinalTooltip({
-      categoryAccessor,
-      valueAccessor,
-      groupAccessor: colorBy ? colorBy : undefined,
-      valueFormat,
-    }),
+    () =>
+      buildOrdinalTooltip({
+        categoryAccessor,
+        valueAccessor,
+        groupAccessor: colorBy ? colorBy : undefined,
+        valueFormat
+      }),
     [categoryAccessor, valueAccessor, colorBy, valueFormat]
   )
 
@@ -231,10 +295,19 @@ export const SwarmPlot = forwardRef(function SwarmPlot<TDatum extends Datum = Da
   if (setup.earlyReturn) return setup.earlyReturn
 
   const error = validateArrayData({
-    componentName: "SwarmPlot", data: data,
-    accessors: { categoryAccessor, valueAccessor },
+    componentName: "SwarmPlot",
+    data: data,
+    accessors: { categoryAccessor, valueAccessor }
   })
-  if (error) return <ChartError componentName="SwarmPlot" message={error} width={width} height={height} />
+  if (error)
+    return (
+      <ChartError
+        componentName="SwarmPlot"
+        message={error}
+        width={width}
+        height={height}
+      />
+    )
 
   const streamProps: StreamOrdinalFrameProps = {
     chartType: "swarm",
@@ -260,25 +333,47 @@ export const SwarmPlot = forwardRef(function SwarmPlot<TDatum extends Datum = Da
     showGrid,
     showCategoryTicks,
     ...setup.legendBehaviorProps,
-    ...buildBaseMetadataProps({ title, description, summary, accessibleTable, className, animate: props.animate, maxDevicePixelRatio: props.maxDevicePixelRatio, axisExtent: props.axisExtent, autoPlaceAnnotations: props.autoPlaceAnnotations }),
+    ...buildBaseMetadataProps({
+      title,
+      description,
+      summary,
+      accessibleTable,
+      className,
+      animate: props.animate,
+      maxDevicePixelRatio: props.maxDevicePixelRatio,
+      axisExtent: props.axisExtent,
+      autoPlaceAnnotations: props.autoPlaceAnnotations
+    }),
     ...buildTooltipProps({ tooltip, defaultTooltipContent }),
     ...buildCustomBehaviorProps({
-      linkedHover, selection, onObservation, onClick, hoverHighlight,
+      linkedHover,
+      selection,
+      onObservation,
+      onClick,
+      hoverHighlight,
       mobileInteraction: setup.mobileInteraction,
       customHoverBehavior: setup.customHoverBehavior,
-      customClickBehavior: setup.customClickBehavior,
+      customClickBehavior: setup.customClickBehavior
     }),
     ...(annotations && annotations.length > 0 && { annotations }),
     ...(valueExtent && { rExtent: valueExtent }),
     ...ordinalBrush.brushStreamProps,
     // frameProps spread last for escape hatch, but pieceStyle excluded to prevent
     // clobbering the HOC's color-resolved, selection-wrapped style function.
-    ...Object.fromEntries(Object.entries(frameProps).filter(([k]) => k !== "pieceStyle")),
+    ...Object.fromEntries(
+      Object.entries(frameProps).filter(([k]) => k !== "pieceStyle")
+    )
   }
 
-  return <SafeRender componentName="SwarmPlot" width={width} height={height}><StreamOrdinalFrame ref={frameRef} {...streamProps} /></SafeRender>
+  return (
+    <SafeRender componentName="SwarmPlot" width={width} height={height}>
+      <StreamOrdinalFrame ref={frameRef} {...streamProps} />
+    </SafeRender>
+  )
 }) as unknown as {
-  <TDatum extends Datum = Datum>(props: SwarmPlotProps<TDatum> & React.RefAttributes<RealtimeFrameHandle>): React.ReactElement | null
+  <TDatum extends Datum = Datum>(
+    props: SwarmPlotProps<TDatum> & React.RefAttributes<RealtimeFrameHandle>
+  ): React.ReactElement | null
   displayName?: string
 }
 SwarmPlot.displayName = "SwarmPlot"

@@ -41,42 +41,45 @@ export function usePhysicsFrameObservationEmitter({
   type: PhysicsFrameObservationType,
   payload?: PhysicsFrameObservationPayload
 ) => void {
-  return useCallback((type, payload) => {
-    const onObservation = onObservationRef.current
-    if (!onObservation) return
+  return useCallback(
+    (type, payload) => {
+      const onObservation = onObservationRef.current
+      if (!onObservation) return
 
-    const base = {
-      timestamp: wallClockRef.current(),
-      chartType: CHART_TYPE,
-      chartId: chartIdRef.current
-    }
-    if (type === "hover" || type === "click") {
-      onObservation({
-        ...base,
-        type,
-        datum: (payload?.datum as Datum) ?? {},
-        x: payload?.x ?? 0,
-        y: payload?.y ?? 0
-      })
-    } else if (type === "focus") {
-      onObservation({
-        ...base,
-        type,
-        datum: (payload?.datum as Datum) ?? {},
-        inputType:
-          payload?.inputType === "touch"
-            ? "pointer"
-            : payload?.inputType ?? "keyboard"
-      })
-    } else if (type === "activate") {
-      onObservation({
-        ...base,
-        type,
-        datum: (payload?.datum as Datum) ?? {},
-        inputType: payload?.inputType ?? "keyboard"
-      })
-    } else {
-      onObservation({ ...base, type })
-    }
-  }, [chartIdRef, onObservationRef, wallClockRef])
+      const base = {
+        timestamp: wallClockRef.current(),
+        chartType: CHART_TYPE,
+        chartId: chartIdRef.current
+      }
+      if (type === "hover" || type === "click") {
+        onObservation({
+          ...base,
+          type,
+          datum: (payload?.datum as Datum) ?? {},
+          x: payload?.x ?? 0,
+          y: payload?.y ?? 0
+        })
+      } else if (type === "focus") {
+        onObservation({
+          ...base,
+          type,
+          datum: (payload?.datum as Datum) ?? {},
+          inputType:
+            payload?.inputType === "touch"
+              ? "pointer"
+              : (payload?.inputType ?? "keyboard")
+        })
+      } else if (type === "activate") {
+        onObservation({
+          ...base,
+          type,
+          datum: (payload?.datum as Datum) ?? {},
+          inputType: payload?.inputType ?? "keyboard"
+        })
+      } else {
+        onObservation({ ...base, type })
+      }
+    },
+    [chartIdRef, onObservationRef, wallClockRef]
+  )
 }

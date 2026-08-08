@@ -8,8 +8,12 @@ import type { RealtimeFrameHandle } from "../../realtime/types"
 
 describe("RealtimeLineChart — aggregate mode", () => {
   let cleanup: () => void
-  beforeEach(() => { cleanup = setupCanvasMock() })
-  afterEach(() => { cleanup() })
+  beforeEach(() => {
+    cleanup = setupCanvasMock()
+  })
+  afterEach(() => {
+    cleanup()
+  })
 
   it("reduces pushed events into windowed rows via getData", () => {
     const ref = React.createRef<RealtimeFrameHandle>()
@@ -27,7 +31,7 @@ describe("RealtimeLineChart — aggregate mode", () => {
       ref.current!.pushMany([
         { t: 1, v: 10 },
         { t: 5, v: 20 }, // window [0,10): mean 15
-        { t: 12, v: 100 }, // window [10,20)
+        { t: 12, v: 100 } // window [10,20)
       ])
     })
     const rows = ref.current!.getData()
@@ -90,7 +94,10 @@ describe("RealtimeLineChart — aggregate mode", () => {
       </TooltipProvider>
     )
     act(() => {
-      ref.current!.pushMany([{ t: 1, v: 5 }, { t: 2, v: 25 }])
+      ref.current!.pushMany([
+        { t: 1, v: 5 },
+        { t: 2, v: 25 }
+      ])
     })
     const row = ref.current!.getData()[0]
     expect(row.__aggLower).toBe(5)
@@ -109,9 +116,13 @@ describe("RealtimeLineChart — aggregate mode", () => {
         />
       </TooltipProvider>
     )
-    act(() => { ref.current!.push({ t: 1, v: 10 }) })
+    act(() => {
+      ref.current!.push({ t: 1, v: 10 })
+    })
     expect(ref.current!.getData().length).toBe(1)
-    act(() => { ref.current!.clear() })
+    act(() => {
+      ref.current!.clear()
+    })
     expect(ref.current!.getData().length).toBe(0)
   })
 
@@ -123,7 +134,10 @@ describe("RealtimeLineChart — aggregate mode", () => {
           ref={ref}
           timeAccessor="t"
           valueAccessor="v"
-          data={[{ t: 1, v: 10 }, { t: 5, v: 30 }]}
+          data={[
+            { t: 1, v: 10 },
+            { t: 5, v: 30 }
+          ]}
           aggregate={{ size: 10, stat: "mean" }}
         />
       </TooltipProvider>
@@ -146,10 +160,16 @@ describe("RealtimeLineChart — aggregate mode", () => {
       </TooltipProvider>
     )
     act(() => {
-      ref.current!.pushMany([{ t: 1, v: 10 }, { t: 12, v: 20 }])
+      ref.current!.pushMany([
+        { t: 1, v: 10 },
+        { t: 12, v: 20 }
+      ])
     })
     await waitFor(() => {
-      const label = container.querySelector("canvas[aria-label]")?.getAttribute("aria-label") ?? ""
+      const label =
+        container
+          .querySelector("canvas[aria-label]")
+          ?.getAttribute("aria-label") ?? ""
       expect(label).toContain("line chart")
       expect(label).toContain("1 lines")
     })

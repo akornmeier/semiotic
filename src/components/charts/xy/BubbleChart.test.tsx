@@ -15,11 +15,17 @@ describe("BubbleChart", () => {
   ]
   type BubbleDatum = (typeof sampleData)[number]
   type BubbleSizeBy = BubbleChartProps<BubbleDatum>["sizeBy"]
-  type MultiLineTooltipDatum = Parameters<ReturnType<typeof MultiLineTooltip>>[0]
+  type MultiLineTooltipDatum = Parameters<
+    ReturnType<typeof MultiLineTooltip>
+  >[0]
 
   let cleanup: () => void
-  beforeEach(() => { cleanup = setupCanvasMock() })
-  afterEach(() => { cleanup() })
+  beforeEach(() => {
+    cleanup = setupCanvasMock()
+  })
+  afterEach(() => {
+    cleanup()
+  })
 
   it("renders without crashing with minimal props", () => {
     const { container } = render(
@@ -48,14 +54,21 @@ describe("BubbleChart", () => {
       expect(() =>
         rerender(
           <TooltipProvider>
-            <BubbleChart ref={ref} data={sampleData} sizeBy="size" xAccessor="x" yAccessor="y" />
+            <BubbleChart
+              ref={ref}
+              data={sampleData}
+              sizeBy="size"
+              xAccessor="x"
+              yAccessor="y"
+            />
           </TooltipProvider>
         )
       ).not.toThrow()
       expect(ref.current?.getData()).toHaveLength(sampleData.length)
-      const hookErr = errSpy.mock.calls.some((c) =>
-        String(c[0]).includes("Rendered more hooks") ||
-        String(c[0]).includes("change in the order of Hooks")
+      const hookErr = errSpy.mock.calls.some(
+        (c) =>
+          String(c[0]).includes("Rendered more hooks") ||
+          String(c[0]).includes("change in the order of Hooks")
       )
       expect(hookErr).toBe(false)
     } finally {
@@ -91,7 +104,10 @@ describe("BubbleChart", () => {
   it("shows error when sizeBy is missing", () => {
     const { container } = render(
       <TooltipProvider>
-        <BubbleChart data={sampleData} sizeBy={undefined as unknown as BubbleSizeBy} />
+        <BubbleChart
+          data={sampleData}
+          sizeBy={undefined as unknown as BubbleSizeBy}
+        />
       </TooltipProvider>
     )
 
@@ -138,7 +154,12 @@ describe("BubbleChart", () => {
 
     const { container } = render(
       <TooltipProvider>
-        <BubbleChart data={coloredData} sizeBy="size" colorBy="category" showLegend={false} />
+        <BubbleChart
+          data={coloredData}
+          sizeBy="size"
+          colorBy="category"
+          showLegend={false}
+        />
       </TooltipProvider>
     )
 
@@ -150,10 +171,7 @@ describe("BubbleChart", () => {
   it("applies function sizeBy accessor", () => {
     const { container } = render(
       <TooltipProvider>
-        <BubbleChart
-          data={sampleData}
-          sizeBy={(d) => d.size * 2}
-        />
+        <BubbleChart data={sampleData} sizeBy={(d) => d.size * 2} />
       </TooltipProvider>
     )
 
@@ -165,11 +183,7 @@ describe("BubbleChart", () => {
   it("applies custom size range", () => {
     const { container } = render(
       <TooltipProvider>
-        <BubbleChart
-          data={sampleData}
-          sizeBy="size"
-          sizeRange={[10, 50]}
-        />
+        <BubbleChart data={sampleData} sizeBy="size" sizeRange={[10, 50]} />
       </TooltipProvider>
     )
 
@@ -181,11 +195,7 @@ describe("BubbleChart", () => {
   it("applies custom bubble opacity", () => {
     const { container } = render(
       <TooltipProvider>
-        <BubbleChart
-          data={sampleData}
-          sizeBy="size"
-          bubbleOpacity={0.8}
-        />
+        <BubbleChart data={sampleData} sizeBy="size" bubbleOpacity={0.8} />
       </TooltipProvider>
     )
 
@@ -393,7 +403,12 @@ describe("BubbleChart", () => {
     it("renders without error when colorBy is specified", () => {
       const { container } = render(
         <TooltipProvider>
-          <BubbleChart data={coloredData} sizeBy="size" colorBy="category" showLegend={false} />
+          <BubbleChart
+            data={coloredData}
+            sizeBy="size"
+            colorBy="category"
+            showLegend={false}
+          />
         </TooltipProvider>
       )
 
@@ -451,11 +466,7 @@ describe("BubbleChart", () => {
     it("adjusts margin without errors when legend configuration is present", () => {
       const { container } = render(
         <TooltipProvider>
-          <BubbleChart
-            data={coloredData}
-            sizeBy="size"
-            colorBy="category"
-          />
+          <BubbleChart data={coloredData} sizeBy="size" colorBy="category" />
         </TooltipProvider>
       )
 

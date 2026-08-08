@@ -13,15 +13,17 @@ export const GroupedBarChartCapability: ChartCapability = {
     if (!profile.primary.y) return "needs a numeric value field"
     if (!profile.primary.series) return "needs a series field to group by"
     if ((profile.seriesCount ?? 0) < 2) return "needs 2+ groups"
-    if ((profile.seriesCount ?? 0) > 6) return `${profile.seriesCount} groups is too many for grouped bars`
-    if ((profile.categoryCount ?? 0) > 25) return "too many categories for grouped bars"
+    if ((profile.seriesCount ?? 0) > 6)
+      return `${profile.seriesCount} groups is too many for grouped bars`
+    if ((profile.categoryCount ?? 0) > 25)
+      return "too many categories for grouped bars"
     return null
   },
 
   intentScores: {
     "compare-categories": 5,
     "compare-series": 4,
-    "rank": 3,
+    rank: 3
   },
 
   buildProps: (profile) => ({
@@ -29,6 +31,6 @@ export const GroupedBarChartCapability: ChartCapability = {
     categoryAccessor: profile.primary.category,
     valueAccessor: profile.primary.y,
     groupBy: profile.primary.series,
-    colorBy: profile.primary.series,
-  }),
+    colorBy: profile.primary.series
+  })
 }

@@ -7,10 +7,7 @@
 import type { Datum } from "../charts/shared/datumTypes"
 import type { BandConfig, StreamChartType, Style } from "./types"
 import type { ResolvedRibbon } from "./xySceneBuilders/ribbonScene"
-import {
-  resolveAccessor,
-  type CoercibleNumber
-} from "./accessorUtils"
+import { resolveAccessor, type CoercibleNumber } from "./accessorUtils"
 
 /**
  * Minimal config surface required to resolve envelope ribbons.
@@ -105,17 +102,11 @@ export function resolveRibbons(config: RibbonResolveConfig): ResolvedRibbon[] {
       ribbons.push({
         kind: "band",
         getTop: resolveRibbonValueAccessor(
-          b.y1Accessor as
-            | string
-            | ((d: Datum) => CoercibleNumber)
-            | undefined,
+          b.y1Accessor as string | ((d: Datum) => CoercibleNumber) | undefined,
           "y1"
         ),
         getBottom: resolveRibbonValueAccessor(
-          b.y0Accessor as
-            | string
-            | ((d: Datum) => CoercibleNumber)
-            | undefined,
+          b.y0Accessor as string | ((d: Datum) => CoercibleNumber) | undefined,
           "y0"
         ),
         style: b.style as

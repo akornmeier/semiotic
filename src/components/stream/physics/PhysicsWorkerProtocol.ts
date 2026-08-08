@@ -8,9 +8,7 @@ import type {
   PhysicsSensorObservationConfig,
   PhysicsSpawnPacingOptions
 } from "./PhysicsPipelineStore"
-import type {
-  PhysicsSedimentBinSnapshot,
-} from "./PhysicsSediment"
+import type { PhysicsSedimentBinSnapshot } from "./PhysicsSediment"
 
 export type PhysicsExecution = "auto" | "worker" | "sync"
 

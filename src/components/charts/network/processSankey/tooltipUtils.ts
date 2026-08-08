@@ -22,7 +22,9 @@ export interface MassHistoryRowMarked extends MassHistoryRow {
  * same-time pre/post sample collapse is preserved here. Returns an
  * empty array when `data` has no samples (or is undefined).
  */
-export function massHistoryRows(data: ProcessSankeyNodeData | undefined): MassHistoryRow[] {
+export function massHistoryRows(
+  data: ProcessSankeyNodeData | undefined
+): MassHistoryRow[] {
   if (!data) return []
   const seen = new Set<string>()
   const rows: MassHistoryRow[] = []
@@ -72,7 +74,7 @@ export function pickMassQuantiles(
     { ...sorted[Math.floor(lastIdx * 0.25)], mark: "q25" },
     { ...sorted[Math.floor(lastIdx * 0.5)], mark: "median" },
     { ...sorted[Math.floor(lastIdx * 0.75)], mark: "q75" },
-    { ...sorted[lastIdx], mark: "max" },
+    { ...sorted[lastIdx], mark: "max" }
   ]
   const seenT = new Set<number>()
   const dedup: MassHistoryRowMarked[] = []

@@ -70,7 +70,9 @@ export interface StreamStatusOptions {
   pollIntervalMs?: number
 }
 
-export interface StreamStatusResult<THandle extends RealtimeFrameHandle = RealtimeFrameHandle> {
+export interface StreamStatusResult<
+  THandle extends RealtimeFrameHandle = RealtimeFrameHandle
+> {
   /** Ref to pass to the chart's `ref` prop. The hook intercepts
    *  push/pushMany calls on this ref so it can timestamp them. */
   ref: React.MutableRefObject<THandle | null>
@@ -84,9 +86,9 @@ export interface StreamStatusResult<THandle extends RealtimeFrameHandle = Realti
 /**
  * Track ingest activity on a push-API chart and expose status.
  */
-export function useStreamStatus<THandle extends RealtimeFrameHandle = RealtimeFrameHandle>(
-  options: StreamStatusOptions = {},
-): StreamStatusResult<THandle> {
+export function useStreamStatus<
+  THandle extends RealtimeFrameHandle = RealtimeFrameHandle
+>(options: StreamStatusOptions = {}): StreamStatusResult<THandle> {
   const { staleThresholdMs = 5000, pollIntervalMs = 1000 } = options
 
   const lastPushRef = useRef<number | null>(null)
@@ -94,7 +96,8 @@ export function useStreamStatus<THandle extends RealtimeFrameHandle = RealtimeFr
   const [lastPushTime, setLastPushTime] = useState<number | null>(null)
 
   const markPushed = useCallback(() => {
-    const now = typeof performance !== "undefined" ? performance.now() : Date.now()
+    const now =
+      typeof performance !== "undefined" ? performance.now() : Date.now()
     lastPushRef.current = now
     setLastPushTime(now)
     // Transition straight to active; the poll timer downgrades to
@@ -117,7 +120,7 @@ export function useStreamStatus<THandle extends RealtimeFrameHandle = RealtimeFr
     const obj = {
       _frame: null as THandle | null,
       _origPush: null as ((d: Datum) => unknown) | null,
-      _origPushMany: null as ((ds: Datum[]) => unknown) | null,
+      _origPushMany: null as ((ds: Datum[]) => unknown) | null
     }
     return {
       get current(): THandle | null {
@@ -131,8 +134,11 @@ export function useStreamStatus<THandle extends RealtimeFrameHandle = RealtimeFr
         const prev = obj._frame
         if (prev && prev !== handle && obj._origPush && obj._origPushMany) {
           ;(prev as { push: (d: Datum) => unknown }).push = obj._origPush
-          ;(prev as { pushMany: (ds: Datum[]) => unknown }).pushMany = obj._origPushMany
-          delete (prev as { [WRAPPED_BY_STREAM_STATUS]?: true })[WRAPPED_BY_STREAM_STATUS]
+          ;(prev as { pushMany: (ds: Datum[]) => unknown }).pushMany =
+            obj._origPushMany
+          delete (prev as { [WRAPPED_BY_STREAM_STATUS]?: true })[
+            WRAPPED_BY_STREAM_STATUS
+          ]
         }
         obj._frame = handle
         if (!handle) {
@@ -166,11 +172,13 @@ export function useStreamStatus<THandle extends RealtimeFrameHandle = RealtimeFr
           markPushed()
           return boundPush(d)
         }
-        ;(handle as { pushMany: (ds: Datum[]) => unknown }).pushMany = (ds: Datum[]) => {
+        ;(handle as { pushMany: (ds: Datum[]) => unknown }).pushMany = (
+          ds: Datum[]
+        ) => {
           if (ds && ds.length > 0) markPushed()
           return boundPushMany(ds)
         }
-      },
+      }
     } as React.MutableRefObject<THandle | null>
   }, [markPushed])
 
@@ -180,7 +188,8 @@ export function useStreamStatus<THandle extends RealtimeFrameHandle = RealtimeFr
     const id = setInterval(() => {
       const last = lastPushRef.current
       if (last == null) return
-      const now = typeof performance !== "undefined" ? performance.now() : Date.now()
+      const now =
+        typeof performance !== "undefined" ? performance.now() : Date.now()
       const isStale = now - last > staleThresholdMs
       setStatus((prev) => {
         const next: StreamStatus = isStale ? "stale" : "active"

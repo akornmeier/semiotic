@@ -12,7 +12,7 @@ export type {
   BalancedSnapshotFlow,
   BalancedSnapshotsResult,
   BalanceSnapshotsToFlowsOptions,
-  SnapshotResidual,
+  SnapshotResidual
 } from "./recipes/balanceSnapshotsToFlows"
 // unitize: the pictogram/tally allocator — value → repeated unit signs with a
 // fractional final sign (allocateCells divides fixed cells; unitize counts).
@@ -29,7 +29,7 @@ export type {
   RangeUnitSign,
   UnitizeOptions,
   UnitizeResult,
-  UnitizeRangeResult,
+  UnitizeRangeResult
 } from "./recipes/unitize"
 export {
   generateTokens,
@@ -37,7 +37,7 @@ export {
   normalizeTokenEncoding,
   diagnoseTokenEncoding,
   suggestTokenEncoding,
-  tokenTaskIntentToCapabilityIntents,
+  tokenTaskIntentToCapabilityIntents
 } from "./recipes/tokenEncoding"
 export type {
   TokenType,
@@ -57,7 +57,7 @@ export type {
   TokenGridOptions,
   PositionedToken,
   TokenEncodingSuggestion,
-  SuggestTokenEncodingInput,
+  SuggestTokenEncodingInput
 } from "./recipes/tokenEncoding"
 export { tokenLayer } from "./recipes/tokenLayer"
 export type {
@@ -66,9 +66,14 @@ export type {
   TokenLayerResult,
   TokenLayerInput,
   TokenLayerValue,
-  TokenPosition,
+  TokenPosition
 } from "./recipes/tokenLayer"
-export type { WaffleConfig, CellWeight, AllocatedCells, AllocateCellsOptions } from "./recipes/waffle"
+export type {
+  WaffleConfig,
+  CellWeight,
+  AllocatedCells,
+  AllocateCellsOptions
+} from "./recipes/waffle"
 
 export { calendarLayout } from "./recipes/calendar"
 export type { CalendarConfig } from "./recipes/calendar"
@@ -76,21 +81,21 @@ export type { CalendarConfig } from "./recipes/calendar"
 export {
   isometricLandmarkLayout,
   selectIsometricLandmarks,
-  DEFAULT_ISOMETRIC_SPRITE_SIZES,
+  DEFAULT_ISOMETRIC_SPRITE_SIZES
 } from "./recipes/isometricLandmarks"
 export type {
   IsometricLandmarkConfig,
   IsometricLandmarkTile,
   IsometricTerrainCell,
   IsometricTerrainKind,
-  LandmarkKind,
+  LandmarkKind
 } from "./recipes/isometricLandmarks"
 
 // Geographic tables/cartograms — explicit tile-grid placement or automatic
 // centroid gridification, rendered as native Geo scene nodes.
 export {
   geographicGridLayout,
-  gridifyGeographicPoints,
+  gridifyGeographicPoints
 } from "./recipes/geographicGrid"
 export type {
   GeographicGridConfig,
@@ -98,21 +103,21 @@ export type {
   GeographicGridShape,
   GeographicGridSource,
   GridifiedGeographicPoint,
-  GridifyGeographicPointsOptions,
+  GridifyGeographicPointsOptions
 } from "./recipes/geographicGrid"
 
 // Geographic dot fields — sample a projected polygon mask onto a regular
 // screen-space lattice while retaining native Geo scene primitives.
 export {
   geographicDotGridLayout,
-  sampleGeographicDotGrid,
+  sampleGeographicDotGrid
 } from "./recipes/geographicDotGrid"
 export type {
   GeographicDotGridAccessor,
   GeographicDotGridConfig,
   GeographicDotGridDatum,
   GeographicDotGridSampleOptions,
-  GeographicDotGridShape,
+  GeographicDotGridShape
 } from "./recipes/geographicDotGrid"
 
 // ── Network recipes (use with StreamNetworkFrame's customNetworkLayout) ──
@@ -123,17 +128,24 @@ export { dagreLayout } from "./recipes/dagre"
 export type { DagreConfig } from "./recipes/dagre"
 
 export { lineageDagLayout } from "./recipes/lineageDag"
-export type { LineageDagConfig, LineageLod, LineageStoreSlot } from "./recipes/lineageDag"
+export type {
+  LineageDagConfig,
+  LineageLod,
+  LineageStoreSlot
+} from "./recipes/lineageDag"
 
 export { mermaidDagLayout } from "./recipes/mermaidDag"
 export type { MermaidDagConfig } from "./recipes/mermaidDag"
 
-export { netEnsembleLayout, analyzeNetEnsemble } from "./recipes/netEnsembleLayout"
+export {
+  netEnsembleLayout,
+  analyzeNetEnsemble
+} from "./recipes/netEnsembleLayout"
 export type {
   NetEnsembleConfig,
   NetEnsembleAnalysis,
   NetEnsembleComponent,
-  NetEnsembleMotif,
+  NetEnsembleMotif
 } from "./recipes/netEnsembleLayout"
 
 export { packedClusterMatrix } from "./recipes/packedClusterMatrix"
@@ -160,14 +172,18 @@ export type {
   AutoPlaceAnnotationsConfig,
   AnnotationCohesion,
   AnnotationAudience,
-  AnnotationMobileConfig,
+  AnnotationMobileConfig
 } from "./recipes/annotationLayout"
 
-export { annotationDensity, annotationBudget, DEFAULT_AREA_PER_ANNOTATION } from "./recipes/annotationDensity"
+export {
+  annotationDensity,
+  annotationBudget,
+  DEFAULT_AREA_PER_ANNOTATION
+} from "./recipes/annotationDensity"
 export type {
   AnnotationDensityConfig,
   AnnotationDensityOptions,
-  AnnotationDensityResult,
+  AnnotationDensityResult
 } from "./recipes/annotationDensity"
 
 // Grid observatory math — fuel stack long-form, demand/forecast pairs, reserve
@@ -185,7 +201,7 @@ export {
   gridEventAnnotations,
   tightestHours,
   formatMw,
-  formatReservePct,
+  formatReservePct
 } from "./recipes/gridObservatory"
 export type {
   GridFuelKey,
@@ -195,26 +211,33 @@ export type {
   FuelStackRow,
   DemandForecastRow,
   OperatingPointSummary,
-  GridEventWindow,
+  GridEventWindow
 } from "./recipes/gridObservatory"
 
 export { intervalLanesLayout } from "./recipes/intervalLanes"
 export type { IntervalLanesConfig } from "./recipes/intervalLanes"
 
-export { axisFixedForceLayout, axisFixedForcePositions, rectCollide } from "./recipes/axisFixedForce"
+export {
+  axisFixedForceLayout,
+  axisFixedForcePositions,
+  rectCollide
+} from "./recipes/axisFixedForce"
 export type {
   AxisFixedForceConfig,
   AxisFixedForceResult,
   PositionedNode,
   CollisionBox,
-  RectCollideOptions,
+  RectCollideOptions
 } from "./recipes/axisFixedForce"
 
-export { wordTrailsLayout, wordTrailsProgressiveReveal } from "./recipes/wordTrails"
+export {
+  wordTrailsLayout,
+  wordTrailsProgressiveReveal
+} from "./recipes/wordTrails"
 export type {
   WordTrailsConfig,
   WordTrailsProgressiveRevealOptions,
-  WordTrailsWordInfo,
+  WordTrailsWordInfo
 } from "./recipes/wordTrails"
 
 // ── Custom-chart authoring kit ───────────────────────────────────────────
@@ -229,7 +252,7 @@ export {
   networkHitTarget,
   geoHitTarget,
   geoAreaHitTarget,
-  DEFAULT_HIT_RADIUS,
+  DEFAULT_HIT_RADIUS
 } from "./stream/hitTarget"
 export type {
   GeoAreaHitTargetProps,
@@ -239,7 +262,7 @@ export type {
   NetworkHitTargetCircleProps,
   NetworkHitTargetRectProps,
   NetworkLineEdgeHitTargetProps,
-  NetworkPathEdgeHitTargetProps,
+  NetworkPathEdgeHitTargetProps
 } from "./stream/hitTarget"
 
 // Run-length encoding — collapse a per-step categorical/boolean series into
@@ -249,7 +272,12 @@ export type { Run, RunOptions } from "./recipes/runs"
 
 // Cyclical (wrap-around) interval math for any periodic axis (day-of-year,
 // hour-of-day, compass bearing) — the math a radial/circular brush re-derives.
-export { wrapValue, shortestArcDelta, cyclicRangeContains, selectCyclicRange } from "./recipes/cyclical"
+export {
+  wrapValue,
+  shortestArcDelta,
+  cyclicRangeContains,
+  selectCyclicRange
+} from "./recipes/cyclical"
 
 // Deterministic one-dimensional ordering, separation, and silhouette packing
 // shared by band/lane layouts (including ProcessSankey).
@@ -259,14 +287,14 @@ export {
   orderByBarycenter,
   refineByAdjacentSwaps,
   orderExactSmall,
-  countPairwiseCrossings,
+  countPairwiseCrossings
 } from "./recipes/layout1d"
 export type {
   MinGapPlacementOptions,
   SilhouetteSample,
   PackedBands,
   WeightedOrderRelation,
-  GuardedOrderOptions,
+  GuardedOrderOptions
 } from "./recipes/layout1d"
 
 // Interval (Gantt/timeline) packing + temporal density.
@@ -276,7 +304,7 @@ export type {
   PackIntervalsResult,
   PackIntervalsOptions,
   ActiveCount,
-  ActiveCountOptions,
+  ActiveCountOptions
 } from "./recipes/intervals"
 
 // Sequence diagram kit — linear spines, span-arc packing, shared-edge partition
@@ -289,7 +317,7 @@ export {
   scaleArcBand,
   spanArcPath,
   spanArcPeakY,
-  partitionSharedEdges,
+  partitionSharedEdges
 } from "./recipes/sequenceLayout"
 export type {
   SequenceItem,
@@ -304,12 +332,24 @@ export type {
   ScaleArcBandOptions,
   ScaleArcBandResult,
   SpanArcPathOptions,
-  EdgeKeyFn,
+  EdgeKeyFn
 } from "./recipes/sequenceLayout"
 
 // Radial coordinate kit — angle ⟂ radius primitives for bespoke radial charts.
-export { polarToXY, xyToAngle, angleScale, radiusScale, ringArcPath, TAU } from "./recipes/radialCoords"
-export type { Point, PolarOptions, AngleScaleOptions, RingArcOptions } from "./recipes/radialCoords"
+export {
+  polarToXY,
+  xyToAngle,
+  angleScale,
+  radiusScale,
+  ringArcPath,
+  TAU
+} from "./recipes/radialCoords"
+export type {
+  Point,
+  PolarOptions,
+  AngleScaleOptions,
+  RingArcOptions
+} from "./recipes/radialCoords"
 
 // Edge-router kit — SVG-path builders for custom-network edges, plus cubic
 // Bézier evaluation (sample a point/tangent along a curve to place marks).
@@ -320,7 +360,7 @@ export {
   fanOutBend,
   cubicPoint,
   cubicTangent,
-  cubicPath,
+  cubicPath
 } from "./recipes/edgeRouter"
 export type {
   CenteredBox,
@@ -328,7 +368,7 @@ export type {
   CurvedEdgeOptions,
   BoxEdgeAnchorOptions,
   FanOutBendOptions,
-  CubicCurve,
+  CubicCurve
 } from "./recipes/edgeRouter"
 
 // 2D vector kit — point add/subtract/scale/magnitude/normalize for any custom
@@ -338,7 +378,7 @@ export {
   subtractPoints,
   scalePoint,
   pointMagnitude,
-  normalizePoint,
+  normalizePoint
 } from "./recipes/vector"
 
 // Unwrap the raw user datum from a frame node / observation wrapper.
@@ -348,18 +388,18 @@ export { unwrapDatum } from "./recipes/recipeUtils"
 export type {
   CustomLayout,
   LayoutContext,
-  LayoutResult,
+  LayoutResult
 } from "./stream/customLayout"
 export type {
   NetworkCustomLayout,
   NetworkLayoutContext,
   NetworkLayoutResult,
-  NetworkHtmlMark,
+  NetworkHtmlMark
 } from "./stream/networkCustomLayout"
 export type {
   OrdinalCustomLayout,
   OrdinalLayoutContext,
-  OrdinalLayoutResult,
+  OrdinalLayoutResult
 } from "./stream/ordinalCustomLayout"
 export type {
   CustomLayoutFailureDiagnostic,
@@ -370,11 +410,26 @@ export type {
 // Glyph + color helpers for multi-channel custom layouts (and matching legends).
 export { shade, makeShade, readField, groupBy } from "./recipes/recipeUtils"
 // Interaction + caching helpers shared by custom-layout recipes.
-export { dimFor, matchesHighlight, signatureKey, LayoutCache } from "./recipes/recipeUtils"
+export {
+  dimFor,
+  matchesHighlight,
+  signatureKey,
+  LayoutCache
+} from "./recipes/recipeUtils"
 // Small numeric/color utilities every hand-built layout re-declares.
-export { clamp, mean, nonNegativeFinite, withAlpha } from "./recipes/recipeUtils"
+export {
+  clamp,
+  mean,
+  nonNegativeFinite,
+  withAlpha
+} from "./recipes/recipeUtils"
 export type { DimOptions, HighlightMatch } from "./recipes/recipeUtils"
-export { symbolPathString, symbolRadius, symbolExtent, SYMBOL_SEQUENCE } from "./stream/symbolPath"
+export {
+  symbolPathString,
+  symbolRadius,
+  symbolExtent,
+  SYMBOL_SEQUENCE
+} from "./stream/symbolPath"
 export type { NetworkSymbolName } from "./stream/symbolPath"
 // Composite pictograms — the `glyph` scene node's definition format plus the
 // placement/extent math a layout needs to stack, pack, or label them. Pair
@@ -384,7 +439,7 @@ export {
   glyphExtent,
   glyphFractionClipRect,
   DEFAULT_GLYPH_VIEWBOX,
-  DEFAULT_GLYPH_ANCHOR,
+  DEFAULT_GLYPH_ANCHOR
 } from "./stream/glyphDef"
 export type { GlyphDef, GlyphPart, GlyphPlacement } from "./stream/glyphDef"
 export {
@@ -397,7 +452,7 @@ export {
   isotypeBusGlyph,
   isotypePersonPath,
   isotypePersonGlyph,
-  isotypeNetworkGlyphs,
+  isotypeNetworkGlyphs
 } from "./recipes/isotypeGlyphs"
 
 // Recipe chrome kit — group enclosures, band labels, and mark callouts that
@@ -409,7 +464,7 @@ export {
   bandLabel,
   markCallout,
   linearAxis,
-  hatchFill,
+  hatchFill
 } from "./recipes/recipeChrome"
 export type {
   RoundedEnclosureProps,
@@ -420,23 +475,27 @@ export type {
   CalloutConnector,
   LinearAxisProps,
   AxisOrient,
-  HatchFillOptions,
+  HatchFillOptions
 } from "./recipes/recipeChrome"
 
 // Legend builder — the LegendGroup[] a custom layout passes through frameProps.legend.
 export { legendGroupsFrom, legendSwatches } from "./recipes/recipeLegend"
-export type { LegendGroupsInput, LegendSwatch, LegendSwatchesProps } from "./recipes/recipeLegend"
+export type {
+  LegendGroupsInput,
+  LegendSwatch,
+  LegendSwatchesProps
+} from "./recipes/recipeLegend"
 
 // Selection channel selection API is exported from the React split entry.
 
 export {
   buildTooltipEntries,
   extractTooltipDatum,
-  formatTooltipValue,
+  formatTooltipValue
 } from "./recipes/customTooltip"
 export type {
   CustomTooltipEntry,
-  CustomTooltipEntryOptions,
+  CustomTooltipEntryOptions
 } from "./recipes/customTooltip"
 
 // ── Network analysis (pure graph algorithms: pathfinding, centrality, ego,
@@ -451,13 +510,13 @@ export {
   closeness,
   clustering,
   normalizeScores,
-  proximityProblem,
+  proximityProblem
 } from "./recipes/networkAnalysis"
 export type {
   GraphNode,
   GraphEdge,
   ProximityProblemOptions,
-  ProximityProblemResult,
+  ProximityProblemResult
 } from "./recipes/networkAnalysis"
 
 // ── Seeded, deterministic force layout for NetworkCustomChart. ──
@@ -506,7 +565,7 @@ export {
   sedimentBake,
   spawnFromTokens,
   stageTargetInVolume,
-  updateProcessJourney,
+  updateProcessJourney
 } from "./recipes/physics"
 export type {
   ArrivalReplayOptions,
@@ -587,7 +646,7 @@ export type {
   RegionCountMap,
   SedimentBakeOptions,
   SedimentBakeResult,
-  SpawnFromTokensOptions,
+  SpawnFromTokensOptions
 } from "./recipes/physics"
 
 // ── Static network layouts (arc diagram / adjacency matrix / circular). ──
@@ -596,19 +655,17 @@ export {
   arcLayout,
   arcPath,
   circularLayout,
-  adjacencyMatrix,
+  adjacencyMatrix
 } from "./recipes/networkLayouts"
 export type {
   ArcLayoutOptions,
   CircularLayoutOptions,
   MatrixCell,
   AdjacencyMatrix,
-  AdjacencyMatrixOptions,
+  AdjacencyMatrixOptions
 } from "./recipes/networkLayouts"
 
-export {
-  mobileAnnotationStrategy
-} from "./recipes/mobileAnnotationStrategy"
+export { mobileAnnotationStrategy } from "./recipes/mobileAnnotationStrategy"
 export type {
   MobileAnnotationCalloutItem,
   MobileAnnotationStrategyConfig,
@@ -633,5 +690,5 @@ export type {
 } from "./recipes/mobileChartFamilyRecipes"
 export {
   mobileBrushAlternatives,
-  type MobileBrushAlternativeOptions,
+  type MobileBrushAlternativeOptions
 } from "./recipes/mobileChartFamilyRecipes"

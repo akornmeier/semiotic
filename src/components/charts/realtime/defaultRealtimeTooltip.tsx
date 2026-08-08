@@ -27,11 +27,12 @@ const tooltipStyle: React.CSSProperties = {
   padding: "6px 10px",
   borderRadius: "var(--semiotic-tooltip-radius, 4px)",
   fontSize: "var(--semiotic-tooltip-font-size, 12px)",
-  fontFamily: "var(--semiotic-tick-font-family, var(--semiotic-font-family, sans-serif))",
+  fontFamily:
+    "var(--semiotic-tick-font-family, var(--semiotic-font-family, sans-serif))",
   boxShadow: "var(--semiotic-tooltip-shadow, 0 2px 8px rgba(0, 0, 0, 0.25))",
   lineHeight: 1.4,
   pointerEvents: "none",
-  whiteSpace: "nowrap",
+  whiteSpace: "nowrap"
 }
 
 const labelStyle: React.CSSProperties = { opacity: 0.7, marginRight: 4 }
@@ -52,11 +53,13 @@ interface DefaultRealtimeTooltipOptions<TDatum extends Datum = Datum> {
 function readField<TDatum extends Datum>(
   datum: TDatum | null | undefined,
   accessor: ChartAccessor<TDatum, number> | undefined,
-  fallback: string,
+  fallback: string
 ): unknown {
   if (datum == null) return undefined
   if (typeof accessor === "function") return accessor(datum)
-  const key = (typeof accessor === "string" ? accessor : fallback) as keyof TDatum
+  const key = (
+    typeof accessor === "string" ? accessor : fallback
+  ) as keyof TDatum
   return datum[key]
 }
 
@@ -75,7 +78,7 @@ function format(v: unknown): string {
  * function compatible with `tooltipContent: (d: HoverData) => ReactNode`.
  */
 export function buildDefaultRealtimeTooltip<TDatum extends Datum = Datum>(
-  options: DefaultRealtimeTooltipOptions<TDatum> = {},
+  options: DefaultRealtimeTooltipOptions<TDatum> = {}
 ): (d: HoverData) => ReactNode {
   const { timeAccessor, valueAccessor, xLabel = "x", yLabel = "y" } = options
   return (d: HoverData) => {
@@ -84,8 +87,14 @@ export function buildDefaultRealtimeTooltip<TDatum extends Datum = Datum>(
     const y = readField(datum, valueAccessor, "value")
     return (
       <div className="semiotic-tooltip" style={tooltipStyle}>
-        <div><span style={labelStyle}>{xLabel}:</span>{format(x)}</div>
-        <div><span style={labelStyle}>{yLabel}:</span>{format(y)}</div>
+        <div>
+          <span style={labelStyle}>{xLabel}:</span>
+          {format(x)}
+        </div>
+        <div>
+          <span style={labelStyle}>{yLabel}:</span>
+          {format(y)}
+        </div>
       </div>
     )
   }
@@ -112,24 +121,37 @@ export function buildDefaultRealtimeTooltip<TDatum extends Datum = Datum>(
  * scene builder).
  */
 export function buildWaterfallTooltip<TDatum extends Datum = Datum>(
-  options: DefaultRealtimeTooltipOptions<TDatum> = {},
+  options: DefaultRealtimeTooltipOptions<TDatum> = {}
 ): (d: HoverData) => ReactNode {
   const { timeAccessor, valueAccessor } = options
   return (d: HoverData) => {
-    const datum = (d?.data ?? null) as (TDatum & { delta?: number; cumEnd?: number; baseline?: number }) | null
+    const datum = (d?.data ?? null) as
+      | (TDatum & { delta?: number; cumEnd?: number; baseline?: number })
+      | null
     const x = readField(datum, timeAccessor, "time")
     const delta = datum?.delta ?? readField(datum, valueAccessor, "value")
     const cumEnd = datum?.cumEnd
     const deltaStr =
       typeof delta === "number"
-        ? (delta >= 0 ? `+${format(delta)}` : format(delta))
+        ? delta >= 0
+          ? `+${format(delta)}`
+          : format(delta)
         : format(delta)
     return (
       <div className="semiotic-tooltip" style={tooltipStyle}>
-        <div><span style={labelStyle}>x:</span>{format(x)}</div>
-        <div><span style={labelStyle}>Δ:</span>{deltaStr}</div>
+        <div>
+          <span style={labelStyle}>x:</span>
+          {format(x)}
+        </div>
+        <div>
+          <span style={labelStyle}>Δ:</span>
+          {deltaStr}
+        </div>
         {cumEnd != null && (
-          <div><span style={labelStyle}>total:</span>{format(cumEnd)}</div>
+          <div>
+            <span style={labelStyle}>total:</span>
+            {format(cumEnd)}
+          </div>
         )}
       </div>
     )
@@ -155,14 +177,19 @@ export function buildWaterfallTooltip<TDatum extends Datum = Datum>(
  * that bypasses the bin scene.
  */
 export function buildHistogramTooltip<TDatum extends Datum = Datum>(
-  options: DefaultRealtimeTooltipOptions<TDatum> = {},
+  options: DefaultRealtimeTooltipOptions<TDatum> = {}
 ): (d: HoverData) => ReactNode {
   const { timeAccessor, valueAccessor } = options
   return (d: HoverData) => {
-    const datum = (d?.data ?? null) as (TDatum & {
-      binStart?: number; binEnd?: number; total?: number;
-      category?: string; categoryValue?: number;
-    }) | null
+    const datum = (d?.data ?? null) as
+      | (TDatum & {
+          binStart?: number
+          binEnd?: number
+          total?: number
+          category?: string
+          categoryValue?: number
+        })
+      | null
     const hasBin = datum?.binStart != null && datum?.binEnd != null
     if (!hasBin) {
       // Static-data / non-streaming fallback — use the canonical x/y shape.
@@ -170,19 +197,34 @@ export function buildHistogramTooltip<TDatum extends Datum = Datum>(
       const y = readField(datum, valueAccessor, "value")
       return (
         <div className="semiotic-tooltip" style={tooltipStyle}>
-          <div><span style={labelStyle}>x:</span>{format(x)}</div>
-          <div><span style={labelStyle}>y:</span>{format(y)}</div>
+          <div>
+            <span style={labelStyle}>x:</span>
+            {format(x)}
+          </div>
+          <div>
+            <span style={labelStyle}>y:</span>
+            {format(y)}
+          </div>
         </div>
       )
     }
     return (
       <div className="semiotic-tooltip" style={tooltipStyle}>
-        <div><span style={labelStyle}>range:</span>{format(datum!.binStart)}–{format(datum!.binEnd)}</div>
+        <div>
+          <span style={labelStyle}>range:</span>
+          {format(datum!.binStart)}–{format(datum!.binEnd)}
+        </div>
         {datum!.total != null && (
-          <div><span style={labelStyle}>count:</span>{format(datum!.total)}</div>
+          <div>
+            <span style={labelStyle}>count:</span>
+            {format(datum!.total)}
+          </div>
         )}
         {datum!.category != null && (
-          <div><span style={labelStyle}>category:</span>{format(datum!.category)}</div>
+          <div>
+            <span style={labelStyle}>category:</span>
+            {format(datum!.category)}
+          </div>
         )}
       </div>
     )
@@ -213,16 +255,22 @@ export function buildHistogramTooltip<TDatum extends Datum = Datum>(
  * only appear when the matching field is present on the datum.
  */
 export function buildHeatmapTooltip<TDatum extends Datum = Datum>(
-  options: DefaultRealtimeTooltipOptions<TDatum> = {},
+  options: DefaultRealtimeTooltipOptions<TDatum> = {}
 ): (d: HoverData) => ReactNode {
   const { timeAccessor, valueAccessor, xLabel = "x", yLabel = "y" } = options
   return (d: HoverData) => {
-    const datum = (d?.data ?? null) as (TDatum & {
-      xi?: number; yi?: number;
-      value?: number; count?: number; sum?: number;
-      xCenter?: number; yCenter?: number;
-      agg?: "count" | "sum" | "mean";
-    }) | null
+    const datum = (d?.data ?? null) as
+      | (TDatum & {
+          xi?: number
+          yi?: number
+          value?: number
+          count?: number
+          sum?: number
+          xCenter?: number
+          yCenter?: number
+          agg?: "count" | "sum" | "mean"
+        })
+      | null
     // Prefer the bin's data-space center; fall back to user accessors
     // for non-streaming or custom-emitted heatcells.
     const x = datum?.xCenter ?? readField(datum, timeAccessor, "time")
@@ -238,16 +286,31 @@ export function buildHeatmapTooltip<TDatum extends Datum = Datum>(
     const agg = datum?.agg ?? "count"
     return (
       <div className="semiotic-tooltip" style={tooltipStyle}>
-        <div><span style={labelStyle}>{xLabel}:</span>{format(x)}</div>
-        <div><span style={labelStyle}>{yLabel}:</span>{format(y)}</div>
+        <div>
+          <span style={labelStyle}>{xLabel}:</span>
+          {format(x)}
+        </div>
+        <div>
+          <span style={labelStyle}>{yLabel}:</span>
+          {format(y)}
+        </div>
         {count != null && (
-          <div><span style={labelStyle}>count:</span>{format(count)}</div>
+          <div>
+            <span style={labelStyle}>count:</span>
+            {format(count)}
+          </div>
         )}
         {agg === "sum" && sum != null && (
-          <div><span style={labelStyle}>sum:</span>{format(sum)}</div>
+          <div>
+            <span style={labelStyle}>sum:</span>
+            {format(sum)}
+          </div>
         )}
         {agg === "mean" && mean != null && (
-          <div><span style={labelStyle}>mean:</span>{format(mean)}</div>
+          <div>
+            <span style={labelStyle}>mean:</span>
+            {format(mean)}
+          </div>
         )}
       </div>
     )

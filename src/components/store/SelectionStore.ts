@@ -67,7 +67,11 @@ export function buildPredicate(
 
   for (const [clientId, clause] of selection.clauses) {
     // In crossfilter mode, exclude the requesting client's own clause
-    if (selection.resolution === "crossfilter" && clientId === requestingClientId) continue
+    if (
+      selection.resolution === "crossfilter" &&
+      clientId === requestingClientId
+    )
+      continue
     clausePredicates.push(buildClausePredicate(clause))
   }
 
@@ -92,7 +96,10 @@ function ensureSelection(
   return sel
 }
 
-function fieldSelectionsAreEqual(a: FieldSelection, b: FieldSelection): boolean {
+function fieldSelectionsAreEqual(
+  a: FieldSelection,
+  b: FieldSelection
+): boolean {
   if (a.type !== b.type) return false
   if (a.type === "interval" && b.type === "interval") {
     return a.range[0] === b.range[0] && a.range[1] === b.range[1]
@@ -113,7 +120,10 @@ function clausesAreEqual(a: SelectionClause, b: SelectionClause): boolean {
   if (aFields.length !== countObjectKeys(b.fields)) return false
   for (const [field, selection] of aFields) {
     const otherSelection = b.fields[field]
-    if (!otherSelection || !fieldSelectionsAreEqual(selection, otherSelection)) {
+    if (
+      !otherSelection ||
+      !fieldSelectionsAreEqual(selection, otherSelection)
+    ) {
       return false
     }
   }
@@ -128,8 +138,8 @@ function countObjectKeys(value: object): number {
   return count
 }
 
-export const [SelectionProvider, useSelectionSelector] = createStore<SelectionStoreState>(
-  (set) => ({
+export const [SelectionProvider, useSelectionSelector] =
+  createStore<SelectionStoreState>((set) => ({
     selections: new Map<string, Selection>(),
 
     setClause(selectionName: string, clause: SelectionClause) {
@@ -178,5 +188,4 @@ export const [SelectionProvider, useSelectionSelector] = createStore<SelectionSt
         return { selections }
       })
     }
-  })
-)
+  }))

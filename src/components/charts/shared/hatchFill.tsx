@@ -73,7 +73,7 @@ export function hatchFillKey(h: HatchFill): string {
     h.lineWidth ?? 1.5,
     h.spacing ?? 6,
     h.angle ?? 45,
-    h.lineOpacity ?? 1,
+    h.lineOpacity ?? 1
   ].join("|")
 }
 
@@ -109,7 +109,7 @@ export function clearHatchCanvasPatternCacheForTests(): void {
  */
 export function resolveHatchCanvasPattern(
   h: HatchFill,
-  ctx: CanvasRenderingContext2D,
+  ctx: CanvasRenderingContext2D
 ): CanvasPattern | null {
   // CSS custom properties cannot be used as fillStyle on an offscreen tile —
   // the browser treats invalid paint as black. Resolve against the live canvas
@@ -117,9 +117,10 @@ export function resolveHatchCanvasPattern(
   // still re-bake.
   const backgroundRaw = h.background ?? "transparent"
   const strokeRaw = h.stroke ?? "#000"
-  const background = backgroundRaw === "transparent" || backgroundRaw === "none"
-    ? backgroundRaw
-    : (resolveCSSColor(ctx, backgroundRaw) || backgroundRaw)
+  const background =
+    backgroundRaw === "transparent" || backgroundRaw === "none"
+      ? backgroundRaw
+      : resolveCSSColor(ctx, backgroundRaw) || backgroundRaw
   const stroke = resolveCSSColor(ctx, strokeRaw) || strokeRaw || "#000"
 
   const dpr = typeof window !== "undefined" ? window.devicePixelRatio || 1 : 1
@@ -132,9 +133,9 @@ export function resolveHatchCanvasPattern(
       stroke,
       lineWidth: h.lineWidth,
       spacing: h.spacing,
-      angle: h.angle,
+      angle: h.angle
     },
-    ctx,
+    ctx
   )
   // A real `ctx` is only ever passed on canvas, so `result` is a CanvasPattern
   // here; the descriptor branch (SSR) can't be reached. Guard anyway to keep
@@ -157,7 +158,7 @@ export function hatchPatternDef(h: HatchFill, id: string): React.ReactElement {
     lineWidth = 1.5,
     spacing = 6,
     angle = 45,
-    lineOpacity = 1,
+    lineOpacity = 1
   } = h
   const size = Math.max(8, Math.ceil(spacing * 2))
   return (
@@ -173,8 +174,24 @@ export function hatchPatternDef(h: HatchFill, id: string): React.ReactElement {
         <rect width={size} height={size} fill={background} />
       )}
       {/* Parallel vertical lines; patternTransform rotates them to `angle`. */}
-      <line x1={0} y1={0} x2={0} y2={size} stroke={stroke} strokeWidth={lineWidth} strokeOpacity={lineOpacity} />
-      <line x1={spacing} y1={0} x2={spacing} y2={size} stroke={stroke} strokeWidth={lineWidth} strokeOpacity={lineOpacity} />
+      <line
+        x1={0}
+        y1={0}
+        x2={0}
+        y2={size}
+        stroke={stroke}
+        strokeWidth={lineWidth}
+        strokeOpacity={lineOpacity}
+      />
+      <line
+        x1={spacing}
+        y1={0}
+        x2={spacing}
+        y2={size}
+        stroke={stroke}
+        strokeWidth={lineWidth}
+        strokeOpacity={lineOpacity}
+      />
     </pattern>
   )
 }
@@ -190,7 +207,7 @@ export function hatchPatternDef(h: HatchFill, id: string): React.ReactElement {
 export function resolveSvgFill(
   fill: string | HatchFill | CanvasPattern | null | undefined,
   idBase: string,
-  fallback = "#4e79a7",
+  fallback = "#4e79a7"
 ): { fill: string; def?: React.ReactElement } {
   if (isHatchFill(fill)) {
     const id = hatchFillId(idBase, fill)

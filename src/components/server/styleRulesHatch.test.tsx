@@ -5,7 +5,7 @@ const data = [
   { region: "A", value: 4 },
   { region: "B", value: 8 },
   { region: "C", value: 12 },
-  { region: "D", value: 18 },
+  { region: "D", value: 18 }
 ]
 
 describe("renderChart — bar styleRules (server path)", () => {
@@ -14,7 +14,7 @@ describe("renderChart — bar styleRules (server path)", () => {
       data,
       categoryAccessor: "region",
       valueAccessor: "value",
-      styleRules: [{ when: { gte: 15 }, style: { fill: "#d7263d" } }],
+      styleRules: [{ when: { gte: 15 }, style: { fill: "#d7263d" } }]
     })
     expect(svg).toContain("#d7263d") // the over-threshold bar (value 18) is painted with the rule fill
   })
@@ -25,8 +25,13 @@ describe("renderChart — bar styleRules (server path)", () => {
       categoryAccessor: "region",
       valueAccessor: "value",
       styleRules: [
-        { when: { gt: 10 }, style: { fill: { type: "hatch", background: "#ffd166", stroke: "#e0a92a" } } },
-      ],
+        {
+          when: { gt: 10 },
+          style: {
+            fill: { type: "hatch", background: "#ffd166", stroke: "#e0a92a" }
+          }
+        }
+      ]
     })
     expect(svg).toContain("<pattern")
     expect(svg).toMatch(/fill="url\(#[^)]*-hatch\)"/)
@@ -38,7 +43,7 @@ describe("renderChart — bar styleRules (server path)", () => {
       { period: "t1", tier: "base", v: 8 },
       { period: "t1", tier: "burst", v: 3 },
       { period: "t2", tier: "base", v: 9 },
-      { period: "t2", tier: "burst", v: 5 },
+      { period: "t2", tier: "burst", v: 5 }
     ]
     const svg = renderChart("StackedBarChart", {
       data: stacked,
@@ -46,8 +51,13 @@ describe("renderChart — bar styleRules (server path)", () => {
       stackBy: "tier",
       valueAccessor: "v",
       styleRules: [
-        { when: { field: "tier", eq: "burst" }, style: { fill: { type: "hatch", background: "#ffd166", stroke: "#fff" } } },
-      ],
+        {
+          when: { field: "tier", eq: "burst" },
+          style: {
+            fill: { type: "hatch", background: "#ffd166", stroke: "#fff" }
+          }
+        }
+      ]
     })
     expect(svg).toContain("<pattern")
   })
@@ -60,8 +70,14 @@ describe("renderChart — annotation labelBackground (server path)", () => {
       categoryAccessor: "region",
       valueAccessor: "value",
       annotations: [
-        { type: "y-threshold", value: 10, label: "Fast-scaling · 10", color: "#0b6", labelBackground: "box" },
-      ],
+        {
+          type: "y-threshold",
+          value: 10,
+          label: "Fast-scaling · 10",
+          color: "#0b6",
+          labelBackground: "box"
+        }
+      ]
     })
     expect(svg).toContain("Fast-scaling · 10")
     // A backing rect with fill-opacity marks the box backdrop.
@@ -73,7 +89,9 @@ describe("renderChart — annotation labelBackground (server path)", () => {
       data,
       categoryAccessor: "region",
       valueAccessor: "value",
-      annotations: [{ type: "y-threshold", value: 10, label: "Max", color: "#d7263d" }],
+      annotations: [
+        { type: "y-threshold", value: 10, label: "Max", color: "#d7263d" }
+      ]
     })
     expect(svg).toContain('paint-order="stroke"')
   })

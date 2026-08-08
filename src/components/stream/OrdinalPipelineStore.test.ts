@@ -3,7 +3,9 @@ import { OrdinalPipelineStore } from "./OrdinalPipelineStore"
 import type { OrdinalPipelineConfig } from "./ordinalTypes"
 import type { Datum } from "../charts/shared/datumTypes"
 
-function makeConfig(overrides: Partial<OrdinalPipelineConfig> = {}): OrdinalPipelineConfig {
+function makeConfig(
+  overrides: Partial<OrdinalPipelineConfig> = {}
+): OrdinalPipelineConfig {
   return {
     chartType: "bar",
     windowSize: 1000,
@@ -38,10 +40,12 @@ describe("OrdinalPipelineStore", () => {
     })
 
     it("resolves string accessors", () => {
-      const store = new OrdinalPipelineStore(makeConfig({
-        oAccessor: "name",
-        rAccessor: "count"
-      }))
+      const store = new OrdinalPipelineStore(
+        makeConfig({
+          oAccessor: "name",
+          rAccessor: "count"
+        })
+      )
       const getO = store.getOAccessor()
       const getR = store.getRAccessor()
       expect(getO({ name: "Alpha" })).toBe("Alpha")
@@ -49,19 +53,23 @@ describe("OrdinalPipelineStore", () => {
     })
 
     it("resolves function accessors", () => {
-      const store = new OrdinalPipelineStore(makeConfig({
-        oAccessor: (d: Datum) => d.label.toUpperCase(),
-        rAccessor: (d: Datum) => d.x * 2
-      }))
+      const store = new OrdinalPipelineStore(
+        makeConfig({
+          oAccessor: (d: Datum) => d.label.toUpperCase(),
+          rAccessor: (d: Datum) => d.x * 2
+        })
+      )
       expect(store.getOAccessor()({ label: "hello" })).toBe("HELLO")
       expect(store.getRAccessor()({ x: 5 })).toBe(10)
     })
 
     it("uses categoryAccessor as alias for oAccessor", () => {
-      const store = new OrdinalPipelineStore(makeConfig({
-        oAccessor: undefined,
-        categoryAccessor: "region"
-      }))
+      const store = new OrdinalPipelineStore(
+        makeConfig({
+          oAccessor: undefined,
+          categoryAccessor: "region"
+        })
+      )
       expect(store.getOAccessor()({ region: "West" })).toBe("West")
     })
   })
@@ -91,16 +99,17 @@ describe("OrdinalPipelineStore", () => {
       expect(store.size).toBe(1)
       store.ingest({ inserts: makeData(["B", "C"], [20, 30]), bounded: true })
       expect(store.size).toBe(2)
-      expect(store.getData().map(d => d.category)).toEqual(["B", "C"])
+      expect(store.getData().map((d) => d.category)).toEqual(["B", "C"])
     })
-
   })
 
   // ── Category discovery ──────────────────────────────────────────────
 
   describe("category discovery from data", () => {
     it("discovers categories in insertion order", () => {
-      const store = new OrdinalPipelineStore(makeConfig({ runtimeMode: "streaming" }))
+      const store = new OrdinalPipelineStore(
+        makeConfig({ runtimeMode: "streaming" })
+      )
       store.ingest({
         inserts: [
           { category: "Gamma", value: 5 },
@@ -151,7 +160,9 @@ describe("OrdinalPipelineStore", () => {
     })
 
     it("computes pct and pctStart for radial projection", () => {
-      const store = new OrdinalPipelineStore(makeConfig({ projection: "radial", chartType: "pie" }))
+      const store = new OrdinalPipelineStore(
+        makeConfig({ projection: "radial", chartType: "pie" })
+      )
       store.ingest({
         inserts: makeData(["A", "B"], [25, 75]),
         bounded: true
@@ -187,7 +198,9 @@ describe("OrdinalPipelineStore", () => {
     })
 
     it("generates rect scene nodes for horizontal bars", () => {
-      const store = new OrdinalPipelineStore(makeConfig({ projection: "horizontal" }))
+      const store = new OrdinalPipelineStore(
+        makeConfig({ projection: "horizontal" })
+      )
       store.ingest({
         inserts: makeData(["X", "Y"], [15, 30]),
         bounded: true
@@ -198,17 +211,18 @@ describe("OrdinalPipelineStore", () => {
         expect(node.type).toBe("rect")
       }
     })
-
   })
 
   // ── Scene generation: pie chart (radial) ────────────────────────────
 
   describe("scene generation for pie chart (radial)", () => {
     it("generates wedge nodes for pie chart", () => {
-      const store = new OrdinalPipelineStore(makeConfig({
-        chartType: "pie",
-        projection: "radial"
-      }))
+      const store = new OrdinalPipelineStore(
+        makeConfig({
+          chartType: "pie",
+          projection: "radial"
+        })
+      )
       store.ingest({
         inserts: makeData(["A", "B", "C"], [10, 20, 30]),
         bounded: true
@@ -226,11 +240,13 @@ describe("OrdinalPipelineStore", () => {
     })
 
     it("generates wedge nodes with inner radius for donut chart", () => {
-      const store = new OrdinalPipelineStore(makeConfig({
-        chartType: "donut",
-        projection: "radial",
-        innerRadius: 50
-      }))
+      const store = new OrdinalPipelineStore(
+        makeConfig({
+          chartType: "donut",
+          projection: "radial",
+          innerRadius: 50
+        })
+      )
       store.ingest({
         inserts: makeData(["A", "B"], [40, 60]),
         bounded: true
@@ -245,10 +261,12 @@ describe("OrdinalPipelineStore", () => {
     })
 
     it("wedge angles sum to 2*PI", () => {
-      const store = new OrdinalPipelineStore(makeConfig({
-        chartType: "pie",
-        projection: "radial"
-      }))
+      const store = new OrdinalPipelineStore(
+        makeConfig({
+          chartType: "pie",
+          projection: "radial"
+        })
+      )
       store.ingest({
         inserts: makeData(["A", "B", "C"], [10, 20, 30]),
         bounded: true
@@ -269,9 +287,11 @@ describe("OrdinalPipelineStore", () => {
 
   describe("stacking behavior", () => {
     it("stacks bars within the same category by stackBy key", () => {
-      const store = new OrdinalPipelineStore(makeConfig({
-        stackBy: "group"
-      }))
+      const store = new OrdinalPipelineStore(
+        makeConfig({
+          stackBy: "group"
+        })
+      )
       store.ingest({
         inserts: [
           { category: "A", value: 10, group: "g1" },
@@ -284,7 +304,7 @@ describe("OrdinalPipelineStore", () => {
       store.computeScene({ width: 400, height: 300 })
 
       // Should produce 4 rects: 2 categories * 2 stack groups
-      const rects = store.scene.filter(n => n.type === "rect")
+      const rects = store.scene.filter((n) => n.type === "rect")
       expect(rects.length).toBe(4)
     })
   })
@@ -301,7 +321,7 @@ describe("OrdinalPipelineStore", () => {
           { category: "Alpha", value: 100 },
           { category: "Beta", value: 50 }
         ],
-        bounded: false  // push API sends bounded: false
+        bounded: false // push API sends bounded: false
       })
       store.computeScene({ width: 400, height: 300 })
       // Should be FIFO, not sorted by value descending (Alpha, Beta, Gamma)
@@ -319,7 +339,10 @@ describe("OrdinalPipelineStore", () => {
       expect(Object.keys(store.columns)).toEqual(["A"])
 
       store.ingest({
-        inserts: [{ category: "C", value: 5 }, { category: "B", value: 20 }],
+        inserts: [
+          { category: "C", value: 5 },
+          { category: "B", value: 20 }
+        ],
         bounded: false
       })
       store.computeScene({ width: 400, height: 300 })
@@ -402,10 +425,10 @@ describe("OrdinalPipelineStore", () => {
         inserts: [
           { category: "Q1", value: 10 },
           { category: "Q2", value: 20 },
-          { category: "Q3", value: 15 },
+          { category: "Q3", value: 15 }
         ],
         bounded: true,
-        preserveCategoryOrder: true,
+        preserveCategoryOrder: true
       })
       store.computeScene({ width: 400, height: 300 })
       expect(Object.keys(store.columns)).toEqual(["Q1", "Q2", "Q3"])
@@ -417,10 +440,10 @@ describe("OrdinalPipelineStore", () => {
         inserts: [
           { category: "Q1", value: 5 },
           { category: "Q2", value: 99 },
-          { category: "Q3", value: 40 },
+          { category: "Q3", value: 40 }
         ],
         bounded: true,
-        preserveCategoryOrder: true,
+        preserveCategoryOrder: true
       })
       store.computeScene({ width: 400, height: 300 })
       expect(Object.keys(store.columns)).toEqual(["Q1", "Q2", "Q3"])
@@ -429,9 +452,12 @@ describe("OrdinalPipelineStore", () => {
     it("appends newly-arriving categories at the end without shuffling existing ones", () => {
       const store = new OrdinalPipelineStore(makeConfig())
       store.ingest({
-        inserts: [{ category: "A", value: 10 }, { category: "B", value: 20 }],
+        inserts: [
+          { category: "A", value: 10 },
+          { category: "B", value: 20 }
+        ],
         bounded: true,
-        preserveCategoryOrder: true,
+        preserveCategoryOrder: true
       })
       store.computeScene({ width: 400, height: 300 })
       expect(Object.keys(store.columns)).toEqual(["A", "B"])
@@ -442,10 +468,10 @@ describe("OrdinalPipelineStore", () => {
         inserts: [
           { category: "A", value: 10 },
           { category: "B", value: 20 },
-          { category: "C", value: 999 },
+          { category: "C", value: 999 }
         ],
         bounded: true,
-        preserveCategoryOrder: true,
+        preserveCategoryOrder: true
       })
       store.computeScene({ width: 400, height: 300 })
       expect(Object.keys(store.columns)).toEqual(["A", "B", "C"])
@@ -460,10 +486,10 @@ describe("OrdinalPipelineStore", () => {
         inserts: [
           { category: "Small", value: 1 },
           { category: "Big", value: 100 },
-          { category: "Medium", value: 50 },
+          { category: "Medium", value: 50 }
         ],
         bounded: true,
-        preserveCategoryOrder: true,
+        preserveCategoryOrder: true
       })
       store.computeScene({ width: 400, height: 300 })
       // Insertion order, not value-desc
@@ -481,10 +507,10 @@ describe("OrdinalPipelineStore", () => {
         inserts: [
           { category: "A", value: 10 },
           { category: "B", value: 20 },
-          { category: "C", value: 30 },
+          { category: "C", value: 30 }
         ],
         bounded: true,
-        preserveCategoryOrder: true,
+        preserveCategoryOrder: true
       })
       store.computeScene({ width: 400, height: 300 })
       expect(Object.keys(store.columns).sort()).toEqual(["A", "B", "C"])
@@ -493,10 +519,10 @@ describe("OrdinalPipelineStore", () => {
       store.ingest({
         inserts: [
           { category: "A", value: 5 },
-          { category: "C", value: 40 },
+          { category: "C", value: 40 }
         ],
         bounded: true,
-        preserveCategoryOrder: true,
+        preserveCategoryOrder: true
       })
       store.computeScene({ width: 400, height: 300 })
       expect(Object.keys(store.columns).sort()).toEqual(["A", "C"])
@@ -505,9 +531,12 @@ describe("OrdinalPipelineStore", () => {
     it("drops stale categories even when sort is false (insertion-order)", () => {
       const store = new OrdinalPipelineStore(makeConfig({ oSort: false }))
       store.ingest({
-        inserts: [{ category: "A", value: 1 }, { category: "B", value: 2 }],
+        inserts: [
+          { category: "A", value: 1 },
+          { category: "B", value: 2 }
+        ],
         bounded: true,
-        preserveCategoryOrder: true,
+        preserveCategoryOrder: true
       })
       store.computeScene({ width: 400, height: 300 })
       expect(Object.keys(store.columns)).toEqual(["A", "B"])
@@ -515,7 +544,7 @@ describe("OrdinalPipelineStore", () => {
       store.ingest({
         inserts: [{ category: "B", value: 99 }],
         bounded: true,
-        preserveCategoryOrder: true,
+        preserveCategoryOrder: true
       })
       store.computeScene({ width: 400, height: 300 })
       // A is evicted from the current dataset; the axis should not render
@@ -533,9 +562,9 @@ describe("OrdinalPipelineStore", () => {
         inserts: [
           { category: "Gamma", value: 5 },
           { category: "Alpha", value: 100 },
-          { category: "Beta", value: 50 },
+          { category: "Beta", value: 50 }
         ],
-        bounded: false,
+        bounded: false
       })
       store.computeScene({ width: 400, height: 300 })
       expect(Object.keys(store.columns)).toEqual(["Gamma", "Alpha", "Beta"])
@@ -547,9 +576,9 @@ describe("OrdinalPipelineStore", () => {
         inserts: [
           { category: "Small", value: 1 },
           { category: "Big", value: 100 },
-          { category: "Medium", value: 50 },
+          { category: "Medium", value: 50 }
         ],
-        bounded: true,
+        bounded: true
       })
       store.computeScene({ width: 400, height: 300 })
       expect(Object.keys(store.columns)).toEqual(["Big", "Medium", "Small"])
@@ -570,12 +599,15 @@ describe("OrdinalPipelineStore", () => {
       expect(store.size).toBe(3)
       // First item should have been evicted
       const data = store.getData()
-      expect(data.map(d => d.category)).toEqual(["B", "C", "D"])
+      expect(data.map((d) => d.category)).toEqual(["B", "C", "D"])
     })
 
     it("resizes buffer for large bounded datasets", () => {
       const store = new OrdinalPipelineStore(makeConfig({ windowSize: 5 }))
-      const data = Array.from({ length: 20 }, (_, i) => ({ category: `C${i}`, value: i }))
+      const data = Array.from({ length: 20 }, (_, i) => ({
+        category: `C${i}`,
+        value: i
+      }))
       store.ingest({ inserts: data, bounded: true, totalSize: 20 })
       expect(store.size).toBe(20)
     })
@@ -587,10 +619,12 @@ describe("OrdinalPipelineStore", () => {
     it("applies pulse to point scene nodes on recent inserts", () => {
       // Bar rects use aggregate datums that don't reference original data objects,
       // so pulse doesn't apply to them. Use point chart type where datum identity is preserved.
-      const store = new OrdinalPipelineStore(makeConfig({
-        chartType: "point",
-        pulse: { duration: 500 }
-      }))
+      const store = new OrdinalPipelineStore(
+        makeConfig({
+          chartType: "point",
+          pulse: { duration: 500 }
+        })
+      )
       store.ingest({
         inserts: makeData(["A", "B"], [10, 20]),
         bounded: true
@@ -598,14 +632,18 @@ describe("OrdinalPipelineStore", () => {
       store.computeScene({ width: 400, height: 300 })
 
       // Since data was just inserted, point nodes should have pulse intensity
-    const pulsed = store.scene.filter((n) => n._pulseIntensity && n._pulseIntensity > 0)
+      const pulsed = store.scene.filter(
+        (n) => n._pulseIntensity && n._pulseIntensity > 0
+      )
       expect(pulsed.length).toBeGreaterThan(0)
     })
 
     it("hasActivePulses returns true right after ingest", () => {
-      const store = new OrdinalPipelineStore(makeConfig({
-        pulse: { duration: 1000 }
-      }))
+      const store = new OrdinalPipelineStore(
+        makeConfig({
+          pulse: { duration: 1000 }
+        })
+      )
       store.ingest({
         inserts: makeData(["A"], [10]),
         bounded: true
@@ -616,17 +654,19 @@ describe("OrdinalPipelineStore", () => {
 
     it("refreshes wedge pulses through expiry without rebuilding the ordinal scene", () => {
       vi.spyOn(performance, "now").mockReturnValue(1000)
-      const store = new OrdinalPipelineStore(makeConfig({
-        chartType: "pie",
-        projection: "radial",
-        pulse: { duration: 100, color: "orange" }
-      }))
+      const store = new OrdinalPipelineStore(
+        makeConfig({
+          chartType: "pie",
+          projection: "radial",
+          pulse: { duration: 100, color: "orange" }
+        })
+      )
       store.ingest({
         inserts: makeData(["A", "B"], [10, 20]),
         bounded: true
       })
       store.computeScene({ width: 400, height: 300 })
-      const wedge = store.scene.find(n => n.type === "wedge")
+      const wedge = store.scene.find((n) => n.type === "wedge")
       expect(wedge?._pulseIntensity).toBe(1)
 
       const computeScene = vi.spyOn(store, "computeScene")
@@ -665,7 +705,9 @@ describe("OrdinalPipelineStore", () => {
   // must treat that as activity so the chart isn't dimmed as "stale".
   describe("staleness clock refresh", () => {
     it("update() refreshes lastIngestTime", () => {
-      const store = new OrdinalPipelineStore(makeConfig({ dataIdAccessor: "category" }))
+      const store = new OrdinalPipelineStore(
+        makeConfig({ dataIdAccessor: "category" })
+      )
       store.ingest({ inserts: makeData(["A"], [10]), bounded: true })
       store.lastIngestTime = 1 // simulate a long-idle (would-be-stale) clock
       store.update("A", (d) => ({ ...d, value: 99 }))
@@ -673,7 +715,9 @@ describe("OrdinalPipelineStore", () => {
     })
 
     it("remove() refreshes lastIngestTime", () => {
-      const store = new OrdinalPipelineStore(makeConfig({ dataIdAccessor: "category" }))
+      const store = new OrdinalPipelineStore(
+        makeConfig({ dataIdAccessor: "category" })
+      )
       store.ingest({ inserts: makeData(["A", "B"], [10, 20]), bounded: true })
       store.lastIngestTime = 1
       store.remove("B")
@@ -685,10 +729,12 @@ describe("OrdinalPipelineStore", () => {
 
   describe("rExtent with explicit zero", () => {
     it("respects rExtent: [0, N] without adding padding to the zero end", () => {
-      const store = new OrdinalPipelineStore(makeConfig({
-        rExtent: [0, 9],
-        extentPadding: 0.05
-      }))
+      const store = new OrdinalPipelineStore(
+        makeConfig({
+          rExtent: [0, 9],
+          extentPadding: 0.05
+        })
+      )
       store.ingest({
         inserts: [
           { category: "A", value: 3 },
@@ -701,15 +747,17 @@ describe("OrdinalPipelineStore", () => {
 
       // rScale should map exactly [0, 9] → [300, 0] for vertical projection
       const scales = store.scales!
-      expect(scales.r(0)).toBe(300)   // bottom of chart
-      expect(scales.r(9)).toBe(0)     // top of chart
+      expect(scales.r(0)).toBe(300) // bottom of chart
+      expect(scales.r(9)).toBe(0) // top of chart
     })
 
     it("respects rExtent: [0, undefined] — pads only the max end", () => {
-      const store = new OrdinalPipelineStore(makeConfig({
-        rExtent: [0, undefined],
-        extentPadding: 0.05
-      }))
+      const store = new OrdinalPipelineStore(
+        makeConfig({
+          rExtent: [0, undefined],
+          extentPadding: 0.05
+        })
+      )
       store.ingest({
         inserts: [
           { category: "A", value: 3 },
@@ -728,11 +776,13 @@ describe("OrdinalPipelineStore", () => {
 
     it("produces uniform bar heights when each piece has value=1", () => {
       // Simulate isotype chart: 3 persons stacked in one column, each value=1
-      const store = new OrdinalPipelineStore(makeConfig({
-        rExtent: [0, 3],
-        stackBy: "personId",
-        extentPadding: 0.05
-      }))
+      const store = new OrdinalPipelineStore(
+        makeConfig({
+          rExtent: [0, 3],
+          stackBy: "personId",
+          extentPadding: 0.05
+        })
+      )
       store.ingest({
         inserts: [
           { category: "A", value: 1, personId: "p0" },
@@ -774,18 +824,20 @@ describe("OrdinalPipelineStore", () => {
       // (extentPadding default), so the first/last ticks land outside
       // [dataMin, dataMax]. Exact mode collapses the padding so the
       // ticks read as the actual data bounds.
-      const store = new OrdinalPipelineStore(makeConfig({
-        chartType: "swarm",
-        axisExtent: "exact",
-        extentPadding: 0.05,
-      }))
+      const store = new OrdinalPipelineStore(
+        makeConfig({
+          chartType: "swarm",
+          axisExtent: "exact",
+          extentPadding: 0.05
+        })
+      )
       store.ingest({
         inserts: [
           { category: "A", value: 4.2 },
           { category: "A", value: 30 },
-          { category: "B", value: 98.7 },
+          { category: "B", value: 98.7 }
         ],
-        bounded: true,
+        bounded: true
       })
       store.computeScene({ width: 400, height: 300 })
       // Vertical projection: scales.r maps domain → [height, 0].
@@ -796,17 +848,19 @@ describe("OrdinalPipelineStore", () => {
     })
 
     it("nice mode (default) still pads the r-domain", () => {
-      const store = new OrdinalPipelineStore(makeConfig({
-        chartType: "swarm",
-        extentPadding: 0.05,
-        // axisExtent omitted → defaults to nice
-      }))
+      const store = new OrdinalPipelineStore(
+        makeConfig({
+          chartType: "swarm",
+          extentPadding: 0.05
+          // axisExtent omitted → defaults to nice
+        })
+      )
       store.ingest({
         inserts: [
           { category: "A", value: 4.2 },
-          { category: "B", value: 98.7 },
+          { category: "B", value: 98.7 }
         ],
-        bounded: true,
+        bounded: true
       })
       store.computeScene({ width: 400, height: 300 })
       // Padded: r(dataMin) is somewhere inside [0, 300], not at 300.
@@ -815,14 +869,16 @@ describe("OrdinalPipelineStore", () => {
     })
 
     it("explicit rExtent still wins over exact mode (user override)", () => {
-      const store = new OrdinalPipelineStore(makeConfig({
-        chartType: "swarm",
-        axisExtent: "exact",
-        rExtent: [0, 100],
-      }))
+      const store = new OrdinalPipelineStore(
+        makeConfig({
+          chartType: "swarm",
+          axisExtent: "exact",
+          rExtent: [0, 100]
+        })
+      )
       store.ingest({
         inserts: [{ category: "A", value: 50 }],
-        bounded: true,
+        bounded: true
       })
       store.computeScene({ width: 400, height: 300 })
       // User pinned to [0, 100]; exact mode doesn't undo that.
@@ -835,13 +891,15 @@ describe("OrdinalPipelineStore", () => {
 
   describe("histogram shared bins via rExtent", () => {
     it("two categories with disjoint data ranges produce bins on the same global grid", () => {
-      const store = new OrdinalPipelineStore(makeConfig({
-        chartType: "histogram",
-        bins: 10,
-        rExtent: [0, 100],
-        projection: "horizontal",
-        extentPadding: 0
-      }))
+      const store = new OrdinalPipelineStore(
+        makeConfig({
+          chartType: "histogram",
+          bins: 10,
+          rExtent: [0, 100],
+          projection: "horizontal",
+          extentPadding: 0
+        })
+      )
 
       store.ingest({
         inserts: [
@@ -856,7 +914,7 @@ describe("OrdinalPipelineStore", () => {
           { category: "B", value: 65 },
           { category: "B", value: 75 },
           { category: "B", value: 85 },
-          { category: "B", value: 95 },
+          { category: "B", value: 95 }
         ],
         bounded: true
       })
@@ -869,11 +927,11 @@ describe("OrdinalPipelineStore", () => {
       expect(scales.r.domain()[1]).toBe(100)
 
       // Scene should have rect nodes for both categories
-      const rects = store.scene.filter(n => n.type === "rect")
+      const rects = store.scene.filter((n) => n.type === "rect")
       expect(rects.length).toBeGreaterThan(0)
 
       // All rects should have the same bin width (same grid)
-      const widths = rects.map(r => Math.round(r.w * 100) / 100)
+      const widths = rects.map((r) => Math.round(r.w * 100) / 100)
       const uniqueWidths = new Set(widths)
       expect(uniqueWidths.size).toBe(1)
     })
@@ -883,19 +941,21 @@ describe("OrdinalPipelineStore", () => {
 
   describe("swimlane value domain", () => {
     it("uses per-lane sums (not individual values) for rScale domain", () => {
-      const store = new OrdinalPipelineStore(makeConfig({
-        chartType: "swimlane",
-        projection: "horizontal",
-      }))
+      const store = new OrdinalPipelineStore(
+        makeConfig({
+          chartType: "swimlane",
+          projection: "horizontal"
+        })
+      )
       // Lane A: 3 + 5 = 8, Lane B: 2 + 4 = 6 → max should be 8
       store.ingest({
         inserts: [
           { category: "A", value: 3 },
           { category: "A", value: 5 },
           { category: "B", value: 2 },
-          { category: "B", value: 4 },
+          { category: "B", value: 4 }
         ],
-        bounded: true,
+        bounded: true
       })
       store.computeScene({ width: 400, height: 300 })
 
@@ -906,17 +966,19 @@ describe("OrdinalPipelineStore", () => {
     })
 
     it("explicit rExtent suppresses forced zero inclusion for swimlane", () => {
-      const store = new OrdinalPipelineStore(makeConfig({
-        chartType: "swimlane",
-        projection: "horizontal",
-        rExtent: [5, 20],
-      }))
+      const store = new OrdinalPipelineStore(
+        makeConfig({
+          chartType: "swimlane",
+          projection: "horizontal",
+          rExtent: [5, 20]
+        })
+      )
       store.ingest({
         inserts: [
           { category: "A", value: 10 },
-          { category: "B", value: 8 },
+          { category: "B", value: 8 }
         ],
-        bounded: true,
+        bounded: true
       })
       store.computeScene({ width: 400, height: 300 })
 
@@ -928,16 +990,18 @@ describe("OrdinalPipelineStore", () => {
     })
 
     it("includes zero when no rExtent is set on swimlane", () => {
-      const store = new OrdinalPipelineStore(makeConfig({
-        chartType: "swimlane",
-        projection: "horizontal",
-      }))
+      const store = new OrdinalPipelineStore(
+        makeConfig({
+          chartType: "swimlane",
+          projection: "horizontal"
+        })
+      )
       store.ingest({
         inserts: [
           { category: "A", value: 10 },
-          { category: "B", value: 8 },
+          { category: "B", value: 8 }
         ],
-        bounded: true,
+        bounded: true
       })
       store.computeScene({ width: 400, height: 300 })
 
@@ -962,18 +1026,20 @@ describe("OrdinalPipelineStore", () => {
   // the swimlane-no-ticks example (`integration-tests/ordinal-frame.spec.ts`).
   describe("scaleBand padding clamp (crushed-height swimlane)", () => {
     it("produces non-zero bandwidth even when barPadding exceeds content area", () => {
-      const store = new OrdinalPipelineStore(makeConfig({
-        chartType: "swimlane",
-        projection: "horizontal",
-        barPadding: 40,
-      }))
+      const store = new OrdinalPipelineStore(
+        makeConfig({
+          chartType: "swimlane",
+          projection: "horizontal",
+          barPadding: 40
+        })
+      )
       store.ingest({
         inserts: [
           { category: "A", value: 3 },
           { category: "B", value: 2 },
-          { category: "C", value: 6 },
+          { category: "C", value: 6 }
         ],
-        bounded: true,
+        bounded: true
       })
       // Content area 275 × 40 — same shape as the failing ord-swimlane-no-ticks
       // example. barPadding (40) equals the content height → raw ratio 1.0.
@@ -989,14 +1055,16 @@ describe("OrdinalPipelineStore", () => {
 
     it("does not break normal layouts where barPadding is well under content size", () => {
       // Sanity check the happy path still behaves the same.
-      const store = new OrdinalPipelineStore(makeConfig({
-        chartType: "bar",
-        projection: "vertical",
-        barPadding: 40,
-      }))
+      const store = new OrdinalPipelineStore(
+        makeConfig({
+          chartType: "bar",
+          projection: "vertical",
+          barPadding: 40
+        })
+      )
       store.ingest({
         inserts: makeData(["A", "B", "C"], [10, 20, 30]),
-        bounded: true,
+        bounded: true
       })
       store.computeScene({ width: 600, height: 400 })
 
@@ -1014,22 +1082,24 @@ describe("OrdinalPipelineStore", () => {
       // Rows use `region` (not hard-coded `category`). Keys must still be
       // unique per (group × category) so a no-op rebuild does not treat
       // sibling bars as enter/exit.
-      const store = new OrdinalPipelineStore(makeConfig({
-        chartType: "clusterbar",
-        oAccessor: "region",
-        rAccessor: "value",
-        groupBy: "quarter",
-        transition: { duration: 300 },
-        introAnimation: false,
-      }))
+      const store = new OrdinalPipelineStore(
+        makeConfig({
+          chartType: "clusterbar",
+          oAccessor: "region",
+          rAccessor: "value",
+          groupBy: "quarter",
+          transition: { duration: 300 },
+          introAnimation: false
+        })
+      )
       store.ingest({
         inserts: [
           { region: "North", quarter: "Q1", value: 10 },
           { region: "North", quarter: "Q2", value: 20 },
           { region: "South", quarter: "Q1", value: 15 },
-          { region: "South", quarter: "Q2", value: 25 },
+          { region: "South", quarter: "Q2", value: 25 }
         ],
-        bounded: true,
+        bounded: true
       })
       store.computeScene({ width: 400, height: 300 })
       expect(store.scene).toHaveLength(4)

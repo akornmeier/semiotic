@@ -47,10 +47,14 @@ describe("physics chart HOCs", () => {
       />
     )
 
-    expect(container.querySelector(".stream-physics-frame canvas")).not.toBeNull()
+    expect(
+      container.querySelector(".stream-physics-frame canvas")
+    ).not.toBeNull()
     expect(getByTestId("galton-board-structure-overlay")).not.toBeNull()
     expect(
-      getByTestId("galton-board-reference-line").querySelector("line")?.getAttribute("x1")
+      getByTestId("galton-board-reference-line")
+        .querySelector("line")
+        ?.getAttribute("x1")
     ).toBe("120")
     expect(getByText("threshold")).toBeTruthy()
     expect(getAllByTestId("galton-board-bin-wall").length).toBeGreaterThan(0)
@@ -70,7 +74,9 @@ describe("physics chart HOCs", () => {
       />
     )
 
-    expect(container.querySelector(".stream-physics-frame canvas")).not.toBeNull()
+    expect(
+      container.querySelector(".stream-physics-frame canvas")
+    ).not.toBeNull()
   })
 
   it("accepts ChartMode alongside simulationMode for Galton", () => {
@@ -96,7 +102,10 @@ describe("physics chart HOCs", () => {
       chart: (ref: React.RefObject<PhysicsFrameHandle | null>) => (
         <CollisionSwarmChart
           ref={ref}
-          data={[{ id: "a", x: 1 }, { id: "b", x: 2 }]}
+          data={[
+            { id: "a", x: 1 },
+            { id: "b", x: 2 }
+          ]}
           xAccessor="x"
           rerunMS={1000}
           size={[220, 140]}
@@ -108,7 +117,10 @@ describe("physics chart HOCs", () => {
       chart: (ref: React.RefObject<PhysicsFrameHandle | null>) => (
         <GaltonBoardChart
           ref={ref}
-          data={[{ id: "a", value: 1 }, { id: "b", value: 2 }]}
+          data={[
+            { id: "a", value: 1 },
+            { id: "b", value: 2 }
+          ]}
           valueAccessor="value"
           rerunMS={1000}
           size={[220, 140]}
@@ -120,7 +132,9 @@ describe("physics chart HOCs", () => {
       chart: (ref: React.RefObject<PhysicsFrameHandle | null>) => (
         <GauntletChart
           ref={ref}
-          data={[{ id: "plan-a", positives: ["signal"], negatives: ["burden"] }]}
+          data={[
+            { id: "plan-a", positives: ["signal"], negatives: ["burden"] }
+          ]}
           positiveAccessor="positives"
           negativeAccessor="negatives"
           positiveProperties={[{ id: "signal", radius: 4 }]}
@@ -201,7 +215,10 @@ describe("physics chart HOCs", () => {
       render(
         <GaltonBoardChart
           ref={ref}
-          data={[{ id: "a", value: 1 }, { id: "b", value: 2 }]}
+          data={[
+            { id: "a", value: 1 },
+            { id: "b", value: 2 }
+          ]}
           valueAccessor="value"
           rerunMS={1000}
           size={[220, 140]}
@@ -233,7 +250,9 @@ describe("physics chart HOCs", () => {
     )
     const root = container.querySelector(".stream-physics-frame")!
     expect(root.getAttribute("data-semiotic-mode")).toBe("sparkline")
-    expect(container.querySelector("svg.stream-physics-frame__overlay")).not.toBeNull()
+    expect(
+      container.querySelector("svg.stream-physics-frame__overlay")
+    ).not.toBeNull()
     expect(container.querySelector("canvas")).not.toBeNull()
   })
 
@@ -259,7 +278,9 @@ describe("physics chart HOCs", () => {
       />
     )
 
-    expect(container.querySelector(".stream-physics-frame canvas")).not.toBeNull()
+    expect(
+      container.querySelector(".stream-physics-frame canvas")
+    ).not.toBeNull()
     expect(getByTestId("process-flow-chrome")).not.toBeNull()
     expect(getByTestId("process-flow-projection-overlay")).not.toBeNull()
     ref.current?.push({ id: "c", stage: "coding", featureId: "f2" })
@@ -276,7 +297,9 @@ describe("physics chart HOCs", () => {
       />
     )
 
-    expect(container.querySelector(".stream-physics-frame canvas")).not.toBeNull()
+    expect(
+      container.querySelector(".stream-physics-frame canvas")
+    ).not.toBeNull()
   })
 
   it("renders CollisionSwarmChart with projection overlay and exposes row push", () => {
@@ -296,7 +319,9 @@ describe("physics chart HOCs", () => {
       />
     )
 
-    expect(container.querySelector(".stream-physics-frame canvas")).not.toBeNull()
+    expect(
+      container.querySelector(".stream-physics-frame canvas")
+    ).not.toBeNull()
     expect(getByTestId("collision-swarm-projection-overlay")).not.toBeNull()
     expect(getByText("A")).toBeTruthy()
     expect(getByText("B")).toBeTruthy()
@@ -359,14 +384,18 @@ describe("physics chart HOCs", () => {
     )
 
     const snapshot = ref.current?.getCustomLayout?.() as {
-      world?: { bodies?: Array<{ x: number; y: number; shape?: { radius?: number } }> }
+      world?: {
+        bodies?: Array<{ x: number; y: number; shape?: { radius?: number } }>
+      }
     } | null
     const bodies = snapshot?.world?.bodies ?? []
     expect(bodies.length).toBeGreaterThan(4)
     for (const body of bodies) {
       const r = body.shape?.radius ?? 8
       expect(body.x).toBeGreaterThanOrEqual(leftLimit + r - 0.5)
-      expect(body.x).toBeLessThanOrEqual(720 - GAUNTLET_WALL.rightInset - r + 0.5)
+      expect(body.x).toBeLessThanOrEqual(
+        720 - GAUNTLET_WALL.rightInset - r + 0.5
+      )
     }
   })
 
@@ -405,7 +434,9 @@ describe("physics chart HOCs", () => {
       />
     )
 
-    expect(container.querySelector(".stream-physics-frame canvas")).not.toBeNull()
+    expect(
+      container.querySelector(".stream-physics-frame canvas")
+    ).not.toBeNull()
     expect(
       container
         .querySelector(".stream-frame-background__backdrop")
@@ -418,7 +449,9 @@ describe("physics chart HOCs", () => {
       negatives: [],
       metrics: { units: 12 }
     })
-    expect(ref.current?.getData().some((datum) => datum.id === "plan-b")).toBe(true)
+    expect(ref.current?.getData().some((datum) => datum.id === "plan-b")).toBe(
+      true
+    )
   })
 
   it("does not re-seed GauntletChart when data array identity changes with the same ids", () => {
@@ -499,7 +532,6 @@ describe("physics chart HOCs", () => {
     expect(next.stage).toBe("phase-ii cleared")
   })
 
-
   it("renders PacketFlowChart with static pipes, sensors, and row push", () => {
     const ref = React.createRef<PhysicsFrameHandle>()
     const { container, getAllByTestId } = render(
@@ -515,9 +547,13 @@ describe("physics chart HOCs", () => {
       />
     )
 
-    expect(container.querySelector(".stream-physics-frame canvas")).not.toBeNull()
+    expect(
+      container.querySelector(".stream-physics-frame canvas")
+    ).not.toBeNull()
     expect(getAllByTestId("physical-flow-static-flow-overlay")).toHaveLength(1)
-    expect(getAllByTestId("physical-flow-sensor-overlay").length).toBeGreaterThan(0)
+    expect(
+      getAllByTestId("physical-flow-sensor-overlay").length
+    ).toBeGreaterThan(0)
     const frame = container.querySelector(".stream-physics-frame")!
     fireEvent.keyDown(frame, { key: "ArrowRight" })
     expect(container.textContent).toContain("Source to Sink")
@@ -596,11 +632,17 @@ describe("physics chart HOCs", () => {
       </>
     )
 
-    expect(container.querySelectorAll(".stream-physics-frame canvas")).toHaveLength(2)
+    expect(
+      container.querySelectorAll(".stream-physics-frame canvas")
+    ).toHaveLength(2)
     eventRef.current?.push({ id: "b", time: 14, arrivalTime: 15 })
     pileRef.current?.push({ id: "y", category: "Y", value: 1 })
-    expect(eventRef.current?.getData().some((datum) => datum.id === "b")).toBe(true)
-    expect(pileRef.current?.getData().some((datum) => datum.id === "y")).toBe(true)
+    expect(eventRef.current?.getData().some((datum) => datum.id === "b")).toBe(
+      true
+    )
+    expect(pileRef.current?.getData().some((datum) => datum.id === "y")).toBe(
+      true
+    )
   })
 
   it("renders shared loading placeholders before mounting physics frames", () => {
@@ -686,7 +728,9 @@ describe("physics chart HOCs", () => {
   it("keeps undefined data mounted for push-driven physics charts", () => {
     const { container } = render(<EventDropChart size={[240, 160]} />)
 
-    expect(container.querySelector(".stream-physics-frame canvas")).not.toBeNull()
+    expect(
+      container.querySelector(".stream-physics-frame canvas")
+    ).not.toBeNull()
   })
 
   it("ProcessFlowChart wires live capacity, annotations, observation, and chart mode", () => {
@@ -736,7 +780,9 @@ describe("physics chart HOCs", () => {
 
     const root = container.querySelector(".stream-physics-frame")!
     expect(root.querySelector("canvas")).not.toBeNull()
-    expect(container.querySelector('[data-testid="process-flow-chrome"]')).not.toBeNull()
+    expect(
+      container.querySelector('[data-testid="process-flow-chrome"]')
+    ).not.toBeNull()
     expect(container.querySelector(".semiotic-chart-title")?.textContent).toBe(
       "Live capacity"
     )
@@ -760,10 +806,12 @@ describe("physics chart HOCs", () => {
       />
     )
 
-    expect(ref.current?.getData().map((d) => (d as { id?: string }).id).sort()).toEqual([
-      "s1",
-      "s2"
-    ])
+    expect(
+      ref.current
+        ?.getData()
+        .map((d) => (d as { id?: string }).id)
+        .sort()
+    ).toEqual(["s1", "s2"])
     const removed = ref.current?.remove("s1") ?? []
     expect(removed.some((d) => (d as { id?: string }).id === "s1")).toBe(true)
     expect(
@@ -771,7 +819,9 @@ describe("physics chart HOCs", () => {
     ).toBe(false)
 
     ref.current?.update("s2", (d) => ({ ...d, x: 99 }))
-    const updated = ref.current?.getData().find((d) => (d as { id?: string }).id === "s2")
+    const updated = ref.current
+      ?.getData()
+      .find((d) => (d as { id?: string }).id === "s2")
     expect(updated).toMatchObject({ id: "s2", x: 99 })
   })
 
@@ -790,7 +840,9 @@ describe("physics chart HOCs", () => {
       />
     )
     const root = container.querySelector(".stream-physics-frame")!
-    expect(root.getAttribute("aria-label")).toMatch(/Galton accessibility label/)
+    expect(root.getAttribute("aria-label")).toMatch(
+      /Galton accessibility label/
+    )
     expect(container.textContent).toMatch(/Most samples land near the center/)
   })
 
@@ -806,7 +858,9 @@ describe("physics chart HOCs", () => {
         size={[300, 160]}
       />
     )
-    expect(container.querySelector(".stream-physics-frame--mode-context")).not.toBeNull()
+    expect(
+      container.querySelector(".stream-physics-frame--mode-context")
+    ).not.toBeNull()
     expect(container.querySelector(".semiotic-chart-title")).toBeNull()
     // showChrome/showProjection default off in compact modes unless forced
     expect(queryByTestId("process-flow-chrome")).toBeNull()
@@ -844,7 +898,9 @@ describe("physics chart HOCs", () => {
 
     const cases: Array<{
       name: string
-      render: (ref: React.RefObject<PhysicsFrameHandle | null>) => React.ReactElement
+      render: (
+        ref: React.RefObject<PhysicsFrameHandle | null>
+      ) => React.ReactElement
       row: Record<string, unknown>
       more: Record<string, unknown>[]
     }> = [
@@ -987,13 +1043,17 @@ describe("physics chart HOCs", () => {
 
       handle!.push(entry.row)
       expect(
-        handle!.getData().some((d) => d && (d as { id?: string }).id === entry.row.id),
+        handle!
+          .getData()
+          .some((d) => d && (d as { id?: string }).id === entry.row.id),
         `${entry.name} push lands`
       ).toBe(true)
 
       handle!.pushMany(entry.more)
       expect(
-        handle!.getData().some((d) => d && (d as { id?: string }).id === entry.more[0].id),
+        handle!
+          .getData()
+          .some((d) => d && (d as { id?: string }).id === entry.more[0].id),
         `${entry.name} pushMany lands`
       ).toBe(true)
 
@@ -1029,7 +1089,9 @@ describe("physics chart HOCs", () => {
       />
     )
 
-    expect(container.querySelector(".stream-physics-frame canvas")).not.toBeNull()
+    expect(
+      container.querySelector(".stream-physics-frame canvas")
+    ).not.toBeNull()
     expect(getByTestId("event-drop-window-overlay")).not.toBeNull()
     expect(getByTestId("event-drop-watermark")).not.toBeNull()
   })
@@ -1052,7 +1114,13 @@ describe("physics chart HOCs", () => {
         colliders: [
           {
             id: "floor",
-            shape: { type: "aabb" as const, x: 120, y: 130, width: 220, height: 12 }
+            shape: {
+              type: "aabb" as const,
+              x: 120,
+              y: 130,
+              width: 220,
+              height: 12
+            }
           }
         ],
         overlays: <svg data-testid="custom-physics-overlay" />,
@@ -1074,7 +1142,9 @@ describe("physics chart HOCs", () => {
       />
     )
 
-    expect(container.querySelector(".stream-physics-frame canvas")).not.toBeNull()
+    expect(
+      container.querySelector(".stream-physics-frame canvas")
+    ).not.toBeNull()
     expect(getByTestId("custom-physics-overlay")).not.toBeNull()
     expect(captured!.world).toBeInstanceOf(PhysicsPipelineStore)
     ref.current?.push({ id: "b", lane: "B" })

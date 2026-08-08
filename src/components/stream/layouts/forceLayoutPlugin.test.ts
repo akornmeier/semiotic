@@ -1,13 +1,28 @@
 import { vi } from "vitest"
 import { forceLayoutPlugin } from "./forceLayoutPlugin"
-import type { RealtimeNode, RealtimeEdge, NetworkPipelineConfig } from "../networkTypes"
+import type {
+  RealtimeNode,
+  RealtimeEdge,
+  NetworkPipelineConfig
+} from "../networkTypes"
 
 type ForceLayoutConfigWithPreviousPositions = NetworkPipelineConfig & {
   __previousPositions?: Map<string, { x: number; y: number }>
 }
 
 function makeNode(id: string): RealtimeNode {
-  return { id, x: 0, y: 0, x0: 0, x1: 0, y0: 0, y1: 0, width: 0, height: 0, value: 0 }
+  return {
+    id,
+    x: 0,
+    y: 0,
+    x0: 0,
+    x1: 0,
+    y0: 0,
+    y1: 0,
+    width: 0,
+    height: 0,
+    value: 0
+  }
 }
 
 function makeEdge(source: string, target: string, value = 1): RealtimeEdge {
@@ -23,13 +38,16 @@ describe("forceLayoutPlugin", () => {
   it("computes layout — nodes not at origin after simulation", () => {
     const nodes = [makeNode("A"), makeNode("B"), makeNode("C")]
     const edges = [makeEdge("A", "B"), makeEdge("B", "C")]
-    const config: NetworkPipelineConfig = { chartType: "force", iterations: 100 }
+    const config: NetworkPipelineConfig = {
+      chartType: "force",
+      iterations: 100
+    }
     const size: [number, number] = [600, 600]
 
     forceLayoutPlugin.computeLayout(nodes, edges, config, size)
 
     // At least some nodes should have moved away from origin/initial positions
-    const moved = nodes.some(n => n.x !== 0 || n.y !== 0)
+    const moved = nodes.some((n) => n.x !== 0 || n.y !== 0)
     expect(moved).toBe(true)
 
     // Nodes should be clamped within the chart area
@@ -52,12 +70,21 @@ describe("forceLayoutPlugin", () => {
       seed: 42
     }
 
-    forceLayoutPlugin.computeLayout(firstNodes, firstEdges, seededConfig, [600, 600])
-    forceLayoutPlugin.computeLayout(secondNodes, secondEdges, seededConfig, [600, 600])
+    forceLayoutPlugin.computeLayout(
+      firstNodes,
+      firstEdges,
+      seededConfig,
+      [600, 600]
+    )
+    forceLayoutPlugin.computeLayout(
+      secondNodes,
+      secondEdges,
+      seededConfig,
+      [600, 600]
+    )
     expect(firstNodes.map(({ x, y }) => [x, y])).toEqual(
       secondNodes.map(({ x, y }) => [x, y])
     )
-
   })
 
   it("retains d3-force's deterministic default random source", () => {
@@ -131,7 +158,11 @@ describe("forceLayoutPlugin", () => {
   it("buildScene returns circle nodes and line edges", () => {
     const nodes = [makeNode("A"), makeNode("B"), makeNode("C")]
     const edges = [makeEdge("A", "B"), makeEdge("B", "C")]
-    const config: NetworkPipelineConfig = { chartType: "force", iterations: 100, showLabels: true }
+    const config: NetworkPipelineConfig = {
+      chartType: "force",
+      iterations: 100,
+      showLabels: true
+    }
     const size: [number, number] = [600, 600]
 
     forceLayoutPlugin.computeLayout(nodes, edges, config, size)
@@ -151,7 +182,11 @@ describe("forceLayoutPlugin", () => {
   it("buildScene generates labels", () => {
     const nodes = [makeNode("A"), makeNode("B")]
     const edges = [makeEdge("A", "B")]
-    const config: NetworkPipelineConfig = { chartType: "force", iterations: 50, showLabels: true }
+    const config: NetworkPipelineConfig = {
+      chartType: "force",
+      iterations: 50,
+      showLabels: true
+    }
     const size: [number, number] = [600, 600]
 
     forceLayoutPlugin.computeLayout(nodes, edges, config, size)
@@ -162,9 +197,23 @@ describe("forceLayoutPlugin", () => {
 
   it("warm-starts when most nodes have positions", () => {
     // First layout: cold start
-    const nodes = [makeNode("A"), makeNode("B"), makeNode("C"), makeNode("D"), makeNode("E")]
-    const edges = [makeEdge("A", "B"), makeEdge("B", "C"), makeEdge("C", "D"), makeEdge("D", "E")]
-    const config: NetworkPipelineConfig = { chartType: "force", iterations: 100 }
+    const nodes = [
+      makeNode("A"),
+      makeNode("B"),
+      makeNode("C"),
+      makeNode("D"),
+      makeNode("E")
+    ]
+    const edges = [
+      makeEdge("A", "B"),
+      makeEdge("B", "C"),
+      makeEdge("C", "D"),
+      makeEdge("D", "E")
+    ]
+    const config: NetworkPipelineConfig = {
+      chartType: "force",
+      iterations: 100
+    }
     const size: [number, number] = [600, 600]
 
     forceLayoutPlugin.computeLayout(nodes, edges, config, size)
@@ -182,7 +231,7 @@ describe("forceLayoutPlugin", () => {
 
     // Existing nodes should not have moved drastically (warm start preserves locality)
     for (const [id, pos] of coldPositions) {
-      const node = nodes.find(n => n.id === id)!
+      const node = nodes.find((n) => n.id === id)!
       const dx = Math.abs(node.x - pos.x)
       const dy = Math.abs(node.y - pos.y)
       // With warm start (40 iters, alpha=0.3), existing nodes should stay relatively close
@@ -197,13 +246,26 @@ describe("forceLayoutPlugin", () => {
   it("cold-starts when many nodes are new (>30%)", () => {
     // Start with 2 positioned nodes
     const nodeA = makeNode("A")
-    nodeA.x = 300; nodeA.y = 300
+    nodeA.x = 300
+    nodeA.y = 300
     const nodeB = makeNode("B")
-    nodeB.x = 350; nodeB.y = 350
-    const nodes = [nodeA, nodeB, makeNode("C"), makeNode("D"), makeNode("E"), makeNode("F"), makeNode("G")]
+    nodeB.x = 350
+    nodeB.y = 350
+    const nodes = [
+      nodeA,
+      nodeB,
+      makeNode("C"),
+      makeNode("D"),
+      makeNode("E"),
+      makeNode("F"),
+      makeNode("G")
+    ]
     // 5 out of 7 nodes are new = 71% > 30% threshold = cold start
     const edges = [makeEdge("A", "B"), makeEdge("B", "C")]
-    const config: NetworkPipelineConfig = { chartType: "force", iterations: 100 }
+    const config: NetworkPipelineConfig = {
+      chartType: "force",
+      iterations: 100
+    }
 
     forceLayoutPlugin.computeLayout(nodes, edges, config, [600, 600])
 
@@ -217,7 +279,10 @@ describe("forceLayoutPlugin", () => {
     // Set up a positioned graph
     const nodes = [makeNode("A"), makeNode("B"), makeNode("C")]
     const edges = [makeEdge("A", "B"), makeEdge("B", "C")]
-    const config: NetworkPipelineConfig = { chartType: "force", iterations: 100 }
+    const config: NetworkPipelineConfig = {
+      chartType: "force",
+      iterations: 100
+    }
 
     forceLayoutPlugin.computeLayout(nodes, edges, config, [600, 600])
 
@@ -251,7 +316,8 @@ describe("forceLayoutPlugin", () => {
       iterations: 100
     }
     // Stash previous positions on config
-    ;(config as ForceLayoutConfigWithPreviousPositions).__previousPositions = prevPositions
+    ;(config as ForceLayoutConfigWithPreviousPositions).__previousPositions =
+      prevPositions
 
     forceLayoutPlugin.computeLayout(nodes, edges, config, [600, 600])
 
@@ -264,7 +330,11 @@ describe("forceLayoutPlugin", () => {
   it("respects custom nodeSize", () => {
     const nodes = [makeNode("A"), makeNode("B")]
     const edges = [makeEdge("A", "B")]
-    const config: NetworkPipelineConfig = { chartType: "force", iterations: 50, nodeSize: 15 }
+    const config: NetworkPipelineConfig = {
+      chartType: "force",
+      iterations: 50,
+      nodeSize: 15
+    }
     const size: [number, number] = [600, 600]
 
     forceLayoutPlugin.computeLayout(nodes, edges, config, size)
@@ -279,7 +349,9 @@ describe("forceLayoutPlugin", () => {
 
   it("keeps large nodes separated after the static simulation settles", () => {
     const nodes = Array.from({ length: 10 }, (_, i) => makeNode(`N${i}`))
-    const edges = Array.from({ length: 9 }, (_, i) => makeEdge("N0", `N${i + 1}`))
+    const edges = Array.from({ length: 9 }, (_, i) =>
+      makeEdge("N0", `N${i + 1}`)
+    )
     const config: NetworkPipelineConfig = {
       chartType: "force",
       iterations: 300,
@@ -307,18 +379,37 @@ describe("forceLayoutPlugin", () => {
     const makeGraph = () => {
       const nodes = Array.from({ length: 8 }, (_, i) => makeNode(`N${i}`))
       const edges = [
-        makeEdge("N0", "N1"), makeEdge("N0", "N2"), makeEdge("N0", "N3"),
-        makeEdge("N1", "N4"), makeEdge("N2", "N5"), makeEdge("N3", "N6"),
-        makeEdge("N4", "N7"), makeEdge("N5", "N7"), makeEdge("N6", "N7")
+        makeEdge("N0", "N1"),
+        makeEdge("N0", "N2"),
+        makeEdge("N0", "N3"),
+        makeEdge("N1", "N4"),
+        makeEdge("N2", "N5"),
+        makeEdge("N3", "N6"),
+        makeEdge("N4", "N7"),
+        makeEdge("N5", "N7"),
+        makeEdge("N6", "N7")
       ]
       return { nodes, edges }
     }
     const first = makeGraph()
     const second = makeGraph()
-    const config: NetworkPipelineConfig = { chartType: "force", iterations: 200 }
+    const config: NetworkPipelineConfig = {
+      chartType: "force",
+      iterations: 200
+    }
 
-    forceLayoutPlugin.computeLayout(first.nodes, first.edges, config, [600, 400])
-    forceLayoutPlugin.computeLayout(second.nodes, second.edges, config, [600, 400])
+    forceLayoutPlugin.computeLayout(
+      first.nodes,
+      first.edges,
+      config,
+      [600, 400]
+    )
+    forceLayoutPlugin.computeLayout(
+      second.nodes,
+      second.edges,
+      config,
+      [600, 400]
+    )
 
     expect(second.nodes.map((node) => [node.x, node.y])).toEqual(
       first.nodes.map((node) => [node.x, node.y])
@@ -327,15 +418,24 @@ describe("forceLayoutPlugin", () => {
 
   it("centers nodes in the chart area", () => {
     const nodes = Array.from({ length: 10 }, (_, i) => makeNode(`N${i}`))
-    const edges = Array.from({ length: 9 }, (_, i) => makeEdge(`N${i}`, `N${i + 1}`))
-    const config: NetworkPipelineConfig = { chartType: "force", iterations: 200 }
+    const edges = Array.from({ length: 9 }, (_, i) =>
+      makeEdge(`N${i}`, `N${i + 1}`)
+    )
+    const config: NetworkPipelineConfig = {
+      chartType: "force",
+      iterations: 200
+    }
     const size: [number, number] = [600, 400]
 
     forceLayoutPlugin.computeLayout(nodes, edges, config, size)
 
     // Compute the centroid of all node positions
-    let sumX = 0, sumY = 0
-    for (const n of nodes) { sumX += n.x; sumY += n.y }
+    let sumX = 0,
+      sumY = 0
+    for (const n of nodes) {
+      sumX += n.x
+      sumY += n.y
+    }
     const centroidX = sumX / nodes.length
     const centroidY = sumY / nodes.length
 
@@ -347,8 +447,13 @@ describe("forceLayoutPlugin", () => {
   it("clamps all nodes within the canvas boundaries", () => {
     // Use a small canvas with many nodes to stress-test boundary clamping
     const nodes = Array.from({ length: 20 }, (_, i) => makeNode(`N${i}`))
-    const edges = Array.from({ length: 19 }, (_, i) => makeEdge(`N${i}`, `N${i + 1}`))
-    const config: NetworkPipelineConfig = { chartType: "force", iterations: 300 }
+    const edges = Array.from({ length: 19 }, (_, i) =>
+      makeEdge(`N${i}`, `N${i + 1}`)
+    )
+    const config: NetworkPipelineConfig = {
+      chartType: "force",
+      iterations: 300
+    }
     const size: [number, number] = [300, 200]
 
     forceLayoutPlugin.computeLayout(nodes, edges, config, size)
@@ -364,14 +469,27 @@ describe("forceLayoutPlugin", () => {
   it("settles compact layouts inside the viewport without hiding their links", () => {
     const nodes = Array.from({ length: 12 }, (_, i) => makeNode(`N${i}`))
     const pairs = [
-      [0, 1], [0, 2], [0, 3], [1, 4], [1, 5], [2, 6], [2, 7],
-      [3, 8], [3, 9], [4, 10], [7, 10], [9, 11], [10, 11],
+      [0, 1],
+      [0, 2],
+      [0, 3],
+      [1, 4],
+      [1, 5],
+      [2, 6],
+      [2, 7],
+      [3, 8],
+      [3, 9],
+      [4, 10],
+      [7, 10],
+      [9, 11],
+      [10, 11]
     ]
-    const edges = pairs.map(([source, target]) => makeEdge(`N${source}`, `N${target}`))
+    const edges = pairs.map(([source, target]) =>
+      makeEdge(`N${source}`, `N${target}`)
+    )
     const config: NetworkPipelineConfig = {
       chartType: "force",
       iterations: 200,
-      nodeSize: 3,
+      nodeSize: 3
     }
 
     forceLayoutPlugin.computeLayout(nodes, edges, config, [118, 36])
@@ -385,14 +503,18 @@ describe("forceLayoutPlugin", () => {
       expect(node.y).toBeGreaterThan(3)
       expect(node.y).toBeLessThan(33)
     }
-    expect(new Set(nodes.map((node) => Math.round(node.y))).size).toBeGreaterThan(4)
+    expect(
+      new Set(nodes.map((node) => Math.round(node.y))).size
+    ).toBeGreaterThan(4)
 
     // A center-to-center distance no greater than the two radii would leave
     // the whole edge hidden beneath its endpoint circles.
     for (const edge of edges) {
       const source = edge.source as RealtimeNode
       const target = edge.target as RealtimeNode
-      expect(Math.hypot(source.x - target.x, source.y - target.y)).toBeGreaterThan(6)
+      expect(
+        Math.hypot(source.x - target.x, source.y - target.y)
+      ).toBeGreaterThan(6)
     }
   })
 
@@ -402,7 +524,10 @@ describe("forceLayoutPlugin", () => {
     // (not from stale x0/x1/y0/y1 left over from a previous layout).
     const nodes = [makeNode("A"), makeNode("B"), makeNode("C")]
     const edges = [makeEdge("A", "B"), makeEdge("B", "C")]
-    const config: NetworkPipelineConfig = { chartType: "force", iterations: 100 }
+    const config: NetworkPipelineConfig = {
+      chartType: "force",
+      iterations: 100
+    }
 
     forceLayoutPlugin.computeLayout(nodes, edges, config, [600, 600])
 
@@ -420,7 +545,10 @@ describe("forceLayoutPlugin", () => {
     // Simulate the full streaming pipeline: initial layout, then push new node
     const nodes = [makeNode("A"), makeNode("B"), makeNode("C")]
     const edges = [makeEdge("A", "B"), makeEdge("B", "C")]
-    const config: NetworkPipelineConfig = { chartType: "force", iterations: 100 }
+    const config: NetworkPipelineConfig = {
+      chartType: "force",
+      iterations: 100
+    }
     const size: [number, number] = [600, 600]
 
     // First layout (cold start)
@@ -462,8 +590,11 @@ describe("forceLayoutPlugin", () => {
     // (they shouldn't be frozen at their old positions)
     let anyMoved = false
     for (const [id, oldPos] of positionsAfterFirst) {
-      const node = nodes.find(n => n.id === id)!
-      if (Math.abs(node.x - oldPos.x) > 0.01 || Math.abs(node.y - oldPos.y) > 0.01) {
+      const node = nodes.find((n) => n.id === id)!
+      if (
+        Math.abs(node.x - oldPos.x) > 0.01 ||
+        Math.abs(node.y - oldPos.y) > 0.01
+      ) {
         anyMoved = true
       }
     }
@@ -473,17 +604,29 @@ describe("forceLayoutPlugin", () => {
   it("centers nodes in non-square (wide) chart areas", () => {
     const nodes = Array.from({ length: 8 }, (_, i) => makeNode(`N${i}`))
     const edges = [
-      makeEdge("N0", "N1"), makeEdge("N1", "N2"), makeEdge("N2", "N3"),
-      makeEdge("N0", "N4"), makeEdge("N4", "N5"), makeEdge("N5", "N6"),
-      makeEdge("N3", "N7"), makeEdge("N6", "N7")
+      makeEdge("N0", "N1"),
+      makeEdge("N1", "N2"),
+      makeEdge("N2", "N3"),
+      makeEdge("N0", "N4"),
+      makeEdge("N4", "N5"),
+      makeEdge("N5", "N6"),
+      makeEdge("N3", "N7"),
+      makeEdge("N6", "N7")
     ]
-    const config: NetworkPipelineConfig = { chartType: "force", iterations: 200 }
+    const config: NetworkPipelineConfig = {
+      chartType: "force",
+      iterations: 200
+    }
     const size: [number, number] = [800, 300]
 
     forceLayoutPlugin.computeLayout(nodes, edges, config, size)
 
-    let sumX = 0, sumY = 0
-    for (const n of nodes) { sumX += n.x; sumY += n.y }
+    let sumX = 0,
+      sumY = 0
+    for (const n of nodes) {
+      sumX += n.x
+      sumY += n.y
+    }
     const centroidX = sumX / nodes.length
     const centroidY = sumY / nodes.length
 

@@ -92,15 +92,22 @@ const DEFAULT_BOX_OPACITY = 0.85
  * ~0.6em per glyph is a reasonable average for the sans-serif UI faces this
  * library ships; the box carries padding, so a small error is invisible.
  */
-export function estimateLabelWidth(text: string | number, fontSize: number): number {
+export function estimateLabelWidth(
+  text: string | number,
+  fontSize: number
+): number {
   return String(text).length * fontSize * 0.6
 }
 
 /** Normalize the loose `background` prop into a resolved config (or null for plain text). */
 function resolveBackground(
-  background: AnnotationLabelBackground | undefined,
+  background: AnnotationLabelBackground | undefined
 ): (AnnotationLabelBackgroundConfig & { type: "halo" | "box" }) | null {
-  if (background === undefined || background === true || background === "halo") {
+  if (
+    background === undefined ||
+    background === true ||
+    background === "halo"
+  ) {
     return { type: "halo" }
   }
   if (background === false || background === "none") return null
@@ -113,7 +120,9 @@ function resolveBackground(
  * Emits a bare `<text>` (halo/none) or a `<g>` with a backing `<rect>` + text
  * (box). Safe on both the client SVG overlay and the server static SVG path.
  */
-export function AnnotationLabel(props: AnnotationLabelProps): React.ReactElement {
+export function AnnotationLabel(
+  props: AnnotationLabelProps
+): React.ReactElement {
   const {
     x,
     y,
@@ -125,7 +134,7 @@ export function AnnotationLabel(props: AnnotationLabelProps): React.ReactElement
     textAnchor = "start",
     dominantBaseline,
     background,
-    className,
+    className
   } = props
 
   const bg = resolveBackground(background)
@@ -141,7 +150,13 @@ export function AnnotationLabel(props: AnnotationLabelProps): React.ReactElement
       fontWeight={fontWeight}
       fontFamily={fontFamily}
       className={className}
-      {...(haloProps ? { stroke: haloProps.stroke, strokeWidth: haloProps.strokeWidth, paintOrder: "stroke" } : {})}
+      {...(haloProps
+        ? {
+            stroke: haloProps.stroke,
+            strokeWidth: haloProps.strokeWidth,
+            paintOrder: "stroke"
+          }
+        : {})}
     >
       {text}
     </text>
@@ -152,7 +167,7 @@ export function AnnotationLabel(props: AnnotationLabelProps): React.ReactElement
   if (bg.type === "halo") {
     return textEl({
       stroke: bg.fill ?? DEFAULT_HALO_COLOR,
-      strokeWidth: bg.haloWidth ?? 3,
+      strokeWidth: bg.haloWidth ?? 3
     })
   }
 
@@ -174,7 +189,10 @@ export function AnnotationLabel(props: AnnotationLabelProps): React.ReactElement
   let rectY: number
   if (dominantBaseline === "middle" || dominantBaseline === "central") {
     rectY = y - boxH / 2
-  } else if (dominantBaseline === "hanging" || dominantBaseline === "text-before-edge") {
+  } else if (
+    dominantBaseline === "hanging" ||
+    dominantBaseline === "text-before-edge"
+  ) {
     rectY = y - padY
   } else {
     // Default alphabetic baseline: text ascends ~0.8em above `y`.

@@ -17,7 +17,7 @@ describe("useSemanticFrameInteractions", () => {
     const { result } = renderHook(() =>
       useSemanticFrameInteractions({
         chartType: "StreamOrdinalFrame",
-        onObservation,
+        onObservation
       })
     )
     expect(result.current.customHoverBehavior).toEqual(expect.any(Function))
@@ -27,10 +27,13 @@ describe("useSemanticFrameInteractions", () => {
     result.current.customHoverBehavior?.({
       data: { id: 1 },
       x: 10,
-      y: 20,
+      y: 20
     })
     expect(onObservation).toHaveBeenCalledWith(
-      expect.objectContaining({ type: "hover", chartType: "StreamOrdinalFrame" })
+      expect.objectContaining({
+        type: "hover",
+        chartType: "StreamOrdinalFrame"
+      })
     )
   })
 
@@ -39,7 +42,7 @@ describe("useSemanticFrameInteractions", () => {
     const { result } = renderHook(() =>
       useSemanticFrameInteractions({
         chartType: "StreamOrdinalFrame",
-        customHoverBehavior: userHover,
+        customHoverBehavior: userHover
       })
     )
     expect(result.current.customHoverBehavior).toEqual(expect.any(Function))

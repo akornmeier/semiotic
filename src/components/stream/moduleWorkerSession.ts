@@ -57,9 +57,10 @@ function errorFromPayload(payload: ModuleWorkerErrorPayload): Error {
  * Build a standard `{ requestId?, ok, error|payload }` parser for wire
  * responses that carry an optional `error` object and free-form success fields.
  */
-export function parseModuleWorkerErrorField(
-  data: unknown,
-): { requestId?: number; error?: ModuleWorkerErrorPayload } {
+export function parseModuleWorkerErrorField(data: unknown): {
+  requestId?: number
+  error?: ModuleWorkerErrorPayload
+} {
   if (!data || typeof data !== "object") return {}
   const record = data as {
     requestId?: number
@@ -67,7 +68,7 @@ export function parseModuleWorkerErrorField(
   }
   return {
     requestId: record.requestId,
-    error: record.error,
+    error: record.error
   }
 }
 
@@ -99,7 +100,9 @@ export class ModuleWorkerSession<TRequest, TResponse> {
         for (const other of this.pending.values()) {
           if (other === pending) continue
           other.cleanup()
-          other.reject(new Error(`${this.options.name} worker response missing requestId`))
+          other.reject(
+            new Error(`${this.options.name} worker response missing requestId`)
+          )
         }
         this.pending.clear()
       }
@@ -112,7 +115,7 @@ export class ModuleWorkerSession<TRequest, TResponse> {
     }
     this.worker.onerror = (event: ErrorEvent) => {
       this.rejectAll(
-        new Error(event.message || `${this.options.name} worker failed`),
+        new Error(event.message || `${this.options.name} worker failed`)
       )
       this.terminate()
     }
@@ -125,7 +128,7 @@ export class ModuleWorkerSession<TRequest, TResponse> {
   request(request: TRequest, signal?: AbortSignal): Promise<TResponse> {
     if (this.dead) {
       return Promise.reject(
-        new Error(`${this.options.name} worker session is closed`),
+        new Error(`${this.options.name} worker session is closed`)
       )
     }
     if (signal?.aborted) {
@@ -178,8 +181,10 @@ export class ModuleWorkerSession<TRequest, TResponse> {
  * Lazy singleton holder for a session class that exposes `isDead` + `terminate`.
  */
 export function createSharedWorkerSessionHolder<
-  TSession extends { isDead: boolean; terminate(): void },
->(create: () => TSession): {
+  TSession extends { isDead: boolean; terminate(): void }
+>(
+  create: () => TSession
+): {
   get: () => TSession
   resetForTest: () => void
 } {
@@ -198,6 +203,6 @@ export function createSharedWorkerSessionHolder<
         }
         session = null
       }
-    },
+    }
   }
 }

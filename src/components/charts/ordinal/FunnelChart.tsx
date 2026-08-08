@@ -4,11 +4,22 @@ import { filterSparseArray } from "../shared/sparseArray"
 import * as React from "react"
 import { useMemo, forwardRef, useRef } from "react"
 import StreamOrdinalFrame from "../../stream/StreamOrdinalFrame"
-import type { StreamOrdinalFrameProps, StreamOrdinalFrameHandle } from "../../stream/ordinalTypes"
+import type {
+  StreamOrdinalFrameProps,
+  StreamOrdinalFrameHandle
+} from "../../stream/ordinalTypes"
 import { useChartMode, useThemeCategorical } from "../shared/hooks"
 import type { LegendInteractionMode } from "../shared/hooks"
-import type { BaseChartProps, ChartAccessor, CategoryFormatFn } from "../shared/types"
-import { normalizeTooltip, defaultTooltipStyle, type TooltipProp } from "../../Tooltip/Tooltip"
+import type {
+  BaseChartProps,
+  ChartAccessor,
+  CategoryFormatFn
+} from "../shared/types"
+import {
+  normalizeTooltip,
+  defaultTooltipStyle,
+  type TooltipProp
+} from "../../Tooltip/Tooltip"
 import ChartError from "../shared/ChartError"
 import { SafeRender, warnMissingField } from "../shared/withChartWrapper"
 import { validateArrayData } from "../shared/validateChartData"
@@ -22,7 +33,9 @@ import { useFrameImperativeHandle } from "../shared/useFrameImperativeHandle"
 /**
  * FunnelChart component props
  */
-export interface FunnelChartProps<TDatum extends Datum = Datum> extends BaseChartProps {
+export interface FunnelChartProps<
+  TDatum extends Datum = Datum
+> extends BaseChartProps {
   data?: TDatum[]
   /** Accessor for funnel step names (e.g., "Awareness", "Interest", "Purchase") */
   stepAccessor?: ChartAccessor<TDatum, string>
@@ -107,7 +120,9 @@ export interface FunnelChartProps<TDatum extends Datum = Datum> extends BaseChar
  * />
  * ```
  */
-export const FunnelChart = forwardRef(function FunnelChart<TDatum extends Datum = Datum>(props: FunnelChartProps<TDatum>, ref: React.Ref<RealtimeFrameHandle>) {
+export const FunnelChart = forwardRef(function FunnelChart<
+  TDatum extends Datum = Datum
+>(props: FunnelChartProps<TDatum>, ref: React.Ref<RealtimeFrameHandle>) {
   const resolved = useChartMode(props.mode, {
     width: props.width,
     height: props.height,
@@ -119,10 +134,10 @@ export const FunnelChart = forwardRef(function FunnelChart<TDatum extends Datum 
     accessibleTable: props.accessibleTable,
     summary: props.summary,
     showCategoryTicks: false,
-      mobileInteraction: props.mobileInteraction,
+    mobileInteraction: props.mobileInteraction,
     mobileSemantics: props.mobileSemantics,
-    responsiveRules: props.responsiveRules,
-})
+    responsiveRules: props.responsiveRules
+  })
 
   const frameRef = useRef<StreamOrdinalFrameHandle>(null)
   useFrameImperativeHandle(ref, { variant: "xy", frameRef })
@@ -157,12 +172,21 @@ export const FunnelChart = forwardRef(function FunnelChart<TDatum extends Datum 
     stroke,
     strokeWidth,
     opacity,
-    categoryFormat,
+    categoryFormat
   } = props
 
   const isVertical = orientation === "vertical"
 
-  const { width, height, enableHover, showLegend, title, description, summary, accessibleTable } = resolved
+  const {
+    width,
+    height,
+    enableHover,
+    showLegend,
+    title,
+    description,
+    summary,
+    accessibleTable
+  } = resolved
 
   // Horizontal funnel has no axes — tight margins.
   // Vertical bar-funnel needs room for axis labels and floating labels above bars.
@@ -186,7 +210,9 @@ export const FunnelChart = forwardRef(function FunnelChart<TDatum extends Datum 
     legendPosition: legendPositionProp,
     selection,
     linkedHover,
-    fallbackFields: effectiveColorBy ? [typeof effectiveColorBy === "string" ? effectiveColorBy : ""] : [],
+    fallbackFields: effectiveColorBy
+      ? [typeof effectiveColorBy === "string" ? effectiveColorBy : ""]
+      : [],
     unwrapData: true,
     onObservation,
     onClick,
@@ -210,8 +236,8 @@ export const FunnelChart = forwardRef(function FunnelChart<TDatum extends Datum 
       showAxes: isVertical,
       projection: isVertical ? "vertical" : "horizontal",
       hasCategoryLabel: false,
-      hasValueLabel: false,
-    }),
+      hasValueLabel: false
+    })
   })
 
   warnMissingField("FunnelChart", safeData, "stepAccessor", stepAccessor)
@@ -239,11 +265,15 @@ export const FunnelChart = forwardRef(function FunnelChart<TDatum extends Datum 
     colorBy: uniformFill ? undefined : effectiveColorBy,
     colorScale: setup.colorScale,
     color: uniformFill ?? color,
-    themeCategorical, colorScheme, categoryIndexMap,
+    themeCategorical,
+    colorScheme,
+    categoryIndexMap,
     userPieceStyle: frameProps?.pieceStyle,
-    stroke, strokeWidth, opacity,
+    stroke,
+    strokeWidth,
+    opacity,
     effectiveSelectionHook: setup.effectiveSelectionHook,
-    resolvedSelection: setup.resolvedSelection,
+    resolvedSelection: setup.resolvedSelection
   })
 
   // Default tooltip showing step, value, and percentage
@@ -251,21 +281,34 @@ export const FunnelChart = forwardRef(function FunnelChart<TDatum extends Datum 
     return (d: Datum) => {
       const datum = d?.data || d
       // Support both horizontal (__funnelStep) and vertical (__barFunnelStep) metadata
-      const step = datum?.__funnelStep || datum?.__barFunnelStep || datum?.step || ""
-      const value = datum?.__funnelValue ?? datum?.__barFunnelValue ?? datum?.value ?? ""
+      const step =
+        datum?.__funnelStep || datum?.__barFunnelStep || datum?.step || ""
+      const value =
+        datum?.__funnelValue ?? datum?.__barFunnelValue ?? datum?.value ?? ""
       const pct = datum?.__funnelPercent ?? datum?.__barFunnelPercent
-      const isFirst = datum?.__funnelIsFirstStep ?? datum?.__barFunnelIsFirstStep
+      const isFirst =
+        datum?.__funnelIsFirstStep ?? datum?.__barFunnelIsFirstStep
       const isDropoff = datum?.__barFunnelIsDropoff
       const cat = datum?.__barFunnelCategory ?? datum?.category
-      const pctStr = pct != null && !isFirst
-        ? ` (${Math.abs(pct - Math.round(pct)) < 0.05 ? `${Math.round(pct)}%` : `${pct.toFixed(1)}%`})`
-        : ""
+      const pctStr =
+        pct != null && !isFirst
+          ? ` (${Math.abs(pct - Math.round(pct)) < 0.05 ? `${Math.round(pct)}%` : `${pct.toFixed(1)}%`})`
+          : ""
       return (
         <div className="semiotic-tooltip" style={defaultTooltipStyle}>
           {step && <div style={{ fontWeight: "bold" }}>{String(step)}</div>}
-          {cat && cat !== step && <div style={{ marginTop: 2, opacity: 0.8 }}>{String(cat)}</div>}
-          {isDropoff && <div style={{ marginTop: 2, fontStyle: "italic", opacity: 0.7 }}>Dropoff</div>}
-          <div style={{ marginTop: 4 }}>{String(value)}{pctStr}</div>
+          {cat && cat !== step && (
+            <div style={{ marginTop: 2, opacity: 0.8 }}>{String(cat)}</div>
+          )}
+          {isDropoff && (
+            <div style={{ marginTop: 2, fontStyle: "italic", opacity: 0.7 }}>
+              Dropoff
+            </div>
+          )}
+          <div style={{ marginTop: 4 }}>
+            {String(value)}
+            {pctStr}
+          </div>
         </div>
       )
     }
@@ -281,9 +324,17 @@ export const FunnelChart = forwardRef(function FunnelChart<TDatum extends Datum 
   const error = validateArrayData({
     componentName: "FunnelChart",
     data: data,
-    accessors: { stepAccessor, valueAccessor },
+    accessors: { stepAccessor, valueAccessor }
   })
-  if (error) return <ChartError componentName="FunnelChart" message={error} width={width} height={height} />
+  if (error)
+    return (
+      <ChartError
+        componentName="FunnelChart"
+        message={error}
+        width={width}
+        height={height}
+      />
+    )
 
   const streamProps: StreamOrdinalFrameProps = {
     chartType: isVertical ? "bar-funnel" : "funnel",
@@ -314,11 +365,12 @@ export const FunnelChart = forwardRef(function FunnelChart<TDatum extends Datum 
     ...(accessibleTable !== undefined && { accessibleTable }),
     ...(className && { className }),
     ...(props.animate != null && { animate: props.animate }),
-    tooltipContent: tooltip === false
-      ? () => null
-      : tooltip === true || tooltip == null
-        ? defaultTooltipContent
-        : (normalizeTooltip(tooltip) || defaultTooltipContent),
+    tooltipContent:
+      tooltip === false
+        ? () => null
+        : tooltip === true || tooltip == null
+          ? defaultTooltipContent
+          : normalizeTooltip(tooltip) || defaultTooltipContent,
     ...buildCustomBehaviorProps({
       linkedHover,
       selection,
@@ -327,17 +379,25 @@ export const FunnelChart = forwardRef(function FunnelChart<TDatum extends Datum 
       hoverHighlight,
       mobileInteraction: setup.mobileInteraction,
       customHoverBehavior: setup.customHoverBehavior,
-      customClickBehavior: setup.customClickBehavior,
+      customClickBehavior: setup.customClickBehavior
     }),
     ...(annotations && annotations.length > 0 && { annotations }),
     // frameProps spread last for escape hatch, but pieceStyle excluded to prevent
     // clobbering the HOC's color-resolved, selection-wrapped style function.
-    ...Object.fromEntries(Object.entries(frameProps).filter(([k]) => k !== "pieceStyle")),
+    ...Object.fromEntries(
+      Object.entries(frameProps).filter(([k]) => k !== "pieceStyle")
+    )
   }
 
-  return <SafeRender componentName="FunnelChart" width={width} height={height}><StreamOrdinalFrame ref={frameRef} {...streamProps} /></SafeRender>
+  return (
+    <SafeRender componentName="FunnelChart" width={width} height={height}>
+      <StreamOrdinalFrame ref={frameRef} {...streamProps} />
+    </SafeRender>
+  )
 }) as unknown as {
-  <TDatum extends Datum = Datum>(props: FunnelChartProps<TDatum> & React.RefAttributes<RealtimeFrameHandle>): React.ReactElement | null
+  <TDatum extends Datum = Datum>(
+    props: FunnelChartProps<TDatum> & React.RefAttributes<RealtimeFrameHandle>
+  ): React.ReactElement | null
   displayName?: string
 }
 FunnelChart.displayName = "FunnelChart"

@@ -19,7 +19,7 @@ export function coerceDateLikeValue(value: unknown): number {
 
 export function coerceTemporalStringRows(
   data: Datum[] | undefined,
-  fieldName: string | undefined,
+  fieldName: string | undefined
 ): { data: Datum[] | undefined; failed: boolean } {
   if (!data || !fieldName) return { data, failed: false }
 

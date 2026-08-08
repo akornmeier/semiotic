@@ -26,7 +26,7 @@ import type { Datum } from "../shared/datumTypes"
  */
 export function resolveRealtimeWindowSize(
   windowSizeProp: number | undefined,
-  data: Datum[] | undefined,
+  data: Datum[] | undefined
 ): number {
   if (windowSizeProp != null) return windowSizeProp
   return Math.max(data?.length ?? 0, 200)

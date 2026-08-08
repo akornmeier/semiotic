@@ -10,83 +10,255 @@ export const XY_CHART_SPECS: Record<string, ChartSpec> = {
   LineChart: {
     name: "LineChart",
     category: "xy",
-    description: "Line traces with curve interpolation, area fill, and point markers. Use for time series, trends, and continuous data.",
+    description:
+      "Line traces with curve interpolation, area fill, and point markers. Use for time series, trends, and continuous data.",
     required: ["data"],
     dataShape: "array",
     dataAccessors: ["xAccessor", "yAccessor"],
     propBags: ["common", "xyAxis"],
     ownProps: {
-      styleRules: { type: "array", omitFromSchema: true, description: "Declarative threshold-aware styling: ordered { when, style } rules, last-applicable rule wins. A rule's fill may be a color or a HatchFill descriptor." },
+      styleRules: {
+        type: "array",
+        omitFromSchema: true,
+        description:
+          "Declarative threshold-aware styling: ordered { when, style } rules, last-applicable rule wins. A rule's fill may be a color or a HatchFill descriptor."
+      },
       data: { type: "array", description: "Array of data objects" },
-      xAccessor: { type: ["string", "function"], default: "x", description: "Key or accessor function for x-axis values. Functions can derive a value, e.g. `d => d.timestamp`." },
-      yAccessor: { type: ["string", "function"], default: "y", description: "Key or accessor function for y-axis values. Functions support dynamic lookups, e.g. `d => d[d.metricLabel]`." },
-      lineBy: { type: ["string", "function"], description: "Key to group data into separate lines" },
-      lineDataAccessor: { type: "string", default: "coordinates", description: "Key for the coordinates array within each line object" },
-      curve: { type: "string", enum: CURVE_ENUM, default: "linear", description: "Curve interpolation method" },
-      lineWidth: { type: "number", default: 2, description: "Stroke width of the line" },
-      showPoints: { type: "boolean", default: false, description: "Show data point markers on the line" },
-      pointRadius: { type: "number", default: 3, description: "Radius of point markers when showPoints is true" },
-      pointIdAccessor: { type: ["string", "function"], description: "Stable ID for point annotations and push-mode remove()/update()." },
-      fillArea: { type: "boolean", default: false, description: "Fill the area under the line" },
-      areaOpacity: { type: "number", default: 0.3, description: "Opacity of the filled area (0-1)" },
-      lineGradient: { type: "object", description: "Left-to-right stroke gradient: { stops: [{ offset: 0-1, color?, opacity? }] }." },
-      directLabel: { type: ["boolean", "object"], description: "Place series labels at their start or end points instead of relying only on a legend." },
-      gapStrategy: { type: "string", enum: ["break", "interpolate", "zero"] as const, default: "break", description: "How missing y values are rendered: break the line, interpolate across them, or drop to zero." },
-      forecast: { type: "object", description: "Forecast overlay config — tagged training/observed/forecast region with optional envelope. See ForecastConfig." },
-      anomaly: { type: "object", description: "Anomaly overlay config — ±σ band + anomaly dot annotations. See AnomalyConfig." },
-      band: { type: ["object", "array"], description: "Asymmetric min/max envelope drawn under the line. `{ y0Accessor, y1Accessor, style?, perSeries?, interactive? }` or an array of those for percentile fans. Distinct from `forecast`/`anomaly` (computed) — band is pure data passthrough. Hovered datum is enriched with `band: { y0, y1 }` and `bands: [...]`." },
-      xExtent: { type: "array", description: "Fixed x domain `[min, max]`; either bound may be omitted." },
-      yExtent: { type: "array", description: "Fixed y domain `[min, max]`; either bound may be omitted." },
+      xAccessor: {
+        type: ["string", "function"],
+        default: "x",
+        description:
+          "Key or accessor function for x-axis values. Functions can derive a value, e.g. `d => d.timestamp`."
+      },
+      yAccessor: {
+        type: ["string", "function"],
+        default: "y",
+        description:
+          "Key or accessor function for y-axis values. Functions support dynamic lookups, e.g. `d => d[d.metricLabel]`."
+      },
+      lineBy: {
+        type: ["string", "function"],
+        description: "Key to group data into separate lines"
+      },
+      lineDataAccessor: {
+        type: "string",
+        default: "coordinates",
+        description: "Key for the coordinates array within each line object"
+      },
+      curve: {
+        type: "string",
+        enum: CURVE_ENUM,
+        default: "linear",
+        description: "Curve interpolation method"
+      },
+      lineWidth: {
+        type: "number",
+        default: 2,
+        description: "Stroke width of the line"
+      },
+      showPoints: {
+        type: "boolean",
+        default: false,
+        description: "Show data point markers on the line"
+      },
+      pointRadius: {
+        type: "number",
+        default: 3,
+        description: "Radius of point markers when showPoints is true"
+      },
+      pointIdAccessor: {
+        type: ["string", "function"],
+        description:
+          "Stable ID for point annotations and push-mode remove()/update()."
+      },
+      fillArea: {
+        type: "boolean",
+        default: false,
+        description: "Fill the area under the line"
+      },
+      areaOpacity: {
+        type: "number",
+        default: 0.3,
+        description: "Opacity of the filled area (0-1)"
+      },
+      lineGradient: {
+        type: "object",
+        description:
+          "Left-to-right stroke gradient: { stops: [{ offset: 0-1, color?, opacity? }] }."
+      },
+      directLabel: {
+        type: ["boolean", "object"],
+        description:
+          "Place series labels at their start or end points instead of relying only on a legend."
+      },
+      gapStrategy: {
+        type: "string",
+        enum: ["break", "interpolate", "zero"] as const,
+        default: "break",
+        description:
+          "How missing y values are rendered: break the line, interpolate across them, or drop to zero."
+      },
+      forecast: {
+        type: "object",
+        description:
+          "Forecast overlay config — tagged training/observed/forecast region with optional envelope. See ForecastConfig."
+      },
+      anomaly: {
+        type: "object",
+        description:
+          "Anomaly overlay config — ±σ band + anomaly dot annotations. See AnomalyConfig."
+      },
+      band: {
+        type: ["object", "array"],
+        description:
+          "Asymmetric min/max envelope drawn under the line. `{ y0Accessor, y1Accessor, style?, perSeries?, interactive? }` or an array of those for percentile fans. Distinct from `forecast`/`anomaly` (computed) — band is pure data passthrough. Hovered datum is enriched with `band: { y0, y1 }` and `bands: [...]`."
+      },
+      xExtent: {
+        type: "array",
+        description: "Fixed x domain `[min, max]`; either bound may be omitted."
+      },
+      yExtent: {
+        type: "array",
+        description: "Fixed y domain `[min, max]`; either bound may be omitted."
+      }
     },
     capabilities: {
       renderModes: ["hybrid"],
-      supportsLegend: true, supportsSelection: true, supportsLinkedHover: true,
-      supportsPush: true, supportsSSR: true,
-      colorModel: "categorical", layoutMode: "plugin",
+      supportsLegend: true,
+      supportsSelection: true,
+      supportsLinkedHover: true,
+      supportsPush: true,
+      supportsSSR: true,
+      colorModel: "categorical",
+      layoutMode: "plugin",
       // `series-features` umbrella tag = uses the shared
       // `useSeriesFeatures` hook; the specific `forecast` / `anomaly`
       // tags describe individual capabilities for AI discovery.
-      specialFeatures: ["forecast", "anomaly", "band", "series-features", "gap-handling", "direct-labels", "endpoint-labels"],
-    },
+      specialFeatures: [
+        "forecast",
+        "anomaly",
+        "band",
+        "series-features",
+        "gap-handling",
+        "direct-labels",
+        "endpoint-labels"
+      ]
+    }
   },
 
   BumpChart: {
     name: "BumpChart",
     category: "xy",
-    description: "Ranked series trajectories across ordered or time-based columns, with optional magnitude-encoded ribbons.",
+    description:
+      "Ranked series trajectories across ordered or time-based columns, with optional magnitude-encoded ribbons.",
     required: ["data"],
     dataShape: "array",
     dataAccessors: ["xAccessor", "yAccessor"],
     propBags: ["common"],
     ownProps: {
-      data: { type: "array", description: "Flat observations containing one magnitude per series and ranking column." },
-      xAccessor: { type: ["string", "function"], default: "x", description: "Ordered or temporal ranking-column accessor." },
-      yAccessor: { type: ["string", "function"], default: "y", description: "Numeric magnitude used to calculate rank and ribbon width." },
+      data: {
+        type: "array",
+        description:
+          "Flat observations containing one magnitude per series and ranking column."
+      },
+      xAccessor: {
+        type: ["string", "function"],
+        default: "x",
+        description: "Ordered or temporal ranking-column accessor."
+      },
+      yAccessor: {
+        type: ["string", "function"],
+        default: "y",
+        description:
+          "Numeric magnitude used to calculate rank and ribbon width."
+      },
       xLabel: { type: "string" },
       yLabel: { type: "string", default: "Rank" },
-      xFormat: { type: "function", omitFromSchema: true, description: "Format original x values, including Date values, on the axis and in tooltips." },
-      yFormat: { type: "function", omitFromSchema: true, description: "Format original magnitude values in tooltips." },
-      lineBy: { type: ["string", "function"], default: "series", description: "Series identity accessor." },
-      rankDirection: { type: "string", enum: ["descending", "ascending"] as const, default: "descending" },
-      ribbon: { type: "boolean", default: false, description: "Encode the original magnitude as trajectory width." },
-      curve: { type: "string", enum: ["smooth", "linear"] as const, default: "smooth" },
-      ribbonSizeRange: { type: "array", default: [4, 28], description: "Minimum and maximum full ribbon width in pixels." },
+      xFormat: {
+        type: "function",
+        omitFromSchema: true,
+        description:
+          "Format original x values, including Date values, on the axis and in tooltips."
+      },
+      yFormat: {
+        type: "function",
+        omitFromSchema: true,
+        description: "Format original magnitude values in tooltips."
+      },
+      lineBy: {
+        type: ["string", "function"],
+        default: "series",
+        description: "Series identity accessor."
+      },
+      rankDirection: {
+        type: "string",
+        enum: ["descending", "ascending"] as const,
+        default: "descending"
+      },
+      ribbon: {
+        type: "boolean",
+        default: false,
+        description: "Encode the original magnitude as trajectory width."
+      },
+      curve: {
+        type: "string",
+        enum: ["smooth", "linear"] as const,
+        default: "smooth"
+      },
+      ribbonSizeRange: {
+        type: "array",
+        default: [4, 28],
+        description: "Minimum and maximum full ribbon width in pixels."
+      },
       samplesPerSegment: { type: "number", default: 12 },
-      lineWidth: { type: "number", default: 3, description: "Fixed trajectory width when ribbon is false." },
-      highlightTop: { type: "number", description: "Use categorical colors for the N series with the best overall mean rank." },
-      neutralColor: { type: "string", description: "Color for trajectories outside highlightTop. Defaults to the theme's secondary text color." },
+      lineWidth: {
+        type: "number",
+        default: 3,
+        description: "Fixed trajectory width when ribbon is false."
+      },
+      highlightTop: {
+        type: "number",
+        description:
+          "Use categorical colors for the N series with the best overall mean rank."
+      },
+      neutralColor: {
+        type: "string",
+        description:
+          "Color for trajectories outside highlightTop. Defaults to the theme's secondary text color."
+      },
       ribbonOpacity: { type: "number", default: 0.82 },
       lineOpacity: { type: "number", default: 0.9 },
       showPoints: { type: "boolean", default: false },
       pointRadius: { type: "number", default: 3 },
-      showLabels: { type: ["boolean", "string"], enum: ["start", "end", "both"] as const, default: true },
+      showLabels: {
+        type: ["boolean", "string"],
+        enum: ["start", "end", "both"] as const,
+        default: true
+      },
       showAxes: { type: "boolean", default: true },
-      styleRules: { type: "array", omitFromSchema: true, description: "Ordered per-datum style rules. Trajectory rules resolve against each series' first observation." },
+      styleRules: {
+        type: "array",
+        omitFromSchema: true,
+        description:
+          "Ordered per-datum style rules. Trajectory rules resolve against each series' first observation."
+      },
       labelStyle: { type: ["object", "function"], omitFromSchema: true },
       legend: { type: ["array", "object"], omitFromSchema: true },
-      legendInteraction: { type: "string", enum: ["highlight", "isolate", "none"] as const, default: "none" },
-      legendPosition: { type: "string", enum: LEGEND_POSITION_ENUM, default: "right" },
-      hoverHighlight: { type: ["boolean", "string"], enum: ["series"] as const, default: true },
+      legendInteraction: {
+        type: "string",
+        enum: ["highlight", "isolate", "none"] as const,
+        default: "none"
+      },
+      legendPosition: {
+        type: "string",
+        enum: LEGEND_POSITION_ENUM,
+        default: "right"
+      },
+      hoverHighlight: {
+        type: ["boolean", "string"],
+        enum: ["series"] as const,
+        default: true
+      }
     },
     capabilities: {
       renderModes: ["hybrid"],
@@ -97,223 +269,527 @@ export const XY_CHART_SPECS: Record<string, ChartSpec> = {
       supportsSSR: true,
       colorModel: "categorical",
       layoutMode: "custom",
-      specialFeatures: ["ranking", "magnitude-ribbons", "time-series", "style-rules"],
-    },
+      specialFeatures: [
+        "ranking",
+        "magnitude-ribbons",
+        "time-series",
+        "style-rules"
+      ]
+    }
   },
 
   AreaChart: {
     name: "AreaChart",
     category: "xy",
-    description: "Filled area chart with optional stroke line. Use for showing volume or magnitude over time.",
+    description:
+      "Filled area chart with optional stroke line. Use for showing volume or magnitude over time.",
     required: ["data"],
     dataShape: "array",
     dataAccessors: ["xAccessor", "yAccessor"],
     propBags: ["common", "xyAxis"],
     ownProps: {
-      styleRules: { type: "array", omitFromSchema: true, description: "Declarative threshold-aware styling: ordered { when, style } rules, last-applicable rule wins. A rule's fill may be a color or a HatchFill descriptor." },
+      styleRules: {
+        type: "array",
+        omitFromSchema: true,
+        description:
+          "Declarative threshold-aware styling: ordered { when, style } rules, last-applicable rule wins. A rule's fill may be a color or a HatchFill descriptor."
+      },
       data: { type: "array", description: "Array of data objects" },
-      xAccessor: { type: ["string", "function"], default: "x", description: "Key for x-axis values" },
-      yAccessor: { type: ["string", "function"], default: "y", description: "Key for y-axis values" },
-      areaBy: { type: ["string", "function"], description: "Key to group data into separate areas" },
-      lineDataAccessor: { type: "string", default: "coordinates", description: "Key for the coordinates array within each area object" },
+      xAccessor: {
+        type: ["string", "function"],
+        default: "x",
+        description: "Key for x-axis values"
+      },
+      yAccessor: {
+        type: ["string", "function"],
+        default: "y",
+        description: "Key for y-axis values"
+      },
+      areaBy: {
+        type: ["string", "function"],
+        description: "Key to group data into separate areas"
+      },
+      lineDataAccessor: {
+        type: "string",
+        default: "coordinates",
+        description: "Key for the coordinates array within each area object"
+      },
       curve: { type: "string", enum: CURVE_ENUM, default: "monotoneX" },
-      y0Accessor: { type: ["string", "function"], description: "Lower bound accessor for a ribbon/interval area instead of the chart baseline." },
-      gradientFill: { type: "object", description: "Line-to-baseline gradient: { stops: [{ offset: 0-1, color?, opacity? }] }. Offset 0 is the line/top and offset 1 is the baseline." },
-      semanticGradient: { type: "object", description: "Value-anchored gradient: { stops: [{ offset: 0-1, color?, opacity? }] }. Offset 0 is the y-domain minimum and offset 1 is the maximum. Takes precedence over gradientFill." },
-      semanticLine: { type: "boolean", default: true, description: "Mirror semanticGradient on the area's top-edge stroke as solid, hard-edged value bands. Set false to keep the normal stroke or lineGradient." },
-      lineGradient: { type: "object", description: "Left-to-right stroke gradient: { stops: [{ offset: 0-1, color?, opacity? }] }." },
-      areaOpacity: { type: "number", default: 0.7, description: "Area fill opacity (0-1)" },
-      showLine: { type: "boolean", default: true, description: "Show stroke line on top of area" },
+      y0Accessor: {
+        type: ["string", "function"],
+        description:
+          "Lower bound accessor for a ribbon/interval area instead of the chart baseline."
+      },
+      gradientFill: {
+        type: "object",
+        description:
+          "Line-to-baseline gradient: { stops: [{ offset: 0-1, color?, opacity? }] }. Offset 0 is the line/top and offset 1 is the baseline."
+      },
+      semanticGradient: {
+        type: "object",
+        description:
+          "Value-anchored gradient: { stops: [{ offset: 0-1, color?, opacity? }] }. Offset 0 is the y-domain minimum and offset 1 is the maximum. Takes precedence over gradientFill."
+      },
+      semanticLine: {
+        type: "boolean",
+        default: true,
+        description:
+          "Mirror semanticGradient on the area's top-edge stroke as solid, hard-edged value bands. Set false to keep the normal stroke or lineGradient."
+      },
+      lineGradient: {
+        type: "object",
+        description:
+          "Left-to-right stroke gradient: { stops: [{ offset: 0-1, color?, opacity? }] }."
+      },
+      areaOpacity: {
+        type: "number",
+        default: 0.7,
+        description: "Area fill opacity (0-1)"
+      },
+      showLine: {
+        type: "boolean",
+        default: true,
+        description: "Show stroke line on top of area"
+      },
       lineWidth: { type: "number", default: 2 },
-      showPoints: { type: "boolean", default: false, description: "Show point markers along area lines." },
+      showPoints: {
+        type: "boolean",
+        default: false,
+        description: "Show point markers along area lines."
+      },
       pointRadius: { type: "number", default: 3 },
-      pointIdAccessor: { type: ["string", "function"], description: "Stable ID for point annotations and push-mode remove()/update()." },
-      forecast: { type: "object", description: "Forecast overlay config — tagged training/observed/forecast region with optional envelope. See ForecastConfig." },
-      anomaly: { type: "object", description: "Anomaly overlay config — ±σ band + anomaly dot annotations. See AnomalyConfig." },
-      band: { type: ["object", "array"], description: "Asymmetric min/max envelope drawn under the area. See LineChart.band — same shape, same enrichment." },
-      xExtent: { type: "array", description: "Fixed x domain `[min, max]`; either bound may be omitted." },
-      yExtent: { type: "array", description: "Fixed y domain `[min, max]`; either bound may be omitted." },
+      pointIdAccessor: {
+        type: ["string", "function"],
+        description:
+          "Stable ID for point annotations and push-mode remove()/update()."
+      },
+      forecast: {
+        type: "object",
+        description:
+          "Forecast overlay config — tagged training/observed/forecast region with optional envelope. See ForecastConfig."
+      },
+      anomaly: {
+        type: "object",
+        description:
+          "Anomaly overlay config — ±σ band + anomaly dot annotations. See AnomalyConfig."
+      },
+      band: {
+        type: ["object", "array"],
+        description:
+          "Asymmetric min/max envelope drawn under the area. See LineChart.band — same shape, same enrichment."
+      },
+      xExtent: {
+        type: "array",
+        description: "Fixed x domain `[min, max]`; either bound may be omitted."
+      },
+      yExtent: {
+        type: "array",
+        description: "Fixed y domain `[min, max]`; either bound may be omitted."
+      }
     },
     capabilities: {
       renderModes: ["hybrid"],
-      supportsLegend: true, supportsSelection: true, supportsLinkedHover: true,
-      supportsPush: true, supportsSSR: true,
-      colorModel: "categorical", layoutMode: "plugin",
-      specialFeatures: ["forecast", "anomaly", "band", "series-features"],
-    },
+      supportsLegend: true,
+      supportsSelection: true,
+      supportsLinkedHover: true,
+      supportsPush: true,
+      supportsSSR: true,
+      colorModel: "categorical",
+      layoutMode: "plugin",
+      specialFeatures: ["forecast", "anomaly", "band", "series-features"]
+    }
   },
 
   DifferenceChart: {
     name: "DifferenceChart",
     category: "xy",
-    description: "Two-series difference chart: fills the area between series A and series B with a color that switches at each crossover — A's color where A > B, B's color where B > A. Crossovers are linearly interpolated so segments meet at zero-width vertices. Both series can be drawn as overlay lines on top of the fill. Classic uses: temperature anomaly (actual vs. normal), forecast accuracy (actual vs. predicted), budget variance.",
+    description:
+      "Two-series difference chart: fills the area between series A and series B with a color that switches at each crossover — A's color where A > B, B's color where B > A. Crossovers are linearly interpolated so segments meet at zero-width vertices. Both series can be drawn as overlay lines on top of the fill. Classic uses: temperature anomaly (actual vs. normal), forecast accuracy (actual vs. predicted), budget variance.",
     required: [],
     dataShape: "array",
     dataAccessors: ["xAccessor", "seriesAAccessor", "seriesBAccessor"],
     propBags: ["common", "xyAxis"],
     ownProps: {
-      data: { type: "array", description: "Array of `{x, a, b}` objects. Omit for push API mode." },
-      xAccessor: { type: ["string", "function"], default: "x", description: "Key for x values" },
-      seriesAAccessor: { type: ["string", "function"], default: "a", description: "Key for series A values" },
-      seriesBAccessor: { type: ["string", "function"], default: "b", description: "Key for series B values" },
-      seriesALabel: { type: "string", default: "A", description: "Display label for series A in legend + tooltip" },
-      seriesBLabel: { type: "string", default: "B", description: "Display label for series B" },
-      seriesAColor: { type: "string", description: "Fill color when series A is higher. Defaults to var(--semiotic-danger)." },
-      seriesBColor: { type: "string", description: "Fill color when series B is higher. Defaults to var(--semiotic-info)." },
-      showLines: { type: "boolean", default: true, description: "Draw the two series as overlay lines on top of the fill" },
+      data: {
+        type: "array",
+        description: "Array of `{x, a, b}` objects. Omit for push API mode."
+      },
+      xAccessor: {
+        type: ["string", "function"],
+        default: "x",
+        description: "Key for x values"
+      },
+      seriesAAccessor: {
+        type: ["string", "function"],
+        default: "a",
+        description: "Key for series A values"
+      },
+      seriesBAccessor: {
+        type: ["string", "function"],
+        default: "b",
+        description: "Key for series B values"
+      },
+      seriesALabel: {
+        type: "string",
+        default: "A",
+        description: "Display label for series A in legend + tooltip"
+      },
+      seriesBLabel: {
+        type: "string",
+        default: "B",
+        description: "Display label for series B"
+      },
+      seriesAColor: {
+        type: "string",
+        description:
+          "Fill color when series A is higher. Defaults to var(--semiotic-danger)."
+      },
+      seriesBColor: {
+        type: "string",
+        description:
+          "Fill color when series B is higher. Defaults to var(--semiotic-info)."
+      },
+      showLines: {
+        type: "boolean",
+        default: true,
+        description: "Draw the two series as overlay lines on top of the fill"
+      },
       lineWidth: { type: "number", default: 1.5 },
-      showPoints: { type: "boolean", default: false, description: "Show points at each data vertex on the overlay lines" },
+      showPoints: {
+        type: "boolean",
+        default: false,
+        description: "Show points at each data vertex on the overlay lines"
+      },
       pointRadius: { type: "number", default: 3 },
       curve: { type: "string", enum: CURVE_ENUM, default: "linear" },
-      areaOpacity: { type: "number", default: 0.6, description: "Difference fill opacity (0-1)" },
-      gradientFill: { type: "object", description: "Tip-to-base gradient: { stops: [{ offset: 0-1, color?, opacity? }] }." },
-      xExtent: { type: "array", description: "Fixed x domain `[min, max]`. Either bound may be `undefined`." },
-      yExtent: { type: "array", description: "Fixed y domain `[min, max]`. Either bound may be `undefined`." },
-      pointIdAccessor: { type: ["string", "function"], description: "Stable ID for push-mode remove()/update()" },
-      windowSize: { type: "number", description: "Max raw rows in the push buffer; older rows evict FIFO. Recommended for long-running streams." },
+      areaOpacity: {
+        type: "number",
+        default: 0.6,
+        description: "Difference fill opacity (0-1)"
+      },
+      gradientFill: {
+        type: "object",
+        description:
+          "Tip-to-base gradient: { stops: [{ offset: 0-1, color?, opacity? }] }."
+      },
+      xExtent: {
+        type: "array",
+        description:
+          "Fixed x domain `[min, max]`. Either bound may be `undefined`."
+      },
+      yExtent: {
+        type: "array",
+        description:
+          "Fixed y domain `[min, max]`. Either bound may be `undefined`."
+      },
+      pointIdAccessor: {
+        type: ["string", "function"],
+        description: "Stable ID for push-mode remove()/update()"
+      },
+      windowSize: {
+        type: "number",
+        description:
+          "Max raw rows in the push buffer; older rows evict FIFO. Recommended for long-running streams."
+      }
     },
     capabilities: {
       renderModes: ["hybrid"],
-      supportsLegend: true, supportsSelection: true, supportsLinkedHover: true,
-      supportsPush: true, supportsSSR: true,
-      colorModel: "categorical", layoutMode: "plugin",
-      specialFeatures: ["crossover-segmentation"],
-    },
+      supportsLegend: true,
+      supportsSelection: true,
+      supportsLinkedHover: true,
+      supportsPush: true,
+      supportsSSR: true,
+      colorModel: "categorical",
+      layoutMode: "plugin",
+      specialFeatures: ["crossover-segmentation"]
+    }
   },
 
   StackedAreaChart: {
     name: "StackedAreaChart",
     category: "xy",
-    description: "Stacked area chart with optional normalization to 100%. Use for part-to-whole trends over time.",
+    description:
+      "Stacked area chart with optional normalization to 100%. Use for part-to-whole trends over time.",
     required: ["data", "areaBy"],
     dataShape: "array",
     dataAccessors: ["xAccessor", "yAccessor"],
     propBags: ["common", "xyAxis"],
     ownProps: {
-      styleRules: { type: "array", omitFromSchema: true, description: "Declarative threshold-aware styling: ordered { when, style } rules, last-applicable rule wins. A rule's fill may be a color or a HatchFill descriptor." },
+      styleRules: {
+        type: "array",
+        omitFromSchema: true,
+        description:
+          "Declarative threshold-aware styling: ordered { when, style } rules, last-applicable rule wins. A rule's fill may be a color or a HatchFill descriptor."
+      },
       data: { type: "array", description: "Array of data objects" },
       xAccessor: { type: ["string", "function"], default: "x" },
       yAccessor: { type: ["string", "function"], default: "y" },
-      areaBy: { type: ["string", "function"], description: "Key to group data into stacked areas" },
+      areaBy: {
+        type: ["string", "function"],
+        description: "Key to group data into stacked areas"
+      },
       lineDataAccessor: { type: "string", default: "coordinates" },
       curve: { type: "string", enum: CURVE_ENUM, default: "monotoneX" },
       areaOpacity: { type: "number", default: 0.7 },
       showLine: { type: "boolean", default: true },
       lineWidth: { type: "number", default: 2 },
-      showPoints: { type: "boolean", default: false, description: "Show point markers along stacked area lines." },
+      showPoints: {
+        type: "boolean",
+        default: false,
+        description: "Show point markers along stacked area lines."
+      },
       pointRadius: { type: "number", default: 3 },
-      normalize: { type: "boolean", default: false, description: "Normalize stacks to 100%" },
-      baseline: { type: "string", enum: ["zero", "wiggle", "silhouette", "diverging"] as const, default: "zero", description: "Stack baseline; use wiggle or silhouette for a streamgraph." },
-      stackOrder: { type: "string", enum: ["key", "input", "insideOut", "asc", "desc"] as const, default: "key", description: "Series ordering within the stack." },
-      pointIdAccessor: { type: ["string", "function"], description: "Stable ID for point annotations and push-mode remove()/update()." },
-      xExtent: { type: "array", description: "Fixed x domain `[min, max]`; either bound may be omitted." },
-      yExtent: { type: "array", description: "Fixed y domain `[min, max]`; either bound may be omitted." },
+      normalize: {
+        type: "boolean",
+        default: false,
+        description: "Normalize stacks to 100%"
+      },
+      baseline: {
+        type: "string",
+        enum: ["zero", "wiggle", "silhouette", "diverging"] as const,
+        default: "zero",
+        description:
+          "Stack baseline; use wiggle or silhouette for a streamgraph."
+      },
+      stackOrder: {
+        type: "string",
+        enum: ["key", "input", "insideOut", "asc", "desc"] as const,
+        default: "key",
+        description: "Series ordering within the stack."
+      },
+      pointIdAccessor: {
+        type: ["string", "function"],
+        description:
+          "Stable ID for point annotations and push-mode remove()/update()."
+      },
+      xExtent: {
+        type: "array",
+        description: "Fixed x domain `[min, max]`; either bound may be omitted."
+      },
+      yExtent: {
+        type: "array",
+        description: "Fixed y domain `[min, max]`; either bound may be omitted."
+      }
     },
     capabilities: {
       renderModes: ["hybrid"],
-      supportsLegend: true, supportsSelection: true, supportsLinkedHover: true,
-      supportsPush: true, supportsSSR: true,
-      colorModel: "categorical", layoutMode: "plugin",
-      specialFeatures: ["stack", "streamgraph"],
-    },
+      supportsLegend: true,
+      supportsSelection: true,
+      supportsLinkedHover: true,
+      supportsPush: true,
+      supportsSSR: true,
+      colorModel: "categorical",
+      layoutMode: "plugin",
+      specialFeatures: ["stack", "streamgraph"]
+    }
   },
 
   Scatterplot: {
     name: "Scatterplot",
     category: "xy",
-    description: "Individual data points plotted by x/y position with optional size and color encoding.",
+    description:
+      "Individual data points plotted by x/y position with optional size and color encoding.",
     required: ["data"],
     dataShape: "array",
     dataAccessors: ["xAccessor", "yAccessor"],
     propBags: ["common", "xyAxis"],
     ownProps: {
-      styleRules: { type: "array", omitFromSchema: true, description: "Declarative threshold-aware styling: ordered { when, style } rules, last-applicable rule wins. A rule's fill may be a color or a HatchFill descriptor." },
+      styleRules: {
+        type: "array",
+        omitFromSchema: true,
+        description:
+          "Declarative threshold-aware styling: ordered { when, style } rules, last-applicable rule wins. A rule's fill may be a color or a HatchFill descriptor."
+      },
       data: { type: "array", description: "Array of data objects" },
       xAccessor: { type: ["string", "function"], default: "x" },
       yAccessor: { type: ["string", "function"], default: "y" },
-      sizeBy: { type: ["string", "function"], description: "Key for variable point sizing" },
-      sizeRange: { type: "array", default: [3, 15], description: "Min and max radius for sizeBy scaling" },
-      symbolBy: { type: ["string", "function"], description: "Categorical field → glyph shape; each mark renders as a d3-shape glyph (circle/square/triangle/diamond/star/cross/wye/chevron) instead of a circle." },
-      symbolMap: { type: "object", description: "Explicit {category → shape} map for symbolBy; unmapped categories auto-assign." },
-      pointRadius: { type: "number", default: 5, description: "Fixed point radius" },
+      sizeBy: {
+        type: ["string", "function"],
+        description: "Key for variable point sizing"
+      },
+      sizeRange: {
+        type: "array",
+        default: [3, 15],
+        description: "Min and max radius for sizeBy scaling"
+      },
+      symbolBy: {
+        type: ["string", "function"],
+        description:
+          "Categorical field → glyph shape; each mark renders as a d3-shape glyph (circle/square/triangle/diamond/star/cross/wye/chevron) instead of a circle."
+      },
+      symbolMap: {
+        type: "object",
+        description:
+          "Explicit {category → shape} map for symbolBy; unmapped categories auto-assign."
+      },
+      pointRadius: {
+        type: "number",
+        default: 5,
+        description: "Fixed point radius"
+      },
       pointOpacity: { type: "number", default: 0.8 },
-      pointIdAccessor: { type: ["string", "function"], description: "Stable ID for point annotations and push-mode remove()/update()." },
+      pointIdAccessor: {
+        type: ["string", "function"],
+        description:
+          "Stable ID for point annotations and push-mode remove()/update()."
+      },
       marginalGraphics: { type: ["object", "function"], omitFromSchema: true },
-      xExtent: { type: "array", description: "Fixed x domain `[min, max]`; either bound may be omitted." },
-      yExtent: { type: "array", description: "Fixed y domain `[min, max]`; either bound may be omitted." },
+      xExtent: {
+        type: "array",
+        description: "Fixed x domain `[min, max]`; either bound may be omitted."
+      },
+      yExtent: {
+        type: "array",
+        description: "Fixed y domain `[min, max]`; either bound may be omitted."
+      },
       regression: {
         type: ["boolean", "string", "object"],
-        description: "Overlay a regression line. true = linear, 'linear' | 'polynomial' | 'loess' = method, or full RegressionConfig object. Sugar over the trend annotation.",
+        description:
+          "Overlay a regression line. true = linear, 'linear' | 'polynomial' | 'loess' = method, or full RegressionConfig object. Sugar over the trend annotation."
       },
-      forecast: { type: "object", description: "Forecast overlay config — tagged future points + optional envelope. See ForecastConfig." },
-      anomaly: { type: "object", description: "Anomaly overlay config — ±σ band + anomaly dot annotations. See AnomalyConfig." },
+      forecast: {
+        type: "object",
+        description:
+          "Forecast overlay config — tagged future points + optional envelope. See ForecastConfig."
+      },
+      anomaly: {
+        type: "object",
+        description:
+          "Anomaly overlay config — ±σ band + anomaly dot annotations. See AnomalyConfig."
+      }
     },
     capabilities: {
       renderModes: ["hybrid"],
-      supportsLegend: true, supportsSelection: true, supportsLinkedHover: true,
-      supportsPush: true, supportsSSR: true,
-      colorModel: "categorical", layoutMode: "plugin",
-      specialFeatures: ["regression-overlay", "forecast", "anomaly", "series-features"],
-    },
+      supportsLegend: true,
+      supportsSelection: true,
+      supportsLinkedHover: true,
+      supportsPush: true,
+      supportsSSR: true,
+      colorModel: "categorical",
+      layoutMode: "plugin",
+      specialFeatures: [
+        "regression-overlay",
+        "forecast",
+        "anomaly",
+        "series-features"
+      ]
+    }
   },
 
   BubbleChart: {
     name: "BubbleChart",
     category: "xy",
-    description: "Scatterplot with required size dimension for three-variable comparison. Bubble area encodes a numeric value.",
+    description:
+      "Scatterplot with required size dimension for three-variable comparison. Bubble area encodes a numeric value.",
     required: ["data", "sizeBy"],
     dataShape: "array",
     dataAccessors: ["xAccessor", "yAccessor"],
     propBags: ["common", "xyAxis"],
     ownProps: {
-      styleRules: { type: "array", omitFromSchema: true, description: "Declarative threshold-aware styling: ordered { when, style } rules, last-applicable rule wins. A rule's fill may be a color or a HatchFill descriptor." },
+      styleRules: {
+        type: "array",
+        omitFromSchema: true,
+        description:
+          "Declarative threshold-aware styling: ordered { when, style } rules, last-applicable rule wins. A rule's fill may be a color or a HatchFill descriptor."
+      },
       data: { type: "array", description: "Array of data objects" },
-      sizeBy: { type: ["string", "function"], description: "Key for bubble size (required)" },
+      sizeBy: {
+        type: ["string", "function"],
+        description: "Key for bubble size (required)"
+      },
       xAccessor: { type: ["string", "function"], default: "x" },
       yAccessor: { type: ["string", "function"], default: "y" },
       sizeRange: { type: "array", default: [5, 40] },
       bubbleOpacity: { type: "number", default: 0.6 },
       bubbleStrokeWidth: { type: "number", default: 1 },
       bubbleStrokeColor: { type: "string", default: "white" },
-      pointIdAccessor: { type: ["string", "function"], description: "Stable ID for point annotations and push-mode remove()/update()." },
+      pointIdAccessor: {
+        type: ["string", "function"],
+        description:
+          "Stable ID for point annotations and push-mode remove()/update()."
+      },
       marginalGraphics: { type: ["object", "function"], omitFromSchema: true },
-      xExtent: { type: "array", description: "Fixed x domain `[min, max]`; either bound may be omitted." },
-      yExtent: { type: "array", description: "Fixed y domain `[min, max]`; either bound may be omitted." },
+      xExtent: {
+        type: "array",
+        description: "Fixed x domain `[min, max]`; either bound may be omitted."
+      },
+      yExtent: {
+        type: "array",
+        description: "Fixed y domain `[min, max]`; either bound may be omitted."
+      },
       regression: {
         type: ["boolean", "string", "object"],
-        description: "Overlay a regression line on the bubbles. Same shape as Scatterplot's regression prop.",
-      },
+        description:
+          "Overlay a regression line on the bubbles. Same shape as Scatterplot's regression prop."
+      }
     },
     capabilities: {
       renderModes: ["hybrid"],
-      supportsLegend: true, supportsSelection: true, supportsLinkedHover: true,
-      supportsPush: true, supportsSSR: true,
-      colorModel: "categorical", layoutMode: "plugin",
-      specialFeatures: ["size-encoding", "streaming-domain", "regression-overlay"],
-    },
+      supportsLegend: true,
+      supportsSelection: true,
+      supportsLinkedHover: true,
+      supportsPush: true,
+      supportsSSR: true,
+      colorModel: "categorical",
+      layoutMode: "plugin",
+      specialFeatures: [
+        "size-encoding",
+        "streaming-domain",
+        "regression-overlay"
+      ]
+    }
   },
 
   Heatmap: {
     name: "Heatmap",
     category: "xy",
-    description: "Grid/matrix visualization with color-encoded cell values. Use for correlation matrices, time-frequency analysis.",
+    description:
+      "Grid/matrix visualization with color-encoded cell values. Use for correlation matrices, time-frequency analysis.",
     required: ["data"],
     dataShape: "array",
     dataAccessors: ["xAccessor", "yAccessor", "valueAccessor"],
     propBags: ["common", "xyAxis"],
     ownProps: {
-      data: { type: "array", description: "Array of data objects with x, y, and value" },
+      data: {
+        type: "array",
+        description: "Array of data objects with x, y, and value"
+      },
       xAccessor: { type: ["string", "function"], default: "x" },
       yAccessor: { type: ["string", "function"], default: "y" },
-      valueAccessor: { type: ["string", "function"], default: "value", description: "Key for the cell value" },
+      valueAccessor: {
+        type: ["string", "function"],
+        default: "value",
+        description: "Key for the cell value"
+      },
       // Heatmap's colorScheme is a sequential scheme name (different enum
       // from the categorical "category10"-family). Override common bag.
-      colorScheme: { type: "string", enum: ["blues", "reds", "greens", "viridis", "oranges", "purples", "greys", "plasma", "inferno", "magma", "cividis", "turbo", "custom"] as const },
+      colorScheme: {
+        type: "string",
+        enum: [
+          "blues",
+          "reds",
+          "greens",
+          "viridis",
+          "oranges",
+          "purples",
+          "greys",
+          "plasma",
+          "inferno",
+          "magma",
+          "cividis",
+          "turbo",
+          "custom"
+        ] as const
+      },
       // `customColorScale` is a value-color escape hatch — runtime only. It must
       // be callable: the scene builder invokes it per cell. A d3 scale qualifies
       // (`scaleSequential` returns a function), so "function" is not a narrowing.
       customColorScale: { type: "function", omitFromSchema: true },
-      showValues: { type: "boolean", default: false, description: "Display numeric values in cells" },
+      showValues: {
+        type: "boolean",
+        default: false,
+        description: "Display numeric values in cells"
+      },
       // Heatmap is XY-shaped but has a valueAccessor (not yAccessor), so
       // it carries `valueFormat` for cell-value formatting — pulled from
       // the ordinalAxis concept rather than the xyAxis bag. It is a
@@ -321,86 +797,152 @@ export const XY_CHART_SPECS: Record<string, ChartSpec> = {
       valueFormat: { type: "function", omitFromSchema: true },
       cellBorderColor: { type: "string", default: "#fff" },
       cellBorderWidth: { type: "number", default: 1 },
-      pointIdAccessor: { type: ["string", "function"], description: "Stable ID for point annotations and push-mode remove()/update()." },
-      xExtent: { type: "array", description: "Fixed x domain `[min, max]`; either bound may be omitted." },
-      yExtent: { type: "array", description: "Fixed y domain `[min, max]`; either bound may be omitted." },
-      legendPosition: { type: "string", enum: LEGEND_POSITION_ENUM, default: "right", description: "Position of the gradient legend" },
+      pointIdAccessor: {
+        type: ["string", "function"],
+        description:
+          "Stable ID for point annotations and push-mode remove()/update()."
+      },
+      xExtent: {
+        type: "array",
+        description: "Fixed x domain `[min, max]`; either bound may be omitted."
+      },
+      yExtent: {
+        type: "array",
+        description: "Fixed y domain `[min, max]`; either bound may be omitted."
+      },
+      legendPosition: {
+        type: "string",
+        enum: LEGEND_POSITION_ENUM,
+        default: "right",
+        description: "Position of the gradient legend"
+      }
     },
     capabilities: {
       renderModes: ["hybrid"],
-      supportsLegend: true, supportsSelection: true, supportsLinkedHover: true,
-      supportsPush: true, supportsSSR: true,
-      colorModel: "sequential", layoutMode: "plugin",
-      specialFeatures: [],
-    },
+      supportsLegend: true,
+      supportsSelection: true,
+      supportsLinkedHover: true,
+      supportsPush: true,
+      supportsSSR: true,
+      colorModel: "sequential",
+      layoutMode: "plugin",
+      specialFeatures: []
+    }
   },
 
   QuadrantChart: {
     name: "QuadrantChart",
     category: "xy",
-    description: "Scatterplot divided into four labeled, colored quadrants by center lines. Use for BCG matrices, priority matrices, and any 2x2 strategic framework.",
+    description:
+      "Scatterplot divided into four labeled, colored quadrants by center lines. Use for BCG matrices, priority matrices, and any 2x2 strategic framework.",
     required: [],
     dataShape: "array",
     dataAccessors: ["xAccessor", "yAccessor"],
     propBags: ["common", "xyAxis"],
     ownProps: {
-      styleRules: { type: "array", omitFromSchema: true, description: "Declarative threshold-aware styling: ordered { when, style } rules, last-applicable rule wins. A rule's fill may be a color or a HatchFill descriptor." },
+      styleRules: {
+        type: "array",
+        omitFromSchema: true,
+        description:
+          "Declarative threshold-aware styling: ordered { when, style } rules, last-applicable rule wins. A rule's fill may be a color or a HatchFill descriptor."
+      },
       data: { type: "array", description: "Array of data objects" },
       xAccessor: { type: ["string", "function"], default: "x" },
       yAccessor: { type: ["string", "function"], default: "y" },
-      xCenter: { type: "number", description: "X-coordinate of the vertical center line. Defaults to midpoint of x domain." },
-      yCenter: { type: "number", description: "Y-coordinate of the horizontal center line. Defaults to midpoint of y domain." },
-      quadrants: { type: "object", default: DEFAULT_QUADRANTS, description: "Optional configuration overrides for the four quadrants: { topRight, topLeft, bottomRight, bottomLeft }, each with partial { label, color, opacity }. Omitted quadrants and fields use built-in defaults." },
+      xCenter: {
+        type: "number",
+        description:
+          "X-coordinate of the vertical center line. Defaults to midpoint of x domain."
+      },
+      yCenter: {
+        type: "number",
+        description:
+          "Y-coordinate of the horizontal center line. Defaults to midpoint of y domain."
+      },
+      quadrants: {
+        type: "object",
+        default: DEFAULT_QUADRANTS,
+        description:
+          "Optional configuration overrides for the four quadrants: { topRight, topLeft, bottomRight, bottomLeft }, each with partial { label, color, opacity }. Omitted quadrants and fields use built-in defaults."
+      },
       // `centerlineStyle` is a runtime-only style escape hatch (similar
       // shape to `frameProps`).
       centerlineStyle: { type: "object", omitFromSchema: true },
       showQuadrantLabels: { type: "boolean", default: true },
       quadrantLabelSize: { type: "number", default: 12 },
-      sizeBy: { type: ["string", "function"], description: "Key for variable point sizing" },
+      sizeBy: {
+        type: ["string", "function"],
+        description: "Key for variable point sizing"
+      },
       sizeRange: { type: "array", default: [3, 15] },
       pointRadius: { type: "number", default: 5 },
       pointOpacity: { type: "number", default: 0.8 },
-      pointIdAccessor: { type: ["string", "function"], description: "Stable ID for point annotations and push-mode remove()/update()." },
+      pointIdAccessor: {
+        type: ["string", "function"],
+        description:
+          "Stable ID for point annotations and push-mode remove()/update()."
+      }
     },
     capabilities: {
       renderModes: ["hybrid"],
-      supportsLegend: true, supportsSelection: true, supportsLinkedHover: true,
-      supportsPush: true, supportsSSR: true,
-      colorModel: "categorical", layoutMode: "plugin",
-      specialFeatures: ["quadrants"],
-    },
+      supportsLegend: true,
+      supportsSelection: true,
+      supportsLinkedHover: true,
+      supportsPush: true,
+      supportsSSR: true,
+      colorModel: "categorical",
+      layoutMode: "plugin",
+      specialFeatures: ["quadrants"]
+    }
   },
 
   MultiAxisLineChart: {
     name: "MultiAxisLineChart",
     category: "xy",
-    description: "Dual Y-axis line chart for comparing two series with different scales on the same x axis. Data is unitized (normalized to [0,1]) internally; left axis shows series[0] values and right axis shows series[1] values in original units. Falls back to standard multi-line if not exactly 2 series.",
+    description:
+      "Dual Y-axis line chart for comparing two series with different scales on the same x axis. Data is unitized (normalized to [0,1]) internally; left axis shows series[0] values and right axis shows series[1] values in original units. Falls back to standard multi-line if not exactly 2 series.",
     required: ["series"],
     dataShape: "array",
     dataAccessors: ["xAccessor"],
     propBags: ["common", "xyAxis"],
     ownProps: {
-      data: { type: "array", description: "Array of data objects shared by both series" },
-      xAccessor: { type: ["string", "function"], default: "x", description: "Key for x values" },
-      series: { type: "array", description: "Exactly 2 series configs for dual-axis mode. Each: { yAccessor, label?, color?, format?, extent? }" },
+      data: {
+        type: "array",
+        description: "Array of data objects shared by both series"
+      },
+      xAccessor: {
+        type: ["string", "function"],
+        default: "x",
+        description: "Key for x values"
+      },
+      series: {
+        type: "array",
+        description:
+          "Exactly 2 series configs for dual-axis mode. Each: { yAccessor, label?, color?, format?, extent? }"
+      },
       // Override common-bag colorScheme: MultiAxis can take a string name OR an array.
       colorScheme: { type: ["string", "array"] },
       curve: { type: "string", default: "monotoneX" },
-      lineWidth: { type: "number", default: 2 },
+      lineWidth: { type: "number", default: 2 }
     },
     capabilities: {
       renderModes: ["hybrid"],
-      supportsLegend: true, supportsSelection: true, supportsLinkedHover: true,
-      supportsPush: true, supportsSSR: false,
-      colorModel: "categorical", layoutMode: "plugin",
-      specialFeatures: ["dual-axis", "hoc-ssr-only"],
-    },
+      supportsLegend: true,
+      supportsSelection: true,
+      supportsLinkedHover: true,
+      supportsPush: true,
+      supportsSSR: false,
+      colorModel: "categorical",
+      layoutMode: "plugin",
+      specialFeatures: ["dual-axis", "hoc-ssr-only"]
+    }
   },
 
   CandlestickChart: {
     name: "CandlestickChart",
     category: "xy",
-    description: "OHLC candlestick bars, or a range chart when open/close are omitted. Honors mode (primary/context/sparkline). Range variant degrades cleanly: endpoint dots + wick, sized against canvas height so sparkline rows don't render marble-sized dots.",
+    description:
+      "OHLC candlestick bars, or a range chart when open/close are omitted. Honors mode (primary/context/sparkline). Range variant degrades cleanly: endpoint dots + wick, sized against canvas height so sparkline rows don't render marble-sized dots.",
     required: ["highAccessor", "lowAccessor"],
     dataShape: "array",
     dataAccessors: ["xAccessor", "highAccessor", "lowAccessor"],
@@ -408,94 +950,182 @@ export const XY_CHART_SPECS: Record<string, ChartSpec> = {
     ownProps: {
       data: { type: "array" },
       xAccessor: { type: ["string", "function"], default: "x" },
-      highAccessor: { type: ["string", "function"], default: "high", description: "Required. Upper bound (candlestick high or range top)." },
-      lowAccessor: { type: ["string", "function"], default: "low", description: "Required. Lower bound (candlestick low or range bottom)." },
-      openAccessor: { type: ["string", "function"], description: "Optional. Pair with closeAccessor for OHLC; omit both to render a range chart." },
-      closeAccessor: { type: ["string", "function"], description: "Optional. See openAccessor." },
+      highAccessor: {
+        type: ["string", "function"],
+        default: "high",
+        description: "Required. Upper bound (candlestick high or range top)."
+      },
+      lowAccessor: {
+        type: ["string", "function"],
+        default: "low",
+        description: "Required. Lower bound (candlestick low or range bottom)."
+      },
+      openAccessor: {
+        type: ["string", "function"],
+        description:
+          "Optional. Pair with closeAccessor for OHLC; omit both to render a range chart."
+      },
+      closeAccessor: {
+        type: ["string", "function"],
+        description: "Optional. See openAccessor."
+      },
       candlestickStyle: { type: "object", description: "Style overrides." },
-      pointIdAccessor: { type: ["string", "function"], description: "Stable ID for point annotations and push-mode remove()/update()." },
-      xExtent: { type: "array", description: "Fixed x domain `[min, max]`; either bound may be omitted." },
-      yExtent: { type: "array", description: "Fixed y domain `[min, max]`; either bound may be omitted." },
-      mode: { type: "string", enum: CHART_MODE_ENUM },
+      pointIdAccessor: {
+        type: ["string", "function"],
+        description:
+          "Stable ID for point annotations and push-mode remove()/update()."
+      },
+      xExtent: {
+        type: "array",
+        description: "Fixed x domain `[min, max]`; either bound may be omitted."
+      },
+      yExtent: {
+        type: "array",
+        description: "Fixed y domain `[min, max]`; either bound may be omitted."
+      },
+      mode: { type: "string", enum: CHART_MODE_ENUM }
     },
     capabilities: {
       renderModes: ["hybrid"],
-      supportsLegend: true, supportsSelection: true, supportsLinkedHover: true,
-      supportsPush: true, supportsSSR: true,
-      colorModel: "categorical", layoutMode: "plugin",
-      specialFeatures: ["ohlc"],
-    },
+      supportsLegend: true,
+      supportsSelection: true,
+      supportsLinkedHover: true,
+      supportsPush: true,
+      supportsSSR: true,
+      colorModel: "categorical",
+      layoutMode: "plugin",
+      specialFeatures: ["ohlc"]
+    }
   },
 
   ConnectedScatterplot: {
     name: "ConnectedScatterplot",
     category: "xy",
-    description: "Scatterplot where points are connected in order, showing trajectories through 2D space. Viridis-colored start→end, white halo under lines.",
+    description:
+      "Scatterplot where points are connected in order, showing trajectories through 2D space. Viridis-colored start→end, white halo under lines.",
     required: ["data"],
     dataShape: "array",
     dataAccessors: ["xAccessor", "yAccessor"],
     propBags: ["common", "xyAxis"],
     ownProps: {
-      styleRules: { type: "array", omitFromSchema: true, description: "Declarative threshold-aware styling: ordered { when, style } rules, last-applicable rule wins. A rule's fill may be a color or a HatchFill descriptor." },
+      styleRules: {
+        type: "array",
+        omitFromSchema: true,
+        description:
+          "Declarative threshold-aware styling: ordered { when, style } rules, last-applicable rule wins. A rule's fill may be a color or a HatchFill descriptor."
+      },
       data: { type: "array", description: "Array of data objects" },
-      xAccessor: { type: ["string", "function"], default: "x", description: "Key for x-axis values" },
-      yAccessor: { type: ["string", "function"], default: "y", description: "Key for y-axis values" },
-      orderAccessor: { type: ["string", "function"], description: "Key for point ordering (number or Date field)" },
-      orderLabel: { type: "string", description: "Label for the ordering metric in tooltips" },
+      xAccessor: {
+        type: ["string", "function"],
+        default: "x",
+        description: "Key for x-axis values"
+      },
+      yAccessor: {
+        type: ["string", "function"],
+        default: "y",
+        description: "Key for y-axis values"
+      },
+      orderAccessor: {
+        type: ["string", "function"],
+        description: "Key for point ordering (number or Date field)"
+      },
+      orderLabel: {
+        type: "string",
+        description: "Label for the ordering metric in tooltips"
+      },
       pointRadius: { type: "number", default: 4, description: "Point radius" },
-      pointIdAccessor: { type: ["string", "function"], description: "Accessor for unique point IDs, used by point-anchored annotations" },
-      xExtent: { type: "array", description: "Fixed x domain `[min, max]`; either bound may be omitted." },
-      yExtent: { type: "array", description: "Fixed y domain `[min, max]`; either bound may be omitted." },
+      pointIdAccessor: {
+        type: ["string", "function"],
+        description:
+          "Accessor for unique point IDs, used by point-anchored annotations"
+      },
+      xExtent: {
+        type: "array",
+        description: "Fixed x domain `[min, max]`; either bound may be omitted."
+      },
+      yExtent: {
+        type: "array",
+        description: "Fixed y domain `[min, max]`; either bound may be omitted."
+      },
       regression: {
         type: ["boolean", "string", "object"],
-        description: "Overlay a regression line under the connected path. Same shape as Scatterplot's regression prop.",
+        description:
+          "Overlay a regression line under the connected path. Same shape as Scatterplot's regression prop."
       },
-      forecast: { type: "object", description: "Forecast overlay config — same shape as LineChart's forecast prop." },
-      anomaly: { type: "object", description: "Anomaly overlay config — ±σ band + anomaly dot annotations." },
+      forecast: {
+        type: "object",
+        description:
+          "Forecast overlay config — same shape as LineChart's forecast prop."
+      },
+      anomaly: {
+        type: "object",
+        description:
+          "Anomaly overlay config — ±σ band + anomaly dot annotations."
+      }
     },
     capabilities: {
       renderModes: ["hybrid"],
-      supportsLegend: true, supportsSelection: true, supportsLinkedHover: true,
-      supportsPush: true, supportsSSR: true,
-      colorModel: "categorical", layoutMode: "plugin",
-      specialFeatures: ["regression-overlay", "forecast", "anomaly", "series-features"],
-    },
+      supportsLegend: true,
+      supportsSelection: true,
+      supportsLinkedHover: true,
+      supportsPush: true,
+      supportsSSR: true,
+      colorModel: "categorical",
+      layoutMode: "plugin",
+      specialFeatures: [
+        "regression-overlay",
+        "forecast",
+        "anomaly",
+        "series-features"
+      ]
+    }
   },
 
   ScatterplotMatrix: {
     name: "ScatterplotMatrix",
     category: "xy",
-    description: "Multi-panel scatterplot grid with crossfilter brushing. Requires data array with numeric fields.",
+    description:
+      "Multi-panel scatterplot grid with crossfilter brushing. Requires data array with numeric fields.",
     required: ["data", "fields"],
     dataShape: "array",
     dataAccessors: [],
     propBags: ["common"],
     ownProps: {
       data: { type: "array" },
-      fields: { type: "array" },
+      fields: { type: "array" }
     },
     capabilities: {
       renderModes: ["hybrid"],
       // Composite chart — selection / linkedHover / push all flow
       // through the inner Scatterplots, not this top-level wrapper.
       // Consumers wire those features on the cells they configure.
-      supportsLegend: true, supportsSelection: false, supportsLinkedHover: false,
-      supportsPush: false, supportsSSR: false,
-      colorModel: "categorical", layoutMode: "plugin",
-      specialFeatures: ["matrix", "brush", "composite-delegates-interaction", "hoc-ssr-only"],
-    },
+      supportsLegend: true,
+      supportsSelection: false,
+      supportsLinkedHover: false,
+      supportsPush: false,
+      supportsSSR: false,
+      colorModel: "categorical",
+      layoutMode: "plugin",
+      specialFeatures: [
+        "matrix",
+        "brush",
+        "composite-delegates-interaction",
+        "hoc-ssr-only"
+      ]
+    }
   },
 
   MinimapChart: {
     name: "MinimapChart",
     category: "xy",
-    description: "Overview + detail chart with linked zoom. Wraps an XY chart with a minimap navigation pane.",
+    description:
+      "Overview + detail chart with linked zoom. Wraps an XY chart with a minimap navigation pane.",
     required: ["data"],
     dataShape: "array",
     dataAccessors: [],
     propBags: ["common"],
     ownProps: {
-      data: { type: "array" },
+      data: { type: "array" }
     },
     capabilities: {
       renderModes: ["hybrid"],
@@ -503,13 +1133,21 @@ export const XY_CHART_SPECS: Record<string, ChartSpec> = {
       // overview. Selection / linkedHover / push all flow through the
       // wrapped chart's own ref and props; this wrapper doesn't
       // wire them at its level.
-      supportsLegend: true, supportsSelection: false, supportsLinkedHover: false,
-      supportsPush: false, supportsSSR: false,
-      colorModel: "categorical", layoutMode: "plugin",
-      specialFeatures: ["brush", "overview-detail", "composite-delegates-interaction", "hoc-ssr-only"],
-    },
-  },
+      supportsLegend: true,
+      supportsSelection: false,
+      supportsLinkedHover: false,
+      supportsPush: false,
+      supportsSSR: false,
+      colorModel: "categorical",
+      layoutMode: "plugin",
+      specialFeatures: [
+        "brush",
+        "overview-detail",
+        "composite-delegates-interaction",
+        "hoc-ssr-only"
+      ]
+    }
+  }
 
   // ─── Network family ──────────────────────────────────────────────────
-
 }

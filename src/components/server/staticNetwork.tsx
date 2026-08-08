@@ -8,7 +8,7 @@ import type {
   StreamNetworkFrameProps,
   NetworkChartType,
   NetworkSceneNode,
-  NetworkSceneEdge,
+  NetworkSceneEdge
 } from "../stream/networkTypes"
 import { getLayoutPlugin } from "../stream/layouts"
 import {
@@ -16,10 +16,7 @@ import {
   buildResolveColor,
   schemeCategory10
 } from "../stream/customLayoutPalette"
-import {
-  buildEvidence,
-  type EvidenceSink
-} from "./renderEvidence"
+import { buildEvidence, type EvidenceSink } from "./renderEvidence"
 import {
   networkSceneNodeToSVG,
   networkSceneEdgeToSVG,
@@ -27,9 +24,7 @@ import {
 } from "../stream/SceneToSVG"
 import { renderSceneListWithBackend } from "../stream/renderBackend"
 import { resolveTheme, themeStyles } from "./themeResolver"
-import {
-  extractCategories
-} from "./staticLegend"
+import { extractCategories } from "./staticLegend"
 import { renderStaticAnnotations } from "./staticAnnotations"
 import { filterSparseArray } from "../charts/shared/sparseArray"
 import { hasTextTitle, reserveTitleMargin } from "../stream/titleLayout"
@@ -58,9 +53,16 @@ export function buildRealtimeNodes(
   return propsNodes.map((d) => ({
     id: String(nodeIDFn(d)),
     // Preserve pre-set positions from source data (for pinned layouts)
-    x: d.x ?? 0, y: d.y ?? 0,
-    x0: 0, x1: 0, y0: 0, y1: 0,
-    width: 0, height: 0, value: 0, data: d
+    x: d.x ?? 0,
+    y: d.y ?? 0,
+    x0: 0,
+    x1: 0,
+    y0: 0,
+    y1: 0,
+    width: 0,
+    height: 0,
+    value: 0,
+    data: d
   }))
 }
 
@@ -75,56 +77,84 @@ export function buildRealtimeEdges(
     source: String(sourceFn(d)),
     target: String(targetFn(d)),
     value: Number(valueFn(d)) || 1,
-    y0: 0, y1: 0, sankeyWidth: 0, data: d
+    y0: 0,
+    y1: 0,
+    sankeyWidth: 0,
+    data: d
   }))
 }
 
 // ── Network SSR ─────────────────────────────────────────────────────────
 
 const HIERARCHICAL_TYPES: Set<string> = new Set([
-  "tree", "cluster", "treemap", "circlepack", "partition"
+  "tree",
+  "cluster",
+  "treemap",
+  "circlepack",
+  "partition"
 ])
 
-export function renderNetworkFrame(props: StreamNetworkFrameProps & ThemeAwareProps, sink?: EvidenceSink): string {
+export function renderNetworkFrame(
+  props: StreamNetworkFrameProps & ThemeAwareProps,
+  sink?: EvidenceSink
+): string {
   const theme = resolveTheme(props.theme)
   const chartType: NetworkChartType = props.chartType || "force"
   const emptyNetworkEvidence = () =>
     buildEvidence({
       frameType: "network",
-      width: size[0], height: size[1],
+      width: size[0],
+      height: size[1],
       marks: [],
-      title: props.title, description: props.description,
+      title: props.title,
+      description: props.description,
       annotations: props.annotations,
-      nodeCount: 0, edgeCount: 0,
-      margin,
+      nodeCount: 0,
+      edgeCount: 0,
+      margin
     })
   const size: [number, number] = props.size || [500, 500]
   const defaultMargin = { top: 20, right: 20, bottom: 20, left: 20 }
-  const margin = reserveTitleMargin({ ...defaultMargin, ...props.margin }, props.title)
+  const margin = reserveTitleMargin(
+    { ...defaultMargin, ...props.margin },
+    props.title
+  )
   const hasVisibleTitle = hasTextTitle(props.title)
-  const networkLegendCategories = props.showLegend ? (() => {
-    const isAccessor = (a: unknown): a is CategoricalAccessor =>
-      typeof a === "string" || typeof a === "function"
-    const colorAccessor = isAccessor(props.colorBy) ? props.colorBy : undefined
-    if (!colorAccessor) return []
-    const propsNodes = filterSparseArray(props.nodes || [])
-    if (propsNodes.length > 0) {
-      return extractCategories(propsNodes, colorAccessor as CategoricalAccessor)
-    }
-    const propsEdges = Array.isArray(props.edges) ? filterSparseArray(props.edges) : []
-    if (propsEdges.length === 0) return []
-    const sourceFn = resolveAccessor(props.sourceAccessor, "source")
-    const targetFn = resolveAccessor(props.targetAccessor, "target")
-    const endpointIds = Array.from(new Set(
-      propsEdges.flatMap((edge) => [sourceFn(edge), targetFn(edge)])
-        .filter((id) => id != null)
-        .map(String)
-    ))
-    return extractCategories(
-      endpointIds.map((id) => ({ id })),
-      colorAccessor as CategoricalAccessor
-    )
-  })() : []
+  const networkLegendCategories = props.showLegend
+    ? (() => {
+        const isAccessor = (a: unknown): a is CategoricalAccessor =>
+          typeof a === "string" || typeof a === "function"
+        const colorAccessor = isAccessor(props.colorBy)
+          ? props.colorBy
+          : undefined
+        if (!colorAccessor) return []
+        const propsNodes = filterSparseArray(props.nodes || [])
+        if (propsNodes.length > 0) {
+          return extractCategories(
+            propsNodes,
+            colorAccessor as CategoricalAccessor
+          )
+        }
+        const propsEdges = Array.isArray(props.edges)
+          ? filterSparseArray(props.edges)
+          : []
+        if (propsEdges.length === 0) return []
+        const sourceFn = resolveAccessor(props.sourceAccessor, "source")
+        const targetFn = resolveAccessor(props.targetAccessor, "target")
+        const endpointIds = Array.from(
+          new Set(
+            propsEdges
+              .flatMap((edge) => [sourceFn(edge), targetFn(edge)])
+              .filter((id) => id != null)
+              .map(String)
+          )
+        )
+        return extractCategories(
+          endpointIds.map((id) => ({ id })),
+          colorAccessor as CategoricalAccessor
+        )
+      })()
+    : []
   // Match the XY frame: reserve legend space BEFORE computing inner dims so
   // the layout doesn't draw under the legend.
   reserveFrameLegendMargin(margin, {
@@ -132,7 +162,7 @@ export function renderNetworkFrame(props: StreamNetworkFrameProps & ThemeAwarePr
     categories: networkLegendCategories,
     theme,
     size,
-    hasTitle: hasVisibleTitle,
+    hasTitle: hasVisibleTitle
   })
   const innerWidth = size[0] - margin.left - margin.right
   const innerHeight = size[1] - margin.top - margin.bottom
@@ -141,7 +171,7 @@ export function renderNetworkFrame(props: StreamNetworkFrameProps & ThemeAwarePr
   if (!plugin && !props.customNetworkLayout) {
     throw new Error(
       `No layout plugin found for chart type: "${chartType}". ` +
-      `Supported types: force, sankey, chord, tree, cluster, treemap, circlepack, partition.`
+        `Supported types: force, sankey, chord, tree, cluster, treemap, circlepack, partition.`
     )
   }
 
@@ -188,7 +218,7 @@ export function renderNetworkFrame(props: StreamNetworkFrameProps & ThemeAwarePr
     // CSR pipeline uses (consumed below in the customNetworkLayout
     // branch).
     customNetworkLayout: props.customNetworkLayout,
-    layoutConfig: props.layoutConfig,
+    layoutConfig: props.layoutConfig
   }
 
   let nodes: RealtimeNode[]
@@ -200,12 +230,17 @@ export function renderNetworkFrame(props: StreamNetworkFrameProps & ThemeAwarePr
       if (sink) sink.evidence = emptyNetworkEvidence()
       return ReactDOMServer.renderToStaticMarkup(
         wrapSVG(null, {
-          width: size[0], height: size[1],
+          width: size[0],
+          height: size[1],
           className: `stream-network-frame${props.className ? ` ${props.className}` : ""}`,
-          title: props.title, description: props.description, background: props.background,
-          theme, innerTransform: `translate(${margin.left},${margin.top})`,
-          innerWidth, innerHeight,
-        idPrefix: props._idPrefix,
+          title: props.title,
+          description: props.description,
+          background: props.background,
+          theme,
+          innerTransform: `translate(${margin.left},${margin.top})`,
+          innerWidth,
+          innerHeight,
+          idPrefix: props._idPrefix
         })
       )
     }
@@ -214,18 +249,25 @@ export function renderNetworkFrame(props: StreamNetworkFrameProps & ThemeAwarePr
     edges = []
   } else {
     const propsNodes = filterSparseArray(props.nodes || [])
-    const propsEdges = Array.isArray(props.edges) ? filterSparseArray(props.edges) : []
+    const propsEdges = Array.isArray(props.edges)
+      ? filterSparseArray(props.edges)
+      : []
 
     if (propsNodes.length === 0 && propsEdges.length === 0) {
       if (sink) sink.evidence = emptyNetworkEvidence()
       return ReactDOMServer.renderToStaticMarkup(
         wrapSVG(null, {
-          width: size[0], height: size[1],
+          width: size[0],
+          height: size[1],
           className: `stream-network-frame${props.className ? ` ${props.className}` : ""}`,
-          title: props.title, description: props.description, background: props.background,
-          theme, innerTransform: `translate(${margin.left},${margin.top})`,
-          innerWidth, innerHeight,
-        idPrefix: props._idPrefix,
+          title: props.title,
+          description: props.description,
+          background: props.background,
+          theme,
+          innerTransform: `translate(${margin.left},${margin.top})`,
+          innerWidth,
+          innerHeight,
+          idPrefix: props._idPrefix
         })
       )
     }
@@ -242,8 +284,16 @@ export function renderNetworkFrame(props: StreamNetworkFrameProps & ThemeAwarePr
       }
       nodes = Array.from(nodeIds).map((id) => ({
         id,
-        x: 0, y: 0, x0: 0, x1: 0, y0: 0, y1: 0,
-        width: 0, height: 0, value: 0, data: { id }
+        x: 0,
+        y: 0,
+        x0: 0,
+        x1: 0,
+        y0: 0,
+        y1: 0,
+        width: 0,
+        height: 0,
+        value: 0,
+        data: { id }
       }))
     } else {
       nodes = buildRealtimeNodes(propsNodes, config)
@@ -280,7 +330,7 @@ export function renderNetworkFrame(props: StreamNetworkFrameProps & ThemeAwarePr
     const palette = resolveCustomLayoutPalette(
       customColorScheme,
       theme.colors.categorical,
-      schemeCategory10,
+      schemeCategory10
     )
     const resolveColor = buildResolveColor(palette, customColorScheme)
     // `dimensions` matches the CSR `NetworkPipelineStore.runLayout`
@@ -296,17 +346,18 @@ export function renderNetworkFrame(props: StreamNetworkFrameProps & ThemeAwarePr
       dimensions: {
         width: innerWidth,
         height: innerHeight,
-        plot: { x: 0, y: 0, width: innerWidth, height: innerHeight },
+        plot: { x: 0, y: 0, width: innerWidth, height: innerHeight }
       },
       theme: {
-        semantic: theme.colors as unknown as import("../stream/types").ThemeSemanticColors,
+        semantic:
+          theme.colors as unknown as import("../stream/types").ThemeSemanticColors,
         // `palette` from resolveCustomLayoutPalette is `readonly`;
         // shallow-copy to a mutable array because the customLayout
         // context type marks `categorical` mutable.
-        categorical: [...palette],
+        categorical: [...palette]
       },
       resolveColor,
-      config: (config.layoutConfig ?? {}) as Record<string, unknown>,
+      config: (config.layoutConfig ?? {}) as Record<string, unknown>
     }
     const result = config.customNetworkLayout(ctx)
     sceneNodes = result.sceneNodes ?? []
@@ -315,7 +366,10 @@ export function renderNetworkFrame(props: StreamNetworkFrameProps & ThemeAwarePr
     customLayoutOverlays = result.overlays ?? null
   } else if (plugin) {
     plugin.computeLayout(nodes, edges, config, [innerWidth, innerHeight])
-    const built = plugin.buildScene(nodes, edges, config, [innerWidth, innerHeight])
+    const built = plugin.buildScene(nodes, edges, config, [
+      innerWidth,
+      innerHeight
+    ])
     sceneNodes = built.sceneNodes
     sceneEdges = built.sceneEdges
     labels = built.labels
@@ -330,32 +384,38 @@ export function renderNetworkFrame(props: StreamNetworkFrameProps & ThemeAwarePr
   const renderedEdges = renderSceneListWithBackend<NetworkSceneEdge>({
     nodes: sceneEdges,
     renderMode: props.renderMode,
-    fallback: (edge, index) => networkSceneEdgeToSVG(edge, index),
+    fallback: (edge, index) => networkSceneEdgeToSVG(edge, index)
   })
   const renderedNodes = renderSceneListWithBackend<NetworkSceneNode>({
     nodes: sceneNodes,
     renderMode: props.renderMode,
-    fallback: (node, index) => networkSceneNodeToSVG(node, index),
+    fallback: (node, index) => networkSceneNodeToSVG(node, index)
   })
 
   if (sink) {
     sink.evidence = buildEvidence({
       frameType: "network",
-      width: size[0], height: size[1],
+      width: size[0],
+      height: size[1],
       marks: [
-        ...renderedNodes.map(({ node }) => ({ type: `node:${(node as { type?: string }).type ?? "node"}` })),
-        ...renderedEdges.map(({ node }) => ({ type: `edge:${(node as { type?: string }).type ?? "edge"}` })),
+        ...renderedNodes.map(({ node }) => ({
+          type: `node:${(node as { type?: string }).type ?? "node"}`
+        })),
+        ...renderedEdges.map(({ node }) => ({
+          type: `edge:${(node as { type?: string }).type ?? "edge"}`
+        }))
       ],
-      title: props.title, description: props.description,
+      title: props.title,
+      description: props.description,
       annotations: props.annotations,
       nodeCount: renderedNodes.length,
       edgeCount: renderedEdges.length,
-      margin,
+      margin
     })
   }
 
-  const edgeElements = renderedEdges.map(entry => entry.element)
-  const nodeElements = renderedNodes.map(entry => entry.element)
+  const edgeElements = renderedEdges.map((entry) => entry.element)
+  const nodeElements = renderedNodes.map((entry) => entry.element)
 
   const labelElements = labels
     .map((label, i) => networkLabelToSVG(label, i))
@@ -365,15 +425,17 @@ export function renderNetworkFrame(props: StreamNetworkFrameProps & ThemeAwarePr
   // overlay annotations use raw `x`/`y` numbers directly. `staticAnnotations`
   // pixel-passthrough kicks in when no `scales.x`/`scales.y` is supplied.
   // Custom `svgAnnotationRules` still runs first for bespoke note types.
-  const annotationNodes = props.annotations ? renderStaticAnnotations({
-    annotations: props.annotations,
-    autoPlaceAnnotations: props.autoPlaceAnnotations,
-    svgAnnotationRules: props.svgAnnotationRules,
-    scales: {},
-    layout: { width: innerWidth, height: innerHeight },
-    theme,
-    idPrefix: props._idPrefix,
-  }) : null
+  const annotationNodes = props.annotations
+    ? renderStaticAnnotations({
+        annotations: props.annotations,
+        autoPlaceAnnotations: props.autoPlaceAnnotations,
+        svgAnnotationRules: props.svgAnnotationRules,
+        scales: {},
+        layout: { width: innerWidth, height: innerHeight },
+        theme,
+        idPrefix: props._idPrefix
+      })
+    : null
 
   // Network legend: parity with the XY/Ordinal auto-build. Source is the
   // node list (one entry per unique colorBy/nodeIDAccessor value); layout-
@@ -392,7 +454,7 @@ export function renderNetworkFrame(props: StreamNetworkFrameProps & ThemeAwarePr
     theme,
     size,
     margin,
-    hasTitle: hasVisibleTitle,
+    hasTitle: hasVisibleTitle
   })
 
   const content = (
@@ -415,13 +477,18 @@ export function renderNetworkFrame(props: StreamNetworkFrameProps & ThemeAwarePr
 
   return ReactDOMServer.renderToStaticMarkup(
     wrapSVG(content, {
-      width: size[0], height: size[1],
+      width: size[0],
+      height: size[1],
       className: `stream-network-frame${props.className ? ` ${props.className}` : ""}`,
-      title: props.title, description: props.description, background: props.background,
-      theme, innerTransform: `translate(${margin.left},${margin.top})`,
-      innerWidth, innerHeight,
+      title: props.title,
+      description: props.description,
+      background: props.background,
+      theme,
+      innerTransform: `translate(${margin.left},${margin.top})`,
+      innerWidth,
+      innerHeight,
       legend: networkLegendOut,
-      idPrefix: props._idPrefix,
+      idPrefix: props._idPrefix
     })
   )
 }

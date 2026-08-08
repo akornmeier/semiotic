@@ -9,9 +9,21 @@ const temporalMultiSeries = Array.from({ length: 24 }, (_, i) => {
 const productCatalog = [
   { product: "Widget", category: "tools", units: 480, region: "EU", price: 12 },
   { product: "Gadget", category: "tools", units: 620, region: "NA", price: 25 },
-  { product: "Sprocket", category: "parts", units: 290, region: "EU", price: 8 },
-  { product: "Whatsit", category: "parts", units: 740, region: "APAC", price: 15 },
-  { product: "Gizmo", category: "tools", units: 410, region: "NA", price: 18 },
+  {
+    product: "Sprocket",
+    category: "parts",
+    units: 290,
+    region: "EU",
+    price: 8
+  },
+  {
+    product: "Whatsit",
+    category: "parts",
+    units: 740,
+    region: "APAC",
+    price: 15
+  },
+  { product: "Gizmo", category: "tools", units: 410, region: "NA", price: 18 }
 ]
 
 describe("suggestDashboard", () => {
@@ -29,7 +41,9 @@ describe("suggestDashboard", () => {
     // Ideally every family appears at most once; allow occasional repeat if
     // diversification's fallback path kicked in.
     const uniqueFamilies = new Set(families)
-    expect(uniqueFamilies.size).toBeGreaterThanOrEqual(Math.min(2, families.length))
+    expect(uniqueFamilies.size).toBeGreaterThanOrEqual(
+      Math.min(2, families.length)
+    )
   })
 
   it("emits a dashboard sized to maxPanels", () => {
@@ -39,19 +53,19 @@ describe("suggestDashboard", () => {
 
   it("respects an explicit intent list when provided", () => {
     const dashboard = suggestDashboard(temporalMultiSeries, {
-      intents: ["trend", "compare-series", "compare-categories"],
+      intents: ["trend", "compare-series", "compare-categories"]
     })
     expect(dashboard.panels.map((p) => p.intent)).toEqual([
       "trend",
       "compare-series",
-      "compare-categories",
+      "compare-categories"
     ])
   })
 
   it("reports intents the data couldn't cover", () => {
     // Categorical product data can't cover trend/hierarchy/geo
     const dashboard = suggestDashboard(productCatalog, {
-      intents: ["rank", "trend", "hierarchy", "geo"],
+      intents: ["rank", "trend", "hierarchy", "geo"]
     })
     expect(dashboard.intentsMissing).toContain("trend")
     expect(dashboard.intentsMissing).toContain("hierarchy")
@@ -70,7 +84,7 @@ describe("suggestDashboard", () => {
   it("does not repeat the same chart twice", () => {
     const dashboard = suggestDashboard(temporalMultiSeries)
     const keys = dashboard.panels.map(
-      (p) => `${p.suggestion.component}/${p.suggestion.variant?.key ?? "base"}`,
+      (p) => `${p.suggestion.component}/${p.suggestion.variant?.key ?? "base"}`
     )
     expect(new Set(keys).size).toBe(keys.length)
   })

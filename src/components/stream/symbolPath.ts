@@ -18,7 +18,7 @@ import {
   symbolStar,
   symbolTriangle,
   symbolWye,
-  type SymbolType,
+  type SymbolType
 } from "d3-shape"
 import type { Datum } from "../charts/shared/datumTypes"
 
@@ -44,7 +44,7 @@ const D3_SYMBOLS: Record<string, SymbolType> = {
   diamond: symbolDiamond,
   star: symbolStar,
   cross: symbolCross,
-  wye: symbolWye,
+  wye: symbolWye
 }
 
 /** Default shape assignment order when a recipe auto-maps distinct categories. */
@@ -56,7 +56,7 @@ export const SYMBOL_SEQUENCE: NetworkSymbolName[] = [
   "square",
   "chevron",
   "cross",
-  "wye",
+  "wye"
 ]
 
 /**
@@ -96,8 +96,11 @@ export function symbolExtent(
   size: number,
   customPath?: string
 ): number {
-  if (!customPath && (symbolType ?? "circle") === "circle") return symbolRadius(size)
-  const key = customPath ? `p:${customPath}` : `${symbolType}:${Math.round(size)}`
+  if (!customPath && (symbolType ?? "circle") === "circle")
+    return symbolRadius(size)
+  const key = customPath
+    ? `p:${customPath}`
+    : `${symbolType}:${Math.round(size)}`
   const cached = EXTENT_CACHE.get(key)
   if (cached != null) return cached
   const d = customPath ?? symbolPathString(symbolType, size)

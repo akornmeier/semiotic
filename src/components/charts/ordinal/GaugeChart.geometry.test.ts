@@ -24,7 +24,6 @@ function pieSceneStartAngle(startAngleDeg: number): number {
 // Arc starts at the END of the gap (going clockwise from gap center + gapHalf).
 
 describe("Gauge geometry: gap centered at 6 o'clock", () => {
-
   it("180° sweep should be a top-half sunrise (arc from 9 o'clock to 3 o'clock)", () => {
     const sweep = 180
     // For sunrise: arc starts at 9 o'clock (-π) and ends at 3 o'clock (0)
@@ -53,13 +52,13 @@ describe("Gauge geometry: gap centered at 6 o'clock", () => {
   it("240° sweep should have gap centered at bottom", () => {
     const sweep = 240
     const gapDeg = 360 - sweep // 120°
-    const gapHalfRad = (gapDeg / 2) * Math.PI / 180 // 60° = π/3
+    const gapHalfRad = ((gapDeg / 2) * Math.PI) / 180 // 60° = π/3
 
     // Gap center = 6 o'clock = π/2 in Semiotic frame
     // Gap runs from π/2 - π/3 to π/2 + π/3 = π/6 to 5π/6
     // Arc starts where gap ends = 5π/6 (about 7:30 on clock)
     const arcStartRad = Math.PI / 2 + gapHalfRad // 5π/6
-    expect(arcStartRad).toBeCloseTo(5 * Math.PI / 6, 4)
+    expect(arcStartRad).toBeCloseTo((5 * Math.PI) / 6, 4)
 
     // What startAngleDeg produces this?
     // -π/2 + X*π/180 = 5π/6
@@ -102,14 +101,15 @@ describe("Gauge geometry: gap centered at 6 o'clock", () => {
 
     for (const sweep of [180, 240, 270, 300, 360]) {
       const gapDeg = 360 - sweep
-      const gapHalfRad = (gapDeg / 2) * Math.PI / 180
+      const gapHalfRad = ((gapDeg / 2) * Math.PI) / 180
       const expectedArcStart = Math.PI / 2 + gapHalfRad
 
       const startAngleDeg = 180 + gapDeg / 2
       const actual = pieSceneStartAngle(startAngleDeg)
 
       // Normalize both to [0, 2π) for comparison
-      const norm = (a: number) => ((a % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI)
+      const norm = (a: number) =>
+        ((a % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI)
       expect(norm(actual)).toBeCloseTo(norm(expectedArcStart), 3)
     }
   })

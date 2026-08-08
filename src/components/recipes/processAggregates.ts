@@ -71,9 +71,7 @@ export function groupCompletionRows(
   missing: string[]
 }> {
   const absorbed =
-    absorbedBodyIds instanceof Set
-      ? absorbedBodyIds
-      : new Set(absorbedBodyIds)
+    absorbedBodyIds instanceof Set ? absorbedBodyIds : new Set(absorbedBodyIds)
   return groups.map((group) => {
     const members = group.bodyIds ?? []
     const missing = members.filter((id) => !absorbed.has(id))
@@ -97,7 +95,8 @@ export function groupCompletionRows(
     const configuredThreshold = group.completion?.threshold
     const threshold =
       mode === "threshold"
-        ? Number.isFinite(configuredThreshold) && Number(configuredThreshold) >= 0
+        ? Number.isFinite(configuredThreshold) &&
+          Number(configuredThreshold) >= 0
           ? Number(configuredThreshold)
           : totalValue
         : undefined

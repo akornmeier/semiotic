@@ -60,7 +60,7 @@ export interface RunOptions<T, V> {
 export function runs<T, V = unknown>(
   items: readonly T[],
   value: (item: T, index: number) => V,
-  opts: RunOptions<T, V> = {},
+  opts: RunOptions<T, V> = {}
 ): Run<V>[] {
   const { coord, step = 1, equals = Object.is, truthyOnly = false } = opts
   const out: Run<V>[] = []
@@ -92,7 +92,14 @@ export function runs<T, V = unknown>(
       current.endIndex = i
     } else {
       if (current) close(current, current.endIndex, i)
-      current = { value: v, start: at(i), end: at(i), count: 1, startIndex: i, endIndex: i }
+      current = {
+        value: v,
+        start: at(i),
+        end: at(i),
+        count: 1,
+        startIndex: i,
+        endIndex: i
+      }
     }
   }
   if (current) close(current, current.endIndex, null)

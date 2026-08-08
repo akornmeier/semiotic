@@ -6,9 +6,15 @@ import type { Datum } from "../../charts/shared/datumTypes"
 /** Minimal identity scales for testing — no pixel transform */
 function makeCtx(overrides: Partial<XYSceneContext> = {}): XYSceneContext {
   const identity = (v: number) => v
-  const identityScale = Object.assign(identity, { domain: () => [0, 100], range: () => [0, 400] })
+  const identityScale = Object.assign(identity, {
+    domain: () => [0, 100],
+    range: () => [0, 400]
+  })
   return {
-    scales: { x: identityScale, y: identityScale } as unknown as XYSceneContext["scales"],
+    scales: {
+      x: identityScale,
+      y: identityScale
+    } as unknown as XYSceneContext["scales"],
     config: {},
     getX: (d) => d.x,
     getY: (d) => d.y,
@@ -26,7 +32,7 @@ function makeCtx(overrides: Partial<XYSceneContext> = {}): XYSceneContext {
       }
       return Array.from(map, ([key, data]) => ({ key, data }))
     },
-    ...overrides,
+    ...overrides
   }
 }
 
@@ -37,7 +43,7 @@ describe("buildWaterfallScene", () => {
     const data = [
       { x: 0, y: 10 },
       { x: 10, y: 20 },
-      { x: 20, y: -5 },
+      { x: 20, y: -5 }
     ]
     const ctx = makeCtx({ config: { waterfallStyle: { gap: 0 } } })
     const nodes = buildWaterfallScene(ctx, data, defaultLayout)
@@ -68,16 +74,16 @@ describe("buildWaterfallScene", () => {
     const data = [
       { x: 0, y: 10 },
       { x: 10, y: -3 },
-      { x: 20, y: 0 },  // zero delta treated as positive (>= 0)
+      { x: 20, y: 0 } // zero delta treated as positive (>= 0)
     ]
     const ctx = makeCtx({
       config: {
         waterfallStyle: {
           positiveColor: "#0f0",
           negativeColor: "#f00",
-          gap: 0,
-        },
-      },
+          gap: 0
+        }
+      }
     })
     const nodes = buildWaterfallScene(ctx, data, defaultLayout)
 
@@ -91,7 +97,7 @@ describe("buildWaterfallScene", () => {
   it("uses default colors when waterfallStyle is not provided", () => {
     const data = [
       { x: 0, y: 5 },
-      { x: 10, y: -2 },
+      { x: 10, y: -2 }
     ]
     const ctx = makeCtx()
     const nodes = buildWaterfallScene(ctx, data, defaultLayout)
@@ -105,7 +111,7 @@ describe("buildWaterfallScene", () => {
       { x: 0, y: 10 },
       { x: 10, y: null },
       { x: 20, y: NaN },
-      { x: 30, y: 5 },
+      { x: 30, y: 5 }
     ]
     const ctx = makeCtx({ config: { waterfallStyle: { gap: 0 } } })
     const nodes = buildWaterfallScene(ctx, data, defaultLayout)
@@ -123,7 +129,7 @@ describe("buildWaterfallScene", () => {
       { x: Infinity, y: 5 },
       { x: -Infinity, y: 3 },
       { x: NaN, y: 2 },
-      { x: 20, y: 7 },
+      { x: 20, y: 7 }
     ]
     const ctx = makeCtx({ config: { waterfallStyle: { gap: 0 } } })
     const nodes = buildWaterfallScene(ctx, data, defaultLayout)
@@ -136,7 +142,7 @@ describe("buildWaterfallScene", () => {
   it("filters out null X values", () => {
     const data = [
       { x: null, y: 10 },
-      { x: 5, y: 7 },
+      { x: 5, y: 7 }
     ]
     const ctx = makeCtx({ config: { waterfallStyle: { gap: 0 } } })
     const nodes = buildWaterfallScene(ctx, data, defaultLayout)
@@ -151,7 +157,7 @@ describe("buildWaterfallScene", () => {
     // rawX0=0, rawX1=10 → x0 = 0 + 2 = 2, x1 = 10 - 2 = 8, barWidth = 6
     const data = [
       { x: 0, y: 10 },
-      { x: 10, y: 5 },
+      { x: 10, y: 5 }
     ]
     const ctx = makeCtx({ config: { waterfallStyle: { gap: 4 } } })
     const nodes = buildWaterfallScene(ctx, data, defaultLayout)
@@ -191,7 +197,7 @@ describe("buildWaterfallScene", () => {
   it("returns empty array when all data is invalid", () => {
     const data = [
       { x: NaN, y: 10 },
-      { x: 5, y: null },
+      { x: 5, y: null }
     ]
     const ctx = makeCtx()
     const nodes = buildWaterfallScene(ctx, data, defaultLayout)
@@ -210,7 +216,7 @@ describe("buildWaterfallScene", () => {
     //   rectY=min(10,7)=7, rectH=|10-7|=3
     const data = [
       { x: 0, y: 10 },
-      { x: 10, y: -3 },
+      { x: 10, y: -3 }
     ]
     const ctx = makeCtx({ config: { waterfallStyle: { gap: 0 } } })
     const nodes = buildWaterfallScene(ctx, data, defaultLayout)
@@ -229,11 +235,14 @@ describe("buildWaterfallScene", () => {
   })
 
   it("passes stroke and strokeWidth from waterfallStyle to rect nodes", () => {
-    const data = [{ x: 0, y: 10 }, { x: 10, y: 5 }]
+    const data = [
+      { x: 0, y: 10 },
+      { x: 10, y: 5 }
+    ]
     const ctx = makeCtx({
       config: {
-        waterfallStyle: { gap: 0, stroke: "#333", strokeWidth: 2 },
-      },
+        waterfallStyle: { gap: 0, stroke: "#333", strokeWidth: 2 }
+      }
     })
     const nodes = buildWaterfallScene(ctx, data, defaultLayout)
 
@@ -242,15 +251,18 @@ describe("buildWaterfallScene", () => {
   })
 
   it("stores connector metadata on datum for downstream rendering", () => {
-    const data = [{ x: 0, y: 10 }, { x: 10, y: 5 }]
+    const data = [
+      { x: 0, y: 10 },
+      { x: 10, y: 5 }
+    ]
     const ctx = makeCtx({
       config: {
         waterfallStyle: {
           gap: 0,
           connectorStroke: "#999",
-          connectorWidth: 1.5,
-        },
-      },
+          connectorWidth: 1.5
+        }
+      }
     })
     const nodes = buildWaterfallScene(ctx, data, defaultLayout)
 
@@ -270,7 +282,7 @@ describe("buildWaterfallScene", () => {
     const data = [
       { x: 0, y: 10 },
       { x: 1, y: 5 },
-      { x: 3, y: 3 },
+      { x: 3, y: 3 }
     ]
     const ctx = makeCtx({ config: { waterfallStyle: { gap: 4 } } })
     const nodes = buildWaterfallScene(ctx, data, defaultLayout)
@@ -287,7 +299,7 @@ describe("buildWaterfallScene", () => {
     it("positive bar uses themeSemantic.success when waterfallStyle.positiveColor absent", () => {
       const data = [{ x: 0, y: 10 }]
       const ctx = makeCtx({
-        config: { themeSemantic: { success: "#0b8457", danger: "#c23030" } },
+        config: { themeSemantic: { success: "#0b8457", danger: "#c23030" } }
       })
       const nodes = buildWaterfallScene(ctx, data, defaultLayout)
       expect(nodes[0].style.fill).toBe("#0b8457")
@@ -296,7 +308,7 @@ describe("buildWaterfallScene", () => {
     it("negative bar uses themeSemantic.danger when waterfallStyle.negativeColor absent", () => {
       const data = [{ x: 0, y: -10 }]
       const ctx = makeCtx({
-        config: { themeSemantic: { success: "#0b8457", danger: "#c23030" } },
+        config: { themeSemantic: { success: "#0b8457", danger: "#c23030" } }
       })
       const nodes = buildWaterfallScene(ctx, data, defaultLayout)
       expect(nodes[0].style.fill).toBe("#c23030")
@@ -307,8 +319,8 @@ describe("buildWaterfallScene", () => {
       const ctx = makeCtx({
         config: {
           waterfallStyle: { positiveColor: "#ff00aa" },
-          themeSemantic: { success: "#0b8457" },
-        },
+          themeSemantic: { success: "#0b8457" }
+        }
       })
       const nodes = buildWaterfallScene(ctx, data, defaultLayout)
       expect(nodes[0].style.fill).toBe("#ff00aa")
@@ -319,8 +331,8 @@ describe("buildWaterfallScene", () => {
       const ctx = makeCtx({
         config: {
           waterfallStyle: { negativeColor: "#ff00aa" },
-          themeSemantic: { danger: "#c23030" },
-        },
+          themeSemantic: { danger: "#c23030" }
+        }
       })
       const nodes = buildWaterfallScene(ctx, data, defaultLayout)
       expect(nodes[0].style.fill).toBe("#ff00aa")
@@ -330,8 +342,12 @@ describe("buildWaterfallScene", () => {
       const dataPos = [{ x: 0, y: 10 }]
       const dataNeg = [{ x: 0, y: -10 }]
       const ctx = makeCtx()
-      expect(buildWaterfallScene(ctx, dataPos, defaultLayout)[0].style.fill).toBe("#28a745")
-      expect(buildWaterfallScene(ctx, dataNeg, defaultLayout)[0].style.fill).toBe("#dc3545")
+      expect(
+        buildWaterfallScene(ctx, dataPos, defaultLayout)[0].style.fill
+      ).toBe("#28a745")
+      expect(
+        buildWaterfallScene(ctx, dataNeg, defaultLayout)[0].style.fill
+      ).toBe("#dc3545")
     })
   })
 })

@@ -11,11 +11,11 @@ const config = {
   props: {
     data: [
       { month: "Jan", sales: 100 },
-      { month: "Feb", sales: 250 },
+      { month: "Feb", sales: 250 }
     ],
     xAccessor: "month",
-    yAccessor: "sales",
-  },
+    yAccessor: "sales"
+  }
 }
 
 describe("ChartContainer describe", () => {
@@ -28,7 +28,9 @@ describe("ChartContainer describe", () => {
     const note = screen.getByRole("note")
     expect(note.className).toContain("semiotic-chart-description")
     expect(note.textContent).toContain("A line chart of sales by month.")
-    expect(note.textContent).toContain("sales ranges from 100 (Jan) to 250 (Feb)")
+    expect(note.textContent).toContain(
+      "sales ranges from 100 (Jan) to 250 (Feb)"
+    )
   })
 
   it("does not render a description without chartConfig", () => {
@@ -51,7 +53,11 @@ describe("ChartContainer describe", () => {
 
   it("honors a restricted level set", () => {
     render(
-      <ChartContainer title="Sales" chartConfig={config} describe={{ levels: ["l1"] }}>
+      <ChartContainer
+        title="Sales"
+        chartConfig={config}
+        describe={{ levels: ["l1"] }}
+      >
         <div>chart</div>
       </ChartContainer>
     )
@@ -65,7 +71,9 @@ describe("ChartContainer describe", () => {
         <div>chart</div>
       </ChartContainer>
     )
-    const tree = screen.getByRole("tree", { name: /Sales — navigable structure/ })
+    const tree = screen.getByRole("tree", {
+      name: /Sales — navigable structure/
+    })
     expect(tree).toBeInTheDocument()
     expect(screen.getAllByRole("treeitem").length).toBeGreaterThan(1)
   })
@@ -97,7 +105,9 @@ describe("ChartContainer describe", () => {
     )
 
     expect(screen.getByRole("alert")).toHaveTextContent("taking longer")
-    expect(screen.getByRole("status", { name: "Loading chart" })).toBeInTheDocument()
+    expect(
+      screen.getByRole("status", { name: "Loading chart" })
+    ).toBeInTheDocument()
     expect(screen.queryByText("weather chart")).toBeNull()
   })
 
@@ -108,7 +118,7 @@ describe("ChartContainer describe", () => {
         mobile={{ breakpoint: 520, semantics: { summary: true } }}
       >
         <div data-testid="chart-and-controls">wrapped chart and controls</div>
-      </ChartContainer>,
+      </ChartContainer>
     )
 
     const wrapper = screen.getByTestId("chart-and-controls")
@@ -135,17 +145,20 @@ describe("ChartContainer describe", () => {
         mobile={{ breakpoint: 520, semantics: { summary: true } }}
       >
         <ProbeChart />
-      </ChartContainer>,
+      </ChartContainer>
     )
 
-    expect(screen.getByTestId("probe-chart")).toHaveAttribute("data-mode", "mobile")
+    expect(screen.getByTestId("probe-chart")).toHaveAttribute(
+      "data-mode",
+      "mobile"
+    )
     expect(screen.getByTestId("probe-chart")).toHaveAttribute(
       "data-has-interaction",
-      "true",
+      "true"
     )
     expect(screen.getByTestId("probe-chart")).toHaveAttribute(
       "data-has-semantics",
-      "true",
+      "true"
     )
   })
 })

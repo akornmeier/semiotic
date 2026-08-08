@@ -23,7 +23,9 @@ export type OrdinalCustomLayout<C extends object = Record<string, unknown>> = (
   ctx: OrdinalLayoutContext<C>
 ) => OrdinalLayoutResult
 
-export interface OrdinalLayoutContext<C extends object = Record<string, unknown>> {
+export interface OrdinalLayoutContext<
+  C extends object = Record<string, unknown>
+> {
   /** Buffered, post-filter data the frame is currently drawing. */
   data: Datum[]
   /**
@@ -96,5 +98,8 @@ export interface OrdinalLayoutResult {
    * the node's *base* style. Providing it opts into the cheap selection path.
    * Pairs with `useCustomLayoutSelection` for the `overlays`.
    */
-  restyle?: (node: OrdinalSceneNode, selection: CustomLayoutSelection | null) => Partial<Style> | void
+  restyle?: (
+    node: OrdinalSceneNode,
+    selection: CustomLayoutSelection | null
+  ) => Partial<Style> | void
 }

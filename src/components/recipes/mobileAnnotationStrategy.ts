@@ -25,7 +25,9 @@ export interface MobileAnnotationStrategyConfig {
   /** Prefer mobileText/shortText over full label. Default true. */
   preferShortText?: boolean
   /** Field or function used as an explicit priority score. */
-  priorityAccessor?: string | ((annotation: Datum, index: number) => number | undefined)
+  priorityAccessor?:
+    | string
+    | ((annotation: Datum, index: number) => number | undefined)
   /** Optional filter for annotations that should move into the callout list. */
   calloutFilter?: (annotation: Datum, index: number) => boolean
 }
@@ -61,7 +63,10 @@ function textValue(value: unknown): string | undefined {
   return trimmed.length ? trimmed : undefined
 }
 
-function annotationLabel(annotation: Datum, preferShortText: boolean): string | undefined {
+function annotationLabel(
+  annotation: Datum,
+  preferShortText: boolean
+): string | undefined {
   const note = isObject(annotation.note) ? annotation.note : undefined
   if (preferShortText) {
     return (
@@ -89,7 +94,10 @@ function explicitPriority(
   accessor: MobileAnnotationStrategyConfig["priorityAccessor"]
 ): number | undefined {
   if (!accessor) return undefined
-  const value = typeof accessor === "function" ? accessor(annotation, index) : annotation[accessor]
+  const value =
+    typeof accessor === "function"
+      ? accessor(annotation, index)
+      : annotation[accessor]
   return typeof value === "number" && Number.isFinite(value) ? value : undefined
 }
 
@@ -107,12 +115,18 @@ function priorityScore(
   if (emphasis === "secondary") score -= 1000
   if (annotation.priority === "high") score += 5000
   if (annotation.priority === "low") score -= 1500
-  if (typeof annotation.priority === "number") score += annotation.priority * 100
+  if (typeof annotation.priority === "number")
+    score += annotation.priority * 100
 
-  const provenance = isObject(annotation.provenance) ? annotation.provenance : undefined
-  if (typeof provenance?.confidence === "number") score += provenance.confidence * 100
+  const provenance = isObject(annotation.provenance)
+    ? annotation.provenance
+    : undefined
+  if (typeof provenance?.confidence === "number")
+    score += provenance.confidence * 100
 
-  const lifecycle = isObject(annotation.lifecycle) ? annotation.lifecycle : undefined
+  const lifecycle = isObject(annotation.lifecycle)
+    ? annotation.lifecycle
+    : undefined
   const freshness = String(lifecycle?.freshness ?? "").toLowerCase()
   if (freshness === "expired" || freshness === "stale") score -= 3000
 
@@ -126,7 +140,12 @@ function withMobileCopy(annotation: Datum, preferShortText: boolean): Datum {
   return { ...annotation, label }
 }
 
-function calloutItem(annotation: Datum, index: number, priority: number, preferShortText: boolean): MobileAnnotationCalloutItem | null {
+function calloutItem(
+  annotation: Datum,
+  index: number,
+  priority: number,
+  preferShortText: boolean
+): MobileAnnotationCalloutItem | null {
   const label = annotationLabel(annotation, preferShortText)
   if (!label) return null
   const id =
@@ -135,17 +154,19 @@ function calloutItem(annotation: Datum, index: number, priority: number, preferS
     textValue(annotation.pointId) ||
     `annotation-${index + 1}`
   const source = isObject(annotation.provenance)
-    ? textValue(annotation.provenance.source) || textValue(annotation.provenance.authorKind)
+    ? textValue(annotation.provenance.source) ||
+      textValue(annotation.provenance.authorKind)
     : undefined
   return {
     id,
     label,
     shortLabel: textValue(annotation.shortText),
     pointId: annotation.pointId as string | number | undefined,
-    emphasis: typeof annotation.emphasis === "string" ? annotation.emphasis : undefined,
+    emphasis:
+      typeof annotation.emphasis === "string" ? annotation.emphasis : undefined,
     source,
     priority,
-    annotation,
+    annotation
   }
 }
 
@@ -155,7 +176,8 @@ export function mobileAnnotationStrategy(
 ): MobileAnnotationStrategyResult {
   const all = Array.isArray(annotations) ? annotations.filter(isObject) : []
   const breakpoint = config.breakpoint ?? 480
-  const active = config.active ?? (config.width == null ? true : config.width <= breakpoint)
+  const active =
+    config.active ?? (config.width == null ? true : config.width <= breakpoint)
   const strategy = config.strategy ?? "hybrid"
   const preferShortText = config.preferShortText !== false
   const preservePrimary = config.preservePrimary !== false
@@ -165,23 +187,32 @@ export function mobileAnnotationStrategy(
       config.maxAnnotations ??
       (strategy === "callout-list" ? 1 : 2)
   )
-  const minVisible = Math.max(0, config.minPlotAnnotations ?? config.minVisible ?? 1)
+  const minVisible = Math.max(
+    0,
+    config.minPlotAnnotations ?? config.minVisible ?? 1
+  )
 
   if (!active || strategy === "plot") {
     return {
       active,
       strategy,
       budget: all.length,
-      visible: preferShortText ? all.map((a) => withMobileCopy(a, preferShortText)) : all,
+      visible: preferShortText
+        ? all.map((a) => withMobileCopy(a, preferShortText))
+        : all,
       deferred: [],
       calloutList: [],
-      hidden: [],
+      hidden: []
     }
   }
 
   const structural: Datum[] = []
   const notes = all
-    .map((annotation, index) => ({ annotation, index, priority: priorityScore(annotation, index, config) }))
+    .map((annotation, index) => ({
+      annotation,
+      index,
+      priority: priorityScore(annotation, index, config)
+    }))
     .filter((entry) => {
       if (!isNoteAnnotation(entry.annotation)) {
         structural.push(entry.annotation)
@@ -192,19 +223,27 @@ export function mobileAnnotationStrategy(
     .sort((a, b) => b.priority - a.priority)
 
   const primary = preservePrimary
-    ? notes.filter((entry) => String(entry.annotation.emphasis ?? "").toLowerCase() === "primary")
+    ? notes.filter(
+        (entry) =>
+          String(entry.annotation.emphasis ?? "").toLowerCase() === "primary"
+      )
     : []
   const primaryIndexes = new Set(primary.map((entry) => entry.index))
   const remaining = notes.filter((entry) => !primaryIndexes.has(entry.index))
-  const visibleNoteEntries = [...primary, ...remaining].slice(0, Math.max(budget, minVisible))
+  const visibleNoteEntries = [...primary, ...remaining].slice(
+    0,
+    Math.max(budget, minVisible)
+  )
   const visibleIndexes = new Set(visibleNoteEntries.map((entry) => entry.index))
-  const deferredEntries = notes.filter((entry) => !visibleIndexes.has(entry.index))
+  const deferredEntries = notes.filter(
+    (entry) => !visibleIndexes.has(entry.index)
+  )
 
   const visible = [
     ...structural,
     ...visibleNoteEntries
       .sort((a, b) => a.index - b.index)
-      .map((entry) => withMobileCopy(entry.annotation, preferShortText)),
+      .map((entry) => withMobileCopy(entry.annotation, preferShortText))
   ]
   const deferred = deferredEntries
     .sort((a, b) => a.index - b.index)
@@ -212,8 +251,19 @@ export function mobileAnnotationStrategy(
 
   const maxCalloutItems = Math.max(0, config.maxCalloutItems ?? 6)
   const calloutList = deferredEntries
-    .filter((entry) => config.calloutFilter ? config.calloutFilter(entry.annotation, entry.index) : true)
-    .map((entry) => calloutItem(entry.annotation, entry.index, entry.priority, preferShortText))
+    .filter((entry) =>
+      config.calloutFilter
+        ? config.calloutFilter(entry.annotation, entry.index)
+        : true
+    )
+    .map((entry) =>
+      calloutItem(
+        entry.annotation,
+        entry.index,
+        entry.priority,
+        preferShortText
+      )
+    )
     .filter((item): item is MobileAnnotationCalloutItem => !!item)
     .slice(0, maxCalloutItems)
 
@@ -227,6 +277,6 @@ export function mobileAnnotationStrategy(
     visible,
     deferred,
     calloutList,
-    hidden,
+    hidden
   }
 }

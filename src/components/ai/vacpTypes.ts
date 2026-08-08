@@ -36,11 +36,7 @@ export type VacpNodeKind =
   | "DataHandle"
   | "InteractionTarget"
 
-export type VacpEdgeKind =
-  | "contains"
-  | "controls"
-  | "derivedFrom"
-  | "targets"
+export type VacpEdgeKind = "contains" | "controls" | "derivedFrom" | "targets"
 
 export interface VacpNode {
   ref: VacpRef
@@ -195,9 +191,6 @@ export interface VacpDataSchemaResult {
   columns: VacpDataSchemaColumn[]
   numeric?: Record<string, VacpDataSchemaNumericSummary>
   temporal?: Record<string, VacpDataSchemaTemporalSummary>
-  categoricalTopValues?: Record<
-    string,
-    Array<{ value: string; n: number }>
-  >
+  categoricalTopValues?: Record<string, Array<{ value: string; n: number }>>
   sampledRows?: number | null
 }

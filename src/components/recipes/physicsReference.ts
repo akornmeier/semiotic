@@ -10,7 +10,8 @@ export type PhysicsTraceInterpolation = "step" | "linear"
 export type PhysicsTraceOutsideDomain = "omit" | "clamp"
 
 export type PhysicsTraceAccessor<TSample> =
-  string | ((sample: TSample, index: number, traceId: string) => unknown)
+  | string
+  | ((sample: TSample, index: number, traceId: string) => unknown)
 
 export interface PhysicsReferenceTrace<TSample = PhysicsScalarTraceSample> {
   id: string
@@ -63,7 +64,10 @@ export interface PhysicsReferenceEnvelope {
 export type PhysicsReferenceBandSelector = "min" | "median" | "max" | number
 
 export type PhysicsTraceComparisonStatus =
-  "below" | "inside" | "above" | "unobserved"
+  | "below"
+  | "inside"
+  | "above"
+  | "unobserved"
 
 export interface PhysicsTraceComparisonPoint {
   time: number

@@ -28,9 +28,7 @@ export function resolveNetworkNodeColor(options: {
     const val = node.data[colorBy]
     if (val !== undefined) {
       if (!nodeColorMap.has(String(val))) {
-        const colors = Array.isArray(colorScheme)
-          ? colorScheme
-          : DEFAULT_COLORS
+        const colors = Array.isArray(colorScheme) ? colorScheme : DEFAULT_COLORS
         nodeColorMap.set(
           String(val),
           colors[colorIndexRef.current++ % colors.length]
@@ -59,8 +57,7 @@ export function resolveNetworkEdgeColor(options: {
   ) => RealtimeNode | null
   fallback: string
 }): string {
-  const { edge, edgeColorBy, getNodeColor, resolveEndpoint, fallback } =
-    options
+  const { edge, edgeColorBy, getNodeColor, resolveEndpoint, fallback } = options
   if (typeof edgeColorBy === "function") return edgeColorBy(edge)
   const sourceNode = resolveEndpoint(edge.source)
   const targetNode = resolveEndpoint(edge.target)
@@ -76,7 +73,9 @@ export function resolveNetworkEdgeColor(options: {
 
 export function resolveNetworkParticleColor(options: {
   edge: RealtimeEdge
-  particleStyleColor?: string | ((edge: RealtimeEdge, node: RealtimeNode) => string)
+  particleStyleColor?:
+    | string
+    | ((edge: RealtimeEdge, node: RealtimeNode) => string)
   particleColorBy?: string
   hasExplicitParticleColorBy: boolean
   getEdgeColor: (edge: RealtimeEdge) => string
@@ -144,9 +143,14 @@ export function syncNetworkNodeColorMap(options: {
   return layoutNodes.length
 }
 
-export function networkEdgeFallbackColor(theme: {
-  colors?: { border?: string; secondary?: string; primary?: string }
-} | null | undefined): string {
+export function networkEdgeFallbackColor(
+  theme:
+    | {
+        colors?: { border?: string; secondary?: string; primary?: string }
+      }
+    | null
+    | undefined
+): string {
   return (
     theme?.colors?.border ||
     theme?.colors?.secondary ||

@@ -8,7 +8,10 @@
 
 // ── Bar chart — simple `{category, value}` shape ───────────────────────────
 
-export interface BarDatum { category: string; value: number }
+export interface BarDatum {
+  category: string
+  value: number
+}
 
 /** 3-point baseline used by most BarChart rendering tests. */
 export const BAR_SAMPLE: readonly BarDatum[] = [
@@ -32,7 +35,10 @@ export const BAR_EXTENDED: readonly BarDatum[] = [
 
 // ── Custom-accessor data — different field names ───────────────────────────
 
-export interface NamedCountDatum { name: string; count: number }
+export interface NamedCountDatum {
+  name: string
+  count: number
+}
 
 /** `{name, count}` shape for verifying `categoryAccessor` / `valueAccessor` overrides. */
 export const NAMED_COUNT_DATA: readonly NamedCountDatum[] = [
@@ -42,7 +48,11 @@ export const NAMED_COUNT_DATA: readonly NamedCountDatum[] = [
 
 // ── Colored bar data — with a third field used for legend grouping ─────────
 
-export interface ColoredBarDatum { category: string; value: number; type: string }
+export interface ColoredBarDatum {
+  category: string
+  value: number
+  type: string
+}
 
 /** Used for `colorBy="type"` legend-behavior tests. */
 export const BAR_COLORED: readonly ColoredBarDatum[] = [
@@ -53,7 +63,11 @@ export const BAR_COLORED: readonly ColoredBarDatum[] = [
 
 // ── Stacked / grouped bar shape ────────────────────────────────────────────
 
-export interface StackedBarDatum { category: string; product: string; value: number }
+export interface StackedBarDatum {
+  category: string
+  product: string
+  value: number
+}
 
 /**
  * Used by both StackedBarChart and GroupedBarChart tests — same shape, same
@@ -70,7 +84,11 @@ export const STACKED_SAMPLE: readonly StackedBarDatum[] = [
 
 // ── Grouped bar with custom accessors ──────────────────────────────────────
 
-export interface GroupSeriesDatum { group: string; series: string; count: number }
+export interface GroupSeriesDatum {
+  group: string
+  series: string
+  count: number
+}
 
 export const GROUP_SERIES_CUSTOM: readonly GroupSeriesDatum[] = [
   { group: "X", series: "S1", count: 42 },

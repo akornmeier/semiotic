@@ -10,7 +10,7 @@ import {
   resolveLegendDistance,
   resolveLegendSideGutter,
   resolveSideLegendWidth,
-  type AxisChromeInput,
+  type AxisChromeInput
 } from "../legendLayout"
 
 export interface LegendRenderConfig {
@@ -51,7 +51,7 @@ export function renderLegendFromConfig(config: LegendRenderConfig): ReactNode {
     legendClickBehavior,
     legendHighlightedCategory,
     legendIsolatedCategories,
-    legendInteraction,
+    legendInteraction
   } = config
 
   if (!legend) return null
@@ -61,8 +61,8 @@ export function renderLegendFromConfig(config: LegendRenderConfig): ReactNode {
   const legendWidth = Math.max(
     1,
     isHorizontal
-      ? legendLayout?.maxWidth ?? plotWidth
-      : resolveSideLegendWidth(legend, legendLayout),
+      ? (legendLayout?.maxWidth ?? plotWidth)
+      : resolveSideLegendWidth(legend, legendLayout)
   )
   const legendDistance = resolveLegendDistance(legend)
   const sideGutter = resolveLegendSideGutter(legendLayout)
@@ -74,14 +74,23 @@ export function renderLegendFromConfig(config: LegendRenderConfig): ReactNode {
   // auto-measurement to the top means threading a second, top-side
   // `AxisChromeInput` through both this placement path and the margin
   // reservation in `useChartLegendAndMargin`.
-  const bottomAxisGutter = resolveAxisChromeGutter(config.axisChrome, legendLayout)
+  const bottomAxisGutter = resolveAxisChromeGutter(
+    config.axisChrome,
+    legendLayout
+  )
   const topAxisGutter = resolveAxisChromeGutter(undefined, legendLayout)
-  const legendHeight = resolveHorizontalLegendHeight(legend, plotWidth, legendLayout)
+  const legendHeight = resolveHorizontalLegendHeight(
+    legend,
+    plotWidth,
+    legendLayout
+  )
   let tx: number, ty: number
   if (legendPosition === "left") {
-    tx = margin.left - sideGutter - legendWidth - legendDistance; ty = margin.top
+    tx = margin.left - sideGutter - legendWidth - legendDistance
+    ty = margin.top
   } else if (legendPosition === "top") {
-    tx = margin.left; ty = margin.top - topAxisGutter - legendDistance - legendHeight
+    tx = margin.left
+    ty = margin.top - topAxisGutter - legendDistance - legendHeight
   } else if (legendPosition === "bottom") {
     tx = margin.left
     // Clamp so the gutter can never push the legend off the canvas when the
@@ -91,35 +100,41 @@ export function renderLegendFromConfig(config: LegendRenderConfig): ReactNode {
     const plotBottom = totalHeight - margin.bottom
     ty = Math.max(
       plotBottom + legendDistance,
-      Math.min(plotBottom + bottomAxisGutter + legendDistance, totalHeight - legendHeight),
+      Math.min(
+        plotBottom + bottomAxisGutter + legendDistance,
+        totalHeight - legendHeight
+      )
     )
   } else {
     // right (default)
-    tx = totalWidth - margin.right + sideGutter + legendDistance; ty = margin.top
+    tx = totalWidth - margin.right + sideGutter + legendDistance
+    ty = margin.top
   }
 
   return (
     <g transform={`translate(${tx}, ${ty})`}>
-      {isGradientLegendConfig(legend)
-        ? <GradientLegend
-            config={legend.gradient}
-            orientation={isHorizontal ? "horizontal" : "vertical"}
-            width={legendWidth}
-          />
-        : isLegendConfig(legend)
-        ? <Legend
-            legendGroups={legend.legendGroups}
-            title=""
-            width={legendWidth}
-            orientation={isHorizontal ? "horizontal" : "vertical"}
-            legendLayout={legendLayout}
-            customHoverBehavior={legendHoverBehavior}
-            customClickBehavior={legendClickBehavior}
-            highlightedCategory={legendHighlightedCategory}
-            isolatedCategories={legendIsolatedCategories}
-            legendInteraction={legendInteraction}
-          />
-        : (legend as ReactNode)}
+      {isGradientLegendConfig(legend) ? (
+        <GradientLegend
+          config={legend.gradient}
+          orientation={isHorizontal ? "horizontal" : "vertical"}
+          width={legendWidth}
+        />
+      ) : isLegendConfig(legend) ? (
+        <Legend
+          legendGroups={legend.legendGroups}
+          title=""
+          width={legendWidth}
+          orientation={isHorizontal ? "horizontal" : "vertical"}
+          legendLayout={legendLayout}
+          customHoverBehavior={legendHoverBehavior}
+          customClickBehavior={legendClickBehavior}
+          highlightedCategory={legendHighlightedCategory}
+          isolatedCategories={legendIsolatedCategories}
+          legendInteraction={legendInteraction}
+        />
+      ) : (
+        (legend as ReactNode)
+      )}
     </g>
   )
 }

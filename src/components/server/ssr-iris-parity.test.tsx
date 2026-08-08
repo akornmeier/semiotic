@@ -23,7 +23,10 @@ import * as React from "react"
 import { renderToString } from "react-dom/server"
 import { renderChart, renderChartWithEvidence } from "./renderToStaticSVG"
 import { LineChart, type LineChartProps } from "../charts/xy/LineChart"
-import { SwimlaneChart, type SwimlaneChartProps } from "../charts/ordinal/SwimlaneChart"
+import {
+  SwimlaneChart,
+  type SwimlaneChartProps
+} from "../charts/ordinal/SwimlaneChart"
 import { PieChart, type PieChartProps } from "../charts/ordinal/PieChart"
 import { DonutChart } from "../charts/ordinal/DonutChart"
 import { Treemap, type TreemapProps } from "../charts/network/Treemap"
@@ -52,7 +55,7 @@ describe("LineChart — mixed line+area SSR parity", () => {
     { step: 2, value: 300, series: "Volume" },
     { step: 2, value: 13, series: "Latency" },
     { step: 3, value: 600, series: "Volume" },
-    { step: 3, value: 38, series: "Latency" },
+    { step: 3, value: 38, series: "Latency" }
   ]
   const props: LineChartProps<(typeof data)[number]> = {
     data,
@@ -66,7 +69,7 @@ describe("LineChart — mixed line+area SSR parity", () => {
     width: 400,
     height: 250,
     // Wrappers funnel the (undocumented) area gradient through frameProps.
-    frameProps: { gradientFill: true },
+    frameProps: { gradientFill: true }
   }
 
   it("renderChart emits a filled area for the area-typed series", () => {
@@ -90,7 +93,9 @@ describe("LineChart — mixed line+area SSR parity", () => {
 
   it("a plain (no fillArea) LineChart still emits no area fill", () => {
     const { fillArea, areaOpacity, frameProps, ...plain } = props
-    void fillArea; void areaOpacity; void frameProps
+    void fillArea
+    void areaOpacity
+    void frameProps
     const svg = renderChart("LineChart", plain)
     expect(filledPathCount(svg)).toBe(0)
   })
@@ -110,13 +115,13 @@ describe("SwimlaneChart — valueExtent SSR parity", () => {
     valueAccessor: "value",
     orientation: "horizontal",
     width: 400,
-    height: 60,
+    height: 60
   }
 
   it("renderChart pins the value axis to valueExtent, not the data max", () => {
     const { evidence } = renderChartWithEvidence("SwimlaneChart", {
       ...single,
-      valueExtent: [0, 100],
+      valueExtent: [0, 100]
     })
     expect(evidence.yDomain).toEqual([0, 100])
   })
@@ -129,11 +134,15 @@ describe("SwimlaneChart — valueExtent SSR parity", () => {
   it("the SSR domain matches the live HOC's in-frame SSR", () => {
     const { evidence } = renderChartWithEvidence("SwimlaneChart", {
       ...single,
-      valueExtent: [0, 100],
+      valueExtent: [0, 100]
     })
-    const inFrame = renderToString(<SwimlaneChart {...single} valueExtent={[0, 100]} />)
+    const inFrame = renderToString(
+      <SwimlaneChart {...single} valueExtent={[0, 100]} />
+    )
     // The segment width encodes the domain: 40 of 100 ≈ 40% of the plot width.
-    const widths = [...inFrame.matchAll(/<rect\b[^>]*\bwidth="([\d.]+)"/g)].map((m) => Number(m[1]))
+    const widths = [...inFrame.matchAll(/<rect\b[^>]*\bwidth="([\d.]+)"/g)].map(
+      (m) => Number(m[1])
+    )
     const maxWidth = Math.max(0, ...widths)
     // Plot width ≈ 400 − default horizontal margins. 40% of it is well under
     // the full track; the buggy path filled ~100%.
@@ -148,7 +157,7 @@ describe("SwimlaneChart — valueExtent SSR parity", () => {
       data: [
         { category: "progress", segment: "Used", value: 60 },
         { category: "progress", segment: "Available", value: 40 },
-        { category: "progress", segment: "Unused", value: 100 },
+        { category: "progress", segment: "Unused", value: 100 }
       ],
       categoryAccessor: "category",
       subcategoryAccessor: "segment",
@@ -157,7 +166,7 @@ describe("SwimlaneChart — valueExtent SSR parity", () => {
       valueExtent: [0, 200],
       barPadding: 0,
       width: 400,
-      height: 40,
+      height: 40
     })
     expect(evidence.yDomain).toEqual([0, 200])
     // Three segments render (rounded ends become <path>, the middle a <rect>).
@@ -182,13 +191,13 @@ describe("SwimlaneChart — frameProps.showAxes SSR parity", () => {
     orientation: "horizontal" as const,
     valueExtent: [0, 100] as [number, number],
     width: 300,
-    height: 40,
+    height: 40
   }
 
   it("renderChart honors frameProps.showAxes: false", () => {
     const svg = renderChart("SwimlaneChart", {
       ...single,
-      frameProps: { showAxes: false },
+      frameProps: { showAxes: false }
     })
     expect(svg).not.toContain("ordinal-axes")
   })
@@ -224,18 +233,21 @@ describe("Treemap — colorBy + hierarchy labels SSR parity", () => {
             name: "Zone 1",
             children: [
               { name: "item-a1", value: 142, tier: "primary" },
-              { name: "item-a2", value: 12, tier: "backup" },
-            ],
-          },
-        ],
+              { name: "item-a2", value: 12, tier: "backup" }
+            ]
+          }
+        ]
       },
       {
         name: "Group B",
         children: [
-          { name: "Zone 2", children: [{ name: "item-b1", value: 96, tier: "primary" }] },
-        ],
-      },
-    ],
+          {
+            name: "Zone 2",
+            children: [{ name: "item-b1", value: 96, tier: "primary" }]
+          }
+        ]
+      }
+    ]
   }
   const props: TreemapProps<HierarchyTreemapNode> = {
     data: hierarchy,
@@ -247,7 +259,7 @@ describe("Treemap — colorBy + hierarchy labels SSR parity", () => {
     showLabels: true,
     colorScheme: ["#0E9AA7", "#C2185B", "#7CB342"],
     width: 500,
-    height: 340,
+    height: 340
   }
 
   it("colorBy paints leaf tiles with distinct categorical fills", () => {
@@ -272,7 +284,9 @@ describe("Treemap — colorBy + hierarchy labels SSR parity", () => {
   it("fills + parent labels agree with the live HOC's in-frame SSR", () => {
     const ssr = renderChart("Treemap", props)
     const inFrame = renderToString(<Treemap {...props} />)
-    expect([...uniqueFills(ssr)].sort()).toEqual([...uniqueFills(inFrame)].sort())
+    expect([...uniqueFills(ssr)].sort()).toEqual(
+      [...uniqueFills(inFrame)].sort()
+    )
     expect(inFrame.includes(">Group A<")).toBe(true)
   })
 
@@ -281,7 +295,9 @@ describe("Treemap — colorBy + hierarchy labels SSR parity", () => {
     // transparent. SSR used to *replace* the built-in color encoding with that
     // style, so every non-root tile collapsed to the default fill (looked flat).
     const hideRoot = (d: { depth?: number }) =>
-      d.depth === 0 ? { fill: "transparent", pointerEvents: "none" as const } : {}
+      d.depth === 0
+        ? { fill: "transparent", pointerEvents: "none" as const }
+        : {}
     const withHide = { ...props, nodeStyle: hideRoot }
     const svg = renderChart("Treemap", withHide)
     const fills = uniqueFills(svg)
@@ -290,7 +306,9 @@ describe("Treemap — colorBy + hierarchy labels SSR parity", () => {
     expect(fills.has("#C2185B")).toBe(true) // backup tier
     // Nested header-band geometry: parent tiles start below the paddingTop band
     // (y ≈ 18 for depth-1), not a single flat partition of the plot.
-    const ys = [...svg.matchAll(/<rect\b[^>]*\by="([\d.]+)"/g)].map((m) => Number(m[1]))
+    const ys = [...svg.matchAll(/<rect\b[^>]*\by="([\d.]+)"/g)].map((m) =>
+      Number(m[1])
+    )
     expect(ys.some((y) => y >= 15 && y <= 25)).toBe(true)
     expect(svg.includes(">Group A<")).toBe(true)
   })
@@ -298,7 +316,7 @@ describe("Treemap — colorBy + hierarchy labels SSR parity", () => {
   it("serializes per-tile fill opacity so nested branch colors composite like canvas", () => {
     const svg = renderChart("Treemap", {
       ...props,
-      nodeStyle: () => ({ fillOpacity: 0.45, strokeOpacity: 0.7 }),
+      nodeStyle: () => ({ fillOpacity: 0.45, strokeOpacity: 0.7 })
     })
 
     expect(svg).toContain('fill-opacity="0.45"')
@@ -323,20 +341,20 @@ describe("CandlestickChart — svgAnnotationRules middle overlay SSR parity", ()
   const data = [
     { t: 1, high: 80, low: 40, middle: 60 },
     { t: 2, high: 90, low: 50, middle: 70 },
-    { t: 3, high: 70, low: 30, middle: 50 },
+    { t: 3, high: 70, low: 30, middle: 50 }
   ]
   const middleAnnotations = data.map((d) => ({
     type: "range-middle",
     x: d.t,
     y: d.middle,
-    color: "#DB2777",
+    color: "#DB2777"
   }))
   const middleRules = (
     ann: { type?: string; x?: number; y?: number; color?: string },
     _i: number,
     context: {
       scales?: { x?: (v: number) => number; y?: (v: number) => number } | null
-    },
+    }
   ) => {
     if (ann.type !== "range-middle") return null
     const sx = context.scales?.x
@@ -345,9 +363,21 @@ describe("CandlestickChart — svgAnnotationRules middle overlay SSR parity", ()
     const cx = sx(ann.x)
     const cy = sy(ann.y)
     return (
-      <g key={`mid-${ann.x}`} className="range-middle-overlay" data-testid="range-middle">
+      <g
+        key={`mid-${ann.x}`}
+        className="range-middle-overlay"
+        data-testid="range-middle"
+      >
         <circle cx={cx} cy={cy} r={5} fill={ann.color || "#DB2777"} />
-        <rect x={cx - 10} y={cy - 4} width={20} height={8} rx={4} fill={ann.color || "#DB2777"} opacity={0.85} />
+        <rect
+          x={cx - 10}
+          y={cy - 4}
+          width={20}
+          height={8}
+          rx={4}
+          fill={ann.color || "#DB2777"}
+          opacity={0.85}
+        />
       </g>
     )
   }
@@ -362,10 +392,12 @@ describe("CandlestickChart — svgAnnotationRules middle overlay SSR parity", ()
       annotations: middleAnnotations,
       svgAnnotationRules: middleRules,
       width: 440,
-      height: 260,
+      height: 260
     })
     // Native dumbbell still present.
-    expect((svg.match(/<circle/g) ?? []).length).toBeGreaterThanOrEqual(data.length * 2)
+    expect((svg.match(/<circle/g) ?? []).length).toBeGreaterThanOrEqual(
+      data.length * 2
+    )
     // Custom middle overlays.
     expect(svg).toContain("range-middle-overlay")
     expect((svg.match(/range-middle-overlay/g) ?? []).length).toBe(data.length)
@@ -380,7 +412,7 @@ describe("CandlestickChart — svgAnnotationRules middle overlay SSR parity", ()
       lowAccessor: "low",
       annotations: middleAnnotations,
       width: 440,
-      height: 260,
+      height: 260
     })
     expect(svg).not.toContain("range-middle-overlay")
   })
@@ -398,18 +430,28 @@ describe("ProportionalSymbolMap — geo svgAnnotationRules SSR parity", () => {
       properties: { name: "Region A", value: 100 },
       geometry: {
         type: "Polygon" as const,
-        coordinates: [[[-10, 40], [10, 40], [10, 50], [-10, 50], [-10, 40]]],
-      },
-    },
+        coordinates: [
+          [
+            [-10, 40],
+            [10, 40],
+            [10, 50],
+            [-10, 50],
+            [-10, 40]
+          ]
+        ]
+      }
+    }
   ]
   const points = [
     { city: "Alpha", lon: 0, lat: 45, magnitude: 30 },
-    { city: "Beta", lon: 5, lat: 48, magnitude: 50 },
+    { city: "Beta", lon: 5, lat: 48, magnitude: 50 }
   ]
   const pinRules = (
     ann: { type?: string; x?: number; y?: number; color?: string },
     i: number,
-    context: { scales?: { x?: (v: number) => number; y?: (v: number) => number } | null },
+    context: {
+      scales?: { x?: (v: number) => number; y?: (v: number) => number } | null
+    }
   ) => {
     if (ann.type !== "geo-pin") return null
     const cx = context.scales?.x?.(ann.x as number)
@@ -428,12 +470,20 @@ describe("ProportionalSymbolMap — geo svgAnnotationRules SSR parity", () => {
     yAccessor: "lat" as const,
     sizeBy: "magnitude" as const,
     annotations: [
-      { type: "geo-pin", coordinates: [0, 45] as [number, number], color: "#DB2777" },
-      { type: "geo-pin", coordinates: [5, 48] as [number, number], color: "#0E9AA7" },
+      {
+        type: "geo-pin",
+        coordinates: [0, 45] as [number, number],
+        color: "#DB2777"
+      },
+      {
+        type: "geo-pin",
+        coordinates: [5, 48] as [number, number],
+        color: "#0E9AA7"
+      }
     ],
     frameProps: { svgAnnotationRules: pinRules },
     width: 400,
-    height: 280,
+    height: 280
   }
 
   it("renderChart paints custom geo pins via svgAnnotationRules", () => {
@@ -461,20 +511,25 @@ describe("ProportionalSymbolMap — geo svgAnnotationRules SSR parity", () => {
 describe("AreaChart — semanticGradient SSR parity", () => {
   const props = {
     data: [
-      { time: 0, value: 10 }, { time: 1, value: 45 }, { time: 2, value: 62 },
-      { time: 3, value: 80 }, { time: 4, value: 99 },
+      { time: 0, value: 10 },
+      { time: 1, value: 45 },
+      { time: 2, value: 62 },
+      { time: 3, value: 80 },
+      { time: 4, value: 99 }
     ],
     xAccessor: "time",
     yAccessor: "value",
     curve: "step" as const,
-    semanticGradient: { stops: [
-      { offset: 0.5, color: "#E5A800", opacity: 0.18 },
-      { offset: 0.75, color: "#FF8000", opacity: 0.28 },
-      { offset: 0.95, color: "#FF7077", opacity: 0.4 },
-    ] },
+    semanticGradient: {
+      stops: [
+        { offset: 0.5, color: "#E5A800", opacity: 0.18 },
+        { offset: 0.75, color: "#FF8000", opacity: 0.28 },
+        { offset: 0.95, color: "#FF7077", opacity: 0.4 }
+      ]
+    },
     yExtent: [0, 100] as [number, number],
     width: 440,
-    height: 260,
+    height: 260
   }
 
   it("renderChart emits gradient stops with the semantic colors", () => {
@@ -510,7 +565,9 @@ describe("AreaChart — semanticGradient SSR parity", () => {
     // fall back to the theme surface so the label reads on either path.
     const svg = renderChart("AreaChart", {
       ...props,
-      annotations: [{ type: "y-threshold", value: 90, label: "Critical", color: "#FF7077" }],
+      annotations: [
+        { type: "y-threshold", value: 90, label: "Critical", color: "#FF7077" }
+      ]
     })
     const label = svg.match(/<text[^>]*>Critical<\/text>/)?.[0] ?? ""
     expect(label).toContain("stroke=")
@@ -523,34 +580,47 @@ describe("AreaChart — semanticGradient SSR parity", () => {
 // o'clock), so the same config produced a different rotation than the HOC.
 
 describe("PieChart / DonutChart — startAngle SSR parity", () => {
-  const pieData = [ { c: "K", v: 45 }, { c: "F", v: 25 }, { c: "C", v: 30 } ]
+  const pieData = [
+    { c: "K", v: 45 },
+    { c: "F", v: 25 },
+    { c: "C", v: 30 }
+  ]
   const base: PieChartProps<(typeof pieData)[number]> = {
     data: pieData,
     categoryAccessor: "c",
     valueAccessor: "v",
     colorScheme: ["#6C4EE8", "#0E9AA7", "#C2185B"],
     width: 300,
-    height: 300,
+    height: 300
   }
 
   it("PieChart startAngle changes the SSR wedge geometry", () => {
-    expect(renderChart("PieChart", { ...base, startAngle: 0 }))
-      .not.toBe(renderChart("PieChart", { ...base, startAngle: 90 }))
+    expect(renderChart("PieChart", { ...base, startAngle: 0 })).not.toBe(
+      renderChart("PieChart", { ...base, startAngle: 90 })
+    )
   })
 
   it("DonutChart startAngle changes the SSR wedge geometry", () => {
-    expect(renderChart("DonutChart", { ...base, innerRadius: 70, startAngle: 0 }))
-      .not.toBe(renderChart("DonutChart", { ...base, innerRadius: 70, startAngle: 90 }))
+    expect(
+      renderChart("DonutChart", { ...base, innerRadius: 70, startAngle: 0 })
+    ).not.toBe(
+      renderChart("DonutChart", { ...base, innerRadius: 70, startAngle: 90 })
+    )
   })
 
   it("SSR wedge paths match the live HOC for a rotated pie", () => {
     const props = { ...base, startAngle: 90 }
-    const ssrArcs = (renderChart("PieChart", props).match(/<path/g) ?? []).length
-    const hocArcs = (renderToString(<PieChart {...props} />).match(/<path/g) ?? []).length
+    const ssrArcs = (renderChart("PieChart", props).match(/<path/g) ?? [])
+      .length
+    const hocArcs = (
+      renderToString(<PieChart {...props} />).match(/<path/g) ?? []
+    ).length
     expect(ssrArcs).toBeGreaterThan(0)
     expect(ssrArcs).toBe(hocArcs)
     // Silence unused-import lint for DonutChart in-frame parity (exercised above).
-    expect(renderToString(<DonutChart {...props} innerRadius={70} />)).toContain("<svg")
+    expect(
+      renderToString(<DonutChart {...props} innerRadius={70} />)
+    ).toContain("<svg")
   })
 })
 
@@ -560,8 +630,10 @@ describe("PieChart / DonutChart — startAngle SSR parity", () => {
 
 describe("LineChart — band SSR parity", () => {
   const bandData = [
-    { t: 0, v: 10, s: "A", lo: 5, hi: 15 }, { t: 1, v: 25, s: "A", lo: 18, hi: 32 },
-    { t: 2, v: 18, s: "A", lo: 12, hi: 24 }, { t: 3, v: 30, s: "A", lo: 22, hi: 38 },
+    { t: 0, v: 10, s: "A", lo: 5, hi: 15 },
+    { t: 1, v: 25, s: "A", lo: 18, hi: 32 },
+    { t: 2, v: 18, s: "A", lo: 12, hi: 24 },
+    { t: 3, v: 30, s: "A", lo: 22, hi: 38 }
   ]
   const props: LineChartProps<(typeof bandData)[number]> = {
     data: bandData,
@@ -571,7 +643,7 @@ describe("LineChart — band SSR parity", () => {
     curve: "monotoneX",
     band: { y0Accessor: "lo", y1Accessor: "hi" },
     width: 400,
-    height: 240,
+    height: 240
   }
 
   it("renderChart paints the band as a filled ribbon that follows the curve", () => {
@@ -583,14 +655,18 @@ describe("LineChart — band SSR parity", () => {
   it("a linear-curve band renders straight (no cubic commands in the ribbon)", () => {
     const svg = renderChart("LineChart", { ...props, curve: "linear" })
     // Opening tags of filled paths (the ribbon; lines are fill:none).
-    const filledPaths = svg.match(/<path\b[^>]*fill="(?!none)[^"]+"[^>]*>/g) ?? []
+    const filledPaths =
+      svg.match(/<path\b[^>]*fill="(?!none)[^"]+"[^>]*>/g) ?? []
     expect(filledPaths.length).toBeGreaterThan(0) // the band still renders…
     expect(filledPaths.some((p) => /d="[^"]*C/.test(p))).toBe(false) // …but straight
   })
 
   it("band ribbon count matches the live HOC's in-frame SSR", () => {
-    const filled = (svg: string) => (svg.match(/<path\b[^>]*fill="(?!none)[^"]+"/g) ?? []).length
-    expect(filled(renderChart("LineChart", props))).toBe(filled(renderToString(<LineChart {...props} />)))
+    const filled = (svg: string) =>
+      (svg.match(/<path\b[^>]*fill="(?!none)[^"]+"/g) ?? []).length
+    expect(filled(renderChart("LineChart", props))).toBe(
+      filled(renderToString(<LineChart {...props} />))
+    )
   })
 })
 
@@ -602,17 +678,30 @@ describe("LineChart — band SSR parity", () => {
 describe("LineChart — x-band / x-threshold SSR", () => {
   const props = {
     data: [
-      { x: 0, y: 12 }, { x: 1, y: 17 }, { x: 2, y: 15 }, { x: 3, y: 8 },
-      { x: 4, y: 3 }, { x: 5, y: 4 }, { x: 6, y: 3 }, { x: 7, y: 4 },
+      { x: 0, y: 12 },
+      { x: 1, y: 17 },
+      { x: 2, y: 15 },
+      { x: 3, y: 8 },
+      { x: 4, y: 3 },
+      { x: 5, y: 4 },
+      { x: 6, y: 3 },
+      { x: 7, y: 4 }
     ],
     xAccessor: "x",
     yAccessor: "y",
     annotations: [
-      { type: "x-band", x0: 0, x1: 3, label: "Catch-up window", fill: "#6C4EE8", fillOpacity: 0.15 },
-      { type: "x-threshold", value: 3, label: "Caught up", color: "#DB2777" },
+      {
+        type: "x-band",
+        x0: 0,
+        x1: 3,
+        label: "Catch-up window",
+        fill: "#6C4EE8",
+        fillOpacity: 0.15
+      },
+      { type: "x-threshold", value: 3, label: "Caught up", color: "#DB2777" }
     ],
     width: 460,
-    height: 280,
+    height: 280
   }
 
   it("renders the band region, the dashed threshold line, and both labels in SSR", () => {
@@ -627,7 +716,7 @@ describe("LineChart — x-band / x-threshold SSR", () => {
     // while the canvas x-band label defaults to --semiotic-primary.
     const svg = renderChart("LineChart", {
       ...props,
-      annotations: [{ type: "x-band", x0: 0, x1: 2, label: "Phase" }],
+      annotations: [{ type: "x-band", x0: 0, x1: 2, label: "Phase" }]
     })
     const label = svg.match(/<text[^>]*>Phase<\/text>/)?.[0] ?? ""
     expect(label).toContain('fill="#00a2ce"')
@@ -658,9 +747,18 @@ describe("LineChart — x-band / x-threshold SSR", () => {
  */
 describe("SSR honors top-level primitive styling", () => {
   const PRIMITIVES = { stroke: "#00ff00", strokeWidth: 6, opacity: 0.4 }
-  const tree = { name: "r", children: [{ name: "a", value: 10 }, { name: "b", value: 6 }] }
+  const tree = {
+    name: "r",
+    children: [
+      { name: "a", value: 10 },
+      { name: "b", value: 6 }
+    ]
+  }
   const nodes = [{ id: "a" }, { id: "b" }, { id: "c" }]
-  const edges = [{ source: "a", target: "b", value: 5 }, { source: "b", target: "c", value: 3 }]
+  const edges = [
+    { source: "a", target: "b", value: 5 },
+    { source: "b", target: "c", value: 3 }
+  ]
 
   const cases: Array<[string, Record<string, unknown>]> = [
     ["Treemap", { data: tree, valueAccessor: "value" }],
@@ -670,47 +768,110 @@ describe("SSR honors top-level primitive styling", () => {
     ["SankeyDiagram", { nodes, edges, valueAccessor: "value" }],
     ["ChordDiagram", { nodes, edges, valueAccessor: "value" }],
     ["GaugeChart", { value: 42 }],
-    ["LikertChart", {
-      // Needs `levels` plus rows on both sides of neutral: a degenerate
-      // Likert config renders empty, which would pass the table vacuously.
-      data: [
-        { q: "Clarity", level: "Disagree", n: 8 },
-        { q: "Clarity", level: "Neutral", n: 12 },
-        { q: "Clarity", level: "Agree", n: 28 },
-        { q: "Trust", level: "Disagree", n: 10 },
-        { q: "Trust", level: "Neutral", n: 16 },
-        { q: "Trust", level: "Agree", n: 22 },
-      ],
-      categoryAccessor: "q", levelAccessor: "level", countAccessor: "n",
-      levels: ["Disagree", "Neutral", "Agree"],
-    }],
-    ["ConnectedScatterplot", { data: [{ x: 0, y: 1 }, { x: 1, y: 4 }], xAccessor: "x", yAccessor: "y" }],
-    ["StackedAreaChart", {
-      data: [{ x: 0, y: 5, s: "a" }, { x: 1, y: 7, s: "a" }, { x: 0, y: 3, s: "b" }, { x: 1, y: 9, s: "b" }],
-      xAccessor: "x", yAccessor: "y", areaBy: "s",
-    }],
-    ["BarChart", { data: [{ c: "AMER", v: 42 }, { c: "EMEA", v: 33 }], categoryAccessor: "c", valueAccessor: "v" }],
-    ["LineChart", { data: [{ x: 0, y: 1 }, { x: 1, y: 4 }], xAccessor: "x", yAccessor: "y" }],
+    [
+      "LikertChart",
+      {
+        // Needs `levels` plus rows on both sides of neutral: a degenerate
+        // Likert config renders empty, which would pass the table vacuously.
+        data: [
+          { q: "Clarity", level: "Disagree", n: 8 },
+          { q: "Clarity", level: "Neutral", n: 12 },
+          { q: "Clarity", level: "Agree", n: 28 },
+          { q: "Trust", level: "Disagree", n: 10 },
+          { q: "Trust", level: "Neutral", n: 16 },
+          { q: "Trust", level: "Agree", n: 22 }
+        ],
+        categoryAccessor: "q",
+        levelAccessor: "level",
+        countAccessor: "n",
+        levels: ["Disagree", "Neutral", "Agree"]
+      }
+    ],
+    [
+      "ConnectedScatterplot",
+      {
+        data: [
+          { x: 0, y: 1 },
+          { x: 1, y: 4 }
+        ],
+        xAccessor: "x",
+        yAccessor: "y"
+      }
+    ],
+    [
+      "StackedAreaChart",
+      {
+        data: [
+          { x: 0, y: 5, s: "a" },
+          { x: 1, y: 7, s: "a" },
+          { x: 0, y: 3, s: "b" },
+          { x: 1, y: 9, s: "b" }
+        ],
+        xAccessor: "x",
+        yAccessor: "y",
+        areaBy: "s"
+      }
+    ],
+    [
+      "BarChart",
+      {
+        data: [
+          { c: "AMER", v: 42 },
+          { c: "EMEA", v: 33 }
+        ],
+        categoryAccessor: "c",
+        valueAccessor: "v"
+      }
+    ],
+    [
+      "LineChart",
+      {
+        data: [
+          { x: 0, y: 1 },
+          { x: 1, y: 4 }
+        ],
+        xAccessor: "x",
+        yAccessor: "y"
+      }
+    ]
   ]
 
   it.each(cases)("%s emits the caller's stroke", (component, props) => {
-    const styled = renderChart(component as Parameters<typeof renderChart>[0], { ...props, ...PRIMITIVES })
-    const plain = renderChart(component as Parameters<typeof renderChart>[0], { ...props })
+    const styled = renderChart(component as Parameters<typeof renderChart>[0], {
+      ...props,
+      ...PRIMITIVES
+    })
+    const plain = renderChart(component as Parameters<typeof renderChart>[0], {
+      ...props
+    })
     // Guard against a vacuous pass: an empty render is byte-identical for
     // reasons that have nothing to do with styling.
-    expect(renderChartWithEvidence(component as Parameters<typeof renderChart>[0], { ...props }).evidence.empty).toBe(false)
+    expect(
+      renderChartWithEvidence(component as Parameters<typeof renderChart>[0], {
+        ...props
+      }).evidence.empty
+    ).toBe(false)
     expect(styled).not.toBe(plain)
     expect(styled).toContain("#00ff00")
   })
 
   it("Heatmap cell borders reach the static SVG", () => {
     const props = {
-      data: [{ x: "a", y: "p", v: 1 }, { x: "b", y: "q", v: 5 }],
-      xAccessor: "x", yAccessor: "y", valueAccessor: "v",
+      data: [
+        { x: "a", y: "p", v: 1 },
+        { x: "b", y: "q", v: 5 }
+      ],
+      xAccessor: "x",
+      yAccessor: "y",
+      valueAccessor: "v"
     }
     // The HOC turns cellBorderColor/cellBorderWidth into an areaStyle; SSR used
     // to forward a bare `cellBorderColor` that no consumer read.
-    const svg = renderChart("Heatmap", { ...props, cellBorderColor: "#ff0000", cellBorderWidth: 4 })
+    const svg = renderChart("Heatmap", {
+      ...props,
+      cellBorderColor: "#ff0000",
+      cellBorderWidth: 4
+    })
     expect(svg).toContain('stroke="#ff0000"')
     expect(svg).toContain('stroke-width="4"')
     // Default matches the HOC's "#fff" / 1 rather than an unstroked cell.
@@ -720,11 +881,18 @@ describe("SSR honors top-level primitive styling", () => {
   it("a bottom legend is placed outside the bottom axis chrome", () => {
     const props = {
       data: [
-        { category: "alpha", value: 4, series: "one" }, { category: "alpha", value: 6, series: "two" },
-        { category: "beta", value: 3, series: "one" }, { category: "beta", value: 8, series: "two" },
+        { category: "alpha", value: 4, series: "one" },
+        { category: "alpha", value: 6, series: "two" },
+        { category: "beta", value: 3, series: "one" },
+        { category: "beta", value: 8, series: "two" }
       ],
-      categoryAccessor: "category", valueAccessor: "value", stackBy: "series",
-      showLegend: true, legendPosition: "bottom" as const, width: 400, height: 300,
+      categoryAccessor: "category",
+      valueAccessor: "value",
+      stackBy: "series",
+      showLegend: true,
+      legendPosition: "bottom" as const,
+      width: 400,
+      height: 300
     }
     // Resolve each <text> to an absolute y by accumulating enclosing
     // translate()s — the axis ticks and the legend live in different groups,
@@ -735,28 +903,44 @@ describe("SSR honors top-level primitive styling", () => {
       const token = /<g\b[^>]*?>|<\/g>|<text\b[^>]*?>([^<]*)</g
       let m: RegExpExecArray | null
       while ((m = token.exec(svg))) {
-        if (m[0] === "</g>") { stack.pop(); continue }
+        if (m[0] === "</g>") {
+          stack.pop()
+          continue
+        }
         const top = stack[stack.length - 1]
         if (m[0].startsWith("<g")) {
-          const tr = /transform="translate\((-?[\d.]+)[, ]\s*(-?[\d.]+)\)"/.exec(m[0])
+          const tr =
+            /transform="translate\((-?[\d.]+)[, ]\s*(-?[\d.]+)\)"/.exec(m[0])
           stack.push(top + (tr ? Number(tr[2]) : 0))
           continue
         }
-        if (m[1] === label) found = top + Number(/\by="(-?[\d.]+)"/.exec(m[0])?.[1] ?? 0)
+        if (m[1] === label)
+          found = top + Number(/\by="(-?[\d.]+)"/.exec(m[0])?.[1] ?? 0)
       }
       return found
     }
-    const gap = (svg: string) => absoluteTextY(svg, "one") - absoluteTextY(svg, "alpha")
+    const gap = (svg: string) =>
+      absoluteTextY(svg, "one") - absoluteTextY(svg, "alpha")
 
     // Default reserves the 22px tick-label band; `axisGutter: 0` restores the
     // pre-3.8.7 plot-edge anchoring for callers who laid out around it.
     expect(gap(renderChart("StackedBarChart", props))).toBe(22)
-    expect(gap(renderChart("StackedBarChart", {
-      ...props, legendLayout: { axisGutter: 0 },
-    }))).toBe(0)
+    expect(
+      gap(
+        renderChart("StackedBarChart", {
+          ...props,
+          legendLayout: { axisGutter: 0 }
+        })
+      )
+    ).toBe(0)
     // An axis title pushes the band out further still.
-    expect(gap(renderChart("StackedBarChart", {
-      ...props, categoryLabel: "Region",
-    }))).toBe(46)
+    expect(
+      gap(
+        renderChart("StackedBarChart", {
+          ...props,
+          categoryLabel: "Region"
+        })
+      )
+    ).toBe(46)
   })
 })

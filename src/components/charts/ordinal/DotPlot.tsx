@@ -1,14 +1,29 @@
 "use client"
 import type { Datum } from "../shared/datumTypes"
 import { filterSparseArray } from "../shared/sparseArray"
-import { buildBaseMetadataProps, buildCustomBehaviorProps, buildTooltipProps } from "../shared/streamPropsHelpers"
+import {
+  buildBaseMetadataProps,
+  buildCustomBehaviorProps,
+  buildTooltipProps
+} from "../shared/streamPropsHelpers"
 import * as React from "react"
 import { useMemo, forwardRef, useRef } from "react"
 import StreamOrdinalFrame from "../../stream/StreamOrdinalFrame"
-import type { StreamOrdinalFrameProps, StreamOrdinalFrameHandle } from "../../stream/ordinalTypes"
-import { useSortedData, useChartMode, useThemeCategorical } from "../shared/hooks"
+import type {
+  StreamOrdinalFrameProps,
+  StreamOrdinalFrameHandle
+} from "../../stream/ordinalTypes"
+import {
+  useSortedData,
+  useChartMode,
+  useThemeCategorical
+} from "../shared/hooks"
 import type { LegendInteractionMode, LegendPosition } from "../shared/hooks"
-import type { BaseChartProps, ChartAccessor, CategoryFormatFn } from "../shared/types"
+import type {
+  BaseChartProps,
+  ChartAccessor,
+  CategoryFormatFn
+} from "../shared/types"
 import { type TooltipProp } from "../../Tooltip/Tooltip"
 import { buildOrdinalTooltip } from "../shared/tooltipUtils"
 import ChartError from "../shared/ChartError"
@@ -19,9 +34,14 @@ import type { RealtimeFrameHandle } from "../../realtime/types"
 import { useChartSetup } from "../shared/useChartSetup"
 import { resolveOrdinalAxisChrome } from "../../legendLayout"
 import { useFrameImperativeHandle } from "../shared/useFrameImperativeHandle"
-import { buildRegressionAnnotation, type RegressionProp } from "../shared/regressionUtils"
+import {
+  buildRegressionAnnotation,
+  type RegressionProp
+} from "../shared/regressionUtils"
 
-export interface DotPlotProps<TDatum extends Datum = Datum> extends BaseChartProps {
+export interface DotPlotProps<
+  TDatum extends Datum = Datum
+> extends BaseChartProps {
   data?: TDatum[]
   categoryAccessor?: ChartAccessor<TDatum, string>
   valueAccessor?: ChartAccessor<TDatum, number>
@@ -96,7 +116,9 @@ export interface DotPlotProps<TDatum extends Datum = Datum> extends BaseChartPro
  * />
  * ```
  */
-export const DotPlot = forwardRef(function DotPlot<TDatum extends Datum = Datum>(props: DotPlotProps<TDatum>, ref: React.Ref<RealtimeFrameHandle>) {
+export const DotPlot = forwardRef(function DotPlot<
+  TDatum extends Datum = Datum
+>(props: DotPlotProps<TDatum>, ref: React.Ref<RealtimeFrameHandle>) {
   const resolved = useChartMode(props.mode, {
     width: props.width,
     height: props.height,
@@ -111,22 +133,41 @@ export const DotPlot = forwardRef(function DotPlot<TDatum extends Datum = Datum>
     valueLabel: props.valueLabel,
     showCategoryTicks: props.showCategoryTicks,
     orientation: props.orientation,
-      mobileInteraction: props.mobileInteraction,
+    mobileInteraction: props.mobileInteraction,
     mobileSemantics: props.mobileSemantics,
-    responsiveRules: props.responsiveRules,
-})
+    responsiveRules: props.responsiveRules
+  })
 
   const frameRef = useRef<StreamOrdinalFrameHandle>(null)
   useFrameImperativeHandle(ref, { variant: "xy", frameRef })
 
   const {
-    data, margin: userMargin, className,
-    categoryAccessor = "category", valueAccessor = "value",
-    orientation = "horizontal", valueFormat,
-    colorBy, colorScheme, sort = "auto", dotRadius = 5,
-    categoryPadding = 10, tooltip, annotations, regression, valueExtent, frameProps = {}, selection, linkedHover,
-    onObservation, onClick, hoverHighlight, chartId,
-    loading, loadingContent, emptyContent,
+    data,
+    margin: userMargin,
+    className,
+    categoryAccessor = "category",
+    valueAccessor = "value",
+    orientation = "horizontal",
+    valueFormat,
+    colorBy,
+    colorScheme,
+    sort = "auto",
+    dotRadius = 5,
+    categoryPadding = 10,
+    tooltip,
+    annotations,
+    regression,
+    valueExtent,
+    frameProps = {},
+    selection,
+    linkedHover,
+    onObservation,
+    onClick,
+    hoverHighlight,
+    chartId,
+    loading,
+    loadingContent,
+    emptyContent,
     legendInteraction,
     legendPosition: legendPositionProp,
     color,
@@ -136,7 +177,19 @@ export const DotPlot = forwardRef(function DotPlot<TDatum extends Datum = Datum>
     categoryFormat
   } = props
 
-  const { width, height, enableHover, showGrid, showLegend, title, description, summary, accessibleTable, categoryLabel, valueLabel } = resolved
+  const {
+    width,
+    height,
+    enableHover,
+    showGrid,
+    showLegend,
+    title,
+    description,
+    summary,
+    accessibleTable,
+    categoryLabel,
+    valueLabel
+  } = resolved
 
   const safeData = useMemo(() => filterSparseArray(data), [data])
 
@@ -149,7 +202,9 @@ export const DotPlot = forwardRef(function DotPlot<TDatum extends Datum = Datum>
     legendPosition: legendPositionProp,
     selection,
     linkedHover,
-    fallbackFields: colorBy ? [typeof colorBy === "string" ? colorBy : ""] : [typeof categoryAccessor === "string" ? categoryAccessor : ""],
+    fallbackFields: colorBy
+      ? [typeof colorBy === "string" ? colorBy : ""]
+      : [typeof categoryAccessor === "string" ? categoryAccessor : ""],
     unwrapData: true,
     onObservation,
     onClick,
@@ -171,8 +226,8 @@ export const DotPlot = forwardRef(function DotPlot<TDatum extends Datum = Datum>
       showAxes: resolved.showAxes,
       projection: orientation === "horizontal" ? "horizontal" : "vertical",
       hasCategoryLabel: !!categoryLabel,
-      hasValueLabel: !!valueLabel,
-    }),
+      hasValueLabel: !!valueLabel
+    })
   })
 
   const sortedData = useSortedData(safeData, sort, valueAccessor)
@@ -187,12 +242,17 @@ export const DotPlot = forwardRef(function DotPlot<TDatum extends Datum = Datum>
   const pieceStyle = useOrdinalPieceStyle({
     colorBy,
     colorScale: setup.colorScale,
-    color, themeCategorical, colorScheme, categoryIndexMap,
+    color,
+    themeCategorical,
+    colorScheme,
+    categoryIndexMap,
     userPieceStyle: frameProps?.pieceStyle,
-    stroke, strokeWidth, opacity,
+    stroke,
+    strokeWidth,
+    opacity,
     effectiveSelectionHook: setup.effectiveSelectionHook,
     resolvedSelection: setup.resolvedSelection,
-    baseStyleExtras: { r: dotRadius, fillOpacity: 0.8 },
+    baseStyleExtras: { r: dotRadius, fillOpacity: 0.8 }
   })
 
   const defaultTooltipContent = useMemo(
@@ -208,10 +268,19 @@ export const DotPlot = forwardRef(function DotPlot<TDatum extends Datum = Datum>
   if (setup.earlyReturn) return setup.earlyReturn
 
   const error = validateArrayData({
-    componentName: "DotPlot", data: data,
-    accessors: { categoryAccessor, valueAccessor },
+    componentName: "DotPlot",
+    data: data,
+    accessors: { categoryAccessor, valueAccessor }
   })
-  if (error) return <ChartError componentName="DotPlot" message={error} width={width} height={height} />
+  if (error)
+    return (
+      <ChartError
+        componentName="DotPlot"
+        message={error}
+        width={width}
+        height={height}
+      />
+    )
 
   // Splice the `regression` sugar into annotations as a `trend`
   // annotation. Trend goes first so user-supplied annotations paint
@@ -243,24 +312,47 @@ export const DotPlot = forwardRef(function DotPlot<TDatum extends Datum = Datum>
     showGrid,
     oSort: sort,
     ...setup.legendBehaviorProps,
-    ...buildBaseMetadataProps({ title, description, summary, accessibleTable, className, animate: props.animate, maxDevicePixelRatio: props.maxDevicePixelRatio, axisExtent: props.axisExtent, autoPlaceAnnotations: props.autoPlaceAnnotations }),
+    ...buildBaseMetadataProps({
+      title,
+      description,
+      summary,
+      accessibleTable,
+      className,
+      animate: props.animate,
+      maxDevicePixelRatio: props.maxDevicePixelRatio,
+      axisExtent: props.axisExtent,
+      autoPlaceAnnotations: props.autoPlaceAnnotations
+    }),
     ...buildTooltipProps({ tooltip, defaultTooltipContent }),
     ...buildCustomBehaviorProps({
-      linkedHover, selection, onObservation, onClick, hoverHighlight,
+      linkedHover,
+      selection,
+      onObservation,
+      onClick,
+      hoverHighlight,
       mobileInteraction: setup.mobileInteraction,
       customHoverBehavior: setup.customHoverBehavior,
-      customClickBehavior: setup.customClickBehavior,
+      customClickBehavior: setup.customClickBehavior
     }),
-    ...(resolvedAnnotations && resolvedAnnotations.length > 0 && { annotations: resolvedAnnotations }),
+    ...(resolvedAnnotations &&
+      resolvedAnnotations.length > 0 && { annotations: resolvedAnnotations }),
     ...(valueExtent && { rExtent: valueExtent }),
     // frameProps spread last for escape hatch, but pieceStyle excluded to prevent
     // clobbering the HOC's color-resolved, selection-wrapped style function.
-    ...Object.fromEntries(Object.entries(frameProps).filter(([k]) => k !== "pieceStyle")),
+    ...Object.fromEntries(
+      Object.entries(frameProps).filter(([k]) => k !== "pieceStyle")
+    )
   }
 
-  return <SafeRender componentName="DotPlot" width={width} height={height}><StreamOrdinalFrame ref={frameRef} {...streamProps} /></SafeRender>
+  return (
+    <SafeRender componentName="DotPlot" width={width} height={height}>
+      <StreamOrdinalFrame ref={frameRef} {...streamProps} />
+    </SafeRender>
+  )
 }) as unknown as {
-  <TDatum extends Datum = Datum>(props: DotPlotProps<TDatum> & React.RefAttributes<RealtimeFrameHandle>): React.ReactElement | null
+  <TDatum extends Datum = Datum>(
+    props: DotPlotProps<TDatum> & React.RefAttributes<RealtimeFrameHandle>
+  ): React.ReactElement | null
   displayName?: string
 }
 DotPlot.displayName = "DotPlot"

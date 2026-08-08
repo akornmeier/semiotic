@@ -1,9 +1,6 @@
 "use client"
 import { useEffect, useMemo, useRef, useState } from "react"
-import {
-  forceLayout,
-  type ForceLayoutOptions
-} from "../../recipes/forceLayout"
+import { forceLayout, type ForceLayoutOptions } from "../../recipes/forceLayout"
 import {
   forceLayoutAsync,
   type ForceLayoutAsyncOptions
@@ -142,10 +139,19 @@ export function useForceLayout(
         edges,
         stableOptions as ForceLayoutOptions
       )
-      writeCachedPositions(nodes, edges, optionsSignature(stableOptions), positions)
+      writeCachedPositions(
+        nodes,
+        edges,
+        optionsSignature(stableOptions),
+        positions
+      )
       return { positions, status: "ready", error: null }
     }
-    const cached = readCachedPositions(nodes, edges, optionsSignature(stableOptions))
+    const cached = readCachedPositions(
+      nodes,
+      edges,
+      optionsSignature(stableOptions)
+    )
     if (cached) return { positions: cached, status: "ready", error: null }
     return { positions: null, status: "pending", error: null }
   })
@@ -192,11 +198,7 @@ export function useForceLayout(
       })
 
     return () => controller.abort()
-  }, [
-    nodes,
-    edges,
-    stableOptions
-  ])
+  }, [nodes, edges, stableOptions])
 
   return result
 }

@@ -30,7 +30,11 @@ import { wrapStyleWithSelection } from "./selectionUtils"
 import { mergeShapeStyle } from "./mergeShapeStyle"
 import { getColor } from "./colorUtils"
 import { DEFAULT_COLOR } from "./hooks"
-import { resolveStyleRules, type StyleRule, type StyleRuleContext } from "./styleRules"
+import {
+  resolveStyleRules,
+  type StyleRule,
+  type StyleRuleContext
+} from "./styleRules"
 import type { HatchFill } from "./hatchFill"
 
 /** Values a resolved point style may carry (`fill` can be a HatchFill). */
@@ -136,7 +140,7 @@ export interface XYPointStyleOptions {
  * ```
  */
 export function useXYPointStyle(
-  options: XYPointStyleOptions,
+  options: XYPointStyleOptions
 ): (d: Datum) => PointStyleObject {
   const {
     colorBy,
@@ -154,19 +158,21 @@ export function useXYPointStyle(
     resolvedSelection,
     colorDatumAccessor,
     styleRules,
-    ruleContext,
+    ruleContext
   } = options
 
   // 1 — base style (extras → fill resolution → r + fillOpacity)
   const basePointStyle = useMemo(() => {
     return (d: Datum) => {
-      const extras = typeof baseStyleExtras === "function"
-        ? baseStyleExtras(d)
-        : baseStyleExtras
+      const extras =
+        typeof baseStyleExtras === "function"
+          ? baseStyleExtras(d)
+          : baseStyleExtras
       const baseStyle: PointStyleObject = extras ? { ...extras } : {}
 
       // Default fillOpacity unless extras already set it.
-      if (baseStyle.fillOpacity === undefined) baseStyle.fillOpacity = fillOpacity
+      if (baseStyle.fillOpacity === undefined)
+        baseStyle.fillOpacity = fillOpacity
 
       // Color resolution — skip if extras supplied a fill (lets
       // ConnectedScatterplot's viridis-by-order palette through).
@@ -194,21 +200,45 @@ export function useXYPointStyle(
       // rule wins). Points get the raw datum, so x+y thresholds resolve
       // naturally via the chart-supplied ruleContext.
       if (styleRules && styleRules.length > 0) {
-        Object.assign(baseStyle, resolveStyleRules(d, styleRules, ruleContext ? ruleContext(d) : { value: undefined }))
+        Object.assign(
+          baseStyle,
+          resolveStyleRules(
+            d,
+            styleRules,
+            ruleContext ? ruleContext(d) : { value: undefined }
+          )
+        )
       }
       return baseStyle
     }
-  }, [colorBy, colorScale, color, pointRadius, radiusFn, fillOpacity, fallbackFill, baseStyleExtras, colorDatumAccessor, styleRules, ruleContext])
+  }, [
+    colorBy,
+    colorScale,
+    color,
+    pointRadius,
+    radiusFn,
+    fillOpacity,
+    fallbackFill,
+    baseStyleExtras,
+    colorDatumAccessor,
+    styleRules,
+    ruleContext
+  ])
 
   // 2 — primitive overlay
   const baseWithPrimitives = useMemo(
     () => mergeShapeStyle(basePointStyle, { stroke, strokeWidth, opacity }),
-    [basePointStyle, stroke, strokeWidth, opacity],
+    [basePointStyle, stroke, strokeWidth, opacity]
   )
 
   // 3 — selection wrap
   return useMemo(
-    () => wrapStyleWithSelection(baseWithPrimitives, effectiveSelectionHook ?? null, resolvedSelection),
-    [baseWithPrimitives, effectiveSelectionHook, resolvedSelection],
+    () =>
+      wrapStyleWithSelection(
+        baseWithPrimitives,
+        effectiveSelectionHook ?? null,
+        resolvedSelection
+      ),
+    [baseWithPrimitives, effectiveSelectionHook, resolvedSelection]
   )
 }

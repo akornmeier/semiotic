@@ -12,26 +12,34 @@ export const ConnectedScatterplotCapability: ChartCapability = {
     if (profile.rowCount < 4) return "needs at least 4 ordered points"
     if (!profile.primary.x) return "needs an x field"
     if (!profile.primary.y) return "needs a y field"
-    if (!profile.monotonicX && !profile.hasTimeAxis) return "needs an ordered x sequence"
+    if (!profile.monotonicX && !profile.hasTimeAxis)
+      return "needs an ordered x sequence"
     return null
   },
 
   intentScores: {
-    "trend": 3,
+    trend: 3,
     // "Correlation over time" is the canonical job: two numerics plotted
     // against each other while the path traces a temporal sequence. Bump to 5
     // when the canonical form is available (sequence + 2+ other numerics);
     // otherwise it's just an ordered scatter, which is weaker correlation
     // evidence than a plain Scatterplot.
-    "correlation": (p) => {
-      const seq = p.xProvenance === "time" || p.xProvenance === "named" ? p.primary.x : p.primary.time
-      const others = seq ? p.candidates.y.filter((c) => c.field !== seq).map((c) => c.field) : []
+    correlation: (p) => {
+      const seq =
+        p.xProvenance === "time" || p.xProvenance === "named"
+          ? p.primary.x
+          : p.primary.time
+      const others = seq
+        ? p.candidates.y.filter((c) => c.field !== seq).map((c) => c.field)
+        : []
       return seq && others.length >= 2 ? 5 : 4
     },
-    "change-detection": 3,
+    "change-detection": 3
   },
 
-  caveats: () => ["readers can confuse path direction without explicit start/end markers"],
+  caveats: () => [
+    "readers can confuse path direction without explicit start/end markers"
+  ],
 
   buildProps: (profile) => {
     const base: Record<string, unknown> = { data: profile.data }
@@ -40,9 +48,10 @@ export const ConnectedScatterplotCapability: ChartCapability = {
     // "income vs life expectancy over years" shape. When the data shape doesn't
     // support it (only one numeric besides the sequence), fall back to plotting
     // the sequence on x with primary.y on y.
-    const seq = profile.xProvenance === "time" || profile.xProvenance === "named"
-      ? profile.primary.x
-      : profile.primary.time
+    const seq =
+      profile.xProvenance === "time" || profile.xProvenance === "named"
+        ? profile.primary.x
+        : profile.primary.time
     const otherNumerics = seq
       ? profile.candidates.y.filter((c) => c.field !== seq).map((c) => c.field)
       : []
@@ -61,5 +70,5 @@ export const ConnectedScatterplotCapability: ChartCapability = {
       base.colorBy = profile.primary.series
     }
     return base
-  },
+  }
 }

@@ -6,9 +6,15 @@ import type { Datum } from "../../charts/shared/datumTypes"
 /** Minimal identity scales for testing — no pixel transform */
 function makeCtx(overrides: Partial<XYSceneContext> = {}): XYSceneContext {
   const identity = (v: number) => v
-  const identityScale = Object.assign(identity, { domain: () => [0, 100], range: () => [0, 400] })
+  const identityScale = Object.assign(identity, {
+    domain: () => [0, 100],
+    range: () => [0, 400]
+  })
   return {
-    scales: { x: identityScale, y: identityScale } as unknown as XYSceneContext["scales"],
+    scales: {
+      x: identityScale,
+      y: identityScale
+    } as unknown as XYSceneContext["scales"],
     config: {},
     getX: (d) => d.x,
     getY: (d) => d.y,
@@ -26,7 +32,7 @@ function makeCtx(overrides: Partial<XYSceneContext> = {}): XYSceneContext {
       }
       return Array.from(map, ([key, data]) => ({ key, data }))
     },
-    ...overrides,
+    ...overrides
   }
 }
 
@@ -35,10 +41,10 @@ describe("buildAreaScene", () => {
     const data = [
       { x: 1, y: 10 },
       { x: 2, y: 20 },
-      { x: 3, y: 30 },
+      { x: 3, y: 30 }
     ]
     const ctx = makeCtx({
-      config: { pointStyle: () => ({ fill: "red", r: 4 }) },
+      config: { pointStyle: () => ({ fill: "red", r: 4 }) }
     })
     const nodes = buildAreaScene(ctx, data)
     const pointNodes = nodes.filter((n) => n.type === "point")
@@ -46,7 +52,10 @@ describe("buildAreaScene", () => {
   })
 
   it("does not emit point nodes without pointStyle", () => {
-    const data = [{ x: 1, y: 10 }, { x: 2, y: 20 }]
+    const data = [
+      { x: 1, y: 10 },
+      { x: 2, y: 20 }
+    ]
     const ctx = makeCtx()
     const nodes = buildAreaScene(ctx, data)
     expect(nodes.filter((n) => n.type === "point").length).toBe(0)
@@ -55,25 +64,28 @@ describe("buildAreaScene", () => {
   it("maps semantic line stops through the resolved y-domain and aligns raw values", () => {
     const yScale = Object.assign((v: number) => 210 - v, {
       domain: () => [10, 210],
-      range: () => [200, 0],
+      range: () => [200, 0]
     })
     const ctx = makeCtx({
       scales: {
-        x: Object.assign((v: number) => v, { domain: () => [0, 10], range: () => [0, 100] }),
-        y: yScale,
+        x: Object.assign((v: number) => v, {
+          domain: () => [0, 10],
+          range: () => [0, 100]
+        }),
+        y: yScale
       } as unknown as XYSceneContext["scales"],
       config: {
         semanticLineStops: [
           { offset: 0.75, color: "#critical" },
-          { offset: 0.25, color: "#warning" },
-        ],
+          { offset: 0.25, color: "#warning" }
+        ]
       },
-      resolveAreaStyle: () => ({ fill: "#base", stroke: "#base" }),
+      resolveAreaStyle: () => ({ fill: "#base", stroke: "#base" })
     })
 
     const [node] = buildAreaScene(ctx, [
       { x: 2, y: 180 },
-      { x: 1, y: 40 },
+      { x: 1, y: 40 }
     ])
 
     expect(node.type).toBe("area")
@@ -81,12 +93,12 @@ describe("buildAreaScene", () => {
     expect(node.rawValues).toEqual([40, 180])
     expect(node.colorThresholds).toEqual([
       { value: 60, color: "#warning", thresholdType: "greater" },
-      { value: 160, color: "#critical", thresholdType: "greater" },
+      { value: 160, color: "#critical", thresholdType: "greater" }
     ])
     expect(node.strokeColorBands).toEqual([
       { y: 150, height: 50, color: undefined },
       { y: 50, height: 100, color: "#warning" },
-      { y: 0, height: 50, color: "#critical" },
+      { y: 0, height: 50, color: "#critical" }
     ])
   })
 })
@@ -96,12 +108,12 @@ describe("buildStackedAreaScene", () => {
     { x: 1, y: 10, group: "A" },
     { x: 2, y: 20, group: "A" },
     { x: 1, y: 5, group: "B" },
-    { x: 2, y: 15, group: "B" },
+    { x: 2, y: 15, group: "B" }
   ]
 
   it("emits point nodes at stacked cumulative Y", () => {
     const ctx = makeCtx({
-      config: { pointStyle: () => ({ fill: "blue", r: 3 }) },
+      config: { pointStyle: () => ({ fill: "blue", r: 3 }) }
     })
     const nodes = buildStackedAreaScene(ctx, stackedData)
     const pointNodes = nodes.filter((n) => n.type === "point")
@@ -118,7 +130,7 @@ describe("buildStackedAreaScene", () => {
 
   it("uses normalized Y when normalize is true", () => {
     const ctx = makeCtx({
-      config: { normalize: true, pointStyle: () => ({ fill: "blue", r: 3 }) },
+      config: { normalize: true, pointStyle: () => ({ fill: "blue", r: 3 }) }
     })
     const nodes = buildStackedAreaScene(ctx, stackedData)
     const pointNodes = nodes.filter((n) => n.type === "point")
@@ -136,10 +148,10 @@ describe("buildStackedAreaScene", () => {
       { x: 1, y: 10, group: "A" },
       { x: 2, y: null, group: "A" },
       { x: 1, y: 5, group: "B" },
-      { x: 2, y: 15, group: "B" },
+      { x: 2, y: 15, group: "B" }
     ]
     const ctx = makeCtx({
-      config: { pointStyle: () => ({ fill: "blue", r: 3 }) },
+      config: { pointStyle: () => ({ fill: "blue", r: 3 }) }
     })
     const nodes = buildStackedAreaScene(ctx, data)
     const pointNodes = nodes.filter((n) => n.type === "point")
@@ -151,10 +163,10 @@ describe("buildStackedAreaScene", () => {
     const data = [
       { x: 1, y: 5, group: "A" },
       { x: 1, y: 3, group: "A" }, // duplicate x within group
-      { x: 1, y: 10, group: "B" },
+      { x: 1, y: 10, group: "B" }
     ]
     const ctx = makeCtx({
-      config: { pointStyle: () => ({ fill: "blue", r: 3 }) },
+      config: { pointStyle: () => ({ fill: "blue", r: 3 }) }
     })
     const nodes = buildStackedAreaScene(ctx, data)
     const pointNodes = nodes.filter((n) => n.type === "point")

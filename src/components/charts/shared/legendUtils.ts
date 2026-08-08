@@ -25,25 +25,30 @@ export function createLegend({
 }: {
   data: Array<Datum>
   colorBy: Accessor<string>
-  colorScale?: ((v: string) => string)
-  getColor: (d: Datum, accessor: Accessor<string>, scale?: ((v: string) => string)) => string
+  colorScale?: (v: string) => string
+  getColor: (
+    d: Datum,
+    accessor: Accessor<string>,
+    scale?: (v: string) => string
+  ) => string
   strokeColor?: string
   strokeWidth?: number
   categories?: string[]
 }) {
   // Get unique category values — prefer explicit categories (from push API tracking)
-  const uniqueValues = categories && categories.length > 0
-    ? categories
-    : Array.from(
-      new Set(
-        data.map((d) => {
-          if (typeof colorBy === "function") {
-            return colorBy(d)
-          }
-          return d[colorBy as string]
-        })
-      )
-    )
+  const uniqueValues =
+    categories && categories.length > 0
+      ? categories
+      : Array.from(
+          new Set(
+            data.map((d) => {
+              if (typeof colorBy === "function") {
+                return colorBy(d)
+              }
+              return d[colorBy as string]
+            })
+          )
+        )
 
   // Create items array for the legend
   const items = uniqueValues.map((value, i) => {
@@ -55,8 +60,8 @@ export function createLegend({
     const color = sampleData
       ? getColor(sampleData, colorBy, colorScale)
       : colorScale
-      ? colorScale(value)
-      : STREAMING_PALETTE[i % STREAMING_PALETTE.length]
+        ? colorScale(value)
+        : STREAMING_PALETTE[i % STREAMING_PALETTE.length]
 
     return {
       label: String(value),

@@ -14,7 +14,9 @@ export const TemporalHistogramCapability: StreamChartCapability = {
     if (!schema.fields.some((f) => f.kind === "date" || f.role === "x")) {
       return "needs a time field"
     }
-    if (!schema.fields.some((f) => f.kind === "numeric" || f.role === "value")) {
+    if (
+      !schema.fields.some((f) => f.kind === "numeric" || f.role === "value")
+    ) {
       return "needs a numeric value field"
     }
     if (schema.retention === "windowed") {
@@ -24,18 +26,22 @@ export const TemporalHistogramCapability: StreamChartCapability = {
   },
 
   intentScores: {
-    "distribution": 5,
+    distribution: 5,
     "change-detection": 3,
-    "trend": 2,
+    trend: 2
   },
 
   buildProps: (schema) => {
-    const valueField = schema.fields.find((f) => f.role === "value" || f.kind === "numeric")?.name
-    const timeField = schema.fields.find((f) => f.role === "x" || f.kind === "date")?.name
+    const valueField = schema.fields.find(
+      (f) => f.role === "value" || f.kind === "numeric"
+    )?.name
+    const timeField = schema.fields.find(
+      (f) => f.role === "x" || f.kind === "date"
+    )?.name
     // Wraps RealtimeHistogram — same accessor surface (timeAccessor + valueAccessor).
     return {
       timeAccessor: timeField,
-      valueAccessor: valueField,
+      valueAccessor: valueField
     }
-  },
+  }
 }

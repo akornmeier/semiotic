@@ -6,7 +6,7 @@ import type {
   SceneNode,
   Style,
   SymbolSceneNode,
-  GlyphSceneNode,
+  GlyphSceneNode
 } from "../stream/types"
 import type { SymbolName } from "../stream/symbolPath"
 import { SYMBOL_SEQUENCE } from "../stream/symbolPath"
@@ -21,7 +21,7 @@ import {
   type TokenGridOptions,
   type TokenLayout,
   type TokenSet,
-  type VisualToken,
+  type VisualToken
 } from "./tokenEncoding"
 
 const DEFAULT_TOKEN_COLOR = "var(--semiotic-primary, #4e79a7)"
@@ -35,7 +35,9 @@ export type TokenLayerInput<D> =
   | TokenGeneratorInput<D>
   | TokenSet<D>
 
-export type TokenLayerValue<T, D> = T | ((token: PositionedToken<D>) => T | undefined)
+export type TokenLayerValue<T, D> =
+  | T
+  | ((token: PositionedToken<D>) => T | undefined)
 
 export interface TokenPosition {
   x: number
@@ -77,8 +79,14 @@ export interface TokenLayerOptions<D = unknown> extends TokenGridOptions {
   rotation?: TokenLayerValue<number | undefined, D>
   style?: TokenLayerValue<Style | undefined, D>
   datum?: TokenLayerValue<SceneDatum, D>
-  accessibleDatum?: TokenLayerValue<SceneAccessibilityMetadata["accessibleDatum"], D>
-  accessibility?: TokenLayerValue<SceneAccessibilityMetadata["accessibility"], D>
+  accessibleDatum?: TokenLayerValue<
+    SceneAccessibilityMetadata["accessibleDatum"],
+    D
+  >
+  accessibility?: TokenLayerValue<
+    SceneAccessibilityMetadata["accessibility"],
+    D
+  >
   pointId?: TokenLayerValue<string | undefined, D>
   idPrefix?: string
   include?: (token: PositionedToken<D>) => boolean
@@ -150,7 +158,10 @@ function inferColumns<D>(
   if (options.columns) return options.columns
   if (options.width && cellWidth > 0) {
     const gutter = options.gutter ?? 2
-    return Math.max(1, Math.floor((options.width + gutter) / (cellWidth + gutter)))
+    return Math.max(
+      1,
+      Math.floor((options.width + gutter) / (cellWidth + gutter))
+    )
   }
   return tokens.length > 0 ? Math.ceil(Math.sqrt(tokens.length)) : 1
 }
@@ -168,7 +179,7 @@ function positionWithCustomHook<D>(
       x: position.x,
       y: position.y,
       row: position.row ?? index,
-      column: position.column ?? 0,
+      column: position.column ?? 0
     }
   })
 }
@@ -194,7 +205,9 @@ function positionQuantileStrip<D>(
     const row = index % rows
     const x = options.valueToX
       ? options.valueToX(value, token)
-      : x0 + ((value - min) / span) * (options.width ?? Math.max(1, tokens.length - 1) * 12)
+      : x0 +
+        ((value - min) / span) *
+          (options.width ?? Math.max(1, tokens.length - 1) * 12)
     const y = options.valueToY
       ? options.valueToY(value, token)
       : y0 + row * (cellHeight + gutter)
@@ -223,7 +236,9 @@ function positionDotplot<D>(
     const value = numericValue(token)
     const x = options.valueToX
       ? options.valueToX(value, token)
-      : x0 + ((value - min) / span) * (options.width ?? Math.max(1, tokens.length - 1) * binWidth)
+      : x0 +
+        ((value - min) / span) *
+          (options.width ?? Math.max(1, tokens.length - 1) * binWidth)
     const bin = Math.round((x - x0) / Math.max(1, binWidth))
     const row = binCounts.get(bin) ?? 0
     binCounts.set(bin, row + 1)
@@ -245,7 +260,9 @@ function positionBarSegment<D>(
     (typeof options.tokenSize === "number" ? options.tokenSize : 12)
   const anchor = options.anchor ?? [0.5, 0.5]
   return tokens.map((token, index) => {
-    const start = Number.isFinite(token.start) ? token.start : numericValue(token)
+    const start = Number.isFinite(token.start)
+      ? token.start
+      : numericValue(token)
     const end = Number.isFinite(token.end) ? token.end : start + token.value
     const midpoint = (start + end) / 2
     const y = options.valueToY
@@ -256,7 +273,7 @@ function positionBarSegment<D>(
       x: options.valueToX!(midpoint, token),
       y,
       row: 0,
-      column: index,
+      column: index
     }
   })
 }
@@ -300,13 +317,13 @@ function positionTokens<D>(
             tokenSet.encoding.countStrategy === "fixed-denominator" &&
             tokenSet.denominator === 100
           ? 10
-        : inferColumns(tokens, options, cellWidth)
+          : inferColumns(tokens, options, cellWidth)
 
   return layoutTokenGrid(tokens, {
     ...options,
     columns,
     cellWidth,
-    cellHeight,
+    cellHeight
   })
 }
 
@@ -325,11 +342,15 @@ function tokenDatum<D>(
   token: PositionedToken<D>,
   options: TokenLayerOptions<D>
 ): SceneDatum {
-  if (options.datum !== undefined) return resolveValue(options.datum, token, null)
+  if (options.datum !== undefined)
+    return resolveValue(options.datum, token, null)
   return (token.datum as SceneDatum | undefined) ?? null
 }
 
-function baseStyle<D>(token: PositionedToken<D>, options: TokenLayerOptions<D>): Style {
+function baseStyle<D>(
+  token: PositionedToken<D>,
+  options: TokenLayerOptions<D>
+): Style {
   const active = token.highlighted !== false
   const color = active
     ? token.range === "scenario"
@@ -339,7 +360,7 @@ function baseStyle<D>(token: PositionedToken<D>, options: TokenLayerOptions<D>):
   return {
     fill: color,
     stroke: "none",
-    ...(resolveOptional(options.style, token) ?? {}),
+    ...(resolveOptional(options.style, token) ?? {})
   }
 }
 
@@ -363,7 +384,7 @@ function baseIdentity<D>(
     accessibleDatum: resolveOptional(options.accessibleDatum, token),
     accessibility: resolveOptional(options.accessibility, token),
     pointId,
-    _transitionKey: pointId,
+    _transitionKey: pointId
   }
 }
 
@@ -378,7 +399,7 @@ function pointNode<D>(
     y: token.y,
     r: resolveValue(options.radius, token, tokenSize / 2),
     style: baseStyle(token, options),
-    ...baseIdentity(token, options),
+    ...baseIdentity(token, options)
   }
 }
 
@@ -396,7 +417,7 @@ function symbolNode<D>(
     path: resolveOptional(options.symbolPath, token),
     rotation: resolveOptional(options.rotation, token),
     style: baseStyle(token, options),
-    ...baseIdentity(token, options),
+    ...baseIdentity(token, options)
   }
 }
 
@@ -417,14 +438,19 @@ function glyphNode<D>(
     accent: resolveValue(options.accent, token, DEFAULT_TOKEN_ACCENT),
     fraction: token.fraction < 1 ? token.fraction : undefined,
     fractionStart: token.startFraction > 0 ? token.startFraction : undefined,
-    fractionDirection: resolveValue(options.fractionDirection, token, "horizontal"),
+    fractionDirection: resolveValue(
+      options.fractionDirection,
+      token,
+      "horizontal"
+    ),
     ghostColor:
       token.fraction < 1
-        ? resolveOptional(options.ghostColor, token) ?? DEFAULT_TOKEN_INACTIVE_COLOR
+        ? (resolveOptional(options.ghostColor, token) ??
+          DEFAULT_TOKEN_INACTIVE_COLOR)
         : undefined,
     rotation: resolveOptional(options.rotation, token),
     style,
-    ...baseIdentity(token, options),
+    ...baseIdentity(token, options)
   }
 }
 
@@ -435,8 +461,7 @@ function nodeForToken<D>(
 ): SceneNode {
   if (encoding.tokenType === "dot") return pointNode(token, options)
   const glyph =
-    resolveOptional(options.glyph, token) ??
-    builtinGlyph(encoding.icon)
+    resolveOptional(options.glyph, token) ?? builtinGlyph(encoding.icon)
   if (glyph) return glyphNode(token, glyph, options)
   const symbolName = namedSymbol(encoding.icon)
   const symbolOptions =
@@ -458,10 +483,12 @@ function nodeForToken<D>(
 export function tokenLayer<D = unknown>({
   input,
   encoding,
-  options = {},
+  options = {}
 }: TokenLayerConfig<D>): TokenLayerResult<D> {
   if (!isTokenSet(input) && !encoding) {
-    throw new Error("tokenLayer requires an encoding when input is not a TokenSet.")
+    throw new Error(
+      "tokenLayer requires an encoding when input is not a TokenSet."
+    )
   }
   const tokenSet = isTokenSet(input)
     ? { ...input, encoding: normalizeTokenEncoding(input.encoding) }
@@ -474,6 +501,6 @@ export function tokenLayer<D = unknown>({
     positionedTokens,
     nodes: positionedTokens.map((token) =>
       nodeForToken(token, options, tokenSet.encoding)
-    ),
+    )
   }
 }

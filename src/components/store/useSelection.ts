@@ -11,7 +11,11 @@ import {
 import { hasOwnEnumerableKey } from "./createStore"
 
 // Re-export crosshair store for convenience
-export { useCrosshairPosition, setCrosshairPosition, clearCrosshairPosition } from "./LinkedCrosshairStore"
+export {
+  useCrosshairPosition,
+  setCrosshairPosition,
+  clearCrosshairPosition
+} from "./LinkedCrosshairStore"
 
 // ── useSelection ───────────────────────────────────────────────────────────
 
@@ -44,12 +48,16 @@ export function useSelection(options: UseSelectionOptions): UseSelectionResult {
   const clientId = options.clientId || autoId
   const { name } = options
 
-  const selection = useSelectionSelector(
-    (state: SelectionStoreState) => state.selections.get(name)
+  const selection = useSelectionSelector((state: SelectionStoreState) =>
+    state.selections.get(name)
   )
 
-  const setClause = useSelectionSelector((state: SelectionStoreState) => state.setClause)
-  const clearClauseFn = useSelectionSelector((state: SelectionStoreState) => state.clearClause)
+  const setClause = useSelectionSelector(
+    (state: SelectionStoreState) => state.setClause
+  )
+  const clearClauseFn = useSelectionSelector(
+    (state: SelectionStoreState) => state.clearClause
+  )
 
   const isActive = useMemo(() => {
     if (!selection) return false
@@ -130,13 +138,20 @@ export interface UseSelectionActionsResult {
  * re-render path, avoiding per-interaction reconciliation + allocation in the
  * container subtree. For read + write, use `useSelection`.
  */
-export function useSelectionActions(name: string, clientId?: string): UseSelectionActionsResult {
+export function useSelectionActions(
+  name: string,
+  clientId?: string
+): UseSelectionActionsResult {
   const autoId = useId()
   const cid = clientId || autoId
   // Selecting stable action refs only — never the `selections` slice — so this
   // component is not a subscriber and won't re-render on selection changes.
-  const setClause = useSelectionSelector((state: SelectionStoreState) => state.setClause)
-  const clearClauseFn = useSelectionSelector((state: SelectionStoreState) => state.clearClause)
+  const setClause = useSelectionSelector(
+    (state: SelectionStoreState) => state.setClause
+  )
+  const clearClauseFn = useSelectionSelector(
+    (state: SelectionStoreState) => state.clearClause
+  )
 
   const selectPoints = useCallback(
     (fieldValues: Record<string, unknown[]>) => {
@@ -152,7 +167,10 @@ export function useSelectionActions(name: string, clientId?: string): UseSelecti
     [name, cid, setClause]
   )
 
-  const clear = useCallback(() => clearClauseFn(name, cid), [name, cid, clearClauseFn])
+  const clear = useCallback(
+    () => clearClauseFn(name, cid),
+    [name, cid, clearClauseFn]
+  )
 
   return { selectPoints, clear, clientId: cid }
 }
@@ -175,7 +193,9 @@ export interface UseLinkedHoverResult {
   isActive: boolean
 }
 
-export function useLinkedHover(options: UseLinkedHoverOptions): UseLinkedHoverResult {
+export function useLinkedHover(
+  options: UseLinkedHoverOptions
+): UseLinkedHoverResult {
   const selName = options.name || "hover"
   const { fields } = options
 
@@ -255,7 +275,9 @@ function isLinearBrushExtent(extent: BrushExtent): extent is LinearBrushExtent {
   )
 }
 
-export function useBrushSelection(options: UseBrushSelectionOptions): UseBrushSelectionResult {
+export function useBrushSelection(
+  options: UseBrushSelectionOptions
+): UseBrushSelectionResult {
   const { name, xField, yField } = options
 
   const { predicate, isActive, selectInterval, clear } = useSelection({
@@ -276,12 +298,28 @@ export function useBrushSelection(options: UseBrushSelectionOptions): UseBrushSe
 
       if (brushType === "xyBrush" && isXYBrushExtent(extent)) {
         // extent = [[x0, y0], [x1, y1]]
-        if (xField) fieldRanges[xField] = [Math.min(extent[0][0], extent[1][0]), Math.max(extent[0][0], extent[1][0])]
-        if (yField) fieldRanges[yField] = [Math.min(extent[0][1], extent[1][1]), Math.max(extent[0][1], extent[1][1])]
+        if (xField)
+          fieldRanges[xField] = [
+            Math.min(extent[0][0], extent[1][0]),
+            Math.max(extent[0][0], extent[1][0])
+          ]
+        if (yField)
+          fieldRanges[yField] = [
+            Math.min(extent[0][1], extent[1][1]),
+            Math.max(extent[0][1], extent[1][1])
+          ]
       } else if (brushType === "xBrush" && isLinearBrushExtent(extent)) {
-        if (xField) fieldRanges[xField] = [Math.min(extent[0], extent[1]), Math.max(extent[0], extent[1])]
+        if (xField)
+          fieldRanges[xField] = [
+            Math.min(extent[0], extent[1]),
+            Math.max(extent[0], extent[1])
+          ]
       } else if (brushType === "yBrush" && isLinearBrushExtent(extent)) {
-        if (yField) fieldRanges[yField] = [Math.min(extent[0], extent[1]), Math.max(extent[0], extent[1])]
+        if (yField)
+          fieldRanges[yField] = [
+            Math.min(extent[0], extent[1]),
+            Math.max(extent[0], extent[1])
+          ]
       }
 
       if (hasOwnEnumerableKey(fieldRanges)) {
@@ -314,8 +352,8 @@ export function useFilteredData<T extends Datum>(
   selectionName: string,
   clientId?: string
 ): T[] {
-  const selection = useSelectionSelector(
-    (state: SelectionStoreState) => state.selections.get(selectionName)
+  const selection = useSelectionSelector((state: SelectionStoreState) =>
+    state.selections.get(selectionName)
   )
 
   return useMemo(() => {

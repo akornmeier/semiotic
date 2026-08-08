@@ -1,4 +1,7 @@
-import type { ChartCapability, ChartDataProfile } from "../../ai/chartCapabilityTypes"
+import type {
+  ChartCapability,
+  ChartDataProfile
+} from "../../ai/chartCapabilityTypes"
 import { scaleHints } from "../../ai/dataScaleProfile"
 import { BUILT_IN_NUMERIC_CONTRACTS } from "../../data/numericContracts"
 
@@ -6,11 +9,14 @@ import { BUILT_IN_NUMERIC_CONTRACTS } from "../../data/numericContracts"
 // token boundaries (not substrings) so ordinary words that merely contain a
 // temporal token — "candidate" (date), "holiday"/"payday" (day), "runtime"
 // (time), "yearly"/"monthly" (year/month + suffix) — don't false-positive.
-const TEMPORAL_NAME = /(^|[^a-z])(date|time|timestamp|month|week|day|year|quarter|qtr|hour|minute)(?=[^a-z]|$)/i
+const TEMPORAL_NAME =
+  /(^|[^a-z])(date|time|timestamp|month|week|day|year|quarter|qtr|hour|minute)(?=[^a-z]|$)/i
 // Month / weekday names (full + common abbreviations).
-const MONTH_OR_WEEKDAY = /^(jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec|january|february|march|april|june|july|august|september|october|november|december|mon|tue|wed|thu|fri|sat|sun|monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b/i
+const MONTH_OR_WEEKDAY =
+  /^(jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec|january|february|march|april|june|july|august|september|october|november|december|mon|tue|wed|thu|fri|sat|sun|monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b/i
 // Period-style bin labels: ISO date / year-month, "2026", "Q3", "Week 12".
-const PERIOD_LABEL = /^(\d{4}(-\d{1,2}(-\d{1,2})?)?|q[1-4]|week\s*\d+|wk\s*\d+|\d{1,2}:\d{2})$/i
+const PERIOD_LABEL =
+  /^(\d{4}(-\d{1,2}(-\d{1,2})?)?|q[1-4]|week\s*\d+|wk\s*\d+|\d{1,2}:\d{2})$/i
 
 /**
  * Heuristic: does BarChart's category axis actually hold ordered time bins?
@@ -55,7 +61,8 @@ export const BarChartCapability: ChartCapability = {
     if (!profile.primary.category) return "needs a category field"
     if (!profile.primary.y) return "needs a numeric value field"
     if ((profile.categoryCount ?? 0) < 1) return "needs at least 1 category"
-    if ((profile.categoryCount ?? 0) > 50) return "too many categories — consider aggregating or use a different chart"
+    if ((profile.categoryCount ?? 0) > 50)
+      return "too many categories — consider aggregating or use a different chart"
     return null
   },
 
@@ -76,9 +83,9 @@ export const BarChartCapability: ChartCapability = {
       if (obsPerCategory >= 10) return 2
       return 5
     },
-    "rank": 5,
+    rank: 5,
     "part-to-whole": (p) => ((p.categoryCount ?? 0) <= 8 ? 3 : 2),
-    "distribution": 1,
+    distribution: 1
   },
 
   caveats: (profile) => {
@@ -97,39 +104,39 @@ export const BarChartCapability: ChartCapability = {
       label: "Ranked",
       props: { sort: "desc" },
       tags: ["sorted", "ranked"],
-      intentDeltas: { "rank": +0, "compare-categories": +0 },
+      intentDeltas: { rank: +0, "compare-categories": +0 }
     },
     {
       key: "source-order",
       label: "Source order",
       props: { sort: false },
       tags: ["source-order"],
-      intentDeltas: { "rank": -2 },
+      intentDeltas: { rank: -2 }
     },
     {
       key: "horizontal",
       label: "Horizontal bars",
       props: { orientation: "horizontal", sort: "desc" },
       tags: ["horizontal", "ranked"],
-      intentDeltas: { "rank": +1 },
-      rubricDeltas: { precision: +1 },
+      intentDeltas: { rank: +1 },
+      rubricDeltas: { precision: +1 }
     },
     {
       key: "annotated-threshold",
       label: "With alert threshold",
       description:
-        "A target/threshold reference turns the bars into an alert — read for which categories breach. Pair with a provenanced annotation (e.g. from the data-quality bridge) and the communicative act becomes \"alerting\".",
+        'A target/threshold reference turns the bars into an alert — read for which categories breach. Pair with a provenanced annotation (e.g. from the data-quality bridge) and the communicative act becomes "alerting".',
       props: { showGrid: true },
       tags: ["alert", "annotated-threshold", "monitoring"],
-      intentDeltas: { "outlier-detection": +2 },
-    },
+      intentDeltas: { "outlier-detection": +2 }
+    }
   ],
 
   buildProps: (profile, variant) => ({
     data: profile.data,
     categoryAccessor: profile.primary.category,
     valueAccessor: profile.primary.y,
-    ...(variant?.props ?? {}),
+    ...(variant?.props ?? {})
   }),
 
   // Bars are about category totals, not row density. The decisive scale axis
@@ -137,6 +144,6 @@ export const BarChartCapability: ChartCapability = {
   // ~25 is the legibility ceiling). Below 3 categories a bar chart feels thin.
   scaleFit: scaleHints({
     cardinality: { sweetSpot: [3, 15], caveatAbove: 25 },
-    rows: { sweetSpot: [3, 200] },
-  }),
+    rows: { sweetSpot: [3, 200] }
+  })
 }

@@ -69,16 +69,14 @@ describe("optional physics engine adapter guards", () => {
   })
 
   it("converts Matter sensor rectangles into physics collider specs", () => {
-    const collider = matterBodyToPhysicsColliderSpec(
-      {
-        label: "watermark-window",
-        isSensor: true,
-        bounds: {
-          min: { x: 10, y: 20 },
-          max: { x: 70, y: 80 }
-        }
+    const collider = matterBodyToPhysicsColliderSpec({
+      label: "watermark-window",
+      isSensor: true,
+      bounds: {
+        min: { x: 10, y: 20 },
+        max: { x: 70, y: 80 }
       }
-    )
+    })
 
     expect(collider).toEqual({
       id: "watermark-window",

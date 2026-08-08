@@ -12,12 +12,16 @@ import type { RectSceneNode, StreamLayout, Style } from "../types"
 import { buildRectNode } from "../SceneGraph"
 import type { XYSceneContext } from "./types"
 
-export function buildWaterfallScene(ctx: XYSceneContext, data: Datum[], layout: StreamLayout): RectSceneNode[] {
+export function buildWaterfallScene(
+  ctx: XYSceneContext,
+  data: Datum[],
+  layout: StreamLayout
+): RectSceneNode[] {
   const nodes: RectSceneNode[] = []
   const scales = ctx.scales
   const ws = ctx.config.waterfallStyle
 
-  const arr = data.filter(d => {
+  const arr = data.filter((d) => {
     const v = ctx.getY(d)
     const t = ctx.getX(d)
     return v != null && !Number.isNaN(v) && t != null && isFinite(t as number)
@@ -26,8 +30,10 @@ export function buildWaterfallScene(ctx: XYSceneContext, data: Datum[], layout: 
 
   // Status-aware defaults: gains/losses map to the theme's success/danger
   // roles. A custom theme that omits them keeps the hardcoded status green/red.
-  const positiveColor = ws?.positiveColor ?? ctx.config.themeSemantic?.success ?? "#28a745"
-  const negativeColor = ws?.negativeColor ?? ctx.config.themeSemantic?.danger ?? "#dc3545"
+  const positiveColor =
+    ws?.positiveColor ?? ctx.config.themeSemantic?.success ?? "#28a745"
+  const negativeColor =
+    ws?.negativeColor ?? ctx.config.themeSemantic?.danger ?? "#dc3545"
   const gap = ws?.gap ?? 1
   const barStroke = ws?.stroke
   const barStrokeWidth = ws?.strokeWidth
@@ -50,7 +56,10 @@ export function buildWaterfallScene(ctx: XYSceneContext, data: Datum[], layout: 
     }
 
     const rawX0 = scales.x(t)
-    const rawX1 = barWidthTime !== 0 ? scales.x(t + barWidthTime) : rawX0 + layout.width / 10
+    const rawX1 =
+      barWidthTime !== 0
+        ? scales.x(t + barWidthTime)
+        : rawX0 + layout.width / 10
     const x0 = Math.min(rawX0, rawX1) + gap / 2
     const x1 = Math.max(rawX0, rawX1) - gap / 2
     const barWidth = x1 - x0
@@ -65,13 +74,22 @@ export function buildWaterfallScene(ctx: XYSceneContext, data: Datum[], layout: 
     const rectH = Math.abs(yBaseline - yTop)
 
     const fill = delta >= 0 ? positiveColor : negativeColor
-    const rectStyle: Style = { fill, stroke: barStroke, strokeWidth: barStrokeWidth }
+    const rectStyle: Style = {
+      fill,
+      stroke: barStroke,
+      strokeWidth: barStrokeWidth
+    }
     if (barOpacity != null) rectStyle.opacity = barOpacity
-    nodes.push(buildRectNode(
-      x0, rectY, barWidth, rectH,
-      rectStyle,
-      { ...d, baseline, cumEnd, delta, _connectorStroke: ws?.connectorStroke, _connectorWidth: ws?.connectorWidth }
-    ))
+    nodes.push(
+      buildRectNode(x0, rectY, barWidth, rectH, rectStyle, {
+        ...d,
+        baseline,
+        cumEnd,
+        delta,
+        _connectorStroke: ws?.connectorStroke,
+        _connectorWidth: ws?.connectorWidth
+      })
+    )
 
     baseline = cumEnd
   }

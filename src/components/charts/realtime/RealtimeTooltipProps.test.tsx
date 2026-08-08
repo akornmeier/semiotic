@@ -16,17 +16,28 @@ vi.mock("../../stream/StreamXYFrame", () => ({
   default: React.forwardRef((props: StreamXYFrameProps, _ref) => {
     capturedFrames.push(props)
     return <div data-testid="stream-xy-frame" />
-  }),
+  })
 }))
 
 function cases(tooltip: TooltipProp) {
   const data = [{ time: 1, value: 2, label: "Sample" }]
   return [
     ["line", <RealtimeLineChart key="line" data={data} tooltip={tooltip} />],
-    ["histogram", <RealtimeHistogram key="histogram" data={data} binSize={10} tooltip={tooltip} />],
+    [
+      "histogram",
+      <RealtimeHistogram
+        key="histogram"
+        data={data}
+        binSize={10}
+        tooltip={tooltip}
+      />
+    ],
     ["swarm", <RealtimeSwarmChart key="swarm" data={data} tooltip={tooltip} />],
-    ["waterfall", <RealtimeWaterfallChart key="waterfall" data={data} tooltip={tooltip} />],
-    ["heatmap", <RealtimeHeatmap key="heatmap" data={data} tooltip={tooltip} />],
+    [
+      "waterfall",
+      <RealtimeWaterfallChart key="waterfall" data={data} tooltip={tooltip} />
+    ],
+    ["heatmap", <RealtimeHeatmap key="heatmap" data={data} tooltip={tooltip} />]
   ] as const
 }
 
@@ -34,7 +45,7 @@ const hover = {
   __semioticHoverData: true,
   data: { time: 1, value: 2, label: "Sample" },
   x: 30,
-  y: 40,
+  y: 40
 } as HoverData
 
 describe("realtime tooltip prop consistency", () => {
@@ -53,7 +64,10 @@ describe("realtime tooltip prop consistency", () => {
   })
 
   it("accepts shared declarative tooltip configs across every realtime chart", () => {
-    for (const [name, element] of cases({ title: "label", fields: ["value"] })) {
+    for (const [name, element] of cases({
+      title: "label",
+      fields: ["value"]
+    })) {
       capturedFrames.length = 0
       const view = render(element)
       const frame = capturedFrames.at(-1)
@@ -83,10 +97,19 @@ describe("realtime tooltip prop consistency", () => {
     const data = [{ time: 1, value: 2, label: "Sample" }]
     const charts = [
       <RealtimeLineChart key="line" data={data} tooltipContent={legacy} />,
-      <RealtimeHistogram key="histogram" data={data} binSize={10} tooltipContent={legacy} />,
+      <RealtimeHistogram
+        key="histogram"
+        data={data}
+        binSize={10}
+        tooltipContent={legacy}
+      />,
       <RealtimeSwarmChart key="swarm" data={data} tooltipContent={legacy} />,
-      <RealtimeWaterfallChart key="waterfall" data={data} tooltipContent={legacy} />,
-      <RealtimeHeatmap key="heatmap" data={data} tooltipContent={legacy} />,
+      <RealtimeWaterfallChart
+        key="waterfall"
+        data={data}
+        tooltipContent={legacy}
+      />,
+      <RealtimeHeatmap key="heatmap" data={data} tooltipContent={legacy} />
     ]
 
     for (const element of charts) {
@@ -104,7 +127,9 @@ describe("realtime tooltip prop consistency", () => {
       capturedFrames.length = 0
       const view = render(element)
       const frame = capturedFrames.at(-1)
-      expect(frame?.tooltipMode, name).toBe(name === "line" ? "multi" : undefined)
+      expect(frame?.tooltipMode, name).toBe(
+        name === "line" ? "multi" : undefined
+      )
       view.unmount()
     }
   })
@@ -123,6 +148,6 @@ describe("realtime tooltip prop consistency", () => {
         rendered.unmount()
         view.unmount()
       }
-    },
+    }
   )
 })

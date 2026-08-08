@@ -1,9 +1,5 @@
 import type { Datum } from "../charts/shared/datumTypes"
-import type {
-  EdgePush,
-  RealtimeEdge,
-  RealtimeNode
-} from "./networkTypes"
+import type { EdgePush, RealtimeEdge, RealtimeNode } from "./networkTypes"
 import type { CustomLayoutFailureDiagnostic } from "./customLayoutFailure"
 import type { NetworkLayoutResult } from "./networkCustomLayout"
 
@@ -22,10 +18,19 @@ export interface StreamNetworkFrameHandle {
   /** Update a node's data by ID. Returns previous data. */
   updateNode(id: string, updater: (data: Datum) => Datum): Datum | null
   /** Update all edges between source+target. Returns array of previous data. */
-  updateEdge(sourceId: string, targetId: string, updater: (data: Datum) => Datum): Datum[]
+  updateEdge(
+    sourceId: string,
+    targetId: string,
+    updater: (data: Datum) => Datum
+  ): Datum[]
   clear(): void
   getTopology(): { nodes: RealtimeNode[]; edges: RealtimeEdge[] }
-  getTopologyDiff(): { addedNodes: string[]; removedNodes: string[]; addedEdges: string[]; removedEdges: string[] }
+  getTopologyDiff(): {
+    addedNodes: string[]
+    removedNodes: string[]
+    addedEdges: string[]
+    removedEdges: string[]
+  }
   relayout(): void
   getTension(): number
   /** The most recent custom layout result (sceneNodes/sceneEdges/overlays as

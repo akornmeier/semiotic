@@ -27,17 +27,23 @@ const CONSUMER_KNOBS: Record<string, string> = {
   "--semiotic-data-table-bg": "accessible data-table surface override",
   "--semiotic-data-table-border": "accessible data-table border override",
   "--semiotic-data-table-text": "accessible data-table text override",
-  "--semiotic-data-table-muted-text": "accessible data-table muted text override",
+  "--semiotic-data-table-muted-text":
+    "accessible data-table muted text override",
   "--semiotic-data-table-z-index": "accessible data-table stacking override",
   "--semiotic-overlay-z-index": "overlay stacking override",
   "--semiotic-small-multiple-columns": "ChartGrid small-multiple column count",
   "--semiotic-small-multiple-gap": "ChartGrid small-multiple gap",
   "--semiotic-gauge-label-font-size": "GaugeChart label sizing override",
-  "--semiotic-process-border": "processChrome kit (documented --semiotic-process-*)",
-  "--semiotic-process-floor": "processChrome kit (documented --semiotic-process-*)",
-  "--semiotic-process-lane": "processChrome kit (documented --semiotic-process-*)",
-  "--semiotic-process-muted": "processChrome kit (documented --semiotic-process-*)",
-  "--semiotic-process-text": "processChrome kit (documented --semiotic-process-*)"
+  "--semiotic-process-border":
+    "processChrome kit (documented --semiotic-process-*)",
+  "--semiotic-process-floor":
+    "processChrome kit (documented --semiotic-process-*)",
+  "--semiotic-process-lane":
+    "processChrome kit (documented --semiotic-process-*)",
+  "--semiotic-process-muted":
+    "processChrome kit (documented --semiotic-process-*)",
+  "--semiotic-process-text":
+    "processChrome kit (documented --semiotic-process-*)"
 }
 
 function sourceFiles(dir: string, out: string[] = []): string[] {
@@ -67,14 +73,14 @@ function emittedTokens(): Set<string> {
       annotation: "#000000",
       cellBorder: "#000000",
       categorical: Array.from({ length: 64 }, () => "#000000"),
-      diverging: "RdBu",
+      diverging: "RdBu"
     },
     typography: {
       ...HIGH_CONTRAST_THEME.typography,
       legendSize: 12,
       tickFontFamily: "sans-serif",
-      titleFontSize: 16,
-    },
+      titleFontSize: 16
+    }
   }
   return new Set(Object.keys(themeToCSSVariables(exhaustiveTheme)))
 }
@@ -155,6 +161,9 @@ describe("theme token vocabulary", () => {
     const unused = Object.keys(CONSUMER_KNOBS).filter(
       (token) => !referenced.has(token)
     )
-    expect(unused, "Unreferenced CONSUMER_KNOBS entries should be removed.").toEqual([])
+    expect(
+      unused,
+      "Unreferenced CONSUMER_KNOBS entries should be removed."
+    ).toEqual([])
   })
 })

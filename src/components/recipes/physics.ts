@@ -21,7 +21,9 @@ import type {
 import { mulberry32 } from "./random"
 
 export type NumericScale = (value: number) => number
-export type BandScale<T = string | number> = ((value: T) => number | undefined) & {
+export type BandScale<T = string | number> = ((
+  value: T
+) => number | undefined) & {
   bandwidth?: () => number
 }
 
@@ -29,10 +31,7 @@ export interface PhysicsScaleColliderOptions<TBand = string | number> {
   plot: PhysicsPlotBounds
   idPrefix?: string
   bounds?: false | PhysicsBoundsColliderOptions
-  xBins?: Omit<
-    PhysicsXBinColliderOptions,
-    "idPrefix" | "yTop" | "yBottom"
-  > & {
+  xBins?: Omit<PhysicsXBinColliderOptions, "idPrefix" | "yTop" | "yBottom"> & {
     idPrefix?: string
     yTop?: number
     yBottom?: number
@@ -69,7 +68,9 @@ export interface SpawnFromTokensOptions<D = unknown> {
   x?: number | ((token: VisualToken<D>, index: number) => number)
   y?: number | ((token: VisualToken<D>, index: number) => number)
   radius?: number | ((token: VisualToken<D>, index: number) => number)
-  shape?: PhysicsBodyShape | ((token: VisualToken<D>, index: number) => PhysicsBodyShape)
+  shape?:
+    | PhysicsBodyShape
+    | ((token: VisualToken<D>, index: number) => PhysicsBodyShape)
   mass?: number | ((token: VisualToken<D>, index: number) => number)
   vx?: number | ((token: VisualToken<D>, index: number) => number)
   vy?: number | ((token: VisualToken<D>, index: number) => number)
@@ -93,7 +94,9 @@ export interface SedimentBakeResult {
 }
 
 export interface ArrivalReplayOptions {
-  timeAccessor?: string | ((spawn: PhysicsQueuedSpawn, index: number) => unknown)
+  timeAccessor?:
+    | string
+    | ((spawn: PhysicsQueuedSpawn, index: number) => unknown)
   timeScale?: number
   startAt?: number
   rebase?: boolean
@@ -157,12 +160,7 @@ function bandWallColliders<TBand>(options: {
   plot: PhysicsPlotBounds
   projection: "x" | "y"
 }): PhysicsColliderSpec[] {
-  const {
-    band,
-    idPrefix,
-    plot,
-    projection
-  } = options
+  const { band, idPrefix, plot, projection } = options
   const {
     includeBoundaryWalls = true,
     includeInteriorWalls = true,
@@ -229,12 +227,7 @@ export function collidersFromScales<TBand = string | number>(
   }
 
   if (xBins) {
-    const {
-      idPrefix: xBinPrefix,
-      yTop,
-      yBottom,
-      ...xBinOptions
-    } = xBins
+    const { idPrefix: xBinPrefix, yTop, yBottom, ...xBinOptions } = xBins
     colliders.push(
       ...collidersFromXScaleBins({
         ...xBinOptions,
@@ -344,30 +337,47 @@ export function spawnFromTokens<D = unknown>(
   const jitterX = jitterAmount(jitter, "x")
   const jitterY = jitterAmount(jitter, "y")
 
-  return tokens.map((token, index) => {
-    const baseX = readMaybeAccessor(options.x, token, index, readTokenCoordinate(token, "x", 0))
-    const baseY = readMaybeAccessor(options.y, token, index, readTokenCoordinate(token, "y", 0))
-    const resolvedRadius = readMaybeAccessor(radius, token, index, 5)
-    const resolvedShape =
-      typeof shape === "function"
-        ? shape(token, index)
-        : shape ?? { type: "circle", radius: resolvedRadius }
-    return {
-      id: `${idPrefix}-${token.index ?? index}`,
-      x: baseX + (random() - 0.5) * jitterX,
-      y: baseY + (random() - 0.5) * jitterY,
-      vx: readMaybeAccessor(vx, token, index, 0),
-      vy: readMaybeAccessor(vy, token, index, 0),
-      mass: readMaybeAccessor(mass, token, index, 1),
-      spawnAt: readMaybeAccessor(spawnAt, token, index, undefined as unknown as number),
-      shape: resolvedShape,
-      datum: datum ? datum(token, index) : token.datum ?? token
-    }
-  }).map((spawn) => {
-    if (Number.isFinite(spawn.spawnAt)) return spawn
-    const { spawnAt: _spawnAt, ...rest } = spawn
-    return rest
-  })
+  return tokens
+    .map((token, index) => {
+      const baseX = readMaybeAccessor(
+        options.x,
+        token,
+        index,
+        readTokenCoordinate(token, "x", 0)
+      )
+      const baseY = readMaybeAccessor(
+        options.y,
+        token,
+        index,
+        readTokenCoordinate(token, "y", 0)
+      )
+      const resolvedRadius = readMaybeAccessor(radius, token, index, 5)
+      const resolvedShape =
+        typeof shape === "function"
+          ? shape(token, index)
+          : (shape ?? { type: "circle", radius: resolvedRadius })
+      return {
+        id: `${idPrefix}-${token.index ?? index}`,
+        x: baseX + (random() - 0.5) * jitterX,
+        y: baseY + (random() - 0.5) * jitterY,
+        vx: readMaybeAccessor(vx, token, index, 0),
+        vy: readMaybeAccessor(vy, token, index, 0),
+        mass: readMaybeAccessor(mass, token, index, 1),
+        spawnAt: readMaybeAccessor(
+          spawnAt,
+          token,
+          index,
+          undefined as unknown as number
+        ),
+        shape: resolvedShape,
+        datum: datum ? datum(token, index) : (token.datum ?? token)
+      }
+    })
+    .map((spawn) => {
+      if (Number.isFinite(spawn.spawnAt)) return spawn
+      const { spawnAt: _spawnAt, ...rest } = spawn
+      return rest
+    })
 }
 
 /**
@@ -412,7 +422,8 @@ function readSpawnTime(
   index: number,
   accessor: NonNullable<ArrivalReplayOptions["timeAccessor"]>
 ): number | null {
-  if (typeof accessor === "function") return finiteNumber(accessor(spawn, index))
+  if (typeof accessor === "function")
+    return finiteNumber(accessor(spawn, index))
   return finiteNumber(
     (spawn as unknown as Record<string, unknown>)[accessor] ??
       (spawn.datum as Record<string, unknown> | undefined)?.[accessor]
@@ -438,7 +449,8 @@ export function arrivalReplay(
     sort = true
   } = options
   const rows = spawns.map((spawn, index) => {
-    const time = readSpawnTime(spawn, index, timeAccessor) ?? spawn.spawnAt ?? index
+    const time =
+      readSpawnTime(spawn, index, timeAccessor) ?? spawn.spawnAt ?? index
     return { spawn, time }
   })
   const minTime = rows.length ? Math.min(...rows.map((row) => row.time)) : 0
@@ -495,7 +507,10 @@ export {
 
 export { processVolumePolygons } from "./processVolumeGeometry"
 
-export { comparePhysicsTrace, physicsReferenceEnvelope } from "./physicsReference"
+export {
+  comparePhysicsTrace,
+  physicsReferenceEnvelope
+} from "./physicsReference"
 export type {
   PhysicsReferenceBandSelector,
   PhysicsReferenceEnvelope,

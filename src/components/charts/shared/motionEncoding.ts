@@ -25,11 +25,7 @@ export type MotionTimeBasis =
   | "buffer-index"
 
 /** Motion helpers do not convert units; related values must use the same unit. */
-export type MotionTimeUnit =
-  | "milliseconds"
-  | "seconds"
-  | "frames"
-  | "index"
+export type MotionTimeUnit = "milliseconds" | "seconds" | "frames" | "index"
 
 /** Coordinate system in which placement or velocity values are expressed. */
 export type MotionCoordinateSpace = "data" | "world" | "screen"
@@ -116,9 +112,7 @@ export interface MotionEncodingCompilation<TDatum extends Datum = Datum> {
   byId: Map<string, ResolvedMotionEncodingRow<TDatum>>
 }
 
-export interface CompileMotionEncodingOptions<
-  TDatum extends Datum = Datum
-> {
+export interface CompileMotionEncodingOptions<TDatum extends Datum = Datum> {
   data: readonly TDatum[]
   encoding: MotionEncoding<TDatum>
 }
@@ -306,7 +300,8 @@ export function opacityFromAge(options: MotionAgeOpacityOptions): number {
   }
   if (options.type === "exponential") {
     const requestedHalfLife = options.halfLife ?? options.extent / 2
-    const halfLife = requestedHalfLife > 0 ? requestedHalfLife : options.extent / 2
+    const halfLife =
+      requestedHalfLife > 0 ? requestedHalfLife : options.extent / 2
     const amount = Math.pow(0.5, age / halfLife)
     return minOpacity + amount * (1 - minOpacity)
   }

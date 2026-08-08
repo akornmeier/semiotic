@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest"
 import {
   mobileChartFamilyRecipe,
   mobileGeoChartRecipe,
-  mobileOrdinalChartRecipe,
+  mobileOrdinalChartRecipe
 } from "./mobileChartFamilyRecipes"
 
 describe("mobile chart family recipes", () => {
@@ -15,7 +15,7 @@ describe("mobile chart family recipes", () => {
     expect(recipe.responsiveRules[0].transform).toMatchObject({
       mode: "mobile",
       mobileInteraction: recipe.mobileInteraction,
-      mobileSemantics: recipe.mobileSemantics,
+      mobileSemantics: recipe.mobileSemantics
     })
   })
 
@@ -28,7 +28,10 @@ describe("mobile chart family recipes", () => {
   })
 
   it("does not emit generic geo props that only some geo charts understand", () => {
-    const recipe = mobileGeoChartRecipe({ density: "dense", transformProfile: "inspect" })
+    const recipe = mobileGeoChartRecipe({
+      density: "dense",
+      transformProfile: "inspect"
+    })
 
     expect(recipe.props).not.toHaveProperty("projectionScale")
     expect(recipe.props).not.toHaveProperty("simplify")

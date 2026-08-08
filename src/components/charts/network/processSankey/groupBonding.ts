@@ -3,7 +3,7 @@ import type {
   ProcessSankeyNode,
   ProcessSankeyNodeData,
   ProcessSankeySample,
-  ProcessSankeySlot,
+  ProcessSankeySlot
 } from "./algorithm"
 import type { SlotByNode } from "./layoutGeometry"
 
@@ -15,13 +15,15 @@ function sampleMass(sample: ProcessSankeySample): number {
 
 function representativeAt(
   data: ProcessSankeyNodeData,
-  time: number,
+  time: number
 ): ProcessSankeySample | null {
   const exact = data.samples.filter((sample) => sample.t === time)
   if (exact.length > 0) {
-    return exact.reduce((best, sample) =>
-      sampleMass(sample) >= sampleMass(best) ? sample : best,
-    exact[0])
+    return exact.reduce(
+      (best, sample) =>
+        sampleMass(sample) >= sampleMass(best) ? sample : best,
+      exact[0]
+    )
   }
   let found: ProcessSankeySample | null = null
   for (const sample of data.samples) {
@@ -32,16 +34,23 @@ function representativeAt(
 }
 
 function cloneNodeData(
-  data: Record<string, ProcessSankeyNodeData>,
+  data: Record<string, ProcessSankeyNodeData>
 ): Record<string, ProcessSankeyNodeData> {
-  return Object.fromEntries(Object.entries(data).map(([id, node]) => [id, {
-    ...node,
-    samples: node.samples.map((sample) => ({ ...sample })),
-    localAttachments: new Map([...node.localAttachments].map(([edgeId, attachment]) => [
-      edgeId,
-      { ...attachment },
-    ])),
-  }]))
+  return Object.fromEntries(
+    Object.entries(data).map(([id, node]) => [
+      id,
+      {
+        ...node,
+        samples: node.samples.map((sample) => ({ ...sample })),
+        localAttachments: new Map(
+          [...node.localAttachments].map(([edgeId, attachment]) => [
+            edgeId,
+            { ...attachment }
+          ])
+        )
+      }
+    ])
+  )
 }
 
 /**
@@ -61,7 +70,7 @@ export function bondProcessSankeyNodeData(
   slotByNode: Readonly<SlotByNode>,
   centerlines: Readonly<Record<string, number>>,
   valueScale: number,
-  groupPadding = 0,
+  groupPadding = 0
 ): Record<string, ProcessSankeyNodeData> {
   const groups = new Map<string, ProcessSankeyNode[]>()
   for (const node of nodes) {
@@ -89,17 +98,24 @@ export function bondProcessSankeyNodeData(
     const blockBottom = lastCenter + last.peak.botPeak * valueScale
     const blockCenter = (blockTop + blockBottom) / 2
 
-    const times = [...new Set(members.flatMap((node) =>
-      nodeData[node.id].samples.map((sample) => sample.t),
-    ))].sort((a, b) => a - b)
+    const times = [
+      ...new Set(
+        members.flatMap((node) =>
+          nodeData[node.id].samples.map((sample) => sample.t)
+        )
+      )
+    ].sort((a, b) => a - b)
     const deltaByNode = new Map<string, Map<number, number>>()
     for (const node of members) deltaByNode.set(node.id, new Map())
 
     for (const time of times) {
-      const activeBySlot = new Map<number, Array<{
-        node: ProcessSankeyNode
-        sample: ProcessSankeySample
-      }>>()
+      const activeBySlot = new Map<
+        number,
+        Array<{
+          node: ProcessSankeyNode
+          sample: ProcessSankeySample
+        }>
+      >()
       for (const node of members) {
         const sample = representativeAt(nodeData[node.id], time)
         if (!sample || sampleMass(sample) <= MASS_EPSILON) continue
@@ -114,12 +130,16 @@ export function bondProcessSankeyNodeData(
         .map(([slot, active]) => ({
           slot,
           active,
-          mass: Math.max(...active.map(({ sample }) => sampleMass(sample))),
+          mass: Math.max(...active.map(({ sample }) => sampleMass(sample)))
         }))
       if (activeSlots.length === 0) continue
 
-      const totalMass = activeSlots.reduce((sum, active) => sum + active.mass, 0)
-      const internalPadding = Math.max(0, groupPadding) * Math.max(0, activeSlots.length - 1)
+      const totalMass = activeSlots.reduce(
+        (sum, active) => sum + active.mass,
+        0
+      )
+      const internalPadding =
+        Math.max(0, groupPadding) * Math.max(0, activeSlots.length - 1)
       let cursor = blockCenter - (totalMass * valueScale + internalPadding) / 2
       for (const activeSlot of activeSlots) {
         for (const { node, sample } of activeSlot.active) {
@@ -141,34 +161,46 @@ export function bondProcessSankeyNodeData(
         const delta = deltas.get(time)
         const exact = original.samples.filter((sample) => sample.t === time)
         if (exact.length > 0) {
-          samples.push(...exact.map((sample) => ({
-            ...sample,
-            ...(delta != null ? {
-              boundaryOffset: (sample.boundaryOffset ?? 0) + delta,
-            } : {}),
-          })))
+          samples.push(
+            ...exact.map((sample) => ({
+              ...sample,
+              ...(delta != null
+                ? {
+                    boundaryOffset: (sample.boundaryOffset ?? 0) + delta
+                  }
+                : {})
+            }))
+          )
           continue
         }
         const sample = representativeAt(original, time)
-        if (delta == null || !sample || sampleMass(sample) <= MASS_EPSILON) continue
+        if (delta == null || !sample || sampleMass(sample) <= MASS_EPSILON)
+          continue
         samples.push({
           ...sample,
           t: time,
-          boundaryOffset: (sample.boundaryOffset ?? 0) + delta,
+          boundaryOffset: (sample.boundaryOffset ?? 0) + delta
         })
       }
       translated.samples = samples
-      translated.localAttachments = new Map([...original.localAttachments].map(
-        ([edgeId, attachment]): [string, ProcessSankeyAttachment] => {
-          const delta = deltas.get(attachment.time)
-          return [edgeId, {
-            ...attachment,
-            ...(delta != null ? {
-              boundaryOffset: (attachment.boundaryOffset ?? 0) + delta,
-            } : {}),
-          }]
-        },
-      ))
+      translated.localAttachments = new Map(
+        [...original.localAttachments].map(
+          ([edgeId, attachment]): [string, ProcessSankeyAttachment] => {
+            const delta = deltas.get(attachment.time)
+            return [
+              edgeId,
+              {
+                ...attachment,
+                ...(delta != null
+                  ? {
+                      boundaryOffset: (attachment.boundaryOffset ?? 0) + delta
+                    }
+                  : {})
+              }
+            ]
+          }
+        )
+      )
     }
   }
 

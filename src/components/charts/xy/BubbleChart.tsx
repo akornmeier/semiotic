@@ -1,11 +1,19 @@
 "use client"
 import type { Datum } from "../shared/datumTypes"
 import { filterSparseArray } from "../shared/sparseArray"
-import { buildBaseMetadataProps, buildCustomBehaviorProps, buildTooltipProps } from "../shared/streamPropsHelpers"
+import {
+  buildBaseMetadataProps,
+  buildCustomBehaviorProps,
+  buildTooltipProps
+} from "../shared/streamPropsHelpers"
 import * as React from "react"
 import { useMemo, useCallback, forwardRef, useRef } from "react"
 import StreamXYFrame from "../../stream/StreamXYFrame"
-import type { StreamXYFrameProps, StreamXYFrameHandle, MarginalGraphicsConfig } from "../../stream/types"
+import type {
+  StreamXYFrameProps,
+  StreamXYFrameHandle,
+  MarginalGraphicsConfig
+} from "../../stream/types"
 import type { RealtimeFrameHandle } from "../../realtime/types"
 import { getSize } from "../shared/colorUtils"
 import { useChartMode } from "../shared/hooks"
@@ -24,12 +32,16 @@ import { useFrameImperativeHandle } from "../shared/useFrameImperativeHandle"
 import { useXYPointStyle } from "../shared/useXYPointStyle"
 import { makeXYRuleContext, type StyleRule } from "../shared/styleRules"
 import { useEncodingDomain } from "../shared/useEncodingDomain"
-import { buildRegressionAnnotation, type RegressionProp } from "../shared/regressionUtils"
+import {
+  buildRegressionAnnotation,
+  type RegressionProp
+} from "../shared/regressionUtils"
 
 /**
  * BubbleChart component props
  */
-export interface BubbleChartProps<TDatum extends Datum = Datum> extends BaseChartProps, AxisConfig {
+export interface BubbleChartProps<TDatum extends Datum = Datum>
+  extends BaseChartProps, AxisConfig {
   /**
    * Array of data points. Each point should have x, y, and size properties.
    * @example
@@ -241,7 +253,9 @@ export interface BubbleChartProps<TDatum extends Datum = Datum> extends BaseChar
  * @param props - BubbleChart configuration
  * @returns Rendered bubble chart
  */
-export const BubbleChart = forwardRef(function BubbleChart<TDatum extends Datum = Datum>(props: BubbleChartProps<TDatum>, ref: React.Ref<RealtimeFrameHandle>) {
+export const BubbleChart = forwardRef(function BubbleChart<
+  TDatum extends Datum = Datum
+>(props: BubbleChartProps<TDatum>, ref: React.Ref<RealtimeFrameHandle>) {
   const frameRef = useRef<StreamXYFrameHandle>(null)
 
   const resolved = useChartMode(props.mode, {
@@ -253,10 +267,10 @@ export const BubbleChart = forwardRef(function BubbleChart<TDatum extends Datum 
     title: props.title,
     xLabel: props.xLabel,
     yLabel: props.yLabel,
-      mobileInteraction: props.mobileInteraction,
+    mobileInteraction: props.mobileInteraction,
     mobileSemantics: props.mobileSemantics,
-    responsiveRules: props.responsiveRules,
-})
+    responsiveRules: props.responsiveRules
+  })
 
   const {
     data,
@@ -297,10 +311,22 @@ export const BubbleChart = forwardRef(function BubbleChart<TDatum extends Datum 
     color,
     stroke,
     strokeWidth,
-    opacity,
+    opacity
   } = props
 
-  const { width, height, enableHover, showGrid, showLegend, title, description, summary, accessibleTable, xLabel, yLabel } = resolved
+  const {
+    width,
+    height,
+    enableHover,
+    showGrid,
+    showLegend,
+    title,
+    description,
+    summary,
+    accessibleTable,
+    xLabel,
+    yLabel
+  } = resolved
 
   const safeData = useMemo(() => filterSparseArray(data), [data])
   const isPushMode = data === undefined
@@ -333,7 +359,7 @@ export const BubbleChart = forwardRef(function BubbleChart<TDatum extends Datum 
     width,
     height,
     hasTitle: !!title,
-    axisChrome: resolveXYAxisChrome({ showAxes: resolved.showAxes, xLabel }),
+    axisChrome: resolveXYAxisChrome({ showAxes: resolved.showAxes, xLabel })
   })
 
   // ── Encoding domain (sizeBy) — bounded + push-mode tracking ──────────
@@ -343,11 +369,11 @@ export const BubbleChart = forwardRef(function BubbleChart<TDatum extends Datum 
   const {
     domain: sizeDomain,
     trackPushed: trackSizeDomain,
-    reset: resetSizeDomain,
+    reset: resetSizeDomain
   } = useEncodingDomain<Datum>({
     accessor: sizeBy,
     data: safeData,
-    isPushMode,
+    isPushMode
   })
 
   const wrappedPush = useCallback(
@@ -377,16 +403,20 @@ export const BubbleChart = forwardRef(function BubbleChart<TDatum extends Datum 
       clear: () => {
         resetSizeDomain()
         frameRef.current?.clear()
-      },
-    },
+      }
+    }
   })
 
   const brushConfig = normalizeLinkedBrush(linkedBrush)
 
   const _brushHook = useBrushSelection({
     name: brushConfig?.name || "__unused_brush__",
-    xField: brushConfig?.xField || (typeof xAccessor === "string" ? xAccessor : undefined),
-    yField: brushConfig?.yField || (typeof yAccessor === "string" ? yAccessor : undefined)
+    xField:
+      brushConfig?.xField ||
+      (typeof xAccessor === "string" ? xAccessor : undefined),
+    yField:
+      brushConfig?.yField ||
+      (typeof yAccessor === "string" ? yAccessor : undefined)
   })
 
   // ── Core chart logic ───────────────────────────────────────────────────
@@ -401,7 +431,7 @@ export const BubbleChart = forwardRef(function BubbleChart<TDatum extends Datum 
   // on every render even when nothing changed.
   const bubbleBaseExtras = useMemo(
     () => ({ stroke: bubbleStrokeColor, strokeWidth: bubbleStrokeWidth }),
-    [bubbleStrokeColor, bubbleStrokeWidth],
+    [bubbleStrokeColor, bubbleStrokeWidth]
   )
   // Push-mode initial state — no values seen yet → domain undefined.
   // Fall back to `[0, 1]` so `getSize` switches into its scaling
@@ -412,40 +442,68 @@ export const BubbleChart = forwardRef(function BubbleChart<TDatum extends Datum 
   // fn.
   const effectiveSizeDomain = useMemo<[number, number]>(
     () => sizeDomain ?? [0, 1],
-    [sizeDomain],
+    [sizeDomain]
   )
   const bubbleRadiusFn = useCallback(
     (d: Datum) => getSize(d, sizeBy, sizeRange, effectiveSizeDomain),
-    [sizeBy, sizeRange, effectiveSizeDomain],
+    [sizeBy, sizeRange, effectiveSizeDomain]
   )
 
   const ruleContext = useMemo(
-    () => makeXYRuleContext(
-      xAccessor as string | ((d: Datum) => unknown),
-      yAccessor as string | ((d: Datum) => unknown),
-    ),
-    [xAccessor, yAccessor],
+    () =>
+      makeXYRuleContext(
+        xAccessor as string | ((d: Datum) => unknown),
+        yAccessor as string | ((d: Datum) => unknown)
+      ),
+    [xAccessor, yAccessor]
   )
 
   const pointStyle = useXYPointStyle({
-    colorBy, colorScale: setup.colorScale, color,
+    colorBy,
+    colorScale: setup.colorScale,
+    color,
     fillOpacity: bubbleOpacity,
     radiusFn: bubbleRadiusFn,
     baseStyleExtras: bubbleBaseExtras,
-    stroke, strokeWidth, opacity,
-    styleRules, ruleContext,
+    stroke,
+    strokeWidth,
+    opacity,
+    styleRules,
+    ruleContext,
     effectiveSelectionHook: setup.effectiveSelectionHook,
-    resolvedSelection: setup.resolvedSelection,
+    resolvedSelection: setup.resolvedSelection
   })
 
   // Default tooltip showing all configured fields. `xFormat`/`yFormat`
   // cascade from the HOC so the tooltip values read the same way as the axis.
-  const defaultTooltipContent = useMemo(() => buildDefaultTooltip([
-    { label: xLabel || accessorName(xAccessor), accessor: xAccessor, role: "x", format: xFormat },
-    { label: yLabel || accessorName(yAccessor), accessor: yAccessor, role: "y", format: yFormat },
-    { label: accessorName(sizeBy), accessor: sizeBy, role: "size" },
-    ...(colorBy ? [{ label: accessorName(colorBy), accessor: colorBy, role: "color" as const }] : []),
-  ]), [xAccessor, yAccessor, xLabel, yLabel, sizeBy, colorBy, xFormat, yFormat])
+  const defaultTooltipContent = useMemo(
+    () =>
+      buildDefaultTooltip([
+        {
+          label: xLabel || accessorName(xAccessor),
+          accessor: xAccessor,
+          role: "x",
+          format: xFormat
+        },
+        {
+          label: yLabel || accessorName(yAccessor),
+          accessor: yAccessor,
+          role: "y",
+          format: yFormat
+        },
+        { label: accessorName(sizeBy), accessor: sizeBy, role: "size" },
+        ...(colorBy
+          ? [
+              {
+                label: accessorName(colorBy),
+                accessor: colorBy,
+                role: "color" as const
+              }
+            ]
+          : [])
+      ]),
+    [xAccessor, yAccessor, xLabel, yLabel, sizeBy, colorBy, xFormat, yFormat]
+  )
 
   // Loading / empty state — returned only after every hook above has run, so
   // the hook count is identical whether or not data is present. Mounting empty
@@ -460,11 +518,19 @@ export const BubbleChart = forwardRef(function BubbleChart<TDatum extends Datum 
     data: data,
     accessors: {
       xAccessor,
-      yAccessor,
+      yAccessor
     },
-    requiredProps: { sizeBy },
+    requiredProps: { sizeBy }
   })
-  if (error) return <ChartError componentName="BubbleChart" message={error} width={width} height={height} />
+  if (error)
+    return (
+      <ChartError
+        componentName="BubbleChart"
+        message={error}
+        width={width}
+        height={height}
+      />
+    )
 
   // Splice the `regression` sugar into annotations as a `trend`
   // annotation. Trend goes first so user-supplied annotations paint
@@ -497,26 +563,47 @@ export const BubbleChart = forwardRef(function BubbleChart<TDatum extends Datum 
     enableHover,
     showGrid,
     ...setup.legendBehaviorProps,
-    ...buildBaseMetadataProps({ title, description, summary, accessibleTable, className, animate: props.animate, maxDevicePixelRatio: props.maxDevicePixelRatio, axisExtent: props.axisExtent, autoPlaceAnnotations: props.autoPlaceAnnotations }),
+    ...buildBaseMetadataProps({
+      title,
+      description,
+      summary,
+      accessibleTable,
+      className,
+      animate: props.animate,
+      maxDevicePixelRatio: props.maxDevicePixelRatio,
+      axisExtent: props.axisExtent,
+      autoPlaceAnnotations: props.autoPlaceAnnotations
+    }),
     ...buildTooltipProps({ tooltip, defaultTooltipContent }),
     ...buildCustomBehaviorProps({
-      linkedHover, selection, onObservation, onClick, hoverHighlight,
+      linkedHover,
+      selection,
+      onObservation,
+      onClick,
+      hoverHighlight,
       mobileInteraction: setup.mobileInteraction,
       customHoverBehavior: setup.customHoverBehavior,
-      customClickBehavior: setup.customClickBehavior,
+      customClickBehavior: setup.customClickBehavior
     }),
     ...(marginalGraphics && { marginalGraphics }),
     ...(pointIdAccessor && { pointIdAccessor }),
-    ...(resolvedAnnotations && resolvedAnnotations.length > 0 && { annotations: resolvedAnnotations }),
+    ...(resolvedAnnotations &&
+      resolvedAnnotations.length > 0 && { annotations: resolvedAnnotations }),
     ...(xExtent && { xExtent }),
     ...(yExtent && { yExtent }),
     ...setup.crosshairProps,
     ...frameProps
   }
 
-  return <SafeRender componentName="BubbleChart" width={width} height={height}><StreamXYFrame ref={frameRef} {...streamProps} /></SafeRender>
+  return (
+    <SafeRender componentName="BubbleChart" width={width} height={height}>
+      <StreamXYFrame ref={frameRef} {...streamProps} />
+    </SafeRender>
+  )
 }) as unknown as {
-  <TDatum extends Datum = Datum>(props: BubbleChartProps<TDatum> & React.RefAttributes<RealtimeFrameHandle>): React.ReactElement | null
+  <TDatum extends Datum = Datum>(
+    props: BubbleChartProps<TDatum> & React.RefAttributes<RealtimeFrameHandle>
+  ): React.ReactElement | null
   displayName?: string
 }
 BubbleChart.displayName = "BubbleChart"

@@ -3,7 +3,7 @@ import type {
   ProcessSankeyLaneLifetime,
   ProcessSankeyNode,
   ProcessSankeyNodeData,
-  ProcessSankeySlot,
+  ProcessSankeySlot
 } from "./algorithm"
 import { compareProcessSankeyIds, type SlotByNode } from "./layoutGeometry"
 import {
@@ -11,13 +11,13 @@ import {
   lookupPackingCache,
   processSankeyPackingSignature,
   rehydrateProcessSankeySlots,
-  storePackingCache,
+  storePackingCache
 } from "./packingCache"
 
 export {
   clearProcessSankeyPackingCache,
   processSankeyPackingSignature,
-  rehydrateProcessSankeySlots,
+  rehydrateProcessSankeySlots
 }
 
 const MASS_EPSILON = 1e-9
@@ -37,7 +37,7 @@ type PackingWindow = ProcessSankeyLaneLifetime
  */
 function occupiedBandWindow(
   data: ProcessSankeyNodeData | undefined,
-  railLifetime: ProcessSankeyLaneLifetime,
+  railLifetime: ProcessSankeyLaneLifetime
 ): PackingWindow {
   let start = Infinity
   let end = -Infinity
@@ -46,7 +46,8 @@ function occupiedBandWindow(
     start = Math.min(start, sample.t)
     end = Math.max(end, sample.t)
   }
-  if (!Number.isFinite(start) || !Number.isFinite(end)) return { start: null, end: null }
+  if (!Number.isFinite(start) || !Number.isFinite(end))
+    return { start: null, end: null }
 
   // Synthetic source baselines begin one time unit before their first event.
   // Clamp those seeds back to the semantic rail without trimming real mass.
@@ -56,14 +57,17 @@ function occupiedBandWindow(
 }
 
 function windowsOverlap(a: PackingWindow, b: PackingWindow): boolean {
-  if (a.start == null || a.end == null || b.start == null || b.end == null) return false
+  if (a.start == null || a.end == null || b.start == null || b.end == null)
+    return false
   // A handoff at exactly the same instant is intentionally compatible: the
   // outgoing and incoming bands meet rather than occupy the row together.
   return !(a.end <= b.start || b.end <= a.start)
 }
 
 function pairKey(a: string, b: string): string {
-  return compareProcessSankeyIds(a, b) <= 0 ? `${a}\u0000${b}` : `${b}\u0000${a}`
+  return compareProcessSankeyIds(a, b) <= 0
+    ? `${a}\u0000${b}`
+    : `${b}\u0000${a}`
 }
 
 interface PackingConflicts {
@@ -77,14 +81,20 @@ function continuityDegreeMaps(edges: readonly ProcessSankeyEdge[]): {
   const incomingPartners = new Map<string, Set<string>>()
   const outgoingPartners = new Map<string, Set<string>>()
   for (const edge of edges) {
-    if (!outgoingPartners.has(edge.source)) outgoingPartners.set(edge.source, new Set())
-    if (!incomingPartners.has(edge.target)) incomingPartners.set(edge.target, new Set())
+    if (!outgoingPartners.has(edge.source))
+      outgoingPartners.set(edge.source, new Set())
+    if (!incomingPartners.has(edge.target))
+      incomingPartners.set(edge.target, new Set())
     outgoingPartners.get(edge.source)!.add(edge.target)
     incomingPartners.get(edge.target)!.add(edge.source)
   }
   return {
-    incoming: new Map([...incomingPartners].map(([id, partners]) => [id, partners.size])),
-    outgoing: new Map([...outgoingPartners].map(([id, partners]) => [id, partners.size])),
+    incoming: new Map(
+      [...incomingPartners].map(([id, partners]) => [id, partners.size])
+    ),
+    outgoing: new Map(
+      [...outgoingPartners].map(([id, partners]) => [id, partners.size])
+    )
   }
 }
 
@@ -100,7 +110,7 @@ function continuityDegreeMaps(edges: readonly ProcessSankeyEdge[]): {
  * to drag one exclusive handoff across the other's partner.
  */
 function exclusivePartnerWeights(
-  edges: readonly ProcessSankeyEdge[],
+  edges: readonly ProcessSankeyEdge[]
 ): Map<string, { partner: string; weight: number }> {
   const outgoing = new Map<string, Map<string, number>>()
   const incoming = new Map<string, Map<string, number>>()
@@ -108,7 +118,7 @@ function exclusivePartnerWeights(
     map: Map<string, Map<string, number>>,
     from: string,
     to: string,
-    weight: number,
+    weight: number
   ): void => {
     let row = map.get(from)
     if (!row) {
@@ -118,7 +128,8 @@ function exclusivePartnerWeights(
     row.set(to, (row.get(to) ?? 0) + weight)
   }
   for (const edge of edges) {
-    const weight = edge.value > 0 && Number.isFinite(edge.value) ? edge.value : 1
+    const weight =
+      edge.value > 0 && Number.isFinite(edge.value) ? edge.value : 1
     add(outgoing, edge.source, edge.target, weight)
     add(incoming, edge.target, edge.source, weight)
   }
@@ -159,36 +170,44 @@ function exclusivePartnerWeights(
 function exclusiveRolesCompatible(
   a: string,
   b: string,
-  exclusive: ReadonlyMap<string, { partner: string; weight: number }>,
+  exclusive: ReadonlyMap<string, { partner: string; weight: number }>
 ): boolean {
   const roleA = exclusive.get(a)
   const roleB = exclusive.get(b)
-  return !roleA || !roleB || roleA.partner === roleB.partner ||
-    roleA.partner === b || roleB.partner === a
+  return (
+    !roleA ||
+    !roleB ||
+    roleA.partner === roleB.partner ||
+    roleA.partner === b ||
+    roleB.partner === a
+  )
 }
 
 function mixesExclusiveRoles(
   id: string,
   members: readonly string[],
-  exclusive: ReadonlyMap<string, { partner: string; weight: number }>,
+  exclusive: ReadonlyMap<string, { partner: string; weight: number }>
 ): boolean {
   if (!exclusive.has(id)) return false
-  return members.some((other) => !exclusiveRolesCompatible(id, other, exclusive))
+  return members.some(
+    (other) => !exclusiveRolesCompatible(id, other, exclusive)
+  )
 }
 
 function continuityWeight(
   edge: ProcessSankeyEdge,
-  degrees: ReturnType<typeof continuityDegreeMaps>,
+  degrees: ReturnType<typeof continuityDegreeMaps>
 ): number {
   const value = edge.value > 0 && Number.isFinite(edge.value) ? edge.value : 1
   // A one-out source or one-in target describes a semantic continuation more
   // strongly than one branch of a fan. Reward both ends independently; a
   // unique-to-unique handoff receives 3x weight while actual ribbon width
   // remains the base signal.
-  return value * (
-    1 +
-    (degrees.outgoing.get(edge.source) === 1 ? 1 : 0) +
-    (degrees.incoming.get(edge.target) === 1 ? 1 : 0)
+  return (
+    value *
+    (1 +
+      (degrees.outgoing.get(edge.source) === 1 ? 1 : 0) +
+      (degrees.incoming.get(edge.target) === 1 ? 1 : 0))
   )
 }
 
@@ -210,7 +229,7 @@ function buildPackingConflicts(
   railLifetime: Readonly<Record<string, ProcessSankeyLaneLifetime>>,
   edges: readonly ProcessSankeyEdge[],
   groupById: ReadonlyMap<string, string | undefined>,
-  exclusive: ReadonlyMap<string, { partner: string; weight: number }>,
+  exclusive: ReadonlyMap<string, { partner: string; weight: number }>
 ): PackingConflicts {
   const directPairs = new Set<string>()
   const predecessors = new Map(ids.map((id) => [id, new Set<string>()]))
@@ -227,7 +246,7 @@ function buildPackingConflicts(
   const sharedSuccessorPairs = new Set<string>()
   const addMemberPairs = (
     members: readonly string[],
-    pairs: Map<string, [string, string]> | Set<string>,
+    pairs: Map<string, [string, string]> | Set<string>
   ): void => {
     for (let i = 0; i < members.length; i++) {
       for (let j = i + 1; j < members.length; j++) {
@@ -237,8 +256,10 @@ function buildPackingConflicts(
       }
     }
   }
-  for (const members of successors.values()) addMemberPairs([...members], sharedPredecessorPairs)
-  for (const members of predecessors.values()) addMemberPairs([...members], sharedSuccessorPairs)
+  for (const members of successors.values())
+    addMemberPairs([...members], sharedPredecessorPairs)
+  for (const members of predecessors.values())
+    addMemberPairs([...members], sharedSuccessorPairs)
 
   const guardedNodes = new Set<string>()
   for (const [key, [a, b]] of sharedPredecessorPairs) {
@@ -263,29 +284,35 @@ function buildPackingConflicts(
       // That keeps exclusive feeder blocks on the same row as their sink
       // (straight process continuation) without letting unrelated later nodes
       // colonize the bonded rows and drag foreign traffic through the block.
-      if ((groupA != null) !== (groupB != null) &&
-          !directPairs.has(pairKey(a, b)) &&
-          !(exclusive.has(a) && exclusive.has(b) &&
-            exclusiveRolesCompatible(a, b, exclusive))) {
+      if (
+        (groupA != null) !== (groupB != null) &&
+        !directPairs.has(pairKey(a, b)) &&
+        !(
+          exclusive.has(a) &&
+          exclusive.has(b) &&
+          exclusiveRolesCompatible(a, b, exclusive)
+        )
+      ) {
         return true
       }
       if (windowsOverlap(windows[a], windows[b])) return true
       if (!guardedNodes.has(a) && !guardedNodes.has(b)) return false
       return !directPairs.has(pairKey(a, b))
-    },
+    }
   }
 }
 
 function chronologicalIds(
   nodes: readonly ProcessSankeyNode[],
-  windows: Readonly<Record<string, PackingWindow>>,
+  windows: Readonly<Record<string, PackingWindow>>
 ): string[] {
   return nodes
     .filter((node) => windows[node.id].start != null)
-    .sort((a, b) =>
-      (windows[a.id].start as number) - (windows[b.id].start as number) ||
-      (windows[a.id].end as number) - (windows[b.id].end as number) ||
-      compareProcessSankeyIds(a.id, b.id),
+    .sort(
+      (a, b) =>
+        (windows[a.id].start as number) - (windows[b.id].start as number) ||
+        (windows[a.id].end as number) - (windows[b.id].end as number) ||
+        compareProcessSankeyIds(a.id, b.id)
     )
     .map((node) => node.id)
 }
@@ -294,7 +321,10 @@ function chronologicalIds(
 function chronologicalColoring(
   ids: readonly string[],
   packingConflicts: PackingConflicts,
-  exclusive: ReadonlyMap<string, { partner: string; weight: number }> = new Map(),
+  exclusive: ReadonlyMap<
+    string,
+    { partner: string; weight: number }
+  > = new Map()
 ): { assignment: number[]; slotCount: number } {
   const slotMembers: string[][] = []
   const assignment: number[] = []
@@ -305,13 +335,14 @@ function chronologicalColoring(
     // Terminal exclusive nodes open a new row rather than mixing Confed→States
     // with Panama→Colonies just to save a color (exact search cannot invent
     // colors beyond this baseline budget).
-    let slot = slotMembers.findIndex((members) =>
-      members.every((other) => !packingConflicts.conflicts(id, other)) &&
-      !mixesExclusiveRoles(id, members, exclusive),
+    let slot = slotMembers.findIndex(
+      (members) =>
+        members.every((other) => !packingConflicts.conflicts(id, other)) &&
+        !mixesExclusiveRoles(id, members, exclusive)
     )
     if (slot === -1 && !exclusive.has(id)) {
       slot = slotMembers.findIndex((members) =>
-        members.every((other) => !packingConflicts.conflicts(id, other)),
+        members.every((other) => !packingConflicts.conflicts(id, other))
       )
     }
     if (slot === -1) {
@@ -338,22 +369,31 @@ function improveLargeContinuityColoring(
   ids: readonly string[],
   packingConflicts: PackingConflicts,
   edges: readonly ProcessSankeyEdge[],
-  baseline: { assignment: number[]; slotCount: number },
+  baseline: { assignment: number[]; slotCount: number }
 ): number[] {
   if (ids.length <= EXACT_PACKING_NODE_MAX || baseline.slotCount <= 1) {
     return baseline.assignment
   }
 
   const position = new Map(ids.map((id, index) => [id, index]))
-  const flowAffinity = Array.from({ length: ids.length }, () => new Map<number, number>())
+  const flowAffinity = Array.from(
+    { length: ids.length },
+    () => new Map<number, number>()
+  )
   const degrees = continuityDegreeMaps(edges)
   for (const edge of edges) {
     const source = position.get(edge.source)
     const target = position.get(edge.target)
     if (source == null || target == null || source === target) continue
     const weight = continuityWeight(edge, degrees)
-    flowAffinity[source].set(target, (flowAffinity[source].get(target) ?? 0) + weight)
-    flowAffinity[target].set(source, (flowAffinity[target].get(source) ?? 0) + weight)
+    flowAffinity[source].set(
+      target,
+      (flowAffinity[source].get(target) ?? 0) + weight
+    )
+    flowAffinity[target].set(
+      source,
+      (flowAffinity[target].get(source) ?? 0) + weight
+    )
   }
 
   // A physical row is reused across time, so its historical occupants still
@@ -365,9 +405,16 @@ function improveLargeContinuityColoring(
   // continuation.
   const exclusive = exclusivePartnerWeights(edges)
   const roleWeights = ids.map((id) => exclusive.get(id)?.weight ?? 0)
-  const roleAffinity = Array.from({ length: ids.length }, () => new Map<number, number>())
+  const roleAffinity = Array.from(
+    { length: ids.length },
+    () => new Map<number, number>()
+  )
   let rolePairs = 0
-  for (let first = 0; first < ids.length - 1 && rolePairs < LARGE_PACKING_ROLE_PAIR_MAX; first++) {
+  for (
+    let first = 0;
+    first < ids.length - 1 && rolePairs < LARGE_PACKING_ROLE_PAIR_MAX;
+    first++
+  ) {
     if (!exclusive.has(ids[first])) continue
     for (let second = first + 1; second < ids.length; second++) {
       if (!exclusive.has(ids[second])) continue
@@ -376,11 +423,16 @@ function improveLargeContinuityColoring(
       // and hot-loop delta scans. This is common in wide fan-in datasets.
       if (packingConflicts.conflicts(ids[first], ids[second])) continue
       rolePairs++
-      const weight = Math.min(roleWeights[first], roleWeights[second]) ||
+      const weight =
+        Math.min(roleWeights[first], roleWeights[second]) ||
         Math.max(roleWeights[first], roleWeights[second])
       // Compatible exclusive roles attract (shared sink, mutual branch, or
       // direct handoff onto the partner). Incompatible roles repel.
-      const relation = exclusiveRolesCompatible(ids[first], ids[second], exclusive)
+      const relation = exclusiveRolesCompatible(
+        ids[first],
+        ids[second],
+        exclusive
+      )
         ? weight
         : -weight
       if (Math.abs(relation) <= MASS_EPSILON) continue
@@ -391,13 +443,16 @@ function improveLargeContinuityColoring(
   }
 
   const assignment = [...baseline.assignment]
-  const members = Array.from({ length: baseline.slotCount }, () => [] as number[])
+  const members = Array.from(
+    { length: baseline.slotCount },
+    () => [] as number[]
+  )
   assignment.forEach((slot, index) => members[slot].push(index))
 
   const swapDeltaFor = (
     relations: readonly Map<number, number>[],
     first: number,
-    second: number,
+    second: number
   ): number => {
     const firstSlot = assignment[first]
     const secondSlot = assignment[second]
@@ -405,16 +460,20 @@ function improveLargeContinuityColoring(
     const seen = new Set<string>()
     for (const endpoint of [first, second]) {
       for (const [neighbor, weight] of relations[endpoint]) {
-        const key = endpoint < neighbor ? `${endpoint}:${neighbor}` : `${neighbor}:${endpoint}`
+        const key =
+          endpoint < neighbor
+            ? `${endpoint}:${neighbor}`
+            : `${neighbor}:${endpoint}`
         if (seen.has(key)) continue
         seen.add(key)
         const oldSame = assignment[endpoint] === assignment[neighbor]
         const endpointSlot = endpoint === first ? secondSlot : firstSlot
-        const neighborSlot = neighbor === first
-          ? secondSlot
-          : neighbor === second
-            ? firstSlot
-            : assignment[neighbor]
+        const neighborSlot =
+          neighbor === first
+            ? secondSlot
+            : neighbor === second
+              ? firstSlot
+              : assignment[neighbor]
         const nextSame = endpointSlot === neighborSlot
         if (oldSame !== nextSame) delta += nextSame ? weight : -weight
       }
@@ -425,7 +484,7 @@ function improveLargeContinuityColoring(
   const moveDeltaFor = (
     relations: readonly Map<number, number>[],
     node: number,
-    targetSlot: number,
+    targetSlot: number
   ): number => {
     let delta = 0
     for (const [neighbor, weight] of relations[node]) {
@@ -437,19 +496,25 @@ function improveLargeContinuityColoring(
   }
 
   const improves = (flow: number, role: number): boolean =>
-    flow > MASS_EPSILON || (Math.abs(flow) <= MASS_EPSILON && role > MASS_EPSILON)
+    flow > MASS_EPSILON ||
+    (Math.abs(flow) <= MASS_EPSILON && role > MASS_EPSILON)
 
   const beats = (
     flow: number,
     role: number,
     bestFlow: number,
-    bestRole: number,
+    bestRole: number
   ): boolean =>
     flow > bestFlow + MASS_EPSILON ||
-    (Math.abs(flow - bestFlow) <= MASS_EPSILON && role > bestRole + MASS_EPSILON)
+    (Math.abs(flow - bestFlow) <= MASS_EPSILON &&
+      role > bestRole + MASS_EPSILON)
 
   let evaluations = 0
-  for (let pass = 0; pass < 32 && evaluations < LARGE_PACKING_SWAP_EVALUATION_MAX; pass++) {
+  for (
+    let pass = 0;
+    pass < 32 && evaluations < LARGE_PACKING_SWAP_EVALUATION_MAX;
+    pass++
+  ) {
     let bestKind: "move" | "swap" | null = null
     let bestFirst = -1
     let bestSecond = -1
@@ -460,12 +525,18 @@ function improveLargeContinuityColoring(
       for (let targetSlot = 0; targetSlot < members.length; targetSlot++) {
         if (evaluations++ >= LARGE_PACKING_SWAP_EVALUATION_MAX) break
         if (targetSlot === assignment[node]) continue
-        if (!members[targetSlot].every((other) =>
-          !packingConflicts.conflicts(ids[node], ids[other]))) continue
+        if (
+          !members[targetSlot].every(
+            (other) => !packingConflicts.conflicts(ids[node], ids[other])
+          )
+        )
+          continue
         const flowDelta = moveDeltaFor(flowAffinity, node, targetSlot)
         const roleDelta = moveDeltaFor(roleAffinity, node, targetSlot)
-        if (improves(flowDelta, roleDelta) &&
-            beats(flowDelta, roleDelta, bestFlowDelta, bestRoleDelta)) {
+        if (
+          improves(flowDelta, roleDelta) &&
+          beats(flowDelta, roleDelta, bestFlowDelta, bestRoleDelta)
+        ) {
           bestKind = "move"
           bestFirst = node
           bestSecond = -1
@@ -482,14 +553,28 @@ function improveLargeContinuityColoring(
         const firstSlot = assignment[first]
         const secondSlot = assignment[second]
         if (firstSlot === secondSlot) continue
-        if (!members[secondSlot].every((other) =>
-          other === second || !packingConflicts.conflicts(ids[first], ids[other]))) continue
-        if (!members[firstSlot].every((other) =>
-          other === first || !packingConflicts.conflicts(ids[second], ids[other]))) continue
+        if (
+          !members[secondSlot].every(
+            (other) =>
+              other === second ||
+              !packingConflicts.conflicts(ids[first], ids[other])
+          )
+        )
+          continue
+        if (
+          !members[firstSlot].every(
+            (other) =>
+              other === first ||
+              !packingConflicts.conflicts(ids[second], ids[other])
+          )
+        )
+          continue
         const flowDelta = swapDeltaFor(flowAffinity, first, second)
         const roleDelta = swapDeltaFor(roleAffinity, first, second)
-        if (improves(flowDelta, roleDelta) &&
-            beats(flowDelta, roleDelta, bestFlowDelta, bestRoleDelta)) {
+        if (
+          improves(flowDelta, roleDelta) &&
+          beats(flowDelta, roleDelta, bestFlowDelta, bestRoleDelta)
+        ) {
           bestKind = "swap"
           bestFirst = first
           bestSecond = second
@@ -512,15 +597,26 @@ function improveLargeContinuityColoring(
 
     const firstSlot = assignment[bestFirst]
     const secondSlot = assignment[bestSecond]
-    members[firstSlot].splice(members[firstSlot].indexOf(bestFirst), 1, bestSecond)
-    members[secondSlot].splice(members[secondSlot].indexOf(bestSecond), 1, bestFirst)
+    members[firstSlot].splice(
+      members[firstSlot].indexOf(bestFirst),
+      1,
+      bestSecond
+    )
+    members[secondSlot].splice(
+      members[secondSlot].indexOf(bestSecond),
+      1,
+      bestFirst
+    )
     assignment[bestFirst] = secondSlot
     assignment[bestSecond] = firstSlot
   }
   return assignment
 }
 
-function lexicographicallyBefore(a: readonly number[], b: readonly number[]): boolean {
+function lexicographicallyBefore(
+  a: readonly number[],
+  b: readonly number[]
+): boolean {
   for (let i = 0; i < Math.min(a.length, b.length); i++) {
     if (a[i] !== b[i]) return a[i] < b[i]
   }
@@ -539,16 +635,29 @@ function continuityColoring(
   ids: readonly string[],
   packingConflicts: PackingConflicts,
   edges: readonly ProcessSankeyEdge[],
-  baseline: { assignment: number[]; slotCount: number },
+  baseline: { assignment: number[]; slotCount: number }
 ): number[] {
-  if (ids.length === 0 || ids.length > EXACT_PACKING_NODE_MAX || baseline.slotCount <= 1) {
+  if (
+    ids.length === 0 ||
+    ids.length > EXACT_PACKING_NODE_MAX ||
+    baseline.slotCount <= 1
+  ) {
     return baseline.assignment
   }
 
   const position = new Map(ids.map((id, index) => [id, index]))
-  const relation = Array.from({ length: ids.length }, () => new Float64Array(ids.length))
-  const incoming = Array.from({ length: ids.length }, () => new Map<number, number>())
-  const outgoing = Array.from({ length: ids.length }, () => new Map<number, number>())
+  const relation = Array.from(
+    { length: ids.length },
+    () => new Float64Array(ids.length)
+  )
+  const incoming = Array.from(
+    { length: ids.length },
+    () => new Map<number, number>()
+  )
+  const outgoing = Array.from(
+    { length: ids.length },
+    () => new Map<number, number>()
+  )
   const degrees = continuityDegreeMaps(edges)
   for (const edge of edges) {
     const source = position.get(edge.source)
@@ -562,7 +671,10 @@ function continuityColoring(
   }
   const exclusive = exclusivePartnerWeights(edges)
   const roleWeights = ids.map((id) => exclusive.get(id)?.weight ?? 0)
-  const affinity = Array.from({ length: ids.length }, () => new Float64Array(ids.length))
+  const affinity = Array.from(
+    { length: ids.length },
+    () => new Float64Array(ids.length)
+  )
   for (let i = 0; i < ids.length; i++) {
     for (let j = i + 1; j < ids.length; j++) {
       // Nodes with the same predecessor/successor role are good temporal row
@@ -578,7 +690,8 @@ function continuityColoring(
       // a Confed→States branch never permanently shares a lane with a
       // Panama→Colonies feeder when another coloring has equal handoff flow.
       if (exclusive.has(ids[i]) && exclusive.has(ids[j])) {
-        const roleWeight = Math.min(roleWeights[i], roleWeights[j]) ||
+        const roleWeight =
+          Math.min(roleWeights[i], roleWeights[j]) ||
           Math.max(roleWeights[i], roleWeights[j])
         affinity[i][j] += exclusiveRolesCompatible(ids[i], ids[j], exclusive)
           ? roleWeight
@@ -588,7 +701,9 @@ function continuityColoring(
     }
   }
 
-  const score = (assignment: readonly number[]): { flow: number; affinity: number } => {
+  const score = (
+    assignment: readonly number[]
+  ): { flow: number; affinity: number } => {
     let flow = 0
     let roleAffinity = 0
     for (let i = 0; i < ids.length; i++) {
@@ -605,21 +720,28 @@ function continuityColoring(
   let bestScore = score(best)
   let evaluations = 0
   const assignment = new Array<number>(ids.length).fill(-1)
-  const members = Array.from({ length: baseline.slotCount }, () => [] as number[])
+  const members = Array.from(
+    { length: baseline.slotCount },
+    () => [] as number[]
+  )
 
   const search = (
     index: number,
     maxSlot: number,
     currentFlow: number,
-    currentAffinity: number,
+    currentAffinity: number
   ): void => {
     if (evaluations >= EXACT_PACKING_EVALUATION_MAX) return
     if (index === ids.length) {
       evaluations++
-      if (currentFlow > bestScore.flow ||
-          (currentFlow === bestScore.flow && currentAffinity > bestScore.affinity) ||
-          (currentFlow === bestScore.flow && currentAffinity === bestScore.affinity &&
-            lexicographicallyBefore(assignment, best))) {
+      if (
+        currentFlow > bestScore.flow ||
+        (currentFlow === bestScore.flow &&
+          currentAffinity > bestScore.affinity) ||
+        (currentFlow === bestScore.flow &&
+          currentAffinity === bestScore.affinity &&
+          lexicographicallyBefore(assignment, best))
+      ) {
         best = [...assignment]
         bestScore = { flow: currentFlow, affinity: currentAffinity }
       }
@@ -628,7 +750,11 @@ function continuityColoring(
 
     const lastCandidate = Math.min(maxSlot + 1, baseline.slotCount - 1)
     for (let slot = 0; slot <= lastCandidate; slot++) {
-      if (members[slot].some((other) => packingConflicts.conflicts(ids[index], ids[other]))) {
+      if (
+        members[slot].some((other) =>
+          packingConflicts.conflicts(ids[index], ids[other])
+        )
+      ) {
         continue
       }
       let addedFlow = 0
@@ -643,7 +769,7 @@ function continuityColoring(
         index + 1,
         Math.max(maxSlot, slot),
         currentFlow + addedFlow,
-        currentAffinity + addedAffinity,
+        currentAffinity + addedAffinity
       )
       members[slot].pop()
       assignment[index] = -1
@@ -663,9 +789,14 @@ export function packProcessSankeySlots(
   nodes: readonly ProcessSankeyNode[],
   edges: readonly ProcessSankeyEdge[],
   nodeData: Readonly<Record<string, ProcessSankeyNodeData>>,
-  laneLifetime: Readonly<Record<string, ProcessSankeyLaneLifetime>>,
+  laneLifetime: Readonly<Record<string, ProcessSankeyLaneLifetime>>
 ): { slots: ProcessSankeySlot[]; slotByNode: SlotByNode } {
-  const cacheKey = processSankeyPackingSignature(nodes, edges, nodeData, laneLifetime)
+  const cacheKey = processSankeyPackingSignature(
+    nodes,
+    edges,
+    nodeData,
+    laneLifetime
+  )
   const cached = lookupPackingCache(cacheKey)
   if (cached) {
     // Rehydrate peaks/ends against the live nodeData (cache stores membership).
@@ -674,22 +805,42 @@ export function packProcessSankeySlots(
 
   const windows: Record<string, PackingWindow> = {}
   for (const node of nodes) {
-    windows[node.id] = occupiedBandWindow(nodeData[node.id], laneLifetime[node.id])
+    windows[node.id] = occupiedBandWindow(
+      nodeData[node.id],
+      laneLifetime[node.id]
+    )
   }
 
   const ids = chronologicalIds(nodes, windows)
   const nodeById = new Map(nodes.map((node) => [node.id, node]))
-  const groupById = new Map(nodes.map((node) => [node.id, node.group || undefined]))
+  const groupById = new Map(
+    nodes.map((node) => [node.id, node.group || undefined])
+  )
   const exclusive = exclusivePartnerWeights(edges)
   const packingConflicts = buildPackingConflicts(
-    ids, windows, laneLifetime, edges, groupById, exclusive,
+    ids,
+    windows,
+    laneLifetime,
+    edges,
+    groupById,
+    exclusive
   )
   const baseline = chronologicalColoring(ids, packingConflicts, exclusive)
   const continuitySeed = {
     ...baseline,
-    assignment: improveLargeContinuityColoring(ids, packingConflicts, edges, baseline),
+    assignment: improveLargeContinuityColoring(
+      ids,
+      packingConflicts,
+      edges,
+      baseline
+    )
   }
-  const searchedAssignment = continuityColoring(ids, packingConflicts, edges, continuitySeed)
+  const searchedAssignment = continuityColoring(
+    ids,
+    packingConflicts,
+    edges,
+    continuitySeed
+  )
   // Semantic spill constraints make the chronological greedy bound larger
   // than the best exact coloring in some small graphs. The search can then
   // leave a color unused; compact labels before materializing slots so an
@@ -701,7 +852,7 @@ export function packProcessSankeySlots(
   })
   const slots: ProcessSankeySlot[] = Array.from(
     { length: denseSlot.size || (nodes.length > 0 ? 1 : 0) },
-    () => ({ occupants: [], peak: { topPeak: 0, botPeak: 0 } }),
+    () => ({ occupants: [], peak: { topPeak: 0, botPeak: 0 } })
   )
   const slotByNode: SlotByNode = {}
 
@@ -716,16 +867,19 @@ export function packProcessSankeySlots(
 
   // Invisible/orphan nodes do not consume row capacity. Preserve their stable
   // identity by attaching them to the first row, matching the old reuse path.
-  for (const node of [...nodes].sort((a, b) => compareProcessSankeyIds(a.id, b.id))) {
+  for (const node of [...nodes].sort((a, b) =>
+    compareProcessSankeyIds(a.id, b.id)
+  )) {
     if (slotByNode[node.id] != null) continue
     slots[0].occupants.push({ id: node.id, end: -Infinity })
     slotByNode[node.id] = 0
   }
 
   for (const slot of slots) {
-    slot.occupants.sort((a, b) =>
-      (windows[a.id].start ?? Infinity) - (windows[b.id].start ?? Infinity) ||
-      compareProcessSankeyIds(a.id, b.id),
+    slot.occupants.sort(
+      (a, b) =>
+        (windows[a.id].start ?? Infinity) - (windows[b.id].start ?? Infinity) ||
+        compareProcessSankeyIds(a.id, b.id)
     )
     for (const occupant of slot.occupants) {
       const data = nodeData[occupant.id]

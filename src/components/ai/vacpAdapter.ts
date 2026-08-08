@@ -1,15 +1,11 @@
 import { buildRuntimeActions } from "./vacpAdapterActions"
-import {
-  buildRuntimeModelBase,
-  clock,
-  createRefs,
-} from "./vacpAdapterModel"
+import { buildRuntimeModelBase, clock, createRefs } from "./vacpAdapterModel"
 import {
   diffStateSnapshots,
   jsonSafe,
   scopeCapabilitiesSnapshot,
   scopeStateSnapshot,
-  stateToken,
+  stateToken
 } from "./vacpAdapterRuntime"
 import { buildStateSnapshot } from "./vacpAdapterState"
 import type {
@@ -18,7 +14,7 @@ import type {
   RuntimeModel,
   SemioticVACPBridge,
   SemioticVACPBridgeInstallation,
-  SemioticVACPRefs,
+  SemioticVACPRefs
 } from "./vacpAdapterTypes"
 import {
   VACP_SCHEMA_VERSION,
@@ -28,7 +24,7 @@ import {
   type VacpCapabilitiesSnapshot,
   type VacpStateRequest,
   type VacpStateSnapshot,
-  type VacpStateUpdate,
+  type VacpStateUpdate
 } from "./vacpTypes"
 
 export {
@@ -48,7 +44,7 @@ export {
   type SemioticVACPRefs,
   type SemioticVACPSelectionActions,
   type SemioticVACPSelectionBinding,
-  type SemioticVACPSelectionMode,
+  type SemioticVACPSelectionMode
 } from "./vacpAdapterTypes"
 
 function runtimeModel(
@@ -58,7 +54,7 @@ function runtimeModel(
   const base = buildRuntimeModelBase(options, refs)
   return {
     ...base,
-    actions: buildRuntimeActions(base, options, refs),
+    actions: buildRuntimeActions(base, options, refs)
   }
 }
 
@@ -100,8 +96,8 @@ export function createSemioticVACPBridge(
         version: VACP_SCHEMA_VERSION,
         nodes: model.nodes,
         edges: model.edges,
-        actions: model.actions.map((action) => action.descriptor),
-      },
+        actions: model.actions.map((action) => action.descriptor)
+      }
     }
     return request ? scopeCapabilitiesSnapshot(snapshot, request) : snapshot
   }
@@ -122,11 +118,8 @@ export function createSemioticVACPBridge(
       request
     )
     const token = stateToken(scopedCurrent)
-    const baseline = request.since
-      ? stateCache.get(request.since)
-      : undefined
-    const useDelta =
-      request.mode !== "full" && !!request.since && !!baseline
+    const baseline = request.since ? stateCache.get(request.since) : undefined
+    const useDelta = request.mode !== "full" && !!request.since && !!baseline
 
     let update: VacpStateUpdate
     if (useDelta) {
@@ -141,7 +134,7 @@ export function createSemioticVACPBridge(
         token,
         baseToken: request.since as string,
         ...(scopedRefs ? { scope: { refs: scopedRefs } } : {}),
-        delta: diffStateSnapshots(scopedBaseline, scopedCurrent),
+        delta: diffStateSnapshots(scopedBaseline, scopedCurrent)
       }
     } else {
       update = {
@@ -150,7 +143,7 @@ export function createSemioticVACPBridge(
         mode: "full",
         token,
         ...(scopedRefs ? { scope: { refs: scopedRefs } } : {}),
-        snapshot: scopedCurrent,
+        snapshot: scopedCurrent
       }
     }
     cacheSnapshot(token, current)
@@ -158,8 +151,7 @@ export function createSemioticVACPBridge(
   }
 
   const execute = async (call: VacpActionCall): Promise<VacpActionResult> => {
-    const callId =
-      call && typeof call.callId === "string" ? call.callId : ""
+    const callId = call && typeof call.callId === "string" ? call.callId : ""
     try {
       if (!call || typeof call.name !== "string" || !call.name.trim()) {
         throw new Error("VACP action call requires a non-empty name.")
@@ -178,9 +170,9 @@ export function createSemioticVACPBridge(
             details: {
               available: model.actions.map(
                 (candidate) => candidate.descriptor.name
-              ),
-            },
-          },
+              )
+            }
+          }
         }
       }
       const result = await action.execute(call.params)
@@ -188,7 +180,7 @@ export function createSemioticVACPBridge(
       return {
         callId,
         ok: true,
-        ...(safeResult !== undefined ? { result: safeResult } : {}),
+        ...(safeResult !== undefined ? { result: safeResult } : {})
       }
     } catch (error) {
       return {
@@ -196,8 +188,8 @@ export function createSemioticVACPBridge(
         ok: false,
         error: {
           message:
-            error instanceof Error ? error.message : "VACP action failed.",
-        },
+            error instanceof Error ? error.message : "VACP action failed."
+        }
       }
     }
   }
@@ -207,7 +199,7 @@ export function createSemioticVACPBridge(
     refs,
     getCapabilities,
     getState,
-    execute,
+    execute
   }
 }
 
@@ -230,9 +222,8 @@ export function installSemioticVACPBridge(
       installed: false,
       globalKey,
       bridge,
-      reason:
-        `Refused to install "${globalKey}" without a browser window or an explicit target.`,
-      cleanup: () => false,
+      reason: `Refused to install "${globalKey}" without a browser window or an explicit target.`,
+      cleanup: () => false
     }
   }
   if (
@@ -245,7 +236,7 @@ export function installSemioticVACPBridge(
       globalKey,
       bridge,
       reason: `Refused unsafe global key "${globalKey}".`,
-      cleanup: () => false,
+      cleanup: () => false
     }
   }
   const existing = target[globalKey]
@@ -255,7 +246,7 @@ export function installSemioticVACPBridge(
       globalKey,
       bridge,
       reason: `Refused to replace existing global "${globalKey}".`,
-      cleanup: () => false,
+      cleanup: () => false
     }
   }
 
@@ -270,7 +261,7 @@ export function installSemioticVACPBridge(
         error instanceof Error
           ? `Could not install "${globalKey}": ${error.message}`
           : `Could not install "${globalKey}".`,
-      cleanup: () => false,
+      cleanup: () => false
     }
   }
   return {
@@ -284,6 +275,6 @@ export function installSemioticVACPBridge(
       } catch {
         return false
       }
-    },
+    }
   }
 }

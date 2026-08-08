@@ -20,7 +20,8 @@ export function createPhysicsPipelineControls(
     restore: (snapshot) => store.restore(snapshot),
     resume: () => store.setPaused(false),
     settle: (maxSteps) => store.settle(maxSteps),
-    settleWithObservations: (maxSteps) => store.settleWithObservations(maxSteps),
+    settleWithObservations: (maxSteps) =>
+      store.settleWithObservations(maxSteps),
     snapshot: () => store.snapshot(),
     sedimentHeightfield: (options) => store.sedimentHeightfield(options),
     sedimentTotals: () => store.sedimentTotals(),

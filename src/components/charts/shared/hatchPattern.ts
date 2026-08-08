@@ -41,7 +41,7 @@ function hatchFillDescriptor(o: Required<HatchPatternOptions>): HatchFill {
     stroke: o.stroke,
     lineWidth: o.lineWidth,
     spacing: o.spacing,
-    angle: o.angle,
+    angle: o.angle
   }
 }
 
@@ -79,7 +79,7 @@ export function createHatchPattern(
     stroke = "#000",
     lineWidth = 1.5,
     spacing = 6,
-    angle = 45,
+    angle = 45
   } = options
   const resolved = { background, stroke, lineWidth, spacing, angle }
 

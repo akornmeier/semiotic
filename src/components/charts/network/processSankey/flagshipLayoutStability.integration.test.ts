@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest"
 import {
   computeProcessSankeyLayout,
   type ProcessSankeyEdge,
-  type ProcessSankeyNode,
+  type ProcessSankeyNode
 } from "./algorithm"
 // @ts-expect-error -- This authored docs fixture is JavaScript; its layout shape is asserted below.
 import * as germanyFixture from "../../../../../docs/src/pages/examples/data/germanyStillBecoming.js"
@@ -11,15 +11,12 @@ import * as goodEarthFixture from "../../../../../docs/src/pages/examples/data/g
 // @ts-expect-error -- This authored docs fixture is JavaScript; its layout shape is asserted below.
 import * as apolloFixture from "../../../../../docs/src/pages/examples/data/apolloLunarChoreography.js"
 
-const {
-  GERMANY_DOMAIN,
-  GERMANY_PROCESS_EDGES,
-  GERMANY_PROCESS_NODES,
-} = germanyFixture
+const { GERMANY_DOMAIN, GERMANY_PROCESS_EDGES, GERMANY_PROCESS_NODES } =
+  germanyFixture
 const {
   GOOD_EARTH_DOMAIN,
   GOOD_EARTH_PROCESS_EDGES,
-  GOOD_EARTH_PROCESS_NODES,
+  GOOD_EARTH_PROCESS_NODES
 } = goodEarthFixture
 const { processDataForFocus } = apolloFixture
 
@@ -36,29 +33,33 @@ const historyRiverOptions = {
   laneOrder: "crossing-min+inside-out" as const,
   lanePlacement: "hug" as const,
   ribbonLane: "both" as const,
-  lifetimeMode: "full" as const,
+  lifetimeMode: "full" as const
 }
 
-function slotMembers(layout: ReturnType<typeof computeProcessSankeyLayout>): string[][] {
-  return layout.slots.map((slot) => slot.occupants
-    .map((occupant) => occupant.id)
-    .sort())
+function slotMembers(
+  layout: ReturnType<typeof computeProcessSankeyLayout>
+): string[][] {
+  return layout.slots.map((slot) =>
+    slot.occupants.map((occupant) => occupant.id).sort()
+  )
 }
 
 describe("flagship ProcessSankey layout stability", () => {
   it("preserves Germany's established sixteen-row history river", () => {
     const domain = GERMANY_DOMAIN as [number, number]
     const layout = computeProcessSankeyLayout(
-      (GERMANY_PROCESS_NODES as ProcessSankeyNode[]).map((node) => ({ ...node })),
+      (GERMANY_PROCESS_NODES as ProcessSankeyNode[]).map((node) => ({
+        ...node
+      })),
       (GERMANY_PROCESS_EDGES as GermanyEdge[]).map((edge) => ({
         ...edge,
-        value: edge.balanced_pct_DE,
+        value: edge.balanced_pct_DE
       })),
       {
         ...historyRiverOptions,
         plotH: 864,
-        domain: [...domain],
-      },
+        domain: [...domain]
+      }
     )
 
     const rowRepresentatives = [
@@ -77,40 +78,50 @@ describe("flagship ProcessSankey layout stability", () => {
       "S02_WELF_WESTPHALIA",
       "S02_WETTIN_LANDS",
       "S02_WUERTTEMBERG_SWABIA",
-      "S03_WUERTTEMBERG_SWABIA",
+      "S03_WUERTTEMBERG_SWABIA"
     ]
     expect(layout.slots).toHaveLength(rowRepresentatives.length)
     expect(rowRepresentatives.map((id) => layout.slotByNode[id])).toEqual(
-      rowRepresentatives.map((_, index) => index),
+      rowRepresentatives.map((_, index) => index)
     )
 
     // Protect the central constitutional spine and the eastern postwar spine,
     // whose long straight continuities define the example's visual argument.
-    expect(new Set([
-      "S05_NORTH_GERMAN_CONFED",
-      "S06_GERMAN_EMPIRE",
-      "S07_WEIMAR_GERMANY",
-      "S08_WESTERN_ZONES",
-      "S11_GERMANY",
-    ].map((id) => layout.slotByNode[id])).size).toBe(1)
-    expect(new Set([
-      "S08_SOVIET_ZONE",
-      "S09_GDR",
-      "S10_BRANDENBURG",
-    ].map((id) => layout.slotByNode[id])).size).toBe(1)
+    expect(
+      new Set(
+        [
+          "S05_NORTH_GERMAN_CONFED",
+          "S06_GERMAN_EMPIRE",
+          "S07_WEIMAR_GERMANY",
+          "S08_WESTERN_ZONES",
+          "S11_GERMANY"
+        ].map((id) => layout.slotByNode[id])
+      ).size
+    ).toBe(1)
+    expect(
+      new Set(
+        ["S08_SOVIET_ZONE", "S09_GDR", "S10_BRANDENBURG"].map(
+          (id) => layout.slotByNode[id]
+        )
+      ).size
+    ).toBe(1)
   })
 
   it("preserves Good Earth's five authored causal rows", () => {
     const domain = GOOD_EARTH_DOMAIN as [number, number]
     const layout = computeProcessSankeyLayout(
-      (GOOD_EARTH_PROCESS_NODES as ProcessSankeyNode[]).map((node) => ({ ...node })),
-      (GOOD_EARTH_PROCESS_EDGES as ProcessSankeyEdge[]).map((edge) => ({ ...edge })),
+      (GOOD_EARTH_PROCESS_NODES as ProcessSankeyNode[]).map((node) => ({
+        ...node
+      })),
+      (GOOD_EARTH_PROCESS_EDGES as ProcessSankeyEdge[]).map((edge) => ({
+        ...edge
+      })),
       {
         ...historyRiverOptions,
         plotH: 1004,
         domain: [...domain],
-        nodeSizing: "max",
-      },
+        nodeSizing: "max"
+      }
     )
 
     expect(slotMembers(layout)).toEqual([
@@ -121,28 +132,30 @@ describe("flagship ProcessSankey layout stability", () => {
         "defensive_stability",
         "growth_bargain",
         "job_mismatch",
-        "private_retreat",
+        "private_retreat"
       ],
       [
         "delayed_family",
         "involution",
         "lying_flat",
         "overwork_norm",
-        "scarcity_memory",
+        "scarcity_memory"
       ],
       [
         "confidence_loss",
         "consumption_success",
         "precaution",
         "status_competition",
-        "weak_consumption",
+        "weak_consumption"
       ],
-      ["affordability", "housing_machine", "property_security"],
+      ["affordability", "housing_machine", "property_security"]
     ])
   })
 
   it("preserves Apollo's four flight-plan rows", () => {
-    const processData = (processDataForFocus as (focus: string) => ProcessFixture)("all")
+    const processData = (
+      processDataForFocus as (focus: string) => ProcessFixture
+    )("all")
     const layout = computeProcessSankeyLayout(
       processData.nodes.map((node) => ({ ...node })),
       processData.edges.map((edge) => ({ ...edge })),
@@ -151,15 +164,15 @@ describe("flagship ProcessSankey layout stability", () => {
         plotH: 476,
         lifetimeMode: "half",
         domain: [...processData.domain],
-        maxValueScale: 4.8,
-      },
+        maxValueScale: 4.8
+      }
     )
 
     expect(slotMembers(layout)).toEqual([
       ["LIFEBOAT", "RECOVERY"],
       ["LOW PASS"],
       ["LAUNCH", "LUNAR ORBIT"],
-      ["SURFACE"],
+      ["SURFACE"]
     ])
     expect(layout.layoutQuality.crossings).toBe(0)
   })

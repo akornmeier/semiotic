@@ -123,9 +123,10 @@ export function renderPhysicsSettledSVG(
       <g id={`${prefix}-data-area`}>
         {scene.sceneNodes.map((node, index) => {
           const body = scene.bodies[index]
-          const custom = body && renderBodySVG
-            ? renderBodySVG(body, node.style ?? {}, index, prefix)
-            : undefined
+          const custom =
+            body && renderBodySVG
+              ? renderBodySVG(body, node.style ?? {}, index, prefix)
+              : undefined
           return custom ?? xySceneNodeToSVG(node, index, prefix)
         })}
       </g>

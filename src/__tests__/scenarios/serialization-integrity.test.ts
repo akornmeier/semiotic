@@ -11,7 +11,7 @@ import {
   fromConfig,
   toURL,
   fromURL,
-  configToJSX,
+  configToJSX
 } from "../../components/export/chartConfig"
 import type { Datum } from "../../components/charts/shared/datumTypes"
 
@@ -24,7 +24,7 @@ describe("Serialization Round-Trip Integrity", () => {
       data: [
         { time: 0, value: 10, series: "A" },
         { time: 1, value: 20, series: "A" },
-        { time: 2, value: 15, series: "B" },
+        { time: 2, value: 15, series: "B" }
       ],
       xAccessor: "time",
       yAccessor: "value",
@@ -36,7 +36,7 @@ describe("Serialization Round-Trip Integrity", () => {
       pointRadius: 5,
       width: 800,
       height: 500,
-      showGrid: true,
+      showGrid: true
     }
 
     const config = toConfig("LineChart", originalProps)
@@ -59,12 +59,15 @@ describe("Serialization Round-Trip Integrity", () => {
   // 2. BarChart with nested margin object
   it("BarChart with margin object preserves nested structure", () => {
     const originalProps = {
-      data: [{ cat: "Q1", val: 100 }, { cat: "Q2", val: 200 }],
+      data: [
+        { cat: "Q1", val: 100 },
+        { cat: "Q2", val: 200 }
+      ],
       categoryAccessor: "cat",
       valueAccessor: "val",
       orientation: "horizontal",
       colorBy: "cat",
-      margin: { top: 20, right: 30, bottom: 40, left: 80 },
+      margin: { top: 20, right: 30, bottom: 40, left: 80 }
     }
 
     const config = toConfig("BarChart", originalProps)
@@ -80,15 +83,15 @@ describe("Serialization Round-Trip Integrity", () => {
       nodes: [
         { id: "alice", group: "eng" },
         { id: "bob", group: "eng" },
-        { id: "carol", group: "design" },
+        { id: "carol", group: "design" }
       ],
       edges: [
         { source: "alice", target: "bob", weight: 5 },
-        { source: "bob", target: "carol", weight: 3 },
+        { source: "bob", target: "carol", weight: 3 }
       ],
       colorBy: "group",
       nodeSize: 10,
-      showLabels: true,
+      showLabels: true
     }
 
     const config = toConfig("ForceDirectedGraph", originalProps)
@@ -97,18 +100,25 @@ describe("Serialization Round-Trip Integrity", () => {
     expect(componentName).toBe("ForceDirectedGraph")
     expect(props.nodes).toHaveLength(3)
     expect(props.edges).toHaveLength(2)
-    expect(props.edges[0]).toEqual({ source: "alice", target: "bob", weight: 5 })
+    expect(props.edges[0]).toEqual({
+      source: "alice",
+      target: "bob",
+      weight: 5
+    })
     expect(props.colorBy).toBe("group")
   })
 
   // 4. Idempotency: toConfig → fromConfig → toConfig produces identical JSON
   it("toConfig → fromConfig → toConfig is idempotent", () => {
     const props = {
-      data: [{ x: 1, y: 2 }, { x: 3, y: 4 }],
+      data: [
+        { x: 1, y: 2 },
+        { x: 3, y: 4 }
+      ],
       xAccessor: "x",
       yAccessor: "y",
       width: 600,
-      showGrid: false,
+      showGrid: false
     }
 
     const config1 = toConfig("Scatterplot", props)
@@ -125,17 +135,17 @@ describe("Serialization Round-Trip Integrity", () => {
     const props = {
       data: [
         { name: "Données & résumé", value: 42 },
-        { name: "Price <$100>", value: 99 },
+        { name: "Price <$100>", value: 99 }
       ],
       xAccessor: "name",
       yAccessor: "value",
-      title: "Chart: Q1 2024 — Summary",
+      title: "Chart: Q1 2024 — Summary"
     }
 
     const config = toConfig("BarChart", {
       ...props,
       categoryAccessor: "name",
-      valueAccessor: "value",
+      valueAccessor: "value"
     })
     const url = toURL(config)
     const decoded = fromURL(url)
@@ -149,14 +159,14 @@ describe("Serialization Round-Trip Integrity", () => {
     const data = Array.from({ length: 100 }, (_, i) => ({
       x: i,
       y: Math.sin(i / 10) * 100,
-      category: i % 3 === 0 ? "A" : i % 3 === 1 ? "B" : "C",
+      category: i % 3 === 0 ? "A" : i % 3 === 1 ? "B" : "C"
     }))
 
     const config = toConfig("Scatterplot", {
       data,
       xAccessor: "x",
       yAccessor: "y",
-      colorBy: "category",
+      colorBy: "category"
     })
 
     const url = toURL(config)
@@ -180,7 +190,7 @@ describe("configToJSX Integrity", () => {
       lineWidth: 2,
       curve: "monotoneX",
       width: 800,
-      margin: { top: 10, right: 20, bottom: 30, left: 40 },
+      margin: { top: 10, right: 20, bottom: 30, left: 40 }
     })
 
     const jsx = configToJSX(config)
@@ -213,7 +223,7 @@ describe("configToJSX Integrity", () => {
     const config = toConfig("BarChart", {
       data: [{ cat: "A", val: 10 }],
       categoryAccessor: "cat",
-      valueAccessor: "val",
+      valueAccessor: "val"
     })
 
     const jsx = configToJSX(config)
@@ -229,7 +239,7 @@ describe("Serialization Safety", () => {
       data: [{ x: 1, y: 2 }],
       xAccessor: (d: Datum) => d.x,
       yAccessor: "y",
-      customHoverBehavior: () => {},
+      customHoverBehavior: () => {}
     })
 
     expect(config.props.xAccessor).toBeUndefined()
@@ -240,8 +250,11 @@ describe("Serialization Safety", () => {
   // 10. Deep clone prevents mutation leakage
   it("mutating fromConfig output does not affect original config", () => {
     const config = toConfig("LineChart", {
-      data: [{ x: 1, y: 2 }, { x: 3, y: 4 }],
-      xAccessor: "x",
+      data: [
+        { x: 1, y: 2 },
+        { x: 3, y: 4 }
+      ],
+      xAccessor: "x"
     })
 
     const { props } = fromConfig(config)

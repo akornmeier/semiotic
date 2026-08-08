@@ -1,4 +1,9 @@
-import type { OrdinalSceneNode, OrdinalScales, OrdinalLayout, BoxplotSceneNode } from "../ordinalTypes"
+import type {
+  OrdinalSceneNode,
+  OrdinalScales,
+  OrdinalLayout,
+  BoxplotSceneNode
+} from "../ordinalTypes"
 import { resolveCSSColor } from "./resolveCSSColor"
 import { resolveCanvasFill } from "./canvasRenderHelpers"
 
@@ -8,23 +13,30 @@ export const boxplotCanvasRenderer = (
   _scales: OrdinalScales,
   _layout: OrdinalLayout
 ): void => {
-  const boxNodes = nodes.filter((n): n is BoxplotSceneNode => n.type === "boxplot")
+  const boxNodes = nodes.filter(
+    (n): n is BoxplotSceneNode => n.type === "boxplot"
+  )
 
   for (const node of boxNodes) {
     const halfWidth = node.columnWidth / 2
     const isVert = node.projection === "vertical"
 
     // Theme fallbacks resolved once per node, hex literal trails the CSS-var fallback.
-    const themePrimary = resolveCSSColor(ctx, "var(--semiotic-primary, #007bff)")!
+    const themePrimary = resolveCSSColor(
+      ctx,
+      "var(--semiotic-primary, #007bff)"
+    )!
     const themeText = resolveCSSColor(ctx, "var(--semiotic-text, #333)")!
 
     // Preserve non-string fills (CanvasPattern/CanvasGradient) unchanged — only
     // string fills go through CSS-var resolution.
-    const fillColor: string | CanvasPattern | CanvasGradient = resolveCanvasFill(ctx, node.style.fill, themePrimary)
+    const fillColor: string | CanvasPattern | CanvasGradient =
+      resolveCanvasFill(ctx, node.style.fill, themePrimary)
     const userStroke = node.style.stroke
-    const strokeColor = typeof userStroke === "string"
-      ? (resolveCSSColor(ctx, userStroke) || userStroke)
-      : themeText
+    const strokeColor =
+      typeof userStroke === "string"
+        ? resolveCSSColor(ctx, userStroke) || userStroke
+        : themeText
     const lineWidth = node.style.strokeWidth || 1
     const opacity = node.style.fillOpacity ?? node.style.opacity ?? 0.6
 

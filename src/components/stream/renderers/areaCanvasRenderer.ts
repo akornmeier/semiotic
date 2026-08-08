@@ -6,7 +6,7 @@ import { area as d3Area, line as d3Line } from "d3-shape"
 import {
   buildLinearFillGradient,
   resolveCanvasFill,
-  resolveCurveFactory,
+  resolveCurveFactory
 } from "./canvasRenderHelpers"
 import { buildThresholdLineSegments } from "./thresholdLineSegments"
 
@@ -18,16 +18,19 @@ import { buildThresholdLineSegments } from "./thresholdLineSegments"
  */
 
 /** Trace the closed area path (top forward + bottom backward) onto the current context. */
-function traceAreaPath(ctx: CanvasRenderingContext2D, node: AreaSceneNode): void {
+function traceAreaPath(
+  ctx: CanvasRenderingContext2D,
+  node: AreaSceneNode
+): void {
   const curveFactory = resolveCurveFactory(node.curve)
 
   if (curveFactory && node.topPath.length >= 2 && node.bottomPath.length >= 2) {
     // Use d3-shape area generator for curved interpolation.
     // Pass topPath as data; derive bottom y via index into bottomPath.
     const areaGenerator = d3Area<[number, number]>()
-      .x(d => d[0])
+      .x((d) => d[0])
       .y0((_d, i) => node.bottomPath[i][1])
-      .y1(d => d[1])
+      .y1((d) => d[1])
       .curve(curveFactory)
       .context(ctx)
 
@@ -48,13 +51,16 @@ function traceAreaPath(ctx: CanvasRenderingContext2D, node: AreaSceneNode): void
 }
 
 /** Trace only the area's top edge, using the same curve as its fill. */
-function traceAreaTopPath(ctx: CanvasRenderingContext2D, node: AreaSceneNode): void {
+function traceAreaTopPath(
+  ctx: CanvasRenderingContext2D,
+  node: AreaSceneNode
+): void {
   const curveFactory = resolveCurveFactory(node.curve)
   ctx.beginPath()
   if (curveFactory) {
     const lineGenerator = d3Line<[number, number]>()
-      .x(d => d[0])
-      .y(d => d[1])
+      .x((d) => d[0])
+      .y((d) => d[1])
       .curve(curveFactory)
       .context(ctx)
     lineGenerator(node.topPath)
@@ -66,7 +72,12 @@ function traceAreaTopPath(ctx: CanvasRenderingContext2D, node: AreaSceneNode): v
   }
 }
 
-export const areaCanvasRenderer: StreamRendererFn = (ctx, nodes, scales, layout) => {
+export const areaCanvasRenderer: StreamRendererFn = (
+  ctx,
+  nodes,
+  scales,
+  layout
+) => {
   const areaNodes = nodes.filter((n): n is AreaSceneNode => n.type === "area")
 
   for (const node of areaNodes) {
@@ -80,7 +91,12 @@ export const areaCanvasRenderer: StreamRendererFn = (ctx, nodes, scales, layout)
     if (node.clipRect) {
       ctx.save()
       ctx.beginPath()
-      ctx.rect(node.clipRect.x, node.clipRect.y, node.clipRect.width, node.clipRect.height)
+      ctx.rect(
+        node.clipRect.x,
+        node.clipRect.y,
+        node.clipRect.width,
+        node.clipRect.height
+      )
       ctx.clip()
       savedForClip = true
     }
@@ -98,19 +114,25 @@ export const areaCanvasRenderer: StreamRendererFn = (ctx, nodes, scales, layout)
     const fillColor = resolveCanvasFill(ctx, node.style.fill, "#4e79a7")
     const decayOpacities = node._decayOpacities
     const hasThresholds = Boolean(
-      node.colorThresholds?.length
-      && node.rawValues
-      && node.rawValues.length === node.topPath.length
+      node.colorThresholds?.length &&
+      node.rawValues &&
+      node.rawValues.length === node.topPath.length
     )
     const hasStrokeColorBands = Boolean(node.strokeColorBands?.length)
 
     // Decay path: render area as vertical strips with per-strip opacity
-    if (decayOpacities && decayOpacities.length === node.topPath.length && !hasThresholds && !hasStrokeColorBands) {
+    if (
+      decayOpacities &&
+      decayOpacities.length === node.topPath.length &&
+      !hasThresholds &&
+      !hasStrokeColorBands
+    ) {
       const baseFillOpacity = node.style.fillOpacity ?? 0.7
       ctx.fillStyle = fillColor
 
       for (let i = 0; i < node.topPath.length - 1; i++) {
-        const stripAlpha = (decayOpacities[i] + decayOpacities[i + 1]) * 0.5 * baseFillOpacity
+        const stripAlpha =
+          (decayOpacities[i] + decayOpacities[i + 1]) * 0.5 * baseFillOpacity
         ctx.globalAlpha = stripAlpha
         ctx.beginPath()
         ctx.moveTo(node.topPath[i][0], node.topPath[i][1])
@@ -123,7 +145,8 @@ export const areaCanvasRenderer: StreamRendererFn = (ctx, nodes, scales, layout)
 
       // Stroke on top with per-segment decay
       if (node.style.stroke && node.style.stroke !== "none") {
-        ctx.strokeStyle = resolveCSSColor(ctx, node.style.stroke) || node.style.stroke
+        ctx.strokeStyle =
+          resolveCSSColor(ctx, node.style.stroke) || node.style.stroke
         ctx.lineWidth = node.style.strokeWidth || 2
         ctx.setLineDash([])
         for (let i = 0; i < node.topPath.length - 1; i++) {
@@ -150,11 +173,23 @@ export const areaCanvasRenderer: StreamRendererFn = (ctx, nodes, scales, layout)
 
     if (useGradient && node.fillGradient) {
       let topY = Infinity
-      for (const p of node.topPath) { if (p[1] < topY) topY = p[1] }
+      for (const p of node.topPath) {
+        if (p[1] < topY) topY = p[1]
+      }
       let bottomY = -Infinity
-      for (const p of node.bottomPath) { if (p[1] > bottomY) bottomY = p[1] }
+      for (const p of node.bottomPath) {
+        if (p[1] > bottomY) bottomY = p[1]
+      }
       const baseFill = typeof fillColor === "string" ? fillColor : "#4e79a7"
-      const grad = buildLinearFillGradient(ctx, node.fillGradient, baseFill, 0, topY, 0, bottomY)
+      const grad = buildLinearFillGradient(
+        ctx,
+        node.fillGradient,
+        baseFill,
+        0,
+        topY,
+        0,
+        bottomY
+      )
       if (grad) ctx.fillStyle = grad
       else ctx.fillStyle = fillColor
       ctx.globalAlpha = nodeOpacity
@@ -174,16 +209,23 @@ export const areaCanvasRenderer: StreamRendererFn = (ctx, nodes, scales, layout)
     // Stroke on top
     if (node.style.stroke && node.style.stroke !== "none") {
       ctx.globalAlpha = nodeOpacity
-      const baseStroke = resolveCSSColor(ctx, node.style.stroke) || node.style.stroke
-      const strokeGrad = !hasThresholds && !hasStrokeColorBands && node.strokeGradient && node.topPath.length >= 2
-        ? buildLinearFillGradient(
-            ctx,
-            node.strokeGradient,
-            baseStroke,
-            node.topPath[0][0], 0,
-            node.topPath[node.topPath.length - 1][0], 0,
-          )
-        : null
+      const baseStroke =
+        resolveCSSColor(ctx, node.style.stroke) || node.style.stroke
+      const strokeGrad =
+        !hasThresholds &&
+        !hasStrokeColorBands &&
+        node.strokeGradient &&
+        node.topPath.length >= 2
+          ? buildLinearFillGradient(
+              ctx,
+              node.strokeGradient,
+              baseStroke,
+              node.topPath[0][0],
+              0,
+              node.topPath[node.topPath.length - 1][0],
+              0
+            )
+          : null
       ctx.lineWidth = node.style.strokeWidth || 2
       ctx.setLineDash([])
 
@@ -202,7 +244,7 @@ export const areaCanvasRenderer: StreamRendererFn = (ctx, nodes, scales, layout)
             minX - clipPadding,
             band.y,
             maxX - minX + clipPadding * 2,
-            band.height,
+            band.height
           )
           ctx.clip()
           const bandColor = band.color ?? baseStroke
@@ -216,7 +258,7 @@ export const areaCanvasRenderer: StreamRendererFn = (ctx, nodes, scales, layout)
           node.topPath,
           node.rawValues!,
           node.colorThresholds!,
-          baseStroke,
+          baseStroke
         )
         for (const segment of segments) {
           ctx.beginPath()

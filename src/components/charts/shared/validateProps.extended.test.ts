@@ -23,30 +23,30 @@ describe("validateProps — required props", () => {
 
   it("reports error when StackedBarChart is missing stackBy", () => {
     const result = validateProps("StackedBarChart", {
-      data: [{ category: "A", value: 10 }],
+      data: [{ category: "A", value: 10 }]
     })
     expect(result.valid).toBe(false)
-    expect(
-      result.errors.some((e) => e.includes('"stackBy" is required'))
-    ).toBe(true)
+    expect(result.errors.some((e) => e.includes('"stackBy" is required'))).toBe(
+      true
+    )
   })
 
   it("reports error when GroupedBarChart is missing groupBy", () => {
     const result = validateProps("GroupedBarChart", {
-      data: [{ category: "A", value: 10 }],
+      data: [{ category: "A", value: 10 }]
     })
     expect(result.valid).toBe(false)
-    expect(
-      result.errors.some((e) => e.includes('"groupBy" is required'))
-    ).toBe(true)
+    expect(result.errors.some((e) => e.includes('"groupBy" is required'))).toBe(
+      true
+    )
   })
 
   it("reports error when RealtimeHistogram is missing binSize", () => {
     const result = validateProps("RealtimeHistogram", {})
     expect(result.valid).toBe(false)
-    expect(
-      result.errors.some((e) => e.includes('"binSize" is required'))
-    ).toBe(true)
+    expect(result.errors.some((e) => e.includes('"binSize" is required'))).toBe(
+      true
+    )
   })
 
   it("validates GaugeChart with value-only props", () => {
@@ -71,7 +71,7 @@ describe("validateProps — network component validation", () => {
   it("validates ForceDirectedGraph with valid data passes", () => {
     const result = validateProps("ForceDirectedGraph", {
       nodes: [{ id: "A" }, { id: "B" }],
-      edges: [{ source: "A", target: "B" }],
+      edges: [{ source: "A", target: "B" }]
     })
     expect(result.valid).toBe(true)
     expect(result.errors).toHaveLength(0)
@@ -84,7 +84,7 @@ describe("validateProps — network component validation", () => {
       nodeIdAccessor: "nodeKey",
       nodeStroke: "white",
       nodeStrokeWidth: 2,
-      layoutLoadingContent: false,
+      layoutLoadingContent: false
     })
     expect(result.valid).toBe(true)
     expect(result.errors).toHaveLength(0)
@@ -94,22 +94,22 @@ describe("validateProps — network component validation", () => {
     const result = validateProps("ForceDirectedGraph", {
       nodes: [{ id: "A" }, { id: "B" }],
       edges: [{ source: "A", target: "B" }],
-      nodeIdAccessor: "nodeKey",
+      nodeIdAccessor: "nodeKey"
     })
     expect(result.valid).toBe(false)
     expect(result.errors).toContainEqual(
-      expect.stringContaining('nodeIdAccessor "nodeKey" not found in node data'),
+      expect.stringContaining('nodeIdAccessor "nodeKey" not found in node data')
     )
   })
 
   it("validates ForceDirectedGraph's default node id accessor against nodes", () => {
     const result = validateProps("ForceDirectedGraph", {
       nodes: [{ nodeKey: "A" }, { nodeKey: "B" }],
-      edges: [{ source: "A", target: "B" }],
+      edges: [{ source: "A", target: "B" }]
     })
     expect(result.valid).toBe(false)
     expect(result.errors).toContainEqual(
-      expect.stringContaining('nodeIdAccessor "id" not found in node data'),
+      expect.stringContaining('nodeIdAccessor "id" not found in node data')
     )
   })
 
@@ -137,7 +137,7 @@ describe("validateProps — network component validation", () => {
   it("reports network data error for empty edges array", () => {
     const result = validateProps("ForceDirectedGraph", {
       nodes: [{ id: "A" }],
-      edges: [],
+      edges: []
     })
     expect(result.valid).toBe(false)
     expect(result.errors.some((e) => e.toLowerCase().includes("edges"))).toBe(
@@ -148,7 +148,7 @@ describe("validateProps — network component validation", () => {
   it("validates SankeyDiagram nodeAlign enum", () => {
     const result = validateProps("SankeyDiagram", {
       edges: [{ source: "A", target: "B", value: 10 }],
-      nodeAlign: "invalid",
+      nodeAlign: "invalid"
     })
     expect(result.valid).toBe(false)
     expect(
@@ -162,7 +162,7 @@ describe("validateProps — network component validation", () => {
     for (const align of ["justify", "left", "right", "center"]) {
       const result = validateProps("SankeyDiagram", {
         edges: [{ source: "A", target: "B", value: 10 }],
-        nodeAlign: align,
+        nodeAlign: align
       })
       const alignError = result.errors.find((e) => e.includes("nodeAlign"))
       expect(alignError).toBeUndefined()
@@ -178,25 +178,35 @@ describe("validateProps — ordinal component validation", () => {
       valueAccessor: "revenue",
       title: "Quarterly revenue",
       description: "Bar chart comparing quarterly revenue.",
-      summary: "Q1 revenue was 12. Use arrow keys to move between bars.",
+      summary: "Q1 revenue was 12. Use arrow keys to move between bars."
     })
-    expect(canonical.errors).not.toContainEqual(expect.stringContaining('Unknown prop "title"'))
-    expect(canonical.errors).not.toContainEqual(expect.stringContaining('Unknown prop "description"'))
-    expect(canonical.errors).not.toContainEqual(expect.stringContaining('Unknown prop "summary"'))
+    expect(canonical.errors).not.toContainEqual(
+      expect.stringContaining('Unknown prop "title"')
+    )
+    expect(canonical.errors).not.toContainEqual(
+      expect.stringContaining('Unknown prop "description"')
+    )
+    expect(canonical.errors).not.toContainEqual(
+      expect.stringContaining('Unknown prop "summary"')
+    )
 
     const legacy = validateProps("BarChart", {
       data: [{ quarter: "Q1", revenue: 12 }],
       oAccessor: "quarter",
-      rAccessor: "revenue",
+      rAccessor: "revenue"
     })
-    expect(legacy.errors).toContainEqual(expect.stringContaining('Unknown prop "oAccessor"'))
-    expect(legacy.errors).toContainEqual(expect.stringContaining('Unknown prop "rAccessor"'))
+    expect(legacy.errors).toContainEqual(
+      expect.stringContaining('Unknown prop "oAccessor"')
+    )
+    expect(legacy.errors).toContainEqual(
+      expect.stringContaining('Unknown prop "rAccessor"')
+    )
   })
 
   it("validates BarChart orientation enum", () => {
     const result = validateProps("BarChart", {
       data: [{ category: "A", value: 10 }],
-      orientation: "diagonal",
+      orientation: "diagonal"
     })
     expect(result.valid).toBe(false)
     expect(
@@ -210,7 +220,7 @@ describe("validateProps — ordinal component validation", () => {
     for (const orient of ["vertical", "horizontal"]) {
       const result = validateProps("BarChart", {
         data: [{ category: "A", value: 10 }],
-        orientation: orient,
+        orientation: orient
       })
       const orientError = result.errors.find((e) => e.includes("orientation"))
       expect(orientError).toBeUndefined()
@@ -220,7 +230,7 @@ describe("validateProps — ordinal component validation", () => {
   it("reports type error for wrong prop type", () => {
     const result = validateProps("BarChart", {
       data: [{ category: "A", value: 10 }],
-      barPadding: "wrong", // should be number
+      barPadding: "wrong" // should be number
     })
     expect(result.valid).toBe(false)
     expect(
@@ -232,24 +242,24 @@ describe("validateProps — ordinal component validation", () => {
 
   it("reports type error for data as object instead of array", () => {
     const result = validateProps("BarChart", {
-      data: { name: "root", children: [] },
+      data: { name: "root", children: [] }
     })
     expect(result.valid).toBe(false)
     expect(
-      result.errors.some(
-        (e) => e.includes("data") && e.includes("array")
-      )
+      result.errors.some((e) => e.includes("data") && e.includes("array"))
     ).toBe(true)
   })
 
   it("reports accessor not found in data", () => {
     const result = validateProps("BarChart", {
       data: [{ name: "A", count: 10 }],
-      categoryAccessor: "category",
+      categoryAccessor: "category"
     })
     expect(result.valid).toBe(false)
     expect(
-      result.errors.some((e) => e.includes("categoryAccessor") && e.includes("not found"))
+      result.errors.some(
+        (e) => e.includes("categoryAccessor") && e.includes("not found")
+      )
     ).toBe(true)
   })
 
@@ -257,9 +267,11 @@ describe("validateProps — ordinal component validation", () => {
     const result = validateProps("LineChart", {
       data: [{ timestamp: 1, valueA: 10, metricLabel: "valueA" }],
       xAccessor: "timestamp",
-      yAccessor: "value",
+      yAccessor: "value"
     })
-    const error = result.errors.find((entry) => entry.includes('yAccessor "value"'))
+    const error = result.errors.find((entry) =>
+      entry.includes('yAccessor "value"')
+    )
     expect(error).toContain('Try yAccessor="valueA".')
     expect(error).toContain("Or use a function: yAccessor={d => d.myValue}.")
   })
@@ -276,8 +288,8 @@ describe("validateProps — ordinal component validation", () => {
         xExtent: [0, 2],
         yExtent: [0, 20],
         legendInteraction: "highlight",
-        legendPosition: "bottom",
-      },
+        legendPosition: "bottom"
+      }
     ],
     [
       "AreaChart",
@@ -290,8 +302,8 @@ describe("validateProps — ordinal component validation", () => {
         pointIdAccessor: "id",
         xExtent: [0, 2],
         yExtent: [0, 20],
-        legendPosition: "left",
-      },
+        legendPosition: "left"
+      }
     ],
     [
       "StackedAreaChart",
@@ -305,8 +317,8 @@ describe("validateProps — ordinal component validation", () => {
         stackOrder: "insideOut",
         xExtent: [0, 2],
         yExtent: [0, 20],
-        legendInteraction: "isolate",
-      },
+        legendInteraction: "isolate"
+      }
     ],
     [
       "Scatterplot",
@@ -316,20 +328,22 @@ describe("validateProps — ordinal component validation", () => {
         marginalGraphics: {},
         xExtent: [0, 2],
         yExtent: [0, 20],
-        legendPosition: "top",
-      },
+        legendPosition: "top"
+      }
     ],
     [
       "BarChart",
       {
         data: [{ category: "A", value: 10 }],
         showCategoryTicks: true,
-        legendInteraction: "none",
-      },
-    ],
+        legendInteraction: "none"
+      }
+    ]
   ])("accepts documented runtime props for %s", (componentName, props) => {
     const result = validateProps(componentName, props)
-    expect(result.errors).not.toContainEqual(expect.stringContaining("Unknown prop"))
+    expect(result.errors).not.toContainEqual(
+      expect.stringContaining("Unknown prop")
+    )
   })
 
   it.each([
@@ -342,15 +356,17 @@ describe("validateProps — ordinal component validation", () => {
     ["RidgelinePlot", {}],
     ["DotPlot", {}],
     ["SwimlaneChart", { subcategoryAccessor: "series" }],
-    ["LikertChart", {}],
+    ["LikertChart", {}]
   ])("accepts valueExtent for %s", (componentName, requiredProps) => {
     const result = validateProps(componentName, {
-      data: [{ category: "A", value: 10, series: "one", question: "Q1", score: 3 }],
+      data: [
+        { category: "A", value: 10, series: "one", question: "Q1", score: 3 }
+      ],
       valueExtent: [0, 100],
-      ...requiredProps,
+      ...requiredProps
     })
     expect(result.errors).not.toContainEqual(
-      expect.stringContaining('Unknown prop "valueExtent"'),
+      expect.stringContaining('Unknown prop "valueExtent"')
     )
   })
 })
@@ -362,9 +378,11 @@ describe("validateProps — heatmap custom color scale", () => {
     const result = validateProps("Heatmap", {
       data,
       colorScheme: "custom",
-      customColorScale: (value: number) => `rgb(${value}, 0, 0)`,
+      customColorScale: (value: number) => `rgb(${value}, 0, 0)`
     })
-    expect(result.errors.some((e) => e.includes("customColorScale"))).toBe(false)
+    expect(result.errors.some((e) => e.includes("customColorScale"))).toBe(
+      false
+    )
   })
 
   it("rejects a non-callable customColorScale instead of silently dropping it", () => {
@@ -375,7 +393,7 @@ describe("validateProps — heatmap custom color scale", () => {
     const result = validateProps("Heatmap", {
       data,
       colorScheme: "custom",
-      customColorScale: { range: ["#000", "#fff"] },
+      customColorScale: { range: ["#000", "#fff"] }
     })
     expect(result.valid).toBe(false)
     expect(
@@ -388,7 +406,7 @@ describe("validateProps — heatmap custom color scale", () => {
   it("rejects a non-callable customColorScale on RealtimeHeatmap too", () => {
     const result = validateProps("RealtimeHeatmap", {
       colorScheme: "custom",
-      customColorScale: { range: ["#000", "#fff"] },
+      customColorScale: { range: ["#000", "#fff"] }
     })
     expect(
       result.errors.some(
@@ -410,12 +428,11 @@ describe("validateProps — unknown component", () => {
 describe("validateProps — hierarchy component validation", () => {
   it("reports error when Treemap data is an array", () => {
     const result = validateProps("Treemap", {
-      data: [{ name: "A", value: 10 }],
+      data: [{ name: "A", value: 10 }]
     })
     expect(result.valid).toBe(false)
     expect(
       result.errors.some((e) => e.includes("data") && e.includes("array"))
     ).toBe(true)
   })
-
 })

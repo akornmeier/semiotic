@@ -5,9 +5,7 @@ import type {
 } from "./MobileStandardControls"
 import type { MobileInteractionProp } from "./charts/shared/types"
 
-export function canReceiveChartProps(
-  child: ReactElement
-): boolean {
+export function canReceiveChartProps(child: ReactElement): boolean {
   const childType = child.type
   return (
     typeof childType === "function" ||

@@ -5,10 +5,7 @@
 
 import { GaltonBoardChart } from "./charts/physics/GaltonBoardChart"
 import { EventDropChart } from "./charts/physics/EventDropChart"
-import {
-  UnitPileChart,
-  PhysicsPileChart
-} from "./charts/physics/UnitPileChart"
+import { UnitPileChart, PhysicsPileChart } from "./charts/physics/UnitPileChart"
 import { PhysicsCustomChart } from "./charts/physics/PhysicsCustomChart"
 import { CollisionSwarmChart } from "./charts/physics/CollisionSwarmChart"
 import {
@@ -65,7 +62,7 @@ export type {
   LegendGroup,
   LegendItem,
   LegendLayout,
-  LegendValue,
+  LegendValue
 } from "./types/legendTypes"
 import { evaluatePhysicsBodyBudget } from "./stream/physics/PhysicsBodyBudget"
 import {

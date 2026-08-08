@@ -8,10 +8,7 @@ export interface PhysicsOptionalEngineInstallDetails {
 export class PhysicsOptionalEngineDependencyError extends Error {
   readonly details: PhysicsOptionalEngineInstallDetails
 
-  constructor(
-    details: PhysicsOptionalEngineInstallDetails,
-    cause?: unknown
-  ) {
+  constructor(details: PhysicsOptionalEngineInstallDetails, cause?: unknown) {
     super(
       `${details.engine} is an optional Semiotic physics engine. Install ${details.packageName} to use ${details.importPath}: ${details.installCommand}`
     )

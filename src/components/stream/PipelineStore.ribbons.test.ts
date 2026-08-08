@@ -13,7 +13,7 @@ function makeData() {
   return [
     { x: 0, y: 50, lo: 30, hi: 70 },
     { x: 1, y: 55, lo: 35, hi: 75 },
-    { x: 2, y: 60, lo: 40, hi: 80 },
+    { x: 2, y: 60, lo: 40, hi: 80 }
   ]
 }
 
@@ -28,7 +28,7 @@ describe("PipelineStore — band prop", () => {
       extentPadding: 0,
       xAccessor: "x",
       yAccessor: "y",
-      band: { y0Accessor: "lo", y1Accessor: "hi" },
+      band: { y0Accessor: "lo", y1Accessor: "hi" }
     })
     store.ingest({ inserts: makeData(), bounded: true })
     store.computeScene({ width: 400, height: 200 })
@@ -48,26 +48,28 @@ describe("PipelineStore — band prop", () => {
       xAccessor: "x",
       yAccessor: "y",
       groupAccessor: "g",
-      band: { y0Accessor: "lo", y1Accessor: "hi" },
+      band: { y0Accessor: "lo", y1Accessor: "hi" }
     })
     store.ingest({
       inserts: [
         { x: 0, y: 10, lo: 5, hi: 15, g: "A" },
         { x: 1, y: 12, lo: 6, hi: 18, g: "A" },
         { x: 0, y: 20, lo: 15, hi: 25, g: "B" },
-        { x: 1, y: 22, lo: 17, hi: 27, g: "B" },
+        { x: 1, y: 22, lo: 17, hi: 27, g: "B" }
       ],
-      bounded: true,
+      bounded: true
     })
     store.computeScene({ width: 400, height: 200 })
-    const areas = store.scene.filter((n): n is AreaSceneNode => n.type === "area")
+    const areas = store.scene.filter(
+      (n): n is AreaSceneNode => n.type === "area"
+    )
     expect(areas).toHaveLength(2)
     // Each band area is non-interactive by default
     for (const a of areas) expect(a.interactive).toBe(false)
 
     // Bands come before lines in the scene array (z-order: lines on top)
-    const firstLineIndex = store.scene.findIndex(n => n.type === "line")
-    const lastAreaIndex = store.scene.map(n => n.type).lastIndexOf("area")
+    const firstLineIndex = store.scene.findIndex((n) => n.type === "line")
+    const lastAreaIndex = store.scene.map((n) => n.type).lastIndexOf("area")
     expect(lastAreaIndex).toBeLessThan(firstLineIndex)
   })
 
@@ -82,19 +84,21 @@ describe("PipelineStore — band prop", () => {
       xAccessor: "x",
       yAccessor: "y",
       groupAccessor: "g",
-      band: { y0Accessor: "lo", y1Accessor: "hi", perSeries: false },
+      band: { y0Accessor: "lo", y1Accessor: "hi", perSeries: false }
     })
     store.ingest({
       inserts: [
         { x: 0, y: 10, lo: 5, hi: 15, g: "A" },
         { x: 1, y: 12, lo: 6, hi: 18, g: "A" },
         { x: 0, y: 20, lo: 15, hi: 25, g: "B" },
-        { x: 1, y: 22, lo: 17, hi: 27, g: "B" },
+        { x: 1, y: 22, lo: 17, hi: 27, g: "B" }
       ],
-      bounded: true,
+      bounded: true
     })
     store.computeScene({ width: 400, height: 200 })
-    const areas = store.scene.filter((n): n is AreaSceneNode => n.type === "area")
+    const areas = store.scene.filter(
+      (n): n is AreaSceneNode => n.type === "area"
+    )
     expect(areas).toHaveLength(1)
   })
 
@@ -110,18 +114,20 @@ describe("PipelineStore — band prop", () => {
       yAccessor: "y",
       band: [
         { y0Accessor: "p10", y1Accessor: "p90" },
-        { y0Accessor: "p25", y1Accessor: "p75" },
-      ],
+        { y0Accessor: "p25", y1Accessor: "p75" }
+      ]
     })
     store.ingest({
       inserts: [
         { x: 0, y: 50, p10: 30, p25: 40, p75: 60, p90: 70 },
-        { x: 1, y: 55, p10: 35, p25: 45, p75: 65, p90: 75 },
+        { x: 1, y: 55, p10: 35, p25: 45, p75: 65, p90: 75 }
       ],
-      bounded: true,
+      bounded: true
     })
     store.computeScene({ width: 400, height: 200 })
-    const areas = store.scene.filter((n): n is AreaSceneNode => n.type === "area")
+    const areas = store.scene.filter(
+      (n): n is AreaSceneNode => n.type === "area"
+    )
     expect(areas).toHaveLength(2)
   })
 
@@ -134,12 +140,12 @@ describe("PipelineStore — band prop", () => {
       arrowOfTime: "right",
       extentPadding: 0,
       xAccessor: "x",
-      yAccessor: "y",
+      yAccessor: "y"
     })
     store.ingest({ inserts: makeData(), bounded: true })
     store.computeScene({ width: 400, height: 200 })
-    expect(store.scene.some(n => n.type === "area")).toBe(false)
-    expect(store.scene.some(n => n.type === "line")).toBe(true)
+    expect(store.scene.some((n) => n.type === "area")).toBe(false)
+    expect(store.scene.some((n) => n.type === "line")).toBe(true)
   })
 
   it("interactive=true makes the band area participate in hit testing", () => {
@@ -152,7 +158,7 @@ describe("PipelineStore — band prop", () => {
       extentPadding: 0,
       xAccessor: "x",
       yAccessor: "y",
-      band: { y0Accessor: "lo", y1Accessor: "hi", interactive: true },
+      band: { y0Accessor: "lo", y1Accessor: "hi", interactive: true }
     })
     store.ingest({ inserts: makeData(), bounded: true })
     store.computeScene({ width: 400, height: 200 })
@@ -173,15 +179,15 @@ describe("PipelineStore — band prop", () => {
       yAccessor: "y",
       band: {
         y0Accessor: (d: Datum) => d.range[0],
-        y1Accessor: (d: Datum) => d.range[1],
-      },
+        y1Accessor: (d: Datum) => d.range[1]
+      }
     })
     store.ingest({
       inserts: [
         { x: 0, y: 50, range: [30, 70] },
-        { x: 1, y: 55, range: [35, 75] },
+        { x: 1, y: 55, range: [35, 75] }
       ],
-      bounded: true,
+      bounded: true
     })
     store.computeScene({ width: 400, height: 200 })
     const [lo, hi] = store.scales!.y.domain() as [number, number]
@@ -200,7 +206,7 @@ describe("PipelineStore — band prop", () => {
       xAccessor: "x",
       yAccessor: "y",
       band: { y0Accessor: "lo", y1Accessor: "hi" },
-      yExtent: [0, 100],
+      yExtent: [0, 100]
     })
     store.ingest({ inserts: makeData(), bounded: true })
     store.computeScene({ width: 400, height: 200 })
@@ -220,14 +226,14 @@ describe("PipelineStore — band prop", () => {
       pointIdAccessor: "id",
       xAccessor: "x",
       yAccessor: "y",
-      band: { y0Accessor: "lo", y1Accessor: "hi" },
+      band: { y0Accessor: "lo", y1Accessor: "hi" }
     })
     store.ingest({
       inserts: [
         { id: "ordinary", x: 0, y: 50, lo: 45, hi: 55 },
-        { id: "extreme", x: 1, y: 60, lo: 10, hi: 100 },
+        { id: "extreme", x: 1, y: 60, lo: 10, hi: 100 }
       ],
-      bounded: true,
+      bounded: true
     })
     expect(store.getExtents()!.y).toEqual([10, 100])
 
@@ -250,18 +256,18 @@ describe("PipelineStore — band prop", () => {
       pointIdAccessor: "id",
       xAccessor: "x",
       yAccessor: "y",
-      band: { y0Accessor: "lo", y1Accessor: "hi" },
+      band: { y0Accessor: "lo", y1Accessor: "hi" }
     })
     store.ingest({
       inserts: [
         { id: "a", x: 0, y: 50, lo: 10, hi: 100 },
-        { id: "b", x: 1, y: 55, lo: 45, hi: 65 },
+        { id: "b", x: 1, y: 55, lo: 45, hi: 65 }
       ],
-      bounded: true,
+      bounded: true
     })
     expect(store.getExtents()!.y).toEqual([10, 100])
 
-    store.update("a", datum => ({ ...datum, y: 52, lo: 48, hi: 58 }))
+    store.update("a", (datum) => ({ ...datum, y: 52, lo: 48, hi: 58 }))
     store.computeScene({ width: 400, height: 200 })
 
     expect(store.scales!.y.domain()).toEqual([45, 65])
@@ -277,7 +283,7 @@ describe("PipelineStore — band prop", () => {
       extentPadding: 0,
       xAccessor: "x",
       yAccessor: "y",
-      band: { y0Accessor: "lo", y1Accessor: "hi" },
+      band: { y0Accessor: "lo", y1Accessor: "hi" }
     })
     store.ingest({ inserts: makeData(), bounded: true })
     store.computeScene({ width: 400, height: 200 })
@@ -297,7 +303,7 @@ describe("PipelineStore — band prop", () => {
       extentPadding: 0,
       xAccessor: "x",
       yAccessor: "y",
-      band: { y0Accessor: "lo", y1Accessor: "hi", style: customStyle },
+      band: { y0Accessor: "lo", y1Accessor: "hi", style: customStyle }
     })
     store.ingest({ inserts: makeData(), bounded: true })
     store.computeScene({ width: 400, height: 200 })
@@ -315,16 +321,16 @@ describe("PipelineStore — band prop", () => {
       extentPadding: 0,
       xAccessor: "x",
       yAccessor: "y",
-      band: { y0Accessor: "lo", y1Accessor: "hi" },
+      band: { y0Accessor: "lo", y1Accessor: "hi" }
     })
     store.ingest({
       inserts: [
         { x: 0, y: 50, lo: 30, hi: 70 },
-        { x: 1, y: 55, lo: null, hi: 75 },   // null lo → skip
-        { x: 2, y: 60, lo: 40, hi: NaN },    // NaN hi → skip
-        { x: 3, y: 65, lo: 45, hi: 85 },
+        { x: 1, y: 55, lo: null, hi: 75 }, // null lo → skip
+        { x: 2, y: 60, lo: 40, hi: NaN }, // NaN hi → skip
+        { x: 3, y: 65, lo: 45, hi: 85 }
       ],
-      bounded: true,
+      bounded: true
     })
     store.computeScene({ width: 400, height: 200 })
     const area = store.scene.find((n): n is AreaSceneNode => n.type === "area")!
@@ -344,14 +350,14 @@ describe("PipelineStore — boundsAccessor through the unified ribbon path", () 
       extentPadding: 0,
       xAccessor: "x",
       yAccessor: "y",
-      boundsAccessor: (d: Datum) => d.offset,
+      boundsAccessor: (d: Datum) => d.offset
     })
     store.ingest({
       inserts: [
         { x: 0, y: 50, offset: 10 },
-        { x: 1, y: 55, offset: 12 },
+        { x: 1, y: 55, offset: 12 }
       ],
-      bounded: true,
+      bounded: true
     })
     expect(store.resolvedRibbons).toHaveLength(1)
     expect(store.resolvedRibbons[0].kind).toBe("bounds")
@@ -369,15 +375,15 @@ describe("PipelineStore — boundsAccessor through the unified ribbon path", () 
       extentPadding: 0,
       xAccessor: "x",
       yAccessor: "y",
-      boundsAccessor: (d: Datum) => d.offset,
+      boundsAccessor: (d: Datum) => d.offset
     })
     store.ingest({
       inserts: [
         { x: 0, y: 50, offset: 10 },
         { x: 1, y: 60, offset: 15 },
-        { x: 2, y: 55, offset: 20 },
+        { x: 2, y: 55, offset: 20 }
       ],
-      bounded: true,
+      bounded: true
     })
     store.computeScene({ width: 400, height: 200 })
     const [lo, hi] = store.scales!.y.domain() as [number, number]
@@ -397,23 +403,25 @@ describe("PipelineStore — boundsAccessor through the unified ribbon path", () 
       extentPadding: 0,
       xAccessor: "x",
       yAccessor: "y",
-      boundsAccessor: (d: Datum) => d.offset,
+      boundsAccessor: (d: Datum) => d.offset
     })
     store.ingest({
       inserts: [
         { x: 0, y: 50, offset: 10 },
         { x: 1, y: 55, offset: 12 },
-        { x: 2, y: 60, offset: 8 },
+        { x: 2, y: 60, offset: 8 }
       ],
-      bounded: true,
+      bounded: true
     })
     store.computeScene({ width: 400, height: 200 })
-    const areas = store.scene.filter((n): n is AreaSceneNode => n.type === "area")
+    const areas = store.scene.filter(
+      (n): n is AreaSceneNode => n.type === "area"
+    )
     expect(areas).toHaveLength(1)
     expect(areas[0].interactive).toBe(false)
     // Bounds painted before the line
-    const lineIdx = store.scene.findIndex(n => n.type === "line")
-    const areaIdx = store.scene.findIndex(n => n.type === "area")
+    const lineIdx = store.scene.findIndex((n) => n.type === "line")
+    const areaIdx = store.scene.findIndex((n) => n.type === "area")
     expect(areaIdx).toBeLessThan(lineIdx)
   })
 
@@ -428,17 +436,19 @@ describe("PipelineStore — boundsAccessor through the unified ribbon path", () 
       xAccessor: "x",
       yAccessor: "y",
       boundsAccessor: (d: Datum) => d.offset,
-      band: { y0Accessor: "lo", y1Accessor: "hi" },
+      band: { y0Accessor: "lo", y1Accessor: "hi" }
     })
     store.ingest({
       inserts: [
         { x: 0, y: 50, offset: 5, lo: 30, hi: 70 },
-        { x: 1, y: 55, offset: 6, lo: 32, hi: 78 },
+        { x: 1, y: 55, offset: 6, lo: 32, hi: 78 }
       ],
-      bounded: true,
+      bounded: true
     })
     store.computeScene({ width: 400, height: 200 })
-    const areas = store.scene.filter((n): n is AreaSceneNode => n.type === "area")
+    const areas = store.scene.filter(
+      (n): n is AreaSceneNode => n.type === "area"
+    )
     expect(areas).toHaveLength(2) // one bounds, one band
     // Bounds composes before band in resolvedRibbons (kind order)
     expect(store.resolvedRibbons[0].kind).toBe("bounds")
@@ -456,14 +466,14 @@ describe("PipelineStore — boundsAccessor through the unified ribbon path", () 
       xAccessor: "x",
       yAccessor: "y",
       boundsAccessor: (d: Datum) => d.offset,
-      band: { y0Accessor: "lo", y1Accessor: "hi" },
+      band: { y0Accessor: "lo", y1Accessor: "hi" }
     })
     store.ingest({
       inserts: [
-        { x: 0, y: 50, offset: 5, lo: 20, hi: 60 },  // bounds: 45-55, band: 20-60
-        { x: 1, y: 55, offset: 8, lo: 25, hi: 90 },  // bounds: 47-63, band: 25-90
+        { x: 0, y: 50, offset: 5, lo: 20, hi: 60 }, // bounds: 45-55, band: 20-60
+        { x: 1, y: 55, offset: 8, lo: 25, hi: 90 } // bounds: 47-63, band: 25-90
       ],
-      bounded: true,
+      bounded: true
     })
     store.computeScene({ width: 400, height: 200 })
     const [lo, hi] = store.scales!.y.domain() as [number, number]
@@ -481,11 +491,15 @@ describe("PipelineStore — boundsAccessor through the unified ribbon path", () 
       extentPadding: 0,
       xAccessor: "x",
       yAccessor: "y",
-      boundsAccessor: () => null as unknown as number,
+      boundsAccessor: () => null as unknown as number
     })
     store.ingest({
-      inserts: [{ x: 0, y: 10 }, { x: 1, y: 20 }, { x: 2, y: 30 }],
-      bounded: true,
+      inserts: [
+        { x: 0, y: 10 },
+        { x: 1, y: 20 },
+        { x: 2, y: 30 }
+      ],
+      bounded: true
     })
     store.computeScene({ width: 400, height: 200 })
     const area = store.scene.find((n): n is AreaSceneNode => n.type === "area")!

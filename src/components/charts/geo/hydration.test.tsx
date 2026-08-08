@@ -30,28 +30,44 @@ const syntheticAreas = [
     properties: { id: "A", value: 10 },
     geometry: {
       type: "Polygon" as const,
-      coordinates: [[[0, 0], [10, 0], [10, 10], [0, 10], [0, 0]]],
-    },
+      coordinates: [
+        [
+          [0, 0],
+          [10, 0],
+          [10, 10],
+          [0, 10],
+          [0, 0]
+        ]
+      ]
+    }
   },
   {
     type: "Feature" as const,
     properties: { id: "B", value: 25 },
     geometry: {
       type: "Polygon" as const,
-      coordinates: [[[15, 0], [25, 0], [25, 10], [15, 10], [15, 0]]],
-    },
-  },
+      coordinates: [
+        [
+          [15, 0],
+          [25, 0],
+          [25, 10],
+          [15, 10],
+          [15, 0]
+        ]
+      ]
+    }
+  }
 ]
 
 const syntheticPoints = [
   { id: "p1", lon: 5, lat: 5, value: 10 },
   { id: "p2", lon: 20, lat: 5, value: 25 },
-  { id: "p3", lon: 12, lat: 8, value: 15 },
+  { id: "p3", lon: 12, lat: 8, value: 15 }
 ]
 
 const syntheticFlows = [
   { source: "p1", target: "p2", value: 8 },
-  { source: "p2", target: "p3", value: 5 },
+  { source: "p2", target: "p3", value: 5 }
 ]
 
 interface HydrationCase {
@@ -60,47 +76,61 @@ interface HydrationCase {
 }
 
 const cases: HydrationCase[] = [
-  { name: "ChoroplethMap", render: () => (
-    <ChoroplethMap
-      areas={syntheticAreas}
-      valueAccessor={(d: { properties?: { value: number } }) => d.properties?.value ?? 0}
-      width={400}
-      height={300}
-    />
-  ) },
-  { name: "ProportionalSymbolMap", render: () => (
-    <ProportionalSymbolMap
-      points={syntheticPoints}
-      xAccessor="lon"
-      yAccessor="lat"
-      sizeBy="value"
-      width={400}
-      height={300}
-    />
-  ) },
-  { name: "FlowMap", render: () => (
-    <FlowMap
-      flows={syntheticFlows}
-      nodes={syntheticPoints}
-      nodeIdAccessor="id"
-      valueAccessor="value"
-      xAccessor="lon"
-      yAccessor="lat"
-      width={400}
-      height={300}
-    />
-  ) },
-  { name: "DistanceCartogram", render: () => (
-    <DistanceCartogram
-      points={syntheticPoints}
-      center={syntheticPoints[0]!.id}
-      xAccessor="lon"
-      yAccessor="lat"
-      costAccessor="value"
-      width={400}
-      height={300}
-    />
-  ) },
+  {
+    name: "ChoroplethMap",
+    render: () => (
+      <ChoroplethMap
+        areas={syntheticAreas}
+        valueAccessor={(d: { properties?: { value: number } }) =>
+          d.properties?.value ?? 0
+        }
+        width={400}
+        height={300}
+      />
+    )
+  },
+  {
+    name: "ProportionalSymbolMap",
+    render: () => (
+      <ProportionalSymbolMap
+        points={syntheticPoints}
+        xAccessor="lon"
+        yAccessor="lat"
+        sizeBy="value"
+        width={400}
+        height={300}
+      />
+    )
+  },
+  {
+    name: "FlowMap",
+    render: () => (
+      <FlowMap
+        flows={syntheticFlows}
+        nodes={syntheticPoints}
+        nodeIdAccessor="id"
+        valueAccessor="value"
+        xAccessor="lon"
+        yAccessor="lat"
+        width={400}
+        height={300}
+      />
+    )
+  },
+  {
+    name: "DistanceCartogram",
+    render: () => (
+      <DistanceCartogram
+        points={syntheticPoints}
+        center={syntheticPoints[0]!.id}
+        xAccessor="lon"
+        yAccessor="lat"
+        costAccessor="value"
+        width={400}
+        height={300}
+      />
+    )
+  }
 ]
 
 describe("Geo HOC catalog — hydration parity", () => {
@@ -129,7 +159,9 @@ describe("Geo HOC catalog — hydration parity", () => {
         const html = renderToString(c.render())
         container.innerHTML = html
 
-        const rootBox: { current: ReturnType<typeof hydrateRoot> | null } = { current: null }
+        const rootBox: { current: ReturnType<typeof hydrateRoot> | null } = {
+          current: null
+        }
         act(() => {
           rootBox.current = hydrateRoot(container, c.render())
         })
@@ -148,7 +180,9 @@ describe("Geo HOC catalog — hydration parity", () => {
         const html = renderToString(c.render())
         container.innerHTML = html
 
-        const rootBox: { current: ReturnType<typeof hydrateRoot> | null } = { current: null }
+        const rootBox: { current: ReturnType<typeof hydrateRoot> | null } = {
+          current: null
+        }
         act(() => {
           rootBox.current = hydrateRoot(container, c.render())
         })

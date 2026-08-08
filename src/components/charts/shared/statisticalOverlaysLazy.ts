@@ -18,21 +18,25 @@ async function load() {
 }
 
 export async function buildForecastLazy(
-  ...args: Parameters<typeof import("./statisticalOverlays")["buildForecast"]>
+  ...args: Parameters<(typeof import("./statisticalOverlays"))["buildForecast"]>
 ) {
   const mod = await load()
   return mod.buildForecast(...args)
 }
 
 export async function buildAnomalyAnnotationsLazy(
-  ...args: Parameters<typeof import("./statisticalOverlays")["buildAnomalyAnnotations"]>
+  ...args: Parameters<
+    (typeof import("./statisticalOverlays"))["buildAnomalyAnnotations"]
+  >
 ) {
   const mod = await load()
   return mod.buildAnomalyAnnotations(...args)
 }
 
 export async function createSegmentLineStyleLazy(
-  ...args: Parameters<typeof import("./statisticalOverlays")["createSegmentLineStyle"]>
+  ...args: Parameters<
+    (typeof import("./statisticalOverlays"))["createSegmentLineStyle"]
+  >
 ) {
   const mod = await load()
   return mod.createSegmentLineStyle(...args)

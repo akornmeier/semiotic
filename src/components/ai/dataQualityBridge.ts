@@ -28,7 +28,7 @@ import type {
   AnnotationAnchor,
   AnnotationBasis,
   AnnotationStatus,
-  Annotated,
+  Annotated
 } from "./annotationProvenance"
 import { withProvenance } from "./annotationProvenance"
 
@@ -131,7 +131,7 @@ export interface DataQualityAnnotationsResult {
 const DEFAULTS = {
   failColor: "var(--semiotic-danger)",
   warnColor: "var(--semiotic-warning)",
-  passColor: "var(--semiotic-success)",
+  passColor: "var(--semiotic-success)"
 }
 
 function toEpoch(at: string | number): number | undefined {
@@ -140,7 +140,10 @@ function toEpoch(at: string | number): number | undefined {
   return Number.isNaN(parsed) ? undefined : parsed
 }
 
-function colorFor(status: DataQualityStatus, opts: DataQualityAnnotationOptions): string {
+function colorFor(
+  status: DataQualityStatus,
+  opts: DataQualityAnnotationOptions
+): string {
   if (status === "pass") return opts.passColor ?? DEFAULTS.passColor
   if (status === "warn") return opts.warnColor ?? DEFAULTS.warnColor
   return opts.failColor ?? DEFAULTS.failColor
@@ -151,7 +154,10 @@ function formatWhen(at: string | number | undefined): string | undefined {
   if (at == null) return undefined
   const ms = typeof at === "number" ? at : Date.parse(at)
   if (Number.isNaN(ms)) return undefined
-  return new Date(ms).toLocaleDateString(undefined, { month: "short", day: "numeric" })
+  return new Date(ms).toLocaleDateString(undefined, {
+    month: "short",
+    day: "numeric"
+  })
 }
 
 /**
@@ -180,7 +186,7 @@ function provenanceFor(result: DataQualityResult) {
     confidence: result.confidence,
     createdAt: result.createdAt,
     dataVersion: result.dataVersion,
-    stableId: result.id,
+    stableId: result.id
   }
 }
 
@@ -202,7 +208,7 @@ export function dataQualityToAnnotations(
   const lifecycle = {
     status,
     anchor,
-    ...(options.ttlHint !== undefined ? { ttlHint: options.ttlHint } : {}),
+    ...(options.ttlHint !== undefined ? { ttlHint: options.ttlHint } : {})
   }
 
   for (const result of results) {
@@ -213,7 +219,8 @@ export function dataQualityToAnnotations(
     const blocks = { provenance: provenanceFor(result), lifecycle }
 
     const decline = (reason: string) => unplaced.push({ result, reason })
-    const push = (annotation: Datum) => annotations.push(withProvenance(annotation, blocks))
+    const push = (annotation: Datum) =>
+      annotations.push(withProvenance(annotation, blocks))
 
     switch (result.kind) {
       case "range": {
@@ -223,24 +230,40 @@ export function dataQualityToAnnotations(
         }
         // band is a horizontal (y) shaded region; the field is implied by the
         // chart's yAccessor. fail/warn paints the band in its status color.
-        push({ type: "band", y0: result.min, y1: result.max, fill: color, fillOpacity: 0.12, color, label })
+        push({
+          type: "band",
+          y0: result.min,
+          y1: result.max,
+          fill: color,
+          fillOpacity: 0.12,
+          color,
+          label
+        })
         break
       }
       case "min":
       case "max":
       case "threshold": {
-        const value = result.value ?? (result.kind === "min" ? result.min : result.max)
+        const value =
+          result.value ?? (result.kind === "min" ? result.min : result.max)
         if (typeof value !== "number") {
           decline(`${result.kind} check is missing a numeric value`)
           break
         }
-        push({ type: axis === "x" ? "x-threshold" : "y-threshold", value, label, color })
+        push({
+          type: axis === "x" ? "x-threshold" : "y-threshold",
+          value,
+          label,
+          color
+        })
         break
       }
       case "freshness": {
         const epoch = result.at !== undefined ? toEpoch(result.at) : undefined
         if (epoch === undefined) {
-          decline("freshness check has no parseable timestamp (`at`); render as a chart-level status badge")
+          decline(
+            "freshness check has no parseable timestamp (`at`); render as a chart-level status badge"
+          )
           break
         }
         // Freshness is a moment on the time (x) axis.
@@ -293,7 +316,10 @@ interface DbtRunResult {
 
 export interface DbtArtifacts {
   /** Parsed `sources.json` (dbt source freshness). */
-  sources?: { metadata?: DbtMetadata; results?: ReadonlyArray<DbtFreshnessResult> }
+  sources?: {
+    metadata?: DbtMetadata
+    results?: ReadonlyArray<DbtFreshnessResult>
+  }
   /** Parsed `run_results.json`. */
   runResults?: { metadata?: DbtMetadata; results?: ReadonlyArray<DbtRunResult> }
 }
@@ -353,7 +379,7 @@ export function fromDbtArtifacts(
         source: "dbt",
         basis: "rule",
         createdAt,
-        dataVersion,
+        dataVersion
       })
     }
   }
@@ -379,7 +405,7 @@ export function fromDbtArtifacts(
         source: "dbt",
         basis: "rule",
         createdAt,
-        dataVersion,
+        dataVersion
       })
     }
   }
@@ -403,21 +429,37 @@ interface GEExpectationConfig {
 interface GEResultEntry {
   success?: boolean
   expectation_config?: GEExpectationConfig
-  result?: { observed_value?: number | string; element_count?: number; unexpected_count?: number }
+  result?: {
+    observed_value?: number | string
+    element_count?: number
+    unexpected_count?: number
+  }
 }
 
 export interface GEValidationResult {
   success?: boolean
   results?: ReadonlyArray<GEResultEntry>
-  meta?: { run_id?: { run_name?: string; run_time?: string } | string; [key: string]: unknown }
-  statistics?: { evaluated_expectations?: number; successful_expectations?: number }
+  meta?: {
+    run_id?: { run_name?: string; run_time?: string } | string
+    [key: string]: unknown
+  }
+  statistics?: {
+    evaluated_expectations?: number
+    successful_expectations?: number
+  }
 }
 
-function geRunInfo(meta?: GEValidationResult["meta"]): { createdAt?: string; dataVersion?: string } {
+function geRunInfo(meta?: GEValidationResult["meta"]): {
+  createdAt?: string
+  dataVersion?: string
+} {
   const runId = meta?.run_id
   if (!runId) return {}
   if (typeof runId === "string") return { dataVersion: runId }
-  return { createdAt: runId.run_time, dataVersion: runId.run_name ?? runId.run_time }
+  return {
+    createdAt: runId.run_time,
+    dataVersion: runId.run_name ?? runId.run_time
+  }
 }
 
 /** Number of decimals to keep when surfacing an observed numeric value. */
@@ -476,19 +518,40 @@ export function fromGreatExpectations(
       source: "great-expectations" as const,
       basis: "statistical-test" as AnnotationBasis,
       createdAt,
-      dataVersion,
+      dataVersion
     }
 
     const isBetween = /_to_be_between$/.test(type)
     if (isBetween && min !== undefined && max !== undefined) {
       // "value: 210 (expected 800–1200)"
-      results.push({ ...base, kind: "range", min, max, label: `${obs}(expected ${min}–${max})` })
+      results.push({
+        ...base,
+        kind: "range",
+        min,
+        max,
+        label: `${obs}(expected ${min}–${max})`
+      })
     } else if (isBetween && min !== undefined) {
-      results.push({ ...base, kind: "min", value: min, label: `${obs}(min ${min})` })
+      results.push({
+        ...base,
+        kind: "min",
+        value: min,
+        label: `${obs}(min ${min})`
+      })
     } else if (isBetween && max !== undefined) {
-      results.push({ ...base, kind: "max", value: max, label: `${obs}(max ${max})` })
+      results.push({
+        ...base,
+        kind: "max",
+        value: max,
+        label: `${obs}(max ${max})`
+      })
     } else if (single !== undefined) {
-      results.push({ ...base, kind: "threshold", value: single, label: `${obs}(target ${single})` })
+      results.push({
+        ...base,
+        kind: "threshold",
+        value: single,
+        label: `${obs}(target ${single})`
+      })
     } else {
       // set / null / uniqueness / regex etc. — assert a column property with no
       // single chart coordinate.

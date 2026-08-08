@@ -22,7 +22,9 @@ import { buildCustomBehaviorProps } from "../shared/streamPropsHelpers"
 /**
  * Treemap component props
  */
-export interface TreemapProps<TNode extends Datum = Datum> extends BaseChartProps {
+export interface TreemapProps<
+  TNode extends Datum = Datum
+> extends BaseChartProps {
   data: TNode
   childrenAccessor?: ChartAccessor<TNode, TNode[]>
   valueAccessor?: ChartAccessor<TNode, number>
@@ -88,22 +90,27 @@ export interface TreemapProps<TNode extends Datum = Datum> extends BaseChartProp
  * />
  * ```
  */
-export function Treemap<TNode extends Datum = Datum>(props: TreemapProps<TNode>) {
-
-  const resolved = useChartMode(props.mode, {
-    width: props.width,
-    height: props.height,
-    enableHover: props.enableHover,
-    showLabels: props.showLabels,
-    title: props.title,
-    description: props.description,
-    accessibleTable: props.accessibleTable,
-    summary: props.summary,
-    linkedHover: props.linkedHover,
+export function Treemap<TNode extends Datum = Datum>(
+  props: TreemapProps<TNode>
+) {
+  const resolved = useChartMode(
+    props.mode,
+    {
+      width: props.width,
+      height: props.height,
+      enableHover: props.enableHover,
+      showLabels: props.showLabels,
+      title: props.title,
+      description: props.description,
+      accessibleTable: props.accessibleTable,
+      summary: props.summary,
+      linkedHover: props.linkedHover,
       mobileInteraction: props.mobileInteraction,
-    mobileSemantics: props.mobileSemantics,
-    responsiveRules: props.responsiveRules,
-}, { width: 600, height: 600 })
+      mobileSemantics: props.mobileSemantics,
+      responsiveRules: props.responsiveRules
+    },
+    { width: 600, height: 600 }
+  )
 
   const {
     data,
@@ -132,17 +139,29 @@ export function Treemap<TNode extends Datum = Datum>(props: TreemapProps<TNode>)
     legendInteraction,
     stroke,
     strokeWidth,
-    opacity,
+    opacity
   } = props
   const { nodeStyle: frameNodeStyle, ...framePropsRest } = frameProps
 
-  const { width, height, enableHover, showLabels = true, title, description, summary, accessibleTable } = resolved
+  const {
+    width,
+    height,
+    enableHover,
+    showLabels = true,
+    title,
+    description,
+    summary,
+    accessibleTable
+  } = resolved
 
   // Flatten the hierarchy once so the consolidated setup hook can
   // build its color scale + categories off the same node array
   // node-style/legend logic uses below.
   const allNodes = useMemo(() => {
-    return flattenHierarchy(data ?? null, childrenAccessor as string | ((d: Datum) => Datum[]))
+    return flattenHierarchy(
+      data ?? null,
+      childrenAccessor as string | ((d: Datum) => Datum[])
+    )
   }, [data, childrenAccessor])
 
   // Consolidated network setup. Treemap's data shape is a hierarchy
@@ -155,9 +174,11 @@ export function Treemap<TNode extends Datum = Datum>(props: TreemapProps<TNode>)
     nodes: allNodes,
     edges: undefined,
     inferNodes: false,
-    colorBy: colorByDepth ? undefined : (colorBy as string | ((d: Datum) => string) | undefined),
+    colorBy: colorByDepth
+      ? undefined
+      : (colorBy as string | ((d: Datum) => string) | undefined),
     colorScheme,
-    showLegend: false,             // Treemap has no top-level legend prop
+    showLegend: false, // Treemap has no top-level legend prop
     legendInteraction,
     selection,
     linkedHover,
@@ -169,10 +190,11 @@ export function Treemap<TNode extends Datum = Datum>(props: TreemapProps<TNode>)
     chartId,
     marginDefaults: resolved.marginDefaults,
     userMargin,
-    width, height,
+    width,
+    height,
     hasTitle: !!title,
     loading,
-    loadingContent,
+    loadingContent
     // No emptyContent gate — `data` is a hierarchy root validated
     // separately by validateObjectData, not the array-empty path.
   })
@@ -203,15 +225,33 @@ export function Treemap<TNode extends Datum = Datum>(props: TreemapProps<TNode>)
         strokeOpacity: 0.8
       }
       if (colorByDepth) {
-        baseStyle.fill = DEPTH_PALETTE_COLORS[(d.depth || 0) % DEPTH_PALETTE_COLORS.length]
+        baseStyle.fill =
+          DEPTH_PALETTE_COLORS[(d.depth || 0) % DEPTH_PALETTE_COLORS.length]
       } else if (colorBy) {
-        baseStyle.fill = getColor(d.data || d, colorBy as string | ((d: Datum) => string), setup.colorScale)
+        baseStyle.fill = getColor(
+          d.data || d,
+          colorBy as string | ((d: Datum) => string),
+          setup.colorScale
+        )
       } else {
-        baseStyle.fill = resolveDefaultFill(undefined, setup.themeCategorical, colorScheme, undefined, categoryIndexMap)
+        baseStyle.fill = resolveDefaultFill(
+          undefined,
+          setup.themeCategorical,
+          colorScheme,
+          undefined,
+          categoryIndexMap
+        )
       }
       return baseStyle
     }
-  }, [colorBy, colorByDepth, setup.colorScale, setup.themeCategorical, colorScheme, categoryIndexMap])
+  }, [
+    colorBy,
+    colorByDepth,
+    setup.colorScale,
+    setup.themeCategorical,
+    colorScheme,
+    categoryIndexMap
+  ])
 
   // Compose frame and user nodeStyle overlays with the HOC's built-in style
   // so callers can hide the root or customize borders without losing
@@ -222,15 +262,16 @@ export function Treemap<TNode extends Datum = Datum>(props: TreemapProps<TNode>)
     if (!userNodeStyle && !frameNodeStyle) return nodeStyleFn
     return (d: Datum) => ({
       ...nodeStyleFn(d),
-      ...(frameNodeStyle ? frameNodeStyle(d) ?? {} : {}),
-      ...(userNodeStyle ? userNodeStyle(d) ?? {} : {}),
+      ...(frameNodeStyle ? (frameNodeStyle(d) ?? {}) : {}),
+      ...(userNodeStyle ? (userNodeStyle(d) ?? {}) : {})
     })
   }, [nodeStyleFn, userNodeStyle, frameNodeStyle])
 
   // Overlay top-level primitive props after user nodeStyle, before selection
   // wrapping, so explicit primitive props land on every node.
   const nodeStyleFnWithPrimitives = useMemo(
-    () => mergeShapeStyle(nodeStyleFnWithUser, { stroke, strokeWidth, opacity }),
+    () =>
+      mergeShapeStyle(nodeStyleFnWithUser, { stroke, strokeWidth, opacity }),
     [nodeStyleFnWithUser, stroke, strokeWidth, opacity]
   )
 
@@ -243,13 +284,16 @@ export function Treemap<TNode extends Datum = Datum>(props: TreemapProps<TNode>)
         const datum = d.data || d
         const matches = setup.activeSelectionHook!.predicate(datum)
         if (matches) {
-          if (resolvedSelection?.selectedStyle) Object.assign(style, resolvedSelection.selectedStyle)
+          if (resolvedSelection?.selectedStyle)
+            Object.assign(style, resolvedSelection.selectedStyle)
         } else {
-          const dimOpacity = resolvedSelection?.unselectedOpacity ?? DEFAULT_SELECTION_OPACITY
+          const dimOpacity =
+            resolvedSelection?.unselectedOpacity ?? DEFAULT_SELECTION_OPACITY
           style.opacity = dimOpacity
           style.fillOpacity = dimOpacity
           style.strokeOpacity = dimOpacity
-          if (resolvedSelection?.unselectedStyle) Object.assign(style, resolvedSelection.unselectedStyle)
+          if (resolvedSelection?.unselectedStyle)
+            Object.assign(style, resolvedSelection.unselectedStyle)
         }
       }
       return style
@@ -260,64 +304,82 @@ export function Treemap<TNode extends Datum = Datum>(props: TreemapProps<TNode>)
     return resolveHierarchySum(valueAccessor)
   }, [valueAccessor])
 
-  const resolvedPaddingTop = paddingTopProp !== undefined
-    ? paddingTopProp
-    : (showLabels && (labelMode === "parent" || labelMode === "all") ? 18 : undefined)
+  const resolvedPaddingTop =
+    paddingTopProp !== undefined
+      ? paddingTopProp
+      : showLabels && (labelMode === "parent" || labelMode === "all")
+        ? 18
+        : undefined
 
   // Validate
   const error = validateObjectData({ componentName: "Treemap", data })
-  if (error) return <ChartError componentName="Treemap" message={error} width={width} height={height} />
+  if (error)
+    return (
+      <ChartError
+        componentName="Treemap"
+        message={error}
+        width={width}
+        height={height}
+      />
+    )
 
   // ── Loading guard (deferred to after all hooks) ────────────────────────
   if (setup.loadingEl) return setup.loadingEl
 
-  return (<SafeRender componentName="Treemap" width={width} height={height}>
-    <StreamNetworkFrame
-      chartType="treemap"
-      {...(data != null && { data })}
-      size={[width, height]}
-      responsiveWidth={props.responsiveWidth}
-      responsiveHeight={props.responsiveHeight}
-      maxDevicePixelRatio={props.maxDevicePixelRatio}
-      margin={setup.margin}
-      nodeIDAccessor={nodeIdAccessor}
-      childrenAccessor={childrenAccessor}
-      hierarchySum={hierarchySumFn}
-      padding={paddingProp}
-      paddingTop={resolvedPaddingTop}
-      nodeStyle={nodeStyle}
-      colorBy={colorBy}
-      colorScheme={setup.effectivePalette}
-      colorByDepth={colorByDepth}
-      nodeLabel={showLabels ? (nodeLabel || nodeIdAccessor) : undefined}
-      showLabels={showLabels}
-      labelMode={labelMode}
-      enableHover={enableHover}
-      tooltipContent={tooltip === false ? () => null : (normalizeTooltip(tooltip) || undefined)}
-      {...buildCustomBehaviorProps({
-        linkedHover,
-        selection,
-        onObservation,
-        onClick,
-        mobileInteraction: setup.mobileInteraction,
-        customHoverBehavior,
-        customClickBehavior: setup.customClickBehavior,
-        linkedHoverInClickPredicate: false,
-      })}
-      {...(legendInteraction && legendInteraction !== "none" && {
-        legendHoverBehavior: setup.legendState.onLegendHover,
-        legendClickBehavior: setup.legendState.onLegendClick,
-        legendHighlightedCategory: setup.legendState.highlightedCategory,
-        legendIsolatedCategories: setup.legendState.isolatedCategories,
-      })}
-      className={className}
-      title={title}
-      description={description}
-      summary={summary}
-      accessibleTable={accessibleTable}
-      {...(props.animate != null && { animate: props.animate })}
-      {...framePropsRest}
-    />
-  </SafeRender>)
+  return (
+    <SafeRender componentName="Treemap" width={width} height={height}>
+      <StreamNetworkFrame
+        chartType="treemap"
+        {...(data != null && { data })}
+        size={[width, height]}
+        responsiveWidth={props.responsiveWidth}
+        responsiveHeight={props.responsiveHeight}
+        maxDevicePixelRatio={props.maxDevicePixelRatio}
+        margin={setup.margin}
+        nodeIDAccessor={nodeIdAccessor}
+        childrenAccessor={childrenAccessor}
+        hierarchySum={hierarchySumFn}
+        padding={paddingProp}
+        paddingTop={resolvedPaddingTop}
+        nodeStyle={nodeStyle}
+        colorBy={colorBy}
+        colorScheme={setup.effectivePalette}
+        colorByDepth={colorByDepth}
+        nodeLabel={showLabels ? nodeLabel || nodeIdAccessor : undefined}
+        showLabels={showLabels}
+        labelMode={labelMode}
+        enableHover={enableHover}
+        tooltipContent={
+          tooltip === false
+            ? () => null
+            : normalizeTooltip(tooltip) || undefined
+        }
+        {...buildCustomBehaviorProps({
+          linkedHover,
+          selection,
+          onObservation,
+          onClick,
+          mobileInteraction: setup.mobileInteraction,
+          customHoverBehavior,
+          customClickBehavior: setup.customClickBehavior,
+          linkedHoverInClickPredicate: false
+        })}
+        {...(legendInteraction &&
+          legendInteraction !== "none" && {
+            legendHoverBehavior: setup.legendState.onLegendHover,
+            legendClickBehavior: setup.legendState.onLegendClick,
+            legendHighlightedCategory: setup.legendState.highlightedCategory,
+            legendIsolatedCategories: setup.legendState.isolatedCategories
+          })}
+        className={className}
+        title={title}
+        description={description}
+        summary={summary}
+        accessibleTable={accessibleTable}
+        {...(props.animate != null && { animate: props.animate })}
+        {...framePropsRest}
+      />
+    </SafeRender>
+  )
 }
 Treemap.displayName = "Treemap"

@@ -46,19 +46,19 @@ const xyData = [
   { x: 1, y: 4 },
   { x: 2, y: 2 },
   { x: 3, y: 5 },
-  { x: 4, y: 3 },
+  { x: 4, y: 3 }
 ]
 
 const categoryData = [
   { region: "AMER", value: 42 },
   { region: "EMEA", value: 33 },
-  { region: "APAC", value: 51 },
+  { region: "APAC", value: 51 }
 ]
 
 const networkNodes = [{ id: "a" }, { id: "b" }, { id: "c" }]
 const networkEdges = [
   { source: "a", target: "b", value: 5 },
-  { source: "b", target: "c", value: 3 },
+  { source: "b", target: "c", value: 3 }
 ]
 
 /** Hierarchy nodes: intermediate levels may omit `value` (summed from leaves). */
@@ -73,8 +73,8 @@ const hierarchy: HierarchyNode = {
   children: [
     { name: "alpha", value: 10 },
     { name: "beta", value: 7 },
-    { name: "gamma", value: 4 },
-  ],
+    { name: "gamma", value: 4 }
+  ]
 }
 
 interface ParityCase {
@@ -88,120 +88,185 @@ interface ParityCase {
 const cases: ParityCase[] = [
   {
     name: "LineChart",
-    ssr: () => renderChart("LineChart", {
-      data: xyData, xAccessor: "x", yAccessor: "y", width: 400, height: 200,
-    }),
-    inFrame: () => renderToString(
-      <LineChart data={xyData} xAccessor="x" yAccessor="y" width={400} height={200} />,
-    ),
+    ssr: () =>
+      renderChart("LineChart", {
+        data: xyData,
+        xAccessor: "x",
+        yAccessor: "y",
+        width: 400,
+        height: 200
+      }),
+    inFrame: () =>
+      renderToString(
+        <LineChart
+          data={xyData}
+          xAccessor="x"
+          yAccessor="y"
+          width={400}
+          height={200}
+        />
+      )
   },
   {
     name: "AreaChart semantic line",
-    ssr: () => renderChart("AreaChart", {
-      data: xyData, xAccessor: "x", yAccessor: "y", width: 400, height: 200,
-      yExtent: [0, 6],
-      semanticGradient: [
-        { at: 50, color: "#e5a800", opacity: 0.2 },
-        { at: 75, color: "#ff7077", opacity: 0.4 },
-      ],
-    }),
-    inFrame: () => renderToString(
-      <AreaChart
-        data={xyData} xAccessor="x" yAccessor="y" width={400} height={200}
-        yExtent={[0, 6]}
-        semanticGradient={[
+    ssr: () =>
+      renderChart("AreaChart", {
+        data: xyData,
+        xAccessor: "x",
+        yAccessor: "y",
+        width: 400,
+        height: 200,
+        yExtent: [0, 6],
+        semanticGradient: [
           { at: 50, color: "#e5a800", opacity: 0.2 },
-          { at: 75, color: "#ff7077", opacity: 0.4 },
-        ]}
-      />,
-    ),
+          { at: 75, color: "#ff7077", opacity: 0.4 }
+        ]
+      }),
+    inFrame: () =>
+      renderToString(
+        <AreaChart
+          data={xyData}
+          xAccessor="x"
+          yAccessor="y"
+          width={400}
+          height={200}
+          yExtent={[0, 6]}
+          semanticGradient={[
+            { at: 50, color: "#e5a800", opacity: 0.2 },
+            { at: 75, color: "#ff7077", opacity: 0.4 }
+          ]}
+        />
+      )
   },
   {
     name: "BumpChart",
-    ssr: () => renderChart("BumpChart", {
-      data: [
-        { year: 2023, series: "A", value: 10 },
-        { year: 2023, series: "B", value: 7 },
-        { year: 2024, series: "A", value: 6 },
-        { year: 2024, series: "B", value: 12 },
-      ],
-      xAccessor: "year",
-      yAccessor: "value",
-      lineBy: "series",
-      highlightTop: 1,
-      ribbon: true,
-      showLabels: false,
-      width: 400,
-      height: 200,
-    }),
-    inFrame: () => renderToString(
-      <BumpChart
-        data={[
+    ssr: () =>
+      renderChart("BumpChart", {
+        data: [
           { year: 2023, series: "A", value: 10 },
           { year: 2023, series: "B", value: 7 },
           { year: 2024, series: "A", value: 6 },
-          { year: 2024, series: "B", value: 12 },
-        ]}
-        xAccessor="year"
-        yAccessor="value"
-        lineBy="series"
-        highlightTop={1}
-        ribbon
-        showLabels={false}
-        width={400}
-        height={200}
-      />,
-    ),
+          { year: 2024, series: "B", value: 12 }
+        ],
+        xAccessor: "year",
+        yAccessor: "value",
+        lineBy: "series",
+        highlightTop: 1,
+        ribbon: true,
+        showLabels: false,
+        width: 400,
+        height: 200
+      }),
+    inFrame: () =>
+      renderToString(
+        <BumpChart
+          data={[
+            { year: 2023, series: "A", value: 10 },
+            { year: 2023, series: "B", value: 7 },
+            { year: 2024, series: "A", value: 6 },
+            { year: 2024, series: "B", value: 12 }
+          ]}
+          xAccessor="year"
+          yAccessor="value"
+          lineBy="series"
+          highlightTop={1}
+          ribbon
+          showLabels={false}
+          width={400}
+          height={200}
+        />
+      )
   },
   {
     name: "BarChart",
-    ssr: () => renderChart("BarChart", {
-      data: categoryData, categoryAccessor: "region", valueAccessor: "value", width: 400, height: 200,
-    }),
-    inFrame: () => renderToString(
-      <BarChart data={categoryData} categoryAccessor="region" valueAccessor="value" width={400} height={200} />,
-    ),
+    ssr: () =>
+      renderChart("BarChart", {
+        data: categoryData,
+        categoryAccessor: "region",
+        valueAccessor: "value",
+        width: 400,
+        height: 200
+      }),
+    inFrame: () =>
+      renderToString(
+        <BarChart
+          data={categoryData}
+          categoryAccessor="region"
+          valueAccessor="value"
+          width={400}
+          height={200}
+        />
+      )
   },
   {
     name: "PieChart",
-    ssr: () => renderChart("PieChart", {
-      data: categoryData, categoryAccessor: "region", valueAccessor: "value", width: 300, height: 300,
-    }),
-    inFrame: () => renderToString(
-      <PieChart data={categoryData} categoryAccessor="region" valueAccessor="value" width={300} height={300} />,
-    ),
+    ssr: () =>
+      renderChart("PieChart", {
+        data: categoryData,
+        categoryAccessor: "region",
+        valueAccessor: "value",
+        width: 300,
+        height: 300
+      }),
+    inFrame: () =>
+      renderToString(
+        <PieChart
+          data={categoryData}
+          categoryAccessor="region"
+          valueAccessor="value"
+          width={300}
+          height={300}
+        />
+      )
   },
   {
     name: "SankeyDiagram",
-    ssr: () => renderChart("SankeyDiagram", {
-      nodes: networkNodes, edges: networkEdges, valueAccessor: "value",
-      nodeIdAccessor: "id", sourceAccessor: "source", targetAccessor: "target",
-      width: 500, height: 300,
-    }),
-    inFrame: () => renderToString(
-      <SankeyDiagram
-        nodes={networkNodes} edges={networkEdges} valueAccessor="value"
-        nodeIdAccessor="id" sourceAccessor="source" targetAccessor="target"
-        width={500} height={300}
-      />,
-    ),
+    ssr: () =>
+      renderChart("SankeyDiagram", {
+        nodes: networkNodes,
+        edges: networkEdges,
+        valueAccessor: "value",
+        nodeIdAccessor: "id",
+        sourceAccessor: "source",
+        targetAccessor: "target",
+        width: 500,
+        height: 300
+      }),
+    inFrame: () =>
+      renderToString(
+        <SankeyDiagram
+          nodes={networkNodes}
+          edges={networkEdges}
+          valueAccessor="value"
+          nodeIdAccessor="id"
+          sourceAccessor="source"
+          targetAccessor="target"
+          width={500}
+          height={300}
+        />
+      )
   },
   {
     name: "Treemap",
-    ssr: () => renderChart("Treemap", {
-      data: hierarchy, childrenAccessor: "children", valueAccessor: "value",
-      width: 500, height: 400,
-    }),
-    inFrame: () => renderToString(
-      <Treemap
-        data={hierarchy}
-        childrenAccessor="children"
-        valueAccessor="value"
-        width={500}
-        height={400}
-      />,
-    ),
-  },
+    ssr: () =>
+      renderChart("Treemap", {
+        data: hierarchy,
+        childrenAccessor: "children",
+        valueAccessor: "value",
+        width: 500,
+        height: 400
+      }),
+    inFrame: () =>
+      renderToString(
+        <Treemap
+          data={hierarchy}
+          childrenAccessor="children"
+          valueAccessor="value"
+          width={500}
+          height={400}
+        />
+      )
+  }
 ]
 
 /** Count occurrences of a tag (e.g. `<path` or `<rect`) in an SVG string. */
@@ -241,11 +306,18 @@ describe("SSR vs CSR-first-render parity", () => {
         // What this test catches: a regression where one path produces
         // *zero* data marks while the other produces some, indicating
         // a scene-builder defect in one of the two pipelines.
-        const dominant = c.name === "LineChart" || c.name === "AreaChart semantic line" || c.name === "BumpChart" ? "path"
-          : c.name === "PieChart" ? "path"
-          : c.name === "Treemap" ? "rect"
-          : c.name === "SankeyDiagram" ? "path"
-          : "rect"
+        const dominant =
+          c.name === "LineChart" ||
+          c.name === "AreaChart semantic line" ||
+          c.name === "BumpChart"
+            ? "path"
+            : c.name === "PieChart"
+              ? "path"
+              : c.name === "Treemap"
+                ? "rect"
+                : c.name === "SankeyDiagram"
+                  ? "path"
+                  : "rect"
         const ssrCount = countTag(ssrSvg, dominant)
         const inFrameCount = countTag(inFrameSvg, dominant)
         expect(ssrCount).toBeGreaterThan(0)
@@ -260,11 +332,18 @@ describe("SSR vs CSR-first-render parity", () => {
         // should match between the two paths. Sankey and pie need
         // ~3 data marks each (one per category/edge); a path emitting
         // 30 vs 3 is what we want to catch as divergence.
-        const dominant = c.name === "LineChart" || c.name === "AreaChart semantic line" || c.name === "BumpChart" ? "path"
-          : c.name === "PieChart" ? "path"
-          : c.name === "Treemap" ? "rect"
-          : c.name === "SankeyDiagram" ? "path"
-          : "rect"
+        const dominant =
+          c.name === "LineChart" ||
+          c.name === "AreaChart semantic line" ||
+          c.name === "BumpChart"
+            ? "path"
+            : c.name === "PieChart"
+              ? "path"
+              : c.name === "Treemap"
+                ? "rect"
+                : c.name === "SankeyDiagram"
+                  ? "path"
+                  : "rect"
         const ssrCount = countTag(ssrSvg, dominant)
         const inFrameCount = countTag(inFrameSvg, dominant)
         // Ratio check: the larger count should be at most 3× the
@@ -298,7 +377,7 @@ describe("BumpChart shared styling in static SVG", () => {
         { year: 2023, series: "A", value: 10 },
         { year: 2023, series: "B", value: 7 },
         { year: 2024, series: "A", value: 6 },
-        { year: 2024, series: "B", value: 12 },
+        { year: 2024, series: "B", value: 12 }
       ],
       xAccessor: "year",
       yAccessor: "value",
@@ -313,9 +392,9 @@ describe("BumpChart shared styling in static SVG", () => {
         colors: {
           ...LIGHT_THEME.colors,
           categorical: ["#123456"],
-          textSecondary: "#778899",
-        },
-      },
+          textSecondary: "#778899"
+        }
+      }
     })
 
     expect(svg).toContain('fill="#123456"')

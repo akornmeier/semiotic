@@ -7,4 +7,3 @@
 
 export * from "./semiotic-realtime-core"
 export * from "./semiotic-realtime-react"
-

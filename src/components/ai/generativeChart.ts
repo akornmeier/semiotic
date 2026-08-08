@@ -125,13 +125,17 @@ export function prepareChart(
     )
   }
 
-  const validation = known ? validateProps(component, props) : { ...NO_VALIDATION }
+  const validation = known
+    ? validateProps(component, props)
+    : { ...NO_VALIDATION }
   if (!validation.valid) {
     for (const err of validation.errors) reasons.push(err)
   }
 
   const runDiagnose = options.diagnose !== false && known
-  const diagnostics: Diagnosis[] = runDiagnose ? diagnoseConfig(component, props).diagnoses : []
+  const diagnostics: Diagnosis[] = runDiagnose
+    ? diagnoseConfig(component, props).diagnoses
+    : []
   const errorDiagnostics = diagnostics.filter((d) => d.severity === "error")
   const treatErrorsAsBlocking = options.treatErrorsAsBlocking !== false
   if (treatErrorsAsBlocking) {
@@ -142,16 +146,24 @@ export function prepareChart(
   const shouldRepair = options.repair ?? Boolean(options.data)
   let repair: RepairResult | undefined
   if (shouldRepair && options.data) {
-    repair = repairChartConfig(component, options.data, { intent: options.intent })
+    repair = repairChartConfig(component, options.data, {
+      intent: options.intent
+    })
     if (repair.status === "alternative") {
       reasons.push(
         `${component} is a poor fit: ${repair.reason}. ` +
-          `Consider ${repair.alternatives.map((a) => a.component).slice(0, 3).join(", ")}.`
+          `Consider ${repair.alternatives
+            .map((a) => a.component)
+            .slice(0, 3)
+            .join(", ")}.`
       )
     } else if (repair.status === "unknown") {
       reasons.push(
         `${component} could not be evaluated against the data; ` +
-          `consider ${repair.alternatives.map((a) => a.component).slice(0, 3).join(", ")}.`
+          `consider ${repair.alternatives
+            .map((a) => a.component)
+            .slice(0, 3)
+            .join(", ")}.`
       )
     }
   }
@@ -178,7 +190,9 @@ export function prepareChart(
     svg = rendered.svg
     evidence = rendered.evidence
     if (evidence.empty) {
-      reasons.push("Rendered to an empty scene (no marks) — the data or accessors produce nothing to draw.")
+      reasons.push(
+        "Rendered to an empty scene (no marks) — the data or accessors produce nothing to draw."
+      )
     }
     for (const w of evidence.warnings) reasons.push(w)
   }
@@ -201,7 +215,7 @@ export function prepareChart(
     repair,
     evidence,
     svg,
-    reasons: ok ? [] : reasons,
+    reasons: ok ? [] : reasons
   }
 }
 
@@ -231,7 +245,9 @@ export interface ChartToolOptions {
  * Pass it (or a shaper's output) to your agent framework, and pair it with
  * {@link createChartToolHandler} for the execute step.
  */
-export function chartGenerationTool(options: ChartToolOptions = {}): ChartToolDefinition {
+export function chartGenerationTool(
+  options: ChartToolOptions = {}
+): ChartToolDefinition {
   const components = options.components ?? Object.keys(VALIDATION_MAP).sort()
   return {
     name: options.name ?? "render_semiotic_chart",
@@ -248,16 +264,16 @@ export function chartGenerationTool(options: ChartToolOptions = {}): ChartToolDe
         component: {
           type: "string",
           enum: [...components],
-          description: "The chart component to render.",
+          description: "The chart component to render."
         },
         props: {
           type: "object",
           description:
             "Props for the chart (accessors, data, encodings). See the component schema.",
-          additionalProperties: true,
-        },
-      },
-    },
+          additionalProperties: true
+        }
+      }
+    }
   }
 }
 
@@ -267,17 +283,29 @@ export function toAnthropicTool(def: ChartToolDefinition): {
   description: string
   input_schema: Record<string, unknown>
 } {
-  return { name: def.name, description: def.description, input_schema: def.inputSchema }
+  return {
+    name: def.name,
+    description: def.description,
+    input_schema: def.inputSchema
+  }
 }
 
 /** Shape a tool definition for the OpenAI Chat Completions `tools` array. */
 export function toOpenAITool(def: ChartToolDefinition): {
   type: "function"
-  function: { name: string; description: string; parameters: Record<string, unknown> }
+  function: {
+    name: string
+    description: string
+    parameters: Record<string, unknown>
+  }
 } {
   return {
     type: "function",
-    function: { name: def.name, description: def.description, parameters: def.inputSchema },
+    function: {
+      name: def.name,
+      description: def.description,
+      parameters: def.inputSchema
+    }
   }
 }
 
@@ -301,7 +329,8 @@ export interface OpenAIResponsesToolOptions {
 }
 
 function isStrictOpenAICompatibleSchema(schema: unknown, root = true): boolean {
-  if (!schema || typeof schema !== "object" || Array.isArray(schema)) return false
+  if (!schema || typeof schema !== "object" || Array.isArray(schema))
+    return false
   const record = schema as Record<string, unknown>
   const types = Array.isArray(record.type) ? record.type : [record.type]
   const isObject = types.includes("object") || Boolean(record.properties)
@@ -313,21 +342,38 @@ function isStrictOpenAICompatibleSchema(schema: unknown, root = true): boolean {
   if (isObject) {
     if (record.additionalProperties !== false) return false
     const properties = record.properties
-    if (!properties || typeof properties !== "object" || Array.isArray(properties)) return false
-    const required = new Set(Array.isArray(record.required) ? record.required : [])
-    if (Object.keys(properties).some((name) => !required.has(name))) return false
-    if (!Object.values(properties as Record<string, unknown>).every((value) => isStrictOpenAICompatibleSchema(value, false))) return false
+    if (
+      !properties ||
+      typeof properties !== "object" ||
+      Array.isArray(properties)
+    )
+      return false
+    const required = new Set(
+      Array.isArray(record.required) ? record.required : []
+    )
+    if (Object.keys(properties).some((name) => !required.has(name)))
+      return false
+    if (
+      !Object.values(properties as Record<string, unknown>).every((value) =>
+        isStrictOpenAICompatibleSchema(value, false)
+      )
+    )
+      return false
   }
 
   if (types.includes("array")) {
-    if (!record.items || !isStrictOpenAICompatibleSchema(record.items, false)) return false
+    if (!record.items || !isStrictOpenAICompatibleSchema(record.items, false))
+      return false
   }
 
   for (const keyword of ["anyOf", "oneOf", "allOf"] as const) {
     if (record[keyword] === undefined) continue
     const branches = record[keyword]
     if (!Array.isArray(branches) || branches.length === 0) return false
-    if (!branches.every((branch) => isStrictOpenAICompatibleSchema(branch, false))) return false
+    if (
+      !branches.every((branch) => isStrictOpenAICompatibleSchema(branch, false))
+    )
+      return false
   }
 
   return true
@@ -357,7 +403,7 @@ export function toOpenAIResponsesTool(
     name: def.name,
     description: def.description,
     parameters: def.inputSchema,
-    strict,
+    strict
   }
 }
 
@@ -369,5 +415,6 @@ export function toOpenAIResponsesTool(
 export function createChartToolHandler(
   optionsFor?: (input: PrepareChartInput) => PrepareChartOptions
 ): (input: PrepareChartInput) => PrepareChartResult {
-  return (input: PrepareChartInput) => prepareChart(input, optionsFor ? optionsFor(input) : {})
+  return (input: PrepareChartInput) =>
+    prepareChart(input, optionsFor ? optionsFor(input) : {})
 }

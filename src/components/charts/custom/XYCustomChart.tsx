@@ -2,28 +2,38 @@
 import * as React from "react"
 import { forwardRef, useMemo } from "react"
 import StreamXYFrame from "../../stream/StreamXYFrame"
-import type { StreamXYFrameProps, StreamXYFrameHandle } from "../../stream/types"
+import type {
+  StreamXYFrameProps,
+  StreamXYFrameHandle
+} from "../../stream/types"
 import type { RealtimeFrameHandle } from "../../realtime/types"
 import type { CustomLayout } from "../../stream/customLayout"
 import type { Datum } from "../shared/datumTypes"
 import type { BaseChartProps, AxisConfig, ChartAccessor } from "../shared/types"
 import { SafeRender } from "../shared/withChartWrapper"
 import { useCustomChartSetup } from "../shared/useCustomChartSetup"
-import { buildBaseMetadataProps, buildCustomBehaviorProps } from "../shared/streamPropsHelpers"
+import {
+  buildBaseMetadataProps,
+  buildCustomBehaviorProps
+} from "../shared/streamPropsHelpers"
 import {
   resolveMultiCapableTooltip,
-  type TooltipProp,
+  type TooltipProp
 } from "../../Tooltip/Tooltip"
 import { DefaultTooltip } from "../../stream/xyDefaultTooltip"
 import type { ChartRecipe } from "../../ai/chartRecipes"
 import type { LegendValue } from "../../types/legendTypes"
 import { composeLegendConfigs } from "../../types/legendTypes"
-import type { LegendInteractionMode, LegendPosition } from "../shared/useChartLegend"
+import type {
+  LegendInteractionMode,
+  LegendPosition
+} from "../shared/useChartLegend"
 
 export interface XYCustomChartProps<
   TDatum extends Datum = Datum,
   TConfig extends object = Record<string, unknown>
-> extends BaseChartProps, AxisConfig {
+>
+  extends BaseChartProps, AxisConfig {
   /** Data passed through to LayoutContext.data. */
   data?: TDatum[]
   /** The layout function. Receives LayoutContext, returns SceneNode[] + overlays. */
@@ -58,7 +68,12 @@ export interface XYCustomChartProps<
   colorScheme?: string | string[] | Record<string, string>
   tooltip?: TooltipProp
   /** Additional StreamXYFrame props for advanced customization, excluding XYCustomChart-controlled fields. */
-  frameProps?: Partial<Omit<StreamXYFrameProps, "chartType" | "data" | "size" | "customLayout" | "layoutConfig">>
+  frameProps?: Partial<
+    Omit<
+      StreamXYFrameProps,
+      "chartType" | "data" | "size" | "customLayout" | "layoutConfig"
+    >
+  >
 }
 
 /**
@@ -87,7 +102,10 @@ export interface XYCustomChartProps<
 export const XYCustomChart = forwardRef(function XYCustomChart<
   TDatum extends Datum = Datum,
   TConfig extends object = Record<string, unknown>
->(props: XYCustomChartProps<TDatum, TConfig>, ref: React.Ref<RealtimeFrameHandle>) {
+>(
+  props: XYCustomChartProps<TDatum, TConfig>,
+  ref: React.Ref<RealtimeFrameHandle>
+) {
   const {
     data,
     layout,
@@ -113,52 +131,53 @@ export const XYCustomChart = forwardRef(function XYCustomChart<
     legend,
     legendInteraction,
     legendPosition,
-    frameProps = {},
+    frameProps = {}
   } = props
 
   const { legend: frameLegend, ...framePropsWithoutLegend } = frameProps
   const additionalLegend = useMemo(
     () => composeLegendConfigs(frameLegend, legend),
-    [frameLegend, legend],
+    [frameLegend, legend]
   )
 
-  const { frameRef, resolved, safeData, setup, earlyReturn } = useCustomChartSetup<StreamXYFrameHandle>({
-    imperativeRef: ref,
-    imperativeVariant: "xy",
-    chartTypeLabel: "XYCustomChart",
-    unwrapData: false,
-    data,
-    colorBy,
-    colorScheme,
-    legend: additionalLegend,
-    legendInteraction,
-    legendPosition,
-    selection,
-    linkedHover,
-    hoverHighlight,
-    onObservation,
-    onClick,
-    chartId,
-    loading,
-    loadingContent,
-    emptyContent,
-    margin: userMargin,
-    width: props.width,
-    height: props.height,
-    showGrid: props.showGrid,
-    enableHover: props.enableHover,
-    showLegend: props.showLegend,
-    title: props.title,
-    description: props.description,
-    summary: props.summary,
-    accessibleTable: props.accessibleTable,
-    mode: props.mode,
-    mobileInteraction: props.mobileInteraction,
-    mobileSemantics: props.mobileSemantics,
-    responsiveRules: props.responsiveRules,
-    xLabel: props.xLabel,
-    yLabel: props.yLabel,
-  })
+  const { frameRef, resolved, safeData, setup, earlyReturn } =
+    useCustomChartSetup<StreamXYFrameHandle>({
+      imperativeRef: ref,
+      imperativeVariant: "xy",
+      chartTypeLabel: "XYCustomChart",
+      unwrapData: false,
+      data,
+      colorBy,
+      colorScheme,
+      legend: additionalLegend,
+      legendInteraction,
+      legendPosition,
+      selection,
+      linkedHover,
+      hoverHighlight,
+      onObservation,
+      onClick,
+      chartId,
+      loading,
+      loadingContent,
+      emptyContent,
+      margin: userMargin,
+      width: props.width,
+      height: props.height,
+      showGrid: props.showGrid,
+      enableHover: props.enableHover,
+      showLegend: props.showLegend,
+      title: props.title,
+      description: props.description,
+      summary: props.summary,
+      accessibleTable: props.accessibleTable,
+      mode: props.mode,
+      mobileInteraction: props.mobileInteraction,
+      mobileSemantics: props.mobileSemantics,
+      responsiveRules: props.responsiveRules,
+      xLabel: props.xLabel,
+      yLabel: props.yLabel
+    })
 
   // Project the resolved shared selection into the layout (ctx.selection) +
   // the overlay context. Memoized on (isActive, predicate) so it only changes
@@ -175,16 +194,28 @@ export const XYCustomChart = forwardRef(function XYCustomChart<
   // `false`, which used to be cast directly into `tooltipContent` and could
   // reach the frame as a non-callable value.
   const tooltipProps = useMemo(
-    () => resolveMultiCapableTooltip({
-      tooltip: props.tooltip,
-      defaultTooltipContent: (hover) => <DefaultTooltip hover={hover} />,
-    }),
-    [props.tooltip],
+    () =>
+      resolveMultiCapableTooltip({
+        tooltip: props.tooltip,
+        defaultTooltipContent: (hover) => <DefaultTooltip hover={hover} />
+      }),
+    [props.tooltip]
   )
 
   if (earlyReturn) return earlyReturn
 
-  const { width, height, enableHover, showGrid, title, description, summary, accessibleTable, xLabel, yLabel } = resolved
+  const {
+    width,
+    height,
+    enableHover,
+    showGrid,
+    title,
+    description,
+    summary,
+    accessibleTable,
+    xLabel,
+    yLabel
+  } = resolved
 
   const streamProps: StreamXYFrameProps = {
     chartType: "custom",
@@ -209,7 +240,17 @@ export const XYCustomChart = forwardRef(function XYCustomChart<
     enableHover,
     showGrid,
     ...setup.legendBehaviorProps,
-    ...buildBaseMetadataProps({ title, description, summary, accessibleTable, className, animate: props.animate, maxDevicePixelRatio: props.maxDevicePixelRatio, axisExtent: props.axisExtent, autoPlaceAnnotations: props.autoPlaceAnnotations }),
+    ...buildBaseMetadataProps({
+      title,
+      description,
+      summary,
+      accessibleTable,
+      className,
+      animate: props.animate,
+      maxDevicePixelRatio: props.maxDevicePixelRatio,
+      axisExtent: props.axisExtent,
+      autoPlaceAnnotations: props.autoPlaceAnnotations
+    }),
     ...tooltipProps,
     ...buildCustomBehaviorProps({
       linkedHover,
@@ -220,11 +261,11 @@ export const XYCustomChart = forwardRef(function XYCustomChart<
       hoverHighlight,
       mobileInteraction: setup.mobileInteraction,
       customHoverBehavior: setup.customHoverBehavior,
-      customClickBehavior: setup.customClickBehavior,
+      customClickBehavior: setup.customClickBehavior
     }),
     ...(annotations && annotations.length > 0 && { annotations }),
     ...setup.crosshairProps,
-    ...framePropsWithoutLegend,
+    ...framePropsWithoutLegend
   }
 
   return (
@@ -237,7 +278,8 @@ export const XYCustomChart = forwardRef(function XYCustomChart<
     TDatum extends Datum = Datum,
     TConfig extends object = Record<string, unknown>
   >(
-    props: XYCustomChartProps<TDatum, TConfig> & React.RefAttributes<RealtimeFrameHandle>
+    props: XYCustomChartProps<TDatum, TConfig> &
+      React.RefAttributes<RealtimeFrameHandle>
   ): React.ReactElement | null
   displayName?: string
 }

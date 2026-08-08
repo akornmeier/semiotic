@@ -32,13 +32,17 @@ const PROJECTION_MAP: Record<ProjectionName, () => GeoProjection> = {
   equirectangular: geoEquirectangular
 }
 
-export function resolveProjection(prop: ProjectionProp | undefined): GeoProjection {
+export function resolveProjection(
+  prop: ProjectionProp | undefined
+): GeoProjection {
   if (!prop) return geoEqualEarth()
   if (typeof prop === "string") {
     const factory = PROJECTION_MAP[prop]
     if (!factory) {
       if (process.env.NODE_ENV !== "production") {
-        console.warn(`GeoFrame: Unknown projection "${prop}", falling back to equalEarth`)
+        console.warn(
+          `GeoFrame: Unknown projection "${prop}", falling back to equalEarth`
+        )
       }
       return geoEqualEarth()
     }
@@ -47,7 +51,8 @@ export function resolveProjection(prop: ProjectionProp | undefined): GeoProjecti
   if (typeof prop === "object" && "type" in prop) {
     const factory = PROJECTION_MAP[prop.type]
     const proj = factory ? factory() : geoEqualEarth()
-    if (prop.rotate && "rotate" in proj) proj.rotate(prop.rotate as [number, number, number])
+    if (prop.rotate && "rotate" in proj)
+      proj.rotate(prop.rotate as [number, number, number])
     if (prop.center && "center" in proj) proj.center(prop.center)
     return proj
   }
@@ -83,7 +88,8 @@ export function resolveGeoStyle<TDatum extends object>(
   // in place on a specific scene node; without a per-call copy, a shared defaults
   // object would leak that mutation across every node that had no user style.
   if (!styleProp) return { ...defaults }
-  if (typeof styleProp === "function") return { ...defaults, ...styleProp(datum) }
+  if (typeof styleProp === "function")
+    return { ...defaults, ...styleProp(datum) }
   return { ...defaults, ...styleProp }
 }
 
@@ -106,7 +112,9 @@ export function themedDefaultArea(config: GeoPipelineConfig): Style {
   }
 }
 
-export function themedDefaultPoint(config: GeoPipelineConfig): Style & { r?: number } {
+export function themedDefaultPoint(
+  config: GeoPipelineConfig
+): Style & { r?: number } {
   return {
     // Point fill: theme primary > hardcoded #4e79a7.
     fill: config.themeSemantic?.primary || "#4e79a7",

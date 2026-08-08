@@ -12,14 +12,17 @@ import type { ChartMode, MobileInteractionProp } from "./charts/shared/types"
 import {
   MobileStandardControls,
   type MobileStandardControlRequest,
-  type MobileStandardControlsProps,
+  type MobileStandardControlsProps
 } from "./MobileStandardControls"
 import {
   auditMobileVisualization,
-  type MobileVisualizationContract,
+  type MobileVisualizationContract
 } from "./charts/shared/auditMobileVisualization"
 import type { ChartContainerDataAudit } from "./chartContainerDataAudit"
-export type { ChartContainerDataAudit, ChartContainerDataAuditOptions } from "./chartContainerDataAudit"
+export type {
+  ChartContainerDataAudit,
+  ChartContainerDataAuditOptions
+} from "./chartContainerDataAudit"
 import { useChartContainerDataAudit } from "./useChartContainerDataAudit"
 import {
   canReceiveChartProps,
@@ -27,12 +30,19 @@ import {
   isMobileStandardControlsProps,
   standardControlsFromInteraction,
   targetSizeFromInteraction,
-  withStandardControls,
+  withStandardControls
 } from "./chartContainerMobile"
 
 const SR_ONLY: React.CSSProperties = {
-  position: "absolute", width: 1, height: 1, overflow: "hidden",
-  clip: "rect(0,0,0,0)", whiteSpace: "nowrap", border: 0, padding: 0, margin: -1,
+  position: "absolute",
+  width: 1,
+  height: 1,
+  overflow: "hidden",
+  clip: "rect(0,0,0,0)",
+  whiteSpace: "nowrap",
+  border: 0,
+  padding: 0,
+  margin: -1
 }
 
 export type ChartNotificationLevel =
@@ -182,7 +192,10 @@ export interface ChartContainerProps {
    * index) whether or not this is provided — use the callback to sync your
    * own store or telemetry.
    */
-  onNotificationDismiss?: (notification: ChartNotification, index: number) => void
+  onNotificationDismiss?: (
+    notification: ChartNotification,
+    index: number
+  ) => void
 
   /** Loading state — shows skeleton placeholder */
   loading?: boolean
@@ -268,7 +281,7 @@ const NOTIFICATION_LEVEL_COLORS: Record<ChartNotificationLevel, string> = {
   success: "var(--semiotic-success, #16a34a)",
   warning: "var(--semiotic-warning, #d97706)",
   error: "var(--semiotic-error, var(--semiotic-danger, #dc2626))",
-  neutral: "var(--semiotic-text-secondary, #6b7280)",
+  neutral: "var(--semiotic-text-secondary, #6b7280)"
 }
 
 /** Higher = more severe. The bell adopts the icon + color of the most severe
@@ -278,7 +291,7 @@ const NOTIFICATION_LEVEL_SEVERITY: Record<ChartNotificationLevel, number> = {
   warning: 3,
   info: 2,
   success: 1,
-  neutral: 0,
+  neutral: 0
 }
 
 /** The glyph shown on the bell, chosen by the most severe visible level so the
@@ -294,7 +307,7 @@ function NotificationLevelIcon({ level }: { level: ChartNotificationLevel }) {
     strokeWidth: 1.5,
     strokeLinecap: "round" as const,
     strokeLinejoin: "round" as const,
-    "aria-hidden": true,
+    "aria-hidden": true
   }
   switch (level) {
     case "error":
@@ -342,13 +355,14 @@ function NotificationLevelIcon({ level }: { level: ChartNotificationLevel }) {
 function NotificationCard({
   notification,
   level,
-  onDismiss,
+  onDismiss
 }: {
   notification: ChartNotification
   level: ChartNotificationLevel
   onDismiss?: () => void
 }) {
-  const color = NOTIFICATION_LEVEL_COLORS[level] ?? NOTIFICATION_LEVEL_COLORS.info
+  const color =
+    NOTIFICATION_LEVEL_COLORS[level] ?? NOTIFICATION_LEVEL_COLORS.info
   const dismissible = notification.dismissible !== false
   return (
     <div
@@ -360,7 +374,7 @@ function NotificationCard({
         padding: "6px 10px",
         borderRadius: 4,
         borderLeft: `3px solid ${color}`,
-        background: "var(--semiotic-surface, rgba(127, 127, 127, 0.08))",
+        background: "var(--semiotic-surface, rgba(127, 127, 127, 0.08))"
       }}
     >
       <div style={{ flex: 1, minWidth: 0 }}>
@@ -372,7 +386,7 @@ function NotificationCard({
               fontWeight: 700,
               letterSpacing: "0.06em",
               textTransform: "uppercase",
-              color: "var(--semiotic-text-secondary, #666)",
+              color: "var(--semiotic-text-secondary, #666)"
             }}
           >
             {notification.source}
@@ -391,7 +405,7 @@ function NotificationCard({
           style={{
             fontSize: 12,
             lineHeight: 1.45,
-            color: "var(--semiotic-text, #333)",
+            color: "var(--semiotic-text, #333)"
           }}
         >
           {notification.message}
@@ -413,7 +427,7 @@ function NotificationCard({
             height: 18,
             fontSize: 13,
             lineHeight: 1,
-            flex: "none",
+            flex: "none"
           }}
         >
           ×
@@ -447,7 +461,7 @@ interface VisibleNotification {
  */
 function ChartNotificationBell({
   visible,
-  onDismiss,
+  onDismiss
 }: {
   visible: VisibleNotification[]
   onDismiss: (entry: VisibleNotification) => void
@@ -465,7 +479,10 @@ function ChartNotificationBell({
   React.useEffect(() => {
     if (!open) return
     const onDocPointer = (e: MouseEvent) => {
-      if (wrapperRef.current && !wrapperRef.current.contains(e.target as Node)) {
+      if (
+        wrapperRef.current &&
+        !wrapperRef.current.contains(e.target as Node)
+      ) {
         setOpen(false)
       }
     }
@@ -536,7 +553,7 @@ function ChartNotificationBell({
             fontSize: 9,
             fontWeight: 700,
             lineHeight: "15px",
-            textAlign: "center",
+            textAlign: "center"
           }}
         >
           {count > 99 ? "99+" : count}
@@ -564,7 +581,7 @@ function ChartNotificationBell({
             background: "var(--semiotic-bg, #fff)",
             border: "1px solid var(--semiotic-border, #e0e0e0)",
             borderRadius: 6,
-            boxShadow: "0 6px 24px rgba(0, 0, 0, 0.16)",
+            boxShadow: "0 6px 24px rgba(0, 0, 0, 0.16)"
           }}
         >
           {visible.map((entry) => (
@@ -586,7 +603,7 @@ const STATUS_COLORS: Record<string, { bg: string; color: string }> = {
   stale: { bg: "#ef4444", color: "#fff" },
   paused: { bg: "#eab308", color: "#000" },
   error: { bg: "#ef4444", color: "#fff" },
-  static: { bg: "#6b7280", color: "#fff" },
+  static: { bg: "#6b7280", color: "#fff" }
 }
 
 function Skeleton({ height }: { height: number }) {
@@ -602,7 +619,7 @@ function Skeleton({ height }: { height: number }) {
           "linear-gradient(90deg, var(--semiotic-border, #e0e0e0) 25%, var(--semiotic-bg, #f5f5f5) 50%, var(--semiotic-border, #e0e0e0) 75%)",
         backgroundSize: "200% 100%",
         animation: "semiotic-skeleton-pulse 1.5s ease-in-out infinite",
-        borderRadius: 4,
+        borderRadius: 4
       }}
     />
   )
@@ -620,7 +637,7 @@ function ErrorDisplay({ error }: { error: string | React.ReactNode }) {
         height: "100%",
         minHeight: 120,
         padding: 24,
-        boxSizing: "border-box",
+        boxSizing: "border-box"
       }}
     >
       <div
@@ -629,7 +646,7 @@ function ErrorDisplay({ error }: { error: string | React.ReactNode }) {
           maxWidth: 400,
           fontSize: 14,
           color: "var(--semiotic-text-secondary, #666)",
-          lineHeight: 1.5,
+          lineHeight: 1.5
         }}
       >
         {error}
@@ -665,7 +682,7 @@ export const ChartContainer = React.forwardRef<
     mobile,
     mobileAudit,
     className,
-    style,
+    style
   },
   ref
 ) {
@@ -675,16 +692,13 @@ export const ChartContainer = React.forwardRef<
 
   const automaticDataAuditNotifications = useChartContainerDataAudit(
     chartConfig,
-    dataAudit,
+    dataAudit
   )
 
   // Keep caller notification indices stable by appending automatic findings.
   const resolvedNotifications = React.useMemo<ChartNotification[]>(
-    () => [
-      ...(notifications ?? []),
-      ...automaticDataAuditNotifications,
-    ],
-    [notifications, automaticDataAuditNotifications],
+    () => [...(notifications ?? []), ...automaticDataAuditNotifications],
+    [notifications, automaticDataAuditNotifications]
   )
 
   // Notification dismissal lives here (above the bell) so `hasHeader` can react
@@ -720,7 +734,7 @@ export const ChartContainer = React.forwardRef<
         notification,
         index,
         key: notification.id ?? String(index),
-        level: notification.level ?? "info",
+        level: notification.level ?? "info"
       }))
       .filter(({ key }) => !dismissedNotifications.has(key))
   }, [resolvedNotifications, dismissedNotifications])
@@ -737,7 +751,9 @@ export const ChartContainer = React.forwardRef<
   const showFullscreen =
     actions?.fullscreen !== false && actions?.fullscreen !== undefined
   const showCopyConfig =
-    actions?.copyConfig !== false && actions?.copyConfig !== undefined && chartConfig
+    actions?.copyConfig !== false &&
+    actions?.copyConfig !== undefined &&
+    chartConfig
   const showDataSummary = actions?.dataSummary === true
 
   // Opt-in auto-description (ChartContainer is the layer for full-accessibility
@@ -746,20 +762,31 @@ export const ChartContainer = React.forwardRef<
     if (!describe || !chartConfig?.component || !chartConfig?.props) return ""
     const levels = typeof describe === "object" ? describe.levels : undefined
     try {
-      return describeChart(chartConfig.component, chartConfig.props, levels ? { levels } : {}).text
+      return describeChart(
+        chartConfig.component,
+        chartConfig.props,
+        levels ? { levels } : {}
+      ).text
     } catch {
       return ""
     }
   }, [describe, chartConfig])
-  const describeVisible = typeof describe === "object" && describe.visible === true
+  const describeVisible =
+    typeof describe === "object" && describe.visible === true
 
   // Opt-in structured navigation tree (Olli / Data Navigator model), built from
   // the same chartConfig and mounted at the container layer.
   const navTree = React.useMemo(() => {
-    if (!navigable || !chartConfig?.component || !chartConfig?.props) return null
-    const maxLeaves = typeof navigable === "object" ? navigable.maxLeaves : undefined
+    if (!navigable || !chartConfig?.component || !chartConfig?.props)
+      return null
+    const maxLeaves =
+      typeof navigable === "object" ? navigable.maxLeaves : undefined
     try {
-      return buildNavigationTree(chartConfig.component, chartConfig.props, maxLeaves ? { maxLeaves } : {})
+      return buildNavigationTree(
+        chartConfig.component,
+        chartConfig.props,
+        maxLeaves ? { maxLeaves } : {}
+      )
     } catch {
       return null
     }
@@ -773,17 +800,20 @@ export const ChartContainer = React.forwardRef<
   const copyConfigFormat =
     typeof actions?.copyConfig === "object" ? actions.copyConfig.format : "json"
 
-  const handleExport = React.useCallback(async (options?: {
-    format?: "svg" | "png"
-    scale?: number
-    filename?: string
-  }) => {
-    if (!chartBodyRef.current) return
-    await exportChart(chartBodyRef.current, {
-      ...exportConfig,
-      ...options,
-    })
-  }, [exportConfig])
+  const handleExport = React.useCallback(
+    async (options?: {
+      format?: "svg" | "png"
+      scale?: number
+      filename?: string
+    }) => {
+      if (!chartBodyRef.current) return
+      await exportChart(chartBodyRef.current, {
+        ...exportConfig,
+        ...options
+      })
+    },
+    [exportConfig]
+  )
 
   const toggleFullscreen = React.useCallback(() => {
     if (!containerRef.current) return
@@ -794,17 +824,20 @@ export const ChartContainer = React.forwardRef<
     }
   }, [])
 
-  const handleCopyConfig = React.useCallback(async (format?: CopyFormat) => {
-    if (!chartConfig) return
-    await copyConfigFn(
-      {
-        ...chartConfig,
-        version: chartConfig.version ?? "1",
-        createdAt: chartConfig.createdAt ?? new Date().toISOString(),
-      },
-      format || copyConfigFormat || "json"
-    )
-  }, [chartConfig, copyConfigFormat])
+  const handleCopyConfig = React.useCallback(
+    async (format?: CopyFormat) => {
+      if (!chartConfig) return
+      await copyConfigFn(
+        {
+          ...chartConfig,
+          version: chartConfig.version ?? "1",
+          createdAt: chartConfig.createdAt ?? new Date().toISOString()
+        },
+        format || copyConfigFormat || "json"
+      )
+    },
+    [chartConfig, copyConfigFormat]
+  )
 
   React.useEffect(() => {
     const handleChange = () => {
@@ -820,7 +853,7 @@ export const ChartContainer = React.forwardRef<
       export: handleExport,
       toggleFullscreen,
       copyConfig: handleCopyConfig,
-      element: containerRef.current,
+      element: containerRef.current
     }),
     [handleExport, toggleFullscreen, handleCopyConfig]
   )
@@ -829,11 +862,15 @@ export const ChartContainer = React.forwardRef<
     mobile === true ? {} : mobile && typeof mobile === "object" ? mobile : null
   const mobileEnabled = !!mobile
   const mobileBreakpoint = mobileOptions?.breakpoint ?? 480
-  const mobileChartMode = mobileOptions?.chartMode === undefined ? "mobile" : mobileOptions.chartMode
+  const mobileChartMode =
+    mobileOptions?.chartMode === undefined ? "mobile" : mobileOptions.chartMode
   const mobileSemantics = mobileOptions?.semantics
-  const mobileInteractionSource = mobileOptions?.mobileInteraction ?? (mobileEnabled ? true : undefined)
+  const mobileInteractionSource =
+    mobileOptions?.mobileInteraction ?? (mobileEnabled ? true : undefined)
   const mobileStandardControlsOption = mobileOptions?.standardControls
-  const mobileStandardControlsConfig = isMobileStandardControlsProps(mobileStandardControlsOption)
+  const mobileStandardControlsConfig = isMobileStandardControlsProps(
+    mobileStandardControlsOption
+  )
     ? mobileStandardControlsOption
     : null
   const mobileStandardControlsRequest =
@@ -851,7 +888,8 @@ export const ChartContainer = React.forwardRef<
     [mobileInteractionSource, mobileStandardControlsRequest]
   )
   const mobileStandardControls =
-    mobileEnabled && hasStandardControlsRequest(mobileStandardControlsRequest) ? (
+    mobileEnabled &&
+    hasStandardControlsRequest(mobileStandardControlsRequest) ? (
       <MobileStandardControls
         controls={mobileStandardControlsRequest}
         targetSize={
@@ -873,7 +911,8 @@ export const ChartContainer = React.forwardRef<
   const mobileHideToolbar = mobileOptions?.hideToolbar === true
 
   const mobileAuditResult = React.useMemo(() => {
-    if (!mobileAudit || !chartConfig?.component || !chartConfig?.props) return null
+    if (!mobileAudit || !chartConfig?.component || !chartConfig?.props)
+      return null
     const options = typeof mobileAudit === "object" ? mobileAudit : {}
     const chartProps = chartConfig.props as Record<string, unknown>
     try {
@@ -882,12 +921,12 @@ export const ChartContainer = React.forwardRef<
         {
           ...chartProps,
           mobileSemantics: chartProps.mobileSemantics ?? mobileSemantics,
-          mobileInteraction: chartProps.mobileInteraction ?? mobileInteraction,
+          mobileInteraction: chartProps.mobileInteraction ?? mobileInteraction
         },
         {
           viewportWidth: options.viewportWidth ?? 390,
           targetSize: options.targetSize ?? 44,
-          inChartContainer: true,
+          inChartContainer: true
         }
       )
     } catch {
@@ -920,36 +959,58 @@ export const ChartContainer = React.forwardRef<
         fontSize: 12,
         lineHeight: 1.45,
         color: "var(--semiotic-warning, #6b3f00)",
-        background: "color-mix(in srgb, var(--semiotic-warning, #d97706) 14%, var(--semiotic-bg, #fff))",
-        borderBottom: "1px solid var(--semiotic-border, #e0e0e0)",
+        background:
+          "color-mix(in srgb, var(--semiotic-warning, #d97706) 14%, var(--semiotic-bg, #fff))",
+        borderBottom: "1px solid var(--semiotic-border, #e0e0e0)"
       }}
     >
       Mobile audit: {mobileAuditResult.summary.highRisk} high-risk finding
       {mobileAuditResult.summary.highRisk === 1 ? "" : "s"} and{" "}
       {mobileAuditResult.summary.warnings} warning
       {mobileAuditResult.summary.warnings === 1 ? "" : "s"} at{" "}
-      {(typeof mobileAudit === "object" ? mobileAudit.viewportWidth : undefined) ?? 390}px.
+      {(typeof mobileAudit === "object"
+        ? mobileAudit.viewportWidth
+        : undefined) ?? 390}
+      px.
     </div>
   ) : null
 
   const hasNotifications = visibleNotifications.length > 0
-  const hasHeader = title || subtitle || controls || showExport || showFullscreen || showCopyConfig || showDataSummary || status || hasNotifications
+  const hasHeader =
+    title ||
+    subtitle ||
+    controls ||
+    showExport ||
+    showFullscreen ||
+    showCopyConfig ||
+    showDataSummary ||
+    status ||
+    hasNotifications
 
   const childrenWithMobileProps = React.useMemo(() => {
     if (!mobileEnabled || !React.isValidElement(children)) return children
     if (!canReceiveChartProps(children)) return children
     const childProps = children.props as Record<string, unknown>
     const injected: Record<string, unknown> = {}
-    if (mobileChartMode && childProps.mode == null) injected.mode = mobileChartMode
-    if (mobileSemantics && childProps.mobileSemantics == null) injected.mobileSemantics = mobileSemantics
-    if (mobileInteraction !== undefined && childProps.mobileInteraction == null) injected.mobileInteraction = mobileInteraction
+    if (mobileChartMode && childProps.mode == null)
+      injected.mode = mobileChartMode
+    if (mobileSemantics && childProps.mobileSemantics == null)
+      injected.mobileSemantics = mobileSemantics
+    if (mobileInteraction !== undefined && childProps.mobileInteraction == null)
+      injected.mobileInteraction = mobileInteraction
     return Object.keys(injected).length > 0
       ? React.cloneElement(
           children as React.ReactElement<Record<string, unknown>>,
           injected
         )
       : children
-  }, [children, mobileEnabled, mobileChartMode, mobileSemantics, mobileInteraction])
+  }, [
+    children,
+    mobileEnabled,
+    mobileChartMode,
+    mobileSemantics,
+    mobileInteraction
+  ])
 
   const innerContent = loading ? (
     <Skeleton height={height} />
@@ -1005,7 +1066,7 @@ export const ChartContainer = React.forwardRef<
     justify-content: flex-start !important;
     -webkit-overflow-scrolling: touch;
   }
-}`,
+}`
         }}
       />
       <div
@@ -1015,7 +1076,9 @@ export const ChartContainer = React.forwardRef<
         }
         data-semiotic-mobile={mobileEnabled ? "true" : undefined}
         data-semiotic-mobile-scroll={mobileAllowScroll ? "true" : undefined}
-        data-semiotic-mobile-hide-toolbar={mobileHideToolbar ? "true" : undefined}
+        data-semiotic-mobile-hide-toolbar={
+          mobileHideToolbar ? "true" : undefined
+        }
         style={{
           width,
           border: "1px solid var(--semiotic-border, #e0e0e0)",
@@ -1029,10 +1092,10 @@ export const ChartContainer = React.forwardRef<
                 display: "flex",
                 flexDirection: "column",
                 width: "100%",
-                height: "100%",
+                height: "100%"
               }
             : {}),
-          ...style,
+          ...style
         }}
       >
         {hasHeader && (
@@ -1045,7 +1108,7 @@ export const ChartContainer = React.forwardRef<
               alignItems: "flex-start",
               flexWrap: "wrap",
               gap: 8,
-              borderBottom: "1px solid var(--semiotic-border, #e0e0e0)",
+              borderBottom: "1px solid var(--semiotic-border, #e0e0e0)"
             }}
           >
             <div
@@ -1058,7 +1121,7 @@ export const ChartContainer = React.forwardRef<
                   style={{
                     fontSize: 14,
                     fontWeight: 600,
-                    color: "var(--semiotic-text, #333)",
+                    color: "var(--semiotic-text, #333)"
                   }}
                 >
                   {title}
@@ -1070,7 +1133,7 @@ export const ChartContainer = React.forwardRef<
                   style={{
                     fontSize: 12,
                     color: "var(--semiotic-text-secondary, #666)",
-                    marginTop: title ? 2 : 0,
+                    marginTop: title ? 2 : 0
                   }}
                 >
                   {subtitle}
@@ -1083,7 +1146,7 @@ export const ChartContainer = React.forwardRef<
                 display: "flex",
                 alignItems: "center",
                 gap: 4,
-                marginLeft: "auto",
+                marginLeft: "auto"
               }}
             >
               {controls}
@@ -1122,7 +1185,9 @@ export const ChartContainer = React.forwardRef<
                   className="semiotic-chart-action"
                   onClick={toggleFullscreen}
                   title={isFullscreen ? "Exit fullscreen" : "Fullscreen"}
-                  aria-label={isFullscreen ? "Exit fullscreen" : "Enter fullscreen"}
+                  aria-label={
+                    isFullscreen ? "Exit fullscreen" : "Enter fullscreen"
+                  }
                   style={actionButtonStyle}
                 >
                   <svg
@@ -1190,7 +1255,7 @@ export const ChartContainer = React.forwardRef<
                     textTransform: "uppercase",
                     background: STATUS_COLORS[status].bg,
                     color: STATUS_COLORS[status].color,
-                    lineHeight: "18px",
+                    lineHeight: "18px"
                   }}
                 >
                   {status}
@@ -1200,11 +1265,7 @@ export const ChartContainer = React.forwardRef<
           </div>
         )}
 
-        {banner && (
-          <div className="semiotic-chart-banner">
-            {banner}
-          </div>
-        )}
+        {banner && <div className="semiotic-chart-banner">{banner}</div>}
 
         {mobileAuditBanner}
 
@@ -1217,7 +1278,7 @@ export const ChartContainer = React.forwardRef<
               fontSize: 12,
               lineHeight: 1.45,
               color: "var(--semiotic-text-secondary, #666)",
-              borderBottom: "1px solid var(--semiotic-border, #e0e0e0)",
+              borderBottom: "1px solid var(--semiotic-border, #e0e0e0)"
             }}
           >
             {mobileSummary}
@@ -1231,7 +1292,7 @@ export const ChartContainer = React.forwardRef<
               display: "none",
               padding: "10px 12px",
               borderBottom: "1px solid var(--semiotic-border, #e0e0e0)",
-              background: "var(--semiotic-surface, var(--semiotic-bg, #f6f8fa))",
+              background: "var(--semiotic-surface, var(--semiotic-bg, #f6f8fa))"
             }}
           >
             {mobileStandardControls}
@@ -1242,13 +1303,17 @@ export const ChartContainer = React.forwardRef<
           <div
             className="semiotic-chart-description"
             role="note"
-            style={describeVisible ? {
-              padding: "8px 16px",
-              fontSize: 12,
-              lineHeight: 1.5,
-              color: "var(--semiotic-text-secondary, #666)",
-              borderBottom: "1px solid var(--semiotic-border, #e0e0e0)",
-            } : SR_ONLY}
+            style={
+              describeVisible
+                ? {
+                    padding: "8px 16px",
+                    fontSize: 12,
+                    lineHeight: 1.5,
+                    color: "var(--semiotic-text-secondary, #666)",
+                    borderBottom: "1px solid var(--semiotic-border, #e0e0e0)"
+                  }
+                : SR_ONLY
+            }
           >
             {describeText}
           </div>
@@ -1257,18 +1322,30 @@ export const ChartContainer = React.forwardRef<
         {navTree && (
           <div
             className="semiotic-chart-nav"
-            style={navVisible ? {
-              padding: "8px 8px",
-              borderBottom: "1px solid var(--semiotic-border, #e0e0e0)",
-              maxHeight: 240,
-              overflow: "auto",
-            } : undefined}
+            style={
+              navVisible
+                ? {
+                    padding: "8px 8px",
+                    borderBottom: "1px solid var(--semiotic-border, #e0e0e0)",
+                    maxHeight: 240,
+                    overflow: "auto"
+                  }
+                : undefined
+            }
           >
             <AccessibleNavTree
               tree={navTree}
-              label={typeof title === "string" && title ? `${title} — navigable structure` : "Chart navigable structure"}
+              label={
+                typeof title === "string" && title
+                  ? `${title} — navigable structure`
+                  : "Chart navigable structure"
+              }
               visible={navVisible}
-              chartId={typeof chartConfig?.props?.chartId === "string" ? chartConfig.props.chartId : undefined}
+              chartId={
+                typeof chartConfig?.props?.chartId === "string"
+                  ? chartConfig.props.chartId
+                  : undefined
+              }
             />
           </div>
         )}
@@ -1282,13 +1359,12 @@ export const ChartContainer = React.forwardRef<
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
-            ...(isFullscreen ? { flex: 1 } : { height }),
+            ...(isFullscreen ? { flex: 1 } : { height })
           }}
         >
           {innerContent}
           {detailsPanel}
         </div>
-
       </div>
     </>
   )
@@ -1305,5 +1381,5 @@ const actionButtonStyle: React.CSSProperties = {
   cursor: "pointer",
   borderRadius: 4,
   color: "var(--semiotic-text-secondary, #666)",
-  padding: 0,
+  padding: 0
 }

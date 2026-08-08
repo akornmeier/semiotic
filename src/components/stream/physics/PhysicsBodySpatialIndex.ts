@@ -39,12 +39,18 @@ export class PhysicsBodySpatialIndex {
       while (leaf) {
         const body = leaf.data
         if (body) {
-          const distanceSquared = bodyHitDistanceSquared(body, x, y, Math.max(0, radius))
+          const distanceSquared = bodyHitDistanceSquared(
+            body,
+            x,
+            y,
+            Math.max(0, radius)
+          )
           if (
             distanceSquared != null &&
             (distanceSquared < bestDistanceSquared ||
               (distanceSquared === bestDistanceSquared &&
-                liveBodyOrder.indexOf(body.id) > liveBodyOrder.indexOf(best?.id ?? "")))
+                liveBodyOrder.indexOf(body.id) >
+                  liveBodyOrder.indexOf(best?.id ?? "")))
           ) {
             best = body
             bestDistanceSquared = distanceSquared

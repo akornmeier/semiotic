@@ -1,6 +1,11 @@
 import { vi } from "vitest"
 import { waterfallRenderer, computeWaterfallExtent } from "./waterfallRenderer"
-import type { RealtimeScales, RealtimeLayout, LineStyle, RealtimeAccessors } from "../types"
+import type {
+  RealtimeScales,
+  RealtimeLayout,
+  LineStyle,
+  RealtimeAccessors
+} from "../types"
 import { scaleLinear } from "d3-scale"
 import type { Datum } from "../../charts/shared/datumTypes"
 
@@ -81,17 +86,36 @@ describe("computeWaterfallExtent", () => {
 describe("waterfallRenderer", () => {
   it("draws nothing for empty data", () => {
     const ctx = makeCtx()
-    waterfallRenderer(ctx, [], makeScales("x"), layoutX, style, accessors, undefined, { waterfallStyle: {} })
+    waterfallRenderer(
+      ctx,
+      [],
+      makeScales("x"),
+      layoutX,
+      style,
+      accessors,
+      undefined,
+      { waterfallStyle: {} }
+    )
     expect((ctx.fillRect as ReturnType<typeof vi.fn>).mock.calls.length).toBe(0)
   })
 
   it("draws a single positive delta bar above baseline", () => {
     const ctx = makeCtx()
     const data = [{ time: 0, value: 10 }]
-    waterfallRenderer(ctx, data, makeScales("x"), layoutX, style, accessors, undefined, { waterfallStyle: {} })
+    waterfallRenderer(
+      ctx,
+      data,
+      makeScales("x"),
+      layoutX,
+      style,
+      accessors,
+      undefined,
+      { waterfallStyle: {} }
+    )
 
     expect((ctx.fillRect as ReturnType<typeof vi.fn>).mock.calls.length).toBe(1)
-    const [_x, y, _w, h] = (ctx.fillRect as ReturnType<typeof vi.fn>).mock.calls[0]
+    const [_x, y, _w, h] = (ctx.fillRect as ReturnType<typeof vi.fn>).mock
+      .calls[0]
     // Bar from baseline (0) to cumulative (10): y should be above the baseline
     const yBaseline = makeScales("x").value(0)
     const yTop = makeScales("x").value(10)
@@ -102,10 +126,20 @@ describe("waterfallRenderer", () => {
   it("draws a single negative delta bar below baseline", () => {
     const ctx = makeCtx()
     const data = [{ time: 0, value: -10 }]
-    waterfallRenderer(ctx, data, makeScales("x"), layoutX, style, accessors, undefined, { waterfallStyle: {} })
+    waterfallRenderer(
+      ctx,
+      data,
+      makeScales("x"),
+      layoutX,
+      style,
+      accessors,
+      undefined,
+      { waterfallStyle: {} }
+    )
 
     expect((ctx.fillRect as ReturnType<typeof vi.fn>).mock.calls.length).toBe(1)
-    const [_x, y, _w, h] = (ctx.fillRect as ReturnType<typeof vi.fn>).mock.calls[0]
+    const [_x, y, _w, h] = (ctx.fillRect as ReturnType<typeof vi.fn>).mock
+      .calls[0]
     const yBaseline = makeScales("x").value(0)
     const yBottom = makeScales("x").value(-10)
     expect(y).toBeCloseTo(Math.min(yBaseline, yBottom), 1)
@@ -119,24 +153,36 @@ describe("waterfallRenderer", () => {
       { time: 10, value: 20 },
       { time: 20, value: -5 }
     ]
-    waterfallRenderer(ctx, data, makeScales("x"), layoutX, style, accessors, undefined, { waterfallStyle: {} })
+    waterfallRenderer(
+      ctx,
+      data,
+      makeScales("x"),
+      layoutX,
+      style,
+      accessors,
+      undefined,
+      { waterfallStyle: {} }
+    )
 
     expect((ctx.fillRect as ReturnType<typeof vi.fn>).mock.calls.length).toBe(3)
 
     const scales = makeScales("x")
 
     // Bar 0: baseline=0, cumEnd=10
-    const [, y0, , h0] = (ctx.fillRect as ReturnType<typeof vi.fn>).mock.calls[0]
+    const [, y0, , h0] = (ctx.fillRect as ReturnType<typeof vi.fn>).mock
+      .calls[0]
     expect(y0).toBeCloseTo(Math.min(scales.value(0), scales.value(10)), 1)
     expect(h0).toBeCloseTo(Math.abs(scales.value(0) - scales.value(10)), 1)
 
     // Bar 1: baseline=10, cumEnd=30
-    const [, y1, , h1] = (ctx.fillRect as ReturnType<typeof vi.fn>).mock.calls[1]
+    const [, y1, , h1] = (ctx.fillRect as ReturnType<typeof vi.fn>).mock
+      .calls[1]
     expect(y1).toBeCloseTo(Math.min(scales.value(10), scales.value(30)), 1)
     expect(h1).toBeCloseTo(Math.abs(scales.value(10) - scales.value(30)), 1)
 
     // Bar 2: baseline=30, cumEnd=25 (negative delta)
-    const [, y2, , h2] = (ctx.fillRect as ReturnType<typeof vi.fn>).mock.calls[2]
+    const [, y2, , h2] = (ctx.fillRect as ReturnType<typeof vi.fn>).mock
+      .calls[2]
     expect(y2).toBeCloseTo(Math.min(scales.value(30), scales.value(25)), 1)
     expect(h2).toBeCloseTo(Math.abs(scales.value(30) - scales.value(25)), 1)
   })
@@ -145,15 +191,28 @@ describe("waterfallRenderer", () => {
     const ctx = makeCtx()
     const fillStyles: string[] = []
     Object.defineProperty(ctx, "fillStyle", {
-      set(v: string) { fillStyles.push(v) },
-      get() { return fillStyles[fillStyles.length - 1] || "" }
+      set(v: string) {
+        fillStyles.push(v)
+      },
+      get() {
+        return fillStyles[fillStyles.length - 1] || ""
+      }
     })
 
     const data = [
       { time: 0, value: 10 },
       { time: 10, value: -5 }
     ]
-    waterfallRenderer(ctx, data, makeScales("x"), layoutX, style, accessors, undefined, { waterfallStyle: {} })
+    waterfallRenderer(
+      ctx,
+      data,
+      makeScales("x"),
+      layoutX,
+      style,
+      accessors,
+      undefined,
+      { waterfallStyle: {} }
+    )
 
     // Default colors: positive = "#28a745", negative = "#dc3545"
     // fillStyle is set before each fillRect call
@@ -165,17 +224,30 @@ describe("waterfallRenderer", () => {
     const ctx = makeCtx()
     const fillStyles: string[] = []
     Object.defineProperty(ctx, "fillStyle", {
-      set(v: string) { fillStyles.push(v) },
-      get() { return fillStyles[fillStyles.length - 1] || "" }
+      set(v: string) {
+        fillStyles.push(v)
+      },
+      get() {
+        return fillStyles[fillStyles.length - 1] || ""
+      }
     })
 
     const data = [
       { time: 0, value: 10 },
       { time: 10, value: -5 }
     ]
-    waterfallRenderer(ctx, data, makeScales("x"), layoutX, style, accessors, undefined, {
-      waterfallStyle: { positiveColor: "blue", negativeColor: "orange" }
-    })
+    waterfallRenderer(
+      ctx,
+      data,
+      makeScales("x"),
+      layoutX,
+      style,
+      accessors,
+      undefined,
+      {
+        waterfallStyle: { positiveColor: "blue", negativeColor: "orange" }
+      }
+    )
 
     expect(fillStyles).toContain("blue")
     expect(fillStyles).toContain("orange")
@@ -188,14 +260,25 @@ describe("waterfallRenderer", () => {
       { time: 10, value: 20 },
       { time: 20, value: -5 }
     ]
-    waterfallRenderer(ctx, data, makeScales("x"), layoutX, style, accessors, undefined, {
-      waterfallStyle: { connectorStroke: "#999" }
-    })
+    waterfallRenderer(
+      ctx,
+      data,
+      makeScales("x"),
+      layoutX,
+      style,
+      accessors,
+      undefined,
+      {
+        waterfallStyle: { connectorStroke: "#999" }
+      }
+    )
 
     // Connectors drawn for bar 1 and bar 2 (not for bar 0)
     // Each connector: save, beginPath, moveTo, lineTo, stroke, restore
     expect((ctx.save as ReturnType<typeof vi.fn>).mock.calls.length).toBe(2)
-    expect((ctx.beginPath as ReturnType<typeof vi.fn>).mock.calls.length).toBe(2)
+    expect((ctx.beginPath as ReturnType<typeof vi.fn>).mock.calls.length).toBe(
+      2
+    )
     expect((ctx.moveTo as ReturnType<typeof vi.fn>).mock.calls.length).toBe(2)
     expect((ctx.lineTo as ReturnType<typeof vi.fn>).mock.calls.length).toBe(2)
     expect((ctx.stroke as ReturnType<typeof vi.fn>).mock.calls.length).toBe(2)
@@ -207,7 +290,16 @@ describe("waterfallRenderer", () => {
       { time: 0, value: 10 },
       { time: 10, value: 20 }
     ]
-    waterfallRenderer(ctx, data, makeScales("x"), layoutX, style, accessors, undefined, { waterfallStyle: {} })
+    waterfallRenderer(
+      ctx,
+      data,
+      makeScales("x"),
+      layoutX,
+      style,
+      accessors,
+      undefined,
+      { waterfallStyle: {} }
+    )
 
     // No save/restore calls from connectors
     expect((ctx.save as ReturnType<typeof vi.fn>).mock.calls.length).toBe(0)
@@ -220,7 +312,16 @@ describe("waterfallRenderer", () => {
       { time: 10, value: NaN },
       { time: 20, value: 5 }
     ]
-    waterfallRenderer(ctx, data, makeScales("x"), layoutX, style, accessors, undefined, { waterfallStyle: {} })
+    waterfallRenderer(
+      ctx,
+      data,
+      makeScales("x"),
+      layoutX,
+      style,
+      accessors,
+      undefined,
+      { waterfallStyle: {} }
+    )
 
     // Only 2 bars drawn (NaN skipped)
     expect((ctx.fillRect as ReturnType<typeof vi.fn>).mock.calls.length).toBe(2)
@@ -232,7 +333,16 @@ describe("waterfallRenderer", () => {
       { time: 0, value: 10 },
       { time: 10, value: -5 }
     ]
-    waterfallRenderer(ctx, data, makeScales("y"), layoutY, style, accessors, undefined, { waterfallStyle: {} })
+    waterfallRenderer(
+      ctx,
+      data,
+      makeScales("y"),
+      layoutY,
+      style,
+      accessors,
+      undefined,
+      { waterfallStyle: {} }
+    )
 
     expect((ctx.fillRect as ReturnType<typeof vi.fn>).mock.calls.length).toBe(2)
   })
@@ -247,7 +357,16 @@ describe("waterfallRenderer", () => {
       { time: 0, value: 10 },
       { time: 10, value: 20 }
     ]
-    waterfallRenderer(ctx, data, invertedScales, layoutX, style, accessors, undefined, { waterfallStyle: {} })
+    waterfallRenderer(
+      ctx,
+      data,
+      invertedScales,
+      layoutX,
+      style,
+      accessors,
+      undefined,
+      { waterfallStyle: {} }
+    )
 
     // Should still draw — uses Math.min/Math.abs internally
     expect((ctx.fillRect as ReturnType<typeof vi.fn>).mock.calls.length).toBe(2)
@@ -267,7 +386,16 @@ describe("waterfallRenderer", () => {
       { time: 0, value: 10 },
       { time: 10, value: 20 }
     ]
-    waterfallRenderer(ctx, data, invertedScales, layoutY, style, accessors, undefined, { waterfallStyle: {} })
+    waterfallRenderer(
+      ctx,
+      data,
+      invertedScales,
+      layoutY,
+      style,
+      accessors,
+      undefined,
+      { waterfallStyle: {} }
+    )
 
     expect((ctx.fillRect as ReturnType<typeof vi.fn>).mock.calls.length).toBe(2)
     const [, , w, h] = (ctx.fillRect as ReturnType<typeof vi.fn>).mock.calls[0]
@@ -278,11 +406,22 @@ describe("waterfallRenderer", () => {
   it("applies bar stroke when configured", () => {
     const ctx = makeCtx()
     const data = [{ time: 0, value: 10 }]
-    waterfallRenderer(ctx, data, makeScales("x"), layoutX, style, accessors, undefined, {
-      waterfallStyle: { stroke: "#000", strokeWidth: 2 }
-    })
+    waterfallRenderer(
+      ctx,
+      data,
+      makeScales("x"),
+      layoutX,
+      style,
+      accessors,
+      undefined,
+      {
+        waterfallStyle: { stroke: "#000", strokeWidth: 2 }
+      }
+    )
 
     expect((ctx.fillRect as ReturnType<typeof vi.fn>).mock.calls.length).toBe(1)
-    expect((ctx.strokeRect as ReturnType<typeof vi.fn>).mock.calls.length).toBe(1)
+    expect((ctx.strokeRect as ReturnType<typeof vi.fn>).mock.calls.length).toBe(
+      1
+    )
   })
 })

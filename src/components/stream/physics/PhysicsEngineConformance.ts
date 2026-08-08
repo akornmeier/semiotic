@@ -50,9 +50,7 @@ function bodyTuple(body: PhysicsBodyState): PhysicsEngineConformanceBody {
 function sortedBodies(
   bodies: PhysicsBodyState[]
 ): PhysicsEngineConformanceBody[] {
-  return bodies
-    .map(bodyTuple)
-    .sort((a, b) => a.id.localeCompare(b.id))
+  return bodies.map(bodyTuple).sort((a, b) => a.id.localeCompare(b.id))
 }
 
 function eventKey(event: PhysicsKernelEvent): string {
@@ -65,7 +63,10 @@ function eventKey(event: PhysicsKernelEvent): string {
   return `${event.type}:${event.bodyId}`
 }
 
-function step(adapter: ReturnType<PhysicsEngineAdapterFactory>, count: number): void {
+function step(
+  adapter: ReturnType<PhysicsEngineAdapterFactory>,
+  count: number
+): void {
   for (let i = 0; i < count; i += 1) adapter.step()
 }
 
@@ -91,7 +92,14 @@ function makeDeterminismScenario(
     },
     {
       id: "peg",
-      shape: { type: "segment", x1: 70, y1: 120, x2: 130, y2: 150, thickness: 4 }
+      shape: {
+        type: "segment",
+        x1: 70,
+        y1: 120,
+        x2: 130,
+        y2: 150,
+        thickness: 4
+      }
     }
   ]
   adapter.setColliders(colliders)
@@ -112,9 +120,10 @@ function makeDeterminismScenario(
   return result
 }
 
-function makeSensorScenario(
-  factory: PhysicsEngineAdapterFactory
-): { events: string[]; finalX: number } {
+function makeSensorScenario(factory: PhysicsEngineAdapterFactory): {
+  events: string[]
+  finalX: number
+} {
   const adapter = factory({
     gravity: { x: 0, y: 0 },
     fixedDt: 1 / 120,
@@ -161,7 +170,10 @@ function makeSleepWakeScenario(factory: PhysicsEngineAdapterFactory): string[] {
     friction: 0.08
   })
   adapter.setColliders([
-    { id: "floor", shape: { type: "aabb", x: 0, y: 100, width: 200, height: 20 } }
+    {
+      id: "floor",
+      shape: { type: "aabb", x: 0, y: 100, width: 200, height: 20 }
+    }
   ])
   adapter.spawn({
     id: "ball",
@@ -190,7 +202,10 @@ function makeSnapshotScenario(
   }
   const first = factory(options)
   first.setColliders([
-    { id: "floor", shape: { type: "aabb", x: 0, y: 140, width: 200, height: 20 } }
+    {
+      id: "floor",
+      shape: { type: "aabb", x: 0, y: 140, width: 200, height: 20 }
+    }
   ])
   first.spawn({
     id: "ball",
@@ -294,7 +309,13 @@ export function comparePhysicsEngineConformance(
     options.determinism === "strict" ? 0 : (options.tolerance ?? 1e-3)
   const failures: string[] = []
 
-  if (!bodiesNear(actual.deterministicReplay, expected.deterministicReplay, tolerance)) {
+  if (
+    !bodiesNear(
+      actual.deterministicReplay,
+      expected.deterministicReplay,
+      tolerance
+    )
+  ) {
     failures.push("deterministic replay body state diverged")
   }
   if (!bodiesNear(actual.snapshotReplay, expected.snapshotReplay, tolerance)) {

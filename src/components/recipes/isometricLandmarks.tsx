@@ -2,7 +2,7 @@ import * as React from "react"
 import type { Datum } from "../charts/shared/datumTypes"
 import type {
   GeoCustomLayout,
-  GeoLayoutContext,
+  GeoLayoutContext
 } from "../stream/geoCustomLayout"
 import type { GeoAreaSceneNode } from "../stream/geoTypes"
 import { useCustomLayoutSelection } from "../stream/customLayoutSelection"
@@ -67,10 +67,7 @@ export interface IsometricLandmarkConfig {
   /** Civ-style terrain palette. */
   terrainColors?: string[]
   /** Geographic terrain classification keyed by `tile-{row}-{column}`. */
-  terrainByCell?: Record<
-    string,
-    IsometricTerrainKind | IsometricTerrainCell
-  >
+  terrainByCell?: Record<string, IsometricTerrainKind | IsometricTerrainCell>
   /** Civ-style colors used for classified terrain cells. */
   terrainPalette?: Partial<Record<IsometricTerrainKind, string>>
   tileStroke?: string
@@ -84,28 +81,32 @@ export interface IsometricLandmarkTile {
   centerXKm: number
   centerYKm: number
   terrainIndex: number
-  landmark: (Datum & {
-    id: string
-    name: string
-    kind: LandmarkKind
-    lon: number
-    lat: number
-    distanceKm: number
-  }) | null
+  landmark:
+    | (Datum & {
+        id: string
+        name: string
+        kind: LandmarkKind
+        lon: number
+        lat: number
+        distanceKm: number
+      })
+    | null
   /** All candidates assigned to the cell, with the displayed landmark first. */
-  landmarks: Array<Datum & {
-    id: string
-    name: string
-    kind: LandmarkKind
-    lon: number
-    lat: number
-    distanceKm: number
-  }>
+  landmarks: Array<
+    Datum & {
+      id: string
+      name: string
+      kind: LandmarkKind
+      lon: number
+      lat: number
+      distanceKm: number
+    }
+  >
 }
 
 export const DEFAULT_ISOMETRIC_SPRITE_SIZES = {
   resource: 32,
-  city: 64,
+  city: 64
 } as const
 
 const DEFAULT_TERRAIN = ["#739b58", "#83a964", "#668d52", "#8baa68"]
@@ -119,7 +120,7 @@ const DEFAULT_CLASSIFIED_TERRAIN: Record<IsometricTerrainKind, string> = {
   urban: "#8d8a72",
   scrub: "#9b9665",
   bare: "#aa906a",
-  snow: "#d8ddcf",
+  snow: "#d8ddcf"
 }
 const TERRAIN_LABELS: Record<IsometricTerrainKind, string> = {
   land: "Open land",
@@ -131,7 +132,7 @@ const TERRAIN_LABELS: Record<IsometricTerrainKind, string> = {
   urban: "Urban district",
   scrub: "Scrubland",
   bare: "Bare ground",
-  snow: "Snow cover",
+  snow: "Snow cover"
 }
 const VALID_KINDS = new Set<LandmarkKind>([
   "city",
@@ -142,7 +143,7 @@ const VALID_KINDS = new Set<LandmarkKind>([
   "knowledge",
   "defense",
   "arena",
-  "transport",
+  "transport"
 ])
 
 function accessor<T>(
@@ -172,7 +173,7 @@ function normalizeGridSize(value: number | undefined): number {
 
 function normalizeKind(value: unknown): LandmarkKind {
   return VALID_KINDS.has(value as LandmarkKind)
-    ? value as LandmarkKind
+    ? (value as LandmarkKind)
     : "monument"
 }
 
@@ -237,9 +238,8 @@ export function selectIsometricLandmarks(
       distanceKm: Math.sqrt(xKm * xKm + yKm * yKm),
       row,
       column,
-      cellDistanceSq:
-        (xKm - cellCenterX) ** 2 + (yKm - cellCenterY) ** 2,
-      candidatePriority: Number(getPriority(point)) || 0,
+      cellDistanceSq: (xKm - cellCenterX) ** 2 + (yKm - cellCenterY) ** 2,
+      candidatePriority: Number(getPriority(point)) || 0
     }
 
     const isConfiguredCenter = config.centerId != null && id === config.centerId
@@ -273,29 +273,27 @@ export function selectIsometricLandmarks(
         landmark = centerCandidate
         const otherCandidates = (candidatesByCell.get(`${row}:${column}`) ?? [])
           .filter((candidate) => candidate.id !== centerCandidate?.id)
-          .sort((a, b) =>
-            a.candidatePriority - b.candidatePriority
-            || a.cellDistanceSq - b.cellDistanceSq
-            || a.name.localeCompare(b.name)
+          .sort(
+            (a, b) =>
+              a.candidatePriority - b.candidatePriority ||
+              a.cellDistanceSq - b.cellDistanceSq ||
+              a.name.localeCompare(b.name)
           )
         landmarks = [centerCandidate, ...otherCandidates]
       } else {
         const options = candidatesByCell.get(`${row}:${column}`) ?? []
-        const withoutCenter = options.filter((candidate) => candidate.id !== centerCandidate?.id)
+        const withoutCenter = options.filter(
+          (candidate) => candidate.id !== centerCandidate?.id
+        )
         withoutCenter.sort((a, b) => {
-          const priorityDifference =
-            a.candidatePriority - b.candidatePriority
+          const priorityDifference = a.candidatePriority - b.candidatePriority
           if (priorityDifference !== 0) return priorityDifference
 
           const aReuse = kindUsage.get(a.kind) ?? 0
           const bReuse = kindUsage.get(b.kind) ?? 0
           const diversityWeight = cellSpan * cellSpan * 0.35
-          const aScore =
-            a.cellDistanceSq +
-            aReuse * diversityWeight
-          const bScore =
-            b.cellDistanceSq +
-            bReuse * diversityWeight
+          const aScore = a.cellDistanceSq + aReuse * diversityWeight
+          const bScore = b.cellDistanceSq + bReuse * diversityWeight
           return aScore - bScore || a.name.localeCompare(b.name)
         })
         landmark = withoutCenter[0] ?? null
@@ -311,9 +309,11 @@ export function selectIsometricLandmarks(
         column,
         centerXKm,
         centerYKm,
-        terrainIndex: Math.abs((row * 17 + column * 31) % DEFAULT_TERRAIN.length),
+        terrainIndex: Math.abs(
+          (row * 17 + column * 31) % DEFAULT_TERRAIN.length
+        ),
         landmark,
-        landmarks,
+        landmarks
       })
     }
   }
@@ -321,22 +321,27 @@ export function selectIsometricLandmarks(
   return tiles
 }
 
-function diamondPath(cx: number, cy: number, width: number, height: number): string {
+function diamondPath(
+  cx: number,
+  cy: number,
+  width: number,
+  height: number
+): string {
   return [
     `M${cx},${cy - height / 2}`,
     `L${cx + width / 2},${cy}`,
     `L${cx},${cy + height / 2}`,
     `L${cx - width / 2},${cy}`,
-    "Z",
+    "Z"
   ].join("")
 }
 
 /**
  * Isometric landmark board for `GeoCustomChart`.
  */
-export const isometricLandmarkLayout: GeoCustomLayout<IsometricLandmarkConfig> = (
-  ctx: GeoLayoutContext<IsometricLandmarkConfig>
-) => {
+export const isometricLandmarkLayout: GeoCustomLayout<
+  IsometricLandmarkConfig
+> = (ctx: GeoLayoutContext<IsometricLandmarkConfig>) => {
   const gridSize = normalizeGridSize(ctx.config.gridSize)
   const tileWidth = Math.max(20, ctx.config.tileWidth ?? 80)
   const tileHeight = Math.max(10, ctx.config.tileHeight ?? 40)
@@ -351,22 +356,23 @@ export const isometricLandmarkLayout: GeoCustomLayout<IsometricLandmarkConfig> =
   const positioned = tiles.map((tile) => ({
     ...tile,
     x: originX + (tile.column - tile.row) * (tileWidth / 2),
-    y: originY + (tile.column + tile.row) * (tileHeight / 2),
+    y: originY + (tile.column + tile.row) * (tileHeight / 2)
   }))
 
   const nodes: GeoAreaSceneNode[] = positioned.map((tile) => {
     const terrainCell = ctx.config.terrainByCell?.[tile.id]
-    const resolvedTerrain = typeof terrainCell === "string"
-      ? { kind: terrainCell }
-      : terrainCell
+    const resolvedTerrain =
+      typeof terrainCell === "string" ? { kind: terrainCell } : terrainCell
     // Keep the major-city platform visually legible even when a coarse coastal
     // cell is water-dominant (for example central San Francisco).
-    const terrainKind: IsometricTerrainKind = tile.landmark?.kind === "city"
-      ? "urban"
-      : resolvedTerrain?.kind ?? "land"
-    const classifiedFill = resolvedTerrain?.fill
-      ?? ctx.config.terrainPalette?.[terrainKind]
-      ?? DEFAULT_CLASSIFIED_TERRAIN[terrainKind]
+    const terrainKind: IsometricTerrainKind =
+      tile.landmark?.kind === "city"
+        ? "urban"
+        : (resolvedTerrain?.kind ?? "land")
+    const classifiedFill =
+      resolvedTerrain?.fill ??
+      ctx.config.terrainPalette?.[terrainKind] ??
+      DEFAULT_CLASSIFIED_TERRAIN[terrainKind]
     const datum = tile.landmark
       ? {
           ...tile.landmark,
@@ -376,7 +382,7 @@ export const isometricLandmarkLayout: GeoCustomLayout<IsometricLandmarkConfig> =
           terrainKind,
           terrainCoverage: resolvedTerrain?.coverage,
           features: tile.landmarks,
-          featureCount: tile.landmarks.length,
+          featureCount: tile.landmarks.length
         }
       : {
           id: tile.id,
@@ -388,7 +394,7 @@ export const isometricLandmarkLayout: GeoCustomLayout<IsometricLandmarkConfig> =
           gridColumn: tile.column,
           cellId: tile.id,
           features: [],
-          featureCount: 0,
+          featureCount: 0
         }
     return {
       type: "geoarea",
@@ -396,21 +402,23 @@ export const isometricLandmarkLayout: GeoCustomLayout<IsometricLandmarkConfig> =
       centroid: [tile.x, tile.y],
       bounds: [
         [tile.x - tileWidth / 2, tile.y - tileHeight / 2],
-        [tile.x + tileWidth / 2, tile.y + tileHeight / 2],
+        [tile.x + tileWidth / 2, tile.y + tileHeight / 2]
       ],
       screenArea: (tileWidth * tileHeight) / 2,
       style: {
-        fill: resolvedTerrain || terrainKind === "urban"
-          ? classifiedFill
-          : terrain[tile.terrainIndex % terrain.length],
-        stroke: terrainKind === "ocean"
-          ? "#315d6c"
-          : ctx.config.tileStroke ?? "#314934",
-        strokeWidth: 1,
+        fill:
+          resolvedTerrain || terrainKind === "urban"
+            ? classifiedFill
+            : terrain[tile.terrainIndex % terrain.length],
+        stroke:
+          terrainKind === "ocean"
+            ? "#315d6c"
+            : (ctx.config.tileStroke ?? "#314934"),
+        strokeWidth: 1
       },
       datum,
       group: tile.landmark?.kind ?? terrainKind,
-      interactive: true,
+      interactive: true
     }
   })
 
@@ -422,17 +430,26 @@ export const isometricLandmarkLayout: GeoCustomLayout<IsometricLandmarkConfig> =
         tileWidth={tileWidth}
         tileHeight={tileHeight}
         sprites={ctx.config.sprites}
-        resourceSize={ctx.config.resourceSpriteSize ?? DEFAULT_ISOMETRIC_SPRITE_SIZES.resource}
-        citySize={ctx.config.citySpriteSize ?? DEFAULT_ISOMETRIC_SPRITE_SIZES.city}
+        resourceSize={
+          ctx.config.resourceSpriteSize ??
+          DEFAULT_ISOMETRIC_SPRITE_SIZES.resource
+        }
+        citySize={
+          ctx.config.citySpriteSize ?? DEFAULT_ISOMETRIC_SPRITE_SIZES.city
+        }
         showCityLabel={ctx.config.showCityLabel !== false}
       />
     ),
     restyle: (node, selection) => {
-      if (!selection?.isActive || !node.datum || node.datum.kind === "terrain") {
+      if (
+        !selection?.isActive ||
+        !node.datum ||
+        node.datum.kind === "terrain"
+      ) {
         return { fillOpacity: 1 }
       }
       return { fillOpacity: selection.predicate(node.datum) ? 1 : 0.28 }
-    },
+    }
   }
 }
 
@@ -443,7 +460,7 @@ function IsometricLandmarkOverlay({
   sprites,
   resourceSize,
   citySize,
-  showCityLabel,
+  showCityLabel
 }: {
   tiles: Array<IsometricLandmarkTile & { x: number; y: number }>
   tileWidth: number
@@ -498,39 +515,40 @@ function IsometricLandmarkOverlay({
           </g>
         )
       })}
-      {showCityLabel && occupied
-        .filter((tile) => tile.landmark?.kind === "city")
-        .map((tile) => {
-          const label = tile.landmark!.name.toUpperCase()
-          const width = Math.max(56, label.length * 6.4 + 14)
-          return (
-            <g
-              key={`${tile.landmark!.id}-label`}
-              transform={`translate(${tile.x},${tile.y + tileHeight * 0.72})`}
-            >
-              <rect
-                x={-width / 2}
-                y={-7}
-                width={width}
-                height={14}
-                rx={1}
-                fill="#17251d"
-                opacity={0.92}
-              />
-              <text
-                textAnchor="middle"
-                dominantBaseline="central"
-                fill="#f5edcf"
-                fontFamily="monospace"
-                fontSize={9}
-                fontWeight={700}
-                letterSpacing={0.8}
+      {showCityLabel &&
+        occupied
+          .filter((tile) => tile.landmark?.kind === "city")
+          .map((tile) => {
+            const label = tile.landmark!.name.toUpperCase()
+            const width = Math.max(56, label.length * 6.4 + 14)
+            return (
+              <g
+                key={`${tile.landmark!.id}-label`}
+                transform={`translate(${tile.x},${tile.y + tileHeight * 0.72})`}
               >
-                {label}
-              </text>
-            </g>
-          )
-        })}
+                <rect
+                  x={-width / 2}
+                  y={-7}
+                  width={width}
+                  height={14}
+                  rx={1}
+                  fill="#17251d"
+                  opacity={0.92}
+                />
+                <text
+                  textAnchor="middle"
+                  dominantBaseline="central"
+                  fill="#f5edcf"
+                  fontFamily="monospace"
+                  fontSize={9}
+                  fontWeight={700}
+                  letterSpacing={0.8}
+                >
+                  {label}
+                </text>
+              </g>
+            )
+          })}
     </g>
   )
 }
@@ -539,7 +557,7 @@ function FeatureCountBadge({
   x,
   y,
   count,
-  tileHeight,
+  tileHeight
 }: {
   x: number
   y: number
@@ -584,7 +602,7 @@ const PIXEL_PATTERNS: Record<LandmarkKind, string[]> = {
     "11111111",
     "13311331",
     "14411441",
-    "11111111",
+    "11111111"
   ],
   culture: [
     "..1111..",
@@ -594,7 +612,7 @@ const PIXEL_PATTERNS: Record<LandmarkKind, string[]> = {
     ".133331.",
     ".133331.",
     "11111111",
-    ".444444.",
+    ".444444."
   ],
   monument: [
     "...11...",
@@ -604,7 +622,7 @@ const PIXEL_PATTERNS: Record<LandmarkKind, string[]> = {
     ".113311.",
     ".133331.",
     "11111111",
-    ".444444.",
+    ".444444."
   ],
   faith: [
     "...11...",
@@ -614,7 +632,7 @@ const PIXEL_PATTERNS: Record<LandmarkKind, string[]> = {
     "..1221..",
     ".133331.",
     "11111111",
-    ".444444.",
+    ".444444."
   ],
   nature: [
     "...11...",
@@ -624,7 +642,7 @@ const PIXEL_PATTERNS: Record<LandmarkKind, string[]> = {
     ".133331.",
     "...11...",
     "..1441..",
-    ".144441.",
+    ".144441."
   ],
   knowledge: [
     ".111111.",
@@ -634,7 +652,7 @@ const PIXEL_PATTERNS: Record<LandmarkKind, string[]> = {
     "13311331",
     "13311331",
     "11111111",
-    ".444444.",
+    ".444444."
   ],
   defense: [
     "11.11.11",
@@ -644,7 +662,7 @@ const PIXEL_PATTERNS: Record<LandmarkKind, string[]> = {
     "13311331",
     "13333331",
     "11111111",
-    ".444444.",
+    ".444444."
   ],
   arena: [
     "..1111..",
@@ -654,7 +672,7 @@ const PIXEL_PATTERNS: Record<LandmarkKind, string[]> = {
     "12344321",
     "12333321",
     ".122221.",
-    "..1111..",
+    "..1111.."
   ],
   transport: [
     "...11...",
@@ -664,8 +682,8 @@ const PIXEL_PATTERNS: Record<LandmarkKind, string[]> = {
     "..1331..",
     "..1331..",
     ".114411.",
-    "11444411",
-  ],
+    "11444411"
+  ]
 }
 
 const PIXEL_COLORS: Record<LandmarkKind, Record<string, string>> = {
@@ -677,7 +695,7 @@ const PIXEL_COLORS: Record<LandmarkKind, Record<string, string>> = {
   knowledge: { "1": "#29364a", "2": "#d5c9a3", "3": "#4f7da0", "4": "#ece3c4" },
   defense: { "1": "#29364a", "2": "#a6a298", "3": "#777b7f", "4": "#d5c9a3" },
   arena: { "1": "#29364a", "2": "#cb8056", "3": "#d8cba8", "4": "#6d9fc5" },
-  transport: { "1": "#29364a", "2": "#d8b45b", "3": "#6d9fc5", "4": "#ece3c4" },
+  transport: { "1": "#29364a", "2": "#d8b45b", "3": "#6d9fc5", "4": "#ece3c4" }
 }
 
 function PixelSprite({
@@ -685,7 +703,7 @@ function PixelSprite({
   href,
   x,
   y,
-  size,
+  size
 }: {
   kind: LandmarkKind
   href?: string
@@ -710,7 +728,14 @@ function PixelSprite({
   const pattern = PIXEL_PATTERNS[kind]
   const colors = PIXEL_COLORS[kind]
   return (
-    <svg x={x} y={y} width={size} height={size} viewBox="0 0 8 8" shapeRendering="crispEdges">
+    <svg
+      x={x}
+      y={y}
+      width={size}
+      height={size}
+      viewBox="0 0 8 8"
+      shapeRendering="crispEdges"
+    >
       {pattern.flatMap((row, rowIndex) =>
         [...row].map((pixel, columnIndex) =>
           pixel === "." ? null : (

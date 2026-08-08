@@ -7,7 +7,17 @@ type NetworkDatumComparator = {
 }["bivarianceHack"]
 type NetworkGroupComparator = (a: number, b: number) => number
 import type { LegendLayout, LegendValue } from "../types/legendTypes"
-import type { Style, DecayConfig, PulseConfig, TransitionConfig, StalenessConfig, ThemeSemanticColors, SceneDatum, SceneAccessibilityMetadata, SceneRenderMode } from "./types"
+import type {
+  Style,
+  DecayConfig,
+  PulseConfig,
+  TransitionConfig,
+  StalenessConfig,
+  ThemeSemanticColors,
+  SceneDatum,
+  SceneAccessibilityMetadata,
+  SceneRenderMode
+} from "./types"
 import type { AnimateProp } from "./pipelineTransitionUtils"
 import type { NetworkSymbolName } from "./symbolPath"
 import type { GlyphDef } from "./glyphDef"
@@ -187,7 +197,10 @@ export interface ParticleStyle {
 }
 
 export const DEFAULT_PARTICLE_STYLE: Required<
-  Pick<ParticleStyle, "radius" | "opacity" | "speedMultiplier" | "maxPerEdge" | "spawnRate">
+  Pick<
+    ParticleStyle,
+    "radius" | "opacity" | "speedMultiplier" | "maxPerEdge" | "spawnRate"
+  >
 > = {
   radius: 3,
   opacity: 0.7,
@@ -233,12 +246,14 @@ export interface RealtimeNetworkFrameProps {
   nodeLabel?: string | ((d: RealtimeNode) => string)
   showLabels?: boolean
   enableHover?: boolean
-  tooltipContent?: (d: { type: "node" | "edge"; data: Datum | null }) => ReactNode
+  tooltipContent?: (d: {
+    type: "node" | "edge"
+    data: Datum | null
+  }) => ReactNode
   onTopologyChange?: (nodes: RealtimeNode[], edges: RealtimeEdge[]) => void
   background?: string
   className?: string
 }
-
 
 // ── Chart types ────────────────────────────────────────────────────────
 
@@ -418,7 +433,14 @@ export interface NetworkBezierEdge extends NetworkEdgeMetadata {
   style: Style
   datum: SceneDatum
   /** Internal gradient used by circular sankey stub bands. */
-  _gradient?: { x0: number; x1: number; y0?: number; y1?: number; from: number; to: number }
+  _gradient?: {
+    x0: number
+    x1: number
+    y0?: number
+    y1?: number
+    from: number
+    to: number
+  }
   _pulseIntensity?: number
   _pulseColor?: string
   /** Lazily-built Path2D for hit testing; invalidated when pathD changes. */
@@ -683,19 +705,22 @@ export interface NetworkPipelineConfig {
    *  `NetworkLayoutContext.selection`. Render-only — deliberately kept out of
    *  the layout/ingest-affecting signature so a selection change re-runs
    *  `buildScene` (re-emitting dimmed marks) without a re-ingest or re-layout. */
-  layoutSelection?: import("./networkCustomLayout").NetworkLayoutSelection | null
+  layoutSelection?:
+    | import("./networkCustomLayout").NetworkLayoutSelection
+    | null
 }
 
 // ── Component props ─────────────────────────────────────────────────
 
-export interface StreamNetworkFrameProps<T = Datum>
-  extends StreamNetworkInteractionProps<RealtimeNode, RealtimeEdge> {
+export interface StreamNetworkFrameProps<
+  T = Datum
+> extends StreamNetworkInteractionProps<RealtimeNode, RealtimeEdge> {
   // ── Chart type ───────────────────────────────────
   chartType: NetworkChartType
 
   // ── Data (bounded mode: nodes+edges or hierarchy root) ──
   nodes?: T[]
-  edges?: T[] | T  // array for graph data, single object for hierarchy
+  edges?: T[] | T // array for graph data, single object for hierarchy
   /** Hierarchy root (alias for edges when using tree/treemap/circlepack) */
   data?: T
 
@@ -842,7 +867,9 @@ export interface StreamNetworkFrameProps<T = Datum>
   /** Resolved shared-selection predicate, surfaced to a custom layout as
    *  `NetworkLayoutContext.selection`. Set by `NetworkCustomChart` from its
    *  `selection` / `linkedHover` wiring; render-only (no re-ingest on change). */
-  layoutSelection?: import("./networkCustomLayout").NetworkLayoutSelection | null
+  layoutSelection?:
+    | import("./networkCustomLayout").NetworkLayoutSelection
+    | null
 }
 
 // ── Ref handle ──────────────────────────────────────────────────────

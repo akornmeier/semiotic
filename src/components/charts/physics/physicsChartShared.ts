@@ -1,7 +1,11 @@
 import type { Datum } from "../shared/datumTypes"
 import type { ChartAccessor } from "../shared/types"
 import type { Style } from "../../stream/types"
-import { resolveStyleRules, makeRuleValueResolver, type StyleRule } from "../shared/styleRules"
+import {
+  resolveStyleRules,
+  makeRuleValueResolver,
+  type StyleRule
+} from "../shared/styleRules"
 import type { PhysicsColliderSpec } from "../../stream/physics/PhysicsKernel"
 import type {
   PhysicsPipelineConfig,
@@ -82,7 +86,9 @@ export function styleFromColorAccessor<TDatum extends Datum>(
 ): (body: { datum?: unknown }) => Style {
   const rules = opts?.styleRules
   const hasRules = !!rules && rules.length > 0
-  const resolveValue = hasRules ? makeRuleValueResolver(opts?.valueAccessor) : undefined
+  const resolveValue = hasRules
+    ? makeRuleValueResolver(opts?.valueAccessor)
+    : undefined
   return (body) => {
     const datum = body.datum as TDatum | undefined
     const value =
@@ -102,8 +108,8 @@ export function styleFromColorAccessor<TDatum extends Datum>(
         style,
         resolveStyleRules(datum as Datum, rules, {
           value: resolveValue ? resolveValue(datum as Datum) : undefined,
-          category: value == null ? undefined : String(value),
-        }),
+          category: value == null ? undefined : String(value)
+        })
       )
     }
     return style

@@ -4,7 +4,7 @@ import {
   interpolateBlues,
   interpolateViridis,
   interpolateTurbo,
-  interpolateRdBu,
+  interpolateRdBu
 } from "./colorPalettes"
 
 describe("colorPalettes — interpolator output shape", () => {

@@ -106,7 +106,9 @@ function resolveSemantic(
     return cachePosition(index, context, { x: pointMatch.x, y: pointMatch.y })
   }
 
-  const datumMatch = context.data?.find((datum) => datumStableId(datum) === targetId)
+  const datumMatch = context.data?.find(
+    (datum) => datumStableId(datum) === targetId
+  )
   if (!datumMatch) return null
 
   const px = resolveX(datumMatch, context)
@@ -131,7 +133,11 @@ export function resolveAnchoredPosition(
   const anchor = ann.anchor || ann.lifecycle?.anchor || "fixed"
 
   if (anchor === "latest") {
-    if (ann.pointId != null && context.pointNodes && context.pointNodes.length > 0) {
+    if (
+      ann.pointId != null &&
+      context.pointNodes &&
+      context.pointNodes.length > 0
+    ) {
       for (let i = context.pointNodes.length - 1; i >= 0; i--) {
         const node = context.pointNodes[i]
         if (node.pointId === ann.pointId) {
@@ -152,7 +158,7 @@ export function resolveAnchoredPosition(
   let py: number | null = null
 
   if (ann.pointId != null && context.pointNodes) {
-    const match = context.pointNodes.find(p => p.pointId === ann.pointId)
+    const match = context.pointNodes.find((p) => p.pointId === ann.pointId)
     if (match) {
       px = match.x
       py = match.y

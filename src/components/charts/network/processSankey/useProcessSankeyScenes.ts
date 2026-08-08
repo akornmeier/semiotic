@@ -4,14 +4,14 @@ import { scaleTime } from "d3-scale"
 import {
   buildProcessSankeyScenes,
   type BuildScenesInput,
-  type BuildScenesResult,
+  type BuildScenesResult
 } from "./buildScenes"
 import { buildProcessSankeyScenesAsync } from "./processSankeyLayoutAsync"
 import {
   canUseProcessSankeyWorker,
   processSankeyNeedsMainThread,
   shouldUseProcessSankeyWorker,
-  type ProcessSankeyLayoutExecution,
+  type ProcessSankeyLayoutExecution
 } from "./processSankeyLayoutWorkerClient"
 import { useWasHydratingFromSSR } from "../../../stream/useHydration"
 import type { Datum } from "../../shared/datumTypes"
@@ -32,18 +32,21 @@ export interface UseProcessSankeyScenesOptions {
   rawEdgeById?: ReadonlyMap<string, Datum>
 }
 
-const emptyResult = (domain: [number, number], timelineExtent: number): BuildScenesResult => ({
+const emptyResult = (
+  domain: [number, number],
+  timelineExtent: number
+): BuildScenesResult => ({
   layout: null,
   layoutConfig: { bands: [], ribbons: [], showLabels: true },
   issues: [],
   warnings: [],
-  xScale: scaleTime().domain(domain).range([0, timelineExtent]),
+  xScale: scaleTime().domain(domain).range([0, timelineExtent])
 })
 
 function wantsWorker(
   input: BuildScenesInput,
   execution: ProcessSankeyLayoutExecution,
-  workerThreshold?: number,
+  workerThreshold?: number
 ): boolean {
   if (typeof window === "undefined") return false
   if (!canUseProcessSankeyWorker()) return false
@@ -54,7 +57,7 @@ function wantsWorker(
     input.edges.length,
     input.layoutOpts.packing ?? "reuse",
     input.layoutOpts.laneOrder ?? "crossing-min",
-    workerThreshold,
+    workerThreshold
   )
 }
 
@@ -69,7 +72,7 @@ function wantsWorker(
  */
 export function useProcessSankeyScenes(
   input: BuildScenesInput | null,
-  options: UseProcessSankeyScenesOptions,
+  options: UseProcessSankeyScenesOptions
 ): UseProcessSankeyScenesResult {
   const wasHydratingFromSSR = useWasHydratingFromSSR()
   const {
@@ -78,7 +81,7 @@ export function useProcessSankeyScenes(
     colorById,
     fallbackPalette,
     rawNodeById,
-    rawEdgeById,
+    rawEdgeById
   } = options
 
   const colorByIdKey = useMemo(
@@ -87,7 +90,7 @@ export function useProcessSankeyScenes(
         .sort()
         .map((id) => `${id}:${colorById[id]}`)
         .join("|"),
-    [colorById],
+    [colorById]
   )
 
   const stableKey = useMemo(() => {
@@ -113,7 +116,7 @@ export function useProcessSankeyScenes(
       input.domain[0],
       input.domain[1],
       input.styleRules,
-      colorByIdKey,
+      colorByIdKey
     ]
   }, [input, colorByIdKey])
 
@@ -134,26 +137,36 @@ export function useProcessSankeyScenes(
   }, [stableKey, useWorkerPath, input])
 
   const skipHydrationWorker = useRef(wasHydratingFromSSR)
-  const [asyncResult, setAsyncResult] = useState<UseProcessSankeyScenesResult>(() => {
-    if (!input) {
-      return { ...emptyResult([0, 1], 1), status: "ready", error: null }
+  const [asyncResult, setAsyncResult] = useState<UseProcessSankeyScenesResult>(
+    () => {
+      if (!input) {
+        return { ...emptyResult([0, 1], 1), status: "ready", error: null }
+      }
+      // First hydration: seed with sync so markup matches SSR.
+      if (wasHydratingFromSSR) {
+        return {
+          ...buildProcessSankeyScenes(input),
+          status: "ready",
+          error: null
+        }
+      }
+      if (!useWorkerPath) {
+        return {
+          ...buildProcessSankeyScenes(input),
+          status: "ready",
+          error: null
+        }
+      }
+      return {
+        ...emptyResult(
+          input.domain,
+          input.orientation === "vertical" ? input.plotH : input.plotW
+        ),
+        status: "pending",
+        error: null
+      }
     }
-    // First hydration: seed with sync so markup matches SSR.
-    if (wasHydratingFromSSR) {
-      return { ...buildProcessSankeyScenes(input), status: "ready", error: null }
-    }
-    if (!useWorkerPath) {
-      return { ...buildProcessSankeyScenes(input), status: "ready", error: null }
-    }
-    return {
-      ...emptyResult(
-        input.domain,
-        input.orientation === "vertical" ? input.plotH : input.plotW,
-      ),
-      status: "pending",
-      error: null,
-    }
-  })
+  )
 
   useEffect(() => {
     if (skipHydrationWorker.current) {
@@ -166,7 +179,7 @@ export function useProcessSankeyScenes(
     setAsyncResult((current) => ({
       ...current,
       status: "pending",
-      error: null,
+      error: null
     }))
 
     buildProcessSankeyScenesAsync(input, {
@@ -176,7 +189,7 @@ export function useProcessSankeyScenes(
       colorById,
       fallbackPalette,
       rawNodeById,
-      rawEdgeById,
+      rawEdgeById
     })
       .then((scenes) => {
         setAsyncResult({ ...scenes, status: "ready", error: null })
@@ -186,13 +199,21 @@ export function useProcessSankeyScenes(
         setAsyncResult((current) => ({
           ...current,
           status: "error",
-          error,
+          error
         }))
       })
 
     return () => controller.abort()
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [stableKey, useWorkerPath, execution, workerThreshold, fallbackPalette, rawNodeById, rawEdgeById])
+  }, [
+    stableKey,
+    useWorkerPath,
+    execution,
+    workerThreshold,
+    fallbackPalette,
+    rawNodeById,
+    rawEdgeById
+  ])
 
   if (syncScenes) {
     return { ...syncScenes, status: "ready", error: null }

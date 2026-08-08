@@ -1,5 +1,9 @@
 import { hierarchyLayoutPlugin } from "./hierarchyLayoutPlugin"
-import type { RealtimeNode, RealtimeEdge, NetworkPipelineConfig } from "../networkTypes"
+import type {
+  RealtimeNode,
+  RealtimeEdge,
+  NetworkPipelineConfig
+} from "../networkTypes"
 import type { Datum } from "../../charts/shared/datumTypes"
 
 type CirclePackPositionedNode = RealtimeNode & { __radius?: number }
@@ -74,9 +78,9 @@ describe("hierarchyLayoutPlugin", () => {
 
       hierarchyLayoutPlugin.computeLayout(nodes, edges, config, [600, 600])
 
-      const root = nodes.find(n => n.id === "root")
-      const nodeA = nodes.find(n => n.id === "A")
-      const nodeA1 = nodes.find(n => n.id === "A1")
+      const root = nodes.find((n) => n.id === "root")
+      const nodeA = nodes.find((n) => n.id === "A")
+      const nodeA1 = nodes.find((n) => n.id === "A1")
 
       expect(root!.depth).toBe(0)
       expect(nodeA!.depth).toBe(1)
@@ -131,7 +135,9 @@ describe("hierarchyLayoutPlugin", () => {
       expect(edges.length).toBe(0)
 
       // Leaf nodes should have positive dimensions
-      const leaves = nodes.filter(n => !n.data?.children || n.data.children.length === 0)
+      const leaves = nodes.filter(
+        (n) => !n.data?.children || n.data.children.length === 0
+      )
       for (const leaf of leaves) {
         expect(leaf.width).toBeGreaterThan(0)
         expect(leaf.height).toBeGreaterThan(0)
@@ -174,14 +180,14 @@ describe("hierarchyLayoutPlugin", () => {
           fill: "#64748b",
           fillOpacity: 0.45,
           stroke: "#ffffff",
-          strokeOpacity: 0.7,
-        }),
+          strokeOpacity: 0.7
+        })
       }
       const size: [number, number] = [600, 400]
 
       hierarchyLayoutPlugin.computeLayout(nodes, edges, config, size)
       const scene = hierarchyLayoutPlugin.buildScene(nodes, edges, config, size)
-      const rect = scene.sceneNodes.find(node => node.type === "rect")
+      const rect = scene.sceneNodes.find((node) => node.type === "rect")
 
       expect(rect?.style.fillOpacity).toBe(0.45)
       expect(rect?.style.strokeOpacity).toBe(0.7)
@@ -224,7 +230,7 @@ describe("hierarchyLayoutPlugin", () => {
       hierarchyLayoutPlugin.computeLayout(nodes, edges, config, size)
       const scene = hierarchyLayoutPlugin.buildScene(nodes, edges, config, size)
 
-      const texts = scene.labels.map(l => l.text)
+      const texts = scene.labels.map((l) => l.text)
       // Parent ("Branch A") and leaves resolve from the datum, not the
       // node id ("A"/"A1") — proving the function received `d.data`.
       expect(texts).toContain("Branch A")

@@ -4,7 +4,9 @@ import { adaptiveTimeTicks, resolveAdaptiveTimeZone } from "./formatUtils"
 describe("adaptiveTimeTicks", () => {
   it("keeps UTC as the backwards-compatible default", () => {
     const timestamp = Date.UTC(2026, 6, 29, 15, 14)
-    expect(adaptiveTimeTicks("minutes")(timestamp, 0, [timestamp])).toBe("Jul 29, 2026 15:14")
+    expect(adaptiveTimeTicks("minutes")(timestamp, 0, [timestamp])).toBe(
+      "Jul 29, 2026 15:14"
+    )
   })
 
   it("can format ticks in the local timezone via utc: false", () => {
@@ -12,13 +14,21 @@ describe("adaptiveTimeTicks", () => {
     const local = new Date(timestamp)
     const expected = `${["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][local.getMonth()]} ${local.getDate()}, ${local.getFullYear()} ${String(local.getHours()).padStart(2, "0")}:${String(local.getMinutes()).padStart(2, "0")}`
 
-    expect(adaptiveTimeTicks("minutes", { utc: false })(timestamp, 0, [timestamp])).toBe(expected)
+    expect(
+      adaptiveTimeTicks("minutes", { utc: false })(timestamp, 0, [timestamp])
+    ).toBe(expected)
   })
 
-  it("accepts timeZone: \"local\" as the preferred local-time option", () => {
+  it('accepts timeZone: "local" as the preferred local-time option', () => {
     const timestamp = Date.UTC(2026, 6, 29, 15, 14)
-    const viaFlag = adaptiveTimeTicks("minutes", { utc: false })(timestamp, 0, [timestamp])
-    const viaZone = adaptiveTimeTicks("minutes", { timeZone: "local" })(timestamp, 0, [timestamp])
+    const viaFlag = adaptiveTimeTicks("minutes", { utc: false })(timestamp, 0, [
+      timestamp
+    ])
+    const viaZone = adaptiveTimeTicks("minutes", { timeZone: "local" })(
+      timestamp,
+      0,
+      [timestamp]
+    )
     expect(viaZone).toBe(viaFlag)
   })
 
@@ -26,7 +36,11 @@ describe("adaptiveTimeTicks", () => {
     // 2026-07-29 15:14 UTC → 08:14 America/Los_Angeles (PDT, UTC-7)
     const timestamp = Date.UTC(2026, 6, 29, 15, 14)
     expect(
-      adaptiveTimeTicks("minutes", { timeZone: "America/Los_Angeles" })(timestamp, 0, [timestamp]),
+      adaptiveTimeTicks("minutes", { timeZone: "America/Los_Angeles" })(
+        timestamp,
+        0,
+        [timestamp]
+      )
     ).toBe("Jul 29, 2026 08:14")
   })
 
@@ -36,7 +50,11 @@ describe("adaptiveTimeTicks", () => {
     const first = Date.UTC(2026, 6, 29, 3, 30)
     const second = Date.UTC(2026, 6, 29, 4, 30)
     expect(
-      adaptiveTimeTicks("minutes", { timeZone: "America/New_York" })(second, 1, [first, second]),
+      adaptiveTimeTicks("minutes", { timeZone: "America/New_York" })(
+        second,
+        1,
+        [first, second]
+      )
     ).toBe("Jul 29 00:30")
   })
 
@@ -44,7 +62,11 @@ describe("adaptiveTimeTicks", () => {
     const timestamp = Date.UTC(2026, 6, 29, 15, 14)
     // utc: false would use local; timeZone: "UTC" must win.
     expect(
-      adaptiveTimeTicks("minutes", { utc: false, timeZone: "UTC" })(timestamp, 0, [timestamp]),
+      adaptiveTimeTicks("minutes", { utc: false, timeZone: "UTC" })(
+        timestamp,
+        0,
+        [timestamp]
+      )
     ).toBe("Jul 29, 2026 15:14")
   })
 
@@ -55,13 +77,16 @@ describe("adaptiveTimeTicks", () => {
     const second = first + 60_000
     const previous = new Date(first)
     const local = new Date(second)
-    const expected = local.getDate() !== previous.getDate()
-      ? `${["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][local.getMonth()]} ${local.getDate()} ${String(local.getHours()).padStart(2, "0")}:${String(local.getMinutes()).padStart(2, "0")}`
-      : local.getHours() !== previous.getHours()
-        ? `${String(local.getHours()).padStart(2, "0")}:${String(local.getMinutes()).padStart(2, "0")}`
-      : `:${String(local.getMinutes()).padStart(2, "0")}`
+    const expected =
+      local.getDate() !== previous.getDate()
+        ? `${["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][local.getMonth()]} ${local.getDate()} ${String(local.getHours()).padStart(2, "0")}:${String(local.getMinutes()).padStart(2, "0")}`
+        : local.getHours() !== previous.getHours()
+          ? `${String(local.getHours()).padStart(2, "0")}:${String(local.getMinutes()).padStart(2, "0")}`
+          : `:${String(local.getMinutes()).padStart(2, "0")}`
 
-    expect(adaptiveTimeTicks("minutes", { utc: false })(second, 1, [first, second])).toBe(expected)
+    expect(
+      adaptiveTimeTicks("minutes", { utc: false })(second, 1, [first, second])
+    ).toBe(expected)
   })
 })
 
@@ -73,11 +98,15 @@ describe("resolveAdaptiveTimeZone", () => {
 
   it("maps utc: false and timeZone aliases", () => {
     expect(resolveAdaptiveTimeZone({ utc: false })).toEqual({ kind: "local" })
-    expect(resolveAdaptiveTimeZone({ timeZone: "local" })).toEqual({ kind: "local" })
-    expect(resolveAdaptiveTimeZone({ timeZone: "UTC" })).toEqual({ kind: "utc" })
+    expect(resolveAdaptiveTimeZone({ timeZone: "local" })).toEqual({
+      kind: "local"
+    })
+    expect(resolveAdaptiveTimeZone({ timeZone: "UTC" })).toEqual({
+      kind: "utc"
+    })
     expect(resolveAdaptiveTimeZone({ timeZone: "Europe/Berlin" })).toEqual({
       kind: "iana",
-      id: "Europe/Berlin",
+      id: "Europe/Berlin"
     })
   })
 })

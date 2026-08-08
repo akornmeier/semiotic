@@ -15,7 +15,12 @@ import type { Datum } from "../charts/shared/datumTypes"
  *
  * Consumed by: StreamOrdinalFrame (sole consumer).
  */
-import { scaleBand, scaleLinear, type ScaleBand, type ScaleLinear } from "d3-scale"
+import {
+  scaleBand,
+  scaleLinear,
+  type ScaleBand,
+  type ScaleLinear
+} from "d3-scale"
 import type { Quadtree } from "d3-quadtree"
 import { RingBuffer } from "../realtime/RingBuffer"
 import { IncrementalExtent } from "../realtime/IncrementalExtent"
@@ -31,22 +36,34 @@ import type { Changeset, PointSceneNode, Style } from "./types"
 import { buildDatumIndexMap, computeDecayOpacity } from "./pipelineDecay"
 import { hasActivePulses as hasActivePulsesShared } from "./pipelinePulse"
 import { applyOrdinalPulse } from "./ordinalPulse"
-import { computeEasing, computeRawProgress, lerp, now as getTimestamp } from "./pipelineTransitionUtils"
+import {
+  computeEasing,
+  computeRawProgress,
+  lerp,
+  now as getTimestamp
+} from "./pipelineTransitionUtils"
 import type { ActiveTransition } from "./pipelineTransitionUtils"
-import { resolveAccessor, resolveStringAccessor, accessorsEquivalent } from "./accessorUtils"
+import {
+  resolveAccessor,
+  resolveStringAccessor,
+  accessorsEquivalent
+} from "./accessorUtils"
 import { toIdSet } from "./pipelineIdentityOps"
 import { STREAMING_PALETTE } from "../charts/shared/colorUtils"
 import { OrdinalStyleResolver } from "./OrdinalStyleResolver"
 import { buildConnectors } from "./ordinalSceneBuilders/connectorScene"
 import type { OrdinalSceneContext } from "./ordinalSceneBuilders/types"
 import { ORDINAL_SCENE_BUILDERS as SCENE_BUILDERS } from "./ordinalSceneBuilders/sceneBuilderMap"
-import {
-  buildOrdinalColumns,
-  computeOrdinalValueDomain
-} from "./ordinalDomain"
-import type { OrdinalLayoutContext, OrdinalLayoutResult } from "./ordinalCustomLayout"
+import { buildOrdinalColumns, computeOrdinalValueDomain } from "./ordinalDomain"
+import type {
+  OrdinalLayoutContext,
+  OrdinalLayoutResult
+} from "./ordinalCustomLayout"
 import type { CustomLayoutSelection } from "./customLayoutSelection"
-import { resolveCustomLayoutPalette, buildResolveColor } from "./customLayoutPalette"
+import {
+  resolveCustomLayoutPalette,
+  buildResolveColor
+} from "./customLayoutPalette"
 import { warnCustomLayoutDiagnostics } from "./customLayoutDiagnostics"
 import {
   createCustomLayoutFailureDiagnostic,
@@ -58,7 +75,11 @@ import {
   ensureRingBufferCapacity,
   pushWithTimestamp
 } from "./pipelineBufferUtils"
-import { attachUpdateResultStore, type UpdateResult, type UpdateResultStore } from "./pipelineUpdateStore"
+import {
+  attachUpdateResultStore,
+  type UpdateResult,
+  type UpdateResultStore
+} from "./pipelineUpdateStore"
 import { buildOrdinalCategoryIndex } from "./ordinalDataIndex"
 import { OrdinalPipelineUpdateResults } from "./ordinalPipelineUpdateResults"
 import { syncOrdinalPulseTimestampBuffer } from "./ordinalPulseResources"
@@ -67,9 +88,12 @@ import { snapOrdinalIntroTargets } from "./pipelineIntroCancellation"
 // ── OrdinalPipelineStore ───────────────────────────────────────────────
 
 export class OrdinalPipelineStore implements UpdateResultStore {
-  declare getLastUpdateResult: () => UpdateResult; declare getUpdateSnapshot: () => UpdateResult
-  declare subscribeUpdateResult: (listener: () => void) => () => void; declare setLayoutSelection: (selection: CustomLayoutSelection | null) => void
-  declare markStylePaintPending: () => void; declare consumeStylePaintPending: () => boolean
+  declare getLastUpdateResult: () => UpdateResult
+  declare getUpdateSnapshot: () => UpdateResult
+  declare subscribeUpdateResult: (listener: () => void) => () => void
+  declare setLayoutSelection: (selection: CustomLayoutSelection | null) => void
+  declare markStylePaintPending: () => void
+  declare consumeStylePaintPending: () => boolean
   private buffer: RingBuffer<Datum>
   private rExtent = new IncrementalExtent()
   /** Per-accessor extents for multiAxis mode */
@@ -100,7 +124,21 @@ export class OrdinalPipelineStore implements UpdateResultStore {
 
   // ── Transition animation ────────────────────────────────────────────
   activeTransition: ActiveTransition | null = null
-  private prevPositionMap = new Map<string, { x: number; y: number; w?: number; h?: number; r?: number; startAngle?: number; endAngle?: number; innerRadius?: number; outerRadius?: number; opacity?: number }>()
+  private prevPositionMap = new Map<
+    string,
+    {
+      x: number
+      y: number
+      w?: number
+      h?: number
+      r?: number
+      startAngle?: number
+      endAngle?: number
+      innerRadius?: number
+      outerRadius?: number
+      opacity?: number
+    }
+  >()
   /** Exit nodes awaiting fade-out removal */
   exitNodes: import("./ordinalTypes").OrdinalSceneNode[] = []
 
@@ -109,7 +147,7 @@ export class OrdinalPipelineStore implements UpdateResultStore {
 
   scales: OrdinalScales | null = null
   /** Per-accessor scales for multiAxis */
-  multiScales: (ScaleLinear<number, number>)[] = []
+  multiScales: ScaleLinear<number, number>[] = []
   scene: OrdinalSceneNode[] = []
   columns: Record<string, OrdinalColumn> = {}
   /** Overlays returned from customLayout (consumed by StreamOrdinalFrame). */
@@ -140,9 +178,15 @@ export class OrdinalPipelineStore implements UpdateResultStore {
   /** Largest visual point radius in the current scene. */
   private _maxPointRadius = 0
   /** Cached datum→index map for applyDecay/applyPulse. Keyed by `_dataVersion`. */
-  private _datumIndexCache: { version: number; map: Map<Datum, number> } | null = null
+  private _datumIndexCache: {
+    version: number
+    map: Map<Datum, number>
+  } | null = null
   /** Cached category→indices map for applyPulse wedge path. Keyed by `_dataVersion`. */
-  private _categoryIndexCache: { version: number; map: Map<string, number[]> } | null = null
+  private _categoryIndexCache: {
+    version: number
+    map: Map<string, number[]>
+  } | null = null
   private _hasRenderedOnce = false
 
   constructor(config: OrdinalPipelineConfig) {
@@ -160,12 +204,15 @@ export class OrdinalPipelineStore implements UpdateResultStore {
     // Resolve valueAccessor/rAccessor — may be an array for multiAxis
     const rawR = config.valueAccessor || config.rAccessor
     if (Array.isArray(rawR)) {
-      this.rAccessors = rawR.map(acc => resolveAccessor(acc, "value"))
+      this.rAccessors = rawR.map((acc) => resolveAccessor(acc, "value"))
       this.getR = this.rAccessors[0]
       this.rExtents = rawR.map(() => new IncrementalExtent())
     } else {
       if (isStreaming && (config.timeAccessor || rawR)) {
-        this.getR = resolveAccessor(rawR as string | ((d: Datum) => number) | undefined, "value")
+        this.getR = resolveAccessor(
+          rawR as string | ((d: Datum) => number) | undefined,
+          "value"
+        )
       } else {
         this.getR = resolveAccessor(rawR, "value")
       }
@@ -247,7 +294,12 @@ export class OrdinalPipelineStore implements UpdateResultStore {
       // Streaming append
       this._hasStreamingData = true
       for (const d of changeset.inserts) {
-        const evicted = pushWithTimestamp(this.buffer, d, this.timestampBuffer, now)
+        const evicted = pushWithTimestamp(
+          this.buffer,
+          d,
+          this.timestampBuffer,
+          now
+        )
         this.categories.add(this.getO(d))
         this.pushValueExtent(d)
 
@@ -309,9 +361,10 @@ export class OrdinalPipelineStore implements UpdateResultStore {
   private getRawRange(d: Datum): [number, number] | null {
     const acc = this.config.valueAccessor || this.config.rAccessor
     if (!acc) return null
-    const result = typeof acc === "function"
-      ? (acc as (datum: Datum) => number | readonly [number, number])(d)
-      : d[acc as string]
+    const result =
+      typeof acc === "function"
+        ? (acc as (datum: Datum) => number | readonly [number, number])(d)
+        : d[acc as string]
     if (Array.isArray(result) && result.length >= 2) {
       return [+result[0], +result[1]]
     }
@@ -365,7 +418,10 @@ export class OrdinalPipelineStore implements UpdateResultStore {
     // where `showCategoryTicks: false` shrinks the left margin but the
     // vertical content area is less than `barPadding * 2` — still produce
     // bands with non-zero bandwidth instead of painting a blank canvas.
-    const rawPadding = config.barPadding != null ? config.barPadding / (isVertical ? layout.width : layout.height) : 0.1
+    const rawPadding =
+      config.barPadding != null
+        ? config.barPadding / (isVertical ? layout.width : layout.height)
+        : 0.1
     const padding = Math.min(0.9, Math.max(0, rawPadding))
 
     let oScale: ScaleBand<string>
@@ -378,11 +434,17 @@ export class OrdinalPipelineStore implements UpdateResultStore {
       const innerR = config.innerRadius || 0
       rScale = scaleLinear().domain(rDomain).range([innerR, maxR])
     } else if (isHorizontal) {
-      oScale = scaleBand<string>().domain(oExtent).range([0, layout.height]).padding(padding)
+      oScale = scaleBand<string>()
+        .domain(oExtent)
+        .range([0, layout.height])
+        .padding(padding)
       rScale = scaleLinear().domain(rDomain).range([0, layout.width])
     } else {
       // vertical (default)
-      oScale = scaleBand<string>().domain(oExtent).range([0, layout.width]).padding(padding)
+      oScale = scaleBand<string>()
+        .domain(oExtent)
+        .range([0, layout.width])
+        .padding(padding)
       rScale = scaleLinear().domain(rDomain).range([layout.height, 0])
     }
 
@@ -394,7 +456,10 @@ export class OrdinalPipelineStore implements UpdateResultStore {
         const ext = this.rExtents[i]
         if (ext.dirty) ext.recalculate(buffer, acc)
         let [min, max] = ext.extent
-        if (min === Infinity) { min = 0; max = 1 }
+        if (min === Infinity) {
+          min = 0
+          max = 1
+        }
         const pad = config.extentPadding ?? 0.05
         const range = max - min
         const padAmt = range > 0 ? range * pad : 1
@@ -402,7 +467,8 @@ export class OrdinalPipelineStore implements UpdateResultStore {
         max += padAmt
         if (min > 0) min = 0
 
-        if (isHorizontal) return scaleLinear().domain([min, max]).range([0, layout.width])
+        if (isHorizontal)
+          return scaleLinear().domain([min, max]).range([0, layout.width])
         return scaleLinear().domain([min, max]).range([layout.height, 0])
       })
     } else {
@@ -412,7 +478,7 @@ export class OrdinalPipelineStore implements UpdateResultStore {
     // 3c. Expand data for multi-accessor: each datum becomes N pieces with rIndex
     let expandedData = data
     if (this.rAccessors.length > 1) {
-      expandedData = data.flatMap(d =>
+      expandedData = data.flatMap((d) =>
         this.rAccessors.map((acc, rIndex) => ({
           ...d,
           __rIndex: rIndex,
@@ -423,7 +489,13 @@ export class OrdinalPipelineStore implements UpdateResultStore {
     }
 
     // 4. Build projected columns
-    this.columns = this.buildColumns(expandedData, oExtent, oScale, projection, layout)
+    this.columns = this.buildColumns(
+      expandedData,
+      oExtent,
+      oScale,
+      projection,
+      layout
+    )
 
     // 5. Build scene graph
     this._customLayoutFailedThisBuild = false
@@ -461,7 +533,11 @@ export class OrdinalPipelineStore implements UpdateResultStore {
     }
 
     // Intro animation: synthesize zero-state on first render
-    if (this.config.transition && !this._hasRenderedOnce && this.scene.length > 0) {
+    if (
+      this.config.transition &&
+      !this._hasRenderedOnce &&
+      this.scene.length > 0
+    ) {
       if (this.config.introAnimation) {
         this.synthesizeIntroPositions()
       }
@@ -486,7 +562,8 @@ export class OrdinalPipelineStore implements UpdateResultStore {
 
   private resolveCategories(data: Datum[]): string[] {
     const sort = this.config.oSort
-    const isStreaming = this.config.runtimeMode === "streaming" || this._hasStreamingData
+    const isStreaming =
+      this.config.runtimeMode === "streaming" || this._hasStreamingData
 
     // "auto" means "insertion order when streaming, value-desc when
     // static" — the right default for charts where users want value-sort
@@ -512,7 +589,7 @@ export class OrdinalPipelineStore implements UpdateResultStore {
       }
     }
     const cats = liveCategories
-      ? Array.from(this.categories).filter(cat => liveCategories!.has(cat))
+      ? Array.from(this.categories).filter((cat) => liveCategories!.has(cat))
       : Array.from(this.categories)
 
     // In streaming mode (explicit runtimeMode or push-API data), preserve
@@ -560,7 +637,10 @@ export class OrdinalPipelineStore implements UpdateResultStore {
 
   // ── Value domain computation ─────────────────────────────────────────
 
-  private computeValueDomain(data: Datum[], _oExtent: string[]): [number, number] {
+  private computeValueDomain(
+    data: Datum[],
+    _oExtent: string[]
+  ): [number, number] {
     return computeOrdinalValueDomain({
       data,
       chartType: this.config.chartType,
@@ -622,7 +702,10 @@ export class OrdinalPipelineStore implements UpdateResultStore {
     }
   }
 
-  private buildSceneNodes(data: Datum[], layout: OrdinalLayout): OrdinalSceneNode[] {
+  private buildSceneNodes(
+    data: Datum[],
+    layout: OrdinalLayout
+  ): OrdinalSceneNode[] {
     if (!this.scales) return []
 
     // customLayout escape hatch — short-circuit chart-type dispatch when
@@ -682,7 +765,7 @@ export class OrdinalPipelineStore implements UpdateResultStore {
         label: "ordinal customLayout",
         nodes,
         overlays: this.customLayoutOverlays,
-        warned: this._customLayoutDiagnosticsWarned,
+        warned: this._customLayoutDiagnosticsWarned
       })
       return nodes
     }
@@ -708,9 +791,17 @@ export class OrdinalPipelineStore implements UpdateResultStore {
     return nodes
   }
 
-  private buildLayoutContext(data: Datum[], layout: OrdinalLayout): OrdinalLayoutContext {
+  private buildLayoutContext(
+    data: Datum[],
+    layout: OrdinalLayout
+  ): OrdinalLayoutContext {
     const cfg = this.config
-    const margin: MarginType = cfg.layoutMargin ?? { top: 0, right: 0, bottom: 0, left: 0 }
+    const margin: MarginType = cfg.layoutMargin ?? {
+      top: 0,
+      right: 0,
+      bottom: 0,
+      left: 0
+    }
 
     // Palette + resolveColor share the same shape across network and
     // ordinal customLayout escape hatches — see `customLayoutPalette.ts`.
@@ -736,7 +827,7 @@ export class OrdinalPipelineStore implements UpdateResultStore {
           x: -layout.width / 2,
           y: -layout.height / 2,
           width: layout.width,
-          height: layout.height,
+          height: layout.height
         }
       : { x: 0, y: 0, width: layout.width, height: layout.height }
 
@@ -752,15 +843,15 @@ export class OrdinalPipelineStore implements UpdateResultStore {
         width: layout.width,
         height: layout.height,
         margin,
-        plot: plotRect,
+        plot: plotRect
       },
       theme: {
         semantic: cfg.themeSemantic ?? {},
-        categorical: [...palette],
+        categorical: [...palette]
       },
       resolveColor: buildResolveColor(palette, cfg.colorScheme),
       config: (cfg.layoutConfig ?? {}) as Record<string, unknown>,
-      selection: cfg.layoutSelection ?? null,
+      selection: cfg.layoutSelection ?? null
     }
   }
 
@@ -778,7 +869,10 @@ export class OrdinalPipelineStore implements UpdateResultStore {
    * rebuild it during animation when the buffer hasn't changed.
    */
   private getDatumIndexMap(data: Datum[]): Map<Datum, number> {
-    if (this._datumIndexCache && this._datumIndexCache.version === this._dataVersion) {
+    if (
+      this._datumIndexCache &&
+      this._datumIndexCache.version === this._dataVersion
+    ) {
       return this._datumIndexCache.map
     }
     const map = buildDatumIndexMap(data)
@@ -792,7 +886,10 @@ export class OrdinalPipelineStore implements UpdateResultStore {
    * collapses from O(data) to O(matches-for-this-category).
    */
   private getCategoryIndexMap(data: Datum[]): Map<string, number[]> {
-    if (this._categoryIndexCache && this._categoryIndexCache.version === this._dataVersion) {
+    if (
+      this._categoryIndexCache &&
+      this._categoryIndexCache.version === this._dataVersion
+    ) {
       return this._categoryIndexCache.map
     }
     const map = buildOrdinalCategoryIndex(
@@ -840,7 +937,13 @@ export class OrdinalPipelineStore implements UpdateResultStore {
       // wedges ("this category just received a point" is meaningful for an
       // aggregate); decay does not, by the same reasoning. This asymmetry is
       // deliberate, not an oversight.
-      if (node.type === "connector" || node.type === "violin" || node.type === "boxplot" || node.type === "wedge") continue
+      if (
+        node.type === "connector" ||
+        node.type === "violin" ||
+        node.type === "boxplot" ||
+        node.type === "wedge"
+      )
+        continue
       if (!node.datum) continue
       const idx = indexMap.get(node.datum)
       if (idx == null) continue
@@ -852,14 +955,18 @@ export class OrdinalPipelineStore implements UpdateResultStore {
 
   // ── Pulse ───────────────────────────────────────────────────────────
 
-  private applyPulse(nodes: OrdinalSceneNode[], data: Datum[], now = this.currentTime()): boolean {
+  private applyPulse(
+    nodes: OrdinalSceneNode[],
+    data: Datum[],
+    now = this.currentTime()
+  ): boolean {
     if (!this.config.pulse || !this.timestampBuffer) return false
     return applyOrdinalPulse(
       this.config.pulse,
       nodes,
       this.timestampBuffer,
       this.getDatumIndexMap(data),
-      category => this.getCategoryIndexMap(data).get(category),
+      (category) => this.getCategoryIndexMap(data).get(category),
       now
     )
   }
@@ -869,7 +976,8 @@ export class OrdinalPipelineStore implements UpdateResultStore {
    * avoids a scene/layout rebuild on every rAF pulse tick.
    */
   refreshPulse(now: number): boolean {
-    if (this.lastCustomLayoutFailure?.preservedLastGoodScene === true) return false
+    if (this.lastCustomLayoutFailure?.preservedLastGoodScene === true)
+      return false
     return this.applyPulse(this.scene, this.getBufferArray(), now)
   }
 
@@ -901,27 +1009,39 @@ export class OrdinalPipelineStore implements UpdateResultStore {
         // Bars: zero height at baseline
         if (isVertical) {
           this.prevPositionMap.set(key, {
-            x: node.x, y: baseline, w: node.w, h: 0,
+            x: node.x,
+            y: baseline,
+            w: node.w,
+            h: 0,
             opacity: node.style.opacity ?? 1
           })
         } else {
           this.prevPositionMap.set(key, {
-            x: baseline, y: node.y, w: 0, h: node.h,
+            x: baseline,
+            y: node.y,
+            w: 0,
+            h: node.h,
             opacity: node.style.opacity ?? 1
           })
         }
       } else if (node.type === "point") {
         // Points: scale from r=0
         this.prevPositionMap.set(key, {
-          x: node.x, y: node.y, r: 0, opacity: 0
+          x: node.x,
+          y: node.y,
+          r: 0,
+          opacity: 0
         })
       } else if (node.type === "wedge") {
         // Wedges: collapse all arcs to the start angle offset
         if (wedgeStartOffset === undefined) wedgeStartOffset = node.startAngle
         this.prevPositionMap.set(key, {
-          x: node.cx, y: node.cy,
-          startAngle: wedgeStartOffset, endAngle: wedgeStartOffset,
-          innerRadius: node.innerRadius, outerRadius: node.outerRadius,
+          x: node.cx,
+          y: node.cy,
+          startAngle: wedgeStartOffset,
+          endAngle: wedgeStartOffset,
+          innerRadius: node.innerRadius,
+          outerRadius: node.outerRadius,
           opacity: 0
         })
       }
@@ -929,7 +1049,10 @@ export class OrdinalPipelineStore implements UpdateResultStore {
   }
 
   /** Build a stable identity key for a scene node based on its content, not array index */
-  private getNodeKey(node: OrdinalSceneNode, keyCounts: Map<string, number>): string | null {
+  private getNodeKey(
+    node: OrdinalSceneNode,
+    keyCounts: Map<string, number>
+  ): string | null {
     if (node.type === "point") {
       const cat = node.datum ? this.getO(node.datum) : ""
       const val = node.datum ? this.getR(node.datum) : 0
@@ -944,9 +1067,9 @@ export class OrdinalPipelineStore implements UpdateResultStore {
       // getO(), every sub-bar in a group collapsed to `r:{group}:` and
       // legitimate rebuilds treated most bars as enter/exit animations.
       const cat = node.datum
-        ? (node.datum.category != null && node.datum.category !== ""
+        ? node.datum.category != null && node.datum.category !== ""
           ? String(node.datum.category)
-          : String(this.getO(node.datum) ?? ""))
+          : String(this.getO(node.datum) ?? "")
         : ""
       const baseKey = `r:${node.group || ""}:${cat}`
       const count = keyCounts.get(baseKey) || 0
@@ -971,7 +1094,7 @@ export class OrdinalPipelineStore implements UpdateResultStore {
           x: node.x,
           y: node.y,
           r: node.r,
-          opacity: node.style.opacity ?? node.style.fillOpacity,
+          opacity: node.style.opacity ?? node.style.fillOpacity
         })
       } else if (node.type === "rect") {
         this.prevPositionMap.set(key, {
@@ -979,16 +1102,19 @@ export class OrdinalPipelineStore implements UpdateResultStore {
           y: node.y,
           w: node.w,
           h: node.h,
-          opacity: node.style.opacity ?? node.style.fillOpacity,
+          opacity: node.style.opacity ?? node.style.fillOpacity
         })
       } else if (node.type === "wedge") {
         // Store transition opacity (style.opacity), NOT fillOpacity.
         // The renderer multiplies fillOpacity * opacity, so storing
         // fillOpacity here would cause double-multiplication.
         this.prevPositionMap.set(key, {
-          x: node.cx, y: node.cy,
-          startAngle: node.startAngle, endAngle: node.endAngle,
-          innerRadius: node.innerRadius, outerRadius: node.outerRadius,
+          x: node.cx,
+          y: node.cy,
+          startAngle: node.startAngle,
+          endAngle: node.endAngle,
+          innerRadius: node.innerRadius,
+          outerRadius: node.outerRadius,
           opacity: node.style.opacity ?? 1
         })
       }
@@ -1002,7 +1128,7 @@ export class OrdinalPipelineStore implements UpdateResultStore {
     // Clear any previously-appended exit nodes from the scene
     if (this.exitNodes.length > 0) {
       const exitSet = new Set(this.exitNodes)
-      this.scene = this.scene.filter(n => !exitSet.has(n))
+      this.scene = this.scene.filter((n) => !exitSet.has(n))
       this.exitNodes = []
     }
 
@@ -1025,8 +1151,13 @@ export class OrdinalPipelineStore implements UpdateResultStore {
           matchedPrevKeys.add(key)
           // Prefer style.opacity, then fillOpacity — same convention as
           // pointCanvasRenderer / resolveMarkOpacity (XY pipelineTransitions).
-          node._targetOpacity = node.style.opacity ?? node.style.fillOpacity ?? 1
-          if (prev.x !== node.x || prev.y !== node.y || (prev.r !== undefined && prev.r !== node.r)) {
+          node._targetOpacity =
+            node.style.opacity ?? node.style.fillOpacity ?? 1
+          if (
+            prev.x !== node.x ||
+            prev.y !== node.y ||
+            (prev.r !== undefined && prev.r !== node.r)
+          ) {
             node._targetX = node.x
             node._targetY = node.y
             node._targetR = node.r
@@ -1037,7 +1168,8 @@ export class OrdinalPipelineStore implements UpdateResultStore {
           }
         } else {
           // Entering node — scale from r=0
-          node._targetOpacity = node.style.opacity ?? node.style.fillOpacity ?? 1
+          node._targetOpacity =
+            node.style.opacity ?? node.style.fillOpacity ?? 1
           node._targetR = node.r
           node.r = 0
           node.style = { ...node.style, opacity: 0 }
@@ -1046,8 +1178,14 @@ export class OrdinalPipelineStore implements UpdateResultStore {
       } else if (node.type === "rect") {
         if (prev) {
           matchedPrevKeys.add(key)
-          node._targetOpacity = node.style.opacity ?? node.style.fillOpacity ?? 1
-          if (prev.x !== node.x || prev.y !== node.y || prev.w !== node.w || prev.h !== node.h) {
+          node._targetOpacity =
+            node.style.opacity ?? node.style.fillOpacity ?? 1
+          if (
+            prev.x !== node.x ||
+            prev.y !== node.y ||
+            prev.w !== node.w ||
+            prev.h !== node.h
+          ) {
             node._targetX = node.x
             node._targetY = node.y
             node._targetW = node.w
@@ -1060,15 +1198,20 @@ export class OrdinalPipelineStore implements UpdateResultStore {
           }
         } else {
           // Entering node
-          node._targetOpacity = node.style.opacity ?? node.style.fillOpacity ?? 1
+          node._targetOpacity =
+            node.style.opacity ?? node.style.fillOpacity ?? 1
           node.style = { ...node.style, opacity: 0 }
           hasChanges = true
         }
       } else if (node.type === "wedge") {
         if (prev) {
           matchedPrevKeys.add(key)
-          node._targetOpacity = node.style.opacity ?? node.style.fillOpacity ?? 1
-          if (prev.startAngle !== node.startAngle || prev.endAngle !== node.endAngle) {
+          node._targetOpacity =
+            node.style.opacity ?? node.style.fillOpacity ?? 1
+          if (
+            prev.startAngle !== node.startAngle ||
+            prev.endAngle !== node.endAngle
+          ) {
             node._targetStartAngle = node.startAngle
             node._targetEndAngle = node.endAngle
             node.startAngle = prev.startAngle!
@@ -1077,7 +1220,8 @@ export class OrdinalPipelineStore implements UpdateResultStore {
           }
         } else {
           // Entering wedge: collapse to zero arc at start angle, then sweep open
-          node._targetOpacity = node.style.opacity ?? node.style.fillOpacity ?? 1
+          node._targetOpacity =
+            node.style.opacity ?? node.style.fillOpacity ?? 1
           node._targetStartAngle = node.startAngle
           node._targetEndAngle = node.endAngle
           const collapsed = node.startAngle
@@ -1086,9 +1230,12 @@ export class OrdinalPipelineStore implements UpdateResultStore {
           node.style = { ...node.style, opacity: 0 }
           // Store synthetic prev so advanceTransition has a "from"
           this.prevPositionMap.set(key, {
-            x: node.cx, y: node.cy,
-            startAngle: collapsed, endAngle: collapsed,
-            innerRadius: node.innerRadius, outerRadius: node.outerRadius,
+            x: node.cx,
+            y: node.cy,
+            startAngle: collapsed,
+            endAngle: collapsed,
+            innerRadius: node.innerRadius,
+            outerRadius: node.outerRadius,
             opacity: 0
           })
           hasChanges = true
@@ -1102,22 +1249,34 @@ export class OrdinalPipelineStore implements UpdateResultStore {
       if (matchedPrevKeys.has(key)) continue
       if (key.startsWith("p:")) {
         this.exitNodes.push({
-          type: "point", x: prev.x, y: prev.y, r: prev.r ?? 3,
-          style: { opacity: prev.opacity ?? 1 }, datum: null,
-          _targetOpacity: 0, _transitionKey: key
+          type: "point",
+          x: prev.x,
+          y: prev.y,
+          r: prev.r ?? 3,
+          style: { opacity: prev.opacity ?? 1 },
+          datum: null,
+          _targetOpacity: 0,
+          _transitionKey: key
         })
       } else if (key.startsWith("r:")) {
         this.exitNodes.push({
-          type: "rect", x: prev.x, y: prev.y, w: prev.w ?? 0, h: prev.h ?? 0,
-          style: { opacity: prev.opacity ?? 1, fill: "#999" }, datum: null,
-          _targetOpacity: 0, _transitionKey: key
+          type: "rect",
+          x: prev.x,
+          y: prev.y,
+          w: prev.w ?? 0,
+          h: prev.h ?? 0,
+          style: { opacity: prev.opacity ?? 1, fill: "#999" },
+          datum: null,
+          _targetOpacity: 0,
+          _transitionKey: key
         })
       } else if (key.startsWith("w:")) {
         // Exiting wedge: collapse arc to midpoint and fade out
         const midAngle = ((prev.startAngle ?? 0) + (prev.endAngle ?? 0)) / 2
         const exitNode: WedgeSceneNode = {
           type: "wedge",
-          cx: prev.x, cy: prev.y,
+          cx: prev.x,
+          cy: prev.y,
           innerRadius: prev.innerRadius ?? 0,
           outerRadius: prev.outerRadius ?? 100,
           startAngle: prev.startAngle ?? 0,
@@ -1152,7 +1311,8 @@ export class OrdinalPipelineStore implements UpdateResultStore {
     if (!this.activeTransition) return false
 
     const rawT = computeRawProgress(now, this.activeTransition)
-    const easing = this.config.transition?.easing === "linear" ? "linear" : "ease-out-cubic"
+    const easing =
+      this.config.transition?.easing === "linear" ? "linear" : "ease-out-cubic"
     const t = computeEasing(rawT, easing)
 
     for (const node of this.scene) {
@@ -1194,9 +1354,15 @@ export class OrdinalPipelineStore implements UpdateResultStore {
         if (node._targetOpacity !== undefined) {
           const prev = this.prevPositionMap.get(key)
           const startOpacity = prev ? (prev.opacity ?? 1) : 0
-          node.style = { ...node.style, opacity: lerp(startOpacity, node._targetOpacity, t) }
+          node.style = {
+            ...node.style,
+            opacity: lerp(startOpacity, node._targetOpacity, t)
+          }
         }
-        if (node._targetStartAngle !== undefined && node._targetEndAngle !== undefined) {
+        if (
+          node._targetStartAngle !== undefined &&
+          node._targetEndAngle !== undefined
+        ) {
           const prev = this.prevPositionMap.get(key)
           if (prev && prev.startAngle !== undefined) {
             node.startAngle = lerp(prev.startAngle, node._targetStartAngle, t)
@@ -1209,12 +1375,19 @@ export class OrdinalPipelineStore implements UpdateResultStore {
     if (rawT >= 1) {
       for (const node of this.scene) {
         if (node._targetOpacity !== undefined) {
-          node.style = { ...(node.style || {}), opacity: node._targetOpacity === 0 ? 0 : node._targetOpacity }
+          node.style = {
+            ...(node.style || {}),
+            opacity: node._targetOpacity === 0 ? 0 : node._targetOpacity
+          }
           node._targetOpacity = undefined
         }
         if (node.type === "point") {
-          if (node._targetX === undefined && node._targetR === undefined) continue
-          if (node._targetX !== undefined) { node.x = node._targetX; node.y = node._targetY! }
+          if (node._targetX === undefined && node._targetR === undefined)
+            continue
+          if (node._targetX !== undefined) {
+            node.x = node._targetX
+            node.y = node._targetY!
+          }
           if (node._targetR !== undefined) node.r = node._targetR
           node._targetX = undefined
           node._targetY = undefined
@@ -1241,7 +1414,7 @@ export class OrdinalPipelineStore implements UpdateResultStore {
       // Remove exit nodes
       if (this.exitNodes.length > 0) {
         const exitSet = new Set(this.exitNodes)
-        this.scene = this.scene.filter(n => !exitSet.has(n))
+        this.scene = this.scene.filter((n) => !exitSet.has(n))
         this.exitNodes = []
       }
       this.activeTransition = null
@@ -1308,7 +1481,11 @@ export class OrdinalPipelineStore implements UpdateResultStore {
     const ids = toIdSet(id)
     const getDataId = this.getDataId
     const predicate = (item: Datum) => ids.has(getDataId(item))
-    compactTimestampBufferForRemoval(this.buffer, this.timestampBuffer, predicate)
+    compactTimestampBufferForRemoval(
+      this.buffer,
+      this.timestampBuffer,
+      predicate
+    )
     const removed = this.buffer.remove(predicate)
     if (removed.length === 0) {
       this.updateResults.recordNoop("remove")
@@ -1321,7 +1498,7 @@ export class OrdinalPipelineStore implements UpdateResultStore {
 
     // Rebuild category set from remaining data
     this.categories.clear()
-    this.buffer.forEach(d => this.categories.add(this.getO(d)))
+    this.buffer.forEach((d) => this.categories.add(this.getO(d)))
 
     this._dataVersion++
     this.version++
@@ -1343,10 +1520,12 @@ export class OrdinalPipelineStore implements UpdateResultStore {
     const getDataId = this.getDataId
     // Capture matched indices before mutation (updater may change the ID field)
     const matchedIndices = new Set<number>()
-    this.buffer.forEach((d, i) => { if (ids.has(getDataId(d))) matchedIndices.add(i) })
+    this.buffer.forEach((d, i) => {
+      if (ids.has(getDataId(d))) matchedIndices.add(i)
+    })
 
     const previous = this.buffer.update(
-      item => ids.has(getDataId(item)),
+      (item) => ids.has(getDataId(item)),
       updater
     )
     if (previous.length === 0) {
@@ -1421,7 +1600,10 @@ export class OrdinalPipelineStore implements UpdateResultStore {
     return this.getR
   }
 
-  private applyCustomRestyle(nodes: OrdinalSceneNode[], selection: CustomLayoutSelection | null): void {
+  private applyCustomRestyle(
+    nodes: OrdinalSceneNode[],
+    selection: CustomLayoutSelection | null
+  ): void {
     const fn = this._customRestyle
     if (!fn) return
     for (const node of nodes) {
@@ -1457,7 +1639,7 @@ export class OrdinalPipelineStore implements UpdateResultStore {
     for (const ext of this.rExtents) ext.clear()
     this._categoryIndexCache = null
 
-    this.buffer.forEach(d => {
+    this.buffer.forEach((d) => {
       this.categories.add(this.getO(d))
       this.pushValueExtent(d)
     })
@@ -1466,7 +1648,8 @@ export class OrdinalPipelineStore implements UpdateResultStore {
   updateConfig(config: Partial<OrdinalPipelineConfig>): void {
     const prev = { ...this.config }
     const changedConfigKeys = Object.keys(config).filter(
-      (key) => (config as Record<string, unknown>)[key] !==
+      (key) =>
+        (config as Record<string, unknown>)[key] !==
         (prev as Record<string, unknown>)[key]
     )
 
@@ -1484,7 +1667,7 @@ export class OrdinalPipelineStore implements UpdateResultStore {
       console.warn(
         `[Semiotic] windowSize changed after mount (${prev.windowSize} → ${config.windowSize}) ` +
           `but it is a mount-only setting — the ring buffer keeps its original capacity. ` +
-          `Remount the chart (e.g. via a React key) to apply a new windowSize.`,
+          `Remount the chart (e.g. via a React key) to apply a new windowSize.`
       )
     }
 
@@ -1494,9 +1677,11 @@ export class OrdinalPipelineStore implements UpdateResultStore {
     // than `!== undefined` so a caller explicitly clearing a field (e.g. a
     // theme switch sets `themeCategorical` to undefined) still invalidates.
     if (
-      ("colorScheme" in config && config.colorScheme !== prev.colorScheme)
-      || ("themeCategorical" in config && config.themeCategorical !== prev.themeCategorical)
-      || ("colorAccessor" in config && !accessorsEquivalent(config.colorAccessor, prev.colorAccessor))
+      ("colorScheme" in config && config.colorScheme !== prev.colorScheme) ||
+      ("themeCategorical" in config &&
+        config.themeCategorical !== prev.themeCategorical) ||
+      ("colorAccessor" in config &&
+        !accessorsEquivalent(config.colorAccessor, prev.colorAccessor))
     ) {
       this.styleResolver.resetColors()
     }
@@ -1504,8 +1689,10 @@ export class OrdinalPipelineStore implements UpdateResultStore {
     // `_categoryIndexCache` is keyed only on `_dataVersion`; an accessor swap
     // without an ingest would leave a stale map. Invalidate explicitly.
     if (
-      ("categoryAccessor" in config && !accessorsEquivalent(config.categoryAccessor, prev.categoryAccessor))
-      || ("oAccessor" in config && !accessorsEquivalent(config.oAccessor, prev.oAccessor))
+      ("categoryAccessor" in config &&
+        !accessorsEquivalent(config.categoryAccessor, prev.categoryAccessor)) ||
+      ("oAccessor" in config &&
+        !accessorsEquivalent(config.oAccessor, prev.oAccessor))
     ) {
       this._categoryIndexCache = null
     }
@@ -1546,11 +1733,13 @@ export class OrdinalPipelineStore implements UpdateResultStore {
       const prevR = prev.valueAccessor || prev.rAccessor
       const newArr = Array.isArray(newR) ? newR : [newR]
       const prevArr = Array.isArray(prevR) ? prevR : [prevR]
-      rAccessorChanged = newArr.length !== prevArr.length || newArr.some((acc, i) => !accessorsEquivalent(acc, prevArr[i]))
+      rAccessorChanged =
+        newArr.length !== prevArr.length ||
+        newArr.some((acc, i) => !accessorsEquivalent(acc, prevArr[i]))
       if (rAccessorChanged) {
         const rawR = this.config.valueAccessor || this.config.rAccessor
         if (Array.isArray(rawR)) {
-          this.rAccessors = rawR.map(acc => resolveAccessor(acc, "value"))
+          this.rAccessors = rawR.map((acc) => resolveAccessor(acc, "value"))
           this.getR = this.rAccessors[0]
           this.rExtents = rawR.map(() => new IncrementalExtent())
         } else {
@@ -1560,20 +1749,50 @@ export class OrdinalPipelineStore implements UpdateResultStore {
         }
       }
     }
-    if ("stackBy" in config && !accessorsEquivalent(config.stackBy, prev.stackBy)) {
-      this.getStack = this.config.stackBy != null ? resolveStringAccessor(this.config.stackBy) : undefined
+    if (
+      "stackBy" in config &&
+      !accessorsEquivalent(config.stackBy, prev.stackBy)
+    ) {
+      this.getStack =
+        this.config.stackBy != null
+          ? resolveStringAccessor(this.config.stackBy)
+          : undefined
     }
-    if ("groupBy" in config && !accessorsEquivalent(config.groupBy, prev.groupBy)) {
-      this.getGroup = this.config.groupBy != null ? resolveStringAccessor(this.config.groupBy) : undefined
+    if (
+      "groupBy" in config &&
+      !accessorsEquivalent(config.groupBy, prev.groupBy)
+    ) {
+      this.getGroup =
+        this.config.groupBy != null
+          ? resolveStringAccessor(this.config.groupBy)
+          : undefined
     }
-    if ("colorAccessor" in config && !accessorsEquivalent(config.colorAccessor, prev.colorAccessor)) {
-      this.getColor = this.config.colorAccessor != null ? resolveStringAccessor(this.config.colorAccessor) : undefined
+    if (
+      "colorAccessor" in config &&
+      !accessorsEquivalent(config.colorAccessor, prev.colorAccessor)
+    ) {
+      this.getColor =
+        this.config.colorAccessor != null
+          ? resolveStringAccessor(this.config.colorAccessor)
+          : undefined
     }
-    if ("symbolAccessor" in config && !accessorsEquivalent(config.symbolAccessor, prev.symbolAccessor)) {
-      this.getSymbol = this.config.symbolAccessor != null ? resolveStringAccessor(this.config.symbolAccessor) : undefined
+    if (
+      "symbolAccessor" in config &&
+      !accessorsEquivalent(config.symbolAccessor, prev.symbolAccessor)
+    ) {
+      this.getSymbol =
+        this.config.symbolAccessor != null
+          ? resolveStringAccessor(this.config.symbolAccessor)
+          : undefined
     }
-    if ("connectorAccessor" in config && !accessorsEquivalent(config.connectorAccessor, prev.connectorAccessor)) {
-      this.getConnector = this.config.connectorAccessor != null ? resolveStringAccessor(this.config.connectorAccessor) : undefined
+    if (
+      "connectorAccessor" in config &&
+      !accessorsEquivalent(config.connectorAccessor, prev.connectorAccessor)
+    ) {
+      this.getConnector =
+        this.config.connectorAccessor != null
+          ? resolveStringAccessor(this.config.connectorAccessor)
+          : undefined
     }
 
     // A new accessor identity or an explicit revision bump both need to
@@ -1581,7 +1800,8 @@ export class OrdinalPipelineStore implements UpdateResultStore {
     // normally updates config then schedules a render; it does not re-ingest
     // the same data merely because an accessor changed.
     const accessorRevisionChanged =
-      "accessorRevision" in config && config.accessorRevision !== prev.accessorRevision
+      "accessorRevision" in config &&
+      config.accessorRevision !== prev.accessorRevision
     if (oAccessorChanged || rAccessorChanged || accessorRevisionChanged) {
       this.rebuildAccessorDerivedState()
     }

@@ -34,7 +34,7 @@ import type {
   SelectionConfig,
   LinkedHoverProp,
   MobileInteractionProp,
-  ResolvedMobileInteractionConfig,
+  ResolvedMobileInteractionConfig
 } from "./types"
 import type { MobileVisualizationContract } from "./auditMobileVisualization"
 import type { OnObservationCallback } from "../../store/ObservationStore"
@@ -46,15 +46,22 @@ import {
   useLegendInteraction,
   useThemeCategorical,
   resolveMobileInteraction,
-  distinctCategories,
+  distinctCategories
 } from "./hooks"
-import type { LegendInteractionMode, LegendPosition, LegendInteractionState } from "./hooks"
+import type {
+  LegendInteractionMode,
+  LegendPosition,
+  LegendInteractionState
+} from "./hooks"
 import { DEFAULT_COLORS, resolveCategoricalPalette } from "./colorUtils"
 import { inferNodesFromEdges } from "./networkUtils"
 import { filterSparseArray } from "./sparseArray"
 import { renderEmptyState, renderLoadingState } from "./withChartWrapper"
 
-export interface NetworkChartSetupInput<TNode extends Datum = Datum, TEdge extends Datum = Datum> {
+export interface NetworkChartSetupInput<
+  TNode extends Datum = Datum,
+  TEdge extends Datum = Datum
+> {
   /** Raw `nodes` prop (may be undefined). */
   nodes: TNode[] | undefined
   /** Raw `edges` prop (may be undefined). */
@@ -161,8 +168,12 @@ export interface NetworkChartSetupResult {
 
   // ── Interaction ──────────────────────────────────────────────────
   mobileInteraction: ResolvedMobileInteractionConfig
-  customHoverBehavior: ReturnType<typeof useChartSelection>["customHoverBehavior"]
-  customClickBehavior: ReturnType<typeof useChartSelection>["customClickBehavior"]
+  customHoverBehavior: ReturnType<
+    typeof useChartSelection
+  >["customHoverBehavior"]
+  customClickBehavior: ReturnType<
+    typeof useChartSelection
+  >["customClickBehavior"]
   /**
    * The full selection-hook output. Most network HOCs only need the
    * resolved hover/click behaviors above, but hierarchy charts
@@ -171,7 +182,9 @@ export interface NetworkChartSetupResult {
    * `.predicate`. Passed through verbatim so those charts don't need
    * a parallel `useChartSelection` call.
    */
-  activeSelectionHook: ReturnType<typeof useChartSelection>["activeSelectionHook"]
+  activeSelectionHook: ReturnType<
+    typeof useChartSelection
+  >["activeSelectionHook"]
   hoverSelectionHook: ReturnType<typeof useChartSelection>["hoverSelectionHook"]
   crosshairSourceId: ReturnType<typeof useChartSelection>["crosshairSourceId"]
 
@@ -217,9 +230,10 @@ export interface NetworkChartSetupResult {
  * )
  * ```
  */
-export function useNetworkChartSetup<TNode extends Datum = Datum, TEdge extends Datum = Datum>(
-  input: NetworkChartSetupInput<TNode, TEdge>,
-): NetworkChartSetupResult {
+export function useNetworkChartSetup<
+  TNode extends Datum = Datum,
+  TEdge extends Datum = Datum
+>(input: NetworkChartSetupInput<TNode, TEdge>): NetworkChartSetupResult {
   const {
     nodes,
     edges,
@@ -247,7 +261,7 @@ export function useNetworkChartSetup<TNode extends Datum = Datum, TEdge extends 
     loading,
     loadingContent,
     emptyContent,
-    emptyDataKey = "edges",
+    emptyDataKey = "edges"
   } = input
 
   // ── Sparse data filtering ───────────────────────────────────────
@@ -267,9 +281,15 @@ export function useNetworkChartSetup<TNode extends Datum = Datum, TEdge extends 
   const emptyEl = !loadingEl
     ? renderEmptyState(
         emptyDataKey === "nodes"
-          ? (nodes === undefined ? undefined : safeInputNodes)
-          : (edges === undefined ? undefined : safeEdges),
-        width, height, emptyContent,
+          ? nodes === undefined
+            ? undefined
+            : safeInputNodes
+          : edges === undefined
+            ? undefined
+            : safeEdges,
+        width,
+        height,
+        emptyContent
       )
     : null
 
@@ -283,7 +303,7 @@ export function useNetworkChartSetup<TNode extends Datum = Datum, TEdge extends 
       safeInputNodes as Datum[],
       safeEdges as Datum[],
       sourceAccessor as string | ((d: Datum) => string),
-      targetAccessor as string | ((d: Datum) => string),
+      targetAccessor as string | ((d: Datum) => string)
     ) as Datum[]
   }, [inferNodes, safeInputNodes, safeEdges, sourceAccessor, targetAccessor])
 
@@ -297,7 +317,13 @@ export function useNetworkChartSetup<TNode extends Datum = Datum, TEdge extends 
     // branch (colorUtils.ts) already returns the input array unchanged, so
     // spreading it below would needlessly break that identity.
     if (Array.isArray(colorScheme) && colorScheme.length > 0) return colorScheme
-    return [...resolveCategoricalPalette(colorScheme, themeCategorical, DEFAULT_COLORS)]
+    return [
+      ...resolveCategoricalPalette(
+        colorScheme,
+        themeCategorical,
+        DEFAULT_COLORS
+      )
+    ]
   }, [colorScheme, themeCategorical])
 
   // ── Categories for legend interaction ───────────────────────────
@@ -306,7 +332,11 @@ export function useNetworkChartSetup<TNode extends Datum = Datum, TEdge extends 
     [safeNodes, colorBy]
   )
 
-  const legendState = useLegendInteraction(legendInteraction, colorBy, allCategories)
+  const legendState = useLegendInteraction(
+    legendInteraction,
+    colorBy,
+    allCategories
+  )
 
   // ── Legend + margin ─────────────────────────────────────────────
   const { legend, margin, legendPosition } = useChartLegendAndMargin({
@@ -319,11 +349,12 @@ export function useNetworkChartSetup<TNode extends Datum = Datum, TEdge extends 
     defaults: marginDefaults,
     categories: allCategories,
     chartWidth: width,
-    hasTitle,
+    hasTitle
   })
   const resolvedMobileInteraction = useMemo(
-    () => resolveMobileInteraction(mobileInteraction, { width, mobileSemantics }),
-    [mobileInteraction, width, mobileSemantics],
+    () =>
+      resolveMobileInteraction(mobileInteraction, { width, mobileSemantics }),
+    [mobileInteraction, width, mobileSemantics]
   )
 
   // ── Selection / linked hover ────────────────────────────────────
@@ -335,14 +366,20 @@ export function useNetworkChartSetup<TNode extends Datum = Datum, TEdge extends 
     selection,
     linkedHover,
     fallbackFields: colorBy ? [typeof colorBy === "string" ? colorBy : ""] : [],
-    unwrapData: true,           // deprecated / no-op, kept for clarity
+    unwrapData: true, // deprecated / no-op, kept for clarity
     onObservation,
     onClick,
     mobileInteraction: resolvedMobileInteraction,
     chartType,
-    chartId,
+    chartId
   })
-  const { customHoverBehavior, customClickBehavior, activeSelectionHook, hoverSelectionHook, crosshairSourceId } = selectionResult
+  const {
+    customHoverBehavior,
+    customClickBehavior,
+    activeSelectionHook,
+    hoverSelectionHook,
+    crosshairSourceId
+  } = selectionResult
 
   return {
     safeNodes,
@@ -362,6 +399,6 @@ export function useNetworkChartSetup<TNode extends Datum = Datum, TEdge extends 
     hoverSelectionHook,
     crosshairSourceId,
     loadingEl,
-    emptyEl,
+    emptyEl
   }
 }

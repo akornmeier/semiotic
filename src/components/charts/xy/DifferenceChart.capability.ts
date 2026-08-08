@@ -17,8 +17,10 @@ export const DifferenceChartCapability: ChartCapability = {
   fits: (profile) => {
     if (profile.rowCount < 4) return "needs at least 4 rows"
     if (!profile.primary.x) return "needs an x field (numeric or time)"
-    if (!profile.primary.series) return "needs a series field with at least two groups"
-    if (!profile.seriesCount || profile.seriesCount < 2) return `needs 2+ series (got ${profile.seriesCount ?? 0})`
+    if (!profile.primary.series)
+      return "needs a series field with at least two groups"
+    if (!profile.seriesCount || profile.seriesCount < 2)
+      return `needs 2+ series (got ${profile.seriesCount ?? 0})`
     if (!profile.primary.y) return "needs a numeric y field"
     // Same ordered-x guard LineChart/AreaChart use — a difference between two
     // series only reads as "change over a sequence" if the x is actually a
@@ -36,13 +38,15 @@ export const DifferenceChartCapability: ChartCapability = {
     // the series"; LineChart / GroupedBarChart show them all.
     "compare-series": (p) => (p.seriesCount === 2 ? 5 : 3),
     "change-detection": 4,
-    "trend": 3,
+    trend: 3
   },
 
   caveats: (p) => {
     const out: string[] = []
     if (p.seriesCount && p.seriesCount > 2) {
-      out.push(`showing the top 2 of ${p.seriesCount} series — for full multi-series comparison use LineChart`)
+      out.push(
+        `showing the top 2 of ${p.seriesCount} series — for full multi-series comparison use LineChart`
+      )
     }
     return out
   },
@@ -102,7 +106,9 @@ export const DifferenceChartCapability: ChartCapability = {
       if (series === aName) entry.a = y
       else if (series === bName) entry.b = y
     }
-    const wide = Array.from(byX.values()).filter((r) => r.a != null && r.b != null)
+    const wide = Array.from(byX.values()).filter(
+      (r) => r.a != null && r.b != null
+    )
 
     return {
       data: wide,
@@ -110,7 +116,7 @@ export const DifferenceChartCapability: ChartCapability = {
       seriesAAccessor: "a",
       seriesBAccessor: "b",
       seriesALabel: aName,
-      seriesBLabel: bName,
+      seriesBLabel: bName
     }
-  },
+  }
 }

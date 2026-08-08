@@ -22,7 +22,10 @@ describe("loess", () => {
   })
 
   it("works with 2 points and returns same x values", () => {
-    const result = loess([[1, 2], [3, 6]])
+    const result = loess([
+      [1, 2],
+      [3, 6]
+    ])
     expect(result).toHaveLength(2)
     expect(result[0][0]).toBe(1)
     expect(result[1][0]).toBe(3)
@@ -42,8 +45,8 @@ describe("loess", () => {
 
   it("reduces variance compared to noisy input", () => {
     const noiseValues = [
-      3.2, -2.1, 4.5, -1.8, 2.9, -3.4, 1.7, -0.5, 3.8, -2.7,
-      1.1, -4.0, 2.3, -1.2, 3.6, -0.9, 2.0, -3.1, 4.2, -2.4,
+      3.2, -2.1, 4.5, -1.8, 2.9, -3.4, 1.7, -0.5, 3.8, -2.7, 1.1, -4.0, 2.3,
+      -1.2, 3.6, -0.9, 2.0, -3.1, 4.2, -2.4
     ]
     const points: [number, number][] = []
     for (let i = 0; i < 20; i++) {
@@ -57,7 +60,13 @@ describe("loess", () => {
   })
 
   it("sorts output by x regardless of input order", () => {
-    const points: [number, number][] = [[5, 10], [1, 2], [3, 6], [2, 4], [4, 8]]
+    const points: [number, number][] = [
+      [5, 10],
+      [1, 2],
+      [3, 6],
+      [2, 4],
+      [4, 8]
+    ]
     const result = loess(points)
     for (let i = 1; i < result.length; i++) {
       expect(result[i][0]).toBeGreaterThanOrEqual(result[i - 1][0])
@@ -66,8 +75,8 @@ describe("loess", () => {
 
   it("higher bandwidth produces smoother (lower variance) output", () => {
     const noiseValues = [
-      1.5, -0.8, 2.1, -1.3, 0.9, -2.0, 1.2, -0.4, 1.8, -1.6,
-      0.7, -2.3, 1.4, -0.6, 2.0, -1.1, 0.5, -1.9, 1.7, -0.3,
+      1.5, -0.8, 2.1, -1.3, 0.9, -2.0, 1.2, -0.4, 1.8, -1.6, 0.7, -2.3, 1.4,
+      -0.6, 2.0, -1.1, 0.5, -1.9, 1.7, -0.3
     ]
     const points: [number, number][] = []
     for (let i = 0; i < 20; i++) {
@@ -82,7 +91,13 @@ describe("loess", () => {
   })
 
   it("preserves x coordinates (output xs match sorted input xs)", () => {
-    const points: [number, number][] = [[10, 5], [3, 7], [7, 2], [1, 9], [5, 4]]
+    const points: [number, number][] = [
+      [10, 5],
+      [3, 7],
+      [7, 2],
+      [1, 9],
+      [5, 4]
+    ]
     const result = loess(points)
     const sortedXs = points.map((p) => p[0]).sort((a, b) => a - b)
     const resultXs = result.map((p) => p[0])
@@ -90,7 +105,12 @@ describe("loess", () => {
   })
 
   it("handles duplicate x values", () => {
-    const points: [number, number][] = [[1, 2], [1, 4], [2, 6], [3, 8]]
+    const points: [number, number][] = [
+      [1, 2],
+      [1, 4],
+      [2, 6],
+      [3, 8]
+    ]
     const result = loess(points)
     expect(result).toHaveLength(4)
     for (const [x, y] of result) {
@@ -100,7 +120,13 @@ describe("loess", () => {
   })
 
   it("handles constant y values — output should be that constant", () => {
-    const points: [number, number][] = [[1, 5], [2, 5], [3, 5], [4, 5], [5, 5]]
+    const points: [number, number][] = [
+      [1, 5],
+      [2, 5],
+      [3, 5],
+      [4, 5],
+      [5, 5]
+    ]
     const result = loess(points)
     for (const [, y] of result) {
       expect(y).toBeCloseTo(5, 10)

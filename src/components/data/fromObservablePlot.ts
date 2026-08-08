@@ -26,7 +26,10 @@ import type { ChartConfig } from "../export/chartConfig"
 // ── Types ────────────────────────────────────────────────────────────────
 
 /** A channel value: a field name (string), a constant (number), or — declined — a function. */
-export type ObservablePlotChannel = string | number | ((d: Datum, i: number) => unknown)
+export type ObservablePlotChannel =
+  | string
+  | number
+  | ((d: Datum, i: number) => unknown)
 
 export interface ObservablePlotMarkOptions {
   x?: ObservablePlotChannel
@@ -86,7 +89,7 @@ const SCHEME_MAP: Record<string, string> = {
   pastel2: "pastel2",
   set1: "set1",
   set2: "set2",
-  set3: "set3",
+  set3: "set3"
 }
 
 /** Plot curve name → Semiotic curve name. */
@@ -100,7 +103,7 @@ const CURVE_MAP: Record<string, string> = {
   basis: "basis",
   cardinal: "cardinal",
   "catmull-rom": "catmullRom",
-  natural: "natural",
+  natural: "natural"
 }
 
 /** Plot marks that draw chrome, not data — skipped when finding the primary mark. */
@@ -120,10 +123,12 @@ const DECORATIVE = new Set([
   "crosshair",
   "pointer",
   "hexgrid",
-  "text",
+  "text"
 ])
 
-function fieldName(channel: ObservablePlotChannel | undefined): string | undefined {
+function fieldName(
+  channel: ObservablePlotChannel | undefined
+): string | undefined {
   return typeof channel === "string" ? channel : undefined
 }
 
@@ -136,7 +141,10 @@ function isFn(channel: ObservablePlotChannel | undefined): boolean {
  * A continuous-x chart (LineChart/AreaChart) can't position categorical x, so
  * the adapter warns rather than emit a chart that silently draws nothing.
  */
-function looksCategorical(data: Datum[] | undefined, field: string | undefined): boolean {
+function looksCategorical(
+  data: Datum[] | undefined,
+  field: string | undefined
+): boolean {
   if (!Array.isArray(data) || !field) return false
   // Inspect the first non-null value of the column.
   for (const d of data) {
@@ -153,12 +161,12 @@ function looksCategorical(data: Datum[] | undefined, field: string | undefined):
 function pushFnWarning(
   warnings: string[],
   channel: ObservablePlotChannel | undefined,
-  name: string,
+  name: string
 ): void {
   if (isFn(channel)) {
     warnings.push(
       `The "${name}" channel is a function accessor, which can't be serialized to a config. ` +
-        "Pass a field name (string) instead, or pre-derive the field on your data.",
+        "Pass a field name (string) instead, or pre-derive the field on your data."
     )
   }
 }
@@ -166,27 +174,31 @@ function pushFnWarning(
 // ── Main ─────────────────────────────────────────────────────────────────
 
 export function fromObservablePlot(
-  spec: ObservablePlotSpec,
+  spec: ObservablePlotSpec
 ): ChartConfig & { warnings?: string[] } {
   const warnings: string[] = []
 
   if (spec.facet || spec.fx || spec.fy) {
     warnings.push(
-      'Faceted plots ("facet"/"fx"/"fy") are not supported. Use Semiotic\'s LinkedCharts or render multiple charts.',
+      'Faceted plots ("facet"/"fx"/"fy") are not supported. Use Semiotic\'s LinkedCharts or render multiple charts.'
     )
   }
 
   const marks = Array.isArray(spec.marks) ? spec.marks : []
-  const dataMarks = marks.filter((m) => m && !DECORATIVE.has(m.type.toLowerCase()))
+  const dataMarks = marks.filter(
+    (m) => m && !DECORATIVE.has(m.type.toLowerCase())
+  )
 
   if (dataMarks.length === 0) {
-    warnings.push("No translatable data mark found in the Plot spec. Defaulting to an empty Scatterplot.")
+    warnings.push(
+      "No translatable data mark found in the Plot spec. Defaulting to an empty Scatterplot."
+    )
     return buildConfig("Scatterplot", {}, warnings)
   }
   if (dataMarks.length > 1) {
     warnings.push(
       `Multiple data marks (${dataMarks.map((m) => m.type).join(", ")}); only the first is translated. ` +
-        "Layered multi-mark plots aren't supported.",
+        "Layered multi-mark plots aren't supported."
     )
   }
 
@@ -228,15 +240,20 @@ export function fromObservablePlot(
       component = "LineChart"
       if (x) props.xAccessor = x
       if (y) props.yAccessor = y
-      else warnings.push(`${mark.type} has no explicit y field; provide options.y.`)
+      else
+        warnings.push(
+          `${mark.type} has no explicit y field; provide options.y.`
+        )
       if (looksCategorical(data, x)) {
         warnings.push(
           `The x field "${x}" looks categorical; LineChart uses a continuous x scale, so a ` +
-            "categorical x won't position (the line won't draw). Use a numeric/time x, or a bar chart for categories.",
+            "categorical x won't position (the line won't draw). Use a numeric/time x, or a bar chart for categories."
         )
       }
       if (type === "liney" && !x) {
-        warnings.push("lineY without an explicit x plots against the row index, which Semiotic doesn't infer. Provide options.x.")
+        warnings.push(
+          "lineY without an explicit x plots against the row index, which Semiotic doesn't infer. Provide options.x."
+        )
       }
       const lineBy = stroke || fill
       if (lineBy) props.lineBy = lineBy
@@ -288,14 +305,14 @@ export function fromObservablePlot(
       if (looksCategorical(data, x)) {
         warnings.push(
           `The x field "${x}" looks categorical; ${component} uses a continuous x scale, so a ` +
-            "categorical x won't position. Use a numeric/time x.",
+            "categorical x won't position. Use a numeric/time x."
         )
       }
       if (component === "StackedAreaChart" && fill) props.areaBy = fill
       applyCurve(opts, props)
       attach(props, data, {
         colorBy: component === "StackedAreaChart" ? undefined : colorField,
-        colorScheme: scheme,
+        colorScheme: scheme
       })
       break
     }
@@ -339,7 +356,7 @@ export function fromObservablePlot(
     default: {
       warnings.push(
         `Plot mark "${mark.type}" has no faithful Semiotic equivalent in this adapter. ` +
-          "Defaulting to a Scatterplot of x/y; verify the result or file for support.",
+          "Defaulting to a Scatterplot of x/y; verify the result or file for support."
       )
       component = "Scatterplot"
       if (x) props.xAccessor = x
@@ -361,7 +378,11 @@ export function fromObservablePlot(
 
 /** XY components with continuous x/y scales that honor xScaleType/yScaleType. */
 const CONTINUOUS_XY = new Set([
-  "LineChart", "AreaChart", "StackedAreaChart", "Scatterplot", "BubbleChart",
+  "LineChart",
+  "AreaChart",
+  "StackedAreaChart",
+  "Scatterplot",
+  "BubbleChart"
 ])
 
 /** Map a Plot scale type to a Semiotic scale type, or undefined to leave default. */
@@ -381,7 +402,7 @@ function applyCurve(opts: ObservablePlotMarkOptions, props: Datum): void {
 function attach(
   props: Datum,
   data: Datum[] | undefined,
-  color: { colorBy?: string; colorScheme?: string } = {},
+  color: { colorBy?: string; colorScheme?: string } = {}
 ): void {
   if (Array.isArray(data)) props.data = data
   if (color.colorBy) props.colorBy = color.colorBy
@@ -391,13 +412,13 @@ function attach(
 function buildConfig(
   component: string,
   props: Datum,
-  warnings: string[],
+  warnings: string[]
 ): ChartConfig & { warnings?: string[] } {
   const config: ChartConfig & { warnings?: string[] } = {
     component,
     props,
     version: "1",
-    createdAt: new Date().toISOString(),
+    createdAt: new Date().toISOString()
   }
   if (warnings.length > 0) {
     config.warnings = warnings

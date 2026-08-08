@@ -16,10 +16,17 @@ let lastFrameProps: CapturedNetworkFrameProps | null = null
 vi.mock("../../stream/StreamNetworkFrame", () => {
   return {
     __esModule: true,
-    default: React.forwardRef<Partial<StreamNetworkFrameHandle>, CapturedNetworkFrameProps>((props, _ref) => {
+    default: React.forwardRef<
+      Partial<StreamNetworkFrameHandle>,
+      CapturedNetworkFrameProps
+    >((props, _ref) => {
       lastFrameProps = props
-      return <div className="stream-network-frame" data-testid="frame"><svg /></div>
-    }),
+      return (
+        <div className="stream-network-frame" data-testid="frame">
+          <svg />
+        </div>
+      )
+    })
   }
 })
 
@@ -28,16 +35,25 @@ const DOMAIN: [number, number] = [D(2026, 1, 1), D(2026, 6, 30)]
 
 const sampleNodes = [
   { id: "Alice", category: "Person" },
-  { id: "Eng",   category: "Team" },
+  { id: "Eng", category: "Team" }
 ]
 const sampleEdges = [
-  { id: "alice-eng", source: "Alice", target: "Eng", value: 8, startTime: D(2026, 1, 20), endTime: D(2026, 2, 10) },
+  {
+    id: "alice-eng",
+    source: "Alice",
+    target: "Eng",
+    value: 8,
+    startTime: D(2026, 1, 20),
+    endTime: D(2026, 2, 10)
+  }
 ]
 
 function maximumPathY(pathD: string): number {
-  const pairs = [...pathD.matchAll(
-    /(-?(?:\d+\.?\d*|\.\d+)(?:e[-+]?\d+)?),(-?(?:\d+\.?\d*|\.\d+)(?:e[-+]?\d+)?)/gi,
-  )]
+  const pairs = [
+    ...pathD.matchAll(
+      /(-?(?:\d+\.?\d*|\.\d+)(?:e[-+]?\d+)?),(-?(?:\d+\.?\d*|\.\d+)(?:e[-+]?\d+)?)/gi
+    )
+  ]
   return Math.max(...pairs.map((pair) => Number(pair[2])))
 }
 
@@ -49,16 +65,23 @@ describe("ProcessSankey HOC", () => {
   it("forwards bands + ribbons through layoutConfig to the frame", () => {
     render(
       <TooltipProvider>
-        <ProcessSankey nodes={sampleNodes} edges={sampleEdges} domain={DOMAIN} />
-      </TooltipProvider>,
+        <ProcessSankey
+          nodes={sampleNodes}
+          edges={sampleEdges}
+          domain={DOMAIN}
+        />
+      </TooltipProvider>
     )
     expect(lastFrameProps).not.toBeNull()
-    if (!lastFrameProps) throw new Error("Expected StreamNetworkFrame to render")
+    if (!lastFrameProps)
+      throw new Error("Expected StreamNetworkFrame to render")
     expect(lastFrameProps.layoutConfig.bands).toHaveLength(sampleNodes.length)
     expect(lastFrameProps.layoutConfig.ribbons).toHaveLength(sampleEdges.length)
     // Each band carries its source datum + a derived label position
     // (used by the SVG label overlay).
-    const alice = lastFrameProps.layoutConfig.bands.find((band) => band.id === "Alice")!
+    const alice = lastFrameProps.layoutConfig.bands.find(
+      (band) => band.id === "Alice"
+    )!
     expect(alice.rawDatum).toMatchObject({ id: "Alice", category: "Person" })
     expect(typeof alice.labelX).toBe("number")
     expect(typeof alice.labelY).toBe("number")
@@ -70,18 +93,22 @@ describe("ProcessSankey HOC", () => {
         <ProcessSankey
           nodes={[
             { id: "Alice", family: "person" },
-            { id: "Eng", family: "team" },
+            { id: "Eng", family: "team" }
           ]}
           edges={sampleEdges}
           domain={DOMAIN}
           colorBy="family"
           colorScheme={{ person: "#ff0000", team: "#0000ff" }}
         />
-      </TooltipProvider>,
+      </TooltipProvider>
     )
 
-    expect(lastFrameProps?.layoutConfig.bands.map((band) => band.fill)).toEqual(["#ff0000", "#0000ff"])
-    expect(lastFrameProps?.layoutConfig.ribbons.map((ribbon) => ribbon.fill)).toEqual(["#ff0000"])
+    expect(lastFrameProps?.layoutConfig.bands.map((band) => band.fill)).toEqual(
+      ["#ff0000", "#0000ff"]
+    )
+    expect(
+      lastFrameProps?.layoutConfig.ribbons.map((ribbon) => ribbon.fill)
+    ).toEqual(["#ff0000"])
   })
 
   it("forwards HatchFill node style rules to the canvas band scene", () => {
@@ -91,29 +118,34 @@ describe("ProcessSankey HOC", () => {
           nodes={sampleNodes}
           edges={sampleEdges}
           domain={DOMAIN}
-          styleRules={[{
-            style: () => ({
-              fill: {
-                type: "hatch",
-                background: "#33b1ff",
-                stroke: "#a56eff",
-              },
-            }),
-          }]}
+          styleRules={[
+            {
+              style: () => ({
+                fill: {
+                  type: "hatch",
+                  background: "#33b1ff",
+                  stroke: "#a56eff"
+                }
+              })
+            }
+          ]}
         />
-      </TooltipProvider>,
+      </TooltipProvider>
     )
 
     expect(lastFrameProps?.layoutConfig.bands[0]?.hatchFill).toMatchObject({
       type: "hatch",
       background: "#33b1ff",
-      stroke: "#a56eff",
+      stroke: "#a56eff"
     })
   })
 
   it("forwards a named selection into the custom Sankey scene", () => {
     function LensWriter() {
-      const lens = useSelection({ name: "process-sankey-lens", fields: ["claimLens"] })
+      const lens = useSelection({
+        name: "process-sankey-lens",
+        fields: ["claimLens"]
+      })
       return (
         <button
           type="button"
@@ -131,18 +163,25 @@ describe("ProcessSankey HOC", () => {
           <LensWriter />
           <ProcessSankey
             nodes={sampleNodes}
-            edges={sampleEdges.map((edge) => ({ ...edge, claimLens: "economic" }))}
+            edges={sampleEdges.map((edge) => ({
+              ...edge,
+              claimLens: "economic"
+            }))}
             domain={DOMAIN}
             selection={{ name: "process-sankey-lens" }}
           />
         </TooltipProvider>
-      </LinkedCharts>,
+      </LinkedCharts>
     )
 
     fireEvent.click(getByTestId("activate-lens"))
     expect(lastFrameProps?.layoutSelection?.isActive).toBe(true)
-    expect(lastFrameProps?.layoutSelection?.predicate({ claimLens: "economic" })).toBe(true)
-    expect(lastFrameProps?.layoutSelection?.predicate({ claimLens: "cultural" })).toBe(false)
+    expect(
+      lastFrameProps?.layoutSelection?.predicate({ claimLens: "economic" })
+    ).toBe(true)
+    expect(
+      lastFrameProps?.layoutSelection?.predicate({ claimLens: "cultural" })
+    ).toBe(false)
   })
 
   it("projects time top-to-bottom in vertical orientation", () => {
@@ -157,19 +196,23 @@ describe("ProcessSankey HOC", () => {
           height={600}
           margin={0}
         />
-      </TooltipProvider>,
+      </TooltipProvider>
     )
     const ribbon = lastFrameProps?.layoutConfig.ribbons[0]
     const points = ribbon?.bezier?.points
     expect(points).toHaveLength(4)
     expect(points?.[0].y).toBeLessThan(points?.[3].y ?? 0)
-    expect(lastFrameProps?.layoutConfig.bands.every((item) => item.labelAnchor === "middle")).toBe(true)
+    expect(
+      lastFrameProps?.layoutConfig.bands.every(
+        (item) => item.labelAnchor === "middle"
+      )
+    ).toBe(true)
   })
 
   it("borrows proven feeder runway without changing authored event timing", () => {
     const nodes = [
       { id: "Feeder", xExtent: [0, 100] },
-      { id: "Main", xExtent: [0, 100] },
+      { id: "Main", xExtent: [0, 100] }
     ]
     const edge = {
       id: "feeder-main",
@@ -177,7 +220,7 @@ describe("ProcessSankey HOC", () => {
       target: "Main",
       value: 1,
       startTime: 96,
-      endTime: 100,
+      endTime: 100
     }
     const { rerender } = render(
       <TooltipProvider>
@@ -192,7 +235,7 @@ describe("ProcessSankey HOC", () => {
           height={600}
           margin={0}
         />
-      </TooltipProvider>,
+      </TooltipProvider>
     )
 
     const exactRibbon = lastFrameProps?.layoutConfig.ribbons[0]
@@ -213,7 +256,7 @@ describe("ProcessSankey HOC", () => {
           height={600}
           margin={0}
         />
-      </TooltipProvider>,
+      </TooltipProvider>
     )
 
     const smoothedRibbon = lastFrameProps?.layoutConfig.ribbons[0]
@@ -221,19 +264,29 @@ describe("ProcessSankey HOC", () => {
     expect(smoothedPoints?.[0].y).toBeLessThan(exactSourceTime ?? 0)
     expect(smoothedPoints?.[0].y).toBeGreaterThanOrEqual(0)
     expect(smoothedPoints?.[3].y).toBe(exactTargetTime)
-    expect(smoothedRibbon?.rawDatum).toMatchObject({ startTime: 96, endTime: 100 })
-    const feederBand = lastFrameProps?.layoutConfig.bands.find((band) => band.id === "Feeder")
+    expect(smoothedRibbon?.rawDatum).toMatchObject({
+      startTime: 96,
+      endTime: 100
+    })
+    const feederBand = lastFrameProps?.layoutConfig.bands.find(
+      (band) => band.id === "Feeder"
+    )
     expect(maximumPathY(feederBand?.pathD ?? "")).toBe(smoothedPoints?.[0].y)
     const renderedEdges = lastFrameProps?.edges
-    expect(Array.isArray(renderedEdges) ? renderedEdges[0]?.bezier : undefined)
-      .toEqual(smoothedRibbon?.bezier)
+    expect(
+      Array.isArray(renderedEdges) ? renderedEdges[0]?.bezier : undefined
+    ).toEqual(smoothedRibbon?.bezier)
   })
 
   it("reserves vertical margin only for chrome that is rendered", () => {
     const { rerender } = render(
       <TooltipProvider>
-        <ProcessSankey nodes={sampleNodes} edges={sampleEdges} domain={DOMAIN} />
-      </TooltipProvider>,
+        <ProcessSankey
+          nodes={sampleNodes}
+          edges={sampleEdges}
+          domain={DOMAIN}
+        />
+      </TooltipProvider>
     )
 
     expect(lastFrameProps?.margin).toMatchObject({ top: 8, bottom: 8 })
@@ -247,7 +300,7 @@ describe("ProcessSankey HOC", () => {
           axisTicks={[{ date: DOMAIN[0], label: "Start" }]}
           showQualityReadout
         />
-      </TooltipProvider>,
+      </TooltipProvider>
     )
 
     expect(lastFrameProps?.margin).toMatchObject({ top: 24, bottom: 28 })
@@ -264,7 +317,7 @@ describe("ProcessSankey HOC", () => {
           showQualityReadout
           margin={{ top: 3, bottom: 5 }}
         />
-      </TooltipProvider>,
+      </TooltipProvider>
     )
 
     expect(lastFrameProps?.margin).toMatchObject({ top: 3, bottom: 5 })
@@ -276,7 +329,7 @@ describe("ProcessSankey HOC", () => {
         <ProcessSankey
           nodes={[
             { id: "LUNAR_ORBIT", label: "Lunar orbit" },
-            { id: "LM_LIFEBOAT", label: "LM lifeboat" },
+            { id: "LM_LIFEBOAT", label: "LM lifeboat" }
           ]}
           edges={[
             {
@@ -285,27 +338,38 @@ describe("ProcessSankey HOC", () => {
               target: "LM_LIFEBOAT",
               value: 3,
               startTime: D(2026, 1, 20),
-              endTime: D(2026, 2, 10),
-            },
+              endTime: D(2026, 2, 10)
+            }
           ]}
           domain={DOMAIN}
           nodeLabel="label"
         />
-      </TooltipProvider>,
+      </TooltipProvider>
     )
 
     expect(lastFrameProps?.layoutConfig.bands).toEqual(
       expect.arrayContaining([
-        expect.objectContaining({ id: "LUNAR_ORBIT", labelText: "Lunar orbit" }),
-        expect.objectContaining({ id: "LM_LIFEBOAT", labelText: "LM lifeboat" }),
-      ]),
+        expect.objectContaining({
+          id: "LUNAR_ORBIT",
+          labelText: "Lunar orbit"
+        }),
+        expect.objectContaining({ id: "LM_LIFEBOAT", labelText: "LM lifeboat" })
+      ])
     )
   })
 
   it("resolves groupBy and emits same-group ribbons as one contiguous block", () => {
     const nodes = ["A", "B", "C", "D", "E"].flatMap((prefix) => [
-      { id: `${prefix}-before`, bond: ["A", "C", "E"].includes(prefix) ? "united-states" : undefined, xExtent: [0, 2] },
-      { id: `${prefix}-after`, bond: ["A", "C", "E"].includes(prefix) ? "united-states" : undefined, xExtent: [8, 10] },
+      {
+        id: `${prefix}-before`,
+        bond: ["A", "C", "E"].includes(prefix) ? "united-states" : undefined,
+        xExtent: [0, 2]
+      },
+      {
+        id: `${prefix}-after`,
+        bond: ["A", "C", "E"].includes(prefix) ? "united-states" : undefined,
+        xExtent: [8, 10]
+      }
     ])
     const edges = ["A", "B", "C", "D", "E"].map((prefix) => ({
       id: prefix,
@@ -313,7 +377,7 @@ describe("ProcessSankey HOC", () => {
       target: `${prefix}-after`,
       value: 1,
       startTime: 2,
-      endTime: 8,
+      endTime: 8
     }))
 
     render(
@@ -327,15 +391,18 @@ describe("ProcessSankey HOC", () => {
           lifetimeMode="full"
           margin={0}
         />
-      </TooltipProvider>,
+      </TooltipProvider>
     )
 
-    const starts = new Map(lastFrameProps?.layoutConfig.ribbons.map((ribbon) => [
-      ribbon.id,
-      ribbon.bezier?.points[0].y ?? NaN,
-    ]))
-    const grouped = [starts.get("A")!, starts.get("C")!, starts.get("E")!]
-      .sort((a, b) => a - b)
+    const starts = new Map(
+      lastFrameProps?.layoutConfig.ribbons.map((ribbon) => [
+        ribbon.id,
+        ribbon.bezier?.points[0].y ?? NaN
+      ])
+    )
+    const grouped = [starts.get("A")!, starts.get("C")!, starts.get("E")!].sort(
+      (a, b) => a - b
+    )
     for (const id of ["B", "D"]) {
       const position = starts.get(id)!
       expect(position < grouped[0] || position > grouped.at(-1)!).toBe(true)
@@ -351,7 +418,7 @@ describe("ProcessSankey HOC", () => {
           // Inverted domain: should fail the new validation rule.
           domain={[D(2026, 6, 30), D(2026, 1, 1)]}
         />
-      </TooltipProvider>,
+      </TooltipProvider>
     )
     // The HOC renders a standalone <svg> (NOT the frame mock) when
     // validation fails — so the frame mock shouldn't have been called
@@ -374,20 +441,39 @@ describe("ProcessSankey HOC", () => {
       useEffect(() => {
         if (!ref.current) return
         // Seed two edges via push-mode (omit `edges` from props).
-        ref.current.push({ id: "e1", source: "A", target: "B", value: 1, startTime: 0, endTime: 1 })
-        ref.current.push({ id: "e2", source: "A", target: "B", value: 2, startTime: 0, endTime: 1 })
+        ref.current.push({
+          id: "e1",
+          source: "A",
+          target: "B",
+          value: 1,
+          startTime: 0,
+          endTime: 1
+        })
+        ref.current.push({
+          id: "e2",
+          source: "A",
+          target: "B",
+          value: 2,
+          startTime: 0,
+          endTime: 1
+        })
         // Then remove one. The return value should reflect what was
         // actually pulled out — synchronous, not deferred to commit.
         capturedRemoved = ref.current.remove("e1")
       }, [])
       return (
-        <ProcessSankey ref={ref}
+        <ProcessSankey
+          ref={ref}
           nodes={[{ id: "A" }, { id: "B" }]}
           domain={DOMAIN}
         />
       )
     }
-    render(<TooltipProvider><Harness /></TooltipProvider>)
+    render(
+      <TooltipProvider>
+        <Harness />
+      </TooltipProvider>
+    )
     expect(capturedRemoved).toHaveLength(1)
     expect(capturedRemoved[0]).toMatchObject({ id: "e1" })
   })
@@ -398,17 +484,32 @@ describe("ProcessSankey HOC", () => {
       const ref = useRef<RealtimeFrameHandle>(null)
       useEffect(() => {
         if (!ref.current) return
-        ref.current.push({ id: "e1", source: "A", target: "B", value: 1, startTime: 0, endTime: 1 })
-        capturedPrevious = ref.current.update("e1", (e) => ({ ...e, value: 99 }))
+        ref.current.push({
+          id: "e1",
+          source: "A",
+          target: "B",
+          value: 1,
+          startTime: 0,
+          endTime: 1
+        })
+        capturedPrevious = ref.current.update("e1", (e) => ({
+          ...e,
+          value: 99
+        }))
       }, [])
       return (
-        <ProcessSankey ref={ref}
+        <ProcessSankey
+          ref={ref}
           nodes={[{ id: "A" }, { id: "B" }]}
           domain={DOMAIN}
         />
       )
     }
-    render(<TooltipProvider><Harness /></TooltipProvider>)
+    render(
+      <TooltipProvider>
+        <Harness />
+      </TooltipProvider>
+    )
     expect(capturedPrevious).toHaveLength(1)
     expect(capturedPrevious[0]).toMatchObject({ id: "e1", value: 1 })
   })

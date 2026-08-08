@@ -19,9 +19,7 @@ import { renderSceneListWithBackend } from "../stream/renderBackend"
 import { resolveTheme, themeStyles } from "./themeResolver"
 import { resolveThemeSemanticColors } from "../store/ThemeStore"
 import { hasTextTitle, reserveTitleMargin } from "../stream/titleLayout"
-import {
-  extractCategories
-} from "./staticLegend"
+import { extractCategories } from "./staticLegend"
 import { renderStaticAnnotations } from "./staticAnnotations"
 import { createSVGHatchPattern } from "./svgHatchPattern"
 import type { SemioticTheme } from "../store/ThemeStore"
@@ -56,7 +54,7 @@ export function generateOrdinalAxesSVG(
   const catLabel = props.categoryLabel || props.oLabel
   const valLabel = props.valueLabel || props.rLabel
 
-  const categoryTicks = Object.values(columns).map(col => ({
+  const categoryTicks = Object.values(columns).map((col) => ({
     pixel: col.middle,
     label: (catFormat || String)(col.name)
   }))
@@ -67,7 +65,7 @@ export function generateOrdinalAxesSVG(
   // OrdinalSVGOverlay requests five value ticks for both projections; d3 may
   // return a nearby "nice" count. Do not apply the XY frame's pixel-budget
   // heuristic here or SSR and CSR choose different intervals.
-  const rTicks = ticksForMode(scales.r, 5, props.axisExtent).map(v => ({
+  const rTicks = ticksForMode(scales.r, 5, props.axisExtent).map((v) => ({
     pixel: scales.r(v),
     label: (valFormat || defaultTickFormat)(v)
   }))
@@ -75,30 +73,74 @@ export function generateOrdinalAxesSVG(
   if (isVertical) {
     return (
       <g id={`${idPrefix ? `${idPrefix}-` : ""}axes`} className="ordinal-axes">
-        <line x1={0} y1={layout.height} x2={layout.width} y2={layout.height} stroke={s.border} strokeWidth={1} />
+        <line
+          x1={0}
+          y1={layout.height}
+          x2={layout.width}
+          y2={layout.height}
+          stroke={s.border}
+          strokeWidth={1}
+        />
         {categoryTicks.map((tick, i) => (
-          <g key={`oxtick-${i}`} transform={`translate(${tick.pixel},${layout.height})`}>
+          <g
+            key={`oxtick-${i}`}
+            transform={`translate(${tick.pixel},${layout.height})`}
+          >
             <line y2={5} stroke={s.border} strokeWidth={1} />
-            <text y={18} textAnchor="middle" fontSize={s.tickSize} fill={s.textSecondary} fontFamily={s.fontFamily}>{tick.label}</text>
+            <text
+              y={18}
+              textAnchor="middle"
+              fontSize={s.tickSize}
+              fill={s.textSecondary}
+              fontFamily={s.fontFamily}
+            >
+              {tick.label}
+            </text>
           </g>
         ))}
         {catLabel && (
-          <text x={layout.width / 2} y={layout.height + 40} textAnchor="middle" fontSize={s.labelSize} fill={s.text} fontFamily={s.fontFamily}>
+          <text
+            x={layout.width / 2}
+            y={layout.height + 40}
+            textAnchor="middle"
+            fontSize={s.labelSize}
+            fill={s.text}
+            fontFamily={s.fontFamily}
+          >
             {catLabel}
           </text>
         )}
-        <line x1={0} y1={0} x2={0} y2={layout.height} stroke={s.border} strokeWidth={1} />
+        <line
+          x1={0}
+          y1={0}
+          x2={0}
+          y2={layout.height}
+          stroke={s.border}
+          strokeWidth={1}
+        />
         {rTicks.map((tick, i) => (
           <g key={`oytick-${i}`} transform={`translate(0,${tick.pixel})`}>
             <line x2={-5} stroke={s.border} strokeWidth={1} />
-            <text x={-8} textAnchor="end" dominantBaseline="middle" fontSize={s.tickSize} fill={s.textSecondary} fontFamily={s.fontFamily}>{tick.label}</text>
+            <text
+              x={-8}
+              textAnchor="end"
+              dominantBaseline="middle"
+              fontSize={s.tickSize}
+              fill={s.textSecondary}
+              fontFamily={s.fontFamily}
+            >
+              {tick.label}
+            </text>
           </g>
         ))}
         {valLabel && (
           <text
             x={-(props.margin?.left ?? 40) + 15}
             y={layout.height / 2}
-            textAnchor="middle" fontSize={s.labelSize} fill={s.text} fontFamily={s.fontFamily}
+            textAnchor="middle"
+            fontSize={s.labelSize}
+            fill={s.text}
+            fontFamily={s.fontFamily}
             transform={`rotate(-90, ${-(props.margin?.left ?? 40) + 15}, ${layout.height / 2})`}
           >
             {valLabel}
@@ -109,30 +151,74 @@ export function generateOrdinalAxesSVG(
   } else {
     return (
       <g id={`${idPrefix ? `${idPrefix}-` : ""}axes`} className="ordinal-axes">
-        <line x1={0} y1={layout.height} x2={layout.width} y2={layout.height} stroke={s.border} strokeWidth={1} />
+        <line
+          x1={0}
+          y1={layout.height}
+          x2={layout.width}
+          y2={layout.height}
+          stroke={s.border}
+          strokeWidth={1}
+        />
         {rTicks.map((tick, i) => (
-          <g key={`oxtick-${i}`} transform={`translate(${tick.pixel},${layout.height})`}>
+          <g
+            key={`oxtick-${i}`}
+            transform={`translate(${tick.pixel},${layout.height})`}
+          >
             <line y2={5} stroke={s.border} strokeWidth={1} />
-            <text y={18} textAnchor="middle" fontSize={s.tickSize} fill={s.textSecondary} fontFamily={s.fontFamily}>{tick.label}</text>
+            <text
+              y={18}
+              textAnchor="middle"
+              fontSize={s.tickSize}
+              fill={s.textSecondary}
+              fontFamily={s.fontFamily}
+            >
+              {tick.label}
+            </text>
           </g>
         ))}
         {valLabel && (
-          <text x={layout.width / 2} y={layout.height + 40} textAnchor="middle" fontSize={s.labelSize} fill={s.text} fontFamily={s.fontFamily}>
+          <text
+            x={layout.width / 2}
+            y={layout.height + 40}
+            textAnchor="middle"
+            fontSize={s.labelSize}
+            fill={s.text}
+            fontFamily={s.fontFamily}
+          >
             {valLabel}
           </text>
         )}
-        <line x1={0} y1={0} x2={0} y2={layout.height} stroke={s.border} strokeWidth={1} />
+        <line
+          x1={0}
+          y1={0}
+          x2={0}
+          y2={layout.height}
+          stroke={s.border}
+          strokeWidth={1}
+        />
         {categoryTicks.map((tick, i) => (
           <g key={`oytick-${i}`} transform={`translate(0,${tick.pixel})`}>
             <line x2={-5} stroke={s.border} strokeWidth={1} />
-            <text x={-8} textAnchor="end" dominantBaseline="middle" fontSize={s.tickSize} fill={s.textSecondary} fontFamily={s.fontFamily}>{tick.label}</text>
+            <text
+              x={-8}
+              textAnchor="end"
+              dominantBaseline="middle"
+              fontSize={s.tickSize}
+              fill={s.textSecondary}
+              fontFamily={s.fontFamily}
+            >
+              {tick.label}
+            </text>
           </g>
         ))}
         {catLabel && (
           <text
             x={-(props.margin?.left ?? 40) + 15}
             y={layout.height / 2}
-            textAnchor="middle" fontSize={s.labelSize} fill={s.text} fontFamily={s.fontFamily}
+            textAnchor="middle"
+            fontSize={s.labelSize}
+            fill={s.text}
+            fontFamily={s.fontFamily}
             transform={`rotate(-90, ${-(props.margin?.left ?? 40) + 15}, ${layout.height / 2})`}
           >
             {catLabel}
@@ -143,15 +229,24 @@ export function generateOrdinalAxesSVG(
   }
 }
 
-export function renderOrdinalFrame(props: StreamOrdinalFrameProps & ThemeAwareProps, sink?: EvidenceSink): string {
+export function renderOrdinalFrame(
+  props: StreamOrdinalFrameProps & ThemeAwareProps,
+  sink?: EvidenceSink
+): string {
   const theme = resolveTheme(props.theme)
   const defaultMargin = { top: 20, right: 20, bottom: 30, left: 40 }
   const size = props.size || [500, 400]
-  const margin = reserveTitleMargin({ ...defaultMargin, ...props.margin }, props.title)
+  const margin = reserveTitleMargin(
+    { ...defaultMargin, ...props.margin },
+    props.title
+  )
   const hasVisibleTitle = hasTextTitle(props.title)
   const data = filterSparseArray(props.data)
   const ordinalLegendCategories = props.showLegend
-    ? extractCategories(data, props.colorAccessor || props.stackBy || props.groupBy)
+    ? extractCategories(
+        data,
+        props.colorAccessor || props.stackBy || props.groupBy
+      )
     : []
 
   // The bottom axis is the value axis when horizontal, the category axis when
@@ -160,9 +255,10 @@ export function renderOrdinalFrame(props: StreamOrdinalFrameProps & ThemeAwarePr
   const legendProjection = props.projection || "vertical"
   const legendAxisChrome = {
     hasAxis: props.showAxes !== false && legendProjection !== "radial",
-    hasAxisLabel: legendProjection === "horizontal"
-      ? !!(props.valueLabel || props.rLabel)
-      : !!(props.categoryLabel || props.oLabel),
+    hasAxisLabel:
+      legendProjection === "horizontal"
+        ? !!(props.valueLabel || props.rLabel)
+        : !!(props.categoryLabel || props.oLabel)
   }
 
   // Expand margin for legend BEFORE calculating inner dimensions
@@ -171,7 +267,7 @@ export function renderOrdinalFrame(props: StreamOrdinalFrameProps & ThemeAwarePr
     categories: ordinalLegendCategories,
     theme,
     size,
-    hasTitle: hasVisibleTitle,
+    hasTitle: hasVisibleTitle
   })
 
   const width = size[0] - margin.left - margin.right
@@ -254,32 +350,48 @@ export function renderOrdinalFrame(props: StreamOrdinalFrameProps & ThemeAwarePr
     if (sink) {
       sink.evidence = buildEvidence({
         frameType: "ordinal",
-        width: size[0], height: size[1],
+        width: size[0],
+        height: size[1],
         marks: [],
-        title: props.title, description: props.description,
+        title: props.title,
+        description: props.description,
         annotations: props.annotations,
         extraWarnings: store.scales ? [] : ["NO_SCALES"],
-        margin,
+        margin
       })
     }
     return ReactDOMServer.renderToStaticMarkup(
       wrapSVG(null, {
-        width: size[0], height: size[1],
+        width: size[0],
+        height: size[1],
         className: `stream-ordinal-frame${props.className ? ` ${props.className}` : ""}`,
-        title: props.title, description: props.description, background: props.background,
-        theme, innerTransform: `translate(${margin.left},${margin.top})`,
-        innerWidth: width, innerHeight: height,
-        idPrefix: props._idPrefix,
+        title: props.title,
+        description: props.description,
+        background: props.background,
+        theme,
+        innerTransform: `translate(${margin.left},${margin.top})`,
+        innerWidth: width,
+        innerHeight: height,
+        idPrefix: props._idPrefix
       })
     )
   }
 
   const idPfx = (props as ThemeAwareProps)._idPrefix
-  const grid = props.showGrid ? renderOrdinalGridSVG(store, { width, height }, theme, idPfx, props.axisExtent) : null
+  const grid = props.showGrid
+    ? renderOrdinalGridSVG(
+        store,
+        { width, height },
+        theme,
+        idPfx,
+        props.axisExtent
+      )
+    : null
 
   // Check for bar-funnel dropoff bars — they need SVG hatch patterns
   const hasDropoffBars = store.scene.some(
-    (node: OrdinalSceneNode) => node.type === "rect" && node.datum?.__barFunnelIsDropoff
+    (node: OrdinalSceneNode) =>
+      node.type === "rect" && node.datum?.__barFunnelIsDropoff
   )
   let hatchDefs: React.ReactNode = null
   if (hasDropoffBars) {
@@ -296,19 +408,28 @@ export function renderOrdinalFrame(props: StreamOrdinalFrameProps & ThemeAwarePr
       createSVGHatchPattern({
         id: `funnel-hatch-${uid}-${i}`,
         background: color,
-        stroke: theme.colors.background === "transparent" ? "#fff" : theme.colors.background,
+        stroke:
+          theme.colors.background === "transparent"
+            ? "#fff"
+            : theme.colors.background,
         lineWidth: 1.5,
         spacing: 5,
-        angle: 45,
+        angle: 45
       })
     )
     // Replace dropoff bar fills with pattern references
     const colorToPatternId = new Map<string, string>()
-    Array.from(dropoffColors).forEach((c, i) => colorToPatternId.set(c, `funnel-hatch-${uid}-${i}`))
+    Array.from(dropoffColors).forEach((c, i) =>
+      colorToPatternId.set(c, `funnel-hatch-${uid}-${i}`)
+    )
     for (const n of store.scene) {
       if (n.type === "rect" && n.datum?.__barFunnelIsDropoff) {
-        const origFill = typeof n.style.fill === "string" ? n.style.fill : "#666"
-        n.style = { ...n.style, fill: `url(#${colorToPatternId.get(origFill)})` }
+        const origFill =
+          typeof n.style.fill === "string" ? n.style.fill : "#666"
+        n.style = {
+          ...n.style,
+          fill: `url(#${colorToPatternId.get(origFill)})`
+        }
       }
     }
   }
@@ -316,21 +437,23 @@ export function renderOrdinalFrame(props: StreamOrdinalFrameProps & ThemeAwarePr
   const renderedScene = renderSceneListWithBackend({
     nodes: store.scene,
     renderMode: props.renderMode,
-    fallback: (node, index) => ordinalSceneNodeToSVG(node, index, idPfx),
+    fallback: (node, index) => ordinalSceneNodeToSVG(node, index, idPfx)
   })
-  const dataMarks = renderedScene.map(entry => entry.element)
+  const dataMarks = renderedScene.map((entry) => entry.element)
 
   if (sink) {
     const oDomain = store.scales.o?.domain?.()
     sink.evidence = buildEvidence({
       frameType: "ordinal",
-      width: size[0], height: size[1],
-      marks: renderedScene.map(entry => entry.node),
-      title: props.title, description: props.description,
+      width: size[0],
+      height: size[1],
+      marks: renderedScene.map((entry) => entry.node),
+      title: props.title,
+      description: props.description,
       annotations: props.annotations,
       yDomain: numericDomain(store.scales.r?.domain?.()),
       categories: Array.isArray(oDomain) ? oDomain.map(String) : undefined,
-      margin,
+      margin
     })
   }
 
@@ -341,21 +464,23 @@ export function renderOrdinalFrame(props: StreamOrdinalFrameProps & ThemeAwarePr
 
   // Annotations — same custom-rule path as XY so ordinal custom overlays
   // survive renderChart.
-  const annotationNodes = props.annotations ? renderStaticAnnotations({
-    annotations: props.annotations,
-    autoPlaceAnnotations: props.autoPlaceAnnotations,
-    svgAnnotationRules: props.svgAnnotationRules,
-    annotationData: data,
-    scales: {
-      o: store.scales.o,
-      r: store.scales.r,
-      y: store.scales.projection === "vertical" ? store.scales.r : undefined,
-    },
-    layout: { width, height },
-    theme,
-    projection: projection as "vertical" | "horizontal" | "radial",
-    idPrefix: idPfx,
-  }) : null
+  const annotationNodes = props.annotations
+    ? renderStaticAnnotations({
+        annotations: props.annotations,
+        autoPlaceAnnotations: props.autoPlaceAnnotations,
+        svgAnnotationRules: props.svgAnnotationRules,
+        annotationData: data,
+        scales: {
+          o: store.scales.o,
+          r: store.scales.r,
+          y: store.scales.projection === "vertical" ? store.scales.r : undefined
+        },
+        layout: { width, height },
+        theme,
+        projection: projection as "vertical" | "horizontal" | "radial",
+        idPrefix: idPfx
+      })
+    : null
 
   // Legend — auto-build from colorAccessor/stackBy/groupBy + showLegend, OR
   // honor caller-supplied pre-rendered ReactNode. See XY block for the
@@ -366,7 +491,7 @@ export function renderOrdinalFrame(props: StreamOrdinalFrameProps & ThemeAwarePr
     theme,
     size,
     margin,
-    hasTitle: hasVisibleTitle,
+    hasTitle: hasVisibleTitle
   })
 
   const translateX = isRadial ? margin.left + width / 2 : margin.left
@@ -375,15 +500,29 @@ export function renderOrdinalFrame(props: StreamOrdinalFrameProps & ThemeAwarePr
   // StreamOrdinalFrame places donut center content as an HTML overlay. A
   // standalone SVG has no surrounding positioned container, so preserve the
   // same slot with a foreignObject centered over the radial plot area.
-  const centerContent = isRadial && props.centerContent ? (
-    <foreignObject x={margin.left} y={margin.top} width={width} height={height} pointerEvents="none">
-      <div
-        style={{ width: "100%", height: "100%", display: "flex", alignItems: "center", justifyContent: "center", textAlign: "center" }}
+  const centerContent =
+    isRadial && props.centerContent ? (
+      <foreignObject
+        x={margin.left}
+        y={margin.top}
+        width={width}
+        height={height}
+        pointerEvents="none"
       >
-        {props.centerContent}
-      </div>
-    </foreignObject>
-  ) : null
+        <div
+          style={{
+            width: "100%",
+            height: "100%",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            textAlign: "center"
+          }}
+        >
+          {props.centerContent}
+        </div>
+      </foreignObject>
+    ) : null
 
   const content = (
     <>
@@ -399,15 +538,20 @@ export function renderOrdinalFrame(props: StreamOrdinalFrameProps & ThemeAwarePr
 
   return ReactDOMServer.renderToStaticMarkup(
     wrapSVG(content, {
-      width: size[0], height: size[1],
+      width: size[0],
+      height: size[1],
       className: `stream-ordinal-frame${props.className ? ` ${props.className}` : ""}`,
-      title: props.title, description: props.description, background: props.background,
-      theme, innerTransform: `translate(${translateX},${translateY})`,
-      innerWidth: width, innerHeight: height,
+      title: props.title,
+      description: props.description,
+      background: props.background,
+      theme,
+      innerTransform: `translate(${translateX},${translateY})`,
+      innerWidth: width,
+      innerHeight: height,
       legend,
       defs: hatchDefs,
       outerElements: centerContent,
-      idPrefix: props._idPrefix,
+      idPrefix: props._idPrefix
     })
   )
 }

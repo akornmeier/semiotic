@@ -25,18 +25,25 @@ const fakeFrameHandle = {
   getCartogramLayout: vi.fn(() => null),
   getZoom: vi.fn(() => 1),
   resetZoom: vi.fn(),
-  getData: vi.fn(() => []),
+  getData: vi.fn(() => [])
 }
 vi.mock("../../stream/StreamGeoFrame", () => {
   return {
     __esModule: true,
-    default: React.forwardRef<Partial<StreamGeoFrameHandle>, CapturedGeoFrameProps>((props, ref) => {
+    default: React.forwardRef<
+      Partial<StreamGeoFrameHandle>,
+      CapturedGeoFrameProps
+    >((props, ref) => {
       lastGeoFrameProps = props
       // Wire the forwarded ref to the fake handle so `useFrameImperativeHandle`
       // routes through it.
       if (typeof ref === "function") ref(fakeFrameHandle)
       else if (ref) ref.current = fakeFrameHandle
-      return <div className="stream-geo-frame"><svg /></div>
+      return (
+        <div className="stream-geo-frame">
+          <svg />
+        </div>
+      )
     })
   }
 })
@@ -49,13 +56,13 @@ vi.mock("../../geo/useReferenceAreas", () => ({
 const sampleNodes = [
   { id: "A", lon: -73.7, lat: 40.6 },
   { id: "B", lon: -0.4, lat: 51.5 },
-  { id: "C", lon: 139.7, lat: 35.8 },
+  { id: "C", lon: 139.7, lat: 35.8 }
 ]
 
 const sampleFlows = [
   { source: "A", target: "B", passengers: 18000 },
   { source: "B", target: "C", passengers: 14000 },
-  { source: "A", target: "C", passengers: 9500 },
+  { source: "A", target: "C", passengers: 9500 }
 ]
 
 const Wrapper = ({ children }: { children: React.ReactNode }) => (
@@ -88,7 +95,11 @@ describe("FlowMap", () => {
       // Re-render with flows — should NOT throw
       rerender(
         <Wrapper>
-          <FlowMap nodes={sampleNodes} flows={sampleFlows} valueAccessor="passengers" />
+          <FlowMap
+            nodes={sampleNodes}
+            flows={sampleFlows}
+            valueAccessor="passengers"
+          />
         </Wrapper>
       )
       expect(lastGeoFrameProps.lines).toHaveLength(sampleFlows.length)
@@ -107,7 +118,12 @@ describe("FlowMap", () => {
 
       rerender(
         <Wrapper>
-          <FlowMap nodes={sampleNodes} flows={sampleFlows} valueAccessor="passengers" loading={false} />
+          <FlowMap
+            nodes={sampleNodes}
+            flows={sampleFlows}
+            valueAccessor="passengers"
+            loading={false}
+          />
         </Wrapper>
       )
       expect(container.querySelector(".stream-geo-frame")).toBeTruthy()
@@ -128,15 +144,20 @@ describe("FlowMap", () => {
         expect(() =>
           rerender(
             <Wrapper>
-              <FlowMap nodes={sampleNodes} flows={sampleFlows} valueAccessor="passengers" />
+              <FlowMap
+                nodes={sampleNodes}
+                flows={sampleFlows}
+                valueAccessor="passengers"
+              />
             </Wrapper>
           )
         ).not.toThrow()
         expect(lastGeoFrameProps.lines).toHaveLength(sampleFlows.length)
         expect(lastGeoFrameProps.lineType).toBe("geo")
-        const hookErr = errSpy.mock.calls.some((c) =>
-          String(c[0]).includes("Rendered more hooks") ||
-          String(c[0]).includes("change in the order of Hooks")
+        const hookErr = errSpy.mock.calls.some(
+          (c) =>
+            String(c[0]).includes("Rendered more hooks") ||
+            String(c[0]).includes("change in the order of Hooks")
         )
         expect(hookErr).toBe(false)
       } finally {
@@ -151,7 +172,11 @@ describe("FlowMap", () => {
     it("forwards projection", () => {
       render(
         <Wrapper>
-          <FlowMap nodes={sampleNodes} flows={sampleFlows} projection="mercator" />
+          <FlowMap
+            nodes={sampleNodes}
+            flows={sampleFlows}
+            projection="mercator"
+          />
         </Wrapper>
       )
       expect(lastGeoFrameProps.projection).toBe("mercator")
@@ -167,11 +192,22 @@ describe("FlowMap", () => {
     })
 
     it("forwards areas and areaStyle", () => {
-      const areas: AreasProp = [{ type: "Feature", properties: {}, geometry: { type: "Polygon", coordinates: [] } }]
+      const areas: AreasProp = [
+        {
+          type: "Feature",
+          properties: {},
+          geometry: { type: "Polygon", coordinates: [] }
+        }
+      ]
       const areaStyle = { fill: "#eee", stroke: "#999" }
       render(
         <Wrapper>
-          <FlowMap nodes={sampleNodes} flows={sampleFlows} areas={areas} areaStyle={areaStyle} />
+          <FlowMap
+            nodes={sampleNodes}
+            flows={sampleFlows}
+            areas={areas}
+            areaStyle={areaStyle}
+          />
         </Wrapper>
       )
       expect(lastGeoFrameProps.areas).toBe(areas)
@@ -181,7 +217,12 @@ describe("FlowMap", () => {
     it("forwards size from width and height", () => {
       render(
         <Wrapper>
-          <FlowMap nodes={sampleNodes} flows={sampleFlows} width={800} height={500} />
+          <FlowMap
+            nodes={sampleNodes}
+            flows={sampleFlows}
+            width={800}
+            height={500}
+          />
         </Wrapper>
       )
       expect(lastGeoFrameProps.size).toEqual([800, 500])
@@ -196,11 +237,18 @@ describe("FlowMap", () => {
             mode="primary"
             width={118}
             height={36}
-            responsiveRules={[{ when: { maxWidth: 200 }, transform: { mode: "sparkline" } }]}
+            responsiveRules={[
+              { when: { maxWidth: 200 }, transform: { mode: "sparkline" } }
+            ]}
           />
         </Wrapper>
       )
-      expect(lastGeoFrameProps.margin).toEqual({ top: 2, bottom: 2, left: 0, right: 0 })
+      expect(lastGeoFrameProps.margin).toEqual({
+        top: 2,
+        bottom: 2,
+        left: 0,
+        right: 0
+      })
       expect(lastGeoFrameProps.enableHover).toBe(false)
       expect(lastGeoFrameProps.pointStyle(sampleNodes[0]).r).toBe(1.5)
     })
@@ -222,7 +270,12 @@ describe("FlowMap", () => {
     it("lets enableHover override the sparkline interaction default", () => {
       render(
         <Wrapper>
-          <FlowMap nodes={sampleNodes} flows={sampleFlows} mode="sparkline" enableHover />
+          <FlowMap
+            nodes={sampleNodes}
+            flows={sampleFlows}
+            mode="sparkline"
+            enableHover
+          />
         </Wrapper>
       )
       expect(lastGeoFrameProps.enableHover).toBe(true)
@@ -231,7 +284,12 @@ describe("FlowMap", () => {
     it("lets pointRadius override the mode-aware node radius", () => {
       render(
         <Wrapper>
-          <FlowMap nodes={sampleNodes} flows={sampleFlows} mode="sparkline" pointRadius={3} />
+          <FlowMap
+            nodes={sampleNodes}
+            flows={sampleFlows}
+            mode="sparkline"
+            pointRadius={3}
+          />
         </Wrapper>
       )
       expect(lastGeoFrameProps.pointStyle(sampleNodes[0]).r).toBe(3)
@@ -249,7 +307,11 @@ describe("FlowMap", () => {
     it("forwards title", () => {
       render(
         <Wrapper>
-          <FlowMap nodes={sampleNodes} flows={sampleFlows} title="Flight Routes" />
+          <FlowMap
+            nodes={sampleNodes}
+            flows={sampleFlows}
+            title="Flight Routes"
+          />
         </Wrapper>
       )
       expect(lastGeoFrameProps.title).toBe("Flight Routes")
@@ -262,7 +324,11 @@ describe("FlowMap", () => {
     it("resolves flow coordinates from node lookup", () => {
       render(
         <Wrapper>
-          <FlowMap nodes={sampleNodes} flows={sampleFlows} valueAccessor="passengers" />
+          <FlowMap
+            nodes={sampleNodes}
+            flows={sampleFlows}
+            valueAccessor="passengers"
+          />
         </Wrapper>
       )
       expect(lastGeoFrameProps.lines).toHaveLength(3)
@@ -281,11 +347,15 @@ describe("FlowMap", () => {
     it("filters out flows with missing nodes", () => {
       const badFlows = [
         ...sampleFlows,
-        { source: "A", target: "MISSING", passengers: 100 },
+        { source: "A", target: "MISSING", passengers: 100 }
       ]
       render(
         <Wrapper>
-          <FlowMap nodes={sampleNodes} flows={badFlows} valueAccessor="passengers" />
+          <FlowMap
+            nodes={sampleNodes}
+            flows={badFlows}
+            valueAccessor="passengers"
+          />
         </Wrapper>
       )
       // Only 3 valid flows should be forwarded
@@ -326,7 +396,11 @@ describe("FlowMap", () => {
     it("produces a lineStyle function", () => {
       render(
         <Wrapper>
-          <FlowMap nodes={sampleNodes} flows={sampleFlows} valueAccessor="passengers" />
+          <FlowMap
+            nodes={sampleNodes}
+            flows={sampleFlows}
+            valueAccessor="passengers"
+          />
         </Wrapper>
       )
       expect(typeof lastGeoFrameProps.lineStyle).toBe("function")
@@ -335,7 +409,12 @@ describe("FlowMap", () => {
     it("lineStyle uses edgeOpacity", () => {
       render(
         <Wrapper>
-          <FlowMap nodes={sampleNodes} flows={sampleFlows} valueAccessor="passengers" edgeOpacity={0.3} />
+          <FlowMap
+            nodes={sampleNodes}
+            flows={sampleFlows}
+            valueAccessor="passengers"
+            edgeOpacity={0.3}
+          />
         </Wrapper>
       )
       const style = lastGeoFrameProps.lineStyle(sampleFlows[0])
@@ -345,7 +424,11 @@ describe("FlowMap", () => {
     it("lineStyle width scales with value", () => {
       render(
         <Wrapper>
-          <FlowMap nodes={sampleNodes} flows={sampleFlows} valueAccessor="passengers" />
+          <FlowMap
+            nodes={sampleNodes}
+            flows={sampleFlows}
+            valueAccessor="passengers"
+          />
         </Wrapper>
       )
       const styleHigh = lastGeoFrameProps.lineStyle({ passengers: 18000 })
@@ -370,7 +453,12 @@ describe("FlowMap", () => {
       const particleStyle = { radius: 3, color: "source", speedMultiplier: 2 }
       render(
         <Wrapper>
-          <FlowMap nodes={sampleNodes} flows={sampleFlows} showParticles particleStyle={particleStyle} />
+          <FlowMap
+            nodes={sampleNodes}
+            flows={sampleFlows}
+            showParticles
+            particleStyle={particleStyle}
+          />
         </Wrapper>
       )
       expect(lastGeoFrameProps.particleStyle).toEqual(particleStyle)
@@ -401,7 +489,11 @@ describe("FlowMap", () => {
     it("defaults zoomable to true with tileURL", () => {
       render(
         <Wrapper>
-          <FlowMap nodes={sampleNodes} flows={sampleFlows} tileURL="https://tile/{z}/{x}/{y}.png" />
+          <FlowMap
+            nodes={sampleNodes}
+            flows={sampleFlows}
+            tileURL="https://tile/{z}/{x}/{y}.png"
+          />
         </Wrapper>
       )
       expect(lastGeoFrameProps.zoomable).toBe(true)
@@ -450,7 +542,7 @@ describe("FlowMap", () => {
           <FlowMap nodes={sampleNodes} flows={sampleFlows} />
         </Wrapper>
       )
-    const xAcc = lastGeoFrameProps.xAccessor as (d: Datum) => number
+      const xAcc = lastGeoFrameProps.xAccessor as (d: Datum) => number
       // Reads from a node (user shape).
       expect(xAcc({ lon: 100, lat: 50 })).toBe(100)
       // Reads from a synthesized coord (stable key).
@@ -460,13 +552,13 @@ describe("FlowMap", () => {
     it("hybrid xAccessor works with function user accessors", () => {
       // Function accessor: would have silently failed with the old
       // [xAccessor as string] coord-key pattern.
-    const lonFn = (d: Datum) => Number(d.lon) * 2
+      const lonFn = (d: Datum) => Number(d.lon) * 2
       render(
         <Wrapper>
           <FlowMap nodes={sampleNodes} flows={sampleFlows} xAccessor={lonFn} />
         </Wrapper>
       )
-    const xAcc = lastGeoFrameProps.xAccessor as (d: Datum) => number
+      const xAcc = lastGeoFrameProps.xAccessor as (d: Datum) => number
       // Node shape — falls back to the user function.
       expect(xAcc({ lon: 5 })).toBe(10)
       // Synthesized coord — stable key wins (the user function would
@@ -496,7 +588,7 @@ describe("FlowMap", () => {
       ref.current?.pushMany([
         { source: "A", target: "B", value: 1 },
         { source: "B", target: "C", value: 2 },
-        { source: "A", target: "MISSING", value: 99 }, // dropped
+        { source: "A", target: "MISSING", value: 99 } // dropped
       ])
 
       expect(fakeFrameHandle.pushManyLines).toHaveBeenCalledTimes(1)
@@ -518,7 +610,11 @@ describe("FlowMap", () => {
     it("forwards lineIdAccessor through to streamProps", () => {
       render(
         <Wrapper>
-          <FlowMap nodes={sampleNodes} flows={sampleFlows} lineIdAccessor="id" />
+          <FlowMap
+            nodes={sampleNodes}
+            flows={sampleFlows}
+            lineIdAccessor="id"
+          />
         </Wrapper>
       )
       expect(lastGeoFrameProps.lineIdAccessor).toBe("id")

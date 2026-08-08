@@ -11,9 +11,16 @@ let lastOrdinalFrameProps = {} as CapturedOrdinalFrameProps
 vi.mock("../../stream/StreamOrdinalFrame", () => {
   return {
     __esModule: true,
-    default: React.forwardRef<Partial<StreamOrdinalFrameHandle>, CapturedOrdinalFrameProps>((props, _ref) => {
+    default: React.forwardRef<
+      Partial<StreamOrdinalFrameHandle>,
+      CapturedOrdinalFrameProps
+    >((props, _ref) => {
       lastOrdinalFrameProps = props
-      return <div className="stream-ordinal-frame"><svg /></div>
+      return (
+        <div className="stream-ordinal-frame">
+          <svg />
+        </div>
+      )
     })
   }
 })
@@ -103,7 +110,11 @@ describe("RidgelinePlot", () => {
       ]
       render(
         <TooltipProvider>
-          <RidgelinePlot data={customData} categoryAccessor="name" valueAccessor="amount" />
+          <RidgelinePlot
+            data={customData}
+            categoryAccessor="name"
+            valueAccessor="amount"
+          />
         </TooltipProvider>
       )
       expect(lastOrdinalFrameProps.oAccessor).toBe("name")
@@ -167,7 +178,11 @@ describe("RidgelinePlot", () => {
     it("forwards categoryLabel and valueLabel", () => {
       render(
         <TooltipProvider>
-          <RidgelinePlot data={sampleData} categoryLabel="Region" valueLabel="Temperature" />
+          <RidgelinePlot
+            data={sampleData}
+            categoryLabel="Region"
+            valueLabel="Temperature"
+          />
         </TooltipProvider>
       )
       expect(lastOrdinalFrameProps.oLabel).toBe("Region")
@@ -207,15 +222,20 @@ describe("RidgelinePlot", () => {
       )
       rerender(
         <TooltipProvider>
-          <RidgelinePlot data={sampleData} categoryAccessor="category" valueAccessor="value" />
+          <RidgelinePlot
+            data={sampleData}
+            categoryAccessor="category"
+            valueAccessor="value"
+          />
         </TooltipProvider>
       )
       // The frame must actually render with the data — if a hooks-count error
       // fired, the chart's error boundary would swallow the render.
       expect(lastOrdinalFrameProps.data).toEqual(sampleData)
-      const hookErr = errSpy.mock.calls.some((c) =>
-        String(c[0]).includes("Rendered more hooks") ||
-        String(c[0]).includes("change in the order of Hooks")
+      const hookErr = errSpy.mock.calls.some(
+        (c) =>
+          String(c[0]).includes("Rendered more hooks") ||
+          String(c[0]).includes("change in the order of Hooks")
       )
       expect(hookErr).toBe(false)
     } finally {

@@ -131,8 +131,8 @@ export interface ObservationStoreState {
   clearObservations: () => void
 }
 
-export const [ObservationProvider, useObservationSelector] = createStore<ObservationStoreState>(
-  (set) => ({
+export const [ObservationProvider, useObservationSelector] =
+  createStore<ObservationStoreState>((set) => ({
     observations: [],
     maxObservations: 100,
     version: 0,
@@ -153,5 +153,4 @@ export const [ObservationProvider, useObservationSelector] = createStore<Observa
     clearObservations() {
       set(() => ({ observations: [], version: 0 }))
     }
-  })
-)
+  }))

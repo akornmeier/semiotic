@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest"
 import { PhysicsPipelineStore } from "./PhysicsPipelineStore"
 import {
   classifyPhysicsConfigPatch,
-  PHYSICS_CONFIG_PATCH_DEPENDENCIES,
+  PHYSICS_CONFIG_PATCH_DEPENDENCIES
 } from "./physicsPipelineUpdateResults"
 
 function circle(id: string) {
@@ -60,7 +60,11 @@ describe("PhysicsPipelineStore update-result reference path", () => {
     store.setPaused(true)
     const paused = store.getLastUpdateResult()
     expect(paused.changeSet).toEqual({ kind: "pause" })
-    expect([...paused.changed]).toEqual(["overlay", "accessibility", "evidence"])
+    expect([...paused.changed]).toEqual([
+      "overlay",
+      "accessibility",
+      "evidence"
+    ])
     expect(paused.revisions.overlay).toBe(config.revisions.overlay + 1)
 
     store.tick(1)
@@ -109,13 +113,17 @@ describe("PhysicsPipelineStore update-result reference path", () => {
   it("declares engine, simulation, capacity, and future-only config patch effects", () => {
     const store = new PhysicsPipelineStore({ fixedDt: 0.1 })
 
-    expect(PHYSICS_CONFIG_PATCH_DEPENDENCIES.engine.retainedData).toBe("rebuild")
+    expect(PHYSICS_CONFIG_PATCH_DEPENDENCIES.engine.retainedData).toBe(
+      "rebuild"
+    )
     expect(classifyPhysicsConfigPatch(["engine"]).retainedData).toBe("rebuild")
 
     const kernel = store.updateConfigWithResult({
       kernel: { gravity: { x: 0, y: 1 } }
     })
-    expect(classifyPhysicsConfigPatch(kernel.changeSet.keys ?? []).retainedData).toBe("preserve")
+    expect(
+      classifyPhysicsConfigPatch(kernel.changeSet.keys ?? []).retainedData
+    ).toBe("preserve")
     expect(kernel.changed.has("scene-geometry")).toBe(true)
     expect(kernel.changed.has("layout")).toBe(false)
 

@@ -12,7 +12,7 @@ import {
   type AnnotationStatusChangedEvent,
   type ConversationArcEvent,
   type ProposalRefusedEvent,
-  type RenderEvidenceEvent,
+  type RenderEvidenceEvent
 } from "./conversationArc"
 import { summarizeArc } from "./useConversationArc"
 
@@ -46,7 +46,7 @@ describe("conversationArc — default (disabled) surface", () => {
 
     const result = store.record({
       type: "chart-rendered",
-      component: "LineChart",
+      component: "LineChart"
     })
 
     expect(result).toBeNull()
@@ -68,7 +68,10 @@ describe("conversationArc — default (disabled) surface", () => {
     const unsub = getConversationArcStore().subscribe((e) => seen.push(e.type))
 
     enableConversationArc()
-    getConversationArcStore().record({ type: "chart-rendered", component: "LineChart" })
+    getConversationArcStore().record({
+      type: "chart-rendered",
+      component: "LineChart"
+    })
 
     expect(seen).toEqual(["chart-rendered"])
     unsub()
@@ -99,7 +102,7 @@ describe("conversationArc — enable / record / subscribe", () => {
     const event = getConversationArcStore().record({
       type: "suggestion-shown",
       components: ["LineChart", "AreaChart"],
-      intent: "trend",
+      intent: "trend"
     })
 
     expect(event).not.toBeNull()
@@ -114,7 +117,7 @@ describe("conversationArc — enable / record / subscribe", () => {
       type: "audience-set",
       audience: "analyst",
       timestamp: 12345,
-      sessionId: "override",
+      sessionId: "override"
     })
 
     expect(event?.timestamp).toBe(12345)
@@ -130,7 +133,7 @@ describe("conversationArc — enable / record / subscribe", () => {
       component: "Scatterplot",
       stage: "diagnosis",
       codes: ["DEGENERATE_EXTENT"],
-      alternatives: ["BoxPlot"],
+      alternatives: ["BoxPlot"]
     }) as ProposalRefusedEvent
     const evidence = store.record({
       type: "render-evidence",
@@ -138,19 +141,19 @@ describe("conversationArc — enable / record / subscribe", () => {
       chartId: "latency",
       markCount: 21,
       empty: false,
-      warnings: [],
+      warnings: []
     }) as RenderEvidenceEvent
 
     expect(refusal).toMatchObject({
       sessionId: "proof-loop",
       stage: "diagnosis",
-      alternatives: ["BoxPlot"],
+      alternatives: ["BoxPlot"]
     })
     expect(evidence).toMatchObject({
       sessionId: "proof-loop",
       chartId: "latency",
       markCount: 21,
-      empty: false,
+      empty: false
     })
   })
 
@@ -161,7 +164,11 @@ describe("conversationArc — enable / record / subscribe", () => {
     store.subscribe((e) => seen.push(`a:${e.type}`))
     store.subscribe((e) => seen.push(`b:${e.type}`))
 
-    store.record({ type: "chart-exported", component: "BarChart", format: "jsx" })
+    store.record({
+      type: "chart-exported",
+      component: "BarChart",
+      format: "jsx"
+    })
 
     expect(seen).toEqual(["a:chart-exported", "b:chart-exported"])
   })
@@ -188,7 +195,10 @@ describe("conversationArc — enable / record / subscribe", () => {
     })
     store.subscribe(goodListener)
 
-    const event = store.record({ type: "chart-rendered", component: "PieChart" })
+    const event = store.record({
+      type: "chart-rendered",
+      component: "PieChart"
+    })
 
     expect(event).not.toBeNull()
     expect(goodListener).toHaveBeenCalledTimes(1)
@@ -205,7 +215,7 @@ describe("conversationArc — ring buffer", () => {
     for (let i = 0; i < 5; i++) {
       store.record({
         type: "chart-rendered",
-        component: `Chart${i}`,
+        component: `Chart${i}`
       })
     }
 
@@ -214,7 +224,11 @@ describe("conversationArc — ring buffer", () => {
       { type: "chart-rendered" }
     >[]
     expect(events).toHaveLength(3)
-    expect(events.map((e) => e.component)).toEqual(["Chart2", "Chart3", "Chart4"])
+    expect(events.map((e) => e.component)).toEqual([
+      "Chart2",
+      "Chart3",
+      "Chart4"
+    ])
   })
 
   it("flush() returns and clears the buffer", () => {
@@ -265,19 +279,28 @@ describe("conversationArc — sinks and replay", () => {
     const record = vi.fn()
     const unregister = registerConversationArcSink({ record })
 
-    getConversationArcStore().record({ type: "chart-rendered", component: "Disabled" })
+    getConversationArcStore().record({
+      type: "chart-rendered",
+      component: "Disabled"
+    })
     expect(record).not.toHaveBeenCalled()
 
     enableConversationArc({ sessionId: "sink-test" })
-    getConversationArcStore().record({ type: "chart-rendered", component: "LineChart" })
+    getConversationArcStore().record({
+      type: "chart-rendered",
+      component: "LineChart"
+    })
     unregister()
-    getConversationArcStore().record({ type: "chart-rendered", component: "BarChart" })
+    getConversationArcStore().record({
+      type: "chart-rendered",
+      component: "BarChart"
+    })
 
     expect(record).toHaveBeenCalledTimes(1)
     expect(record.mock.calls[0]?.[0]).toMatchObject({
       type: "chart-rendered",
       component: "LineChart",
-      sessionId: "sink-test",
+      sessionId: "sink-test"
     })
   })
 
@@ -286,7 +309,7 @@ describe("conversationArc — sinks and replay", () => {
     const sink = createLocalStorageConversationArcSink({
       storage,
       key: "arc:test",
-      maxEvents: 2,
+      maxEvents: 2
     })
 
     registerConversationArcSink(sink)
@@ -325,12 +348,16 @@ describe("conversationArc — sinks and replay", () => {
       method: "PUT",
       headers: { "X-Arc": "1" },
       fetch: fetcher,
-      mapEvent: (event) => ({ type: event.type, sessionId: event.sessionId }),
+      mapEvent: (event) => ({ type: event.type, sessionId: event.sessionId })
     })
 
     registerConversationArcSink(sink)
     enableConversationArc({ sessionId: "webhook-test" })
-    getConversationArcStore().record({ type: "chart-exported", component: "LineChart", format: "svg" })
+    getConversationArcStore().record({
+      type: "chart-exported",
+      component: "LineChart",
+      format: "svg"
+    })
 
     expect(fetcher).toHaveBeenCalledTimes(1)
     expect(fetcher).toHaveBeenCalledWith(
@@ -338,7 +365,10 @@ describe("conversationArc — sinks and replay", () => {
       expect.objectContaining({
         method: "PUT",
         headers: { "Content-Type": "application/json", "X-Arc": "1" },
-        body: JSON.stringify({ type: "chart-exported", sessionId: "webhook-test" }),
+        body: JSON.stringify({
+          type: "chart-exported",
+          sessionId: "webhook-test"
+        })
       })
     )
   })
@@ -354,15 +384,15 @@ describe("conversationArc — sinks and replay", () => {
         type: "chart-rendered",
         component: "ReplayChart",
         timestamp: 111,
-        sessionId: "saved-session",
+        sessionId: "saved-session"
       },
       {
         type: "chart-exported",
         component: "ReplayChart",
         format: "jsx",
         timestamp: 222,
-        sessionId: "saved-session",
-      },
+        sessionId: "saved-session"
+      }
     ]
 
     const loaded = loadConversationArc(saved)
@@ -378,14 +408,21 @@ describe("conversationArc — sinks and replay", () => {
   it("loadConversationArc can append and apply capacity", () => {
     loadConversationArc(
       [
-        { type: "chart-rendered", component: "A", timestamp: 1, sessionId: "s" },
-        { type: "chart-rendered", component: "B", timestamp: 2, sessionId: "s" },
+        {
+          type: "chart-rendered",
+          component: "A",
+          timestamp: 1,
+          sessionId: "s"
+        },
+        { type: "chart-rendered", component: "B", timestamp: 2, sessionId: "s" }
       ],
       { capacity: 2 }
     )
 
     const loaded = loadConversationArc(
-      [{ type: "chart-rendered", component: "C", timestamp: 3, sessionId: "s" }],
+      [
+        { type: "chart-rendered", component: "C", timestamp: 3, sessionId: "s" }
+      ],
       { append: true, capacity: 2 }
     ) as Extract<ConversationArcEvent, { type: "chart-rendered" }>[]
 
@@ -424,7 +461,7 @@ describe("conversationArc — lifecycle", () => {
 
     const event = getConversationArcStore().record({
       type: "chart-rendered",
-      component: "A",
+      component: "A"
     })
 
     expect(event?.sessionId).toBe("fixed")
@@ -461,7 +498,7 @@ describe("conversationArc — recordAudienceChange convenience", () => {
     enableConversationArc()
     const event = recordAudienceChange("executive", "analyst", {
       arcId: "session-42",
-      meta: { trigger: "picker" },
+      meta: { trigger: "picker" }
     })
     expect(event?.arcId).toBe("session-42")
     expect(event?.meta).toEqual({ trigger: "picker" })
@@ -478,7 +515,7 @@ describe("recordAnnotationStatusChange (M7)", () => {
     const event = recordAnnotationStatusChange("disputed", {
       annotationId: "claim-1",
       fromStatus: "proposed",
-      chartId: "chart-7",
+      chartId: "chart-7"
     }) as AnnotationStatusChangedEvent | null
     expect(event?.type).toBe("annotation-status-changed")
     expect(event?.toStatus).toBe("disputed")

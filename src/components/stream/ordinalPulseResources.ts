@@ -9,8 +9,9 @@ export function syncOrdinalPulseTimestampBuffer<T>(
   timestamp: number
 ): RingBuffer<number> | null {
   if (!pulseEnabled) return null
-  const aligned = timestamps != null
-    && timestamps.capacity === buffer.capacity
-    && timestamps.size === buffer.size
+  const aligned =
+    timestamps != null &&
+    timestamps.capacity === buffer.capacity &&
+    timestamps.size === buffer.size
   return aligned ? timestamps : createTimestampBufferForData(buffer, timestamp)
 }

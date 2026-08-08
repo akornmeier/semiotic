@@ -5,10 +5,10 @@ describe("validateProps typo-aware suggestions", () => {
   it("suggests closest prop name for typos", () => {
     const result = validateProps("LineChart", {
       data: [{ x: 1, y: 2 }],
-      lineWdith: 3, // typo of lineWidth
+      lineWdith: 3 // typo of lineWidth
     })
     expect(result.valid).toBe(false)
-    const typoError = result.errors.find(e => e.includes("lineWdith"))
+    const typoError = result.errors.find((e) => e.includes("lineWdith"))
     expect(typoError).toBeDefined()
     expect(typoError).toContain('Did you mean "lineWidth"')
   })
@@ -16,18 +16,18 @@ describe("validateProps typo-aware suggestions", () => {
   it("suggests colorBy for colrBy", () => {
     const result = validateProps("Scatterplot", {
       data: [{ x: 1, y: 2 }],
-      colrBy: "type",
+      colrBy: "type"
     })
-    const typoError = result.errors.find(e => e.includes("colrBy"))
+    const typoError = result.errors.find((e) => e.includes("colrBy"))
     expect(typoError).toContain('Did you mean "colorBy"')
   })
 
   it("lists all valid props when no close match", () => {
     const result = validateProps("LineChart", {
       data: [{ x: 1, y: 2 }],
-      zzzzNotAProp: true,
+      zzzzNotAProp: true
     })
-    const err = result.errors.find(e => e.includes("zzzzNotAProp"))
+    const err = result.errors.find((e) => e.includes("zzzzNotAProp"))
     expect(err).toContain("Valid props:")
   })
 
@@ -36,7 +36,7 @@ describe("validateProps typo-aware suggestions", () => {
       data: [{ x: 1, y: 2 }],
       xAccessor: "x",
       yAccessor: "y",
-      lineWidth: 2,
+      lineWidth: 2
     })
     expect(result.valid).toBe(true)
     expect(result.errors).toHaveLength(0)
@@ -47,7 +47,7 @@ describe("validateProps chart modes", () => {
   it("accepts the shared mobile mode on regular chart specs", () => {
     const result = validateProps("LineChart", {
       data: [{ x: 1, y: 2 }],
-      mode: "mobile",
+      mode: "mobile"
     })
     expect(result.valid).toBe(true)
   })
@@ -55,10 +55,14 @@ describe("validateProps chart modes", () => {
   it("rejects unknown chart modes", () => {
     const result = validateProps("FlowMap", {
       flows: [],
-      mode: "compact",
+      mode: "compact"
     })
     expect(result.valid).toBe(false)
-    expect(result.errors.some((error) => error.includes('"mode" value "compact" is not valid'))).toBe(true)
+    expect(
+      result.errors.some((error) =>
+        error.includes('"mode" value "compact" is not valid')
+      )
+    ).toBe(true)
   })
 })
 
@@ -75,20 +79,27 @@ describe("validateProps — malformed input must not throw", () => {
   })
 })
 
-
 describe("validateProps — array charts require data in static usage", () => {
   // These charts list semantic accessors (not `data`) in `required`, so they
   // used to validate as OK with no data and render blank. The data requirement
   // is now enforced via the canonical "data is required" message, which the
   // usageMode filter keeps in static mode and drops in push mode.
   const accessorOnly: Record<string, Record<string, unknown>> = {
-    CandlestickChart: { xAccessor: "day", highAccessor: "high", lowAccessor: "low" },
+    CandlestickChart: {
+      xAccessor: "day",
+      highAccessor: "high",
+      lowAccessor: "low"
+    },
     MultiAxisLineChart: { series: [{ yAccessor: "a" }, { yAccessor: "b" }] },
     QuadrantChart: { xAccessor: "x", yAccessor: "y" },
-    DifferenceChart: { xAccessor: "x", seriesAAccessor: "a", seriesBAccessor: "b" },
+    DifferenceChart: {
+      xAccessor: "x",
+      seriesAAccessor: "a",
+      seriesBAccessor: "b"
+    },
     SwimlaneChart: { subcategoryAccessor: "s", valueAccessor: "v" },
     LikertChart: { categoryAccessor: "c", valueAccessor: "v" },
-    CollisionSwarmChart: { xAccessor: "x", groupAccessor: "g" },
+    CollisionSwarmChart: { xAccessor: "x", groupAccessor: "g" }
   }
 
   for (const [component, props] of Object.entries(accessorOnly)) {
@@ -100,7 +111,9 @@ describe("validateProps — array charts require data in static usage", () => {
 
     it(`${component}: no data error once data is provided`, () => {
       const result = validateProps(component, { ...props, data: [{}] })
-      expect(result.errors).not.toContain(`"data" is required for ${component}.`)
+      expect(result.errors).not.toContain(
+        `"data" is required for ${component}.`
+      )
     })
   }
 })
@@ -110,7 +123,7 @@ describe("validateProps — declared non-data array inputs", () => {
     const result = validateProps("FlowMap", {
       flows: [],
       nodes: [],
-      lineIdAccessor: "id",
+      lineIdAccessor: "id"
     })
     expect(result.valid).toBe(true)
     expect(result.errors).not.toContain('"data" is required for FlowMap.')
@@ -119,21 +132,21 @@ describe("validateProps — declared non-data array inputs", () => {
 
 describe("validateProps — GaugeChart threshold wire contract", () => {
   it("accepts GaugeChart value/color threshold objects", () => {
-    expect(validateProps("GaugeChart", {
-      value: 97,
-      thresholds: [
-        { value: 99, color: "#c7952f", label: "Below target" },
-        { value: 100, color: "#2a8f68" },
-      ],
-    }).valid).toBe(true)
+    expect(
+      validateProps("GaugeChart", {
+        value: 97,
+        thresholds: [
+          { value: 99, color: "#c7952f", label: "Below target" },
+          { value: 100, color: "#2a8f68" }
+        ]
+      }).valid
+    ).toBe(true)
   })
 
   it("rejects BigNumber at/level thresholds before rendering", () => {
     const result = validateProps("GaugeChart", {
       value: 97,
-      thresholds: [
-        { at: 99, level: "warning", color: "#c7952f" },
-      ],
+      thresholds: [{ at: 99, level: "warning", color: "#c7952f" }]
     })
     expect(result.valid).toBe(false)
     expect(result.errors.join(" ")).toContain("BigNumber")
@@ -143,23 +156,25 @@ describe("validateProps — GaugeChart threshold wire contract", () => {
 
 describe("validateProps — BigNumber wire contract", () => {
   it("accepts its supported accessibility and display props", () => {
-    expect(validateProps("BigNumber", {
-      value: 97,
-      label: "SLA attainment",
-      format: "number",
-      suffix: "%",
-      description: "Current SLA attainment.",
-      summary: "The current value is below the target.",
-      chartId: "sla-attainment",
-      loading: false,
-    }).valid).toBe(true)
+    expect(
+      validateProps("BigNumber", {
+        value: 97,
+        label: "SLA attainment",
+        format: "number",
+        suffix: "%",
+        description: "Current SLA attainment.",
+        summary: "The current value is below the target.",
+        chartId: "sla-attainment",
+        loading: false
+      }).valid
+    ).toBe(true)
   })
 
   it("rejects chart-frame title and table props", () => {
     const result = validateProps("BigNumber", {
       value: 97,
       title: "SLA attainment",
-      accessibleTable: true,
+      accessibleTable: true
     })
     expect(result.valid).toBe(false)
     expect(result.errors.join(" ")).toContain('"title"')

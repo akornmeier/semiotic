@@ -6,7 +6,11 @@ import { render } from "@testing-library/react"
 import { LikertChart } from "./LikertChart"
 import { DEFAULT_LIKERT_LEVELS } from "./LikertChart.defaults"
 import { TooltipProvider } from "../../store/TooltipStore"
-import { defaultDivergingScheme, NEUTRAL_NEG, NEUTRAL_POS } from "../shared/useLikertAggregation"
+import {
+  defaultDivergingScheme,
+  NEUTRAL_NEG,
+  NEUTRAL_POS
+} from "../shared/useLikertAggregation"
 import type { Datum } from "../shared/datumTypes"
 
 // Mock OrdinalFrame to capture props
@@ -14,9 +18,16 @@ let lastOrdinalFrameProps = {} as CapturedOrdinalFrameProps
 vi.mock("../../stream/StreamOrdinalFrame", () => {
   return {
     __esModule: true,
-    default: React.forwardRef<Partial<StreamOrdinalFrameHandle>, CapturedOrdinalFrameProps>((props, _ref) => {
+    default: React.forwardRef<
+      Partial<StreamOrdinalFrameHandle>,
+      CapturedOrdinalFrameProps
+    >((props, _ref) => {
       lastOrdinalFrameProps = props
-      return <div className="stream-ordinal-frame"><svg /></div>
+      return (
+        <div className="stream-ordinal-frame">
+          <svg />
+        </div>
+      )
     })
   }
 })
@@ -26,7 +37,13 @@ describe("LikertChart", () => {
     lastOrdinalFrameProps = {} as CapturedOrdinalFrameProps
   })
 
-  const levels5 = ["Strongly Disagree", "Disagree", "Neutral", "Agree", "Strongly Agree"]
+  const levels5 = [
+    "Strongly Disagree",
+    "Disagree",
+    "Neutral",
+    "Agree",
+    "Strongly Agree"
+  ]
   const levels4 = ["Strongly Disagree", "Disagree", "Agree", "Strongly Agree"]
 
   const rawData = [
@@ -70,7 +87,9 @@ describe("LikertChart", () => {
     )
 
     const legendGroups = lastOrdinalFrameProps.legend.legendGroups
-    expect(legendGroups[0].items.map((i) => i.label)).toEqual(DEFAULT_LIKERT_LEVELS)
+    expect(legendGroups[0].items.map((i) => i.label)).toEqual(
+      DEFAULT_LIKERT_LEVELS
+    )
   })
 
   // ── Test 2: empty data renders nothing ────────────────────────────
@@ -107,7 +126,11 @@ describe("LikertChart", () => {
   it("renders ChartError when levels has fewer than 2 entries", () => {
     const { container } = render(
       <TooltipProvider>
-        <LikertChart data={rawData} valueAccessor="score" levels={["Only One"]} />
+        <LikertChart
+          data={rawData}
+          valueAccessor="score"
+          levels={["Only One"]}
+        />
       </TooltipProvider>
     )
 
@@ -154,7 +177,12 @@ describe("LikertChart", () => {
   it("uses projection='vertical' and normalize=false for vertical orientation", () => {
     render(
       <TooltipProvider>
-        <LikertChart data={rawData} valueAccessor="score" levels={levels5} orientation="vertical" />
+        <LikertChart
+          data={rawData}
+          valueAccessor="score"
+          levels={levels5}
+          orientation="vertical"
+        />
       </TooltipProvider>
     )
 
@@ -195,11 +223,17 @@ describe("LikertChart", () => {
     const defaultColors = defaultDivergingScheme(5, "RdBu")
 
     // Strongly Disagree (first level) should get the first default color
-    const styleNeg = pieceStyleFn({ __likertLevelLabel: "Strongly Disagree", __likertLevel: "Strongly Disagree" })
+    const styleNeg = pieceStyleFn({
+      __likertLevelLabel: "Strongly Disagree",
+      __likertLevel: "Strongly Disagree"
+    })
     expect(styleNeg.fill).toBe(defaultColors[0])
 
     // Strongly Agree (last level) should get the last default color
-    const stylePos = pieceStyleFn({ __likertLevelLabel: "Strongly Agree", __likertLevel: "Strongly Agree" })
+    const stylePos = pieceStyleFn({
+      __likertLevelLabel: "Strongly Agree",
+      __likertLevel: "Strongly Agree"
+    })
     expect(stylePos.fill).toBe(defaultColors[4])
   })
 
@@ -219,10 +253,16 @@ describe("LikertChart", () => {
     )
 
     const pieceStyleFn = lastOrdinalFrameProps.pieceStyle
-    const style = pieceStyleFn({ __likertLevelLabel: "Strongly Disagree", __likertLevel: "Strongly Disagree" })
+    const style = pieceStyleFn({
+      __likertLevelLabel: "Strongly Disagree",
+      __likertLevel: "Strongly Disagree"
+    })
     expect(style.fill).toBe("#111")
 
-    const styleAgree = pieceStyleFn({ __likertLevelLabel: "Strongly Agree", __likertLevel: "Strongly Agree" })
+    const styleAgree = pieceStyleFn({
+      __likertLevelLabel: "Strongly Agree",
+      __likertLevel: "Strongly Agree"
+    })
     expect(styleAgree.fill).toBe("#555")
   })
 
@@ -242,7 +282,10 @@ describe("LikertChart", () => {
     const pieceStyleFn = lastOrdinalFrameProps.pieceStyle
     // Ambient theme (LIGHT_THEME) declares diverging: "RdBu".
     const defaultColors = defaultDivergingScheme(5, "RdBu")
-    const style = pieceStyleFn({ __likertLevelLabel: "Strongly Disagree", __likertLevel: "Strongly Disagree" })
+    const style = pieceStyleFn({
+      __likertLevelLabel: "Strongly Disagree",
+      __likertLevel: "Strongly Disagree"
+    })
     expect(style.fill).toBe(defaultColors[0])
   })
 
@@ -260,8 +303,14 @@ describe("LikertChart", () => {
     const defaultColors = defaultDivergingScheme(5, "RdBu")
     const neutralColor = defaultColors[2] // middle color for 5-level
 
-    const styleNeg = pieceStyleFn({ __likertLevel: NEUTRAL_NEG, __likertLevelLabel: "Neutral" })
-    const stylePos = pieceStyleFn({ __likertLevel: NEUTRAL_POS, __likertLevelLabel: "Neutral" })
+    const styleNeg = pieceStyleFn({
+      __likertLevel: NEUTRAL_NEG,
+      __likertLevelLabel: "Neutral"
+    })
+    const stylePos = pieceStyleFn({
+      __likertLevel: NEUTRAL_POS,
+      __likertLevelLabel: "Neutral"
+    })
 
     expect(styleNeg.fill).toBe(neutralColor)
     expect(stylePos.fill).toBe(neutralColor)
@@ -391,7 +440,12 @@ describe("LikertChart", () => {
   it("does not enforce left margin >= 100 for vertical orientation", () => {
     render(
       <TooltipProvider>
-        <LikertChart data={rawData} valueAccessor="score" levels={levels5} orientation="vertical" />
+        <LikertChart
+          data={rawData}
+          valueAccessor="score"
+          levels={levels5}
+          orientation="vertical"
+        />
       </TooltipProvider>
     )
 
@@ -406,7 +460,13 @@ describe("LikertChart", () => {
   it("forwards width and height as size array", () => {
     render(
       <TooltipProvider>
-        <LikertChart data={rawData} valueAccessor="score" levels={levels5} width={900} height={500} />
+        <LikertChart
+          data={rawData}
+          valueAccessor="score"
+          levels={levels5}
+          width={900}
+          height={500}
+        />
       </TooltipProvider>
     )
 
@@ -439,7 +499,12 @@ describe("LikertChart", () => {
   it("hides legend when showLegend={false}", () => {
     render(
       <TooltipProvider>
-        <LikertChart data={rawData} valueAccessor="score" levels={levels5} showLegend={false} />
+        <LikertChart
+          data={rawData}
+          valueAccessor="score"
+          levels={levels5}
+          showLegend={false}
+        />
       </TooltipProvider>
     )
 
@@ -451,7 +516,12 @@ describe("LikertChart", () => {
   it("returns null tooltip when tooltip={false}", () => {
     render(
       <TooltipProvider>
-        <LikertChart data={rawData} valueAccessor="score" levels={levels5} tooltip={false} />
+        <LikertChart
+          data={rawData}
+          valueAccessor="score"
+          levels={levels5}
+          tooltip={false}
+        />
       </TooltipProvider>
     )
 
@@ -463,7 +533,12 @@ describe("LikertChart", () => {
     const customTooltip = (_d: Datum) => <div>custom tooltip</div>
     render(
       <TooltipProvider>
-        <LikertChart data={rawData} valueAccessor="score" levels={levels5} tooltip={customTooltip} />
+        <LikertChart
+          data={rawData}
+          valueAccessor="score"
+          levels={levels5}
+          tooltip={customTooltip}
+        />
       </TooltipProvider>
     )
 
@@ -491,7 +566,12 @@ describe("LikertChart", () => {
     const annotations = [{ type: "y-threshold", value: 50 }]
     render(
       <TooltipProvider>
-        <LikertChart data={rawData} valueAccessor="score" levels={levels5} annotations={annotations} />
+        <LikertChart
+          data={rawData}
+          valueAccessor="score"
+          levels={levels5}
+          annotations={annotations}
+        />
       </TooltipProvider>
     )
 
@@ -501,7 +581,12 @@ describe("LikertChart", () => {
   it("spreads frameProps onto StreamOrdinalFrame", () => {
     render(
       <TooltipProvider>
-        <LikertChart data={rawData} valueAccessor="score" levels={levels5} frameProps={{ hoverAnnotation: true }} />
+        <LikertChart
+          data={rawData}
+          valueAccessor="score"
+          levels={levels5}
+          frameProps={{ hoverAnnotation: true }}
+        />
       </TooltipProvider>
     )
 
@@ -541,7 +626,12 @@ describe("LikertChart", () => {
   it("respects custom legendPosition", () => {
     render(
       <TooltipProvider>
-        <LikertChart data={rawData} valueAccessor="score" levels={levels5} legendPosition="right" />
+        <LikertChart
+          data={rawData}
+          valueAccessor="score"
+          levels={levels5}
+          legendPosition="right"
+        />
       </TooltipProvider>
     )
 
@@ -570,9 +660,10 @@ describe("LikertChart", () => {
       // frame would never receive the aggregated data.
       expect(lastOrdinalFrameProps).not.toBeNull()
       expect(lastOrdinalFrameProps.data?.length).toBeGreaterThan(0)
-      const hookErr = errSpy.mock.calls.some((c) =>
-        String(c[0]).includes("Rendered more hooks") ||
-        String(c[0]).includes("change in the order of Hooks")
+      const hookErr = errSpy.mock.calls.some(
+        (c) =>
+          String(c[0]).includes("Rendered more hooks") ||
+          String(c[0]).includes("change in the order of Hooks")
       )
       expect(hookErr).toBe(false)
     } finally {
@@ -588,9 +679,9 @@ describe("defaultDivergingScheme", () => {
     const palette = defaultDivergingScheme(5)
     // With n=5, halfSize=2 and only indexes 0,1 are sampled from the pos/neg
     // arrays — so `#0043ce` (posColors[2]) isn't reached at this cardinality.
-    expect(palette[0]).toBe("#da1e28")  // Carbon red
-    expect(palette[2]).toBe("#a8a8a8")  // Carbon gray (neutral)
-    expect(palette[4]).toBe("#4589ff")  // posColors[1]
+    expect(palette[0]).toBe("#da1e28") // Carbon red
+    expect(palette[2]).toBe("#a8a8a8") // Carbon gray (neutral)
+    expect(palette[4]).toBe("#4589ff") // posColors[1]
   })
 
   it("samples d3-scale-chromatic interpolator when a theme scheme name is passed", () => {

@@ -20,11 +20,10 @@ function loadDataAudit(): Promise<DataAuditModule> {
 /** Load the opt-in numeric evaluator only when a container asks for it. */
 export function useChartContainerDataAudit(
   chartConfig: AuditableChartConfig | undefined,
-  dataAudit: ChartContainerDataAudit | undefined,
+  dataAudit: ChartContainerDataAudit | undefined
 ): ChartNotification[] {
-  const [notifications, setNotifications] = React.useState<ChartNotification[]>(
-    EMPTY_NOTIFICATIONS,
-  )
+  const [notifications, setNotifications] =
+    React.useState<ChartNotification[]>(EMPTY_NOTIFICATIONS)
   const component = chartConfig?.component
   const props = chartConfig?.props
   const enabled = Boolean(dataAudit)
@@ -38,7 +37,7 @@ export function useChartContainerDataAudit(
     let current = true
     if (!enabled || !component || !props) {
       setNotifications((previous) =>
-        previous.length === 0 ? previous : EMPTY_NOTIFICATIONS,
+        previous.length === 0 ? previous : EMPTY_NOTIFICATIONS
       )
       return () => {
         current = false
@@ -51,8 +50,8 @@ export function useChartContainerDataAudit(
           setNotifications(
             buildChartDataAuditNotifications(
               { component, props },
-              { checkOutliers, errorsOnly, max },
-            ),
+              { checkOutliers, errorsOnly, max }
+            )
           )
         }
       })

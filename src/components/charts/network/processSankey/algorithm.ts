@@ -24,7 +24,7 @@ export type {
   ProcessSankeyRibbonLane,
   ProcessSankeyNodeSizing,
   ProcessSankeyOptions,
-  ProcessSankeyEdgeIndex,
+  ProcessSankeyEdgeIndex
 } from "./processSankeyTypes"
 
 export {
@@ -34,11 +34,11 @@ export {
   formatProcessSankeyIssue,
   resolveProcessSankeyValidationPolicy,
   applyProcessSankeyValidationPolicy,
-  PROCESS_SANKEY_VALIDATION_POLICY,
+  PROCESS_SANKEY_VALIDATION_POLICY
 } from "./validation"
 export type {
   ProcessSankeyUsageMode,
-  ProcessSankeyValidationPolicy,
+  ProcessSankeyValidationPolicy
 } from "./validation"
 
 export {
@@ -48,7 +48,7 @@ export {
   assignSameSlotHandoffSides,
   collectEndpointPositions,
   hasResolvableAttachmentTies,
-  rebalanceOutgoingSides,
+  rebalanceOutgoingSides
 } from "./massSimulation"
 export type { ProcessSankeyEndpointPositions } from "./massSimulation"
 
@@ -57,11 +57,14 @@ export {
   clampSamples,
   attachmentYRange,
   buildBandPath,
-  buildBandCutoutsForNode,
+  buildBandCutoutsForNode
 } from "./bandPaths"
 export type { BandGradientStub } from "./bandPaths"
 
-export { computeLaneLayout, computeProcessSankeyLayout } from "./layoutOrchestrator"
+export {
+  computeLaneLayout,
+  computeProcessSankeyLayout
+} from "./layoutOrchestrator"
 
 export { countCrossings, totalEdgeLength } from "./ordering"
 
@@ -69,7 +72,7 @@ export {
   diagnoseProcessSankeyLayout,
   diagnoseProcessSankeyProps,
   explainProcessSankeyLayout,
-  PROCESS_SANKEY_QUALITY_THRESHOLDS,
+  PROCESS_SANKEY_QUALITY_THRESHOLDS
 } from "./layoutQualityProduct"
 
 export { inventoryAtTime } from "./inventoryAtTime"

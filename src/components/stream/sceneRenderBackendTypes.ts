@@ -31,4 +31,7 @@ export type SceneRenderDatum<Node> = Node extends { datum?: infer NodeDatum }
 export type SceneRenderMode<Node = unknown> =
   | "sketchy"
   | SceneRenderBackend<Node>
-  | ((datum: SceneRenderDatum<Node>, node: Node) => "sketchy" | SceneRenderBackend<Node> | undefined)
+  | ((
+      datum: SceneRenderDatum<Node>,
+      node: Node
+    ) => "sketchy" | SceneRenderBackend<Node> | undefined)

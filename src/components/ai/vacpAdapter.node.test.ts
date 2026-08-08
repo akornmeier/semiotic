@@ -3,7 +3,7 @@
 import { describe, expect, it } from "vitest"
 import {
   createSemioticVACPBridge,
-  installSemioticVACPBridge,
+  installSemioticVACPBridge
 } from "./vacpAdapter"
 
 describe("VACP server installation boundary", () => {
@@ -12,7 +12,7 @@ describe("VACP server installation boundary", () => {
     const previous = processGlobal.__vacp
     const bridge = createSemioticVACPBridge({
       appId: "server",
-      charts: [],
+      charts: []
     })
 
     const installation = installSemioticVACPBridge(bridge)
@@ -20,7 +20,7 @@ describe("VACP server installation boundary", () => {
     expect(installation).toMatchObject({
       installed: false,
       globalKey: "__vacp",
-      reason: expect.stringContaining("without a browser window"),
+      reason: expect.stringContaining("without a browser window")
     })
     expect(processGlobal.__vacp).toBe(previous)
     expect(installation.cleanup()).toBe(false)

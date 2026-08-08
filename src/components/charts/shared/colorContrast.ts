@@ -3,14 +3,17 @@
 function luminance(hex: string): number | null {
   let h = hex.replace(/^#/, "")
   if (/^[a-f\d]{3}$/i.test(h)) {
-    h = h.split("").map((c) => c + c).join("")
+    h = h
+      .split("")
+      .map((c) => c + c)
+      .join("")
   }
   const m = h.match(/^([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i)
   if (!m) return null
   const [r, g, b] = [
     parseInt(m[1], 16) / 255,
     parseInt(m[2], 16) / 255,
-    parseInt(m[3], 16) / 255,
+    parseInt(m[3], 16) / 255
   ]
   const toLinear = (c: number) =>
     c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4)

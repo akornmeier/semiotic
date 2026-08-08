@@ -16,13 +16,7 @@ const frameProps: StreamGeoFrameProps = {
   accessibleTable: false,
   title: "Geo chrome",
   foregroundGraphics: (
-    <rect
-      data-geo-foreground="yes"
-      x={4}
-      y={5}
-      width={6}
-      height={7}
-    />
+    <rect data-geo-foreground="yes" x={4} y={5} width={6} height={7} />
   ),
   legend: {
     legendGroups: [
@@ -80,9 +74,7 @@ describe("StreamGeoFrame GeoSVGOverlay integration", () => {
 
     expect(html).not.toContain("<canvas")
     expect(html).toContain("<title>Geo chrome</title>")
-    expect(html).toContain(
-      "<desc>Geo chrome (XY data visualization)</desc>"
-    )
+    expect(html).toContain("<desc>Geo chrome (XY data visualization)</desc>")
     expect(html).toContain("Alpha")
     expect(html).toContain("Geo point annotation")
     expect(html).toContain('data-geo-foreground="yes"')
@@ -90,9 +82,7 @@ describe("StreamGeoFrame GeoSVGOverlay integration", () => {
   })
 
   it("preserves Geo chrome after the client canvas takeover", () => {
-    const { container, getByRole } = render(
-      <StreamGeoFrame {...frameProps} />
-    )
+    const { container, getByRole } = render(<StreamGeoFrame {...frameProps} />)
 
     expect(getByRole("group", { name: "Geo chrome" })).toHaveAttribute(
       "tabindex",

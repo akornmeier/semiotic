@@ -11,9 +11,16 @@ let lastOrdinalFrameProps = {} as CapturedOrdinalFrameProps
 vi.mock("../../stream/StreamOrdinalFrame", () => {
   return {
     __esModule: true,
-    default: React.forwardRef<Partial<StreamOrdinalFrameHandle>, CapturedOrdinalFrameProps>((props, _ref) => {
+    default: React.forwardRef<
+      Partial<StreamOrdinalFrameHandle>,
+      CapturedOrdinalFrameProps
+    >((props, _ref) => {
       lastOrdinalFrameProps = props
-      return <div className="stream-ordinal-frame"><svg /></div>
+      return (
+        <div className="stream-ordinal-frame">
+          <svg />
+        </div>
+      )
     })
   }
 })
@@ -140,7 +147,10 @@ describe("SwarmPlot", () => {
         </TooltipProvider>
       )
       expect(typeof lastOrdinalFrameProps.pieceStyle).toBe("function")
-      const style = lastOrdinalFrameProps.pieceStyle({ category: "Group A", value: 10 })
+      const style = lastOrdinalFrameProps.pieceStyle({
+        category: "Group A",
+        value: 10
+      })
       expect(style.r).toBe(6)
     })
 
@@ -150,7 +160,10 @@ describe("SwarmPlot", () => {
           <SwarmPlot data={sampleData} />
         </TooltipProvider>
       )
-      const style = lastOrdinalFrameProps.pieceStyle({ category: "Group A", value: 10 })
+      const style = lastOrdinalFrameProps.pieceStyle({
+        category: "Group A",
+        value: 10
+      })
       expect(style.r).toBe(4)
     })
 
@@ -160,7 +173,10 @@ describe("SwarmPlot", () => {
           <SwarmPlot data={sampleData} pointOpacity={0.5} />
         </TooltipProvider>
       )
-      const style = lastOrdinalFrameProps.pieceStyle({ category: "Group A", value: 10 })
+      const style = lastOrdinalFrameProps.pieceStyle({
+        category: "Group A",
+        value: 10
+      })
       expect(style.fillOpacity).toBe(0.5)
     })
 
@@ -170,7 +186,10 @@ describe("SwarmPlot", () => {
           <SwarmPlot data={sampleData} />
         </TooltipProvider>
       )
-      const style = lastOrdinalFrameProps.pieceStyle({ category: "Group A", value: 10 })
+      const style = lastOrdinalFrameProps.pieceStyle({
+        category: "Group A",
+        value: 10
+      })
       expect(style.fillOpacity).toBe(0.7)
     })
 
@@ -181,7 +200,11 @@ describe("SwarmPlot", () => {
       ]
       render(
         <TooltipProvider>
-          <SwarmPlot data={customData} categoryAccessor="name" valueAccessor="amount" />
+          <SwarmPlot
+            data={customData}
+            categoryAccessor="name"
+            valueAccessor="amount"
+          />
         </TooltipProvider>
       )
       expect(lastOrdinalFrameProps.oAccessor).toBe("name")
@@ -215,7 +238,7 @@ describe("SwarmPlot", () => {
       expect(lastOrdinalFrameProps.barPadding).toBe(30)
     })
 
-    it("forwards axisExtent=\"exact\" to the ordinal frame", () => {
+    it('forwards axisExtent="exact" to the ordinal frame', () => {
       // SwarmPlot uses buildBaseMetadataProps; verify the helper carries
       // axisExtent through to StreamOrdinalFrame for the r (value) axis.
       render(
@@ -250,15 +273,20 @@ describe("SwarmPlot", () => {
       )
       rerender(
         <TooltipProvider>
-          <SwarmPlot data={sampleData} categoryAccessor="category" valueAccessor="value" />
+          <SwarmPlot
+            data={sampleData}
+            categoryAccessor="category"
+            valueAccessor="value"
+          />
         </TooltipProvider>
       )
       // The frame must actually render with the data — if a hooks-count error
       // fired, the chart's error boundary would swallow the render.
       expect(lastOrdinalFrameProps.data).toEqual(sampleData)
-      const hookErr = errSpy.mock.calls.some((c) =>
-        String(c[0]).includes("Rendered more hooks") ||
-        String(c[0]).includes("change in the order of Hooks")
+      const hookErr = errSpy.mock.calls.some(
+        (c) =>
+          String(c[0]).includes("Rendered more hooks") ||
+          String(c[0]).includes("change in the order of Hooks")
       )
       expect(hookErr).toBe(false)
     } finally {

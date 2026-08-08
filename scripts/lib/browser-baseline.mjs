@@ -95,11 +95,16 @@ function assertFreshMappedOutput(repoRoot, outputPath) {
       .filter(existsSync)
   } else {
     // Worker bundles intentionally omit source maps to avoid publishing a
-    // second large artifact. The non-minified local dist build preserves tsup
-    // module banners, which give us the same exact dependency list for the
-    // read-only baseline freshness check.
+    // second large artifact. The non-minified local dist build preserves
+    // tsdown module banners, which give us the same exact dependency list for
+    // the read-only baseline freshness check.
+    //
+    // tsdown labels each module `//#region src/...` where tsup emitted a bare
+    // `// src/...`, so this pattern tracks the current bundler's form. A dist/
+    // built before the tsdown migration yields no matches and falls through to
+    // the "run npm run dist" error below.
     const source = readFileSync(outputPath, "utf8")
-    mappedInputs = [...source.matchAll(/^\/\/ (src\/[^\s]+)$/gm)]
+    mappedInputs = [...source.matchAll(/^\/\/#region (src\/[^\s]+)$/gm)]
       .map((match) => resolve(repoRoot, match[1]))
       .filter(existsSync)
     if (mappedInputs.length === 0) {
@@ -129,7 +134,8 @@ function assertFreshMappedOutput(repoRoot, outputPath) {
 }
 
 function sourceMapSources(sourceMapPath) {
-  // tsup emits sourcesContent after the compact sources array. Parsing the
+  // tsdown emits sourcesContent after the compact sources array, same as tsup
+  // did — re-verified against tsdown output during the migration. Parsing the
   // entire map needlessly retains every bundled source just before Chromium is
   // launched, so parse only the small source-path JSON fragment instead.
   const text = readFileSync(sourceMapPath, "utf8")

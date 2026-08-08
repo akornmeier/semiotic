@@ -118,7 +118,9 @@ describe("numberFormat — d3-format subset", () => {
       // back to `String(value)`. Earlier shim revisions silently
       // returned an Intl.NumberFormat formatter, which suppressed
       // the error AND made output runtime-locale dependent.
-      expect(() => format("not-a-spec")).toThrow(/Unsupported number format spec/)
+      expect(() => format("not-a-spec")).toThrow(
+        /Unsupported number format spec/
+      )
     })
 
     it("throws on unsupported types like `,.2x`", () => {

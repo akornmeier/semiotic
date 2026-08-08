@@ -10,12 +10,12 @@ vi.mock("../../stream/StreamXYFrame", () => ({
   default: React.forwardRef((props: StreamXYFrameProps, _ref) => {
     capturedFrames.push(props)
     return <div data-testid="stream-xy-frame" />
-  }),
+  })
 }))
 
 const data = [
   { a: 1, b: 2, label: "First" },
-  { a: 4, b: 5, label: "Second" },
+  { a: 4, b: 5, label: "Second" }
 ]
 
 function hoverFirstCell() {
@@ -26,7 +26,7 @@ function hoverFirstCell() {
       __semioticHoverData: true,
       data: indexed,
       x: 12,
-      y: 18,
+      y: 18
     })
   })
 }
@@ -37,13 +37,17 @@ describe("ScatterplotMatrix tooltips", () => {
   })
 
   it("renders the matrix default tooltip at the grid level", () => {
-    render(<ScatterplotMatrix data={data} fields={["a", "b"]} idAccessor="label" />)
+    render(
+      <ScatterplotMatrix data={data} fields={["a", "b"]} idAccessor="label" />
+    )
     hoverFirstCell()
 
     expect(screen.getByText("First")).toBeInTheDocument()
     expect(screen.getByText(/b: 2\.0/)).toBeInTheDocument()
     expect(screen.getByText(/a: 1\.0/)).toBeInTheDocument()
-    const root = document.querySelector(".scatterplot-matrix-tooltip") as HTMLElement
+    const root = document.querySelector(
+      ".scatterplot-matrix-tooltip"
+    ) as HTMLElement
     expect(Number.parseFloat(root.style.left)).toBeGreaterThanOrEqual(0)
     expect(Number.parseFloat(root.style.top)).toBeGreaterThanOrEqual(0)
   })
@@ -52,7 +56,9 @@ describe("ScatterplotMatrix tooltips", () => {
     const tooltip = vi.fn((datum: Record<string, unknown>) => (
       <div>custom {String(datum.label)}</div>
     ))
-    render(<ScatterplotMatrix data={data} fields={["a", "b"]} tooltip={tooltip} />)
+    render(
+      <ScatterplotMatrix data={data} fields={["a", "b"]} tooltip={tooltip} />
+    )
     hoverFirstCell()
 
     expect(screen.getByText("custom First")).toBeInTheDocument()
@@ -61,7 +67,9 @@ describe("ScatterplotMatrix tooltips", () => {
   })
 
   it("honors tooltip={false}", () => {
-    render(<ScatterplotMatrix data={data} fields={["a", "b"]} tooltip={false} />)
+    render(
+      <ScatterplotMatrix data={data} fields={["a", "b"]} tooltip={false} />
+    )
     hoverFirstCell()
     expect(document.querySelector(".scatterplot-matrix-tooltip")).toBeNull()
   })

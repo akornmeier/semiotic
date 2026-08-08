@@ -23,7 +23,16 @@ export function computeWaterfallExtent(
   return [min, max]
 }
 
-export const waterfallRenderer: RendererFn = (ctx, data, scales, layout, style, accessors, annotations, options) => {
+export const waterfallRenderer: RendererFn = (
+  ctx,
+  data,
+  scales,
+  layout,
+  style,
+  accessors,
+  annotations,
+  options
+) => {
   const { time: timeScale, value: valueScale } = scales
   const { timeAxis, width, height } = layout
   const { time: getTime, value: getValue } = accessors

@@ -1,10 +1,24 @@
 import * as React from "react"
 import type { ReactNode } from "react"
 import type { NetworkCustomLayout } from "../stream/networkCustomLayout"
-import type { NetworkSceneNode, NetworkSymbolNode } from "../stream/networkTypes"
+import type {
+  NetworkSceneNode,
+  NetworkSymbolNode
+} from "../stream/networkTypes"
 import type { NetworkSymbolName } from "../stream/symbolPath"
-import { SYMBOL_SEQUENCE, symbolExtent, symbolPathString } from "../stream/symbolPath"
-import { makeShade, readField, groupBy, dimFor, signatureKey, LayoutCache } from "./recipeUtils"
+import {
+  SYMBOL_SEQUENCE,
+  symbolExtent,
+  symbolPathString
+} from "../stream/symbolPath"
+import {
+  makeShade,
+  readField,
+  groupBy,
+  dimFor,
+  signatureKey,
+  LayoutCache
+} from "./recipeUtils"
 import { roundedEnclosure, bandLabel, markCallout } from "./recipeChrome"
 import type { MarkCalloutProps } from "./recipeChrome"
 import type { Datum } from "../charts/shared/datumTypes"
@@ -132,7 +146,10 @@ export interface PackedClusterMatrixConfig {
   /** Dim every glyph that doesn't match the highlight. A single `{field,value}`
    *  or an array (AND — a glyph must match all to stay lit, e.g. a region×orbit
    *  cell). Drives legend / nav-tree highlighting. */
-  highlight?: { field: string; value: string } | { field: string; value: string }[] | null
+  highlight?:
+    | { field: string; value: string }
+    | { field: string; value: string }[]
+    | null
   /** Opacity for dimmed glyphs. @default 0.16 */
   dimOpacity?: number
 
@@ -212,7 +229,7 @@ function clamp(v: number, lo: number, hi: number): number {
 
 /** Small deterministic PRNG so the force packing is stable across renders. */
 function lcg(seed: number): () => number {
-  let s = (seed >>> 0) || 1
+  let s = seed >>> 0 || 1
   return () => {
     s = (Math.imul(s, 1664525) + 1013904223) >>> 0
     return s / 4294967296
@@ -251,7 +268,9 @@ function lcg(seed: number): () => number {
  * />
  * ```
  */
-export const packedClusterMatrix: NetworkCustomLayout<PackedClusterMatrixConfig> = (ctx) => {
+export const packedClusterMatrix: NetworkCustomLayout<
+  PackedClusterMatrixConfig
+> = (ctx) => {
   const cfg = ctx.config || {}
   const plot = ctx.dimensions.plot
 
@@ -279,12 +298,12 @@ export const packedClusterMatrix: NetworkCustomLayout<PackedClusterMatrixConfig>
   const showEnclosures = cfg.showEnclosures !== false
   const showColumnHeaders = cfg.showColumnHeaders !== false
   const showRowLabels = cfg.showRowLabels !== false
-  const headerH = showColumnHeaders ? cfg.headerHeight ?? 26 : 0
-  const labelW = showRowLabels ? cfg.labelWidth ?? 66 : 0
+  const headerH = showColumnHeaders ? (cfg.headerHeight ?? 26) : 0
+  const labelW = showRowLabels ? (cfg.labelWidth ?? 66) : 0
   // Reserve a bottom margin for callout labels so they sit BELOW the data area
   // rather than overlapping the marks.
   const hasCallouts = !!(cfg.callouts && cfg.callouts.length > 0)
-  const footerH = hasCallouts ? cfg.footerHeight ?? 30 : 0
+  const footerH = hasCallouts ? (cfg.footerHeight ?? 30) : 0
 
   const innerX = plot.x + labelW
   const innerY = plot.y + headerH
@@ -302,14 +321,16 @@ export const packedClusterMatrix: NetworkCustomLayout<PackedClusterMatrixConfig>
       sizeVal: sizeAcc ? Number(readField(node, sizeAcc, 1)) : 1,
       colorKey: colorAcc ? String(readField(node, colorAcc, "")) : "",
       symVal: symbolAcc ? String(readField(node, symbolAcc, "")) : "",
-      shadeVal: shadeAcc ? toNumberOrDate(readField(node, shadeAcc, null)) : NaN,
+      shadeVal: shadeAcc
+        ? toNumberOrDate(readField(node, shadeAcc, null))
+        : NaN,
       marker: markerAcc ? Boolean(readField(node, markerAcc, false)) : false,
       iconVal: iconAcc ? String(readField(node, iconAcc, "")) : "",
       datum,
       size: 0, // filled below once the size scale is known
       packR: 0,
       baseShape: "circle",
-      iconShape: null,
+      iconShape: null
     })
   }
 
@@ -360,7 +381,8 @@ export const packedClusterMatrix: NetworkCustomLayout<PackedClusterMatrixConfig>
   const fillFor = (colorKey: string, t: number): string => {
     let f = shaders.get(colorKey)
     if (!f) {
-      const base = (colorMap && colorMap[colorKey]) || ctx.resolveColor(colorKey)
+      const base =
+        (colorMap && colorMap[colorKey]) || ctx.resolveColor(colorKey)
       f = makeShade(base, shadeStrength)
       shaders.set(colorKey, f)
     }
@@ -390,7 +412,8 @@ export const packedClusterMatrix: NetworkCustomLayout<PackedClusterMatrixConfig>
   const iconFor = (val: string): NetworkSymbolName | null =>
     iconAcc && iconMap && iconMap[val] ? iconMap[val] : null
   // The base shape: a circle in icon mode, otherwise the symbol encoding.
-  const baseShapeFor = (m: RawMark): NetworkSymbolName => (iconAcc ? "circle" : symbolFor(m.symVal))
+  const baseShapeFor = (m: RawMark): NetworkSymbolName =>
+    iconAcc ? "circle" : symbolFor(m.symVal)
 
   // Per-mark draw area + collision radius. `packR` is the glyph's true
   // circumradius (a triangle/star reaches past a circle of the same area), so
@@ -418,7 +441,8 @@ export const packedClusterMatrix: NetworkCustomLayout<PackedClusterMatrixConfig>
   const areaCap = maxAreaFraction * innerW * innerH
   // Scale by the glyphs' true extent (a star/chevron reaches past its circle
   // radius) so the packable area — not just the nominal circle area — fits.
-  const areaScale = totalExtentArea > areaCap ? Math.sqrt(areaCap / totalExtentArea) : 1
+  const areaScale =
+    totalExtentArea > areaCap ? Math.sqrt(areaCap / totalExtentArea) : 1
   for (let i = 0; i < raw.length; i++) {
     const m = raw[i]
     const rv = baseR[i] * areaScale
@@ -435,10 +459,14 @@ export const packedClusterMatrix: NetworkCustomLayout<PackedClusterMatrixConfig>
   }
   const columnOrder =
     cfg.columnOrder?.filter((c) => colCounts.has(c)) ??
-    [...colCounts.keys()].sort((a, b) => (colCounts.get(b) ?? 0) - (colCounts.get(a) ?? 0))
+    [...colCounts.keys()].sort(
+      (a, b) => (colCounts.get(b) ?? 0) - (colCounts.get(a) ?? 0)
+    )
   const rowOrder =
     cfg.rowOrder?.filter((r) => rowCounts.has(r)) ??
-    [...rowCounts.keys()].sort((a, b) => (rowCounts.get(b) ?? 0) - (rowCounts.get(a) ?? 0))
+    [...rowCounts.keys()].sort(
+      (a, b) => (rowCounts.get(b) ?? 0) - (rowCounts.get(a) ?? 0)
+    )
 
   // ── Geometry (cached) ───────────────────────────────────────────────────────
   // Sign by layout-affecting inputs only (plus a per-mark fingerprint) — never by
@@ -466,7 +494,7 @@ export const packedClusterMatrix: NetworkCustomLayout<PackedClusterMatrixConfig>
     columnOrder.join(","),
     rowOrder.join(","),
     raw.length,
-    fingerprint(raw),
+    fingerprint(raw)
   ])
 
   const geom = GEOM_CACHE.getOrCompute(sig, () =>
@@ -483,7 +511,7 @@ export const packedClusterMatrix: NetworkCustomLayout<PackedClusterMatrixConfig>
       columnGap,
       rowGap,
       packPadding,
-      iterations,
+      iterations
     })
   )
 
@@ -506,12 +534,22 @@ export const packedClusterMatrix: NetworkCustomLayout<PackedClusterMatrixConfig>
   // Decorators (center dots, inner icons) are drawn in the overlay so they don't
   // become separate hit/keyboard-nav targets layered over their own base glyph.
   const markerDots: { x: number; y: number; r: number }[] = []
-  const iconMarks: { x: number; y: number; size: number; shape: NetworkSymbolName; opacity: number }[] = []
+  const iconMarks: {
+    x: number
+    y: number
+    size: number
+    shape: NetworkSymbolName
+    opacity: number
+  }[] = []
   for (const m of raw) {
     const g = geom.positions.get(m.id)
     if (!g) continue
 
-    const opacity = dimFor(m.datum, { highlight, predicate: selPredicate, dimOpacity })
+    const opacity = dimFor(m.datum, {
+      highlight,
+      predicate: selPredicate,
+      dimOpacity
+    })
 
     // Base (filled) mark — the hit-testable, keyboard-navigable unit.
     const symbol: NetworkSymbolNode = {
@@ -523,11 +561,13 @@ export const packedClusterMatrix: NetworkCustomLayout<PackedClusterMatrixConfig>
       style: {
         fill: fillFor(m.colorKey, shadeT(m.shadeVal)),
         opacity,
-        ...(markStroke ? { stroke: markStroke, strokeWidth: markStrokeWidth } : {}),
+        ...(markStroke
+          ? { stroke: markStroke, strokeWidth: markStrokeWidth }
+          : {})
       },
       datum: m.datum,
       id: m.id,
-      label: String(m.id),
+      label: String(m.id)
     }
     sceneNodes.push(symbol)
 
@@ -538,11 +578,24 @@ export const packedClusterMatrix: NetworkCustomLayout<PackedClusterMatrixConfig>
       // area-radius), so it fits inside the base circle instead of overflowing.
       // Extent ∝ √size, so back-solve from a reference size.
       const e0 = symbolExtent(m.iconShape, 100)
-      const iconSize = e0 > 0 ? 100 * (targetExtent / e0) * (targetExtent / e0) : Math.PI * targetExtent * targetExtent
-      iconMarks.push({ x: g.px, y: g.py, size: iconSize, shape: m.iconShape, opacity })
+      const iconSize =
+        e0 > 0
+          ? 100 * (targetExtent / e0) * (targetExtent / e0)
+          : Math.PI * targetExtent * targetExtent
+      iconMarks.push({
+        x: g.px,
+        y: g.py,
+        size: iconSize,
+        shape: m.iconShape,
+        opacity
+      })
     }
     if (m.marker && opacity > dimOpacity + 0.001) {
-      markerDots.push({ x: g.px, y: g.py, r: Math.max(1, Math.sqrt(m.size / Math.PI) * 0.4) })
+      markerDots.push({
+        x: g.px,
+        y: g.py,
+        r: Math.max(1, Math.sqrt(m.size / Math.PI) * 0.4)
+      })
     }
   }
 
@@ -553,16 +606,34 @@ export const packedClusterMatrix: NetworkCustomLayout<PackedClusterMatrixConfig>
     const footerY = plot.y + plot.height - (footerH > 0 ? footerH * 0.45 : 9)
     // Resolve each callout to its mark; split into explicitly-placed vs auto
     // (auto ones get evenly distributed across the bottom so labels don't pile up).
-    const resolved: { c: NonNullable<typeof cfg.callouts>[number]; ci: number; px: number; py: number; markR: number }[] = []
+    const resolved: {
+      c: NonNullable<typeof cfg.callouts>[number]
+      ci: number
+      px: number
+      py: number
+      markR: number
+    }[] = []
     for (let ci = 0; ci < cfg.callouts.length; ci++) {
       const c = cfg.callouts[ci]
-      const hit = raw.find((m) => String((m.datum as Record<string, unknown>)[c.field]) === String(c.value))
+      const hit = raw.find(
+        (m) =>
+          String((m.datum as Record<string, unknown>)[c.field]) ===
+          String(c.value)
+      )
       if (!hit) continue
       const g = geom.positions.get(hit.id)
       if (!g) continue
-      resolved.push({ c, ci, px: g.px, py: g.py, markR: Math.sqrt(hit.size / Math.PI) })
+      resolved.push({
+        c,
+        ci,
+        px: g.px,
+        py: g.py,
+        markR: Math.sqrt(hit.size / Math.PI)
+      })
     }
-    const auto = resolved.filter((r) => r.c.at == null).sort((a, b) => a.px - b.px)
+    const auto = resolved
+      .filter((r) => r.c.at == null)
+      .sort((a, b) => a.px - b.px)
     const autoSlot = new Map<number, number>()
     auto.forEach((r, k) => {
       // Evenly spaced label x across the plot, ordered by mark x to limit crossings.
@@ -572,7 +643,8 @@ export const packedClusterMatrix: NetworkCustomLayout<PackedClusterMatrixConfig>
       const c = r.c
       let labelX = autoSlot.get(r.ci) ?? r.px
       let labelY = footerY
-      const connector = c.connector ?? (autoSlot.has(r.ci) ? "elbow" : "straight")
+      const connector =
+        c.connector ?? (autoSlot.has(r.ci) ? "elbow" : "straight")
       if (typeof c.at === "object" && c.at) {
         labelX = c.at.x
         labelY = c.at.y
@@ -593,7 +665,7 @@ export const packedClusterMatrix: NetworkCustomLayout<PackedClusterMatrixConfig>
         fontSize: 11,
         labelAnchor: "middle",
         // Text sits above the anchor point so a bottom-edge label stays in bounds.
-        labelBaseline: "auto",
+        labelBaseline: "auto"
       })
     }
   }
@@ -621,7 +693,7 @@ export const packedClusterMatrix: NetworkCustomLayout<PackedClusterMatrixConfig>
     headerY: plot.y + headerH * 0.62,
     labelX: plot.x + labelW - 10,
     columnLabel: cfg.columnLabel,
-    rowLabel: cfg.rowLabel,
+    rowLabel: cfg.rowLabel
   })
 
   return { sceneNodes, overlays }
@@ -665,7 +737,9 @@ function buildGeometry(raw: RawMark[], o: BuildOpts): Geom {
   const colWeights = cols.map((c) => Math.pow(byCol.get(c)!.length, e))
   const colWeightSum = colWeights.reduce((s, w) => s + w, 0) || 1
   const colW = (ci: number) =>
-    o.cellSizing === "uniform" ? usableW / cols.length : (colWeights[ci] / colWeightSum) * usableW
+    o.cellSizing === "uniform"
+      ? usableW / cols.length
+      : (colWeights[ci] / colWeightSum) * usableW
 
   const positions = new Map<string, { px: number; py: number }>()
   const colBands: { col: string; x: number; w: number }[] = []
@@ -677,7 +751,10 @@ function buildGeometry(raw: RawMark[], o: BuildOpts): Geom {
 
   let seed = 1
   // Track each row's mark-bbox so we can draw enclosures and align labels.
-  const rowBBox = new Map<string, { minX: number; minY: number; maxX: number; maxY: number }>()
+  const rowBBox = new Map<
+    string,
+    { minX: number; minY: number; maxX: number; maxY: number }
+  >()
   const cellBBoxes: EnclosureRect[] = []
   const grow = (row: string, x: number, y: number, r: number) => {
     let b = rowBBox.get(row)
@@ -691,9 +768,25 @@ function buildGeometry(raw: RawMark[], o: BuildOpts): Geom {
     if (y + r > b.maxY) b.maxY = y + r
   }
 
-  const packInto = (marks: RawMark[], x: number, y: number, w: number, h: number, row: string): EnclosureRect | null => {
+  const packInto = (
+    marks: RawMark[],
+    x: number,
+    y: number,
+    w: number,
+    h: number,
+    row: string
+  ): EnclosureRect | null => {
     const packMarks = marks.map((m) => ({ id: m.id, r: m.packR }))
-    const pos = packCell(packMarks, x, y, w, h, o.packPadding, o.iterations, seed++)
+    const pos = packCell(
+      packMarks,
+      x,
+      y,
+      w,
+      h,
+      o.packPadding,
+      o.iterations,
+      seed++
+    )
     let minX = Infinity
     let minY = Infinity
     let maxX = -Infinity
@@ -708,7 +801,12 @@ function buildGeometry(raw: RawMark[], o: BuildOpts): Geom {
       if (p.py + pm.r > maxY) maxY = p.py + pm.r
     }
     if (!Number.isFinite(minX)) return null
-    return { x: minX - ENCLOSURE_PAD, y: minY - ENCLOSURE_PAD, w: maxX - minX + ENCLOSURE_PAD * 2, h: maxY - minY + ENCLOSURE_PAD * 2 }
+    return {
+      x: minX - ENCLOSURE_PAD,
+      y: minY - ENCLOSURE_PAD,
+      w: maxX - minX + ENCLOSURE_PAD * 2,
+      h: maxY - minY + ENCLOSURE_PAD * 2
+    }
   }
 
   if (o.rowMode === "banded") {
@@ -726,7 +824,10 @@ function buildGeometry(raw: RawMark[], o: BuildOpts): Geom {
     const bandY = new Map<string, { y: number; h: number }>()
     let yCursor = o.innerY + o.innerH // bottom → top
     for (let ri = 0; ri < rows.length; ri++) {
-      const bandH = o.cellSizing === "uniform" ? usableH / rows.length : (rowWeights[ri] / rowWeightSum) * usableH
+      const bandH =
+        o.cellSizing === "uniform"
+          ? usableH / rows.length
+          : (rowWeights[ri] / rowWeightSum) * usableH
       const y = yCursor - bandH
       bandY.set(rows[ri], { y, h: bandH })
       yCursor = y - o.rowGap
@@ -749,7 +850,12 @@ function buildGeometry(raw: RawMark[], o: BuildOpts): Geom {
       rowLabelY.set(row, band.y + band.h / 2)
       const b = rowBBox.get(row)
       if (b && Number.isFinite(b.minX)) {
-        enclosures.push({ x: b.minX - ENCLOSURE_PAD, y: b.minY - ENCLOSURE_PAD, w: b.maxX - b.minX + ENCLOSURE_PAD * 2, h: b.maxY - b.minY + ENCLOSURE_PAD * 2 })
+        enclosures.push({
+          x: b.minX - ENCLOSURE_PAD,
+          y: b.minY - ENCLOSURE_PAD,
+          w: b.maxX - b.minX + ENCLOSURE_PAD * 2,
+          h: b.maxY - b.minY + ENCLOSURE_PAD * 2
+        })
       }
     }
     return { positions, enclosures, colBands, rowLabelY }
@@ -768,9 +874,18 @@ function buildGeometry(raw: RawMark[], o: BuildOpts): Geom {
     let yCursor = o.innerY + o.innerH
     rowsHere.forEach((row, ri) => {
       const cellH =
-        o.cellSizing === "uniform" ? usableColH / rowsHere.length : (rowWeights[ri] / rowWeightSum) * usableColH
+        o.cellSizing === "uniform"
+          ? usableColH / rowsHere.length
+          : (rowWeights[ri] / rowWeightSum) * usableColH
       const cellY = yCursor - cellH
-      const box = packInto(byRow.get(row)!, colBands[ci].x, cellY, colBands[ci].w, cellH, row)
+      const box = packInto(
+        byRow.get(row)!,
+        colBands[ci].x,
+        cellY,
+        colBands[ci].w,
+        cellH,
+        row
+      )
       if (box) {
         cellBBoxes.push(box)
         const acc = rowYAccum.get(row) ?? { sum: 0, n: 0 }
@@ -846,11 +961,15 @@ function packCell(
   const cellSz = Math.max(1, maxR * 2)
   const buckets = new Map<number, number[]>()
   const cwid = Math.max(1, Math.ceil(w / cellSz) + 3)
-  const bucketKey = (gx: number, gy: number): number => (gy + 1) * cwid + (gx + 1)
+  const bucketKey = (gx: number, gy: number): number =>
+    (gy + 1) * cwid + (gx + 1)
   for (let pass = 0; pass < passes; pass++) {
     buckets.clear()
     for (let i = 0; i < n; i++) {
-      const k = bucketKey(Math.floor((px[i] - x) / cellSz), Math.floor((py[i] - y) / cellSz))
+      const k = bucketKey(
+        Math.floor((px[i] - x) / cellSz),
+        Math.floor((py[i] - y) / cellSz)
+      )
       const arr = buckets.get(k)
       if (arr) arr.push(i)
       else buckets.set(k, [i])
@@ -929,7 +1048,13 @@ interface ChromeOpts {
   plot: { x: number; y: number; width: number; height: number }
   markerDots: { x: number; y: number; r: number }[]
   markerColor: string
-  iconMarks: { x: number; y: number; size: number; shape: NetworkSymbolName; opacity: number }[]
+  iconMarks: {
+    x: number
+    y: number
+    size: number
+    shape: NetworkSymbolName
+    opacity: number
+  }[]
   iconColor: string
   iconStrokeWidth: number
   callouts: MarkCalloutProps[]
@@ -954,7 +1079,10 @@ function renderChrome(geom: Geom, c: ChromeOpts): ReactNode {
   const colLabel = c.columnLabel ?? ((s: string) => s)
   const rowLabel = c.rowLabel ?? ((s: string) => s)
   return (
-    <g className="packed-cluster-matrix-chrome" style={{ pointerEvents: "none" }}>
+    <g
+      className="packed-cluster-matrix-chrome"
+      style={{ pointerEvents: "none" }}
+    >
       {/* Group enclosures (per-cell in stacked, per-band in banded). */}
       {c.showEnclosures &&
         geom.enclosures.map((b, i) =>
@@ -967,7 +1095,7 @@ function renderChrome(geom: Geom, c: ChromeOpts): ReactNode {
             radius: c.enclosureRadius,
             stroke: c.enclosureColor,
             strokeWidth: c.enclosureWidth,
-            opacity: c.enclosureOpacity,
+            opacity: c.enclosureOpacity
           })
         )}
 
@@ -992,7 +1120,13 @@ function renderChrome(geom: Geom, c: ChromeOpts): ReactNode {
       {c.markerDots.length > 0 && (
         <g className="packed-cluster-matrix-markers">
           {c.markerDots.map((d, i) => (
-            <circle key={`mk-${i}`} cx={d.x} cy={d.y} r={d.r} fill={c.markerColor} />
+            <circle
+              key={`mk-${i}`}
+              cx={d.x}
+              cy={d.y}
+              r={d.r}
+              fill={c.markerColor}
+            />
           ))}
         </g>
       )}
@@ -1007,7 +1141,7 @@ function renderChrome(geom: Geom, c: ChromeOpts): ReactNode {
             anchor: "middle",
             fontSize: c.headerFontSize,
             fontWeight: 700,
-            color: c.headerColor,
+            color: c.headerColor
           })
         )}
 
@@ -1021,7 +1155,7 @@ function renderChrome(geom: Geom, c: ChromeOpts): ReactNode {
             anchor: "end",
             fontSize: c.labelFontSize,
             fontWeight: 600,
-            color: c.labelColor,
+            color: c.labelColor
           })
         )}
 

@@ -2,7 +2,9 @@ import type { CSSProperties, ReactElement, ReactNode } from "react"
 
 export type SupportedLegendGlyphs = "fill" | "line"
 
-export type ItemType = SupportedLegendGlyphs | ((item: LegendItem) => ReactElement)
+export type ItemType =
+  | SupportedLegendGlyphs
+  | ((item: LegendItem) => ReactElement)
 
 export interface LegendItem {
   label: string
@@ -63,7 +65,7 @@ export function composeLegendConfigs(
     if (isLegendConfig(result) && isLegendConfig(value)) {
       result = {
         legendGroups: [...result.legendGroups, ...value.legendGroups],
-        legendDistance: value.legendDistance ?? result.legendDistance,
+        legendDistance: value.legendDistance ?? result.legendDistance
       }
     } else {
       result = value
@@ -73,7 +75,9 @@ export function composeLegendConfigs(
 }
 
 /** Type guard: categorical legend config */
-export function isLegendConfig(value: unknown): value is CategoricalLegendConfig {
+export function isLegendConfig(
+  value: unknown
+): value is CategoricalLegendConfig {
   return (
     typeof value === "object" &&
     value !== null &&
@@ -83,12 +87,10 @@ export function isLegendConfig(value: unknown): value is CategoricalLegendConfig
 }
 
 /** Type guard: gradient legend config */
-export function isGradientLegendConfig(value: unknown): value is GradientLegendValue {
-  return (
-    typeof value === "object" &&
-    value !== null &&
-    "gradient" in value
-  )
+export function isGradientLegendConfig(
+  value: unknown
+): value is GradientLegendValue {
+  return typeof value === "object" && value !== null && "gradient" in value
 }
 
 export interface LegendLayout {

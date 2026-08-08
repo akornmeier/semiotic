@@ -61,7 +61,7 @@ export type RegressionProp = boolean | RegressionMethod | RegressionConfig
  * ```
  */
 export function buildRegressionAnnotation(
-  regression: RegressionProp | undefined,
+  regression: RegressionProp | undefined
 ): Datum | undefined {
   if (!regression) return undefined
 
@@ -79,7 +79,9 @@ export function buildRegressionAnnotation(
     ...(config.order != null && { order: config.order }),
     ...(config.color != null && { color: config.color }),
     ...(config.strokeWidth != null && { strokeWidth: config.strokeWidth }),
-    ...(config.strokeDasharray != null && { strokeDasharray: config.strokeDasharray }),
-    ...(config.label != null && { label: config.label }),
+    ...(config.strokeDasharray != null && {
+      strokeDasharray: config.strokeDasharray
+    }),
+    ...(config.label != null && { label: config.label })
   }
 }

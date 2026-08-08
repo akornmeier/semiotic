@@ -12,7 +12,7 @@ import { readChartAccessor } from "./accessors"
 
 export interface UseProcessSankeyPushOptions<
   TNode extends Datum,
-  TEdge extends Datum,
+  TEdge extends Datum
 > {
   ref: Ref<RealtimeFrameHandle>
   rawNodesProp: TNode[] | undefined
@@ -27,7 +27,7 @@ export interface UseProcessSankeyPushOptions<
 
 export interface UseProcessSankeyPushResult<
   TNode extends Datum,
-  TEdge extends Datum,
+  TEdge extends Datum
 > {
   rawNodes: TNode[]
   rawEdges: TEdge[]
@@ -43,9 +43,9 @@ export interface UseProcessSankeyPushResult<
  */
 export function useProcessSankeyPush<
   TNode extends Datum = Datum,
-  TEdge extends Datum = Datum,
+  TEdge extends Datum = Datum
 >(
-  options: UseProcessSankeyPushOptions<TNode, TEdge>,
+  options: UseProcessSankeyPushOptions<TNode, TEdge>
 ): UseProcessSankeyPushResult<TNode, TEdge> {
   const {
     ref,
@@ -56,7 +56,7 @@ export function useProcessSankeyPush<
     sourceAccessor,
     targetAccessor,
     scalesRef,
-    layoutSnapshotRef,
+    layoutSnapshotRef
   } = options
 
   const [pushedEdges, setPushedEdges] = useState<TEdge[]>([])
@@ -86,7 +86,7 @@ export function useProcessSankeyPush<
         [],
         rawEdges as unknown as Datum[],
         sourceAccessor as string | ((d: Datum) => string),
-        targetAccessor as string | ((d: Datum) => string),
+        targetAccessor as string | ((d: Datum) => string)
       ) as unknown as TNode[]
     }
     const seen = new Set<string>()
@@ -107,7 +107,7 @@ export function useProcessSankeyPush<
       [],
       rawEdges as unknown as Datum[],
       sourceAccessor as string | ((d: Datum) => string),
-      targetAccessor as string | ((d: Datum) => string),
+      targetAccessor as string | ((d: Datum) => string)
     )
     for (const stub of inferred) {
       if (seen.has(stub.id)) continue
@@ -115,28 +115,45 @@ export function useProcessSankeyPush<
       merged.push(stub as unknown as TNode)
     }
     return merged
-  }, [rawNodesProp, pushedNodes, rawEdges, nodeIdAccessor, sourceAccessor, targetAccessor])
+  }, [
+    rawNodesProp,
+    pushedNodes,
+    rawEdges,
+    nodeIdAccessor,
+    sourceAccessor,
+    targetAccessor
+  ])
 
   const frameRef = useRef<StreamNetworkFrameHandle>(null)
 
-  const resolveEdgeId = useCallback((e: TEdge, i: number): string => {
-    const fromAccessor = readChartAccessor(edgeIdAccessor, e) as unknown as string | undefined
-    if (fromAccessor != null) return String(fromAccessor)
-    return `${readChartAccessor(sourceAccessor, e)}-${readChartAccessor(targetAccessor, e)}-${i}`
-  }, [edgeIdAccessor, sourceAccessor, targetAccessor])
+  const resolveEdgeId = useCallback(
+    (e: TEdge, i: number): string => {
+      const fromAccessor = readChartAccessor(edgeIdAccessor, e) as unknown as
+        | string
+        | undefined
+      if (fromAccessor != null) return String(fromAccessor)
+      return `${readChartAccessor(sourceAccessor, e)}-${readChartAccessor(targetAccessor, e)}-${i}`
+    },
+    [edgeIdAccessor, sourceAccessor, targetAccessor]
+  )
 
-  const looksLikeEdge = useCallback((item: Datum | undefined | null): boolean => {
-    if (item == null) return false
-    const e = item as TEdge
-    return (
-      readChartAccessor(sourceAccessor as ChartAccessor<TEdge, string>, e) != null &&
-      readChartAccessor(targetAccessor as ChartAccessor<TEdge, string>, e) != null
-    )
-  }, [sourceAccessor, targetAccessor])
+  const looksLikeEdge = useCallback(
+    (item: Datum | undefined | null): boolean => {
+      if (item == null) return false
+      const e = item as TEdge
+      return (
+        readChartAccessor(sourceAccessor as ChartAccessor<TEdge, string>, e) !=
+          null &&
+        readChartAccessor(targetAccessor as ChartAccessor<TEdge, string>, e) !=
+          null
+      )
+    },
+    [sourceAccessor, targetAccessor]
+  )
 
   const getNodeId = useCallback(
     (n: TNode): string => String(readChartAccessor(nodeIdAccessor, n)),
-    [nodeIdAccessor],
+    [nodeIdAccessor]
   )
 
   useFrameImperativeHandle(ref, {
@@ -146,12 +163,20 @@ export function useProcessSankeyPush<
       push(item: Datum) {
         if (looksLikeEdge(item)) {
           if (isControlled) {
-            console.warn("ProcessSankey.push: edge ignored — `edges` prop is controlled.")
+            console.warn(
+              "ProcessSankey.push: edge ignored — `edges` prop is controlled."
+            )
             return
           }
-          writePushedEdges([...pushedEdgesRef.current, item as unknown as TEdge])
+          writePushedEdges([
+            ...pushedEdgesRef.current,
+            item as unknown as TEdge
+          ])
         } else {
-          writePushedNodes([...pushedNodesRef.current, item as unknown as TNode])
+          writePushedNodes([
+            ...pushedNodesRef.current,
+            item as unknown as TNode
+          ])
         }
       },
       pushMany(items: Datum[]) {
@@ -163,12 +188,15 @@ export function useProcessSankeyPush<
         }
         if (newEdges.length > 0) {
           if (isControlled) {
-            console.warn("ProcessSankey.pushMany: edges ignored — `edges` prop is controlled.")
+            console.warn(
+              "ProcessSankey.pushMany: edges ignored — `edges` prop is controlled."
+            )
           } else {
             writePushedEdges([...pushedEdgesRef.current, ...newEdges])
           }
         }
-        if (newNodes.length > 0) writePushedNodes([...pushedNodesRef.current, ...newNodes])
+        if (newNodes.length > 0)
+          writePushedNodes([...pushedNodesRef.current, ...newNodes])
       },
       remove(id: string | string[]): Datum[] {
         const ids = new Set(Array.isArray(id) ? id : [id])
@@ -181,7 +209,8 @@ export function useProcessSankeyPush<
             if (ids.has(resolveEdgeId(e, i))) removed.push(e as Datum)
             else nextEdges.push(e)
           }
-          if (nextEdges.length !== currentEdges.length) writePushedEdges(nextEdges)
+          if (nextEdges.length !== currentEdges.length)
+            writePushedEdges(nextEdges)
         }
         const currentNodes = pushedNodesRef.current
         const nextNodes: TNode[] = []
@@ -190,7 +219,8 @@ export function useProcessSankeyPush<
           if (ids.has(nid)) removed.push(n as Datum)
           else nextNodes.push(n)
         }
-        if (nextNodes.length !== currentNodes.length) writePushedNodes(nextNodes)
+        if (nextNodes.length !== currentNodes.length)
+          writePushedNodes(nextNodes)
         return removed
       },
       update(id: string | string[], updater: (d: Datum) => Datum): Datum[] {
@@ -226,8 +256,8 @@ export function useProcessSankeyPush<
       },
       getData: () => (rawEdges ?? []) as unknown as Datum[],
       getScales: () => scalesRef.current,
-      getCustomLayout: () => layoutSnapshotRef.current,
-    },
+      getCustomLayout: () => layoutSnapshotRef.current
+    }
   })
 
   return {
@@ -236,6 +266,6 @@ export function useProcessSankeyPush<
     frameRef,
     getNodeId,
     getEdgeId: resolveEdgeId,
-    isControlled,
+    isControlled
   }
 }

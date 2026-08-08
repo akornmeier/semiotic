@@ -4,7 +4,10 @@ import { scaleLinear } from "d3-scale"
 import { MarginalGraphics, normalizeMarginalConfig } from "./MarginalGraphics"
 import type { MarginalConfig } from "./types"
 
-function makeScale(domain: [number, number] = [0, 100], range: [number, number] = [0, 400]) {
+function makeScale(
+  domain: [number, number] = [0, 100],
+  range: [number, number] = [0, 400]
+) {
   return scaleLinear().domain(domain).range(range)
 }
 

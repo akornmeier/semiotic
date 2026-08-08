@@ -17,11 +17,15 @@ function labelHorizontalBounds(band: ProcessSankeyBandSpec): [number, number] {
   // same stage are much easier to read as one accidental word.
   const width = estimatedLabelWidth(band.labelText) * 1.22 + 4
   if (band.labelAnchor === "start") return [band.labelX, band.labelX + width]
-  if (band.labelAnchor === "middle") return [band.labelX - width / 2, band.labelX + width / 2]
+  if (band.labelAnchor === "middle")
+    return [band.labelX - width / 2, band.labelX + width / 2]
   return [band.labelX - width, band.labelX]
 }
 
-function horizontallyOverlaps(a: ProcessSankeyBandSpec, b: ProcessSankeyBandSpec): boolean {
+function horizontallyOverlaps(
+  a: ProcessSankeyBandSpec,
+  b: ProcessSankeyBandSpec
+): boolean {
   const aLeft = a.labelX - estimatedLabelWidth(a.labelText)
   const bLeft = b.labelX - estimatedLabelWidth(b.labelText)
   return aLeft <= b.labelX + 3 && bLeft <= a.labelX + 3
@@ -34,10 +38,14 @@ function horizontallyOverlaps(a: ProcessSankeyBandSpec, b: ProcessSankeyBandSpec
  * order and alternate bounded forward/backward constraint sweeps until every
  * horizontally intersecting text range has a full line of separation.
  */
-function resolveCrossRowCollisions(bands: ProcessSankeyBandSpec[], plotH: number): void {
+function resolveCrossRowCollisions(
+  bands: ProcessSankeyBandSpec[],
+  plotH: number
+): void {
   const spacing = LABEL_FONT_SIZE + LABEL_LINE_GAP
-  const ordered = [...bands].sort((a, b) =>
-    a.labelY - b.labelY || a.labelX - b.labelX || a.id.localeCompare(b.id),
+  const ordered = [...bands].sort(
+    (a, b) =>
+      a.labelY - b.labelY || a.labelX - b.labelX || a.id.localeCompare(b.id)
   )
 
   for (let pass = 0; pass < 3; pass += 1) {
@@ -71,7 +79,7 @@ function resolveCrossRowCollisions(bands: ProcessSankeyBandSpec[], plotH: number
 export function staggerProcessSankeyLabels(
   bands: readonly ProcessSankeyBandSpec[],
   slotByNode: SlotByNode,
-  plotH: number,
+  plotH: number
 ): ProcessSankeyBandSpec[] {
   const resolved = bands.map((band) => ({ ...band }))
   const bySlot = new Map<number, ProcessSankeyBandSpec[]>()
@@ -85,11 +93,15 @@ export function staggerProcessSankeyLabels(
 
   const resolveCluster = (cluster: ProcessSankeyBandSpec[]): void => {
     if (cluster.length < 2) return
-    const base = cluster.reduce((sum, band) => sum + band.labelY, 0) / cluster.length
+    const base =
+      cluster.reduce((sum, band) => sum + band.labelY, 0) / cluster.length
     const spacing = LABEL_FONT_SIZE + LABEL_LINE_GAP
     const middle = (cluster.length - 1) / 2
     cluster.forEach((band, index) => {
-      band.labelY = Math.max(8, Math.min(plotH - 8, base + (index - middle) * spacing))
+      band.labelY = Math.max(
+        8,
+        Math.min(plotH - 8, base + (index - middle) * spacing)
+      )
     })
   }
 
@@ -122,21 +134,28 @@ export function staggerProcessSankeyLabels(
 export function staggerVerticalProcessSankeyLabels(
   bands: readonly ProcessSankeyBandSpec[],
   plotW: number,
-  plotH: number,
+  plotH: number
 ): ProcessSankeyBandSpec[] {
   const resolved = bands.map((band) => ({ ...band }))
   for (const band of resolved) {
     const width = estimatedLabelWidth(band.labelText) * 1.22 + 4
     if (width >= plotW - 4) band.labelX = plotW / 2
-    else band.labelX = Math.max(width / 2 + 2, Math.min(plotW - width / 2 - 2, band.labelX))
+    else
+      band.labelX = Math.max(
+        width / 2 + 2,
+        Math.min(plotW - width / 2 - 2, band.labelX)
+      )
   }
   const groups: ProcessSankeyBandSpec[][] = []
-  const ordered = [...resolved].sort((a, b) => a.labelY - b.labelY || a.labelX - b.labelX)
+  const ordered = [...resolved].sort(
+    (a, b) => a.labelY - b.labelY || a.labelX - b.labelX
+  )
   const spacing = LABEL_FONT_SIZE + 3
 
   for (const band of ordered) {
     const group = groups[groups.length - 1]
-    if (!group || Math.abs(group[0].labelY - band.labelY) > spacing) groups.push([band])
+    if (!group || Math.abs(group[0].labelY - band.labelY) > spacing)
+      groups.push([band])
     else group.push(band)
   }
 
@@ -152,7 +171,8 @@ export function staggerVerticalProcessSankeyLabels(
       rowByBand.set(band, row)
     }
 
-    const base = group.reduce((sum, band) => sum + band.labelY, 0) / group.length
+    const base =
+      group.reduce((sum, band) => sum + band.labelY, 0) / group.length
     const rows = rowRightEdges.length
     const useDownstreamGap = base < rows * spacing + 8
     for (const band of group) {
@@ -190,21 +210,21 @@ export function applyProcessSankeyLabelDensity(
   plotW: number,
   plotH: number,
   mode: boolean | "auto",
-  options: ProcessSankeyLabelDensityOptions = {},
+  options: ProcessSankeyLabelDensityOptions = {}
 ): ProcessSankeyBandSpec[] {
   if (mode === false) {
     return bands.map((band) => ({
       ...band,
       labelText: "",
       labelDeferred: false,
-      labelFullText: undefined,
+      labelFullText: undefined
     }))
   }
   if (mode === true) {
     return bands.map((band) => ({
       ...band,
       labelDeferred: false,
-      labelFullText: undefined,
+      labelFullText: undefined
     }))
   }
 
@@ -219,14 +239,18 @@ export function applyProcessSankeyLabelDensity(
       const explicit = options.priorityById?.get(band.id)
       const massProxy = Math.abs(band.labelY)
       // Explicit priority dominates; fall back to width + geometry proxy.
-      const score = explicit != null && Number.isFinite(explicit)
-        ? explicit * 1e6 + estimatedLabelWidth(band.labelText)
-        : estimatedLabelWidth(band.labelText) + massProxy * 0.01
+      const score =
+        explicit != null && Number.isFinite(explicit)
+          ? explicit * 1e6 + estimatedLabelWidth(band.labelText)
+          : estimatedLabelWidth(band.labelText) + massProxy * 0.01
       return { band, index, score }
     })
     .filter((entry) => entry.band.labelText.trim().length > 0)
-    .sort((a, b) =>
-      b.score - a.score || a.index - b.index || a.band.id.localeCompare(b.band.id),
+    .sort(
+      (a, b) =>
+        b.score - a.score ||
+        a.index - b.index ||
+        a.band.id.localeCompare(b.band.id)
     )
 
   const keep = new Set(ranked.slice(0, budget).map((entry) => entry.band.id))
@@ -238,7 +262,7 @@ export function applyProcessSankeyLabelDensity(
       ...band,
       labelFullText: band.labelText,
       labelText: "",
-      labelDeferred: true,
+      labelDeferred: true
     }
   })
 }

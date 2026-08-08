@@ -112,7 +112,12 @@ export function buildRibbonForGroup(
     // scale (e.g. log domain collapsing to a single value) can emit
     // non-finite pixels. Drop those datums so the canvas/SVG renderers
     // never see NaN coordinates.
-    if (!Number.isFinite(px) || !Number.isFinite(pyTop) || !Number.isFinite(pyBottom)) continue
+    if (
+      !Number.isFinite(px) ||
+      !Number.isFinite(pyTop) ||
+      !Number.isFinite(pyBottom)
+    )
+      continue
     topPath.push([px, pyTop])
     bottomPath.push([px, pyBottom])
   }
@@ -124,11 +129,12 @@ export function buildRibbonForGroup(
     // Honor the chart's curve so the band's top/bottom edges follow the same
     // interpolation as the line/area they sit under (mirrors areaScene). Without
     // this the envelope drew straight segments beneath a curved line.
-    ...(ctx.config.curve && ctx.config.curve !== "linear" && { curve: ctx.config.curve }),
+    ...(ctx.config.curve &&
+      ctx.config.curve !== "linear" && { curve: ctx.config.curve }),
     style: pickStyle(ctx, ribbon, group, data[0]),
     datum: data,
     group,
-    interactive: ribbon.interactive,
+    interactive: ribbon.interactive
   }
 }
 

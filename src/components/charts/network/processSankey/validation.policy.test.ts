@@ -4,14 +4,14 @@ import {
   partitionProcessSankeyIssues,
   applyProcessSankeyValidationPolicy,
   PROCESS_SANKEY_VALIDATION_POLICY,
-  type ProcessSankeyUsageMode,
+  type ProcessSankeyUsageMode
 } from "./validation"
 import type { ProcessSankeyEdge, ProcessSankeyNode } from "./processSankeyTypes"
 
 const nodes: ProcessSankeyNode[] = [
   { id: "A" },
   { id: "A" }, // duplicate
-  { id: "B" },
+  { id: "B" }
 ]
 const edges: ProcessSankeyEdge[] = [
   {
@@ -21,8 +21,8 @@ const edges: ProcessSankeyEdge[] = [
     value: 2,
     startTime: 0,
     endTime: 10,
-    systemInTime: Number.NaN,
-  },
+    systemInTime: Number.NaN
+  }
 ]
 
 describe("ProcessSankey validation policy (M6)", () => {
@@ -30,13 +30,15 @@ describe("ProcessSankey validation policy (M6)", () => {
     expect(PROCESS_SANKEY_VALIDATION_POLICY).toEqual({
       static: { duplicateIds: "fatal", invalidSystemTime: "warn" },
       mcp: { duplicateIds: "fatal", invalidSystemTime: "warn" },
-      push: { duplicateIds: "warn", invalidSystemTime: "strip" },
+      push: { duplicateIds: "warn", invalidSystemTime: "strip" }
     })
   })
 
   for (const mode of ["static", "mcp"] as ProcessSankeyUsageMode[]) {
     it(`${mode}: duplicate ids are fatal`, () => {
-      const issues = validateProcessSankey(nodes, edges, [0, 100], { usageMode: mode })
+      const issues = validateProcessSankey(nodes, edges, [0, 100], {
+        usageMode: mode
+      })
       const { fatal, warnings } = partitionProcessSankeyIssues(issues)
       expect(fatal.some((i) => i.kind === "duplicate-node")).toBe(true)
       expect(warnings.some((i) => i.kind === "invalid-system-time")).toBe(true)
@@ -44,7 +46,9 @@ describe("ProcessSankey validation policy (M6)", () => {
   }
 
   it("push: duplicate ids warn and invalid system times are strip-eligible", () => {
-    const issues = validateProcessSankey(nodes, edges, [0, 100], { usageMode: "push" })
+    const issues = validateProcessSankey(nodes, edges, [0, 100], {
+      usageMode: "push"
+    })
     const { fatal, warnings } = partitionProcessSankeyIssues(issues)
     expect(fatal.some((i) => i.kind === "duplicate-node")).toBe(false)
     expect(warnings.some((i) => i.kind === "duplicate-node")).toBe(true)
@@ -57,7 +61,9 @@ describe("ProcessSankey validation policy (M6)", () => {
   })
 
   it("static: does not strip invalid system times", () => {
-    const issues = validateProcessSankey(nodes, edges, [0, 100], { usageMode: "static" })
+    const issues = validateProcessSankey(nodes, edges, [0, 100], {
+      usageMode: "static"
+    })
     const cleaned = applyProcessSankeyValidationPolicy(edges, issues, "static")
     expect(cleaned[0].systemInTime).toBeNaN()
   })

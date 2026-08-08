@@ -23,7 +23,7 @@ describe("useStableShallow", () => {
     const initial = { duration: 600, color: "#abc" }
     const { result, rerender } = renderHook(
       ({ value }) => useStableShallow(value),
-      { initialProps: { value: initial } },
+      { initialProps: { value: initial } }
     )
     expect(result.current).toBe(initial)
     // Value-equal but ref-different — the inline-object render pattern.
@@ -36,7 +36,7 @@ describe("useStableShallow", () => {
     const b = { duration: 700, color: "#abc" }
     const { result, rerender } = renderHook(
       ({ value }) => useStableShallow(value),
-      { initialProps: { value: a } },
+      { initialProps: { value: a } }
     )
     expect(result.current).toBe(a)
     rerender({ value: b })
@@ -48,7 +48,7 @@ describe("useStableShallow", () => {
     const b = { pulse: { duration: 600, color: "#abc" }, n: 1 }
     const { result, rerender } = renderHook(
       ({ value }) => useStableShallow(value),
-      { initialProps: { value: a } },
+      { initialProps: { value: a } }
     )
     expect(result.current).toBe(a)
     rerender({ value: b })
@@ -60,7 +60,7 @@ describe("useStableShallow", () => {
     const b = { pulse: { duration: 700, color: "#abc" } }
     const { result, rerender } = renderHook(
       ({ value }) => useStableShallow(value),
-      { initialProps: { value: a } },
+      { initialProps: { value: a } }
     )
     rerender({ value: b })
     expect(result.current).toBe(b)
@@ -74,7 +74,7 @@ describe("useStableShallow", () => {
     const b = { areaGroups: new Set(["x", "z"]) }
     const { result, rerender } = renderHook(
       ({ value }) => useStableShallow(value),
-      { initialProps: { value: a } },
+      { initialProps: { value: a } }
     )
     rerender({ value: b })
     expect(result.current).toBe(b)
@@ -88,7 +88,7 @@ describe("useStableShallow", () => {
     const b: Record<string, number | undefined> = { b: undefined }
     const { result, rerender } = renderHook(
       ({ value }) => useStableShallow(value),
-      { initialProps: { value: a } },
+      { initialProps: { value: a } }
     )
     rerender({ value: b })
     expect(result.current).toBe(b)
@@ -101,7 +101,7 @@ describe("useStableShallow", () => {
     const initial = [0, 100] as [number, number]
     const { result, rerender } = renderHook(
       ({ value }) => useStableShallow(value),
-      { initialProps: { value: initial } },
+      { initialProps: { value: initial } }
     )
     expect(result.current).toBe(initial)
     rerender({ value: [0, 100] as [number, number] })
@@ -113,7 +113,7 @@ describe("useStableShallow", () => {
     const b = [0, 200] as [number, number]
     const { result, rerender } = renderHook(
       ({ value }) => useStableShallow(value),
-      { initialProps: { value: a } },
+      { initialProps: { value: a } }
     )
     rerender({ value: b })
     expect(result.current).toBe(b)
@@ -125,7 +125,7 @@ describe("useStableShallow", () => {
     const b = { colorScheme: ["#abc", "#def"], n: 1 }
     const { result, rerender } = renderHook(
       ({ value }) => useStableShallow(value),
-      { initialProps: { value: a } },
+      { initialProps: { value: a } }
     )
     rerender({ value: b })
     expect(result.current).toBe(a)
@@ -136,7 +136,7 @@ describe("useStableShallow", () => {
     const b = { colorScheme: ["#abc", "#def", "#fed"] }
     const { result, rerender } = renderHook(
       ({ value }) => useStableShallow(value),
-      { initialProps: { value: a } },
+      { initialProps: { value: a } }
     )
     rerender({ value: b })
     expect(result.current).toBe(b)
@@ -148,7 +148,7 @@ describe("useStableShallow", () => {
     const b: PulseConfigShape = { pulse: { color: "#abc" } } // single key, but different name
     const { result, rerender } = renderHook(
       ({ value }) => useStableShallow(value),
-      { initialProps: { value: a } },
+      { initialProps: { value: a } }
     )
     rerender({ value: b })
     expect(result.current).toBe(b)

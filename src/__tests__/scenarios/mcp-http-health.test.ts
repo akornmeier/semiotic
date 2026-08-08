@@ -11,7 +11,7 @@ const REQUIRED_BUNDLES = [
   SERVER_PATH,
   path.resolve(__dirname, "../../../dist/semiotic-ai.min.js"),
   path.resolve(__dirname, "../../../dist/geo.min.js"),
-  path.resolve(__dirname, "../../../dist/server.min.js"),
+  path.resolve(__dirname, "../../../dist/server.min.js")
 ]
 const SERVER_DEPS_READY = REQUIRED_BUNDLES.every(existsSync)
 
@@ -22,7 +22,8 @@ function openPort(): Promise<number> {
     server.listen(0, "127.0.0.1", () => {
       const address = server.address()
       server.close(() => {
-        if (!address || typeof address === "string") reject(new Error("Could not determine an open HTTP port"))
+        if (!address || typeof address === "string")
+          reject(new Error("Could not determine an open HTTP port"))
         else resolve(address.port)
       })
     })
@@ -46,7 +47,9 @@ function waitForStart(proc: ChildProcess): Promise<void> {
     }
     const onExit = (code: number | null) => {
       cleanup()
-      reject(new Error(`MCP HTTP server exited before startup (${code}): ${stderr}`))
+      reject(
+        new Error(`MCP HTTP server exited before startup (${code}): ${stderr}`)
+      )
     }
     const timeout = setTimeout(() => {
       cleanup()
@@ -69,8 +72,8 @@ async function start(): Promise<{ port: number; proc: ChildProcess }> {
       SEMIOTIC_DEPLOYMENT_CHANNEL: "",
       SEMIOTIC_GIT_SHA: "",
       SEMIOTIC_BUILD_ID: "",
-      SEMIOTIC_BUILD_TIME: "",
-    },
+      SEMIOTIC_BUILD_TIME: ""
+    }
   })
   await waitForStart(proc)
   return { port, proc }
@@ -78,7 +81,8 @@ async function start(): Promise<{ port: number; proc: ChildProcess }> {
 
 function stop(proc: ChildProcess | undefined): Promise<void> {
   return new Promise((resolve) => {
-    if (!proc || proc.exitCode !== null || proc.signalCode !== null) return resolve()
+    if (!proc || proc.exitCode !== null || proc.signalCode !== null)
+      return resolve()
     const timeout = setTimeout(() => {
       proc.kill("SIGKILL")
       resolve()
@@ -91,16 +95,33 @@ function stop(proc: ChildProcess | undefined): Promise<void> {
   })
 }
 
-function request(port: number, pathname: string, headers: Record<string, string> = {}) {
-  return new Promise<{ body: unknown; headers: http.IncomingHttpHeaders; status: number }>((resolve, reject) => {
-    const req = http.request({ host: "127.0.0.1", port, path: pathname, headers }, (res) => {
-      let text = ""
-      res.setEncoding("utf8")
-      res.on("data", (chunk) => { text += chunk })
-      res.on("end", () => {
-        resolve({ body: JSON.parse(text), headers: res.headers, status: res.statusCode ?? 0 })
-      })
-    })
+function request(
+  port: number,
+  pathname: string,
+  headers: Record<string, string> = {}
+) {
+  return new Promise<{
+    body: unknown
+    headers: http.IncomingHttpHeaders
+    status: number
+  }>((resolve, reject) => {
+    const req = http.request(
+      { host: "127.0.0.1", port, path: pathname, headers },
+      (res) => {
+        let text = ""
+        res.setEncoding("utf8")
+        res.on("data", (chunk) => {
+          text += chunk
+        })
+        res.on("end", () => {
+          resolve({
+            body: JSON.parse(text),
+            headers: res.headers,
+            status: res.statusCode ?? 0
+          })
+        })
+      }
+    )
     req.on("error", reject)
     req.end()
   })
@@ -122,7 +143,7 @@ describe.skipIf(!SERVER_DEPS_READY)("MCP HTTP health route", () => {
     const healthWithQuery = await request(server.port, "/health?probe=1", {
       Accept: "text/plain",
       "MCP-Protocol-Version": "unsupported-probe-version",
-      Authorization: "Bearer not-the-server-token",
+      Authorization: "Bearer not-the-server-token"
     })
     const body = health.body as Record<string, unknown>
 
@@ -138,7 +159,7 @@ describe.skipIf(!SERVER_DEPS_READY)("MCP HTTP health route", () => {
       status: "ok",
       name: "semiotic-mcp",
       transport: "streamable-http",
-      mode: "stateless",
+      mode: "stateless"
     })
     expect(String(body.version)).toMatch(/^\d+\.\d+\.\d+/)
   })

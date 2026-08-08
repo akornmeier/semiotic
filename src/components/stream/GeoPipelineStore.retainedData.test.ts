@@ -2,7 +2,9 @@ import { describe, expect, it } from "vitest"
 import { GeoPipelineStore } from "./GeoPipelineStore"
 import type { GeoPipelineConfig } from "./geoTypes"
 
-function makeConfig(overrides: Partial<GeoPipelineConfig> = {}): GeoPipelineConfig {
+function makeConfig(
+  overrides: Partial<GeoPipelineConfig> = {}
+): GeoPipelineConfig {
   return {
     projection: "mercator",
     xAccessor: "lon",
@@ -42,7 +44,9 @@ describe("GeoPipelineStore retained point data", () => {
     store.computeScene({ width: 320, height: 180 })
 
     expect(result.changed.has("domain")).toBe(true)
-    expect(store.getPoints()).toEqual([{ id: "retained", lon: -122.4, lat: 37.8 }])
+    expect(store.getPoints()).toEqual([
+      { id: "retained", lon: -122.4, lat: 37.8 }
+    ])
     expect(renderedPointCount(store)).toBe(1)
   })
 
@@ -55,30 +59,57 @@ describe("GeoPipelineStore retained point data", () => {
     }))
     const lines = Array.from({ length: 5 }, (_, index) => ({
       id: `line-${index + 1}`,
-      coordinates: [[index, index], [index + 1, index + 1]]
+      coordinates: [
+        [index, index],
+        [index + 1, index + 1]
+      ]
     }))
 
     store.setPoints(points)
     store.setLines(lines)
     store.initStreaming()
 
-    expect(store.getPoints().map((point) => point.id)).toEqual(["point-3", "point-4", "point-5"])
-    expect(store.getLines().map((line) => line.id)).toEqual(["line-3", "line-4", "line-5"])
+    expect(store.getPoints().map((point) => point.id)).toEqual([
+      "point-3",
+      "point-4",
+      "point-5"
+    ])
+    expect(store.getLines().map((line) => line.id)).toEqual([
+      "line-3",
+      "line-4",
+      "line-5"
+    ])
 
     store.pushPoint({ id: "point-6", lon: -115, lat: 40 })
-    store.pushLine({ id: "line-6", coordinates: [[5, 5], [6, 6]] })
+    store.pushLine({
+      id: "line-6",
+      coordinates: [
+        [5, 5],
+        [6, 6]
+      ]
+    })
 
-    expect(store.getPoints().map((point) => point.id)).toEqual(["point-4", "point-5", "point-6"])
-    expect(store.getLines().map((line) => line.id)).toEqual(["line-4", "line-5", "line-6"])
+    expect(store.getPoints().map((point) => point.id)).toEqual([
+      "point-4",
+      "point-5",
+      "point-6"
+    ])
+    expect(store.getLines().map((line) => line.id)).toEqual([
+      "line-4",
+      "line-5",
+      "line-6"
+    ])
   })
 
   it("resizes active point, timestamp, and line retention without reviving evicted data", () => {
-    const store = new GeoPipelineStore(makeConfig({
-      windowSize: 4,
-      lineIdAccessor: "id",
-      pointIdAccessor: "id",
-      pulse: { duration: 1000 }
-    }))
+    const store = new GeoPipelineStore(
+      makeConfig({
+        windowSize: 4,
+        lineIdAccessor: "id",
+        pointIdAccessor: "id",
+        pulse: { duration: 1000 }
+      })
+    )
 
     store.setPoints([
       { id: "point-1", lon: -120, lat: 35 },
@@ -87,24 +118,69 @@ describe("GeoPipelineStore retained point data", () => {
       { id: "point-4", lon: -117, lat: 38 }
     ])
     store.setLines([
-      { id: "line-1", coordinates: [[0, 0], [1, 1]] },
-      { id: "line-2", coordinates: [[1, 1], [2, 2]] },
-      { id: "line-3", coordinates: [[2, 2], [3, 3]] },
-      { id: "line-4", coordinates: [[3, 3], [4, 4]] }
+      {
+        id: "line-1",
+        coordinates: [
+          [0, 0],
+          [1, 1]
+        ]
+      },
+      {
+        id: "line-2",
+        coordinates: [
+          [1, 1],
+          [2, 2]
+        ]
+      },
+      {
+        id: "line-3",
+        coordinates: [
+          [2, 2],
+          [3, 3]
+        ]
+      },
+      {
+        id: "line-4",
+        coordinates: [
+          [3, 3],
+          [4, 4]
+        ]
+      }
     ])
     store.initStreaming()
     store.updateConfig({ windowSize: 2 })
 
-    expect(store.getPoints().map((point) => point.id)).toEqual(["point-3", "point-4"])
-    expect(store.getLines().map((line) => line.id)).toEqual(["line-3", "line-4"])
-    expect(store.removePoint("point-3").map((point) => point.id)).toEqual(["point-3"])
+    expect(store.getPoints().map((point) => point.id)).toEqual([
+      "point-3",
+      "point-4"
+    ])
+    expect(store.getLines().map((line) => line.id)).toEqual([
+      "line-3",
+      "line-4"
+    ])
+    expect(store.removePoint("point-3").map((point) => point.id)).toEqual([
+      "point-3"
+    ])
 
     store.updateConfig({ windowSize: 3 })
     store.pushPoint({ id: "point-5", lon: -116, lat: 39 })
-    store.pushLine({ id: "line-5", coordinates: [[4, 4], [5, 5]] })
+    store.pushLine({
+      id: "line-5",
+      coordinates: [
+        [4, 4],
+        [5, 5]
+      ]
+    })
 
-    expect(store.getPoints().map((point) => point.id)).toEqual(["point-4", "point-5"])
-    expect(store.getLines().map((line) => line.id)).toEqual(["line-3", "line-4", "line-5"])
+    expect(store.getPoints().map((point) => point.id)).toEqual([
+      "point-4",
+      "point-5"
+    ])
+    expect(store.getLines().map((line) => line.id)).toEqual([
+      "line-3",
+      "line-4",
+      "line-5"
+    ])
     expect(store.hasActivePulses).toBe(true)
 
     store.clear()
@@ -115,13 +191,45 @@ describe("GeoPipelineStore retained point data", () => {
       { id: "point-9", lon: -112, lat: 43 }
     ])
     store.pushManyLines([
-      { id: "line-6", coordinates: [[5, 5], [6, 6]] },
-      { id: "line-7", coordinates: [[6, 6], [7, 7]] },
-      { id: "line-8", coordinates: [[7, 7], [8, 8]] },
-      { id: "line-9", coordinates: [[8, 8], [9, 9]] }
+      {
+        id: "line-6",
+        coordinates: [
+          [5, 5],
+          [6, 6]
+        ]
+      },
+      {
+        id: "line-7",
+        coordinates: [
+          [6, 6],
+          [7, 7]
+        ]
+      },
+      {
+        id: "line-8",
+        coordinates: [
+          [7, 7],
+          [8, 8]
+        ]
+      },
+      {
+        id: "line-9",
+        coordinates: [
+          [8, 8],
+          [9, 9]
+        ]
+      }
     ])
 
-    expect(store.getPoints().map((point) => point.id)).toEqual(["point-7", "point-8", "point-9"])
-    expect(store.getLines().map((line) => line.id)).toEqual(["line-7", "line-8", "line-9"])
+    expect(store.getPoints().map((point) => point.id)).toEqual([
+      "point-7",
+      "point-8",
+      "point-9"
+    ])
+    expect(store.getLines().map((line) => line.id)).toEqual([
+      "line-7",
+      "line-8",
+      "line-9"
+    ])
   })
 })

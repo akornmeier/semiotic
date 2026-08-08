@@ -11,9 +11,16 @@ let lastXYFrameProps = {} as CapturedXYFrameProps
 vi.mock("../../stream/StreamXYFrame", () => {
   return {
     __esModule: true,
-    default: React.forwardRef<Partial<StreamXYFrameHandle>, CapturedXYFrameProps>((props, _ref) => {
+    default: React.forwardRef<
+      Partial<StreamXYFrameHandle>,
+      CapturedXYFrameProps
+    >((props, _ref) => {
       lastXYFrameProps = props
-      return <div className="stream-xy-frame"><svg /></div>
+      return (
+        <div className="stream-xy-frame">
+          <svg />
+        </div>
+      )
     })
   }
 })
@@ -60,7 +67,12 @@ describe("AreaChart", () => {
       ]
       render(
         <TooltipProvider>
-          <AreaChart data={bandData} xAccessor="x" yAccessor="p95" y0Accessor="p5" />
+          <AreaChart
+            data={bandData}
+            xAccessor="x"
+            yAccessor="p95"
+            y0Accessor="p5"
+          />
         </TooltipProvider>
       )
       expect(lastXYFrameProps.y0Accessor).toBe("p5")
@@ -79,8 +91,8 @@ describe("AreaChart", () => {
       const gradient = {
         stops: [
           { offset: 0, opacity: 0.8 },
-          { offset: 1, opacity: 0.05 },
-        ],
+          { offset: 1, opacity: 0.05 }
+        ]
       }
       render(
         <TooltipProvider>
@@ -91,10 +103,12 @@ describe("AreaChart", () => {
     })
 
     it("forwards gradientFill with custom opacity stops", () => {
-      const gradient = { stops: [
-        { offset: 0, opacity: 0.9 },
-        { offset: 1, opacity: 0.1 },
-      ] }
+      const gradient = {
+        stops: [
+          { offset: 0, opacity: 0.9 },
+          { offset: 1, opacity: 0.1 }
+        ]
+      }
       render(
         <TooltipProvider>
           <AreaChart data={sampleData} gradientFill={gradient} />
@@ -108,22 +122,24 @@ describe("AreaChart", () => {
         <TooltipProvider>
           <AreaChart
             data={sampleData}
-            semanticGradient={{ stops: [
-              { offset: 0, color: "#336699", opacity: 0.1 },
-              { offset: 1, color: "#336699", opacity: 0.8 },
-            ] }}
+            semanticGradient={{
+              stops: [
+                { offset: 0, color: "#336699", opacity: 0.1 },
+                { offset: 1, color: "#336699", opacity: 0.8 }
+              ]
+            }}
           />
         </TooltipProvider>
       )
       expect(lastXYFrameProps.gradientFill).toEqual({
         stops: [
           { offset: 0, color: "#336699", opacity: 0.8 },
-          { offset: 1, color: "#336699", opacity: 0.1 },
-        ],
+          { offset: 1, color: "#336699", opacity: 0.1 }
+        ]
       })
       expect(lastXYFrameProps.semanticLineStops).toEqual([
         { offset: 0, color: "#336699" },
-        { offset: 1, color: "#336699" },
+        { offset: 1, color: "#336699" }
       ])
     })
 
@@ -132,10 +148,12 @@ describe("AreaChart", () => {
         <TooltipProvider>
           <AreaChart
             data={sampleData}
-            semanticGradient={{ stops: [
-              { offset: 0.5, color: "#e5a800", opacity: 0.3 },
-              { offset: 0.8, color: "#ff7077", opacity: 0.7 },
-            ] }}
+            semanticGradient={{
+              stops: [
+                { offset: 0.5, color: "#e5a800", opacity: 0.3 },
+                { offset: 0.8, color: "#ff7077", opacity: 0.7 }
+              ]
+            }}
             semanticLine={false}
           />
         </TooltipProvider>
@@ -222,7 +240,7 @@ describe("AreaChart", () => {
       const multiData = [
         { x: 1, y: 10, cat: "A" },
         { x: 2, y: 20, cat: "A" },
-        { x: 1, y: 15, cat: "B" },
+        { x: 1, y: 15, cat: "B" }
       ]
       render(
         <TooltipProvider>
@@ -316,11 +334,15 @@ describe("AreaChart", () => {
       const tooltipFn = lastXYFrameProps.tooltipContent
       const node = tooltipFn({
         data: {
-          x: 1, y: 10, lo: 5, hi: 15,
+          x: 1,
+          y: 10,
+          lo: 5,
+          hi: 15,
           band: { y0: 5, y1: 15 },
-          bands: [{ y0: 5, y1: 15 }],
+          bands: [{ y0: 5, y1: 15 }]
         },
-        x: 0, y: 0,
+        x: 0,
+        y: 0
       })
       const { container } = render(<TooltipProvider>{node}</TooltipProvider>)
       expect(container.textContent).toContain("lo:")
@@ -342,7 +364,10 @@ describe("AreaChart", () => {
           <AreaChart data={sampleData} forecast={{ trainEnd: 2, steps: 3 }} />
         </TooltipProvider>
       )
-      expect(lastXYFrameProps).toMatchObject({ chartType: "area", data: sampleData })
+      expect(lastXYFrameProps).toMatchObject({
+        chartType: "area",
+        data: sampleData
+      })
     })
 
     it("accepts an anomaly prop without crashing", () => {
@@ -351,7 +376,10 @@ describe("AreaChart", () => {
           <AreaChart data={sampleData} anomaly={{ threshold: 2 }} />
         </TooltipProvider>
       )
-      expect(lastXYFrameProps).toMatchObject({ chartType: "area", data: sampleData })
+      expect(lastXYFrameProps).toMatchObject({
+        chartType: "area",
+        data: sampleData
+      })
     })
 
     it("does not inject annotations when forecast/anomaly are unset", () => {
@@ -386,9 +414,10 @@ describe("AreaChart", () => {
       // frame would never receive the data.
       expect(lastXYFrameProps).not.toBeNull()
       expect(lastXYFrameProps.data).toEqual(sampleData)
-      const hookErr = errSpy.mock.calls.some((c) =>
-        String(c[0]).includes("Rendered more hooks") ||
-        String(c[0]).includes("change in the order of Hooks")
+      const hookErr = errSpy.mock.calls.some(
+        (c) =>
+          String(c[0]).includes("Rendered more hooks") ||
+          String(c[0]).includes("change in the order of Hooks")
       )
       expect(hookErr).toBe(false)
     } finally {

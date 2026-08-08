@@ -14,7 +14,7 @@
  */
 export function wrapValue(value: number, period: number, min = 0): number {
   if (period <= 0) return value
-  return (((value - min) % period) + period) % period + min
+  return ((((value - min) % period) + period) % period) + min
 }
 
 /**
@@ -23,7 +23,11 @@ export function wrapValue(value: number, period: number, min = 0): number {
  * backward, taking whichever way around is shorter. The delta a drag handler
  * applies so dragging a circular range never "unwinds" the long way round.
  */
-export function shortestArcDelta(from: number, to: number, period: number): number {
+export function shortestArcDelta(
+  from: number,
+  to: number,
+  period: number
+): number {
   if (period <= 0) return to - from
   let raw = (to - from) % period
   if (raw > period / 2) raw -= period
@@ -38,8 +42,14 @@ export function shortestArcDelta(from: number, to: number, period: number): numb
  * `value >= start || value <= end`. Values are compared as given — wrap them
  * with {@link wrapValue} first if they may be out of range.
  */
-export function cyclicRangeContains(value: number, start: number, end: number): boolean {
-  return start <= end ? value >= start && value <= end : value >= start || value <= end
+export function cyclicRangeContains(
+  value: number,
+  start: number,
+  end: number
+): boolean {
+  return start <= end
+    ? value >= start && value <= end
+    : value >= start || value <= end
 }
 
 /**
@@ -55,11 +65,14 @@ export function selectCyclicRange<T>(
   items: readonly T[],
   accessor: (item: T) => number,
   start: number,
-  end: number,
+  end: number
 ): T[] {
-  if (start <= end) return items.filter((item) => cyclicRangeContains(accessor(item), start, end))
+  if (start <= end)
+    return items.filter((item) =>
+      cyclicRangeContains(accessor(item), start, end)
+    )
   return [
     ...items.filter((item) => accessor(item) >= start),
-    ...items.filter((item) => accessor(item) <= end),
+    ...items.filter((item) => accessor(item) <= end)
   ]
 }

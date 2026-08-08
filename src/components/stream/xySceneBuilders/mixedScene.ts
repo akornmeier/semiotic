@@ -13,9 +13,16 @@ import { buildLineNode, buildAreaNode } from "../SceneGraph"
 import type { XYSceneContext } from "./types"
 import { emitPointNodes } from "./emitPointNodes"
 import { resolveAreaGradient } from "./areaGradient"
-import { buildAggregateRibbons, buildPerSeriesRibbons, partitionRibbons } from "./ribbonScene"
+import {
+  buildAggregateRibbons,
+  buildPerSeriesRibbons,
+  partitionRibbons
+} from "./ribbonScene"
 
-export function buildMixedScene(ctx: XYSceneContext, data: Datum[]): SceneNode[] {
+export function buildMixedScene(
+  ctx: XYSceneContext,
+  data: Datum[]
+): SceneNode[] {
   const groups = ctx.groupData(data)
   const nodes: SceneNode[] = []
   const areaGroups = ctx.config.areaGroups || new Set<string>()
@@ -47,7 +54,16 @@ export function buildMixedScene(ctx: XYSceneContext, data: Datum[]): SceneNode[]
     if (areaGroups.has(g.key)) {
       // Render as area
       const style = ctx.resolveAreaStyle(g.key, g.data[0])
-      const node = buildAreaNode(g.data, ctx.scales, ctx.getX, ctx.getY, baseline, style, g.key, y0Get)
+      const node = buildAreaNode(
+        g.data,
+        ctx.scales,
+        ctx.getX,
+        ctx.getY,
+        baseline,
+        style,
+        g.key,
+        y0Get
+      )
       const fillGradient = resolveAreaGradient(ctx.config.gradientFill)
       if (fillGradient) {
         node.fillGradient = fillGradient
@@ -62,7 +78,14 @@ export function buildMixedScene(ctx: XYSceneContext, data: Datum[]): SceneNode[]
     } else {
       // Render as line
       const style = ctx.resolveLineStyle(g.key, g.data[0])
-      const lineNode = buildLineNode(g.data, ctx.scales, ctx.getX, ctx.getY, style, g.key)
+      const lineNode = buildLineNode(
+        g.data,
+        ctx.scales,
+        ctx.getX,
+        ctx.getY,
+        style,
+        g.key
+      )
       if (ctx.config.curve && ctx.config.curve !== "linear") {
         lineNode.curve = ctx.config.curve
       }

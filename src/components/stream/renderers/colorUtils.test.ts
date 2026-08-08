@@ -10,7 +10,9 @@ import { parseCanvasColor } from "./colorUtils"
 function makeCtx(initial: string | object = "#000000") {
   let fillStyle: string | object = initial
   return {
-    get fillStyle() { return fillStyle },
+    get fillStyle() {
+      return fillStyle
+    },
     set fillStyle(v: string | object) {
       if (typeof v === "object" && v !== null) {
         // CanvasGradient / CanvasPattern — accept as-is.
@@ -21,19 +23,34 @@ function makeCtx(initial: string | object = "#000000") {
       const s = v.trim().toLowerCase()
       // Valid hex — normalize to canonical #rrggbb.
       const hex6 = s.match(/^#([0-9a-f]{6})$/)
-      if (hex6) { fillStyle = `#${hex6[1]}` ; return }
+      if (hex6) {
+        fillStyle = `#${hex6[1]}`
+        return
+      }
       const hex3 = s.match(/^#([0-9a-f])([0-9a-f])([0-9a-f])$/)
-      if (hex3) { fillStyle = `#${hex3[1]}${hex3[1]}${hex3[2]}${hex3[2]}${hex3[3]}${hex3[3]}` ; return }
+      if (hex3) {
+        fillStyle = `#${hex3[1]}${hex3[1]}${hex3[2]}${hex3[2]}${hex3[3]}${hex3[3]}`
+        return
+      }
       // A handful of named colors (enough for our tests).
       const named: Record<string, string> = {
-        red: "#ff0000", blue: "#0000ff", steelblue: "#4682b4", black: "#000000",
+        red: "#ff0000",
+        blue: "#0000ff",
+        steelblue: "#4682b4",
+        black: "#000000"
       }
-      if (s in named) { fillStyle = named[s] ; return }
+      if (s in named) {
+        fillStyle = named[s]
+        return
+      }
       // rgb(r,g,b) — accept and normalize to a uniform rgba string like Firefox.
       const rgb = s.match(/^rgb\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*\)$/)
-      if (rgb) { fillStyle = `rgb(${rgb[1]}, ${rgb[2]}, ${rgb[3]})` ; return }
+      if (rgb) {
+        fillStyle = `rgb(${rgb[1]}, ${rgb[2]}, ${rgb[3]})`
+        return
+      }
       // Anything else — reject silently (browser behavior).
-    },
+    }
   } as unknown as CanvasRenderingContext2D
 }
 
@@ -51,7 +68,9 @@ describe("parseCanvasColor", () => {
   })
 
   it("parses rgb() strings", () => {
-    expect(parseCanvasColor(makeCtx(), "rgb(200, 100, 50)")).toEqual([200, 100, 50])
+    expect(parseCanvasColor(makeCtx(), "rgb(200, 100, 50)")).toEqual([
+      200, 100, 50
+    ])
   })
 
   it("returns the fallback for invalid color strings, even when prev was a string", () => {

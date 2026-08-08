@@ -2,7 +2,7 @@ export {
   auditData,
   formatDataAudit,
   profileNumericFields,
-  toDataAuditNotifications,
+  toDataAuditNotifications
 } from "./data/auditData"
 export type {
   AuditDataOptions,
@@ -12,16 +12,16 @@ export type {
   DataAuditNotificationOptions,
   DataAuditResult,
   NumericFieldProfile,
-  ProfileNumericFieldsOptions,
+  ProfileNumericFieldsOptions
 } from "./data/auditData"
 export type {
   NumericAggregateContract,
   NumericContracts,
   NumericFieldContract,
   NumericFieldRole,
-  NumericRequirement,
+  NumericRequirement
 } from "./data/numericContracts"
 export type {
   ChartContainerDataAudit,
-  ChartContainerDataAuditOptions,
+  ChartContainerDataAuditOptions
 } from "./chartContainerDataAudit"

@@ -8,16 +8,17 @@ export const FlowMapCapability: ChartCapability = {
 
   fits: (profile) => {
     if (!profile.hasGeo || !profile.geo) return "needs a geo dataset"
-    if (!(profile.geo.flows?.length)) return "needs flow records (source/target/value)"
-    if (!(profile.geo.points?.length)) return "needs point nodes with lat/lon"
+    if (!profile.geo.flows?.length)
+      return "needs flow records (source/target/value)"
+    if (!profile.geo.points?.length) return "needs point nodes with lat/lon"
     return null
   },
 
-  intentScores: { "geo": 4, "flow": 5 },
+  intentScores: { geo: 4, flow: 5 },
 
   buildProps: (profile) => ({
     flows: profile.geo?.flows ?? [],
     nodes: profile.geo?.points ?? [],
-    valueAccessor: "value",
-  }),
+    valueAccessor: "value"
+  })
 }

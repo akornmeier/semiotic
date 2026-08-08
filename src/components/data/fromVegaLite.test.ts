@@ -8,11 +8,16 @@ describe("fromVegaLite", () => {
   it("translates bar mark to BarChart", () => {
     const config = fromVegaLite({
       mark: "bar",
-      data: { values: [{ a: "A", b: 28 }, { a: "B", b: 55 }] },
+      data: {
+        values: [
+          { a: "A", b: 28 },
+          { a: "B", b: 55 }
+        ]
+      },
       encoding: {
         x: { field: "a", type: "nominal" },
-        y: { field: "b", type: "quantitative" },
-      },
+        y: { field: "b", type: "quantitative" }
+      }
     })
     expect(config.component).toBe("BarChart")
     expect(config.props.categoryAccessor).toBe("a")
@@ -27,8 +32,8 @@ describe("fromVegaLite", () => {
       data: { values: [{ a: "A", b: 28 }] },
       encoding: {
         x: { field: "b", type: "quantitative" },
-        y: { field: "a", type: "nominal" },
-      },
+        y: { field: "a", type: "nominal" }
+      }
     })
     expect(config.component).toBe("BarChart")
     expect(config.props.orientation).toBe("horizontal")
@@ -45,14 +50,14 @@ describe("fromVegaLite", () => {
         values: [
           { cat: "A", group: "X", val: 10 },
           { cat: "A", group: "Y", val: 20 },
-          { cat: "B", group: "X", val: 30 },
-        ],
+          { cat: "B", group: "X", val: 30 }
+        ]
       },
       encoding: {
         x: { field: "cat", type: "nominal" },
         y: { field: "val", type: "quantitative" },
-        color: { field: "group" },
-      },
+        color: { field: "group" }
+      }
     })
     expect(config.component).toBe("StackedBarChart")
     expect(config.props.stackBy).toBe("group")
@@ -66,8 +71,8 @@ describe("fromVegaLite", () => {
       encoding: {
         x: { field: "a", type: "nominal" },
         y: { field: "b", type: "quantitative", stack: false },
-        color: { field: "c" },
-      },
+        color: { field: "c" }
+      }
     })
     expect(config.component).toBe("BarChart")
   })
@@ -81,13 +86,13 @@ describe("fromVegaLite", () => {
         values: [
           { x: 0, y: 1 },
           { x: 1, y: 3 },
-          { x: 2, y: 2 },
-        ],
+          { x: 2, y: 2 }
+        ]
       },
       encoding: {
         x: { field: "x", type: "quantitative" },
-        y: { field: "y", type: "quantitative" },
-      },
+        y: { field: "y", type: "quantitative" }
+      }
     })
     expect(config.component).toBe("LineChart")
     expect(config.props.xAccessor).toBe("x")
@@ -100,8 +105,8 @@ describe("fromVegaLite", () => {
       data: { values: [{ x: 0, y: 1 }] },
       encoding: {
         x: { field: "x", type: "quantitative" },
-        y: { field: "y", type: "quantitative" },
-      },
+        y: { field: "y", type: "quantitative" }
+      }
     })
     expect(config.props.curve).toBe("monotoneX")
   })
@@ -112,8 +117,8 @@ describe("fromVegaLite", () => {
       data: { values: [{ x: 0, y: 1 }] },
       encoding: {
         x: { field: "x", type: "quantitative" },
-        y: { field: "y", type: "quantitative" },
-      },
+        y: { field: "y", type: "quantitative" }
+      }
     })
     expect(config.props.showPoints).toBe(true)
   })
@@ -125,8 +130,8 @@ describe("fromVegaLite", () => {
       encoding: {
         x: { field: "x", type: "quantitative" },
         y: { field: "y", type: "quantitative" },
-        color: { field: "series" },
-      },
+        color: { field: "series" }
+      }
     })
     expect(config.props.lineBy).toBe("series")
     expect(config.props.colorBy).toBe("series")
@@ -140,8 +145,8 @@ describe("fromVegaLite", () => {
       data: { values: [{ x: 0, y: 5 }] },
       encoding: {
         x: { field: "x", type: "quantitative" },
-        y: { field: "y", type: "quantitative" },
-      },
+        y: { field: "y", type: "quantitative" }
+      }
     })
     expect(config.component).toBe("AreaChart")
   })
@@ -153,8 +158,8 @@ describe("fromVegaLite", () => {
       encoding: {
         x: { field: "x", type: "quantitative" },
         y: { field: "y", type: "quantitative" },
-        color: { field: "cat" },
-      },
+        color: { field: "cat" }
+      }
     })
     expect(config.component).toBe("StackedAreaChart")
     expect(config.props.areaBy).toBe("cat")
@@ -168,8 +173,8 @@ describe("fromVegaLite", () => {
       data: { values: [{ x: 1, y: 2 }] },
       encoding: {
         x: { field: "x", type: "quantitative" },
-        y: { field: "y", type: "quantitative" },
-      },
+        y: { field: "y", type: "quantitative" }
+      }
     })
     expect(config.component).toBe("Scatterplot")
     expect(config.props.xAccessor).toBe("x")
@@ -182,8 +187,8 @@ describe("fromVegaLite", () => {
       data: { values: [{ x: 1, y: 2 }] },
       encoding: {
         x: { field: "x", type: "quantitative" },
-        y: { field: "y", type: "quantitative" },
-      },
+        y: { field: "y", type: "quantitative" }
+      }
     })
     expect(config.component).toBe("Scatterplot")
   })
@@ -194,8 +199,8 @@ describe("fromVegaLite", () => {
       data: { values: [{ x: 1, y: 2 }] },
       encoding: {
         x: { field: "x", type: "quantitative" },
-        y: { field: "y", type: "quantitative" },
-      },
+        y: { field: "y", type: "quantitative" }
+      }
     })
     expect(config.component).toBe("Scatterplot")
   })
@@ -209,8 +214,8 @@ describe("fromVegaLite", () => {
       encoding: {
         x: { field: "x", type: "quantitative" },
         y: { field: "y", type: "quantitative" },
-        size: { field: "pop" },
-      },
+        size: { field: "pop" }
+      }
     })
     expect(config.component).toBe("BubbleChart")
     expect(config.props.sizeBy).toBe("pop")
@@ -223,8 +228,8 @@ describe("fromVegaLite", () => {
       encoding: {
         x: { field: "x", type: "quantitative" },
         y: { field: "y", type: "quantitative" },
-        size: { field: "pop", scale: { range: [10, 50] } },
-      },
+        size: { field: "pop", scale: { range: [10, 50] } }
+      }
     })
     expect(config.props.sizeRange).toEqual([10, 50])
   })
@@ -237,14 +242,14 @@ describe("fromVegaLite", () => {
       data: {
         values: [
           { row: "A", col: "X", val: 10 },
-          { row: "B", col: "Y", val: 20 },
-        ],
+          { row: "B", col: "Y", val: 20 }
+        ]
       },
       encoding: {
         x: { field: "col", type: "nominal" },
         y: { field: "row", type: "nominal" },
-        color: { field: "val", type: "quantitative" },
-      },
+        color: { field: "val", type: "quantitative" }
+      }
     })
     expect(config.component).toBe("Heatmap")
     expect(config.props.xAccessor).toBe("col")
@@ -259,11 +264,16 @@ describe("fromVegaLite", () => {
   it("translates arc mark to PieChart", () => {
     const config = fromVegaLite({
       mark: "arc",
-      data: { values: [{ cat: "A", val: 30 }, { cat: "B", val: 70 }] },
+      data: {
+        values: [
+          { cat: "A", val: 30 },
+          { cat: "B", val: 70 }
+        ]
+      },
       encoding: {
         theta: { field: "val", type: "quantitative" },
-        color: { field: "cat", type: "nominal" },
-      },
+        color: { field: "cat", type: "nominal" }
+      }
     })
     expect(config.component).toBe("PieChart")
     expect(config.props.valueAccessor).toBe("val")
@@ -278,8 +288,8 @@ describe("fromVegaLite", () => {
       data: { values: [{ cat: "A", val: 30 }] },
       encoding: {
         theta: { field: "val", type: "quantitative" },
-        color: { field: "cat", type: "nominal" },
-      },
+        color: { field: "cat", type: "nominal" }
+      }
     })
     expect(config.component).toBe("DonutChart")
     expect(config.props.innerRadius).toBe(50)
@@ -293,8 +303,8 @@ describe("fromVegaLite", () => {
       data: { values: [{ team: "A", wins: 10 }] },
       encoding: {
         x: { field: "team", type: "nominal" },
-        y: { field: "wins", type: "quantitative" },
-      },
+        y: { field: "wins", type: "quantitative" }
+      }
     })
     expect(config.component).toBe("DotPlot")
     expect(config.props.categoryAccessor).toBe("team")
@@ -309,8 +319,8 @@ describe("fromVegaLite", () => {
       data: { values: [{ val: 1 }, { val: 2 }, { val: 3 }] },
       encoding: {
         x: { field: "val", type: "quantitative", bin: true },
-        y: { aggregate: "count", type: "quantitative" },
-      },
+        y: { aggregate: "count", type: "quantitative" }
+      }
     })
     expect(config.component).toBe("Histogram")
     expect(config.props.valueAccessor).toBe("val")
@@ -322,8 +332,8 @@ describe("fromVegaLite", () => {
       data: { values: [{ val: 1 }] },
       encoding: {
         x: { field: "val", type: "quantitative", bin: { maxbins: 20 } },
-        y: { aggregate: "count", type: "quantitative" },
-      },
+        y: { aggregate: "count", type: "quantitative" }
+      }
     })
     expect(config.props.bins).toBe(20)
   })
@@ -336,11 +346,11 @@ describe("fromVegaLite", () => {
       data: { values: [{ a: "A", b: 1 }] },
       encoding: {
         x: { field: "a", type: "nominal" },
-        y: { field: "b", type: "quantitative" },
+        y: { field: "b", type: "quantitative" }
       },
       width: 800,
       height: 500,
-      title: "My Chart",
+      title: "My Chart"
     })
     expect(config.props.width).toBe(800)
     expect(config.props.height).toBe(500)
@@ -353,9 +363,9 @@ describe("fromVegaLite", () => {
       data: { values: [{ a: "A", b: 1 }] },
       encoding: {
         x: { field: "a", type: "nominal" },
-        y: { field: "b", type: "quantitative" },
+        y: { field: "b", type: "quantitative" }
       },
-      title: { text: "Object Title" },
+      title: { text: "Object Title" }
     })
     expect(config.props.title).toBe("Object Title")
   })
@@ -368,8 +378,8 @@ describe("fromVegaLite", () => {
       data: { values: [{ x: 1, y: 2 }] },
       encoding: {
         x: { field: "x", type: "quantitative", axis: { title: "X Axis" } },
-        y: { field: "y", type: "quantitative", axis: { title: "Y Axis" } },
-      },
+        y: { field: "y", type: "quantitative", axis: { title: "Y Axis" } }
+      }
     })
     expect(config.props.xLabel).toBe("X Axis")
     expect(config.props.yLabel).toBe("Y Axis")
@@ -384,8 +394,8 @@ describe("fromVegaLite", () => {
       encoding: {
         x: { field: "x", type: "quantitative" },
         y: { field: "y", type: "quantitative" },
-        color: { field: "c", scale: { scheme: "dark2" } },
-      },
+        color: { field: "c", scale: { scheme: "dark2" } }
+      }
     })
     expect(config.props.colorScheme).toBe("dark2")
   })
@@ -399,13 +409,13 @@ describe("fromVegaLite", () => {
         values: [
           { cat: "A", val: 10 },
           { cat: "A", val: 20 },
-          { cat: "B", val: 30 },
-        ],
+          { cat: "B", val: 30 }
+        ]
       },
       encoding: {
         x: { field: "cat", type: "nominal" },
-        y: { field: "val", type: "quantitative", aggregate: "sum" },
-      },
+        y: { field: "val", type: "quantitative", aggregate: "sum" }
+      }
     })
     expect(config.component).toBe("BarChart")
     expect(config.props.valueAccessor).toBe("value")
@@ -421,13 +431,13 @@ describe("fromVegaLite", () => {
         values: [
           { cat: "A", val: 10 },
           { cat: "A", val: 20 },
-          { cat: "B", val: 30 },
-        ],
+          { cat: "B", val: 30 }
+        ]
       },
       encoding: {
         x: { field: "cat", type: "nominal" },
-        y: { aggregate: "count", type: "quantitative" },
-      },
+        y: { aggregate: "count", type: "quantitative" }
+      }
     })
     expect(config.props.data).toHaveLength(2)
   })
@@ -440,8 +450,8 @@ describe("fromVegaLite", () => {
       data: { url: "https://example.com/data.json" },
       encoding: {
         x: { field: "a", type: "nominal" },
-        y: { field: "b", type: "quantitative" },
-      },
+        y: { field: "b", type: "quantitative" }
+      }
     })
     expect(config.warnings).toBeDefined()
     expect(config.warnings!.some((w) => w.includes("data.url"))).toBe(true)
@@ -453,9 +463,9 @@ describe("fromVegaLite", () => {
       data: { values: [{ a: "A", b: 1 }] },
       encoding: {
         x: { field: "a", type: "nominal" },
-        y: { field: "b", type: "quantitative" },
+        y: { field: "b", type: "quantitative" }
       },
-      transform: [{ filter: "datum.b > 0" }],
+      transform: [{ filter: "datum.b > 0" }]
     })
     expect(config.warnings).toBeDefined()
     expect(config.warnings!.some((w) => w.includes("transforms"))).toBe(true)
@@ -465,7 +475,7 @@ describe("fromVegaLite", () => {
     const config = fromVegaLite({
       mark: "geoshape",
       data: { values: [] },
-      encoding: {},
+      encoding: {}
     })
     expect(config.warnings).toBeDefined()
     expect(config.warnings!.some((w) => w.includes("geoshape"))).toBe(true)
@@ -477,11 +487,16 @@ describe("fromVegaLite", () => {
   it("produces valid JSX via configToJSX", () => {
     const config = fromVegaLite({
       mark: "bar",
-      data: { values: [{ a: "A", b: 28 }, { a: "B", b: 55 }] },
+      data: {
+        values: [
+          { a: "A", b: 28 },
+          { a: "B", b: 55 }
+        ]
+      },
       encoding: {
         x: { field: "a", type: "nominal" },
-        y: { field: "b", type: "quantitative" },
-      },
+        y: { field: "b", type: "quantitative" }
+      }
     })
     const jsx = configToJSX(config)
     expect(jsx).toContain("<BarChart")
@@ -497,8 +512,8 @@ describe("fromVegaLite", () => {
       mark: "line",
       encoding: {
         x: { field: "x", type: "quantitative" },
-        y: { field: "y", type: "quantitative" },
-      },
+        y: { field: "y", type: "quantitative" }
+      }
     })
     expect(config.component).toBe("LineChart")
     expect(config.props.data).toBeUndefined()

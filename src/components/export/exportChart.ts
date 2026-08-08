@@ -16,10 +16,10 @@
 export async function exportChart(
   container: HTMLElement,
   options?: {
-    format?: "svg" | "png"       // default "png"
-    filename?: string            // default "chart"
-    scale?: number               // default 2 (for PNG retina)
-    background?: string          // default "white"
+    format?: "svg" | "png" // default "png"
+    filename?: string // default "chart"
+    scale?: number // default 2 (for PNG retina)
+    background?: string // default "white"
   }
 ): Promise<void> {
   const {
@@ -84,7 +84,9 @@ export async function exportChart(
     // Layer 2: Draw the SVG overlay (axes, labels, annotations) on top
     const serializer = new XMLSerializer()
     const svgString = serializer.serializeToString(clone)
-    const svgBlob = new Blob([svgString], { type: "image/svg+xml;charset=utf-8" })
+    const svgBlob = new Blob([svgString], {
+      type: "image/svg+xml;charset=utf-8"
+    })
     const url = URL.createObjectURL(svgBlob)
 
     const img = new Image()
@@ -125,19 +127,34 @@ function inlineStyles(source: Element, target: Element): void {
 
   // Copy computed styles for the element itself
   const computed = window.getComputedStyle(source)
-  const important = ["fill", "stroke", "stroke-width", "stroke-dasharray",
-    "opacity", "fill-opacity", "stroke-opacity", "font-family",
-    "font-size", "font-weight", "text-anchor", "dominant-baseline"]
+  const important = [
+    "fill",
+    "stroke",
+    "stroke-width",
+    "stroke-dasharray",
+    "opacity",
+    "fill-opacity",
+    "stroke-opacity",
+    "font-family",
+    "font-size",
+    "font-weight",
+    "text-anchor",
+    "dominant-baseline"
+  ]
 
   for (const prop of important) {
     const value = computed.getPropertyValue(prop)
     if (value && value !== "none" && value !== "") {
-      (target as SVGElement | HTMLElement).style?.setProperty(prop, value)
+      ;(target as SVGElement | HTMLElement).style?.setProperty(prop, value)
     }
   }
 
   // Recurse into children
-  for (let i = 0; i < Math.min(sourceChildren.length, targetChildren.length); i++) {
+  for (
+    let i = 0;
+    i < Math.min(sourceChildren.length, targetChildren.length);
+    i++
+  ) {
     inlineStyles(sourceChildren[i], targetChildren[i])
   }
 }

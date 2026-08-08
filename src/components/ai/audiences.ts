@@ -64,20 +64,20 @@ export const executivePersona: AudienceProfile = {
     // Geo specialist
     ProportionalSymbolMap: 3,
     FlowMap: 2,
-    DistanceCartogram: 1,
+    DistanceCartogram: 1
   },
   targets: {
     PieChart: {
       direction: "decrease",
       weight: 1,
-      reason: "shifting from share-by-angle toward share-by-length for accuracy",
+      reason: "shifting from share-by-angle toward share-by-length for accuracy"
     },
     BarChart: {
       direction: "increase",
-      weight: 1,
-    },
+      weight: 1
+    }
   },
-  exposureLevel: 1,
+  exposureLevel: 1
 }
 
 /**
@@ -132,17 +132,17 @@ export const analystPersona: AudienceProfile = {
     ChoroplethMap: 4,
     ProportionalSymbolMap: 4,
     FlowMap: 3,
-    DistanceCartogram: 2,
+    DistanceCartogram: 2
   },
   targets: {
     PieChart: { direction: "decrease", weight: 1 },
     BoxPlot: {
       direction: "increase",
       weight: 1,
-      reason: "team is shifting from averages to distribution-aware comparisons",
-    },
+      reason: "team is shifting from averages to distribution-aware comparisons"
+    }
   },
-  exposureLevel: 1,
+  exposureLevel: 1
 }
 
 /**
@@ -195,23 +195,24 @@ export const dataScientistPersona: AudienceProfile = {
     ChoroplethMap: 4,
     ProportionalSymbolMap: 4,
     FlowMap: 3,
-    DistanceCartogram: 3,
+    DistanceCartogram: 3
   },
   targets: {
     PieChart: {
       direction: "decrease",
       weight: 2,
-      reason: "preferring length-encoded comparisons for precision",
+      reason: "preferring length-encoded comparisons for precision"
     },
     BarChart: {
       direction: "decrease",
       weight: 1,
-      reason: "promoting distribution-aware charts over single-value bars when raw observations are available",
+      reason:
+        "promoting distribution-aware charts over single-value bars when raw observations are available"
     },
     BoxPlot: { direction: "increase", weight: 1 },
-    ViolinPlot: { direction: "increase", weight: 1 },
+    ViolinPlot: { direction: "increase", weight: 1 }
   },
-  exposureLevel: 2,
+  exposureLevel: 2
 }
 
 /**
@@ -220,5 +221,5 @@ export const dataScientistPersona: AudienceProfile = {
 export const BUILT_IN_AUDIENCES: Record<string, AudienceProfile> = {
   executive: executivePersona,
   analyst: analystPersona,
-  "data-scientist": dataScientistPersona,
+  "data-scientist": dataScientistPersona
 }

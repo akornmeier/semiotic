@@ -2,7 +2,10 @@ import type { RectSceneNode } from "../types"
 import type { StreamRendererFn } from "./types"
 import { renderRectPulse } from "./renderPulse"
 import { resolveCSSColor } from "./resolveCSSColor"
-import { buildLinearFillGradient, resolveCanvasFill } from "./canvasRenderHelpers"
+import {
+  buildLinearFillGradient,
+  resolveCanvasFill
+} from "./canvasRenderHelpers"
 import { hasAnyCornerRadius, clampCornerRadii } from "./cornerRadii"
 
 /**
@@ -11,7 +14,10 @@ import { hasAnyCornerRadius, clampCornerRadii } from "./cornerRadii"
  * (`beginPath` / `arcTo` / `closePath`). Sweep direction is CCW from
  * top-left so the resulting path matches the existing rounded path.
  */
-function tracePerCornerPath(ctx: CanvasRenderingContext2D, node: RectSceneNode): void {
+function tracePerCornerPath(
+  ctx: CanvasRenderingContext2D,
+  node: RectSceneNode
+): void {
   const { x, y, w, h } = node
   const { tl, tr, br, bl } = clampCornerRadii(node)
   ctx.beginPath()
@@ -33,14 +39,23 @@ function tracePerCornerPath(ctx: CanvasRenderingContext2D, node: RectSceneNode):
  * across chart types: the tip is opposite the baseline, the base is
  * the baseline edge.
  */
-function barGradientAxis(node: RectSceneNode): { x0: number; y0: number; x1: number; y1: number } {
+function barGradientAxis(node: RectSceneNode): {
+  x0: number
+  y0: number
+  x1: number
+  y1: number
+} {
   // Default = top-to-bottom (matches positive vertical bars) when
   // orientation is unknown.
   switch (node.roundedEdge) {
-    case "bottom": return { x0: node.x, y0: node.y + node.h, x1: node.x, y1: node.y }
-    case "right":  return { x0: node.x + node.w, y0: node.y, x1: node.x, y1: node.y }
-    case "left":   return { x0: node.x, y0: node.y, x1: node.x + node.w, y1: node.y }
-    default:       return { x0: node.x, y0: node.y, x1: node.x, y1: node.y + node.h }
+    case "bottom":
+      return { x0: node.x, y0: node.y + node.h, x1: node.x, y1: node.y }
+    case "right":
+      return { x0: node.x + node.w, y0: node.y, x1: node.x, y1: node.y }
+    case "left":
+      return { x0: node.x, y0: node.y, x1: node.x + node.w, y1: node.y }
+    default:
+      return { x0: node.x, y0: node.y, x1: node.x, y1: node.y + node.h }
   }
 }
 
@@ -54,14 +69,27 @@ function resolveBarFill(
   ctx: CanvasRenderingContext2D,
   node: RectSceneNode
 ): string | CanvasPattern | CanvasGradient {
-  const solid = resolveCanvasFill(ctx, node.style.fill, resolveCSSColor(ctx, "var(--semiotic-primary, #007bff)")!)
+  const solid = resolveCanvasFill(
+    ctx,
+    node.style.fill,
+    resolveCSSColor(ctx, "var(--semiotic-primary, #007bff)")!
+  )
   // Skip gradient construction entirely when the resolved fill is a
   // CanvasPattern — feeding the fallback color into the opacity branch
   // would silently replace the pattern with a solid-color gradient.
   const axis = barGradientAxis(node)
-  const grad = node.fillGradient && typeof solid === "string"
-    ? buildLinearFillGradient(ctx, node.fillGradient, solid, axis.x0, axis.y0, axis.x1, axis.y1)
-    : null
+  const grad =
+    node.fillGradient && typeof solid === "string"
+      ? buildLinearFillGradient(
+          ctx,
+          node.fillGradient,
+          solid,
+          axis.x0,
+          axis.y0,
+          axis.x1,
+          axis.y1
+        )
+      : null
   return grad || solid
 }
 
@@ -70,7 +98,10 @@ function resolveBarFill(
  * is a stroke to draw, so callers pick `stroke()` (traced path) or
  * `strokeRect()` (no active path) without repeating the guard.
  */
-function prepareBarStroke(ctx: CanvasRenderingContext2D, node: RectSceneNode): boolean {
+function prepareBarStroke(
+  ctx: CanvasRenderingContext2D,
+  node: RectSceneNode
+): boolean {
   if (!node.style.stroke || node.style.stroke === "none") return false
   ctx.strokeStyle = resolveCSSColor(ctx, node.style.stroke) || node.style.stroke
   ctx.lineWidth = node.style.strokeWidth || 1
@@ -82,7 +113,12 @@ function prepareBarStroke(ctx: CanvasRenderingContext2D, node: RectSceneNode): b
  * Renders RectSceneNode as filled rectangles. Supports icon/isotype mode
  * where an image is stamped repeatedly to fill the bar instead of a solid fill.
  */
-export const barCanvasRenderer: StreamRendererFn = (ctx, nodes, _scales, _layout) => {
+export const barCanvasRenderer: StreamRendererFn = (
+  ctx,
+  nodes,
+  _scales,
+  _layout
+) => {
   const rectNodes = nodes.filter((n): n is RectSceneNode => n.type === "rect")
 
   for (const node of rectNodes) {
@@ -150,7 +186,8 @@ export const barCanvasRenderer: StreamRendererFn = (ctx, nodes, _scales, _layout
       ctx.fillStyle = resolveBarFill(ctx, node)
       ctx.fillRect(node.x, node.y, node.w, node.h)
 
-      if (prepareBarStroke(ctx, node)) ctx.strokeRect(node.x, node.y, node.w, node.h)
+      if (prepareBarStroke(ctx, node))
+        ctx.strokeRect(node.x, node.y, node.w, node.h)
     }
 
     // Pulse overlay

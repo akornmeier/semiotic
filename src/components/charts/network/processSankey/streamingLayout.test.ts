@@ -1,37 +1,57 @@
 import { describe, it, expect } from "vitest"
 import {
   emitProcessSankeyScenes,
-  type ProcessSankeyLayoutConfig,
+  type ProcessSankeyLayoutConfig
 } from "./streamingLayout"
 import type { NetworkLayoutContext } from "../../../stream/networkCustomLayout"
 import type {
   NetworkBezierEdge,
-  NetworkCircleNode,
+  NetworkCircleNode
 } from "../../../stream/networkTypes"
 
-function ctxWith(config: ProcessSankeyLayoutConfig): NetworkLayoutContext<ProcessSankeyLayoutConfig> {
+function ctxWith(
+  config: ProcessSankeyLayoutConfig
+): NetworkLayoutContext<ProcessSankeyLayoutConfig> {
   return {
     nodes: [],
     edges: [],
-    dimensions: { width: 400, height: 300, plot: { x: 0, y: 0, width: 400, height: 300 } },
+    dimensions: {
+      width: 400,
+      height: 300,
+      plot: { x: 0, y: 0, width: 400, height: 300 }
+    },
     theme: { semantic: {}, categorical: [] },
     resolveColor: (k: string) => `color(${k})`,
-    config,
+    config
   }
 }
 
 describe("emitProcessSankeyScenes", () => {
   it("emits band+ribbon scene edges as bezier primitives", () => {
-    const result = emitProcessSankeyScenes(ctxWith({
-      bands: [{
-        id: "A", pathD: "M0,0", fill: "red", rawDatum: { id: "A" },
-        labelX: 10, labelY: 20, labelText: "A",
-      }],
-      ribbons: [{
-        id: "a-b", pathD: "M0,0C", fill: "red", opacity: 0.4,
-        rawDatum: { id: "a-b" },
-      }],
-    }))
+    const result = emitProcessSankeyScenes(
+      ctxWith({
+        bands: [
+          {
+            id: "A",
+            pathD: "M0,0",
+            fill: "red",
+            rawDatum: { id: "A" },
+            labelX: 10,
+            labelY: 20,
+            labelText: "A"
+          }
+        ],
+        ribbons: [
+          {
+            id: "a-b",
+            pathD: "M0,0C",
+            fill: "red",
+            opacity: 0.4,
+            rawDatum: { id: "a-b" }
+          }
+        ]
+      })
+    )
     const sceneEdges = result.sceneEdges as NetworkBezierEdge[]
     expect(sceneEdges).toHaveLength(2)
     expect(sceneEdges[0].type).toBe("bezier")
@@ -45,17 +65,40 @@ describe("emitProcessSankeyScenes", () => {
     // band-fill resolution. The hit tester and renderer both gate on
     // r:0 and far-off coords (renderer skips, hit-test distance > 30),
     // so the placeholder nodes don't interfere with band/ribbon hover.
-    const result = emitProcessSankeyScenes(ctxWith({
-      bands: [
-        { id: "Alice", pathD: "M0,0", fill: "#abc", rawDatum: { id: "Alice" },
-          labelX: 0, labelY: 0, labelText: "Alice" },
-        { id: "Bob", pathD: "M0,0", fill: "#abc", rawDatum: { id: "Bob" },
-          labelX: 0, labelY: 0, labelText: "Bob" },
-        { id: "Eng", pathD: "M0,0", fill: "#def", rawDatum: { id: "Eng" },
-          labelX: 0, labelY: 0, labelText: "Eng" },
-      ],
-      ribbons: [],
-    }))
+    const result = emitProcessSankeyScenes(
+      ctxWith({
+        bands: [
+          {
+            id: "Alice",
+            pathD: "M0,0",
+            fill: "#abc",
+            rawDatum: { id: "Alice" },
+            labelX: 0,
+            labelY: 0,
+            labelText: "Alice"
+          },
+          {
+            id: "Bob",
+            pathD: "M0,0",
+            fill: "#abc",
+            rawDatum: { id: "Bob" },
+            labelX: 0,
+            labelY: 0,
+            labelText: "Bob"
+          },
+          {
+            id: "Eng",
+            pathD: "M0,0",
+            fill: "#def",
+            rawDatum: { id: "Eng" },
+            labelX: 0,
+            labelY: 0,
+            labelText: "Eng"
+          }
+        ],
+        ribbons: []
+      })
+    )
     const sceneNodes = result.sceneNodes as NetworkCircleNode[]
     expect(sceneNodes).toHaveLength(3)
     const alice = sceneNodes.find((n) => n.id === "Alice")!
@@ -73,26 +116,44 @@ describe("emitProcessSankeyScenes", () => {
   })
 
   it("emits labels for each band when showLabels is true (default)", () => {
-    const result = emitProcessSankeyScenes(ctxWith({
-      bands: [
-        { id: "A", pathD: "M0,0", fill: "red", rawDatum: { id: "A" },
-          labelX: 10, labelY: 20, labelText: "Alice" },
-      ],
-      ribbons: [],
-    }))
+    const result = emitProcessSankeyScenes(
+      ctxWith({
+        bands: [
+          {
+            id: "A",
+            pathD: "M0,0",
+            fill: "red",
+            rawDatum: { id: "A" },
+            labelX: 10,
+            labelY: 20,
+            labelText: "Alice"
+          }
+        ],
+        ribbons: []
+      })
+    )
     expect(result.labels).toHaveLength(1)
     expect(result.labels![0].text).toBe("Alice")
   })
 
   it("suppresses labels when showLabels is false", () => {
-    const result = emitProcessSankeyScenes(ctxWith({
-      bands: [
-        { id: "A", pathD: "M0,0", fill: "red", rawDatum: { id: "A" },
-          labelX: 0, labelY: 0, labelText: "A" },
-      ],
-      ribbons: [],
-      showLabels: false,
-    }))
+    const result = emitProcessSankeyScenes(
+      ctxWith({
+        bands: [
+          {
+            id: "A",
+            pathD: "M0,0",
+            fill: "red",
+            rawDatum: { id: "A" },
+            labelX: 0,
+            labelY: 0,
+            labelText: "A"
+          }
+        ],
+        ribbons: [],
+        showLabels: false
+      })
+    )
     expect(result.labels).toEqual([])
   })
 })

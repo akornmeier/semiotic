@@ -3,12 +3,12 @@ import { geoBounds, geoContains } from "d3-geo"
 import type { Datum } from "../charts/shared/datumTypes"
 import type {
   GeoCustomLayout,
-  GeoLayoutContext,
+  GeoLayoutContext
 } from "../stream/geoCustomLayout"
 import type {
   GeoAreaSceneNode,
   GeoScales,
-  GeoSceneNode,
+  GeoSceneNode
 } from "../stream/geoTypes"
 import type { PointSceneNode, Style } from "../stream/types"
 
@@ -55,8 +55,7 @@ export interface GeographicDotGridSampleOptions {
   dotFilter?: (datum: GeographicDotGridDatum, index: number) => boolean
 }
 
-export interface GeographicDotGridConfig
-  extends GeographicDotGridSampleOptions {
+export interface GeographicDotGridConfig extends GeographicDotGridSampleOptions {
   /** Geometry emitted for each occupied lattice cell. @default "circle" */
   shape?: GeographicDotGridShape
   /** Radius in pixels. Overrides radiusRatio. */
@@ -67,9 +66,7 @@ export interface GeographicDotGridConfig
   fillAccessor?: GeographicDotGridAccessor
   categoryAccessor?: GeographicDotGridAccessor
   /** Additional per-dot style. */
-  markStyle?:
-    | Style
-    | ((datum: GeographicDotGridDatum, index: number) => Style)
+  markStyle?: Style | ((datum: GeographicDotGridDatum, index: number) => Style)
   /** Draw faint source boundaries over the dot field. @default false */
   showOutline?: boolean
   outlineStyle?: Style
@@ -128,10 +125,7 @@ function featureProperties(feature: GeoJSON.Feature): Datum {
 function featureIdentity(feature: GeoJSON.Feature, index: number): string {
   const properties = featureProperties(feature)
   return String(
-    feature.id
-    ?? properties.id
-    ?? properties.name
-    ?? `feature-${index}`
+    feature.id ?? properties.id ?? properties.name ?? `feature-${index}`
   )
 }
 
@@ -142,14 +136,14 @@ function finiteBounds(
   if (features.length === 0) return null
   const collection: GeoJSON.FeatureCollection = {
     type: "FeatureCollection",
-    features,
+    features
   }
   const bounds = geoPath.bounds(collection)
   if (
-    !Number.isFinite(bounds[0][0])
-    || !Number.isFinite(bounds[0][1])
-    || !Number.isFinite(bounds[1][0])
-    || !Number.isFinite(bounds[1][1])
+    !Number.isFinite(bounds[0][0]) ||
+    !Number.isFinite(bounds[0][1]) ||
+    !Number.isFinite(bounds[1][0]) ||
+    !Number.isFinite(bounds[1][1])
   ) {
     return null
   }
@@ -164,7 +158,7 @@ function latticeRange(
 ): [number, number] {
   return [
     Math.ceil((min - origin) / cellSize - 0.5),
-    Math.floor((max - origin) / cellSize - 0.5),
+    Math.floor((max - origin) / cellSize - 0.5)
   ]
 }
 
@@ -184,7 +178,7 @@ function featureMasks(features: GeoJSON.Feature[]): GeographicFeatureMask[] {
       return {
         feature,
         index,
-        bounds: featureBoundsCache.get(feature) ?? null,
+        bounds: featureBoundsCache.get(feature) ?? null
       }
     }
     try {
@@ -193,7 +187,7 @@ function featureMasks(features: GeoJSON.Feature[]): GeographicFeatureMask[] {
       return {
         feature,
         index,
-        bounds,
+        bounds
       }
     } catch {
       featureBoundsCache.set(feature, null)
@@ -218,9 +212,9 @@ function locationWithinFeatureBounds(
 ): boolean {
   if (!bounds) return true
   return (
-    location[1] >= bounds[0][1]
-    && location[1] <= bounds[1][1]
-    && longitudeWithinBounds(location[0], bounds[0][0], bounds[1][0])
+    location[1] >= bounds[0][1] &&
+    location[1] <= bounds[1][1] &&
+    longitudeWithinBounds(location[0], bounds[0][0], bounds[1][0])
   )
 }
 
@@ -254,11 +248,10 @@ export function sampleGeographicDotGrid(
   dimensions: { width: number; height: number },
   options: GeographicDotGridSampleOptions = {}
 ): GeographicDotGridSampleResult {
-  const features = areas.filter((feature, index) =>
-    feature.geometry
-    && (options.featureFilter
-      ? options.featureFilter(feature, index)
-      : true)
+  const features = areas.filter(
+    (feature, index) =>
+      feature.geometry &&
+      (options.featureFilter ? options.featureFilter(feature, index) : true)
   )
   const rawBounds = finiteBounds(features, scales.geoPath)
   if (!rawBounds) {
@@ -268,13 +261,29 @@ export function sampleGeographicDotGrid(
   const padding = Math.max(0, options.layoutPadding ?? 0)
   const bounds: [[number, number], [number, number]] = [
     [
-      clamp(rawBounds[0][0], padding, Math.max(padding, dimensions.width - padding)),
-      clamp(rawBounds[0][1], padding, Math.max(padding, dimensions.height - padding)),
+      clamp(
+        rawBounds[0][0],
+        padding,
+        Math.max(padding, dimensions.width - padding)
+      ),
+      clamp(
+        rawBounds[0][1],
+        padding,
+        Math.max(padding, dimensions.height - padding)
+      )
     ],
     [
-      clamp(rawBounds[1][0], padding, Math.max(padding, dimensions.width - padding)),
-      clamp(rawBounds[1][1], padding, Math.max(padding, dimensions.height - padding)),
-    ],
+      clamp(
+        rawBounds[1][0],
+        padding,
+        Math.max(padding, dimensions.width - padding)
+      ),
+      clamp(
+        rawBounds[1][1],
+        padding,
+        Math.max(padding, dimensions.height - padding)
+      )
+    ]
   ]
   const boundsWidth = Math.max(0, bounds[1][0] - bounds[0][0])
   const boundsHeight = Math.max(0, bounds[1][1] - bounds[0][1])
@@ -287,15 +296,14 @@ export function sampleGeographicDotGrid(
     2,
     requestedColumns
       ? boundsWidth / requestedColumns
-      : finitePositive(options.cellSize) ?? DEFAULT_CELL_SIZE
+      : (finitePositive(options.cellSize) ?? DEFAULT_CELL_SIZE)
   )
   const maxSamples = Math.max(
     100,
     Math.round(finitePositive(options.maxSamples) ?? DEFAULT_MAX_SAMPLES)
   )
   const estimatedSamples =
-    Math.ceil(boundsWidth / cellSize)
-    * Math.ceil(boundsHeight / cellSize)
+    Math.ceil(boundsWidth / cellSize) * Math.ceil(boundsHeight / cellSize)
   if (estimatedSamples > maxSamples) {
     cellSize *= Math.sqrt(estimatedSamples / maxSamples)
   }
@@ -323,9 +331,9 @@ export function sampleGeographicDotGrid(
       const x = originX + (column + 0.5) * cellSize
       const location = scales.invertedPoint(x, y)
       if (
-        !location
-        || !Number.isFinite(location[0])
-        || !Number.isFinite(location[1])
+        !location ||
+        !Number.isFinite(location[0]) ||
+        !Number.isFinite(location[1])
       ) {
         continue
       }
@@ -340,7 +348,7 @@ export function sampleGeographicDotGrid(
         gridColumn: column,
         longitude: location[0],
         latitude: location[1],
-        dotIndex: dots.length,
+        dotIndex: dots.length
       }
       if (options.dotFilter && !options.dotFilter(dot, dots.length)) continue
       dots.push(dot)
@@ -355,10 +363,10 @@ function rounded(value: number): number {
 }
 
 function coordinateFingerprint(value: unknown): string {
-  return Array.isArray(value)
-    && value.length >= 2
-    && Number.isFinite(value[0])
-    && Number.isFinite(value[1])
+  return Array.isArray(value) &&
+    value.length >= 2 &&
+    Number.isFinite(value[0]) &&
+    Number.isFinite(value[1])
     ? `${rounded(Number(value[0]))},${rounded(Number(value[1]))}`
     : "null"
 }
@@ -376,7 +384,9 @@ function projectionGetter(
   projection: GeoScales["projection"],
   name: ProjectionGetter
 ): unknown {
-  const getter = (projection as unknown as Partial<Record<ProjectionGetter, unknown>>)[name]
+  const getter = (
+    projection as unknown as Partial<Record<ProjectionGetter, unknown>>
+  )[name]
   return typeof getter === "function" ? getter.call(projection) : undefined
 }
 
@@ -394,13 +404,15 @@ function numericListFingerprint(value: unknown): string {
     : "unavailable"
 }
 
-function projectionFingerprint(ctx: GeoLayoutContext<GeographicDotGridConfig>): string {
+function projectionFingerprint(
+  ctx: GeoLayoutContext<GeographicDotGridConfig>
+): string {
   const projection = ctx.scales.projection
   const samples: Array<[number, number]> = [
     [0, 0],
     [-120, 35],
     [45, 45],
-    [120, -30],
+    [120, -30]
   ]
   return [
     numericFingerprint(projectionGetter(projection, "scale")),
@@ -411,7 +423,7 @@ function projectionFingerprint(ctx: GeoLayoutContext<GeographicDotGridConfig>): 
     numericFingerprint(projectionGetter(projection, "precision")),
     ...samples.map(([longitude, latitude]) =>
       coordinateFingerprint(ctx.scales.projectedPoint(longitude, latitude))
-    ),
+    )
   ].join("|")
 }
 
@@ -430,7 +442,7 @@ function layoutSampleCacheKey(
     config.maxSamples ?? "",
     callbackIdentity(config.featureFilter),
     callbackIdentity(config.dotFilter),
-    projectionFingerprint(ctx),
+    projectionFingerprint(ctx)
   ].join("::")
 }
 
@@ -471,7 +483,7 @@ function squarePath(x: number, y: number, radius: number): string {
     [x - radius, y - radius],
     [x + radius, y - radius],
     [x + radius, y + radius],
-    [x - radius, y + radius],
+    [x - radius, y + radius]
   ])
 }
 
@@ -479,10 +491,10 @@ function hexagonPath(x: number, y: number, radius: number): string {
   return polygonPath(
     Array.from({ length: 6 }, (_, index) => {
       const angle = -Math.PI / 2 + index * (Math.PI / 3)
-      return [
-        x + Math.cos(angle) * radius,
-        y + Math.sin(angle) * radius,
-      ] as [number, number]
+      return [x + Math.cos(angle) * radius, y + Math.sin(angle) * radius] as [
+        number,
+        number
+      ]
     })
   )
 }
@@ -493,16 +505,16 @@ function hexagonPath(x: number, y: number, radius: number): string {
  * Unlike a tile cartogram, this retains the projected land silhouette: every
  * occupied screen-space grid cell becomes a small circle, square, or hexagon.
  */
-export const geographicDotGridLayout: GeoCustomLayout<GeographicDotGridConfig> = (
-  ctx
-) => {
+export const geographicDotGridLayout: GeoCustomLayout<
+  GeographicDotGridConfig
+> = (ctx) => {
   const sampled = cachedLayoutSample(ctx)
   const config = ctx.config
   const shape = config.shape ?? "circle"
   const radius = Math.max(
     0.5,
-    finitePositive(config.dotRadius)
-    ?? sampled.cellSize * clamp(config.radiusRatio ?? 0.24, 0.05, 0.5)
+    finitePositive(config.dotRadius) ??
+      sampled.cellSize * clamp(config.radiusRatio ?? 0.24, 0.05, 0.5)
   )
   const originX = config.gridOrigin?.[0] ?? 0
   const originY = config.gridOrigin?.[1] ?? 0
@@ -517,7 +529,7 @@ export const geographicDotGridLayout: GeoCustomLayout<GeographicDotGridConfig> =
         ? String(directFill)
         : categoryValue != null
           ? ctx.resolveColor(String(categoryValue))
-          : ctx.theme.categorical[0] ?? "#4f86c6"
+          : (ctx.theme.categorical[0] ?? "#4f86c6")
     const customStyle =
       typeof config.markStyle === "function"
         ? config.markStyle(datum, index)
@@ -526,7 +538,7 @@ export const geographicDotGridLayout: GeoCustomLayout<GeographicDotGridConfig> =
       fill,
       fillOpacity: 0.92,
       strokeWidth: 0,
-      ...customStyle,
+      ...customStyle
     }
     const id = `dot-${datum.gridRow}-${datum.gridColumn}`
 
@@ -540,22 +552,20 @@ export const geographicDotGridLayout: GeoCustomLayout<GeographicDotGridConfig> =
         datum,
         interactive: false,
         pointId: id,
-        _transitionKey: id,
+        _transitionKey: id
       }
       return node
     }
 
     const pathData =
-      shape === "hexagon"
-        ? hexagonPath(x, y, radius)
-        : squarePath(x, y, radius)
+      shape === "hexagon" ? hexagonPath(x, y, radius) : squarePath(x, y, radius)
     const node: GeoAreaSceneNode = {
       type: "geoarea",
       pathData,
       centroid: [x, y],
       bounds: [
         [x - radius, y - radius],
-        [x + radius, y + radius],
+        [x + radius, y + radius]
       ],
       screenArea:
         shape === "hexagon"
@@ -564,7 +574,7 @@ export const geographicDotGridLayout: GeoCustomLayout<GeographicDotGridConfig> =
       style,
       datum,
       group: datum.featureId,
-      interactive: false,
+      interactive: false
     }
     return node
   })
@@ -582,9 +592,9 @@ export const geographicDotGridLayout: GeoCustomLayout<GeographicDotGridConfig> =
               fill="none"
               stroke={config.outlineStyle?.stroke ?? "currentColor"}
               strokeOpacity={
-                config.outlineStyle?.opacity
-                ?? config.outlineStyle?.fillOpacity
-                ?? 0.22
+                config.outlineStyle?.opacity ??
+                config.outlineStyle?.fillOpacity ??
+                0.22
               }
               strokeWidth={config.outlineStyle?.strokeWidth ?? 0.7}
               strokeDasharray={config.outlineStyle?.strokeDasharray}
@@ -598,8 +608,8 @@ export const geographicDotGridLayout: GeoCustomLayout<GeographicDotGridConfig> =
     restyle: (node, selection) => {
       if (!selection?.isActive || !node.datum) return { opacity: 1 }
       return {
-        opacity: selection.predicate(node.datum) ? 1 : 0.14,
+        opacity: selection.predicate(node.datum) ? 1 : 0.14
       }
-    },
+    }
   }
 }

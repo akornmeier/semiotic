@@ -37,13 +37,15 @@ export function geoCanvasRenderer(
     const fillColor = coerceCanvasFill(ctx, node.style.fill) || "#e0e0e0"
     if (fillColor !== "none") {
       ctx.fillStyle = fillColor
-      ctx.globalAlpha = (node._decayOpacity ?? 1) * (node.style.fillOpacity ?? 1)
+      ctx.globalAlpha =
+        (node._decayOpacity ?? 1) * (node.style.fillOpacity ?? 1)
       ctx.fill(path)
     }
 
     // Stroke
     if (node.style.stroke && node.style.stroke !== "none") {
-      ctx.strokeStyle = resolveCSSColor(ctx, node.style.stroke) || node.style.stroke
+      ctx.strokeStyle =
+        resolveCSSColor(ctx, node.style.stroke) || node.style.stroke
       ctx.lineWidth = node.style.strokeWidth || 0.5
       ctx.globalAlpha = node._decayOpacity ?? 1
       if (node.style.strokeDasharray) {

@@ -78,7 +78,7 @@ describe("runQualityScorecard", () => {
         throw new Error("descriptor crash")
       },
       intentScores: {},
-      buildProps: () => ({}),
+      buildProps: () => ({})
     } as never
     const data = [{ category: "A", value: 1 }]
 

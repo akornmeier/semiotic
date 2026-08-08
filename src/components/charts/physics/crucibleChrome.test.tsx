@@ -117,7 +117,9 @@ describe("CrucibleChart chrome", () => {
     store.enqueue(plan.terminalSpawns)
     store.tick(0)
     const bodies = store.readBodies()
-    const productBody = bodies.find((body) => String(body.id).includes("product"))!
+    const productBody = bodies.find((body) =>
+      String(body.id).includes("product")
+    )!
 
     const nodeA = drawCrucibleBodySVG(productBody, {}, 0, "chart-a")
     const nodeB = drawCrucibleBodySVG(productBody, {}, 0, "chart-b")
@@ -139,7 +141,9 @@ describe("CrucibleChart chrome", () => {
     store.enqueue(plan.terminalSpawns)
     store.tick(0)
     const bodies = store.readBodies()
-    const productBody = bodies.find((body) => String(body.id).includes("product"))!
+    const productBody = bodies.find((body) =>
+      String(body.id).includes("product")
+    )!
 
     const node = drawCrucibleBodySVG(productBody, {}, 2)
     const svg = renderToStaticMarkup(node as React.ReactElement)

@@ -2,17 +2,30 @@
 import type { Datum } from "../charts/shared/datumTypes"
 import * as React from "react"
 import { useMemo, useRef, useEffect } from "react"
-import type { StreamScales, MarginalGraphicsConfig, XYFrameAxisConfig } from "./types"
+import type {
+  StreamScales,
+  MarginalGraphicsConfig,
+  XYFrameAxisConfig
+} from "./types"
 import type { AnnotationContext } from "../realtime/types"
 import type { ReactNode } from "react"
 import type { LegendLayout, LegendValue } from "../types/legendTypes"
 import { renderLegendFromConfig } from "./legendRenderer"
 import { resolveLegendSideGutter } from "../legendLayout"
 import { MarginalGraphics, normalizeMarginalConfig } from "./MarginalGraphics"
-import { createDefaultAnnotationRules, renderAnnotationPass } from "../charts/shared/annotationRules"
-import { annotationLayout, type AutoPlaceAnnotations } from "../recipes/annotationLayout"
+import {
+  createDefaultAnnotationRules,
+  renderAnnotationPass
+} from "../charts/shared/annotationRules"
+import {
+  annotationLayout,
+  type AutoPlaceAnnotations
+} from "../recipes/annotationLayout"
 import { filterAnnotationsByStatus } from "../ai/annotationProvenance"
-import { useCrosshairPosition, unlockCrosshair } from "../store/LinkedCrosshairStore"
+import {
+  useCrosshairPosition,
+  unlockCrosshair
+} from "../store/LinkedCrosshairStore"
 import { isTimeLandmark } from "./hitTestUtils"
 import { ticksForMode } from "../charts/shared/axisExtent"
 import type { OnObservationCallback } from "../store/ObservationStore"
@@ -55,7 +68,11 @@ interface SVGOverlayProps {
   yLabel?: string
   /** Label for the right Y axis (dual-axis charts) */
   yLabelRight?: string
-  xFormat?: (d: number | Date | string, index?: number, allTicks?: number[]) => string | ReactNode
+  xFormat?: (
+    d: number | Date | string,
+    index?: number,
+    allTicks?: number[]
+  ) => string | ReactNode
   yFormat?: (d: number | Date | string) => string | ReactNode
   /** Axis extent mode. "nice" (default) uses d3-scale's rounded
    *  tick generator — labels stay round but the first/last tick
@@ -150,7 +167,11 @@ interface SVGUnderlayProps {
   showAxes?: boolean
   axes?: AxisConfig[]
   showGrid?: boolean
-  xFormat?: (d: number | Date | string, index?: number, allTicks?: number[]) => string | ReactNode
+  xFormat?: (
+    d: number | Date | string,
+    index?: number,
+    allTicks?: number[]
+  ) => string | ReactNode
   yFormat?: (d: number | Date | string) => string | ReactNode
   axisExtent?: import("../charts/shared/axisExtent").AxisExtentMode
 }
@@ -172,10 +193,10 @@ export function SVGUnderlay(props: SVGUnderlayProps) {
   } = props
   const xTicks = useMemo(() => {
     if (!scales) return []
-    const bottomAxis = axes?.find(a => a.orient === "bottom")
+    const bottomAxis = axes?.find((a) => a.orient === "bottom")
     // Prefer the bottom axis config; when only a top axis is declared, inherit
     // its extent/ticks so chart-level + per-axis overrides still apply.
-    const topAxis = axes?.find(a => a.orient === "top")
+    const topAxis = axes?.find((a) => a.orient === "top")
     const xAxis = bottomAxis ?? topAxis
     const extentMode = xAxis?.extent ?? axisExtent
     const fmt = xAxis?.tickFormat || xFormat || defaultTickFormat
@@ -189,9 +210,13 @@ export function SVGUnderlay(props: SVGUnderlayProps) {
     // Exact mode (without explicit values) honors the requested count
     // rather than clamping it to `maxFit`; floor at 2 because
     // `equidistantTicks` needs both endpoints.
-    const tickCount = extentMode === "exact" ? Math.max(2, requested) : Math.min(requested, maxFit)
-    const rawTicks = xAxis?.tickValues ?? ticksForMode(scales.x, tickCount, extentMode)
-    const rawValues = rawTicks.map(v => v.valueOf())
+    const tickCount =
+      extentMode === "exact"
+        ? Math.max(2, requested)
+        : Math.min(requested, maxFit)
+    const rawTicks =
+      xAxis?.tickValues ?? ticksForMode(scales.x, tickCount, extentMode)
+    const rawValues = rawTicks.map((v) => v.valueOf())
     const candidates = rawTicks.map((v, i) => ({
       value: v,
       pixel: scales.x(v),
@@ -199,22 +224,37 @@ export function SVGUnderlay(props: SVGUnderlayProps) {
     }))
     // Estimate the widest label and use that as minimum spacing so labels
     // (which are center-anchored) don't overlap.
-    const maxLabelWidth = candidates.reduce((max, c) => Math.max(max, typeof c.label === "string" ? c.label.length * 6.5 : typeof c.label === "number" ? String(c.label).length * 6.5 : 60), 0)
+    const maxLabelWidth = candidates.reduce(
+      (max, c) =>
+        Math.max(
+          max,
+          typeof c.label === "string"
+            ? c.label.length * 6.5
+            : typeof c.label === "number"
+              ? String(c.label).length * 6.5
+              : 60
+        ),
+      0
+    )
     const minPx = Math.max(55, maxLabelWidth + 8)
     return filterTicksByPixelDistance(candidates, minPx)
   }, [scales, axes, xFormat, width, axisExtent])
 
   const yTicks = useMemo(() => {
     if (!scales) return []
-    const leftAxis = axes?.find(a => a.orient === "left")
+    const leftAxis = axes?.find((a) => a.orient === "left")
     const extentMode = leftAxis?.extent ?? axisExtent
     const fmt = leftAxis?.tickFormat || yFormat || defaultTickFormat
     const maxFit = Math.max(2, Math.floor(height / 30))
     const requested = leftAxis?.ticks ?? 5
-    const tickCount = extentMode === "exact" ? Math.max(2, requested) : Math.min(requested, maxFit)
+    const tickCount =
+      extentMode === "exact"
+        ? Math.max(2, requested)
+        : Math.min(requested, maxFit)
     // Explicit `tickValues` wins over generated ticks — see xTicks comment.
-    const rawTicks = leftAxis?.tickValues ?? ticksForMode(scales.y, tickCount, extentMode)
-    const candidates = rawTicks.map(v => ({
+    const rawTicks =
+      leftAxis?.tickValues ?? ticksForMode(scales.y, tickCount, extentMode)
+    const candidates = rawTicks.map((v) => ({
       value: v,
       pixel: scales.y(v),
       label: fmt(v)
@@ -227,10 +267,12 @@ export function SVGUnderlay(props: SVGUnderlayProps) {
 
   if (!hasGrid && !hasBaselines) return null
 
-  const bottomAxis = axes?.find(a => a.orient === "bottom")
-  const leftAxis = axes?.find(a => a.orient === "left")
-  const showBottomBaseline = hasBaselines && (bottomAxis ? bottomAxis.baseline !== false : true)
-  const showLeftBaseline = hasBaselines && (leftAxis ? leftAxis.baseline !== false : true)
+  const bottomAxis = axes?.find((a) => a.orient === "bottom")
+  const leftAxis = axes?.find((a) => a.orient === "left")
+  const showBottomBaseline =
+    hasBaselines && (bottomAxis ? bottomAxis.baseline !== false : true)
+  const showLeftBaseline =
+    hasBaselines && (leftAxis ? leftAxis.baseline !== false : true)
   const bottomJagged = bottomAxis?.jaggedBase || false
   const leftJagged = leftAxis?.jaggedBase || false
   const axisStroke = "var(--semiotic-border, #ccc)"
@@ -248,61 +290,97 @@ export function SVGUnderlay(props: SVGUnderlayProps) {
     >
       <g transform={`translate(${margin.left},${margin.top})`}>
         {/* Grid lines */}
-        {hasGrid && (() => {
-          const bottomGridStyle = resolveGridDash(axes?.find(a => a.orient === "bottom")?.gridStyle)
-          const leftGridStyle = resolveGridDash(axes?.find(a => a.orient === "left")?.gridStyle)
-          const showXGrid = axes?.find(a => a.orient === "bottom")?.grid !== false
-          const showYGrid = axes?.find(a => a.orient === "left")?.grid !== false
-          return (
-          <g className="stream-grid">
-            {showXGrid && xTicks.map((tick, i) => (
-              <line
-                key={`xgrid-${i}`}
-                x1={tick.pixel}
-                y1={0}
-                x2={tick.pixel}
-                y2={height}
-                stroke="var(--semiotic-grid, #e0e0e0)"
-                strokeWidth={1}
-                strokeDasharray={bottomGridStyle}
-              />
-            ))}
-            {showYGrid && yTicks.map((tick, i) => (
-              <line
-                key={`ygrid-${i}`}
-                x1={0}
-                y1={tick.pixel}
-                x2={width}
-                y2={tick.pixel}
-                stroke="var(--semiotic-grid, #e0e0e0)"
-                strokeWidth={1}
-                strokeDasharray={leftGridStyle}
-              />
-            ))}
-          </g>
-          )
-        })()}
+        {hasGrid &&
+          (() => {
+            const bottomGridStyle = resolveGridDash(
+              axes?.find((a) => a.orient === "bottom")?.gridStyle
+            )
+            const leftGridStyle = resolveGridDash(
+              axes?.find((a) => a.orient === "left")?.gridStyle
+            )
+            const showXGrid =
+              axes?.find((a) => a.orient === "bottom")?.grid !== false
+            const showYGrid =
+              axes?.find((a) => a.orient === "left")?.grid !== false
+            return (
+              <g className="stream-grid">
+                {showXGrid &&
+                  xTicks.map((tick, i) => (
+                    <line
+                      key={`xgrid-${i}`}
+                      x1={tick.pixel}
+                      y1={0}
+                      x2={tick.pixel}
+                      y2={height}
+                      stroke="var(--semiotic-grid, #e0e0e0)"
+                      strokeWidth={1}
+                      strokeDasharray={bottomGridStyle}
+                    />
+                  ))}
+                {showYGrid &&
+                  yTicks.map((tick, i) => (
+                    <line
+                      key={`ygrid-${i}`}
+                      x1={0}
+                      y1={tick.pixel}
+                      x2={width}
+                      y2={tick.pixel}
+                      stroke="var(--semiotic-grid, #e0e0e0)"
+                      strokeWidth={1}
+                      strokeDasharray={leftGridStyle}
+                    />
+                  ))}
+              </g>
+            )
+          })()}
 
         {/* Axis baselines */}
         {showBottomBaseline && !bottomJagged && (
-          <line x1={0} y1={height} x2={width} y2={height} stroke={axisStroke} strokeWidth={1}  />
+          <line
+            x1={0}
+            y1={height}
+            x2={width}
+            y2={height}
+            stroke={axisStroke}
+            strokeWidth={1}
+          />
         )}
         {bottomJagged && (
-          <path d={jaggedBaselinePath("bottom", width, height)} fill="none" stroke={axisStroke} strokeWidth={1} />
+          <path
+            d={jaggedBaselinePath("bottom", width, height)}
+            fill="none"
+            stroke={axisStroke}
+            strokeWidth={1}
+          />
         )}
         {showLeftBaseline && !leftJagged && (
-          <line x1={0} y1={0} x2={0} y2={height} stroke={axisStroke} strokeWidth={1}  />
+          <line
+            x1={0}
+            y1={0}
+            x2={0}
+            y2={height}
+            stroke={axisStroke}
+            strokeWidth={1}
+          />
         )}
         {leftJagged && (
-          <path d={jaggedBaselinePath("left", width, height)} fill="none" stroke={axisStroke} strokeWidth={1} />
+          <path
+            d={jaggedBaselinePath("left", width, height)}
+            fill="none"
+            stroke={axisStroke}
+            strokeWidth={1}
+          />
         )}
       </g>
     </svg>
   )
 }
 
-
-function defaultTickFormat(v: string | number | Date, _index?: number, _allTicks?: number[]): string {
+function defaultTickFormat(
+  v: string | number | Date,
+  _index?: number,
+  _allTicks?: number[]
+): string {
   if (v instanceof Date) {
     return `${v.toLocaleString("en", { month: "short" })} ${v.getDate()}`
   }
@@ -315,10 +393,9 @@ function defaultTickFormat(v: string | number | Date, _index?: number, _allTicks
 // `value` is widened to `number | Date` so this helper accepts the
 // candidates produced for both linear scales and time-scale axes (the
 // latter emit Date instances; only `pixel` is used for distance math).
-function filterTicksByPixelDistance<T extends { value: number | Date; pixel: number; label: string | ReactNode }>(
-  ticks: T[],
-  minPx: number
-): T[] {
+function filterTicksByPixelDistance<
+  T extends { value: number | Date; pixel: number; label: string | ReactNode }
+>(ticks: T[], minPx: number): T[] {
   if (ticks.length <= 2) return ticks
   const result = [ticks[0]]
   for (let i = 1; i < ticks.length - 1; i++) {
@@ -405,8 +482,8 @@ export function SVGOverlay(props: SVGOverlayProps) {
   // never collide — critical for log scales where ticks cluster non-uniformly.
   const xTicks = useMemo(() => {
     if (!showAxes || !scales) return []
-    const bottomAxis = axes?.find(a => a.orient === "bottom")
-    const topAxis = axes?.find(a => a.orient === "top")
+    const bottomAxis = axes?.find((a) => a.orient === "bottom")
+    const topAxis = axes?.find((a) => a.orient === "top")
     // Bottom owns the primary x-axis ticks; fall back to top when no bottom
     // entry is present so a top-only axes config can still set extent/ticks.
     const xAxis = bottomAxis ?? topAxis
@@ -419,17 +496,32 @@ export function SVGOverlay(props: SVGOverlayProps) {
     // to whatever the width permits — pixel-distance filtering below
     // still drops physically-overlapping labels, but we don't pre-clamp
     // away an explicit count.
-    const tickCount = extentMode === "exact" ? Math.max(2, requested) : Math.min(requested, maxFit)
+    const tickCount =
+      extentMode === "exact"
+        ? Math.max(2, requested)
+        : Math.min(requested, maxFit)
     // Explicit `tickValues` wins over generated ticks (and skips
     // `includeMax` below since the user already locked in the set).
-    const rawTicks = xAxis?.tickValues ?? ticksForMode(scales.x, tickCount, extentMode)
-    const rawValues = rawTicks.map(v => v.valueOf())
+    const rawTicks =
+      xAxis?.tickValues ?? ticksForMode(scales.x, tickCount, extentMode)
+    const rawValues = rawTicks.map((v) => v.valueOf())
     const candidates = rawTicks.map((v, i) => ({
       value: v,
       pixel: scales.x(v),
       label: fmt(v, i, rawValues)
     }))
-    const maxLabelWidth = candidates.reduce((max, c) => Math.max(max, typeof c.label === "string" ? c.label.length * 6.5 : typeof c.label === "number" ? String(c.label).length * 6.5 : 60), 0)
+    const maxLabelWidth = candidates.reduce(
+      (max, c) =>
+        Math.max(
+          max,
+          typeof c.label === "string"
+            ? c.label.length * 6.5
+            : typeof c.label === "number"
+              ? String(c.label).length * 6.5
+              : 60
+        ),
+      0
+    )
     // When autoRotate is enabled, labels will be angled so they need much less horizontal space
     const minPx = xAxis?.autoRotate
       ? Math.max(20, Math.min(maxLabelWidth + 8, 55))
@@ -437,21 +529,29 @@ export function SVGOverlay(props: SVGOverlayProps) {
     let filtered = filterTicksByPixelDistance(candidates, minPx)
     // Deduplicate adjacent identical labels (e.g. low-resolution date formats)
     if (filtered.length > 1) {
-      filtered = filtered.filter((t, i) => i === 0 || String(t.label) !== String(filtered[i - 1].label))
+      filtered = filtered.filter(
+        (t, i) => i === 0 || String(t.label) !== String(filtered[i - 1].label)
+      )
     }
     // includeMax: ensure the domain max is represented as a tick.
     // In exact-mode the last tick is always pinned to the domain max
     // already, so this branch is a no-op there. Skip it entirely when
     // the user supplied explicit `tickValues` — they've already picked
     // the set they want, and appending would violate that contract.
-    if (xAxis?.includeMax && filtered.length > 0 && extentMode !== "exact" && !xAxis?.tickValues) {
+    if (
+      xAxis?.includeMax &&
+      filtered.length > 0 &&
+      extentMode !== "exact" &&
+      !xAxis?.tickValues
+    ) {
       const domain = scales.x.domain() as [number, number]
       const domainMax = domain[1]
       const maxPx = scales.x(domainMax)
       const lastPx = filtered[filtered.length - 1].pixel
       if (Math.abs(maxPx - lastPx) > 1) {
         const maxLabel = fmt(domainMax, filtered.length, rawValues)
-        if (maxPx - lastPx < minPx && filtered.length > 1) filtered = filtered.slice(0, -1)
+        if (maxPx - lastPx < minPx && filtered.length > 1)
+          filtered = filtered.slice(0, -1)
         filtered.push({ value: domainMax, pixel: maxPx, label: maxLabel })
       }
     }
@@ -466,26 +566,31 @@ export function SVGOverlay(props: SVGOverlayProps) {
    * legend's `axisChrome` must agree on it.
    */
   const shouldRotateBottomTicks = useMemo(() => {
-    const bottomAxis = axes?.find(a => a.orient === "bottom")
+    const bottomAxis = axes?.find((a) => a.orient === "bottom")
     if (!bottomAxis?.autoRotate || xTicks.length <= 1) return false
     const avgSpacing = width / Math.max(xTicks.length - 1, 1)
     const maxLabelW = xTicks.reduce(
-      (max, t) => Math.max(max, typeof t.label === "string" ? t.label.length * 6.5 : 60),
-      0,
+      (max, t) =>
+        Math.max(max, typeof t.label === "string" ? t.label.length * 6.5 : 60),
+      0
     )
     return avgSpacing < maxLabelW + 8
   }, [axes, xTicks, width])
 
   const yTicks = useMemo(() => {
     if (!showAxes || !scales) return []
-    const leftAxis = axes?.find(a => a.orient === "left")
+    const leftAxis = axes?.find((a) => a.orient === "left")
     const extentMode = leftAxis?.extent ?? axisExtent
     const fmt = leftAxis?.tickFormat || yFormat || defaultTickFormat
     const maxFit = Math.max(2, Math.floor(height / 30))
     const requested = leftAxis?.ticks ?? 5
-    const tickCount = extentMode === "exact" ? Math.max(2, requested) : Math.min(requested, maxFit)
-    const rawYTicks = leftAxis?.tickValues ?? ticksForMode(scales.y, tickCount, extentMode)
-    const candidates = rawYTicks.map(v => ({
+    const tickCount =
+      extentMode === "exact"
+        ? Math.max(2, requested)
+        : Math.min(requested, maxFit)
+    const rawYTicks =
+      leftAxis?.tickValues ?? ticksForMode(scales.y, tickCount, extentMode)
+    const candidates = rawYTicks.map((v) => ({
       value: v,
       pixel: scales.y(v),
       label: fmt(v)
@@ -493,9 +598,16 @@ export function SVGOverlay(props: SVGOverlayProps) {
     let filtered = filterTicksByPixelDistance(candidates, 22)
     // Deduplicate adjacent identical labels
     if (filtered.length > 1) {
-      filtered = filtered.filter((t, i) => i === 0 || String(t.label) !== String(filtered[i - 1].label))
+      filtered = filtered.filter(
+        (t, i) => i === 0 || String(t.label) !== String(filtered[i - 1].label)
+      )
     }
-    if (leftAxis?.includeMax && filtered.length > 0 && extentMode !== "exact" && !leftAxis?.tickValues) {
+    if (
+      leftAxis?.includeMax &&
+      filtered.length > 0 &&
+      extentMode !== "exact" &&
+      !leftAxis?.tickValues
+    ) {
       const domain = scales.y.domain() as [number, number]
       const domainMax = domain[1]
       const maxPx = scales.y(domainMax)
@@ -505,7 +617,8 @@ export function SVGOverlay(props: SVGOverlayProps) {
       const nearestPx = filtered[filtered.length - 1].pixel
       if (Math.abs(maxPx - nearestPx) > 1) {
         const maxLabel = fmt(domainMax)
-        if (Math.abs(maxPx - nearestPx) < 22 && filtered.length > 1) filtered = filtered.slice(0, -1)
+        if (Math.abs(maxPx - nearestPx) < 22 && filtered.length > 1)
+          filtered = filtered.slice(0, -1)
         filtered.push({ value: domainMax, pixel: maxPx, label: maxLabel })
       }
     }
@@ -515,15 +628,19 @@ export function SVGOverlay(props: SVGOverlayProps) {
   // Right Y axis ticks — same pixel positions as left but different labels
   const yTicksRight = useMemo(() => {
     if (!showAxes || !scales) return []
-    const rightAxis = axes?.find(a => a.orient === "right")
+    const rightAxis = axes?.find((a) => a.orient === "right")
     if (!rightAxis) return []
     const extentMode = rightAxis.extent ?? axisExtent
     const fmt = rightAxis.tickFormat || yFormat || defaultTickFormat
     const maxFit = Math.max(2, Math.floor(height / 30))
     const requested = rightAxis.ticks ?? 5
-    const tickCount = extentMode === "exact" ? Math.max(2, requested) : Math.min(requested, maxFit)
-    const rawYTicksRight = rightAxis.tickValues ?? ticksForMode(scales.y, tickCount, extentMode)
-    const candidates = rawYTicksRight.map(v => ({
+    const tickCount =
+      extentMode === "exact"
+        ? Math.max(2, requested)
+        : Math.min(requested, maxFit)
+    const rawYTicksRight =
+      rightAxis.tickValues ?? ticksForMode(scales.y, tickCount, extentMode)
+    const candidates = rawYTicksRight.map((v) => ({
       value: v,
       pixel: scales.y(v),
       label: fmt(v)
@@ -532,7 +649,9 @@ export function SVGOverlay(props: SVGOverlayProps) {
   }, [showAxes, scales, axes, yFormat, height, axisExtent])
 
   // Persistent cache for sticky annotation positions (survives re-renders)
-  const stickyPositionCacheRef = useRef<Map<number, { x: number; y: number }>>(new Map())
+  const stickyPositionCacheRef = useRef<Map<number, { x: number; y: number }>>(
+    new Map()
+  )
 
   // Clear sticky cache when annotation count changes to avoid mismatched indices.
   // We compare length (not reference) to avoid clearing on every render when
@@ -550,7 +669,10 @@ export function SVGOverlay(props: SVGOverlayProps) {
     // Hide retracted/superseded by default so paint matches describe/nav tree.
     const visibleAnnotations = filterAnnotationsByStatus(annotations)
 
-    const defaultRules = createDefaultAnnotationRules("xy", annotationActivation)
+    const defaultRules = createDefaultAnnotationRules(
+      "xy",
+      annotationActivation
+    )
 
     const context: AnnotationContext = {
       scales: scales
@@ -572,14 +694,34 @@ export function SVGOverlay(props: SVGOverlayProps) {
       ? annotationLayout({
           annotations: visibleAnnotations,
           context,
-          ...(typeof autoPlaceAnnotations === "object" ? autoPlaceAnnotations : {}),
+          ...(typeof autoPlaceAnnotations === "object"
+            ? autoPlaceAnnotations
+            : {})
         })
       : visibleAnnotations
 
     // Dispatch → drop empty renders → apply emphasis hierarchy (shared with the
     // ordinal overlay). Falsy-node filtering matches the prior `.filter(Boolean)`.
-    return renderAnnotationPass(layoutAnnotations, defaultRules, svgAnnotationRules, context)
-  }, [annotations, autoPlaceAnnotations, svgAnnotationRules, width, height, annXAccessor, annYAccessor, annotationData, scales, pointNodes, annCurve, annotationActivation])
+    return renderAnnotationPass(
+      layoutAnnotations,
+      defaultRules,
+      svgAnnotationRules,
+      context
+    )
+  }, [
+    annotations,
+    autoPlaceAnnotations,
+    svgAnnotationRules,
+    width,
+    height,
+    annXAccessor,
+    annYAccessor,
+    annotationData,
+    scales,
+    pointNodes,
+    annCurve,
+    annotationActivation
+  ])
 
   // Linked crosshair from coordinate-based hover sync
   const crosshairPos = useCrosshairPosition(linkedCrosshairName)
@@ -594,7 +736,16 @@ export function SVGOverlay(props: SVGOverlayProps) {
     return () => document.removeEventListener("keydown", handler)
   }, [crosshairPos?.locked, linkedCrosshairName])
 
-  const hasContent = showAxes || title || legend || foregroundGraphics || marginalGraphics || (renderedAnnotations && renderedAnnotations.length > 0) || showGrid || children || crosshairPos
+  const hasContent =
+    showAxes ||
+    title ||
+    legend ||
+    foregroundGraphics ||
+    marginalGraphics ||
+    (renderedAnnotations && renderedAnnotations.length > 0) ||
+    showGrid ||
+    children ||
+    crosshairPos
 
   if (!hasContent) return null
 
@@ -635,276 +786,447 @@ export function SVGOverlay(props: SVGOverlayProps) {
          *    canvas opacity; pinning the canvas-opacity hint via
          *    `canvasObscuresUnderlay` keeps both regressions out of
          *    play simultaneously. */}
-        {showGrid && scales && (!underlayRendered || canvasObscuresUnderlay) && (() => {
-          const bottomGridStyle = resolveGridDash(axes?.find(a => a.orient === "bottom")?.gridStyle)
-          const leftGridStyle = resolveGridDash(axes?.find(a => a.orient === "left")?.gridStyle)
-          const showXGrid = axes?.find(a => a.orient === "bottom")?.grid !== false
-          const showYGrid = axes?.find(a => a.orient === "left")?.grid !== false
-          return (
-          <g className="stream-grid">
-            {showXGrid && xTicks.map((tick, i) => (
-              <line
-                key={`xgrid-${i}`}
-                x1={tick.pixel}
-                y1={0}
-                x2={tick.pixel}
-                y2={height}
-                stroke="var(--semiotic-grid, #e0e0e0)"
-                strokeWidth={1}
-                strokeDasharray={bottomGridStyle}
-              />
-            ))}
-            {showYGrid && yTicks.map((tick, i) => (
-              <line
-                key={`ygrid-${i}`}
-                x1={0}
-                y1={tick.pixel}
-                x2={width}
-                y2={tick.pixel}
-                stroke="var(--semiotic-grid, #e0e0e0)"
-                strokeWidth={1}
-                strokeDasharray={leftGridStyle}
-              />
-            ))}
-          </g>
-          )
-        })()}
+        {showGrid &&
+          scales &&
+          (!underlayRendered || canvasObscuresUnderlay) &&
+          (() => {
+            const bottomGridStyle = resolveGridDash(
+              axes?.find((a) => a.orient === "bottom")?.gridStyle
+            )
+            const leftGridStyle = resolveGridDash(
+              axes?.find((a) => a.orient === "left")?.gridStyle
+            )
+            const showXGrid =
+              axes?.find((a) => a.orient === "bottom")?.grid !== false
+            const showYGrid =
+              axes?.find((a) => a.orient === "left")?.grid !== false
+            return (
+              <g className="stream-grid">
+                {showXGrid &&
+                  xTicks.map((tick, i) => (
+                    <line
+                      key={`xgrid-${i}`}
+                      x1={tick.pixel}
+                      y1={0}
+                      x2={tick.pixel}
+                      y2={height}
+                      stroke="var(--semiotic-grid, #e0e0e0)"
+                      strokeWidth={1}
+                      strokeDasharray={bottomGridStyle}
+                    />
+                  ))}
+                {showYGrid &&
+                  yTicks.map((tick, i) => (
+                    <line
+                      key={`ygrid-${i}`}
+                      x1={0}
+                      y1={tick.pixel}
+                      x2={width}
+                      y2={tick.pixel}
+                      stroke="var(--semiotic-grid, #e0e0e0)"
+                      strokeWidth={1}
+                      strokeDasharray={leftGridStyle}
+                    />
+                  ))}
+              </g>
+            )
+          })()}
 
         {/* Axes */}
-        {showAxes && scales && (() => {
-          // Resolve per-axis config from the axes array
-          const leftAxis = axes?.find(a => a.orient === "left")
-          const bottomAxis = axes?.find(a => a.orient === "bottom")
-          const showLeftBaseline = leftAxis ? leftAxis.baseline !== false : true
-          const showBottomBaseline = bottomAxis ? bottomAxis.baseline !== false : true
-          const leftJagged = leftAxis?.jaggedBase || false
-          const bottomJagged = bottomAxis?.jaggedBase || false
-          const bottomLandmark = bottomAxis?.landmarkTicks
-          const leftLandmark = leftAxis?.landmarkTicks
-          const axisStroke = "var(--semiotic-border, #ccc)"
-          const tickColor = "var(--semiotic-text-secondary, var(--semiotic-text, #666))"
-          const labelColor = "var(--semiotic-text, #333)"
-          // Rotate bottom-axis labels 45° when autoRotate is set AND labels
-          // would overlap horizontally. Computed once at component scope so
-          // the legend's axis-chrome gutter reads the same value.
-          const shouldRotateBottom = shouldRotateBottomTicks
+        {showAxes &&
+          scales &&
+          (() => {
+            // Resolve per-axis config from the axes array
+            const leftAxis = axes?.find((a) => a.orient === "left")
+            const bottomAxis = axes?.find((a) => a.orient === "bottom")
+            const showLeftBaseline = leftAxis
+              ? leftAxis.baseline !== false
+              : true
+            const showBottomBaseline = bottomAxis
+              ? bottomAxis.baseline !== false
+              : true
+            const leftJagged = leftAxis?.jaggedBase || false
+            const bottomJagged = bottomAxis?.jaggedBase || false
+            const bottomLandmark = bottomAxis?.landmarkTicks
+            const leftLandmark = leftAxis?.landmarkTicks
+            const axisStroke = "var(--semiotic-border, #ccc)"
+            const tickColor =
+              "var(--semiotic-text-secondary, var(--semiotic-text, #666))"
+            const labelColor = "var(--semiotic-text, #333)"
+            // Rotate bottom-axis labels 45° when autoRotate is set AND labels
+            // would overlap horizontally. Computed once at component scope so
+            // the legend's axis-chrome gutter reads the same value.
+            const shouldRotateBottom = shouldRotateBottomTicks
 
-          // Per-axis font-size resolution. Inline `style` references the
-          // CSS var with the literal default as the fallback — consumers
-          // override the var on any DOM ancestor and the cascade carries
-          // through. Landmark ticks get a +1px bump via calc().
-          const tickFontStyle = { fontSize: "var(--semiotic-tick-font-size, 12px)" }
-          const tickFontStyleLandmark = { fontSize: "calc(var(--semiotic-tick-font-size, 12px) + 1px)" }
-          const axisLabelFontStyle = { fontSize: "var(--semiotic-axis-label-font-size, 12px)" }
-          // Plain `fontSize` presentation-attribute fallbacks alongside the
-          // `style` above. A real browser's `style` attribute always wins
-          // over a presentation attribute, so live CSS-var cascade
-          // overrides are unaffected — but a consumer that doesn't run a
-          // CSS engine over the SVG (a sanitizer, the Figma plugin's SVG
-          // importer, static rasterization) can't resolve `var(...)` and
-          // would otherwise silently inherit the host document's font-size.
-          const TICK_FONT_SIZE = 12
-          const LANDMARK_TICK_FONT_SIZE = 13
-          const AXIS_LABEL_FONT_SIZE = 12
-          const bottomTickAnchorMode = bottomAxis?.tickAnchor
-          const leftTickAnchorMode = leftAxis?.tickAnchor
-          // Pre-compute the edge pixels for each axis so the tick-render
-          // loop can identify the leftmost/rightmost or topmost/bottommost
-          // entry without depending on array index — y ticks are in
-          // ascending value order but pixel order is inverted, and
-          // streaming x scales can also be reversed by `arrowOfTime`.
-          const xPixelExtent = tickPixelExtent(xTicks)
-          const yPixelExtent = tickPixelExtent(yTicks)
-          return (
-          <g className="stream-axes" style={{ fontFamily: "var(--semiotic-font-family, sans-serif)" }}>
-            <g className="semiotic-axis semiotic-axis-bottom" data-orient="bottom">
-            {/* X axis baseline. Same three-state gate as the grid block
+            // Per-axis font-size resolution. Inline `style` references the
+            // CSS var with the literal default as the fallback — consumers
+            // override the var on any DOM ancestor and the cascade carries
+            // through. Landmark ticks get a +1px bump via calc().
+            const tickFontStyle = {
+              fontSize: "var(--semiotic-tick-font-size, 12px)"
+            }
+            const tickFontStyleLandmark = {
+              fontSize: "calc(var(--semiotic-tick-font-size, 12px) + 1px)"
+            }
+            const axisLabelFontStyle = {
+              fontSize: "var(--semiotic-axis-label-font-size, 12px)"
+            }
+            // Plain `fontSize` presentation-attribute fallbacks alongside the
+            // `style` above. A real browser's `style` attribute always wins
+            // over a presentation attribute, so live CSS-var cascade
+            // overrides are unaffected — but a consumer that doesn't run a
+            // CSS engine over the SVG (a sanitizer, the Figma plugin's SVG
+            // importer, static rasterization) can't resolve `var(...)` and
+            // would otherwise silently inherit the host document's font-size.
+            const TICK_FONT_SIZE = 12
+            const LANDMARK_TICK_FONT_SIZE = 13
+            const AXIS_LABEL_FONT_SIZE = 12
+            const bottomTickAnchorMode = bottomAxis?.tickAnchor
+            const leftTickAnchorMode = leftAxis?.tickAnchor
+            // Pre-compute the edge pixels for each axis so the tick-render
+            // loop can identify the leftmost/rightmost or topmost/bottommost
+            // entry without depending on array index — y ticks are in
+            // ascending value order but pixel order is inverted, and
+            // streaming x scales can also be reversed by `arrowOfTime`.
+            const xPixelExtent = tickPixelExtent(xTicks)
+            const yPixelExtent = tickPixelExtent(yTicks)
+            return (
+              <g
+                className="stream-axes"
+                style={{
+                  fontFamily: "var(--semiotic-font-family, sans-serif)"
+                }}
+              >
+                <g
+                  className="semiotic-axis semiotic-axis-bottom"
+                  data-orient="bottom"
+                >
+                  {/* X axis baseline. Same three-state gate as the grid block
                 above: render unless the underlay is already showing
                 through a transparent canvas. */}
-            {(!underlayRendered || canvasObscuresUnderlay) && showBottomBaseline && !bottomJagged && (
-              <line x1={0} y1={height} x2={width} y2={height} stroke={axisStroke} strokeWidth={1}  />
-            )}
-            {(!underlayRendered || canvasObscuresUnderlay) && bottomJagged && (
-              <path d={jaggedBaselinePath("bottom", width, height)} fill="none" stroke={axisStroke} strokeWidth={1} />
-            )}
-            {xTicks.map((tick, i) => {
-              const isLandmark = bottomLandmark
-                ? typeof bottomLandmark === "function"
-                  ? bottomLandmark(tick.value, i)
-                  : isTimeLandmark(tick.value, i > 0 ? xTicks[i - 1].value : undefined)
-                : false
-              return (
-              <g key={`xtick-${i}`} transform={`translate(${tick.pixel},${height})`}>
-                <line y2={5} stroke={axisStroke} strokeWidth={1} />
-                {typeof tick.label === "string" || typeof tick.label === "number" ? (
-                  <text
-                    y={shouldRotateBottom ? 12 : 18}
-                    textAnchor={shouldRotateBottom ? "end" : resolveHorizontalTickAnchor(
-                      bottomTickAnchorMode,
-                      tick.pixel === xPixelExtent.min,
-                      tick.pixel === xPixelExtent.max,
+                  {(!underlayRendered || canvasObscuresUnderlay) &&
+                    showBottomBaseline &&
+                    !bottomJagged && (
+                      <line
+                        x1={0}
+                        y1={height}
+                        x2={width}
+                        y2={height}
+                        stroke={axisStroke}
+                        strokeWidth={1}
+                      />
                     )}
-                    fontWeight={isLandmark ? 600 : 400}
-                    fill={tickColor}
-                    fontSize={isLandmark ? LANDMARK_TICK_FONT_SIZE : TICK_FONT_SIZE}
-                    className="semiotic-axis-tick"
-                    style={{ userSelect: "none", ...(isLandmark ? tickFontStyleLandmark : tickFontStyle) }}
-                    transform={shouldRotateBottom ? "rotate(-45)" : undefined}
-                  >
-                    {tick.label}
-                  </text>
-                ) : (
-                  <foreignObject x={-30} y={6} width={60} height={24} style={{ overflow: "visible" }}>
-                    <div style={{ textAlign: "center", userSelect: "none", ...tickFontStyle }}>{tick.label}</div>
-                  </foreignObject>
-                )}
-              </g>
-              )
-            })}
-            {xLabel && (
-              <text
-                x={width / 2}
-                y={height + (shouldRotateBottom ? 58 : 40)}
-                textAnchor="middle"
-                fill={labelColor}
-                fontSize={AXIS_LABEL_FONT_SIZE}
-                className="semiotic-axis-label"
-                style={{ userSelect: "none", ...axisLabelFontStyle }}
-              >
-                {xLabel}
-              </text>
-            )}
-            </g>
-
-            <g className="semiotic-axis semiotic-axis-left" data-orient="left">
-            {/* Y axis baseline. Same gate as the X baseline above. */}
-            {(!underlayRendered || canvasObscuresUnderlay) && showLeftBaseline && !leftJagged && (
-              <line x1={0} y1={0} x2={0} y2={height} stroke={axisStroke} strokeWidth={1}  />
-            )}
-            {(!underlayRendered || canvasObscuresUnderlay) && leftJagged && (
-              <path d={jaggedBaselinePath("left", width, height)} fill="none" stroke={axisStroke} strokeWidth={1} />
-            )}
-            {yTicks.map((tick, i) => {
-              const isLandmark = leftLandmark
-                ? typeof leftLandmark === "function"
-                  ? leftLandmark(tick.value, i)
-                  : isTimeLandmark(tick.value, i > 0 ? yTicks[i - 1].value : undefined)
-                : false
-              return (
-              <g key={`ytick-${i}`} transform={`translate(0,${tick.pixel})`}>
-                <line x2={-5} stroke={axisStroke} strokeWidth={1} />
-                {typeof tick.label === "string" || typeof tick.label === "number" ? (
-                  <text
-                    x={-8}
-                    textAnchor="end"
-                    dominantBaseline={resolveVerticalTickBaseline(
-                      leftTickAnchorMode,
-                      tick.pixel === yPixelExtent.min,
-                      tick.pixel === yPixelExtent.max,
+                  {(!underlayRendered || canvasObscuresUnderlay) &&
+                    bottomJagged && (
+                      <path
+                        d={jaggedBaselinePath("bottom", width, height)}
+                        fill="none"
+                        stroke={axisStroke}
+                        strokeWidth={1}
+                      />
                     )}
-                    fontWeight={isLandmark ? 600 : 400}
-                    fill={tickColor}
-                    fontSize={isLandmark ? LANDMARK_TICK_FONT_SIZE : TICK_FONT_SIZE}
-                    className="semiotic-axis-tick"
-                    style={{ userSelect: "none", ...(isLandmark ? tickFontStyleLandmark : tickFontStyle) }}
-                  >
-                    {tick.label}
-                  </text>
-                ) : (
-                  <foreignObject x={-68} y={-12} width={60} height={24} style={{ overflow: "visible" }}>
-                    <div style={{ textAlign: "right", userSelect: "none", ...tickFontStyle }}>{tick.label}</div>
-                  </foreignObject>
-                )}
-              </g>
-              )
-            })}
-            {(() => {
-              const leftLabel = leftAxis?.label || yLabel
-              return leftLabel ? (
-              <text
-                x={-leftAxisLabelMargin + 15}
-                y={height / 2}
-                textAnchor="middle"
-                fill={labelColor}
-                transform={`rotate(-90, ${-leftAxisLabelMargin + 15}, ${height / 2})`}
-                fontSize={AXIS_LABEL_FONT_SIZE}
-                className="semiotic-axis-label"
-                style={{ userSelect: "none", ...axisLabelFontStyle }}
-              >
-                {leftLabel}
-              </text>
-              ) : null
-            })()}
-            </g>
-
-            {/* Right Y axis */}
-            {(() => {
-              const rightAxis = axes?.find(a => a.orient === "right")
-              if (!rightAxis || yTicksRight.length === 0) return null
-              const showRightBaseline = rightAxis.baseline !== false
-              const rightLandmark = rightAxis.landmarkTicks
-              const rightLabel = rightAxis.label || yLabelRight
-              const rightTickAnchorMode = rightAxis.tickAnchor
-              const yRightPixelExtent = tickPixelExtent(yTicksRight)
-              return (
-                <g className="semiotic-axis semiotic-axis-right" data-orient="right">
-                  {showRightBaseline && (
-                    <line x1={width} y1={0} x2={width} y2={height} stroke={axisStroke} strokeWidth={1} />
-                  )}
-                  {yTicksRight.map((tick, i) => {
-                    const isLandmark = rightLandmark
-                      ? typeof rightLandmark === "function"
-                        ? rightLandmark(tick.value, i)
-                        : isTimeLandmark(tick.value, i > 0 ? yTicksRight[i - 1].value : undefined)
+                  {xTicks.map((tick, i) => {
+                    const isLandmark = bottomLandmark
+                      ? typeof bottomLandmark === "function"
+                        ? bottomLandmark(tick.value, i)
+                        : isTimeLandmark(
+                            tick.value,
+                            i > 0 ? xTicks[i - 1].value : undefined
+                          )
                       : false
                     return (
-                    <g key={`ytick-r-${i}`} transform={`translate(${width},${tick.pixel})`}>
-                      <line x2={5} stroke={axisStroke} strokeWidth={1} />
-                      {typeof tick.label === "string" || typeof tick.label === "number" ? (
-                        <text
-                          x={8}
-                          textAnchor="start"
-                          dominantBaseline={resolveVerticalTickBaseline(
-                            rightTickAnchorMode,
-                            tick.pixel === yRightPixelExtent.min,
-                            tick.pixel === yRightPixelExtent.max,
-                          )}
-                          fontWeight={isLandmark ? 600 : 400}
-                          fill={tickColor}
-                          fontSize={isLandmark ? LANDMARK_TICK_FONT_SIZE : TICK_FONT_SIZE}
-                          className="semiotic-axis-tick"
-                          style={{ userSelect: "none", ...(isLandmark ? tickFontStyleLandmark : tickFontStyle) }}
-                        >
-                          {tick.label}
-                        </text>
-                      ) : (
-                        <foreignObject x={8} y={-12} width={60} height={24} style={{ overflow: "visible" }}>
-                          <div style={{ textAlign: "left", userSelect: "none", ...tickFontStyle }}>{tick.label}</div>
-                        </foreignObject>
-                      )}
-                    </g>
+                      <g
+                        key={`xtick-${i}`}
+                        transform={`translate(${tick.pixel},${height})`}
+                      >
+                        <line y2={5} stroke={axisStroke} strokeWidth={1} />
+                        {typeof tick.label === "string" ||
+                        typeof tick.label === "number" ? (
+                          <text
+                            y={shouldRotateBottom ? 12 : 18}
+                            textAnchor={
+                              shouldRotateBottom
+                                ? "end"
+                                : resolveHorizontalTickAnchor(
+                                    bottomTickAnchorMode,
+                                    tick.pixel === xPixelExtent.min,
+                                    tick.pixel === xPixelExtent.max
+                                  )
+                            }
+                            fontWeight={isLandmark ? 600 : 400}
+                            fill={tickColor}
+                            fontSize={
+                              isLandmark
+                                ? LANDMARK_TICK_FONT_SIZE
+                                : TICK_FONT_SIZE
+                            }
+                            className="semiotic-axis-tick"
+                            style={{
+                              userSelect: "none",
+                              ...(isLandmark
+                                ? tickFontStyleLandmark
+                                : tickFontStyle)
+                            }}
+                            transform={
+                              shouldRotateBottom ? "rotate(-45)" : undefined
+                            }
+                          >
+                            {tick.label}
+                          </text>
+                        ) : (
+                          <foreignObject
+                            x={-30}
+                            y={6}
+                            width={60}
+                            height={24}
+                            style={{ overflow: "visible" }}
+                          >
+                            <div
+                              style={{
+                                textAlign: "center",
+                                userSelect: "none",
+                                ...tickFontStyle
+                              }}
+                            >
+                              {tick.label}
+                            </div>
+                          </foreignObject>
+                        )}
+                      </g>
                     )
                   })}
-                  {rightLabel && (
+                  {xLabel && (
                     <text
-                      x={width + rightAxisLabelMargin - 15}
-                      y={height / 2}
+                      x={width / 2}
+                      y={height + (shouldRotateBottom ? 58 : 40)}
                       textAnchor="middle"
                       fill={labelColor}
-                      transform={`rotate(90, ${width + rightAxisLabelMargin - 15}, ${height / 2})`}
                       fontSize={AXIS_LABEL_FONT_SIZE}
                       className="semiotic-axis-label"
                       style={{ userSelect: "none", ...axisLabelFontStyle }}
                     >
-                      {rightLabel}
+                      {xLabel}
                     </text>
                   )}
                 </g>
-              )
-            })()}
-          </g>
-          )
-        })()}
+
+                <g
+                  className="semiotic-axis semiotic-axis-left"
+                  data-orient="left"
+                >
+                  {/* Y axis baseline. Same gate as the X baseline above. */}
+                  {(!underlayRendered || canvasObscuresUnderlay) &&
+                    showLeftBaseline &&
+                    !leftJagged && (
+                      <line
+                        x1={0}
+                        y1={0}
+                        x2={0}
+                        y2={height}
+                        stroke={axisStroke}
+                        strokeWidth={1}
+                      />
+                    )}
+                  {(!underlayRendered || canvasObscuresUnderlay) &&
+                    leftJagged && (
+                      <path
+                        d={jaggedBaselinePath("left", width, height)}
+                        fill="none"
+                        stroke={axisStroke}
+                        strokeWidth={1}
+                      />
+                    )}
+                  {yTicks.map((tick, i) => {
+                    const isLandmark = leftLandmark
+                      ? typeof leftLandmark === "function"
+                        ? leftLandmark(tick.value, i)
+                        : isTimeLandmark(
+                            tick.value,
+                            i > 0 ? yTicks[i - 1].value : undefined
+                          )
+                      : false
+                    return (
+                      <g
+                        key={`ytick-${i}`}
+                        transform={`translate(0,${tick.pixel})`}
+                      >
+                        <line x2={-5} stroke={axisStroke} strokeWidth={1} />
+                        {typeof tick.label === "string" ||
+                        typeof tick.label === "number" ? (
+                          <text
+                            x={-8}
+                            textAnchor="end"
+                            dominantBaseline={resolveVerticalTickBaseline(
+                              leftTickAnchorMode,
+                              tick.pixel === yPixelExtent.min,
+                              tick.pixel === yPixelExtent.max
+                            )}
+                            fontWeight={isLandmark ? 600 : 400}
+                            fill={tickColor}
+                            fontSize={
+                              isLandmark
+                                ? LANDMARK_TICK_FONT_SIZE
+                                : TICK_FONT_SIZE
+                            }
+                            className="semiotic-axis-tick"
+                            style={{
+                              userSelect: "none",
+                              ...(isLandmark
+                                ? tickFontStyleLandmark
+                                : tickFontStyle)
+                            }}
+                          >
+                            {tick.label}
+                          </text>
+                        ) : (
+                          <foreignObject
+                            x={-68}
+                            y={-12}
+                            width={60}
+                            height={24}
+                            style={{ overflow: "visible" }}
+                          >
+                            <div
+                              style={{
+                                textAlign: "right",
+                                userSelect: "none",
+                                ...tickFontStyle
+                              }}
+                            >
+                              {tick.label}
+                            </div>
+                          </foreignObject>
+                        )}
+                      </g>
+                    )
+                  })}
+                  {(() => {
+                    const leftLabel = leftAxis?.label || yLabel
+                    return leftLabel ? (
+                      <text
+                        x={-leftAxisLabelMargin + 15}
+                        y={height / 2}
+                        textAnchor="middle"
+                        fill={labelColor}
+                        transform={`rotate(-90, ${-leftAxisLabelMargin + 15}, ${height / 2})`}
+                        fontSize={AXIS_LABEL_FONT_SIZE}
+                        className="semiotic-axis-label"
+                        style={{ userSelect: "none", ...axisLabelFontStyle }}
+                      >
+                        {leftLabel}
+                      </text>
+                    ) : null
+                  })()}
+                </g>
+
+                {/* Right Y axis */}
+                {(() => {
+                  const rightAxis = axes?.find((a) => a.orient === "right")
+                  if (!rightAxis || yTicksRight.length === 0) return null
+                  const showRightBaseline = rightAxis.baseline !== false
+                  const rightLandmark = rightAxis.landmarkTicks
+                  const rightLabel = rightAxis.label || yLabelRight
+                  const rightTickAnchorMode = rightAxis.tickAnchor
+                  const yRightPixelExtent = tickPixelExtent(yTicksRight)
+                  return (
+                    <g
+                      className="semiotic-axis semiotic-axis-right"
+                      data-orient="right"
+                    >
+                      {showRightBaseline && (
+                        <line
+                          x1={width}
+                          y1={0}
+                          x2={width}
+                          y2={height}
+                          stroke={axisStroke}
+                          strokeWidth={1}
+                        />
+                      )}
+                      {yTicksRight.map((tick, i) => {
+                        const isLandmark = rightLandmark
+                          ? typeof rightLandmark === "function"
+                            ? rightLandmark(tick.value, i)
+                            : isTimeLandmark(
+                                tick.value,
+                                i > 0 ? yTicksRight[i - 1].value : undefined
+                              )
+                          : false
+                        return (
+                          <g
+                            key={`ytick-r-${i}`}
+                            transform={`translate(${width},${tick.pixel})`}
+                          >
+                            <line x2={5} stroke={axisStroke} strokeWidth={1} />
+                            {typeof tick.label === "string" ||
+                            typeof tick.label === "number" ? (
+                              <text
+                                x={8}
+                                textAnchor="start"
+                                dominantBaseline={resolveVerticalTickBaseline(
+                                  rightTickAnchorMode,
+                                  tick.pixel === yRightPixelExtent.min,
+                                  tick.pixel === yRightPixelExtent.max
+                                )}
+                                fontWeight={isLandmark ? 600 : 400}
+                                fill={tickColor}
+                                fontSize={
+                                  isLandmark
+                                    ? LANDMARK_TICK_FONT_SIZE
+                                    : TICK_FONT_SIZE
+                                }
+                                className="semiotic-axis-tick"
+                                style={{
+                                  userSelect: "none",
+                                  ...(isLandmark
+                                    ? tickFontStyleLandmark
+                                    : tickFontStyle)
+                                }}
+                              >
+                                {tick.label}
+                              </text>
+                            ) : (
+                              <foreignObject
+                                x={8}
+                                y={-12}
+                                width={60}
+                                height={24}
+                                style={{ overflow: "visible" }}
+                              >
+                                <div
+                                  style={{
+                                    textAlign: "left",
+                                    userSelect: "none",
+                                    ...tickFontStyle
+                                  }}
+                                >
+                                  {tick.label}
+                                </div>
+                              </foreignObject>
+                            )}
+                          </g>
+                        )
+                      })}
+                      {rightLabel && (
+                        <text
+                          x={width + rightAxisLabelMargin - 15}
+                          y={height / 2}
+                          textAnchor="middle"
+                          fill={labelColor}
+                          transform={`rotate(90, ${width + rightAxisLabelMargin - 15}, ${height / 2})`}
+                          fontSize={AXIS_LABEL_FONT_SIZE}
+                          className="semiotic-axis-label"
+                          style={{ userSelect: "none", ...axisLabelFontStyle }}
+                        >
+                          {rightLabel}
+                        </text>
+                      )}
+                    </g>
+                  )
+                })()}
+              </g>
+            )
+          })()}
 
         {/* Annotations */}
         {renderedAnnotations}
@@ -967,20 +1289,30 @@ export function SVGOverlay(props: SVGOverlayProps) {
         {foregroundGraphics}
 
         {/* Linked crosshair line (coordinate-based hover sync) */}
-        {crosshairPos && crosshairPos.sourceId !== linkedCrosshairSourceId && scales?.x && (() => {
-          const px = scales.x(crosshairPos.xValue)
-          if (px == null || px < 0 || px > width) return null
-          const isLocked = crosshairPos.locked
-          return (
-            <line
-              x1={px} y1={0} x2={px} y2={height}
-              stroke={isLocked ? "white" : "var(--semiotic-text-secondary, rgba(0,0,0,0.25))"}
-              strokeWidth={isLocked ? 1.5 : 1}
-              strokeDasharray={isLocked ? "6,3" : "4,4"}
-              pointerEvents="none"
-            />
-          )
-        })()}
+        {crosshairPos &&
+          crosshairPos.sourceId !== linkedCrosshairSourceId &&
+          scales?.x &&
+          (() => {
+            const px = scales.x(crosshairPos.xValue)
+            if (px == null || px < 0 || px > width) return null
+            const isLocked = crosshairPos.locked
+            return (
+              <line
+                x1={px}
+                y1={0}
+                x2={px}
+                y2={height}
+                stroke={
+                  isLocked
+                    ? "white"
+                    : "var(--semiotic-text-secondary, rgba(0,0,0,0.25))"
+                }
+                strokeWidth={isLocked ? 1.5 : 1}
+                strokeDasharray={isLocked ? "6,3" : "4,4"}
+                pointerEvents="none"
+              />
+            )
+          })()}
 
         {children}
       </g>
@@ -995,7 +1327,10 @@ export function SVGOverlay(props: SVGOverlayProps) {
           fill="var(--semiotic-text, #333)"
           fontSize={14}
           className="semiotic-chart-title"
-          style={{ userSelect: "none", fontSize: "var(--semiotic-title-font-size, 14px)" }}
+          style={{
+            userSelect: "none",
+            fontSize: "var(--semiotic-title-font-size, 14px)"
+          }}
         >
           {title}
         </text>
@@ -1007,7 +1342,12 @@ export function SVGOverlay(props: SVGOverlayProps) {
 
       {/* Legend */}
       {renderLegendFromConfig({
-        legend, totalWidth, totalHeight, margin, legendPosition, title,
+        legend,
+        totalWidth,
+        totalHeight,
+        margin,
+        legendPosition,
+        title,
         legendLayout,
         // Keep a bottom legend clear of the bottom axis's tick labels and
         // title. Rotated ticks push the title from +40 to +58, so the gutter
@@ -1015,9 +1355,12 @@ export function SVGOverlay(props: SVGOverlayProps) {
         axisChrome: {
           hasAxis: !!showAxes,
           hasAxisLabel: !!xLabel,
-          rotatedTicks: shouldRotateBottomTicks,
+          rotatedTicks: shouldRotateBottomTicks
         },
-        legendHoverBehavior, legendClickBehavior, legendHighlightedCategory, legendIsolatedCategories,
+        legendHoverBehavior,
+        legendClickBehavior,
+        legendHighlightedCategory,
+        legendIsolatedCategories
       })}
     </svg>
   )

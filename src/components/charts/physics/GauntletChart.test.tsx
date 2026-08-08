@@ -276,10 +276,16 @@ describe("GauntletChart physics primitives", () => {
       size: [720, 380]
     })
 
-    const core = initialSpawns.find((spawn) => spawn.id === projectCoreId("trial-1"))
+    const core = initialSpawns.find(
+      (spawn) => spawn.id === projectCoreId("trial-1")
+    )
     expect(core).toBeTruthy()
-    const positives = initialSpawns.filter((spawn) => spawn.id.includes(":positive:"))
-    const negatives = initialSpawns.filter((spawn) => spawn.id.includes(":negative:"))
+    const positives = initialSpawns.filter((spawn) =>
+      spawn.id.includes(":positive:")
+    )
+    const negatives = initialSpawns.filter((spawn) =>
+      spawn.id.includes(":negative:")
+    )
 
     expect(positives.length).toBe(3)
     expect(negatives.length).toBe(2)
@@ -358,55 +364,58 @@ describe("GauntletChart physics primitives", () => {
         danger: "#fa4d56"
       }
     }
-  ])("resolves $mode theme paint for bodies, monograms, and tethers", ({ tokens, expected }) => {
-    const { canvas, ctx, mock } = themedGauntletContext(tokens)
-    const ops = recordCanvasOps(mock)
-    const textPaints: string[] = []
-    ctx.fillText = vi.fn(() => textPaints.push(String(ctx.fillStyle)))
-    const core = gauntletBody("gauntlet-core")
-    const positive = gauntletBody("gauntlet-positive", {
-      id: "security",
-      label: "Security",
-      short: "S",
-      color: "#4f705a"
-    })
-    const negative = gauntletBody("gauntlet-negative", {
-      id: "fear",
-      label: "Fear",
-      short: "F",
-      color: "#9a5e67"
-    })
-
-    try {
-      drawGauntletBody(ctx, core, {
-        fill: "var(--semiotic-primary, #0f766e)",
-        stroke: GAUNTLET_SURFACE_PAINT
+  ])(
+    "resolves $mode theme paint for bodies, monograms, and tethers",
+    ({ tokens, expected }) => {
+      const { canvas, ctx, mock } = themedGauntletContext(tokens)
+      const ops = recordCanvasOps(mock)
+      const textPaints: string[] = []
+      ctx.fillText = vi.fn(() => textPaints.push(String(ctx.fillStyle)))
+      const core = gauntletBody("gauntlet-core")
+      const positive = gauntletBody("gauntlet-positive", {
+        id: "security",
+        label: "Security",
+        short: "S",
+        color: "#4f705a"
       })
-      drawGauntletBody(ctx, positive, {
-        fill: "#4f705a",
-        stroke: "var(--semiotic-text, #0f172a)"
+      const negative = gauntletBody("gauntlet-negative", {
+        id: "fear",
+        label: "Fear",
+        short: "F",
+        color: "#9a5e67"
       })
-      drawTethers(ctx, [core, positive, negative])
 
-      expect(ops.fillStyles.slice(0, 2)).toEqual([
-        expected.primary,
-        "#4f705a"
-      ])
-      expect(ops.strokeStyles.slice(0, 2)).toEqual([
-        expected.surface,
-        expected.text
-      ])
-      expect(textPaints).toEqual([expected.surface])
-      expect(ops.strokeStyles.slice(2)).toEqual([
-        expected.tether,
-        expected.danger
-      ])
-      expect(ops.strokeAlphas.slice(2)).toEqual([0.36, 0.24])
-    } finally {
-      canvas.remove()
-      _resetCSSColorCacheForTest()
+      try {
+        drawGauntletBody(ctx, core, {
+          fill: "var(--semiotic-primary, #0f766e)",
+          stroke: GAUNTLET_SURFACE_PAINT
+        })
+        drawGauntletBody(ctx, positive, {
+          fill: "#4f705a",
+          stroke: "var(--semiotic-text, #0f172a)"
+        })
+        drawTethers(ctx, [core, positive, negative])
+
+        expect(ops.fillStyles.slice(0, 2)).toEqual([
+          expected.primary,
+          "#4f705a"
+        ])
+        expect(ops.strokeStyles.slice(0, 2)).toEqual([
+          expected.surface,
+          expected.text
+        ])
+        expect(textPaints).toEqual([expected.surface])
+        expect(ops.strokeStyles.slice(2)).toEqual([
+          expected.tether,
+          expected.danger
+        ])
+        expect(ops.strokeAlphas.slice(2)).toEqual([0.36, 0.24])
+      } finally {
+        canvas.remove()
+        _resetCSSColorCacheForTest()
+      }
     }
-  })
+  )
 
   it("pops negative gauntlet bodies by live body identity after prior removals shift state indices", () => {
     const sourceDatum = { id: "trial-1" }

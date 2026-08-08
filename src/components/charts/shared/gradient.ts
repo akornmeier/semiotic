@@ -38,13 +38,13 @@ export type SemanticGradientInput = GradientConfig | SemanticGradientStopInput[]
 export const DEFAULT_GRADIENT: GradientConfig = {
   stops: [
     { offset: 0, opacity: 0.8 },
-    { offset: 1, opacity: 0.05 },
-  ],
+    { offset: 1, opacity: 0.05 }
+  ]
 }
 
 export function normalizeGradient(
   input: GradientInput | null | undefined,
-  defaultGradient: GradientConfig = DEFAULT_GRADIENT,
+  defaultGradient: GradientConfig = DEFAULT_GRADIENT
 ): GradientConfig | undefined {
   if (!input) return undefined
   if (input === true) return defaultGradient
@@ -56,36 +56,49 @@ export function normalizeGradient(
   }
   if ("colorStops" in input) {
     return Array.isArray(input.colorStops)
-      ? { stops: input.colorStops.map(({ offset, color }) => ({ offset, color })) }
+      ? {
+          stops: input.colorStops.map(({ offset, color }) => ({
+            offset,
+            color
+          }))
+        }
       : undefined
   }
   return {
     stops: [
-      { offset: 0, opacity: input.topOpacity ?? defaultGradient.stops[0]?.opacity ?? 0.8 },
-      { offset: 1, opacity: input.bottomOpacity ?? defaultGradient.stops.at(-1)?.opacity ?? 0.05 },
-    ],
+      {
+        offset: 0,
+        opacity: input.topOpacity ?? defaultGradient.stops[0]?.opacity ?? 0.8
+      },
+      {
+        offset: 1,
+        opacity:
+          input.bottomOpacity ?? defaultGradient.stops.at(-1)?.opacity ?? 0.05
+      }
+    ]
   }
 }
 
 export function normalizeColorGradient(
-  input: ColorGradientInput | null | undefined,
+  input: ColorGradientInput | null | undefined
 ): GradientConfig | undefined {
   return input ? normalizeGradient(input) : undefined
 }
 
 export function normalizeSemanticGradient(
-  input: SemanticGradientInput | null | undefined,
+  input: SemanticGradientInput | null | undefined
 ): GradientConfig | undefined {
   if (!input) return undefined
   // Same runtime array guard as normalizeGradient: the `{ stops }` branch must
   // carry a real array before downstream renderers/serializers filter it.
-  if (!Array.isArray(input)) return Array.isArray(input.stops) ? input : undefined
+  if (!Array.isArray(input))
+    return Array.isArray(input.stops) ? input : undefined
   return {
     stops: input.map(({ at, color, opacity }) => ({
       offset: at / 100,
       color,
-      ...(opacity != null && { opacity }),
-    })),
+      ...(opacity != null && { opacity })
+    }))
   }
 }
 
@@ -93,6 +106,6 @@ export function reverseGradient(gradient: GradientConfig): GradientConfig {
   return {
     stops: gradient.stops
       .map((stop) => ({ ...stop, offset: 1 - stop.offset }))
-      .sort((a, b) => a.offset - b.offset),
+      .sort((a, b) => a.offset - b.offset)
   }
 }

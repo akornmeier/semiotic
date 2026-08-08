@@ -4,7 +4,12 @@ import * as React from "react"
 import { useMemo } from "react"
 import StreamNetworkFrame from "../../stream/StreamNetworkFrame"
 import type { StreamNetworkFrameProps } from "../../stream/networkTypes"
-import { getColor, DEPTH_PALETTE_COLORS, DEFAULT_COLORS, COLOR_SCHEMES } from "../shared/colorUtils"
+import {
+  getColor,
+  DEPTH_PALETTE_COLORS,
+  DEFAULT_COLORS,
+  COLOR_SCHEMES
+} from "../shared/colorUtils"
 import { flattenHierarchy } from "../shared/networkUtils"
 import type { BaseChartProps } from "../shared/types"
 import { normalizeTooltip, type TooltipProp } from "../../Tooltip/Tooltip"
@@ -35,7 +40,9 @@ type OrbitMode = "flat" | "solar" | "atomic" | number[]
 
 // ── OrbitDiagram props ──────────────────────────────────────────────────
 
-export interface OrbitDiagramProps<TDatum extends Datum = Datum> extends BaseChartProps {
+export interface OrbitDiagramProps<
+  TDatum extends Datum = Datum
+> extends BaseChartProps {
   /** Hierarchical data — single root object with children */
   data: TDatum
   /** How to access children from each datum @default "children" */
@@ -140,19 +147,23 @@ const DEPTH_COLORS = DEPTH_PALETTE_COLORS
 export function OrbitDiagram<TDatum extends Datum = Datum>(
   props: OrbitDiagramProps<TDatum>
 ) {
-  const resolved = useChartMode(props.mode, {
-    width: props.width,
-    height: props.height,
-    enableHover: props.enableHover,
-    showLabels: props.showLabels,
-    title: props.title,
-    description: props.description,
-    accessibleTable: props.accessibleTable,
-    summary: props.summary,
+  const resolved = useChartMode(
+    props.mode,
+    {
+      width: props.width,
+      height: props.height,
+      enableHover: props.enableHover,
+      showLabels: props.showLabels,
+      title: props.title,
+      description: props.description,
+      accessibleTable: props.accessibleTable,
+      summary: props.summary,
       mobileInteraction: props.mobileInteraction,
-    mobileSemantics: props.mobileSemantics,
-    responsiveRules: props.responsiveRules,
-}, { width: 600, height: 600 })
+      mobileSemantics: props.mobileSemantics,
+      responsiveRules: props.responsiveRules
+    },
+    { width: 600, height: 600 }
+  )
 
   const {
     data,
@@ -186,14 +197,25 @@ export function OrbitDiagram<TDatum extends Datum = Datum>(
     loadingContent,
     stroke,
     strokeWidth,
-    opacity,
+    opacity
   } = props
 
-  const { width, height, enableHover, title, description, summary, accessibleTable } = resolved
+  const {
+    width,
+    height,
+    enableHover,
+    title,
+    description,
+    summary,
+    accessibleTable
+  } = resolved
 
   // ── Flatten for color scale ──────────────────────────────────────────────
   const allNodes = useMemo(() => {
-    return flattenHierarchy(data, childrenAccessor as string | ((d: Datum) => Datum[]))
+    return flattenHierarchy(
+      data,
+      childrenAccessor as string | ((d: Datum) => Datum[])
+    )
   }, [data, childrenAccessor])
 
   // Consolidated network setup. OrbitDiagram uses tighter margin
@@ -204,9 +226,11 @@ export function OrbitDiagram<TDatum extends Datum = Datum>(
     nodes: allNodes,
     edges: undefined,
     inferNodes: false,
-    colorBy: colorByDepth ? undefined : (colorBy as string | ((d: Datum) => string) | undefined),
+    colorBy: colorByDepth
+      ? undefined
+      : (colorBy as string | ((d: Datum) => string) | undefined),
     colorScheme,
-    showLegend: false,             // no top-level legend
+    showLegend: false, // no top-level legend
     legendInteraction: undefined,
     selection,
     linkedHover,
@@ -218,17 +242,18 @@ export function OrbitDiagram<TDatum extends Datum = Datum>(
     chartId,
     marginDefaults: resolveAxisFreeMarginDefaults(resolved),
     userMargin,
-    width, height,
+    width,
+    height,
     hasTitle: !!title,
     loading,
-    loadingContent,
+    loadingContent
   })
   const categoryIndexMap = useMemo(() => new Map<string, number>(), [])
   const {
     colorScale,
     customClickBehavior,
     customHoverBehavior,
-    themeCategorical,
+    themeCategorical
   } = setup
 
   // ── Node style — d is a RealtimeNode, user data on d.data ───────────────
@@ -236,12 +261,17 @@ export function OrbitDiagram<TDatum extends Datum = Datum>(
   const schemeColors = useMemo(() => {
     if (Array.isArray(colorScheme)) return colorScheme
     const resolved = COLOR_SCHEMES[colorScheme as keyof typeof COLOR_SCHEMES]
-    return Array.isArray(resolved) ? (resolved as readonly string[]) : DEFAULT_COLORS
+    return Array.isArray(resolved)
+      ? (resolved as readonly string[])
+      : DEFAULT_COLORS
   }, [colorScheme])
 
   const baseNodeStyleFn = useMemo(() => {
     return (d: Datum) => {
-      const baseStyle: Record<string, string | number> = { stroke: "#fff", strokeWidth: 1 }
+      const baseStyle: Record<string, string | number> = {
+        stroke: "#fff",
+        strokeWidth: 1
+      }
       const isRoot = (d.depth ?? 0) === 0
       if (colorByDepth) {
         // Root nodes use the first color from the scheme instead of the grey depth palette
@@ -249,14 +279,32 @@ export function OrbitDiagram<TDatum extends Datum = Datum>(
           ? schemeColors[0]
           : DEPTH_COLORS[(d.depth || 0) % DEPTH_COLORS.length]
       } else if (colorBy) {
-        baseStyle.fill = getColor(d.data || d, colorBy as string | ((d: Datum) => string), colorScale)
+        baseStyle.fill = getColor(
+          d.data || d,
+          colorBy as string | ((d: Datum) => string),
+          colorScale
+        )
       } else {
-        baseStyle.fill = resolveDefaultFill(undefined, themeCategorical, colorScheme, undefined, categoryIndexMap)
+        baseStyle.fill = resolveDefaultFill(
+          undefined,
+          themeCategorical,
+          colorScheme,
+          undefined,
+          categoryIndexMap
+        )
       }
       baseStyle.opacity = isRoot ? 1 : 0.85
       return baseStyle
     }
-  }, [colorBy, colorByDepth, colorScale, schemeColors, themeCategorical, colorScheme, categoryIndexMap])
+  }, [
+    colorBy,
+    colorByDepth,
+    colorScale,
+    schemeColors,
+    themeCategorical,
+    colorScheme,
+    categoryIndexMap
+  ])
 
   const nodeStyleFn = useMemo(
     () => mergeShapeStyle(baseNodeStyleFn, { stroke, strokeWidth, opacity }),
@@ -266,7 +314,11 @@ export function OrbitDiagram<TDatum extends Datum = Datum>(
   // Edge style — use semi-transparent grey that works in both light and dark mode
   // (canvas cannot resolve "currentColor")
   const edgeStyleFn = useMemo(() => {
-    return () => ({ stroke: "rgba(128,128,128,0.35)", strokeWidth: 0.5, opacity: 1 })
+    return () => ({
+      stroke: "rgba(128,128,128,0.35)",
+      strokeWidth: 0.5,
+      opacity: 1
+    })
   }, [])
 
   // Unwrap RealtimeNode wrapper — StreamNetworkFrame's hover payload has
@@ -293,7 +345,15 @@ export function OrbitDiagram<TDatum extends Datum = Datum>(
 
   // Validate
   const error = validateObjectData({ componentName: "OrbitDiagram", data })
-  if (error) return <ChartError componentName="OrbitDiagram" message={error} width={width} height={height} />
+  if (error)
+    return (
+      <ChartError
+        componentName="OrbitDiagram"
+        message={error}
+        width={width}
+        height={height}
+      />
+    )
 
   // ── Loading guard (deferred to after all hooks) ────────────────────────
   if (setup.loadingEl) return setup.loadingEl
@@ -319,7 +379,13 @@ export function OrbitDiagram<TDatum extends Datum = Datum>(
         nodeLabel={showLabels ? nodeIdAccessor : undefined}
         showLabels={showLabels}
         enableHover={animated ? false : enableHover}
-        tooltipContent={!animated ? (tooltip === false ? () => null : (normalizeTooltip(tooltip) || undefined)) : undefined}
+        tooltipContent={
+          !animated
+            ? tooltip === false
+              ? () => null
+              : normalizeTooltip(tooltip) || undefined
+            : undefined
+        }
         {...buildCustomBehaviorProps({
           linkedHover,
           selection,
@@ -328,7 +394,7 @@ export function OrbitDiagram<TDatum extends Datum = Datum>(
           mobileInteraction: setup.mobileInteraction,
           customHoverBehavior: wrappedHoverBehavior,
           customClickBehavior: wrappedClickBehavior,
-          linkedHoverInClickPredicate: false,
+          linkedHoverInClickPredicate: false
         })}
         foregroundGraphics={foregroundGraphics}
         annotations={annotations}

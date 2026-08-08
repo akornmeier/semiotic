@@ -19,7 +19,7 @@ export function resolveResponsiveDimension(
   value: number,
   min = 0,
   max = Infinity,
-  step = 0,
+  step = 0
 ): number {
   const lower = Number.isFinite(min) ? min : 0
   const upper = Number.isFinite(max) ? Math.max(lower, max) : Infinity

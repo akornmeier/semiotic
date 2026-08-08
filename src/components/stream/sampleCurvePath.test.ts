@@ -20,7 +20,11 @@ import { resolveCurveFactory } from "./renderers/canvasRenderHelpers"
 
 describe("sampleCurvePath", () => {
   it("returns the input unchanged when no curve factory is given", () => {
-    const points: [number, number][] = [[0, 0], [50, 30], [100, 80]]
+    const points: [number, number][] = [
+      [0, 0],
+      [50, 30],
+      [100, 80]
+    ]
     const out = sampleCurvePath(points, null)
     expect(out).toEqual(points)
     // Also pin: the returned array is a fresh copy, not the input
@@ -37,7 +41,7 @@ describe("sampleCurvePath", () => {
       [25, 80],
       [50, 20],
       [75, 60],
-      [100, 40],
+      [100, 40]
     ]
     const out = sampleCurvePath(points, factory)
     // 4 segments × 8 samples + 1 starting moveTo = at least 33 entries.
@@ -59,7 +63,11 @@ describe("sampleCurvePath", () => {
     // spline curves over the apex and dips below 50 at x=25.
     const factory = resolveCurveFactory("natural")
     expect(factory).not.toBeNull()
-    const points: [number, number][] = [[0, 0], [50, 100], [100, 0]]
+    const points: [number, number][] = [
+      [0, 0],
+      [50, 100],
+      [100, 0]
+    ]
     const out = sampleCurvePath(points, factory)
     // Find the sample closest to x=25 in the dense polyline.
     let nearest = out[0]
@@ -82,7 +90,10 @@ describe("sampleCurvePath", () => {
     // gaps should be ~6px. Pin that as a sanity check.
     const factory = resolveCurveFactory("monotoneX")
     const points: [number, number][] = [
-      [0, 0], [100, 50], [200, 25], [300, 75],
+      [0, 0],
+      [100, 50],
+      [200, 25],
+      [300, 75]
     ]
     const out = sampleCurvePath(points, factory)
     let maxGap = 0

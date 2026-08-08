@@ -390,11 +390,7 @@ describe("describeChart — physics settled projection", () => {
   })
 
   it("degrades cleanly when a physics chart has not exposed projection rows yet", () => {
-    const r = describeChart(
-      "UnitPileChart",
-      {},
-      { levels: ["l1", "l2", "l3"] }
-    )
+    const r = describeChart("UnitPileChart", {}, { levels: ["l1", "l2", "l3"] })
     expect(r.levels.l1).toContain("settled bar-style projection by container")
     expect(r.levels.l2).toBe("No settled projection is loaded yet.")
     expect(r.levels.l3).toBeUndefined()

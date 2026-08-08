@@ -11,9 +11,16 @@ let lastXYFrameProps = {} as CapturedXYFrameProps
 vi.mock("../../stream/StreamXYFrame", () => {
   return {
     __esModule: true,
-    default: React.forwardRef<Partial<StreamXYFrameHandle>, CapturedXYFrameProps>((props, _ref) => {
+    default: React.forwardRef<
+      Partial<StreamXYFrameHandle>,
+      CapturedXYFrameProps
+    >((props, _ref) => {
       lastXYFrameProps = props
-      return <div className="stream-xy-frame"><svg /></div>
+      return (
+        <div className="stream-xy-frame">
+          <svg />
+        </div>
+      )
     })
   }
 })
@@ -84,7 +91,11 @@ describe("StackedAreaChart", () => {
     it("sets normalize to true when normalize prop is true", () => {
       render(
         <TooltipProvider>
-          <StackedAreaChart data={sampleData} areaBy="category" normalize={true} />
+          <StackedAreaChart
+            data={sampleData}
+            areaBy="category"
+            normalize={true}
+          />
         </TooltipProvider>
       )
       expect(lastXYFrameProps.normalize).toBe(true)
@@ -102,7 +113,11 @@ describe("StackedAreaChart", () => {
     it("sets groupAccessor when areaBy is provided", () => {
       render(
         <TooltipProvider>
-          <StackedAreaChart data={sampleData} areaBy="category" showLegend={false} />
+          <StackedAreaChart
+            data={sampleData}
+            areaBy="category"
+            showLegend={false}
+          />
         </TooltipProvider>
       )
       expect(lastXYFrameProps.groupAccessor).toBe("category")
@@ -189,7 +204,11 @@ describe("StackedAreaChart", () => {
     it("passes pointStyle when showPoints is true", () => {
       render(
         <TooltipProvider>
-          <StackedAreaChart data={sampleData} showPoints={true} pointRadius={5} />
+          <StackedAreaChart
+            data={sampleData}
+            showPoints={true}
+            pointRadius={5}
+          />
         </TooltipProvider>
       )
       expect(lastXYFrameProps.pointStyle).toBeDefined()
@@ -208,7 +227,11 @@ describe("StackedAreaChart", () => {
     it("encodes pointRadius in pointStyle function", () => {
       render(
         <TooltipProvider>
-          <StackedAreaChart data={sampleData} showPoints={true} pointRadius={7} />
+          <StackedAreaChart
+            data={sampleData}
+            showPoints={true}
+            pointRadius={7}
+          />
         </TooltipProvider>
       )
       const style = lastXYFrameProps.pointStyle({})
@@ -218,7 +241,11 @@ describe("StackedAreaChart", () => {
     it('forwards tooltipMode="multi" when tooltip="multi"', () => {
       render(
         <TooltipProvider>
-          <StackedAreaChart data={sampleData} areaBy="category" tooltip="multi" />
+          <StackedAreaChart
+            data={sampleData}
+            areaBy="category"
+            tooltip="multi"
+          />
         </TooltipProvider>
       )
       expect(lastXYFrameProps.tooltipMode).toBe("multi")
@@ -249,7 +276,12 @@ describe("StackedAreaChart", () => {
       )
       rerender(
         <TooltipProvider>
-          <StackedAreaChart data={sampleData} xAccessor="x" yAccessor="y" areaBy="category" />
+          <StackedAreaChart
+            data={sampleData}
+            xAccessor="x"
+            yAccessor="y"
+            areaBy="category"
+          />
         </TooltipProvider>
       )
       // The frame must actually render with the data — if a hooks-count error
@@ -257,9 +289,10 @@ describe("StackedAreaChart", () => {
       // frame would never receive the data.
       expect(lastXYFrameProps).not.toBeNull()
       expect(lastXYFrameProps.data).toEqual(sampleData)
-      const hookErr = errSpy.mock.calls.some((c) =>
-        String(c[0]).includes("Rendered more hooks") ||
-        String(c[0]).includes("change in the order of Hooks")
+      const hookErr = errSpy.mock.calls.some(
+        (c) =>
+          String(c[0]).includes("Rendered more hooks") ||
+          String(c[0]).includes("change in the order of Hooks")
       )
       expect(hookErr).toBe(false)
     } finally {

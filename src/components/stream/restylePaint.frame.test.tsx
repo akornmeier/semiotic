@@ -4,7 +4,10 @@ import StreamXYFrame from "./StreamXYFrame"
 import StreamOrdinalFrame from "./StreamOrdinalFrame"
 import StreamGeoFrame from "./StreamGeoFrame"
 import StreamNetworkFrame from "./StreamNetworkFrame"
-import { setupCanvasMock, type CanvasContextMock } from "../../test-utils/canvasMock"
+import {
+  setupCanvasMock,
+  type CanvasContextMock
+} from "../../test-utils/canvasMock"
 
 // ── Regression: a custom-layout restyle-only selection change repaints ──────
 //
@@ -28,9 +31,15 @@ import { setupCanvasMock, type CanvasContextMock } from "../../test-utils/canvas
 
 const restyle = (
   node: { datum: { id?: string } },
-  sel: { isActive: boolean; predicate: (d: { id?: string }) => boolean } | null,
-) => (sel?.isActive && !sel.predicate(node.datum) ? { opacity: 0.1 } : { opacity: 1 })
-const selectA = { isActive: true, predicate: (d: { id?: string }) => d.id === "a" }
+  sel: { isActive: boolean; predicate: (d: { id?: string }) => boolean } | null
+) =>
+  sel?.isActive && !sel.predicate(node.datum)
+    ? { opacity: 0.1 }
+    : { opacity: 1 }
+const selectA = {
+  isActive: true,
+  predicate: (d: { id?: string }) => d.id === "a"
+}
 
 describe("custom-layout restyle-only selection repaints the data canvas", () => {
   let restore: (() => void) | null = null
@@ -55,15 +64,17 @@ describe("custom-layout restyle-only selection repaints the data canvas", () => 
     restore = setupCanvasMock({ stubRaf: false }) // shared mock ctx; we own rAF
     ctx = HTMLCanvasElement.prototype.getContext.call(
       document.createElement("canvas"),
-      "2d",
+      "2d"
     ) as unknown as CanvasContextMock
-    vi.spyOn(window, "requestAnimationFrame").mockImplementation((cb: FrameRequestCallback) => {
-      pending.push(cb)
-      // `0` is a valid rAF token. The shared scheduler must retain/coalesce it
-      // just like any other pending callback while this test drives frames
-      // manually.
-      return 0
-    })
+    vi.spyOn(window, "requestAnimationFrame").mockImplementation(
+      (cb: FrameRequestCallback) => {
+        pending.push(cb)
+        // `0` is a valid rAF token. The shared scheduler must retain/coalesce it
+        // just like any other pending callback while this test drives frames
+        // manually.
+        return 0
+      }
+    )
     vi.spyOn(window, "cancelAnimationFrame").mockImplementation(() => {})
   })
   afterEach(() => {
@@ -74,75 +85,130 @@ describe("custom-layout restyle-only selection repaints the data canvas", () => 
   })
 
   it("StreamXYFrame", () => {
-    const data = [{ id: "a", x: 0, y: 0 }, { id: "b", x: 1, y: 1 }]
+    const data = [
+      { id: "a", x: 0, y: 0 },
+      { id: "b", x: 1, y: 1 }
+    ]
     const layout = (c: { data: Array<{ id: string }> }) => ({
       nodes: c.data.map((d, i) => ({
-        type: "point" as const, x: i * 10, y: 0, r: 4,
-        style: { fill: "#abc", opacity: 1 }, datum: d, pointId: d.id,
+        type: "point" as const,
+        x: i * 10,
+        y: 0,
+        r: 4,
+        style: { fill: "#abc", opacity: 1 },
+        datum: d,
+        pointId: d.id
       })),
-      restyle,
+      restyle
     })
     const { rerender } = render(
-      <StreamXYFrame chartType="custom" customLayout={layout as never} data={data} size={[200, 100]} />,
+      <StreamXYFrame
+        chartType="custom"
+        customLayout={layout as never}
+        data={data}
+        size={[200, 100]}
+      />
     )
     flushFrames()
     ;(ctx.clearRect as ReturnType<typeof vi.fn>).mockClear()
 
     rerender(
-      <StreamXYFrame chartType="custom" customLayout={layout as never} data={data} size={[200, 100]}
-        layoutSelection={selectA as never} />,
+      <StreamXYFrame
+        chartType="custom"
+        customLayout={layout as never}
+        data={data}
+        size={[200, 100]}
+        layoutSelection={selectA as never}
+      />
     )
     flushFrames()
-    expect((ctx.clearRect as ReturnType<typeof vi.fn>)).toHaveBeenCalled()
+    expect(ctx.clearRect as ReturnType<typeof vi.fn>).toHaveBeenCalled()
   })
 
   it("StreamOrdinalFrame", () => {
     const data = [
       { id: "a", category: "A", value: 1 },
-      { id: "b", category: "B", value: 2 },
+      { id: "b", category: "B", value: 2 }
     ]
     const layout = (c: { data: Array<{ id: string }> }) => ({
       nodes: c.data.map((d, i) => ({
-        type: "point" as const, x: i * 10, y: 0, r: 4,
-        style: { fill: "#abc", opacity: 1 }, datum: d, pointId: d.id,
+        type: "point" as const,
+        x: i * 10,
+        y: 0,
+        r: 4,
+        style: { fill: "#abc", opacity: 1 },
+        datum: d,
+        pointId: d.id
       })),
-      restyle,
+      restyle
     })
     const { rerender } = render(
-      <StreamOrdinalFrame chartType="bar" customLayout={layout as never} data={data} size={[200, 100]} />,
+      <StreamOrdinalFrame
+        chartType="bar"
+        customLayout={layout as never}
+        data={data}
+        size={[200, 100]}
+      />
     )
     flushFrames()
     ;(ctx.clearRect as ReturnType<typeof vi.fn>).mockClear()
 
     rerender(
-      <StreamOrdinalFrame chartType="bar" customLayout={layout as never} data={data} size={[200, 100]}
-        layoutSelection={selectA as never} />,
+      <StreamOrdinalFrame
+        chartType="bar"
+        customLayout={layout as never}
+        data={data}
+        size={[200, 100]}
+        layoutSelection={selectA as never}
+      />
     )
     flushFrames()
-    expect((ctx.clearRect as ReturnType<typeof vi.fn>)).toHaveBeenCalled()
+    expect(ctx.clearRect as ReturnType<typeof vi.fn>).toHaveBeenCalled()
   })
 
   it("StreamGeoFrame", () => {
-    const data = [{ id: "a", lon: -100, lat: 40 }, { id: "b", lon: -80, lat: 35 }]
+    const data = [
+      { id: "a", lon: -100, lat: 40 },
+      { id: "b", lon: -80, lat: 35 }
+    ]
     const layout = (c: { points: Array<{ id: string }> }) => ({
       nodes: (c.points ?? []).map((p, i) => ({
-        type: "point" as const, x: i * 10 + 10, y: 10, r: 4,
-        style: { fill: "#abc", opacity: 1 }, datum: p, pointId: p.id,
+        type: "point" as const,
+        x: i * 10 + 10,
+        y: 10,
+        r: 4,
+        style: { fill: "#abc", opacity: 1 },
+        datum: p,
+        pointId: p.id
       })),
-      restyle,
+      restyle
     })
     const { rerender } = render(
-      <StreamGeoFrame projection="mercator" customLayout={layout as never} points={data} xAccessor="lon" yAccessor="lat" size={[200, 100]} />,
+      <StreamGeoFrame
+        projection="mercator"
+        customLayout={layout as never}
+        points={data}
+        xAccessor="lon"
+        yAccessor="lat"
+        size={[200, 100]}
+      />
     )
     flushFrames()
     ;(ctx.clearRect as ReturnType<typeof vi.fn>).mockClear()
 
     rerender(
-      <StreamGeoFrame projection="mercator" customLayout={layout as never} points={data} xAccessor="lon" yAccessor="lat" size={[200, 100]}
-        layoutSelection={selectA as never} />,
+      <StreamGeoFrame
+        projection="mercator"
+        customLayout={layout as never}
+        points={data}
+        xAccessor="lon"
+        yAccessor="lat"
+        size={[200, 100]}
+        layoutSelection={selectA as never}
+      />
     )
     flushFrames()
-    expect((ctx.clearRect as ReturnType<typeof vi.fn>)).toHaveBeenCalled()
+    expect(ctx.clearRect as ReturnType<typeof vi.fn>).toHaveBeenCalled()
   })
 
   it("StreamNetworkFrame", () => {
@@ -150,24 +216,43 @@ describe("custom-layout restyle-only selection repaints the data canvas", () => 
     const edges = [{ source: "a", target: "b", value: 1 }]
     const layout = (c: { nodes: Array<{ id: string }> }) => ({
       sceneNodes: c.nodes.map((n, i) => ({
-        type: "circle" as const, cx: i * 20 + 10, cy: 10, r: 5,
-        style: { fill: "#abc", opacity: 1 }, datum: n, id: n.id,
+        type: "circle" as const,
+        cx: i * 20 + 10,
+        cy: 10,
+        r: 5,
+        style: { fill: "#abc", opacity: 1 },
+        datum: n,
+        id: n.id
       })),
-      restyle,
+      restyle
     })
     // animate={false} disables the topology-diff animation so the frame does
     // not continuously reschedule once settled.
     const { rerender } = render(
-      <StreamNetworkFrame chartType="force" customNetworkLayout={layout as never} nodes={nodes} edges={edges} size={[200, 100]} animate={false} />,
+      <StreamNetworkFrame
+        chartType="force"
+        customNetworkLayout={layout as never}
+        nodes={nodes}
+        edges={edges}
+        size={[200, 100]}
+        animate={false}
+      />
     )
     flushFrames()
     ;(ctx.clearRect as ReturnType<typeof vi.fn>).mockClear()
 
     rerender(
-      <StreamNetworkFrame chartType="force" customNetworkLayout={layout as never} nodes={nodes} edges={edges} size={[200, 100]} animate={false}
-        layoutSelection={selectA as never} />,
+      <StreamNetworkFrame
+        chartType="force"
+        customNetworkLayout={layout as never}
+        nodes={nodes}
+        edges={edges}
+        size={[200, 100]}
+        animate={false}
+        layoutSelection={selectA as never}
+      />
     )
     flushFrames()
-    expect((ctx.clearRect as ReturnType<typeof vi.fn>)).toHaveBeenCalled()
+    expect(ctx.clearRect as ReturnType<typeof vi.fn>).toHaveBeenCalled()
   })
 })

@@ -5,7 +5,7 @@ import type { Datum } from "./datumTypes"
 describe("inferNodesFromEdges", () => {
   const edges = [
     { source: "A", target: "B" },
-    { source: "B", target: "C" },
+    { source: "B", target: "C" }
   ]
 
   it("infers nodes when nodes is undefined", () => {
@@ -31,15 +31,18 @@ describe("createEdgeStyleFn", () => {
     colorBy: undefined as string | undefined,
     colorScale: undefined as ((v: string) => string) | undefined,
     nodeStyleFn: defaultNodeStyleFn,
-    edgeOpacity: 0.6,
+    edgeOpacity: 0.6
   }
 
   it('edgeColorBy="source" without colorBy falls back to nodeStyleFn', () => {
     const styleFn = createEdgeStyleFn({
       ...baseArgs,
-      edgeColorBy: "source",
+      edgeColorBy: "source"
     })
-    const edge = { source: { id: "A", index: 0 }, target: { id: "B", index: 1 } }
+    const edge = {
+      source: { id: "A", index: 0 },
+      target: { id: "B", index: 1 }
+    }
     const result = styleFn(edge)
     expect(defaultNodeStyleFn).toHaveBeenCalledWith(edge.source, 0)
     expect(result.fill).toBe("color-A")
@@ -51,9 +54,12 @@ describe("createEdgeStyleFn", () => {
     const styleFn = createEdgeStyleFn({
       ...baseArgs,
       edgeColorBy: "target",
-      nodeStyleFn,
+      nodeStyleFn
     })
-    const edge = { source: { id: "A", index: 0 }, target: { id: "B", index: 1 } }
+    const edge = {
+      source: { id: "A", index: 0 },
+      target: { id: "B", index: 1 }
+    }
     const result = styleFn(edge)
     expect(nodeStyleFn).toHaveBeenCalledWith(edge.target, 1)
     expect(result.fill).toBe("tgt-B")
@@ -62,7 +68,7 @@ describe("createEdgeStyleFn", () => {
   it('edgeColorBy="gradient" returns #999 with reduced opacity', () => {
     const styleFn = createEdgeStyleFn({
       ...baseArgs,
-      edgeColorBy: "gradient",
+      edgeColorBy: "gradient"
     })
     const result = styleFn({ source: "A", target: "B" })
     expect(result.fill).toBe("#999")
@@ -73,7 +79,7 @@ describe("createEdgeStyleFn", () => {
     const customFn = (d: Datum) => `custom-${d.source}`
     const styleFn = createEdgeStyleFn({
       ...baseArgs,
-      edgeColorBy: customFn,
+      edgeColorBy: customFn
     })
     const result = styleFn({ source: "A", target: "B" })
     expect(result.fill).toBe("custom-A")
@@ -84,7 +90,7 @@ describe("createEdgeStyleFn", () => {
     const styleFn = createEdgeStyleFn({
       ...baseArgs,
       edgeColorBy: "source",
-      nodeStyleFn,
+      nodeStyleFn
     })
     const result = styleFn({ source: "A", target: "B" })
     // src is null, so neither colorBy nor nodeStyleFn branch is hit

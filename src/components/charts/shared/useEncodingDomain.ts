@@ -71,37 +71,47 @@ export interface EncodingDomainResult<TDatum extends Datum = Datum> {
  * ```
  */
 export function useEncodingDomain<TDatum extends Datum = Datum>(
-  options: EncodingDomainOptions<TDatum>,
+  options: EncodingDomainOptions<TDatum>
 ): EncodingDomainResult<TDatum> {
   const { accessor, data, isPushMode } = options
 
   const streamingDomainRef = useRef<[number, number] | null>(null)
   const [streamingVersion, setStreamingVersion] = useState(0)
 
-  const trackPushed = useCallback((items: TDatum[]) => {
-    if (!isPushMode || !accessor) return
-    let changed = false
-    for (const d of items) {
-      const raw = typeof accessor === "function"
-        ? (accessor as (d: TDatum) => number)(d)
-        : (d as Datum)[accessor as string]
-      if (raw == null) continue
-      // String-field accessors can return numeric strings ("5"). Coerce
-      // before storing so the domain never contains strings — downstream
-      // math (`d3-scale`, getSize) would happily multiply "5" * 1 but
-      // tests and other consumers expect numbers.
-      const n = typeof raw === "number" ? raw : Number(raw)
-      if (!Number.isFinite(n)) continue
-      if (!streamingDomainRef.current) {
-        streamingDomainRef.current = [n, n]
-        changed = true
-      } else {
-        if (n < streamingDomainRef.current[0]) { streamingDomainRef.current[0] = n; changed = true }
-        if (n > streamingDomainRef.current[1]) { streamingDomainRef.current[1] = n; changed = true }
+  const trackPushed = useCallback(
+    (items: TDatum[]) => {
+      if (!isPushMode || !accessor) return
+      let changed = false
+      for (const d of items) {
+        const raw =
+          typeof accessor === "function"
+            ? (accessor as (d: TDatum) => number)(d)
+            : (d as Datum)[accessor as string]
+        if (raw == null) continue
+        // String-field accessors can return numeric strings ("5"). Coerce
+        // before storing so the domain never contains strings — downstream
+        // math (`d3-scale`, getSize) would happily multiply "5" * 1 but
+        // tests and other consumers expect numbers.
+        const n = typeof raw === "number" ? raw : Number(raw)
+        if (!Number.isFinite(n)) continue
+        if (!streamingDomainRef.current) {
+          streamingDomainRef.current = [n, n]
+          changed = true
+        } else {
+          if (n < streamingDomainRef.current[0]) {
+            streamingDomainRef.current[0] = n
+            changed = true
+          }
+          if (n > streamingDomainRef.current[1]) {
+            streamingDomainRef.current[1] = n
+            changed = true
+          }
+        }
       }
-    }
-    if (changed) setStreamingVersion((v) => v + 1)
-  }, [isPushMode, accessor])
+      if (changed) setStreamingVersion((v) => v + 1)
+    },
+    [isPushMode, accessor]
+  )
 
   const reset = useCallback(() => {
     if (!isPushMode) return
@@ -116,9 +126,10 @@ export function useEncodingDomain<TDatum extends Datum = Datum>(
       return streamingDomainRef.current ?? undefined
     }
     if (!accessor || data.length === 0) return undefined
-    const get = typeof accessor === "function"
-      ? (accessor as (d: TDatum) => number)
-      : (d: TDatum) => (d as Datum)[accessor as string] as number
+    const get =
+      typeof accessor === "function"
+        ? (accessor as (d: TDatum) => number)
+        : (d: TDatum) => (d as Datum)[accessor as string] as number
     let min = Infinity
     let max = -Infinity
     for (const d of data) {

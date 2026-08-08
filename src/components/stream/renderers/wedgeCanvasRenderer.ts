@@ -1,16 +1,27 @@
 import { arc as d3Arc, type DefaultArcObject } from "d3-shape"
-import type { OrdinalSceneNode, OrdinalScales, OrdinalLayout, WedgeSceneNode } from "../ordinalTypes"
+import type {
+  OrdinalSceneNode,
+  OrdinalScales,
+  OrdinalLayout,
+  WedgeSceneNode
+} from "../ordinalTypes"
 import { renderPathPulse } from "./renderPulse"
 import { resolveCSSColor } from "./resolveCSSColor"
 import { resolveCanvasFill } from "./canvasRenderHelpers"
-import { annularSectorPath, buildGaugeGradientGeometry } from "./wedgePathBuilder"
+import {
+  annularSectorPath,
+  buildGaugeGradientGeometry
+} from "./wedgePathBuilder"
 
 /**
  * Paint a `_gradientBand` wedge: rounded outer shape used as a clip mask,
  * N unrounded slice sectors painted inside in `colors` order. Shared
  * geometry with the SVG renderer via `buildGaugeGradientGeometry`.
  */
-function renderGradientBand(ctx: CanvasRenderingContext2D, node: WedgeSceneNode): void {
+function renderGradientBand(
+  ctx: CanvasRenderingContext2D,
+  node: WedgeSceneNode
+): void {
   // Callers gate on `colors.length > 0`; defensive guard here keeps the
   // function callable on its own without producing a degenerate clip.
   const colors = node._gradientBand!.colors
@@ -24,7 +35,7 @@ function renderGradientBand(ctx: CanvasRenderingContext2D, node: WedgeSceneNode)
     cornerRadius: node.cornerRadius,
     roundStart: node.roundedEnds?.start ?? true,
     roundEnd: node.roundedEnds?.end ?? true,
-    colors,
+    colors
   })
 
   const outline = new Path2D(clipPath)
@@ -32,7 +43,8 @@ function renderGradientBand(ctx: CanvasRenderingContext2D, node: WedgeSceneNode)
   ctx.translate(node.cx, node.cy)
   ctx.clip(outline)
   for (const slice of slices) {
-    ctx.fillStyle = resolveCSSColor(ctx, slice.color) || slice.color || "#007bff"
+    ctx.fillStyle =
+      resolveCSSColor(ctx, slice.color) || slice.color || "#007bff"
     ctx.fill(new Path2D(slice.d))
   }
   ctx.restore()
@@ -44,7 +56,8 @@ function renderGradientBand(ctx: CanvasRenderingContext2D, node: WedgeSceneNode)
   if (node.style.stroke && node.style.stroke !== "none") {
     ctx.save()
     ctx.translate(node.cx, node.cy)
-    ctx.strokeStyle = resolveCSSColor(ctx, node.style.stroke) || node.style.stroke
+    ctx.strokeStyle =
+      resolveCSSColor(ctx, node.style.stroke) || node.style.stroke
     ctx.lineWidth = node.style.strokeWidth || 1
     ctx.stroke(outline)
     ctx.restore()
@@ -52,11 +65,21 @@ function renderGradientBand(ctx: CanvasRenderingContext2D, node: WedgeSceneNode)
 }
 
 /** Trace the wedge arc path (donut or pie) onto the current context — fast path for no cornerRadius. */
-function drawWedgeManual(ctx: CanvasRenderingContext2D, node: WedgeSceneNode): void {
+function drawWedgeManual(
+  ctx: CanvasRenderingContext2D,
+  node: WedgeSceneNode
+): void {
   ctx.beginPath()
   if (node.innerRadius > 0) {
     ctx.arc(node.cx, node.cy, node.outerRadius, node.startAngle, node.endAngle)
-    ctx.arc(node.cx, node.cy, node.innerRadius, node.endAngle, node.startAngle, true)
+    ctx.arc(
+      node.cx,
+      node.cy,
+      node.innerRadius,
+      node.endAngle,
+      node.startAngle,
+      true
+    )
   } else {
     ctx.moveTo(node.cx, node.cy)
     ctx.arc(node.cx, node.cy, node.outerRadius, node.startAngle, node.endAngle)
@@ -65,17 +88,19 @@ function drawWedgeManual(ctx: CanvasRenderingContext2D, node: WedgeSceneNode): v
 }
 
 /** Draw a wedge using d3-shape arc (for cornerRadius) with canvas context rotation. */
-function drawWedgeRounded(ctx: CanvasRenderingContext2D, node: WedgeSceneNode): void {
+function drawWedgeRounded(
+  ctx: CanvasRenderingContext2D,
+  node: WedgeSceneNode
+): void {
   // d3-shape: 0 = 12 o'clock. Scene stores canvas convention (0 = 3 o'clock).
   // Add π/2 to convert scene → d3-shape, same as SVG renderer.
   const arcDatum: DefaultArcObject = {
     innerRadius: node.innerRadius,
     outerRadius: node.outerRadius,
     startAngle: node.startAngle + Math.PI / 2,
-    endAngle: node.endAngle + Math.PI / 2,
+    endAngle: node.endAngle + Math.PI / 2
   }
-  const arcGen = d3Arc<DefaultArcObject>()
-    .cornerRadius(node.cornerRadius!)
+  const arcGen = d3Arc<DefaultArcObject>().cornerRadius(node.cornerRadius!)
   const pathStr = arcGen(arcDatum)
   if (!pathStr) return
   // d3-shape arc centered at (0,0) — translate to node center
@@ -95,7 +120,9 @@ export const wedgeCanvasRenderer = (
   _scales: OrdinalScales,
   _layout: OrdinalLayout
 ): void => {
-  const wedgeNodes = nodes.filter((n): n is WedgeSceneNode => n.type === "wedge")
+  const wedgeNodes = nodes.filter(
+    (n): n is WedgeSceneNode => n.type === "wedge"
+  )
 
   for (const node of wedgeNodes) {
     // Combine fillOpacity and opacity so transition fade-in/fade-out works
@@ -138,7 +165,8 @@ export const wedgeCanvasRenderer = (
       // sector. Without this, those wedges would inherit d3-arc's
       // uniform all-corner rounding via the fallback branch below.
       if (node.style.stroke && node.style.stroke !== "none") {
-        ctx.strokeStyle = resolveCSSColor(ctx, node.style.stroke) || node.style.stroke
+        ctx.strokeStyle =
+          resolveCSSColor(ctx, node.style.stroke) || node.style.stroke
         ctx.lineWidth = node.style.strokeWidth || 1
       }
       const d = annularSectorPath({
@@ -148,7 +176,7 @@ export const wedgeCanvasRenderer = (
         endAngle: node.endAngle,
         cornerRadius: node.cornerRadius,
         roundStart: node.roundedEnds.start,
-        roundEnd: node.roundedEnds.end,
+        roundEnd: node.roundedEnds.end
       })
       ctx.save()
       ctx.translate(node.cx, node.cy)
@@ -161,7 +189,8 @@ export const wedgeCanvasRenderer = (
       // is unset, so the d3-arc fast path applies cornerRadius to all
       // four corners — the existing pie/donut contract.
       if (node.style.stroke && node.style.stroke !== "none") {
-        ctx.strokeStyle = resolveCSSColor(ctx, node.style.stroke) || node.style.stroke
+        ctx.strokeStyle =
+          resolveCSSColor(ctx, node.style.stroke) || node.style.stroke
         ctx.lineWidth = node.style.strokeWidth || 1
       }
       drawWedgeRounded(ctx, node)
@@ -171,7 +200,8 @@ export const wedgeCanvasRenderer = (
       ctx.fill()
 
       if (node.style.stroke && node.style.stroke !== "none") {
-        ctx.strokeStyle = resolveCSSColor(ctx, node.style.stroke) || node.style.stroke
+        ctx.strokeStyle =
+          resolveCSSColor(ctx, node.style.stroke) || node.style.stroke
         ctx.lineWidth = node.style.strokeWidth || 1
         ctx.stroke()
       }

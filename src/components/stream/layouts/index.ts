@@ -8,7 +8,10 @@ import { orbitLayoutPlugin } from "./orbitLayoutPlugin"
 /**
  * Registry mapping network chart types to their layout plugins.
  */
-export const networkLayoutRegistry: Record<NetworkChartType, NetworkLayoutPlugin> = {
+export const networkLayoutRegistry: Record<
+  NetworkChartType,
+  NetworkLayoutPlugin
+> = {
   sankey: sankeyLayoutPlugin,
   force: forceLayoutPlugin,
   chord: chordLayoutPlugin,
@@ -26,4 +29,10 @@ export function getLayoutPlugin(
   return networkLayoutRegistry[chartType]
 }
 
-export { sankeyLayoutPlugin, forceLayoutPlugin, chordLayoutPlugin, hierarchyLayoutPlugin, orbitLayoutPlugin }
+export {
+  sankeyLayoutPlugin,
+  forceLayoutPlugin,
+  chordLayoutPlugin,
+  hierarchyLayoutPlugin,
+  orbitLayoutPlugin
+}

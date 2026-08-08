@@ -52,11 +52,17 @@ export const calendarLayout: CustomLayout<CalendarConfig> = (ctx) => {
   if (plot.width <= 0 || plot.height <= 0) return { nodes: [] }
 
   const getDate = (d: Datum): Date => {
-    const v = typeof cfg.dateAccessor === "function" ? cfg.dateAccessor(d) : d[cfg.dateAccessor]
+    const v =
+      typeof cfg.dateAccessor === "function"
+        ? cfg.dateAccessor(d)
+        : d[cfg.dateAccessor]
     return v instanceof Date ? v : new Date(v as number)
   }
   const getValue = (d: Datum): number => {
-    const v = typeof cfg.valueAccessor === "function" ? cfg.valueAccessor(d) : d[cfg.valueAccessor]
+    const v =
+      typeof cfg.valueAccessor === "function"
+        ? cfg.valueAccessor(d)
+        : d[cfg.valueAccessor]
     return Number(v)
   }
 
@@ -69,7 +75,10 @@ export const calendarLayout: CustomLayout<CalendarConfig> = (ctx) => {
     if (inferredYear == null) inferredYear = date.getUTCFullYear()
     const key = isoDayKey(date)
     const v = getValue(d)
-    valueByDay.set(key, (valueByDay.get(key) ?? 0) + (Number.isFinite(v) ? v : 0))
+    valueByDay.set(
+      key,
+      (valueByDay.get(key) ?? 0) + (Number.isFinite(v) ? v : 0)
+    )
   }
   const year = cfg.year ?? inferredYear ?? new Date().getUTCFullYear()
 
@@ -88,7 +97,7 @@ export const calendarLayout: CustomLayout<CalendarConfig> = (ctx) => {
 
   const [low, high] = cfg.colorRamp ?? [
     ctx.theme.semantic.surface ?? "#ebedf0",
-    ctx.theme.semantic.primary ?? "#216e39",
+    ctx.theme.semantic.primary ?? "#216e39"
   ]
   const colorAt = (v: number) => {
     if (vMax === vMin) return low
@@ -120,7 +129,9 @@ export const calendarLayout: CustomLayout<CalendarConfig> = (ctx) => {
   const nodes: RectSceneNode[] = []
   for (let week = 0; week < cols; week++) {
     for (let dow = 0; dow < rows; dow++) {
-      const cellDate = new Date(week0Anchor.getTime() + (week * 7 + dow) * DAY_MS)
+      const cellDate = new Date(
+        week0Anchor.getTime() + (week * 7 + dow) * DAY_MS
+      )
       if (cellDate.getUTCFullYear() !== year) continue
       const key = isoDayKey(cellDate)
       const v = valueByDay.get(key)
@@ -132,7 +143,7 @@ export const calendarLayout: CustomLayout<CalendarConfig> = (ctx) => {
         w: cellSide,
         h: cellSide,
         style: { fill, stroke: "none" },
-        datum: { date: cellDate, value: v ?? 0 },
+        datum: { date: cellDate, value: v ?? 0 }
       })
     }
   }

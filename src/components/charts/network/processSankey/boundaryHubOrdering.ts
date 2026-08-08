@@ -1,7 +1,7 @@
 import type {
   ProcessSankeyEdge,
   ProcessSankeyNode,
-  ProcessSankeySlot,
+  ProcessSankeySlot
 } from "./algorithm"
 import { bondedSlotOrder } from "./orderingBond"
 
@@ -13,11 +13,13 @@ export interface BoundaryHubMetrics {
 export function acceptsBoundaryHubCandidate<T extends BoundaryHubMetrics>(
   candidate: Pick<T, "crossings" | "cost">,
   current: Pick<T, "crossings" | "cost">,
-  centeringAllowance = 0,
+  centeringAllowance = 0
 ): boolean {
-  return candidate.crossings < current.crossings ||
+  return (
+    candidate.crossings < current.crossings ||
     (candidate.crossings === current.crossings &&
       candidate.cost <= current.cost + centeringAllowance)
+  )
 }
 
 interface CenterBoundaryHubsOptions<T extends BoundaryHubMetrics> {
@@ -42,37 +44,47 @@ export function centerBoundaryHubs<T extends BoundaryHubMetrics>({
   incomingPartners,
   slotForNode,
   averageGap,
-  evaluate,
+  evaluate
 }: CenterBoundaryHubsOptions<T>): { order: ProcessSankeySlot[]; after: T } {
   const centerBoundaryHub = (
     hub: ProcessSankeySlot,
-    partners: readonly ProcessSankeySlot[],
+    partners: readonly ProcessSankeySlot[]
   ): void => {
-    const partnerPositions = [...new Set(partners.map((slot) => order.indexOf(slot)))]
-      .sort((a, b) => a - b)
+    const partnerPositions = [
+      ...new Set(partners.map((slot) => order.indexOf(slot)))
+    ].sort((a, b) => a - b)
     const hubPosition = order.indexOf(hub)
     const first = partnerPositions[0]
     const last = partnerPositions[partnerPositions.length - 1]
-    if (partnerPositions.length < 3 || !partnerPositions.includes(hubPosition) ||
-        last - first + 1 !== partnerPositions.length ||
-        Math.abs(hubPosition * 2 - first - last) <= 1) return
+    if (
+      partnerPositions.length < 3 ||
+      !partnerPositions.includes(hubPosition) ||
+      last - first + 1 !== partnerPositions.length ||
+      Math.abs(hubPosition * 2 - first - last) <= 1
+    )
+      return
     const candidate = [...order]
     candidate.splice(hubPosition, 1)
     candidate.splice((first + last) >> 1, 0, hub)
     const projected = bondedSlotOrder(candidate)
     const metrics = evaluate(projected)
     const hubIds = new Set(hub.occupants.map((occupant) => occupant.id))
-    const partnerIds = new Set(partners.flatMap((slot) => slot.occupants.map((occupant) => occupant.id)))
+    const partnerIds = new Set(
+      partners.flatMap((slot) => slot.occupants.map((occupant) => occupant.id))
+    )
     const fanWeight = edges.reduce((total, edge) => {
-      const connectsHub = (hubIds.has(edge.source) && partnerIds.has(edge.target)) ||
+      const connectsHub =
+        (hubIds.has(edge.source) && partnerIds.has(edge.target)) ||
         (hubIds.has(edge.target) && partnerIds.has(edge.source))
       return connectsHub ? total + (edge.value > 0 ? edge.value : 1) : total
     }, 0)
     // Centering a large fan is an authored topology constraint. Permit only
     // the cost attributable to correcting its lane displacement; unrelated
     // route-cost regressions must still be rejected.
-    const centeringAllowance = Math.abs(hubPosition * 2 - first - last) *
-      averageGap * Math.max(1, fanWeight)
+    const centeringAllowance =
+      Math.abs(hubPosition * 2 - first - last) *
+      averageGap *
+      Math.max(1, fanWeight)
     if (acceptsBoundaryHubCandidate(metrics, after, centeringAllowance)) {
       order = projected
       after = metrics
@@ -84,13 +96,17 @@ export function centerBoundaryHubs<T extends BoundaryHubMetrics>({
     if (!incomingPartners.has(source) && partners.size >= 3) {
       centerBoundaryHub(
         slotForNode.get(source)!,
-        [...partners].map((id) => slotForNode.get(id)!),
+        [...partners].map((id) => slotForNode.get(id)!)
       )
     }
   }
   for (const node of nodes) {
     const hub = slotForNode.get(node.id)!
-    if (!node.group && hub.group && (incomingPartners.get(node.id)?.size ?? 0) >= 3) {
+    if (
+      !node.group &&
+      hub.group &&
+      (incomingPartners.get(node.id)?.size ?? 0) >= 3
+    ) {
       // Use the actual incoming fan, not every member of the sink's bonded
       // group; unrelated occupants must not widen the centering span.
       centerBoundaryHub(
@@ -98,7 +114,7 @@ export function centerBoundaryHubs<T extends BoundaryHubMetrics>({
         [...(incomingPartners.get(node.id) ?? [])]
           .map((id) => slotForNode.get(id)!)
           .filter((slot) => slot === hub || slot.group === hub.group)
-          .filter((slot, index, all) => all.indexOf(slot) === index),
+          .filter((slot, index, all) => all.indexOf(slot) === index)
       )
     }
   }

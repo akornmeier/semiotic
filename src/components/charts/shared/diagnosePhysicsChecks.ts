@@ -462,10 +462,7 @@ export function checkPhysicsConfig(
   ) {
     const data = Array.isArray(props.data) ? props.data : []
     const mechanicalCount = finiteNumber(props.mechanicalCount) ?? 0
-    const estimated =
-      data.length > 0
-        ? data.length
-        : mechanicalCount
+    const estimated = data.length > 0 ? data.length : mechanicalCount
     if (estimated > 2500) {
       out.push({
         severity: "warning",

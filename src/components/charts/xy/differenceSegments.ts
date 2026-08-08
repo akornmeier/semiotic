@@ -52,7 +52,7 @@ export function computeDifferenceSegments<TDatum extends Datum>(
   raw: TDatum[],
   getX: (d: TDatum) => number,
   getA: (d: TDatum) => number,
-  getB: (d: TDatum) => number,
+  getB: (d: TDatum) => number
 ): SegmentRow[] {
   if (!raw.length) return []
   // Filter to finite-x rows BEFORE sorting. The comparator returns
@@ -63,7 +63,7 @@ export function computeDifferenceSegments<TDatum extends Datum>(
   // crossover math against `lastNonTie` is anchored to truly-prior x
   // values.
   const sorted = raw
-    .filter(d => Number.isFinite(getX(d)))
+    .filter((d) => Number.isFinite(getX(d)))
     .sort((p, q) => getX(p) - getX(q))
   const out: SegmentRow[] = []
   let segIdx = 0
@@ -71,7 +71,8 @@ export function computeDifferenceSegments<TDatum extends Datum>(
   // Last row with a clear winner (a !== b). Crossover detection compares
   // against this — not the immediate prior index — so non-finite gaps
   // AND tie rows don't suppress a real winner switch.
-  let lastNonTie: { x: number; a: number; b: number; w: "A" | "B" } | null = null
+  let lastNonTie: { x: number; a: number; b: number; w: "A" | "B" } | null =
+    null
   // Buffered tie rows since the last non-tie. Held back from emission
   // until we know which segment they belong to: same-winner-continues
   // ⇒ flush into current segment; winner-switches ⇒ first tie becomes
@@ -87,18 +88,24 @@ export function computeDifferenceSegments<TDatum extends Datum>(
   // same-winner flush; pulled out so the two call sites agree on shape.
   const emitTie = (t: { x: number; y: number; datum: Datum }, w: "A" | "B") => {
     pushRow({
-      __x: t.x, __y: t.y, __y0: t.y,
+      __x: t.x,
+      __y: t.y,
+      __y0: t.y,
       __diffSegment: segKey(w),
       __diffWinner: w,
-      __valA: t.y, __valB: t.y,
-      __sourceDatum: t.datum,
+      __valA: t.y,
+      __valB: t.y,
+      __sourceDatum: t.datum
     })
   }
 
   for (let i = 0; i < sorted.length; i++) {
     const d = sorted[i]
-    const x = getX(d), a = getA(d), b = getB(d)
-    if (!Number.isFinite(x) || !Number.isFinite(a) || !Number.isFinite(b)) continue
+    const x = getX(d),
+      a = getA(d),
+      b = getB(d)
+    if (!Number.isFinite(x) || !Number.isFinite(a) || !Number.isFinite(b))
+      continue
     const w = winnerAt(a, b)
 
     if (w === null) {
@@ -123,11 +130,14 @@ export function computeDifferenceSegments<TDatum extends Datum>(
       const upper = a >= b ? a : b
       const lower = a >= b ? b : a
       pushRow({
-        __x: x, __y: upper, __y0: lower,
+        __x: x,
+        __y: upper,
+        __y0: lower,
         __diffSegment: segKey(currentWinner),
         __diffWinner: currentWinner,
-        __valA: a, __valB: b,
-        __sourceDatum: d,
+        __valA: a,
+        __valB: b,
+        __sourceDatum: d
       })
       lastNonTie = { x, a, b, w }
       continue
@@ -145,7 +155,7 @@ export function computeDifferenceSegments<TDatum extends Datum>(
         xc = pendingTies[0].x
         yc = pendingTies[0].y
       } else {
-        const denom = (a - lastNonTie.a) - (b - lastNonTie.b)
+        const denom = a - lastNonTie.a - (b - lastNonTie.b)
         if (denom !== 0) {
           const t = (lastNonTie.b - lastNonTie.a) / denom
           const tc = Math.max(0, Math.min(1, t))
@@ -161,24 +171,31 @@ export function computeDifferenceSegments<TDatum extends Datum>(
       }
       // Close old segment at crossover.
       pushRow({
-        __x: xc, __y: yc, __y0: yc,
+        __x: xc,
+        __y: yc,
+        __y0: yc,
         __diffSegment: segKey(currentWinner),
         __diffWinner: currentWinner,
-        __valA: yc, __valB: yc,
+        __valA: yc,
+        __valB: yc
       })
       // Open new segment at the same vertex.
       segIdx++
       currentWinner = w
       pushRow({
-        __x: xc, __y: yc, __y0: yc,
+        __x: xc,
+        __y: yc,
+        __y0: yc,
         __diffSegment: segKey(currentWinner),
         __diffWinner: currentWinner,
-        __valA: yc, __valB: yc,
+        __valA: yc,
+        __valB: yc
       })
       // Pending ties AFTER the boundary belong to the new segment as
       // zero-width vertices. The first one was the boundary itself, so
       // skip index 0.
-      for (let p = 1; p < pendingTies.length; p++) emitTie(pendingTies[p], currentWinner)
+      for (let p = 1; p < pendingTies.length; p++)
+        emitTie(pendingTies[p], currentWinner)
     } else {
       // Same winner across the tie run — flush pending ties into the
       // current segment as-is.
@@ -190,11 +207,14 @@ export function computeDifferenceSegments<TDatum extends Datum>(
     const upper = a >= b ? a : b
     const lower = a >= b ? b : a
     pushRow({
-      __x: x, __y: upper, __y0: lower,
+      __x: x,
+      __y: upper,
+      __y0: lower,
       __diffSegment: segKey(currentWinner),
       __diffWinner: currentWinner,
-      __valA: a, __valB: b,
-      __sourceDatum: d,
+      __valA: a,
+      __valB: b,
+      __sourceDatum: d
     })
     lastNonTie = { x, a, b, w }
   }

@@ -14,7 +14,11 @@ export const SR_ONLY_STYLE: React.CSSProperties = {
 }
 
 /** Visually-hidden aria-live region that mirrors tooltip text for screen readers. */
-export function AriaLiveTooltip({ hoverPoint }: { hoverPoint: Pick<HoverData, "data"> | { data: object } | null }) {
+export function AriaLiveTooltip({
+  hoverPoint
+}: {
+  hoverPoint: Pick<HoverData, "data"> | { data: object } | null
+}) {
   let text = ""
   if (hoverPoint) {
     const data = hoverPoint.data || hoverPoint
@@ -28,5 +32,9 @@ export function AriaLiveTooltip({ hoverPoint }: { hoverPoint: Pick<HoverData, "d
     }
   }
 
-  return <div aria-live="polite" aria-atomic="true" style={SR_ONLY_STYLE}>{text}</div>
+  return (
+    <div aria-live="polite" aria-atomic="true" style={SR_ONLY_STYLE}>
+      {text}
+    </div>
+  )
 }

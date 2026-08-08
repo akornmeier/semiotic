@@ -22,7 +22,9 @@ function makeLinearScale(domain: [number, number], range: [number, number]) {
 // OrdinalSVGOverlay's `oCentered`. Stable category order is implied
 // by the input map.
 function makeBandScale(centers: Record<string, number>) {
-  type AnnotationAxisScale = NonNullable<NonNullable<AnnotationContext["scales"]>["x"]>
+  type AnnotationAxisScale = NonNullable<
+    NonNullable<AnnotationContext["scales"]>["x"]
+  >
   return ((name: string) => centers[name]) as unknown as AnnotationAxisScale
 }
 
@@ -38,7 +40,7 @@ describe("trend annotation — ordinal frame", () => {
         { cat: "Q1", value: 10 },
         { cat: "Q2", value: 20 },
         { cat: "Q3", value: 30 },
-        { cat: "Q4", value: 40 },
+        { cat: "Q4", value: 40 }
       ],
       xAccessor: "cat",
       yAccessor: "value",
@@ -48,8 +50,8 @@ describe("trend annotation — ordinal frame", () => {
       height: 200,
       scales: {
         x: makeBandScale({ Q1: 50, Q2: 150, Q3: 250, Q4: 350 }),
-        y: makeLinearScale([0, 50], [200, 0]), // inverted Y (typical SVG)
-      },
+        y: makeLinearScale([0, 50], [200, 0]) // inverted Y (typical SVG)
+      }
     }
 
     it("renders a trend polyline through ordinal categories", () => {
@@ -65,7 +67,11 @@ describe("trend annotation — ordinal frame", () => {
     })
 
     it("renders a label at the line's right end when label is set", () => {
-      const result = rules({ type: "trend", method: "linear", label: "Trend" }, 0, ctx)
+      const result = rules(
+        { type: "trend", method: "linear", label: "Trend" },
+        0,
+        ctx
+      )
       const html = renderToStaticMarkup(result as React.ReactElement)
       expect(html).toContain("Trend")
     })
@@ -84,7 +90,7 @@ describe("trend annotation — ordinal frame", () => {
       data: [
         { cat: "Low", value: 10 },
         { cat: "Mid", value: 20 },
-        { cat: "High", value: 30 },
+        { cat: "High", value: 30 }
       ],
       xAccessor: "cat",
       yAccessor: "value",
@@ -98,8 +104,8 @@ describe("trend annotation — ordinal frame", () => {
         // accessors above are still category/value — only the pixel
         // axis flips.
         x: makeLinearScale([0, 30], [0, 400]),
-        y: makeBandScale({ Low: 100, Mid: 150, High: 200 }),
-      },
+        y: makeBandScale({ Low: 100, Mid: 150, High: 200 })
+      }
     }
 
     it("regresses against the value axis and projects categories through scale.y", () => {
@@ -131,7 +137,7 @@ describe("trend annotation — ordinal frame", () => {
       data: [
         { __semiotic_resolvedO: "Q1", __semiotic_resolvedR: 10 },
         { __semiotic_resolvedO: "Q2", __semiotic_resolvedR: 20 },
-        { __semiotic_resolvedO: "Q3", __semiotic_resolvedR: 30 },
+        { __semiotic_resolvedO: "Q3", __semiotic_resolvedR: 30 }
       ],
       xAccessor: "__semiotic_resolvedO",
       yAccessor: "__semiotic_resolvedR",
@@ -141,8 +147,8 @@ describe("trend annotation — ordinal frame", () => {
       height: 200,
       scales: {
         x: makeBandScale({ Q1: 50, Q2: 200, Q3: 350 }),
-        y: makeLinearScale([0, 50], [200, 0]),
-      },
+        y: makeLinearScale([0, 50], [200, 0])
+      }
     }
 
     it("regresses through synthetic-keyed annotation data", () => {
@@ -164,7 +170,7 @@ describe("trend annotation — ordinal frame", () => {
         { cat: "B", value: 8 },
         { cat: "C", value: 6 },
         { cat: "D", value: 12 },
-        { cat: "E", value: 10 },
+        { cat: "E", value: 10 }
       ],
       xAccessor: "cat",
       yAccessor: "value",
@@ -174,12 +180,16 @@ describe("trend annotation — ordinal frame", () => {
       height: 300,
       scales: {
         x: makeBandScale({ A: 50, B: 150, C: 250, D: 350, E: 450 }),
-        y: makeLinearScale([0, 15], [300, 0]),
-      },
+        y: makeLinearScale([0, 15], [300, 0])
+      }
     }
 
     it("produces a smoothed polyline through every category", () => {
-      const result = rules({ type: "trend", method: "loess", bandwidth: 0.5 }, 0, ctx)
+      const result = rules(
+        { type: "trend", method: "loess", bandwidth: 0.5 },
+        0,
+        ctx
+      )
       expect(result).not.toBeNull()
       const html = renderToStaticMarkup(result as React.ReactElement)
       expect(html).toContain("<polyline")
@@ -194,7 +204,7 @@ describe("trend annotation — ordinal frame", () => {
     const xyRules = createDefaultAnnotationRules("xy")
     const data = Array.from({ length: 5 }, (_, x) => ({
       x,
-      y: 2 * x * x + 3 * x + 4,
+      y: 2 * x * x + 3 * x + 4
     }))
     const ctx: AnnotationContext = {
       data,
@@ -205,8 +215,8 @@ describe("trend annotation — ordinal frame", () => {
       height: 200,
       scales: {
         x: makeLinearScale([0, 200], [0, 200]),
-        y: makeLinearScale([0, 200], [0, 200]),
-      },
+        y: makeLinearScale([0, 200], [0, 200])
+      }
     }
 
     it("renders the dependency-compatible rounded quadratic points", () => {
@@ -242,8 +252,8 @@ describe("trend annotation — ordinal frame", () => {
       height: 200,
       scales: {
         x: makeBandScale({ A: 50, B: 150 }),
-        y: makeLinearScale([0, 100], [200, 0]),
-      },
+        y: makeLinearScale([0, 100], [200, 0])
+      }
     }
 
     it("returns null when fewer than 2 data points", () => {
@@ -252,7 +262,14 @@ describe("trend annotation — ordinal frame", () => {
     })
 
     it("returns null when scales aren't available", () => {
-      const ctx = { ...baseCtx, data: [{ cat: "A", value: 1 }, { cat: "B", value: 2 }], scales: null }
+      const ctx = {
+        ...baseCtx,
+        data: [
+          { cat: "A", value: 1 },
+          { cat: "B", value: 2 }
+        ],
+        scales: null
+      }
       expect(rules({ type: "trend" }, 0, ctx)).toBeNull()
     })
   })

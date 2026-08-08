@@ -5,7 +5,7 @@ import StreamGeoFrame from "../../stream/StreamGeoFrame"
 import type {
   ProjectionProp,
   StreamGeoFrameHandle,
-  StreamGeoFrameProps,
+  StreamGeoFrameProps
 } from "../../stream/geoTypes"
 import type { GeoCustomLayout } from "../../stream/geoCustomLayout"
 import type { ChartRecipe } from "../../ai/chartRecipes"
@@ -16,7 +16,10 @@ import { SafeRender } from "../shared/withChartWrapper"
 import { filterSparseArray } from "../shared/sparseArray"
 import { useCustomChartScaffold } from "../shared/useCustomChartSetup"
 import { useChartSetup } from "../shared/useChartSetup"
-import { buildBaseMetadataProps, buildCustomBehaviorProps } from "../shared/streamPropsHelpers"
+import {
+  buildBaseMetadataProps,
+  buildCustomBehaviorProps
+} from "../shared/streamPropsHelpers"
 import { normalizeTooltip, type TooltipProp } from "../../Tooltip/Tooltip"
 
 export interface GeoCustomChartProps<
@@ -49,20 +52,22 @@ export interface GeoCustomChartProps<
   tooltip?: TooltipProp
   annotations?: Datum[]
   /** Additional StreamGeoFrame props excluding fields controlled by this HOC. */
-  frameProps?: Partial<Omit<
-    StreamGeoFrameProps,
-    | "areas"
-    | "points"
-    | "lines"
-    | "projection"
-    | "size"
-    | "customLayout"
-    | "layoutConfig"
-    | "layoutSelection"
-    | "xAccessor"
-    | "yAccessor"
-    | "lineDataAccessor"
-  >>
+  frameProps?: Partial<
+    Omit<
+      StreamGeoFrameProps,
+      | "areas"
+      | "points"
+      | "lines"
+      | "projection"
+      | "size"
+      | "customLayout"
+      | "layoutConfig"
+      | "layoutSelection"
+      | "xAccessor"
+      | "yAccessor"
+      | "lineDataAccessor"
+    >
+  >
 }
 
 /**
@@ -104,7 +109,7 @@ export const GeoCustomChart = forwardRef(function GeoCustomChart<
     loadingContent,
     emptyContent,
     className,
-    frameProps = {},
+    frameProps = {}
   } = props
 
   const { frameRef, resolved, normalizedMargin } =
@@ -122,7 +127,7 @@ export const GeoCustomChart = forwardRef(function GeoCustomChart<
       mode: props.mode,
       mobileInteraction: props.mobileInteraction,
       mobileSemantics: props.mobileSemantics,
-      responsiveRules: props.responsiveRules,
+      responsiveRules: props.responsiveRules
     })
 
   const safePoints = useMemo(() => filterSparseArray(points), [points])
@@ -132,7 +137,8 @@ export const GeoCustomChart = forwardRef(function GeoCustomChart<
     () => [...safePoints, ...safeLines, ...(safeAreas as unknown as Datum[])],
     [safePoints, safeLines, safeAreas]
   )
-  const hasBoundedInput = points !== undefined || lines !== undefined || areas !== undefined
+  const hasBoundedInput =
+    points !== undefined || lines !== undefined || areas !== undefined
 
   const setup = useChartSetup({
     data: setupData,
@@ -158,7 +164,7 @@ export const GeoCustomChart = forwardRef(function GeoCustomChart<
     emptyContent,
     width: resolved.width,
     height: resolved.height,
-    hasTitle: !!resolved.title,
+    hasTitle: !!resolved.title
   })
 
   const effectiveSelection = setup.effectiveSelectionHook
@@ -179,7 +185,7 @@ export const GeoCustomChart = forwardRef(function GeoCustomChart<
     title,
     description,
     summary,
-    accessibleTable,
+    accessibleTable
   } = resolved
 
   const normalizedTooltip = normalizeTooltip(tooltip)
@@ -191,7 +197,8 @@ export const GeoCustomChart = forwardRef(function GeoCustomChart<
     xAccessor: xAccessor as StreamGeoFrameProps["xAccessor"],
     yAccessor: yAccessor as StreamGeoFrameProps["yAccessor"],
     ...(lineDataAccessor != null && {
-      lineDataAccessor: lineDataAccessor as StreamGeoFrameProps["lineDataAccessor"],
+      lineDataAccessor:
+        lineDataAccessor as StreamGeoFrameProps["lineDataAccessor"]
     }),
     customLayout: layout as unknown as GeoCustomLayout,
     layoutConfig,
@@ -212,7 +219,7 @@ export const GeoCustomChart = forwardRef(function GeoCustomChart<
       className,
       animate: props.animate,
       maxDevicePixelRatio: props.maxDevicePixelRatio,
-      autoPlaceAnnotations: props.autoPlaceAnnotations,
+      autoPlaceAnnotations: props.autoPlaceAnnotations
     }),
     ...(tooltip === false
       ? { tooltipContent: () => null }
@@ -228,10 +235,10 @@ export const GeoCustomChart = forwardRef(function GeoCustomChart<
       mobileInteraction: setup.mobileInteraction,
       customHoverBehavior: setup.customHoverBehavior,
       customClickBehavior: setup.customClickBehavior,
-      linkedHoverInClickPredicate: false,
+      linkedHoverInClickPredicate: false
     }),
     ...(annotations && annotations.length > 0 && { annotations }),
-    ...frameProps,
+    ...frameProps
   }
 
   return (

@@ -57,10 +57,7 @@ describe("process aggregates", () => {
       total: 3,
       missing: ["pr-3"]
     })
-    const done = groupCompletionRows(
-      [group],
-      new Set(["pr-1", "pr-2", "pr-3"])
-    )
+    const done = groupCompletionRows([group], new Set(["pr-1", "pr-2", "pr-3"]))
     expect(done[0].complete).toBe(true)
   })
 

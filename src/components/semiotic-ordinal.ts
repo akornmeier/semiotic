@@ -7,7 +7,12 @@ import StreamOrdinalFrame from "./stream/StreamOrdinalFrame"
 
 export { StreamOrdinalFrame }
 
-export { Tooltip, TooltipRoot, MultiLineTooltip, markTooltipChrome } from "./Tooltip/Tooltip"
+export {
+  Tooltip,
+  TooltipRoot,
+  MultiLineTooltip,
+  markTooltipChrome
+} from "./Tooltip/Tooltip"
 export type {
   TooltipProp,
   TooltipConfig,
@@ -15,7 +20,7 @@ export type {
   MultiLineTooltipConfig,
   MultiTooltipConfig,
   TooltipRootProps,
-  TooltipChromeMode,
+  TooltipChromeMode
 } from "./Tooltip/Tooltip"
 
 // Chart HOCs
@@ -31,20 +36,26 @@ export { DotPlot } from "./charts/ordinal/DotPlot"
 export { PieChart } from "./charts/ordinal/PieChart"
 export { DonutChart } from "./charts/ordinal/DonutChart"
 export { GaugeChart } from "./charts/ordinal/GaugeChart"
-export type { GaugeChartProps, GaugeThreshold } from "./charts/ordinal/GaugeChart"
+export type {
+  GaugeChartProps,
+  GaugeThreshold
+} from "./charts/ordinal/GaugeChart"
 export type { GradientConfig, GradientStop } from "./charts/shared/gradient"
 export { RidgelinePlot } from "./charts/ordinal/RidgelinePlot"
 export { FunnelChart } from "./charts/ordinal/FunnelChart"
 export { LikertChart } from "./charts/ordinal/LikertChart"
 export { OrdinalCustomChart } from "./charts/custom/OrdinalCustomChart"
-export { responsiveRuleMatches, resolveResponsiveRules } from "./charts/shared/responsiveRules"
+export {
+  responsiveRuleMatches,
+  resolveResponsiveRules
+} from "./charts/shared/responsiveRules"
 export type {
   ResponsiveOrientation,
   ResponsiveRuleCondition,
   ResponsiveRuleContext,
   ResponsiveRule,
   ResponsiveRuleMatch,
-  ResponsiveRuleResult,
+  ResponsiveRuleResult
 } from "./charts/shared/responsiveRules"
 export { useCustomLayoutSelection } from "./stream/customLayoutSelection"
 export type { CustomLayoutSelection } from "./stream/customLayoutSelection"
@@ -56,8 +67,15 @@ export type {
 // hitTarget — invisible, interaction-bearing scene nodes for custom layouts
 // (keyboard nav + focus ring, pointId annotation anchoring, onObservation,
 // transition identity). See also semiotic/recipes.
-export { hitTargetPoint, hitTargetRect, DEFAULT_HIT_RADIUS } from "./stream/hitTarget"
-export type { HitTargetPointProps, HitTargetRectProps } from "./stream/hitTarget"
+export {
+  hitTargetPoint,
+  hitTargetRect,
+  DEFAULT_HIT_RADIUS
+} from "./stream/hitTarget"
+export type {
+  HitTargetPointProps,
+  HitTargetRectProps
+} from "./stream/hitTarget"
 // glyph — the composite-pictogram scene node for custom layouts.
 export { glyphPlacement, glyphExtent } from "./stream/glyphDef"
 export type { GlyphDef, GlyphPart } from "./stream/glyphDef"
@@ -69,7 +87,7 @@ export type {
   LegendGroup,
   LegendItem,
   LegendLayout,
-  LegendValue,
+  LegendValue
 } from "./types/legendTypes"
 
 // Utilities
@@ -78,25 +96,43 @@ export type { HatchPatternOptions } from "./charts/shared/hatchPattern"
 
 // Declarative hatch-fill descriptor (canvas + SVG) — usable as a `style.fill`
 // and as a bar `styleRules` fill.
-export { isHatchFill, hatchPatternDef, resolveSvgFill, hatchFillId } from "./charts/shared/hatchFill"
+export {
+  isHatchFill,
+  hatchPatternDef,
+  resolveSvgFill,
+  hatchFillId
+} from "./charts/shared/hatchFill"
 export type { HatchFill } from "./charts/shared/hatchFill"
 
 // Declarative, threshold-aware style rules (BarChart/StackedBarChart/GroupedBarChart `styleRules`).
 export {
-  resolveStyleRules, matchesThreshold, ruleMatches, makeRuleValueResolver,
-  makeXYRuleContext, makeNodeRuleContext, composeStyleRules, makeStyleRuleStyleFn,
+  resolveStyleRules,
+  matchesThreshold,
+  ruleMatches,
+  makeRuleValueResolver,
+  makeXYRuleContext,
+  makeNodeRuleContext,
+  composeStyleRules,
+  makeStyleRuleStyleFn
 } from "./charts/shared/styleRules"
 export type {
   StyleRule,
   StyleRuleStyle,
   StyleRuleThreshold,
   StyleRuleContext,
-  StyleRulePredicate,
+  StyleRulePredicate
 } from "./charts/shared/styleRules"
 
 // Shared annotation-label renderer (halo / semitransparent box backdrops).
-export { AnnotationLabel, estimateLabelWidth } from "./charts/shared/AnnotationLabel"
-export type { AnnotationLabelBackground, AnnotationLabelBackgroundConfig, AnnotationLabelProps } from "./charts/shared/AnnotationLabel"
+export {
+  AnnotationLabel,
+  estimateLabelWidth
+} from "./charts/shared/AnnotationLabel"
+export type {
+  AnnotationLabelBackground,
+  AnnotationLabelBackgroundConfig,
+  AnnotationLabelProps
+} from "./charts/shared/AnnotationLabel"
 
 // Stream Frame types
 export type {
@@ -122,5 +158,5 @@ export type { OrdinalCustomChartProps } from "./charts/custom/OrdinalCustomChart
 export type {
   OrdinalCustomLayout,
   OrdinalLayoutContext,
-  OrdinalLayoutResult,
+  OrdinalLayoutResult
 } from "./stream/ordinalCustomLayout"

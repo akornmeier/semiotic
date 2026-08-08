@@ -1,14 +1,25 @@
 "use client"
 import type { Datum } from "../shared/datumTypes"
 import { filterSparseArray } from "../shared/sparseArray"
-import { buildBaseMetadataProps, buildCustomBehaviorProps, buildTooltipProps } from "../shared/streamPropsHelpers"
+import {
+  buildBaseMetadataProps,
+  buildCustomBehaviorProps,
+  buildTooltipProps
+} from "../shared/streamPropsHelpers"
 import * as React from "react"
 import { useMemo, forwardRef, useRef } from "react"
 import StreamOrdinalFrame from "../../stream/StreamOrdinalFrame"
-import type { StreamOrdinalFrameProps, StreamOrdinalFrameHandle } from "../../stream/ordinalTypes"
+import type {
+  StreamOrdinalFrameProps,
+  StreamOrdinalFrameHandle
+} from "../../stream/ordinalTypes"
 import { useChartMode, useThemeCategorical } from "../shared/hooks"
 import type { LegendInteractionMode, LegendPosition } from "../shared/hooks"
-import type { BaseChartProps, ChartAccessor, CategoryFormatFn } from "../shared/types"
+import type {
+  BaseChartProps,
+  ChartAccessor,
+  CategoryFormatFn
+} from "../shared/types"
 import { type TooltipProp } from "../../Tooltip/Tooltip"
 import ChartError from "../shared/ChartError"
 import { SafeRender } from "../shared/withChartWrapper"
@@ -20,7 +31,9 @@ import { resolveOrdinalAxisChrome } from "../../legendLayout"
 import { useFrameImperativeHandle } from "../shared/useFrameImperativeHandle"
 import { buildStatsTooltip } from "../shared/statsTooltip"
 
-export interface BoxPlotProps<TDatum extends Datum = Datum> extends BaseChartProps {
+export interface BoxPlotProps<
+  TDatum extends Datum = Datum
+> extends BaseChartProps {
   data?: TDatum[]
   categoryAccessor?: ChartAccessor<TDatum, string>
   valueAccessor?: ChartAccessor<TDatum, number>
@@ -79,7 +92,9 @@ export interface BoxPlotProps<TDatum extends Datum = Datum> extends BaseChartPro
  * />
  * ```
  */
-export const BoxPlot = forwardRef(function BoxPlot<TDatum extends Datum = Datum>(props: BoxPlotProps<TDatum>, ref: React.Ref<RealtimeFrameHandle>) {
+export const BoxPlot = forwardRef(function BoxPlot<
+  TDatum extends Datum = Datum
+>(props: BoxPlotProps<TDatum>, ref: React.Ref<RealtimeFrameHandle>) {
   const resolved = useChartMode(props.mode, {
     width: props.width,
     height: props.height,
@@ -94,23 +109,40 @@ export const BoxPlot = forwardRef(function BoxPlot<TDatum extends Datum = Datum>
     valueLabel: props.valueLabel,
     showCategoryTicks: props.showCategoryTicks,
     orientation: props.orientation,
-      mobileInteraction: props.mobileInteraction,
+    mobileInteraction: props.mobileInteraction,
     mobileSemantics: props.mobileSemantics,
-    responsiveRules: props.responsiveRules,
-})
+    responsiveRules: props.responsiveRules
+  })
 
   const frameRef = useRef<StreamOrdinalFrameHandle>(null)
   useFrameImperativeHandle(ref, { variant: "xy", frameRef })
 
   const {
-    data, margin: userMargin, className,
-    categoryAccessor = "category", valueAccessor = "value",
-    orientation = "vertical", valueFormat,
-    colorBy, colorScheme,
-    showOutliers = true, outlierRadius: _outlierRadius = 3, categoryPadding = 20,
-    tooltip, annotations, valueExtent, frameProps = {}, selection, linkedHover,
-    onObservation, onClick, hoverHighlight, chartId,
-    loading, loadingContent, emptyContent,
+    data,
+    margin: userMargin,
+    className,
+    categoryAccessor = "category",
+    valueAccessor = "value",
+    orientation = "vertical",
+    valueFormat,
+    colorBy,
+    colorScheme,
+    showOutliers = true,
+    outlierRadius: _outlierRadius = 3,
+    categoryPadding = 20,
+    tooltip,
+    annotations,
+    valueExtent,
+    frameProps = {},
+    selection,
+    linkedHover,
+    onObservation,
+    onClick,
+    hoverHighlight,
+    chartId,
+    loading,
+    loadingContent,
+    emptyContent,
     legendInteraction,
     legendPosition: legendPositionProp,
     color: colorProp,
@@ -121,7 +153,19 @@ export const BoxPlot = forwardRef(function BoxPlot<TDatum extends Datum = Datum>
     categoryFormat
   } = props
 
-  const { width, height, enableHover, showGrid, showLegend, title, description, summary, accessibleTable, categoryLabel, valueLabel } = resolved
+  const {
+    width,
+    height,
+    enableHover,
+    showGrid,
+    showLegend,
+    title,
+    description,
+    summary,
+    accessibleTable,
+    categoryLabel,
+    valueLabel
+  } = resolved
 
   const safeData = useMemo(() => filterSparseArray(data), [data])
 
@@ -134,7 +178,9 @@ export const BoxPlot = forwardRef(function BoxPlot<TDatum extends Datum = Datum>
     legendPosition: legendPositionProp,
     selection,
     linkedHover,
-    fallbackFields: colorBy ? [typeof colorBy === "string" ? colorBy : ""] : [typeof categoryAccessor === "string" ? categoryAccessor : ""],
+    fallbackFields: colorBy
+      ? [typeof colorBy === "string" ? colorBy : ""]
+      : [typeof categoryAccessor === "string" ? categoryAccessor : ""],
     unwrapData: true,
     onObservation,
     onClick,
@@ -156,8 +202,8 @@ export const BoxPlot = forwardRef(function BoxPlot<TDatum extends Datum = Datum>
       showAxes: resolved.showAxes,
       projection: orientation === "horizontal" ? "horizontal" : "vertical",
       hasCategoryLabel: !!categoryLabel,
-      hasValueLabel: !!valueLabel,
-    }),
+      hasValueLabel: !!valueLabel
+    })
   })
 
   const themeCategorical = useThemeCategorical()
@@ -167,13 +213,18 @@ export const BoxPlot = forwardRef(function BoxPlot<TDatum extends Datum = Datum>
   const summaryStyle = useOrdinalPieceStyle({
     colorBy,
     colorScale: setup.colorScale,
-    color: colorProp, themeCategorical, colorScheme, categoryIndexMap,
-    userPieceStyle: undefined,                  // BoxPlot doesn't expose summaryStyle through frameProps
-    stroke, strokeWidth, opacity,
+    color: colorProp,
+    themeCategorical,
+    colorScheme,
+    categoryIndexMap,
+    userPieceStyle: undefined, // BoxPlot doesn't expose summaryStyle through frameProps
+    stroke,
+    strokeWidth,
+    opacity,
     effectiveSelectionHook: setup.effectiveSelectionHook,
     resolvedSelection: setup.resolvedSelection,
     baseStyleExtras: { fillOpacity: 0.8 },
-    linkStrokeToFill: true,
+    linkStrokeToFill: true
   })
 
   const defaultTooltipContent = useMemo(() => buildStatsTooltip(), [])
@@ -186,10 +237,19 @@ export const BoxPlot = forwardRef(function BoxPlot<TDatum extends Datum = Datum>
   if (setup.earlyReturn) return setup.earlyReturn
 
   const error = validateArrayData({
-    componentName: "BoxPlot", data: data,
-    accessors: { categoryAccessor, valueAccessor },
+    componentName: "BoxPlot",
+    data: data,
+    accessors: { categoryAccessor, valueAccessor }
   })
-  if (error) return <ChartError componentName="BoxPlot" message={error} width={width} height={height} />
+  if (error)
+    return (
+      <ChartError
+        componentName="BoxPlot"
+        message={error}
+        width={width}
+        height={height}
+      />
+    )
 
   const streamProps: StreamOrdinalFrameProps = {
     chartType: "boxplot",
@@ -214,24 +274,46 @@ export const BoxPlot = forwardRef(function BoxPlot<TDatum extends Datum = Datum>
     showGrid,
     showCategoryTicks,
     ...setup.legendBehaviorProps,
-    ...buildBaseMetadataProps({ title, description, summary, accessibleTable, className, animate: props.animate, maxDevicePixelRatio: props.maxDevicePixelRatio, axisExtent: props.axisExtent, autoPlaceAnnotations: props.autoPlaceAnnotations }),
+    ...buildBaseMetadataProps({
+      title,
+      description,
+      summary,
+      accessibleTable,
+      className,
+      animate: props.animate,
+      maxDevicePixelRatio: props.maxDevicePixelRatio,
+      axisExtent: props.axisExtent,
+      autoPlaceAnnotations: props.autoPlaceAnnotations
+    }),
     ...buildTooltipProps({ tooltip, defaultTooltipContent }),
     ...buildCustomBehaviorProps({
-      linkedHover, selection, onObservation, onClick, hoverHighlight,
+      linkedHover,
+      selection,
+      onObservation,
+      onClick,
+      hoverHighlight,
       mobileInteraction: setup.mobileInteraction,
       customHoverBehavior: setup.customHoverBehavior,
-      customClickBehavior: setup.customClickBehavior,
+      customClickBehavior: setup.customClickBehavior
     }),
     ...(annotations && annotations.length > 0 && { annotations }),
     ...(valueExtent && { rExtent: valueExtent }),
     // frameProps spread last for escape hatch, but pieceStyle excluded to prevent
     // clobbering the HOC's color-resolved, selection-wrapped style function.
-    ...Object.fromEntries(Object.entries(frameProps).filter(([k]) => k !== "pieceStyle")),
+    ...Object.fromEntries(
+      Object.entries(frameProps).filter(([k]) => k !== "pieceStyle")
+    )
   }
 
-  return <SafeRender componentName="BoxPlot" width={width} height={height}><StreamOrdinalFrame ref={frameRef} {...streamProps} /></SafeRender>
+  return (
+    <SafeRender componentName="BoxPlot" width={width} height={height}>
+      <StreamOrdinalFrame ref={frameRef} {...streamProps} />
+    </SafeRender>
+  )
 }) as unknown as {
-  <TDatum extends Datum = Datum>(props: BoxPlotProps<TDatum> & React.RefAttributes<RealtimeFrameHandle>): React.ReactElement | null
+  <TDatum extends Datum = Datum>(
+    props: BoxPlotProps<TDatum> & React.RefAttributes<RealtimeFrameHandle>
+  ): React.ReactElement | null
   displayName?: string
 }
 BoxPlot.displayName = "BoxPlot"

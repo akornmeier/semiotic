@@ -9,7 +9,9 @@ declare module "d3-tile" {
     size(size: [number, number]): TileGenerator
     extent(extent: [[number, number], [number, number]]): TileGenerator
     scale(scale: number | (() => number)): TileGenerator
-    translate(translate: [number, number] | (() => [number, number])): TileGenerator
+    translate(
+      translate: [number, number] | (() => [number, number])
+    ): TileGenerator
     zoomDelta(delta: number): TileGenerator
     tileSize(size: number): TileGenerator
     clamp(clamp: boolean): TileGenerator
@@ -18,5 +20,7 @@ declare module "d3-tile" {
   }
 
   export function tile(): TileGenerator
-  export function tileWrap(tile: [number, number, number]): [number, number, number]
+  export function tileWrap(
+    tile: [number, number, number]
+  ): [number, number, number]
 }

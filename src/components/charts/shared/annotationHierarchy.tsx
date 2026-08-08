@@ -13,7 +13,7 @@ export interface AnnotationRenderPair {
 
 const EMPHASIS_RANK: Record<AnnotationEmphasis, number> = {
   secondary: 0,
-  primary: 3,
+  primary: 3
 }
 const DEFAULT_EMPHASIS_RANK = 1
 const INFERRED_EMPHASIS_RANK = 2
@@ -74,7 +74,8 @@ function cohesionMode(annotation: Datum): "blended" | "layer" | null {
 }
 
 function explicitEmphasis(annotation: Datum): AnnotationEmphasis | null {
-  return annotation?.emphasis === "primary" || annotation?.emphasis === "secondary"
+  return annotation?.emphasis === "primary" ||
+    annotation?.emphasis === "secondary"
     ? annotation.emphasis
     : null
 }
@@ -122,7 +123,7 @@ export function applyAnnotationEmphasis(
     emphasis: explicitEmphasis(p.annotation),
     confidence: provenanceConfidence(p.annotation),
     readingOrder: null as number | null,
-    rank: DEFAULT_EMPHASIS_RANK,
+    rank: DEFAULT_EMPHASIS_RANK
   }))
 
   const anyHierarchySignal = ranked.some(
@@ -130,9 +131,12 @@ export function applyAnnotationEmphasis(
   )
   const anyDeferred = pairs.some((p) => isDeferred(p.annotation))
   const anyCohesion = pairs.some((p) => cohesionMode(p.annotation) != null)
-  const anyLayerCohesion = pairs.some((p) => cohesionMode(p.annotation) === "layer")
+  const anyLayerCohesion = pairs.some(
+    (p) => cohesionMode(p.annotation) === "layer"
+  )
   // Zero-overhead path: no hierarchy signal, nothing deferred, no cohesion mode.
-  if (!anyHierarchySignal && !anyDeferred && !anyCohesion) return pairs.map((p) => p.node)
+  if (!anyHierarchySignal && !anyDeferred && !anyCohesion)
+    return pairs.map((p) => p.node)
 
   const inferredReading = ranked
     .filter((r) => r.emphasis == null && r.confidence != null)
@@ -143,7 +147,9 @@ export function applyAnnotationEmphasis(
     r.readingOrder = readingOrder
     // SVG paints later nodes on top. Reading order is high confidence first,
     // so invert it for paint order: low-confidence notes yield z-order.
-    r.rank = INFERRED_EMPHASIS_RANK - readingOrder / Math.max(1, inferredReading.length)
+    r.rank =
+      INFERRED_EMPHASIS_RANK -
+      readingOrder / Math.max(1, inferredReading.length)
   })
 
   for (const r of ranked) {
@@ -157,7 +163,11 @@ export function applyAnnotationEmphasis(
       const deferred = isDeferred(p.annotation)
 
       let node: React.ReactNode = p.node
-      if (emphasis === "primary" || emphasis === "secondary" || readingOrder != null) {
+      if (
+        emphasis === "primary" ||
+        emphasis === "secondary" ||
+        readingOrder != null
+      ) {
         const isInferred = emphasis == null && readingOrder != null
         const className = isInferred
           ? "annotation-emphasis annotation-emphasis--inferred"
@@ -170,13 +180,13 @@ export function applyAnnotationEmphasis(
             {...(emphasis === "secondary"
               ? {
                   opacity: SECONDARY_EMPHASIS_OPACITY,
-                  fontSize: SECONDARY_EMPHASIS_FONT_SIZE,
+                  fontSize: SECONDARY_EMPHASIS_FONT_SIZE
                 }
               : {})}
             {...(isInferred
               ? {
                   opacity: inferredOpacity(readingOrder),
-                  "data-annotation-reading-order": readingOrder,
+                  "data-annotation-reading-order": readingOrder
                 }
               : {})}
           >
@@ -191,7 +201,10 @@ export function applyAnnotationEmphasis(
       const cohesion = cohesionMode(p.annotation)
       if (cohesion) {
         node = (
-          <g key={`annotation-cohesion-${i}`} className={`annotation-cohesion--${cohesion}`}>
+          <g
+            key={`annotation-cohesion-${i}`}
+            className={`annotation-cohesion--${cohesion}`}
+          >
             {node}
           </g>
         )
@@ -216,7 +229,9 @@ export function applyAnnotationEmphasis(
 
   if (anyDeferred) {
     rendered.unshift(
-      <style key="annotation-disclosure-style">{ANNOTATION_DISCLOSURE_REVEAL_CSS}</style>
+      <style key="annotation-disclosure-style">
+        {ANNOTATION_DISCLOSURE_REVEAL_CSS}
+      </style>
     )
   }
   if (anyLayerCohesion) {

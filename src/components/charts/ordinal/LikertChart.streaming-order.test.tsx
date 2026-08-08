@@ -6,7 +6,9 @@ import { TooltipProvider } from "../../store/TooltipStore"
 import { setupCanvasMock } from "../../../test-utils/canvasMock"
 
 // Mock ResizeObserver for jsdom
-const resizeObserverGlobal = globalThis as typeof globalThis & { ResizeObserver?: typeof ResizeObserver }
+const resizeObserverGlobal = globalThis as typeof globalThis & {
+  ResizeObserver?: typeof ResizeObserver
+}
 if (typeof resizeObserverGlobal.ResizeObserver === "undefined") {
   resizeObserverGlobal.ResizeObserver = class {
     constructor(_callback: ResizeObserverCallback) {}
@@ -25,10 +27,20 @@ if (typeof resizeObserverGlobal.ResizeObserver === "undefined") {
 
 describe("LikertChart streaming category order", () => {
   let cleanup: () => void
-  beforeEach(() => { cleanup = setupCanvasMock() })
-  afterEach(() => { cleanup() })
+  beforeEach(() => {
+    cleanup = setupCanvasMock()
+  })
+  afterEach(() => {
+    cleanup()
+  })
 
-  const levels = ["Strongly Disagree", "Disagree", "Neutral", "Agree", "Strongly Agree"]
+  const levels = [
+    "Strongly Disagree",
+    "Disagree",
+    "Neutral",
+    "Agree",
+    "Strongly Agree"
+  ]
 
   it("preserves question order across pushes where the value-ranked order changes", async () => {
     const ref = React.createRef<LikertChartHandle>()
@@ -49,10 +61,10 @@ describe("LikertChart streaming category order", () => {
         { question: "Q1", score: 3 },
         { question: "Q1", score: 4 },
         { question: "Q2", score: 2 },
-        { question: "Q3", score: 5 },
+        { question: "Q3", score: 5 }
       ])
     })
-    await new Promise(r => queueMicrotask(() => r(null))) // let adapter microtask flush
+    await new Promise((r) => queueMicrotask(() => r(null))) // let adapter microtask flush
 
     const firstDomain = ref.current!.getScales()?.o.domain()
     expect(firstDomain).toEqual(["Q1", "Q2", "Q3"])
@@ -68,10 +80,10 @@ describe("LikertChart streaming category order", () => {
         { question: "Q3", score: 5 },
         { question: "Q3", score: 4 },
         { question: "Q2", score: 3 },
-        { question: "Q2", score: 3 },
+        { question: "Q2", score: 3 }
       ])
     })
-    await new Promise(r => queueMicrotask(() => r(null)))
+    await new Promise((r) => queueMicrotask(() => r(null)))
 
     const secondDomain = ref.current!.getScales()?.o.domain()
     expect(secondDomain).toEqual(["Q1", "Q2", "Q3"])
@@ -93,10 +105,10 @@ describe("LikertChart streaming category order", () => {
     await act(async () => {
       ref.current!.pushMany([
         { question: "Q1", score: 3 },
-        { question: "Q2", score: 4 },
+        { question: "Q2", score: 4 }
       ])
     })
-    await new Promise(r => queueMicrotask(() => r(null)))
+    await new Promise((r) => queueMicrotask(() => r(null)))
     expect(ref.current!.getScales()?.o.domain()).toEqual(["Q1", "Q2"])
 
     // Q3 arrives late but gets a huge number of responses. It should
@@ -107,10 +119,10 @@ describe("LikertChart streaming category order", () => {
         { question: "Q3", score: 5 },
         { question: "Q3", score: 5 },
         { question: "Q3", score: 5 },
-        { question: "Q3", score: 5 },
+        { question: "Q3", score: 5 }
       ])
     })
-    await new Promise(r => queueMicrotask(() => r(null)))
+    await new Promise((r) => queueMicrotask(() => r(null)))
 
     expect(ref.current!.getScales()?.o.domain()).toEqual(["Q1", "Q2", "Q3"])
   })

@@ -6,7 +6,9 @@ import {
   type PipelineConfig
 } from "./PipelineStore"
 
-function makeGrowingConfig(overrides: Partial<PipelineConfig> = {}): PipelineConfig {
+function makeGrowingConfig(
+  overrides: Partial<PipelineConfig> = {}
+): PipelineConfig {
   return {
     chartType: "line",
     runtimeMode: "streaming",

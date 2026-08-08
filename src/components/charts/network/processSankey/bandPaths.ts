@@ -4,7 +4,7 @@ import type {
   ProcessSankeyAttachment,
   ProcessSankeyEdge,
   ProcessSankeyLayout,
-  ProcessSankeySample,
+  ProcessSankeySample
 } from "./processSankeyTypes"
 
 type Domain = [number, number] | null | undefined
@@ -14,16 +14,23 @@ export function clampTime(t: number, domain: Domain): number {
   return Math.max(domain[0], Math.min(domain[1], t))
 }
 
-export function clampSamples(samples: readonly ProcessSankeySample[], domain: Domain): ProcessSankeySample[] {
+export function clampSamples(
+  samples: readonly ProcessSankeySample[],
+  domain: Domain
+): ProcessSankeySample[] {
   return samples.map((s) => ({
     t: clampTime(s.t, domain),
     topMass: s.topMass,
     botMass: s.botMass,
-    ...(s.boundaryOffset != null && { boundaryOffset: s.boundaryOffset }),
+    ...(s.boundaryOffset != null && { boundaryOffset: s.boundaryOffset })
   }))
 }
 
-export function attachmentYRange(att: ProcessSankeyAttachment, cl: number, S: number): [number, number] {
+export function attachmentYRange(
+  att: ProcessSankeyAttachment,
+  cl: number,
+  S: number
+): [number, number] {
   const boundary = cl + (att.boundaryOffset ?? 0) * S
   const v = att.value * S
   if (att.kind === "out") {
@@ -49,7 +56,7 @@ export function buildBandPath(
   cl: number,
   S: number,
   xScale: (t: number) => number,
-  domain: Domain,
+  domain: Domain
 ): string | null {
   if (samples.length === 0) return null
   const sm = clampSamples(samples, domain)
@@ -111,7 +118,7 @@ export function buildBandCutoutsForNode(
   layout: ProcessSankeyLayout,
   xScale: (t: number) => number,
   domain: Domain,
-  visualDepartureByEdge?: ReadonlyMap<string, number>,
+  visualDepartureByEdge?: ReadonlyMap<string, number>
 ): BandGradientStub[] {
   const data = layout.nodeData[nodeId]
   if (!data || data.samples.length === 0) return []
@@ -119,7 +126,9 @@ export function buildBandCutoutsForNode(
   const cl = layout.centerlines[nodeId]
   const sm = clampSamples(data.samples, domain)
   const firstNonZero = sm.find((s) => s.topMass + s.botMass > 0) || sm[0]
-  const lastNonZero = [...sm].reverse().find((s) => s.topMass + s.botMass > 0) || sm[sm.length - 1]
+  const lastNonZero =
+    [...sm].reverse().find((s) => s.topMass + s.botMass > 0) ||
+    sm[sm.length - 1]
   const xLeft = xScale(firstNonZero.t)
   const xRight = xScale(lastNonZero.t)
   const clampX = (t: number): number => xScale(clampTime(t, domain))
@@ -129,13 +138,18 @@ export function buildBandCutoutsForNode(
   const rect = (x0: number, yT: number, x1: number, yB: number): string =>
     `M${x0},${yT} L${x1},${yT} L${x1},${yB} L${x0},${yB} Z`
   for (const e of edges) {
-    if (e.source === nodeId && e.systemInTime != null && Number.isFinite(e.systemInTime)) {
+    if (
+      e.source === nodeId &&
+      e.systemInTime != null &&
+      Number.isFinite(e.systemInTime)
+    ) {
       const att = data.localAttachments.get(e.id)
       const renderedStartTime = visualDepartureByEdge?.get(e.id) ?? e.startTime
       if (att && att.kind === "out" && e.systemInTime < renderedStartTime) {
         const xSysIn = clampX(e.systemInTime)
         const xStart = clampX(renderedStartTime)
-        const predatesVisibleDomain = domain != null && e.systemInTime < domain[0]
+        const predatesVisibleDomain =
+          domain != null && e.systemInTime < domain[0]
         // An arrival inside the domain fades up to its event. An entity known
         // only to predate the visible domain instead fades inward from the
         // cropped boundary; placing its transparent stop outside the plot
@@ -156,12 +170,16 @@ export function buildBandCutoutsForNode(
             x0: xGradStart,
             x1: xGradEnd,
             from: 0,
-            to: 1,
+            to: 1
           })
         }
       }
     }
-    if (e.target === nodeId && e.systemOutTime != null && Number.isFinite(e.systemOutTime)) {
+    if (
+      e.target === nodeId &&
+      e.systemOutTime != null &&
+      Number.isFinite(e.systemOutTime)
+    ) {
       const att = data.localAttachments.get(e.id)
       if (att && att.kind === "in" && e.systemOutTime > e.endTime) {
         const xSysOut = clampX(e.systemOutTime)
@@ -178,7 +196,7 @@ export function buildBandCutoutsForNode(
             x0: xSysOut,
             x1: xGradEnd,
             from: 1,
-            to: 0,
+            to: 0
           })
         }
       }

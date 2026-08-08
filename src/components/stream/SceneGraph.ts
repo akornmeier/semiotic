@@ -9,7 +9,6 @@ import type {
   HeatcellSceneNode,
   Style,
   StreamScales,
-
   CurveType
 } from "./types"
 import type { SymbolName } from "./symbolPath"
@@ -72,7 +71,12 @@ export function buildAreaNode(
     if (!Number.isFinite(xVal) || !Number.isFinite(yVal)) continue
     const px = scales.x(xVal)
     const bottomY = y0Get ? y0Get(d) : baselineY
-    entries.push({ px, topY: scales.y(yVal), botY: scales.y(bottomY), rawY: yVal })
+    entries.push({
+      px,
+      topY: scales.y(yVal),
+      botY: scales.y(bottomY),
+      rawY: yVal
+    })
   }
   // Sort by x pixel coordinate
   entries.sort((a, b) => a.px - b.px)
@@ -86,7 +90,15 @@ export function buildAreaNode(
     bottomPath[i] = [e.px, e.botY]
     rawValues[i] = e.rawY
   }
-  return { type: "area", topPath, bottomPath, rawValues, style, datum: data, group }
+  return {
+    type: "area",
+    topPath,
+    bottomPath,
+    rawValues,
+    style,
+    datum: data,
+    group
+  }
 }
 
 /** Per-group-per-x stacked top values, keyed by group then x */
@@ -415,7 +427,11 @@ export function buildHeatcellNode(
   h: number,
   fill: string,
   datum: Datum,
-  options?: { value?: number; showValues?: boolean; valueFormat?: (v: number) => string }
+  options?: {
+    value?: number
+    showValues?: boolean
+    valueFormat?: (v: number) => string
+  }
 ): HeatcellSceneNode {
   const node: HeatcellSceneNode = { type: "heatcell", x, y, w, h, fill, datum }
   if (options?.showValues) {

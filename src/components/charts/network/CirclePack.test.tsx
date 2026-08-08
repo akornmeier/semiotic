@@ -11,9 +11,16 @@ let lastNetworkFrameProps = {} as CapturedNetworkFrameProps
 vi.mock("../../stream/StreamNetworkFrame", () => {
   return {
     __esModule: true,
-    default: React.forwardRef<Partial<StreamNetworkFrameHandle>, CapturedNetworkFrameProps>((props, _ref) => {
+    default: React.forwardRef<
+      Partial<StreamNetworkFrameHandle>,
+      CapturedNetworkFrameProps
+    >((props, _ref) => {
       lastNetworkFrameProps = props
-      return <div className="stream-network-frame"><svg /></div>
+      return (
+        <div className="stream-network-frame">
+          <svg />
+        </div>
+      )
     })
   }
 })
@@ -28,10 +35,13 @@ describe("CirclePack", () => {
     children: [
       { name: "A", value: 100 },
       { name: "B", value: 200 },
-      { name: "C", children: [
-        { name: "C1", value: 50 },
-        { name: "C2", value: 30 }
-      ]}
+      {
+        name: "C",
+        children: [
+          { name: "C1", value: 50 },
+          { name: "C2", value: 30 }
+        ]
+      }
     ]
   }
   type CirclePackData = CirclePackProps<typeof sampleData>["data"]
@@ -135,10 +145,7 @@ describe("CirclePack", () => {
   it("allows NetworkFrame prop overrides via frameProps", () => {
     render(
       <TooltipProvider>
-        <CirclePack
-          data={sampleData}
-          frameProps={{}}
-        />
+        <CirclePack data={sampleData} frameProps={{}} />
       </TooltipProvider>
     )
 

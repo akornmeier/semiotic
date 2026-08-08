@@ -66,10 +66,13 @@ export interface PhysicsQueuedSpawn extends PhysicsBodySpec {
 }
 
 export type PhysicsSpawnPacing =
-  "immediate" | "arrival" | { ratePerSec: number }
+  | "immediate"
+  | "arrival"
+  | { ratePerSec: number }
 
 export type PhysicsSpawnTimeAccessor =
-  string | ((spawn: PhysicsQueuedSpawn, index: number) => unknown)
+  | string
+  | ((spawn: PhysicsQueuedSpawn, index: number) => unknown)
 
 export interface PhysicsSpawnPacingOptions {
   pacing?: PhysicsSpawnPacing

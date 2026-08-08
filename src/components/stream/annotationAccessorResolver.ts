@@ -34,12 +34,14 @@ export function resolveAnnotationAccessor(
   primary: unknown,
   fallback: unknown,
   resolvedKey: string,
-  fallbackKey: string,
+  fallbackKey: string
 ): ResolvedAnnotationAccessor {
   if (typeof primary === "string") return { key: primary, fn: null }
-  if (typeof primary === "function") return { key: resolvedKey, fn: primary as (d: Datum) => DatumValue }
+  if (typeof primary === "function")
+    return { key: resolvedKey, fn: primary as (d: Datum) => DatumValue }
   if (typeof fallback === "string") return { key: fallback, fn: null }
-  if (typeof fallback === "function") return { key: fallbackKey, fn: fallback as (d: Datum) => DatumValue }
+  if (typeof fallback === "function")
+    return { key: fallbackKey, fn: fallback as (d: Datum) => DatumValue }
   return { key: undefined, fn: null }
 }
 
@@ -53,10 +55,11 @@ export function resolveAnnotationAccessor(
 export function buildEnrichAnnotationData(
   xResolved: ResolvedAnnotationAccessor,
   yResolved: ResolvedAnnotationAccessor,
-  hasAnnotations: boolean,
+  hasAnnotations: boolean
 ) {
   return (rawData: Datum[] | undefined): Datum[] | undefined => {
-    if (!rawData || !hasAnnotations || (!xResolved.fn && !yResolved.fn)) return rawData
+    if (!rawData || !hasAnnotations || (!xResolved.fn && !yResolved.fn))
+      return rawData
     let didChange = false
     const result = rawData.map((d) => {
       const computeX = xResolved.fn && xResolved.key && !(xResolved.key in d)

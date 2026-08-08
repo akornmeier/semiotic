@@ -4,7 +4,8 @@ import type { Datum, DatumValue } from "./datumTypes"
 import { ChartErrorBoundary } from "../../ChartErrorBoundary"
 import ChartError from "./ChartError"
 
-const IS_DEV = typeof process !== "undefined" && process.env?.NODE_ENV !== "production"
+const IS_DEV =
+  typeof process !== "undefined" && process.env?.NODE_ENV !== "production"
 
 interface SafeRenderProps {
   componentName: string
@@ -24,7 +25,12 @@ interface SafeRenderProps {
  * map into every subpath import — it would add ~7KB gz to xy/ordinal/
  * network just to power a fallback that only fires when render throws.
  */
-export function SafeRender({ componentName, width, height, children }: SafeRenderProps) {
+export function SafeRender({
+  componentName,
+  width,
+  height,
+  children
+}: SafeRenderProps) {
   return (
     <ChartErrorBoundary
       fallback={(error: Error) => (
@@ -55,12 +61,12 @@ const EMPTY_STYLE: React.CSSProperties = {
   fontFamily: "inherit",
   border: "1px dashed var(--semiotic-border, #ddd)",
   borderRadius: 4,
-  boxSizing: "border-box" as const,
+  boxSizing: "border-box" as const
 }
 
 const LOADING_BAR_STYLE: React.CSSProperties = {
   background: "var(--semiotic-border, #e0e0e0)",
-  borderRadius: 2,
+  borderRadius: 2
 }
 
 /**
@@ -117,7 +123,7 @@ export function renderLoadingState(
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          boxSizing: "border-box",
+          boxSizing: "border-box"
         }}
       >
         {loadingContent}
@@ -140,7 +146,7 @@ export function renderLoadingState(
         overflow: "hidden",
         border: "1px solid var(--semiotic-border, #e0e0e0)",
         borderRadius: 4,
-        boxSizing: "border-box",
+        boxSizing: "border-box"
       }}
     >
       {Array.from({ length: barCount }, (_, i) => (
@@ -154,7 +160,7 @@ export function renderLoadingState(
             left: Math.floor(width * 0.1),
             width: `${30 + ((i * 37 + 13) % 50)}%`,
             height: barHeight,
-            opacity: 0.5 + (i % 2) * 0.2,
+            opacity: 0.5 + (i % 2) * 0.2
           }}
         />
       ))}

@@ -11,7 +11,8 @@ function mockTable(columns: Record<string, unknown[]>): ArrowTableLike {
   return {
     numRows,
     schema: { fields: names.map((name) => ({ name })) },
-    getChild: (name) => (columns[name] ? { get: (i: number) => columns[name][i] } : null),
+    getChild: (name) =>
+      columns[name] ? { get: (i: number) => columns[name][i] } : null
   }
 }
 
@@ -19,11 +20,11 @@ describe("fromArrow", () => {
   it("materializes column-oriented Arrow data into row objects", () => {
     const table = mockTable({
       region: ["North", "South"],
-      revenue: [128, 92],
+      revenue: [128, 92]
     })
     expect(fromArrow(table)).toEqual([
       { region: "North", revenue: 128 },
-      { region: "South", revenue: 92 },
+      { region: "South", revenue: 92 }
     ])
   })
 
@@ -37,7 +38,7 @@ describe("fromArrow", () => {
     const rows = fromArrow(table, { fields: ["a", "c"] })
     expect(rows).toEqual([
       { a: 1, c: 5 },
-      { a: 2, c: 6 },
+      { a: 2, c: 6 }
     ])
   })
 

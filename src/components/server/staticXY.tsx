@@ -12,9 +12,7 @@ import {
 import { xySceneNodeToSVG } from "../stream/SceneToSVG"
 import { renderSceneListWithBackend } from "../stream/renderBackend"
 import { resolveTheme } from "./themeResolver"
-import {
-  extractCategories
-} from "./staticLegend"
+import { extractCategories } from "./staticLegend"
 import { renderStaticAnnotations } from "./staticAnnotations"
 import { hasTextTitle, reserveTitleMargin } from "../stream/titleLayout"
 import type { ThemeAwareProps } from "./staticSVGChrome"
@@ -26,24 +24,36 @@ import {
   wrapSVG,
   generateAxesSVG
 } from "./staticSVGChrome"
-import { normalizeColorGradient, normalizeGradient } from "../charts/shared/gradient"
+import {
+  normalizeColorGradient,
+  normalizeGradient
+} from "../charts/shared/gradient"
 
-export function renderStreamXYFrame(props: StreamXYFrameProps & ThemeAwareProps, sink?: EvidenceSink): string {
+export function renderStreamXYFrame(
+  props: StreamXYFrameProps & ThemeAwareProps,
+  sink?: EvidenceSink
+): string {
   const theme = resolveTheme(props.theme)
   const defaultMargin = { top: 20, right: 20, bottom: 30, left: 40 }
   const size = props.size || [500, 300]
-  const margin = reserveTitleMargin({ ...defaultMargin, ...props.margin }, props.title)
+  const margin = reserveTitleMargin(
+    { ...defaultMargin, ...props.margin },
+    props.title
+  )
   const hasVisibleTitle = hasTextTitle(props.title)
   const data = filterSparseArray(props.data)
   const xyLegendCategories = props.showLegend
-    ? extractCategories(data, props.colorAccessor || props.groupAccessor || props.categoryAccessor)
+    ? extractCategories(
+        data,
+        props.colorAccessor || props.groupAccessor || props.categoryAccessor
+      )
     : []
 
   // Bottom-axis chrome a bottom legend has to clear. Computed once so the
   // margin reservation and the placement below agree.
   const legendAxisChrome = {
     hasAxis: props.showAxes !== false,
-    hasAxisLabel: !!props.xLabel,
+    hasAxisLabel: !!props.xLabel
   }
 
   // Expand margin for legend BEFORE calculating inner dimensions
@@ -52,19 +62,23 @@ export function renderStreamXYFrame(props: StreamXYFrameProps & ThemeAwareProps,
     categories: xyLegendCategories,
     theme,
     size,
-    hasTitle: hasVisibleTitle,
+    hasTitle: hasVisibleTitle
   })
 
   const width = size[0] - margin.left - margin.right
   const height = size[1] - margin.top - margin.bottom
 
-  const isStreaming = props.runtimeMode === "streaming" ||
+  const isStreaming =
+    props.runtimeMode === "streaming" ||
     ["bar", "swarm", "waterfall"].includes(props.chartType)
 
   // Use theme's categorical palette when no explicit colorScheme provided
   const effectiveColorScheme = props.colorScheme || theme.colors.categorical
-  const yAxisExtent = (props.axes?.find(axis => axis.orient === "left")
-    ?? props.axes?.find(axis => axis.orient === "right"))?.extent ?? props.axisExtent
+  const yAxisExtent =
+    (
+      props.axes?.find((axis) => axis.orient === "left") ??
+      props.axes?.find((axis) => axis.orient === "right")
+    )?.extent ?? props.axisExtent
 
   const pipelineConfig: PipelineConfig = {
     chartType: props.chartType,
@@ -116,7 +130,9 @@ export function renderStreamXYFrame(props: StreamXYFrameProps & ThemeAwareProps,
     // PipelineConfig stores a Set so membership checks are O(1).
     y0Accessor: props.y0Accessor,
     areaGroups: props.areaGroups
-      ? (props.areaGroups instanceof Set ? props.areaGroups : new Set(props.areaGroups as Iterable<string>))
+      ? props.areaGroups instanceof Set
+        ? props.areaGroups
+        : new Set(props.areaGroups as Iterable<string>)
       : undefined,
     curve: props.curve,
     gradientFill: normalizeGradient(props.gradientFill),
@@ -147,7 +163,7 @@ export function renderStreamXYFrame(props: StreamXYFrameProps & ThemeAwareProps,
     // no heatcell ever received a label on the SSR path.
     showValues: props.showValues,
     heatmapValueFormat: props.heatmapValueFormat,
-    heatmapColorScale: props.heatmapColorScale,
+    heatmapColorScale: props.heatmapColorScale
   }
 
   const store = new PipelineStore(pipelineConfig)
@@ -162,22 +178,29 @@ export function renderStreamXYFrame(props: StreamXYFrameProps & ThemeAwareProps,
     if (sink) {
       sink.evidence = buildEvidence({
         frameType: "xy",
-        width: size[0], height: size[1],
+        width: size[0],
+        height: size[1],
         marks: [],
-        title: props.title, description: props.description,
+        title: props.title,
+        description: props.description,
         annotations: props.annotations,
         extraWarnings: store.scales ? [] : ["NO_SCALES"],
-        margin,
+        margin
       })
     }
     return ReactDOMServer.renderToStaticMarkup(
       wrapSVG(null, {
-        width: size[0], height: size[1],
+        width: size[0],
+        height: size[1],
         className: `stream-xy-frame${props.className ? ` ${props.className}` : ""}`,
-        title: props.title, description: props.description, background: props.background,
-        theme, innerTransform: `translate(${margin.left},${margin.top})`,
-        innerWidth: width, innerHeight: height,
-        idPrefix: props._idPrefix,
+        title: props.title,
+        description: props.description,
+        background: props.background,
+        theme,
+        innerTransform: `translate(${margin.left},${margin.top})`,
+        innerWidth: width,
+        innerHeight: height,
+        idPrefix: props._idPrefix
       })
     )
   }
@@ -186,28 +209,38 @@ export function renderStreamXYFrame(props: StreamXYFrameProps & ThemeAwareProps,
   const renderedScene = renderSceneListWithBackend({
     nodes: store.scene,
     renderMode: props.renderMode,
-    fallback: (node, index) => xySceneNodeToSVG(node, index, idPfx),
+    fallback: (node, index) => xySceneNodeToSVG(node, index, idPfx)
   })
 
   if (sink) {
     sink.evidence = buildEvidence({
       frameType: "xy",
-      width: size[0], height: size[1],
-      marks: renderedScene.map(entry => entry.node),
-      title: props.title, description: props.description,
+      width: size[0],
+      height: size[1],
+      marks: renderedScene.map((entry) => entry.node),
+      title: props.title,
+      description: props.description,
       annotations: props.annotations,
       xDomain: numericDomain(store.scales.x?.domain?.()),
       yDomain: numericDomain(store.scales.y?.domain?.()),
-      legendItems: xyLegendCategories.length > 0 ? xyLegendCategories.length : undefined,
-      margin,
+      legendItems:
+        xyLegendCategories.length > 0 ? xyLegendCategories.length : undefined,
+      margin
     })
   }
 
   const grid = props.showGrid
-    ? renderGridSVG(store.scales, { width, height }, theme, idPfx, props.axisExtent, props.axes)
+    ? renderGridSVG(
+        store.scales,
+        { width, height },
+        theme,
+        idPfx,
+        props.axisExtent,
+        props.axes
+      )
     : null
 
-  const dataMarks = renderedScene.map(entry => entry.element)
+  const dataMarks = renderedScene.map((entry) => entry.element)
   const plotClipId = `${chartUID(props)}-plot-clip`
 
   const showAxes = props.showAxes !== false
@@ -218,34 +251,43 @@ export function renderStreamXYFrame(props: StreamXYFrameProps & ThemeAwareProps,
   // Annotations — honor `svgAnnotationRules` so custom overlays (e.g. a
   // RangeChart mean/median bulb+pill) serialize through renderChart the same
   // way they paint on the client SVG overlay.
-  const annotationNodes = props.annotations ? renderStaticAnnotations({
-    annotations: props.annotations,
-    autoPlaceAnnotations: props.autoPlaceAnnotations,
-    svgAnnotationRules: props.svgAnnotationRules,
-    annotationData: data,
-    scales: { x: store.scales.x, y: store.scales.y },
-    layout: { width, height },
-    theme,
-    xAccessor: typeof props.xAccessor === "string" ? props.xAccessor : undefined,
-    yAccessor: typeof props.yAccessor === "string" ? props.yAccessor : undefined,
-    idPrefix: idPfx,
-  }) : null
+  const annotationNodes = props.annotations
+    ? renderStaticAnnotations({
+        annotations: props.annotations,
+        autoPlaceAnnotations: props.autoPlaceAnnotations,
+        svgAnnotationRules: props.svgAnnotationRules,
+        annotationData: data,
+        scales: { x: store.scales.x, y: store.scales.y },
+        layout: { width, height },
+        theme,
+        xAccessor:
+          typeof props.xAccessor === "string" ? props.xAccessor : undefined,
+        yAccessor:
+          typeof props.yAccessor === "string" ? props.yAccessor : undefined,
+        idPrefix: idPfx
+      })
+    : null
 
   // svgPreRenderers run after scene compute so they can position via the
   // resolved scales (used by QuadrantChart for the four quadrant fills +
   // centerlines and by anything else that paints background chrome under
   // the data layer).
-  const svgPreRendererNodes = (props.svgPreRenderers && store.scales)
-    ? props.svgPreRenderers
-        .map((fn, i) => {
-          try {
-            return <React.Fragment key={`pre-${i}`}>{fn(store.scene, store.scales!, { width, height })}</React.Fragment>
-          } catch {
-            return null
-          }
-        })
-        .filter(Boolean)
-    : null
+  const svgPreRendererNodes =
+    props.svgPreRenderers && store.scales
+      ? props.svgPreRenderers
+          .map((fn, i) => {
+            try {
+              return (
+                <React.Fragment key={`pre-${i}`}>
+                  {fn(store.scene, store.scales!, { width, height })}
+                </React.Fragment>
+              )
+            } catch {
+              return null
+            }
+          })
+          .filter(Boolean)
+      : null
 
   // Legend — auto-build from colorAccessor/groupAccessor + showLegend, OR
   // honor a caller-supplied pre-rendered ReactNode/config object.
@@ -255,7 +297,7 @@ export function renderStreamXYFrame(props: StreamXYFrameProps & ThemeAwareProps,
     theme,
     size,
     margin,
-    hasTitle: hasVisibleTitle,
+    hasTitle: hasVisibleTitle
   })
 
   const content = (
@@ -278,13 +320,18 @@ export function renderStreamXYFrame(props: StreamXYFrameProps & ThemeAwareProps,
 
   return ReactDOMServer.renderToStaticMarkup(
     wrapSVG(content, {
-      width: size[0], height: size[1],
+      width: size[0],
+      height: size[1],
       className: `stream-xy-frame${props.className ? ` ${props.className}` : ""}`,
-      title: props.title, description: props.description, background: props.background,
-      theme, innerTransform: `translate(${margin.left},${margin.top})`,
-      innerWidth: width, innerHeight: height,
+      title: props.title,
+      description: props.description,
+      background: props.background,
+      theme,
+      innerTransform: `translate(${margin.left},${margin.top})`,
+      innerWidth: width,
+      innerHeight: height,
       legend,
-      idPrefix: (props as ThemeAwareProps)._idPrefix,
+      idPrefix: (props as ThemeAwareProps)._idPrefix
     })
   )
 }

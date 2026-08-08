@@ -1,7 +1,22 @@
-import type { OrdinalSceneNode, WedgeSceneNode, BoxplotSceneNode, ViolinSceneNode } from "./ordinalTypes"
-import type { SceneDatum, PointSceneNode, RectSceneNode, SymbolSceneNode, GlyphSceneNode } from "./types"
+import type {
+  OrdinalSceneNode,
+  WedgeSceneNode,
+  BoxplotSceneNode,
+  ViolinSceneNode
+} from "./ordinalTypes"
+import type {
+  SceneDatum,
+  PointSceneNode,
+  RectSceneNode,
+  SymbolSceneNode,
+  GlyphSceneNode
+} from "./types"
 import type { Quadtree } from "d3-quadtree"
-import { hitTestRect as sharedHitTestRect, normalizeAngle, getHitRadius } from "./hitTestUtils"
+import {
+  hitTestRect as sharedHitTestRect,
+  normalizeAngle,
+  getHitRadius
+} from "./hitTestUtils"
 import { symbolRadius } from "./symbolPath"
 import { glyphHitGeometry } from "./glyphDef"
 import { findHitPointInQuadtree } from "./quadtreeHitTest"
@@ -32,7 +47,13 @@ export function findNearestOrdinalNode(
   // it returns a hit or null, the linear point scan below is skipped so
   // large swarms stay O(log n) for point testing.
   if (pointQuadtree) {
-    const hit = findHitPointInQuadtree(pointQuadtree, px, py, maxDistance, maxPointRadius)
+    const hit = findHitPointInQuadtree(
+      pointQuadtree,
+      px,
+      py,
+      maxDistance,
+      maxPointRadius
+    )
     if (hit) {
       best = {
         datum: hit.node.datum,
@@ -87,7 +108,11 @@ export function findNearestOrdinalNode(
   return best
 }
 
-function hitTestRect(node: RectSceneNode, px: number, py: number): OrdinalHitResult | null {
+function hitTestRect(
+  node: RectSceneNode,
+  px: number,
+  py: number
+): OrdinalHitResult | null {
   const r = sharedHitTestRect(px, py, node)
   if (r.hit) {
     return {
@@ -101,7 +126,12 @@ function hitTestRect(node: RectSceneNode, px: number, py: number): OrdinalHitRes
   return null
 }
 
-function hitTestPoint(node: PointSceneNode, px: number, py: number, maxDistance: number = 30): OrdinalHitResult | null {
+function hitTestPoint(
+  node: PointSceneNode,
+  px: number,
+  py: number,
+  maxDistance: number = 30
+): OrdinalHitResult | null {
   const dx = px - node.x
   const dy = py - node.y
   const dist = Math.sqrt(dx * dx + dy * dy)
@@ -118,7 +148,12 @@ function hitTestPoint(node: PointSceneNode, px: number, py: number, maxDistance:
 }
 
 /** Glyph hit-test as a circle of the symbol's effective radius. */
-function hitTestSymbol(node: SymbolSceneNode, px: number, py: number, maxDistance: number = 30): OrdinalHitResult | null {
+function hitTestSymbol(
+  node: SymbolSceneNode,
+  px: number,
+  py: number,
+  maxDistance: number = 30
+): OrdinalHitResult | null {
   const dx = px - node.x
   const dy = py - node.y
   const dist = Math.sqrt(dx * dx + dy * dy)
@@ -130,7 +165,12 @@ function hitTestSymbol(node: SymbolSceneNode, px: number, py: number, maxDistanc
 }
 
 /** Composite-glyph hit-test as a circle over the drawn (anchor-offset) bounds. */
-function hitTestGlyph(node: GlyphSceneNode, px: number, py: number, maxDistance: number = 30): OrdinalHitResult | null {
+function hitTestGlyph(
+  node: GlyphSceneNode,
+  px: number,
+  py: number,
+  maxDistance: number = 30
+): OrdinalHitResult | null {
   if (node.datum == null) return null
   const geometry = glyphHitGeometry(node.glyph, node.size)
   const cx = node.x + geometry.centerDx
@@ -145,7 +185,11 @@ function hitTestGlyph(node: GlyphSceneNode, px: number, py: number, maxDistance:
   return null
 }
 
-function hitTestWedge(node: WedgeSceneNode, px: number, py: number): OrdinalHitResult | null {
+function hitTestWedge(
+  node: WedgeSceneNode,
+  px: number,
+  py: number
+): OrdinalHitResult | null {
   // Convert to polar coordinates relative to center
   const dx = px - node.cx
   const dy = py - node.cy
@@ -163,9 +207,10 @@ function hitTestWedge(node: WedgeSceneNode, px: number, py: number): OrdinalHitR
   const end = normalizeAngle(node.endAngle)
 
   // Check if angle is within the arc
-  const inArc = start <= end
-    ? angle >= start && angle <= end
-    : angle >= start || angle <= end
+  const inArc =
+    start <= end
+      ? angle >= start && angle <= end
+      : angle >= start || angle <= end
 
   if (!inArc) return null
 
@@ -181,7 +226,11 @@ function hitTestWedge(node: WedgeSceneNode, px: number, py: number): OrdinalHitR
   }
 }
 
-function hitTestBoxplot(node: BoxplotSceneNode, px: number, py: number): OrdinalHitResult | null {
+function hitTestBoxplot(
+  node: BoxplotSceneNode,
+  px: number,
+  py: number
+): OrdinalHitResult | null {
   const halfWidth = node.columnWidth / 2
 
   if (node.projection === "vertical") {
@@ -221,7 +270,11 @@ function hitTestBoxplot(node: BoxplotSceneNode, px: number, py: number): Ordinal
   return null
 }
 
-function hitTestViolin(node: ViolinSceneNode, px: number, py: number): OrdinalHitResult | null {
+function hitTestViolin(
+  node: ViolinSceneNode,
+  px: number,
+  py: number
+): OrdinalHitResult | null {
   if (!node.bounds) return null
 
   const { x, y, width, height } = node.bounds

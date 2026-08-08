@@ -1,5 +1,9 @@
 import { findNearestOrdinalNode } from "./OrdinalCanvasHitTester"
-import type { WedgeSceneNode, BoxplotSceneNode, ViolinSceneNode } from "./ordinalTypes"
+import type {
+  WedgeSceneNode,
+  BoxplotSceneNode,
+  ViolinSceneNode
+} from "./ordinalTypes"
 import type { PointSceneNode, RectSceneNode } from "./types"
 
 describe("OrdinalCanvasHitTester — findNearestOrdinalNode", () => {
@@ -132,14 +136,18 @@ describe("OrdinalCanvasHitTester — findNearestOrdinalNode", () => {
 
     it("misses outside the angle range", () => {
       // Point at angle 3*PI/4 (outside the 0 to PI/2 wedge), radius 50
-      const px = 200 + 50 * Math.cos(3 * Math.PI / 4)
-      const py = 200 + 50 * Math.sin(3 * Math.PI / 4)
+      const px = 200 + 50 * Math.cos((3 * Math.PI) / 4)
+      const py = 200 + 50 * Math.sin((3 * Math.PI) / 4)
       const result = findNearestOrdinalNode([wedge], px, py)
       expect(result).toBeNull()
     })
 
     it("skips non-interactive null-datum wedges", () => {
-      const result = findNearestOrdinalNode([{ ...wedge, datum: null }], 240, 240)
+      const result = findNearestOrdinalNode(
+        [{ ...wedge, datum: null }],
+        240,
+        240
+      )
       expect(result).toBeNull()
     })
 
@@ -185,12 +193,24 @@ describe("OrdinalCanvasHitTester — findNearestOrdinalNode", () => {
     it("returns the closest element among overlapping rects", () => {
       const rects: RectSceneNode[] = [
         {
-          type: "rect", x: 90, y: 40, w: 100, h: 200,
-          style: { fill: "#aaa" }, datum: { id: "big" }, group: "big"
+          type: "rect",
+          x: 90,
+          y: 40,
+          w: 100,
+          h: 200,
+          style: { fill: "#aaa" },
+          datum: { id: "big" },
+          group: "big"
         },
         {
-          type: "rect", x: 130, y: 100, w: 30, h: 50,
-          style: { fill: "#bbb" }, datum: { id: "small" }, group: "small"
+          type: "rect",
+          x: 130,
+          y: 100,
+          w: 30,
+          h: 50,
+          style: { fill: "#bbb" },
+          datum: { id: "small" },
+          group: "small"
         }
       ]
 
@@ -205,12 +225,20 @@ describe("OrdinalCanvasHitTester — findNearestOrdinalNode", () => {
     it("prefers the nearer point when two points overlap", () => {
       const points: PointSceneNode[] = [
         {
-          type: "point", x: 100, y: 100, r: 10,
-          style: { fill: "red" }, datum: { id: "far" }
+          type: "point",
+          x: 100,
+          y: 100,
+          r: 10,
+          style: { fill: "red" },
+          datum: { id: "far" }
         },
         {
-          type: "point", x: 108, y: 100, r: 10,
-          style: { fill: "blue" }, datum: { id: "near" }
+          type: "point",
+          x: 108,
+          y: 100,
+          r: 10,
+          style: { fill: "blue" },
+          datum: { id: "near" }
         }
       ]
 
@@ -222,8 +250,12 @@ describe("OrdinalCanvasHitTester — findNearestOrdinalNode", () => {
 
     it("respects maxDistance: skips far elements", () => {
       const point: PointSceneNode = {
-        type: "point", x: 100, y: 100, r: 5,
-        style: { fill: "red" }, datum: { id: "only" }
+        type: "point",
+        x: 100,
+        y: 100,
+        r: 5,
+        style: { fill: "red" },
+        datum: { id: "only" }
       }
       // Distance is ~14, maxDistance is 10
       const result = findNearestOrdinalNode([point], 110, 110, 10)

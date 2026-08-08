@@ -1,16 +1,26 @@
 "use client"
 import type { Datum } from "../shared/datumTypes"
 import { filterSparseArray } from "../shared/sparseArray"
-import { buildBaseMetadataProps, buildCustomBehaviorProps } from "../shared/streamPropsHelpers"
+import {
+  buildBaseMetadataProps,
+  buildCustomBehaviorProps
+} from "../shared/streamPropsHelpers"
 import * as React from "react"
 import { useMemo, forwardRef, useRef } from "react"
 import StreamXYFrame from "../../stream/StreamXYFrame"
-import type { StreamXYFrameProps, StreamXYFrameHandle } from "../../stream/types"
+import type {
+  StreamXYFrameProps,
+  StreamXYFrameHandle
+} from "../../stream/types"
 import type { RealtimeFrameHandle } from "../../realtime/types"
 import { useChartMode } from "../shared/hooks"
 import type { LegendInteractionMode, LegendPosition } from "../shared/hooks"
 import type { BaseChartProps, AxisConfig, ChartAccessor } from "../shared/types"
-import { MultiPointTooltip, resolveMultiCapableTooltip, type TooltipProp } from "../../Tooltip/Tooltip"
+import {
+  MultiPointTooltip,
+  resolveMultiCapableTooltip,
+  type TooltipProp
+} from "../../Tooltip/Tooltip"
 import ChartError from "../shared/ChartError"
 import { SafeRender } from "../shared/withChartWrapper"
 import { validateArrayData } from "../shared/validateChartData"
@@ -23,7 +33,8 @@ import { makeXYRuleContext, type StyleRule } from "../shared/styleRules"
 /**
  * StackedAreaChart component props
  */
-export interface StackedAreaChartProps<TDatum extends Datum = Datum> extends BaseChartProps, AxisConfig {
+export interface StackedAreaChartProps<TDatum extends Datum = Datum>
+  extends BaseChartProps, AxisConfig {
   /**
    * Array of data points, grouped by category.
    * @example
@@ -88,7 +99,16 @@ export interface StackedAreaChartProps<TDatum extends Datum = Datum> extends Bas
    * Curve interpolation type
    * @default "monotoneX"
    */
-  curve?: "linear" | "monotoneX" | "monotoneY" | "step" | "stepAfter" | "stepBefore" | "basis" | "cardinal" | "catmullRom"
+  curve?:
+    | "linear"
+    | "monotoneX"
+    | "monotoneY"
+    | "step"
+    | "stepAfter"
+    | "stepBefore"
+    | "basis"
+    | "cardinal"
+    | "catmullRom"
 
   /**
    * Area opacity
@@ -269,7 +289,9 @@ export interface StackedAreaChartProps<TDatum extends Datum = Datum> extends Bas
  * />
  * ```
  */
-export const StackedAreaChart = forwardRef(function StackedAreaChart<TDatum extends Datum = Datum>(props: StackedAreaChartProps<TDatum>, ref: React.Ref<RealtimeFrameHandle>) {
+export const StackedAreaChart = forwardRef(function StackedAreaChart<
+  TDatum extends Datum = Datum
+>(props: StackedAreaChartProps<TDatum>, ref: React.Ref<RealtimeFrameHandle>) {
   const frameRef = useRef<StreamXYFrameHandle>(null)
 
   const resolved = useChartMode(props.mode, {
@@ -281,10 +303,10 @@ export const StackedAreaChart = forwardRef(function StackedAreaChart<TDatum exte
     title: props.title,
     xLabel: props.xLabel,
     yLabel: props.yLabel,
-      mobileInteraction: props.mobileInteraction,
+    mobileInteraction: props.mobileInteraction,
     mobileSemantics: props.mobileSemantics,
-    responsiveRules: props.responsiveRules,
-})
+    responsiveRules: props.responsiveRules
+  })
 
   const {
     data,
@@ -327,10 +349,22 @@ export const StackedAreaChart = forwardRef(function StackedAreaChart<TDatum exte
     color,
     stroke,
     strokeWidth,
-    opacity,
+    opacity
   } = props
 
-  const { width, height, enableHover, showGrid, showLegend, title, description, summary, accessibleTable, xLabel, yLabel } = resolved
+  const {
+    width,
+    height,
+    enableHover,
+    showGrid,
+    showLegend,
+    title,
+    description,
+    summary,
+    accessibleTable,
+    xLabel,
+    yLabel
+  } = resolved
 
   const safeData = useMemo(() => filterSparseArray(data), [data])
   const actualColorBy = colorBy || areaBy
@@ -347,7 +381,9 @@ export const StackedAreaChart = forwardRef(function StackedAreaChart<TDatum exte
     legendPosition: legendPositionProp,
     selection,
     linkedHover,
-    fallbackFields: actualColorBy ? [typeof actualColorBy === "string" ? actualColorBy : ""] : [],
+    fallbackFields: actualColorBy
+      ? [typeof actualColorBy === "string" ? actualColorBy : ""]
+      : [],
     unwrapData: false,
     onObservation,
     onClick,
@@ -365,7 +401,7 @@ export const StackedAreaChart = forwardRef(function StackedAreaChart<TDatum exte
     width,
     height,
     hasTitle: !!title,
-    axisChrome: resolveXYAxisChrome({ showAxes: resolved.showAxes, xLabel }),
+    axisChrome: resolveXYAxisChrome({ showAxes: resolved.showAxes, xLabel })
   })
 
   // ── Area-series construction (data shaping, line/point style, tooltip) ─
@@ -374,25 +410,42 @@ export const StackedAreaChart = forwardRef(function StackedAreaChart<TDatum exte
   // distinct per-series colors. `groupField` keeps the prior tooltip
   // label preference (`areaBy ?? colorBy`).
   const areaRuleContext = useMemo(
-    () => makeXYRuleContext(
-      xAccessor as string | ((d: Datum) => unknown),
-      yAccessor as string | ((d: Datum) => unknown),
-    ),
-    [xAccessor, yAccessor],
+    () =>
+      makeXYRuleContext(
+        xAccessor as string | ((d: Datum) => unknown),
+        yAccessor as string | ((d: Datum) => unknown)
+      ),
+    [xAccessor, yAccessor]
   )
-  const { flattenedData, lineStyle, pointStyle, defaultTooltipContent } = useAreaSeriesSetup({
-    safeData, data,
-    areaBy, lineDataAccessor,
-    colorBy: actualColorBy, colorScale: setup.colorScale,
-    color, stroke, strokeWidth, opacity,
-    effectiveSelectionHook: setup.effectiveSelectionHook,
-    resolvedSelection: setup.resolvedSelection,
-    areaOpacity, showLine, lineWidth, showPoints, pointRadius,
-    xAccessor, yAccessor, xLabel, yLabel, xFormat, yFormat,
-    groupField: areaBy || colorBy,
-    styleRules,
-    ruleContext: areaRuleContext,
-  })
+  const { flattenedData, lineStyle, pointStyle, defaultTooltipContent } =
+    useAreaSeriesSetup({
+      safeData,
+      data,
+      areaBy,
+      lineDataAccessor,
+      colorBy: actualColorBy,
+      colorScale: setup.colorScale,
+      color,
+      stroke,
+      strokeWidth,
+      opacity,
+      effectiveSelectionHook: setup.effectiveSelectionHook,
+      resolvedSelection: setup.resolvedSelection,
+      areaOpacity,
+      showLine,
+      lineWidth,
+      showPoints,
+      pointRadius,
+      xAccessor,
+      yAccessor,
+      xLabel,
+      yLabel,
+      xFormat,
+      yFormat,
+      groupField: areaBy || colorBy,
+      styleRules,
+      ruleContext: areaRuleContext
+    })
 
   // Validate data (after all hooks)
   const validationError = validateArrayData({
@@ -400,8 +453,8 @@ export const StackedAreaChart = forwardRef(function StackedAreaChart<TDatum exte
     data: data,
     accessors: {
       xAccessor,
-      yAccessor,
-    },
+      yAccessor
+    }
   })
 
   // Build StreamXYFrame props
@@ -430,17 +483,31 @@ export const StackedAreaChart = forwardRef(function StackedAreaChart<TDatum exte
     ...(props.pointIdAccessor && { pointIdAccessor: props.pointIdAccessor }),
     showGrid,
     ...setup.legendBehaviorProps,
-    ...buildBaseMetadataProps({ title, description, summary, accessibleTable, className, animate: props.animate, maxDevicePixelRatio: props.maxDevicePixelRatio, axisExtent: props.axisExtent, autoPlaceAnnotations: props.autoPlaceAnnotations }),
+    ...buildBaseMetadataProps({
+      title,
+      description,
+      summary,
+      accessibleTable,
+      className,
+      animate: props.animate,
+      maxDevicePixelRatio: props.maxDevicePixelRatio,
+      axisExtent: props.axisExtent,
+      autoPlaceAnnotations: props.autoPlaceAnnotations
+    }),
     ...resolveMultiCapableTooltip({
       tooltip,
       defaultTooltipContent,
-      multiDefaultContent: MultiPointTooltip(),
+      multiDefaultContent: MultiPointTooltip()
     }),
     ...buildCustomBehaviorProps({
-      linkedHover, selection, onObservation, onClick, hoverHighlight,
+      linkedHover,
+      selection,
+      onObservation,
+      onClick,
+      hoverHighlight,
       mobileInteraction: setup.mobileInteraction,
       customHoverBehavior: setup.customHoverBehavior,
-      customClickBehavior: setup.customClickBehavior,
+      customClickBehavior: setup.customClickBehavior
     }),
     ...(annotations && annotations.length > 0 && { annotations }),
     ...(xExtent && { xExtent }),
@@ -450,11 +517,26 @@ export const StackedAreaChart = forwardRef(function StackedAreaChart<TDatum exte
   }
 
   if (setup.earlyReturn) return setup.earlyReturn
-  if (validationError) return <ChartError componentName="StackedAreaChart" message={validationError} width={width} height={height} />
+  if (validationError)
+    return (
+      <ChartError
+        componentName="StackedAreaChart"
+        message={validationError}
+        width={width}
+        height={height}
+      />
+    )
 
-  return <SafeRender componentName="StackedAreaChart" width={width} height={height}><StreamXYFrame ref={frameRef} {...streamProps} /></SafeRender>
+  return (
+    <SafeRender componentName="StackedAreaChart" width={width} height={height}>
+      <StreamXYFrame ref={frameRef} {...streamProps} />
+    </SafeRender>
+  )
 }) as unknown as {
-  <TDatum extends Datum = Datum>(props: StackedAreaChartProps<TDatum> & React.RefAttributes<RealtimeFrameHandle>): React.ReactElement | null
+  <TDatum extends Datum = Datum>(
+    props: StackedAreaChartProps<TDatum> &
+      React.RefAttributes<RealtimeFrameHandle>
+  ): React.ReactElement | null
   displayName?: string
 }
 StackedAreaChart.displayName = "StackedAreaChart"

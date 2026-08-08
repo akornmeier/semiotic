@@ -48,7 +48,10 @@ export interface RepairUnknownResult {
   repairs?: string[]
 }
 
-export type RepairResult = RepairOkResult | RepairAlternativeResult | RepairUnknownResult
+export type RepairResult =
+  | RepairOkResult
+  | RepairAlternativeResult
+  | RepairUnknownResult
 
 export interface RepairOptions {
   /** Caller's intent — informs ranking of alternatives when the chart doesn't fit. */
@@ -65,33 +68,36 @@ export interface RepairOptions {
   observedSceneAudit?: ObservedSceneAuditResult
 }
 
-function recipeRepairs(
-  recipe: ChartRecipe,
-  options: RepairOptions,
-): string[] {
+function recipeRepairs(recipe: ChartRecipe, options: RepairOptions): string[] {
   const props = options.props ?? {}
   const repairs: string[] = []
   if (
     recipe.accessibility.description === "required" &&
     typeof props.description !== "string"
   ) {
-    repairs.push("This custom recipe needs a generated or authored description.")
+    repairs.push(
+      "This custom recipe needs a generated or authored description."
+    )
   }
   if (
     recipe.reception?.risks?.some((risk) => /unfamiliar/i.test(risk)) &&
     !(recipe.reception.scaffolds ?? []).some((scaffold) =>
-      ["legend", "annotation", "summary", "description"].includes(scaffold),
+      ["legend", "annotation", "summary", "description"].includes(scaffold)
     )
   ) {
-    repairs.push("This recipe is unfamiliar; add an orienting legend, annotation, or summary.")
+    repairs.push(
+      "This recipe is unfamiliar; add an orienting legend, annotation, or summary."
+    )
   }
   const colorOnly = recipe.encodings?.some(
     (encoding) =>
       encoding.channel === "color" &&
-      (!encoding.redundantWith || encoding.redundantWith.length === 0),
+      (!encoding.redundantWith || encoding.redundantWith.length === 0)
   )
   if (colorOnly) {
-    repairs.push("This recipe is color-dependent; add a shape, position, texture, or label cue.")
+    repairs.push(
+      "This recipe is color-dependent; add a shape, position, texture, or label cue."
+    )
   }
   if (
     recipe.reception?.channels.includes("interactive") &&
@@ -101,16 +107,21 @@ function recipeRepairs(
     repairs.push("This interactive recipe needs a static data fallback.")
   }
   if (recipe.portability === "local") {
-    repairs.push("This recipe is local-only and cannot be exported to MCP or CLI rendering.")
+    repairs.push(
+      "This recipe is local-only and cannot be exported to MCP or CLI rendering."
+    )
   }
-  for (const finding of options.observedSceneAudit?.observedSceneEvidence ?? []) {
+  for (const finding of options.observedSceneAudit?.observedSceneEvidence ??
+    []) {
     if (finding.status !== "fail" && finding.status !== "warn") continue
     if (finding.id === "interaction.hit-targets") {
       repairs.push("Scene audit found data-bearing marks without hit targets.")
     } else if (finding.id === "accessibility.table-fields") {
       repairs.push("Scene audit found accessible-table field loss.")
     } else if (finding.id === "accessibility.navigation-depth") {
-      repairs.push("The recipe navigation tree is root-only; expose groups and reachable data marks.")
+      repairs.push(
+        "The recipe navigation tree is root-only; expose groups and reachable data marks."
+      )
     }
   }
   return [...new Set(repairs)]
@@ -143,9 +154,10 @@ function recipeRepairs(
 export function repairChartConfig(
   component: string,
   data: ReadonlyArray<Datum> | null | undefined,
-  options: RepairOptions = {},
+  options: RepairOptions = {}
 ): RepairResult {
-  const profile = options.profile ?? profileData(data ?? [], { rawInput: options.rawInput })
+  const profile =
+    options.profile ?? profileData(data ?? [], { rawInput: options.rawInput })
   const capability = getCapability(component)
   const maxAlternatives = options.maxAlternatives ?? 3
   const repairs = capability?.recipe
@@ -158,7 +170,7 @@ export function repairChartConfig(
       profile,
       intent: options.intent,
       maxResults: maxAlternatives,
-      includeVariants: false,
+      includeVariants: false
     })
     return { status: "unknown", component, alternatives, profile }
   }
@@ -169,7 +181,7 @@ export function repairChartConfig(
       status: "ok",
       component,
       profile,
-      ...(repairs.length ? { repairs } : {}),
+      ...(repairs.length ? { repairs } : {})
     }
   }
 
@@ -178,7 +190,7 @@ export function repairChartConfig(
     intent: options.intent,
     maxResults: maxAlternatives,
     deny: [component], // don't recommend the one that already failed
-    includeVariants: false,
+    includeVariants: false
   })
 
   return {
@@ -187,6 +199,6 @@ export function repairChartConfig(
     reason: fitReason,
     alternatives,
     profile,
-    ...(repairs.length ? { repairs } : {}),
+    ...(repairs.length ? { repairs } : {})
   }
 }

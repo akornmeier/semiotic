@@ -5,7 +5,7 @@ import { ChartContainer } from "./ChartContainer"
 
 function toggle(): HTMLElement {
   return document.querySelector(
-    ".semiotic-chart-notifications-toggle",
+    ".semiotic-chart-notifications-toggle"
   ) as HTMLElement
 }
 
@@ -14,13 +14,13 @@ const unsafeConfig = {
   props: {
     data: [
       { x: 1, y: 2, size: 4 },
-      { x: 2, y: 3, size: -1 },
+      { x: 2, y: 3, size: -1 }
     ],
     xAccessor: "x",
     yAccessor: "y",
     sizeBy: "size",
-    title: "Unsafe bubbles",
-  },
+    title: "Unsafe bubbles"
+  }
 }
 
 describe("ChartContainer dataAudit", () => {
@@ -28,7 +28,7 @@ describe("ChartContainer dataAudit", () => {
     render(
       <ChartContainer chartConfig={unsafeConfig} dataAudit>
         <div>chart</div>
-      </ChartContainer>,
+      </ChartContainer>
     )
 
     await waitFor(() => expect(toggle()).toBeTruthy())
@@ -36,7 +36,9 @@ describe("ChartContainer dataAudit", () => {
     fireEvent.click(toggle())
     expect(screen.getByText(/Negative Size · size/)).toBeTruthy()
     expect(screen.getByText("Semiotic data audit")).toBeTruthy()
-    expect(screen.getByText(/maps this role to non-negative geometry/)).toBeTruthy()
+    expect(
+      screen.getByText(/maps this role to non-negative geometry/)
+    ).toBeTruthy()
   })
 
   it("merges automatic findings after caller notices so callback indices stay stable", async () => {
@@ -45,18 +47,22 @@ describe("ChartContainer dataAudit", () => {
       <ChartContainer
         chartConfig={unsafeConfig}
         dataAudit
-        notifications={[{ id: "authored", title: "Authored note", message: "Keep me." }]}
+        notifications={[
+          { id: "authored", title: "Authored note", message: "Keep me." }
+        ]}
         onNotificationDismiss={onDismiss}
       >
         <div>chart</div>
-      </ChartContainer>,
+      </ChartContainer>
     )
 
     await waitFor(() => expect(toggle()).toBeTruthy())
     fireEvent.click(toggle())
     await waitFor(() => expect(screen.getByText(/Negative Size/)).toBeTruthy())
     fireEvent.click(
-      screen.getByRole("button", { name: "Dismiss notification: Authored note" }),
+      screen.getByRole("button", {
+        name: "Dismiss notification: Authored note"
+      })
     )
     expect(onDismiss.mock.calls[0][0].id).toBe("authored")
     expect(onDismiss.mock.calls[0][1]).toBe(0)
@@ -70,26 +76,28 @@ describe("ChartContainer dataAudit", () => {
         ...unsafeConfig.props,
         data: [
           { x: 1, y: 2, size: 4 },
-          { x: 2, y: 3, size: 8 },
-        ],
-      },
+          { x: 2, y: 3, size: 8 }
+        ]
+      }
     }
     const { rerender, container } = render(
       <ChartContainer chartConfig={unsafeConfig} dataAudit>
         <div>chart</div>
-      </ChartContainer>,
+      </ChartContainer>
     )
     await waitFor(() => expect(toggle()).toBeTruthy())
     fireEvent.click(toggle())
     fireEvent.click(
-      screen.getByRole("button", { name: /Dismiss notification: Negative Size/ }),
+      screen.getByRole("button", {
+        name: /Dismiss notification: Negative Size/
+      })
     )
     expect(container.querySelector(".semiotic-chart-notifications")).toBeNull()
 
     rerender(
       <ChartContainer chartConfig={safeConfig} dataAudit>
         <div>chart</div>
-      </ChartContainer>,
+      </ChartContainer>
     )
     await act(async () => {
       await Promise.resolve()
@@ -100,7 +108,7 @@ describe("ChartContainer dataAudit", () => {
     rerender(
       <ChartContainer chartConfig={unsafeConfig} dataAudit>
         <div>chart</div>
-      </ChartContainer>,
+      </ChartContainer>
     )
     await waitFor(() => expect(toggle()).toBeTruthy())
     fireEvent.click(toggle())
@@ -111,30 +119,34 @@ describe("ChartContainer dataAudit", () => {
     const { rerender, container } = render(
       <ChartContainer chartConfig={unsafeConfig} dataAudit={{ max: 6 }}>
         <div>chart</div>
-      </ChartContainer>,
+      </ChartContainer>
     )
     await waitFor(() => expect(toggle()).toBeTruthy())
     fireEvent.click(toggle())
     fireEvent.click(
-      screen.getByRole("button", { name: /Dismiss notification: Negative Size/ }),
+      screen.getByRole("button", {
+        name: /Dismiss notification: Negative Size/
+      })
     )
 
     rerender(
       <ChartContainer
         chartConfig={{
           component: unsafeConfig.component,
-          props: { ...unsafeConfig.props, data: [...unsafeConfig.props.data] },
+          props: { ...unsafeConfig.props, data: [...unsafeConfig.props.data] }
         }}
         dataAudit={{ max: 6 }}
       >
         <div>chart</div>
-      </ChartContainer>,
+      </ChartContainer>
     )
     await act(async () => {
       await Promise.resolve()
       await Promise.resolve()
     })
-    expect(container.querySelector(".semiotic-chart-notifications-toggle")).toBeNull()
+    expect(
+      container.querySelector(".semiotic-chart-notifications-toggle")
+    ).toBeNull()
   })
 
   it("supports errorsOnly without hiding errors", async () => {
@@ -143,17 +155,20 @@ describe("ChartContainer dataAudit", () => {
       props: {
         data: [
           { x: 1, y: 2, size: 4 },
-          { x: 1, y: 3, size: -2 },
+          { x: 1, y: 3, size: -2 }
         ],
         xAccessor: "x",
         yAccessor: "y",
-        sizeBy: "size",
-      },
+        sizeBy: "size"
+      }
     }
     render(
-      <ChartContainer chartConfig={mixedConfig} dataAudit={{ errorsOnly: true }}>
+      <ChartContainer
+        chartConfig={mixedConfig}
+        dataAudit={{ errorsOnly: true }}
+      >
         <div>chart</div>
-      </ChartContainer>,
+      </ChartContainer>
     )
     await waitFor(() => expect(toggle()).toBeTruthy())
     fireEvent.click(toggle())
@@ -165,7 +180,7 @@ describe("ChartContainer dataAudit", () => {
     const { container: noConfig } = render(
       <ChartContainer dataAudit>
         <div>chart</div>
-      </ChartContainer>,
+      </ChartContainer>
     )
     expect(noConfig.querySelector(".semiotic-chart-notifications")).toBeNull()
   })

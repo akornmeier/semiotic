@@ -11,8 +11,14 @@ import type { Datum } from "../../charts/shared/datumTypes"
 
 /** Depth-based color palette shared across all hierarchy scene builders */
 export const DEPTH_PALETTE = [
-  "#e8d5b7", "#b8d4e3", "#d4e3b8", "#e3c4d4",
-  "#d4d4e3", "#e3d4b8", "#b8e3d4", "#e3b8b8"
+  "#e8d5b7",
+  "#b8d4e3",
+  "#d4e3b8",
+  "#e3c4d4",
+  "#d4d4e3",
+  "#e3d4b8",
+  "#b8e3d4",
+  "#e3b8b8"
 ]
 
 /**
@@ -22,9 +28,14 @@ export const DEPTH_PALETTE = [
 export function parseColor(color: string): [number, number, number] {
   if (color.startsWith("#")) {
     let hex = color.slice(1)
-    if (hex.length === 3) hex = hex[0] + hex[0] + hex[1] + hex[1] + hex[2] + hex[2]
+    if (hex.length === 3)
+      hex = hex[0] + hex[0] + hex[1] + hex[1] + hex[2] + hex[2]
     if (hex.length === 6) {
-      return [parseInt(hex.slice(0, 2), 16), parseInt(hex.slice(2, 4), 16), parseInt(hex.slice(4, 6), 16)]
+      return [
+        parseInt(hex.slice(0, 2), 16),
+        parseInt(hex.slice(2, 4), 16),
+        parseInt(hex.slice(4, 6), 16)
+      ]
     }
   }
   const m = color.match(/rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/)

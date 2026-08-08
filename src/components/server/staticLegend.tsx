@@ -11,7 +11,13 @@ import { schemeCategory10 } from "../charts/shared/colorPalettes"
 import { resolveExplicitColor } from "../charts/shared/colorUtils"
 import type { SemioticTheme } from "../store/ThemeStore"
 import type { Datum } from "../charts/shared/datumTypes"
-import type { CategoricalLegendConfig, GradientLegendConfig, LegendGroup, LegendItem, LegendLayout } from "../types/legendTypes"
+import type {
+  CategoricalLegendConfig,
+  GradientLegendConfig,
+  LegendGroup,
+  LegendItem,
+  LegendLayout
+} from "../types/legendTypes"
 import {
   DEFAULT_LEGEND_ROW_HEIGHT,
   layoutVerticalLegendGroups,
@@ -20,7 +26,7 @@ import {
   resolveLegendMetrics,
   resolveLegendSideGutter,
   resolveSideLegendWidth,
-  type AxisChromeInput,
+  type AxisChromeInput
 } from "../legendLayout"
 
 // Keep static SVG legends on the same metric grid as the interactive
@@ -89,30 +95,44 @@ export interface StaticLegendConfig {
   axisChrome?: AxisChromeInput
 }
 
-export interface StaticLegendGroupsConfig extends Omit<StaticLegendConfig, "categories" | "colorScheme"> {
+export interface StaticLegendGroupsConfig extends Omit<
+  StaticLegendConfig,
+  "categories" | "colorScheme"
+> {
   legendGroups: LegendGroup[]
   /** Optional vertical placement-box override. Defaults to measured content. */
   reservedWidth?: number
 }
 
-export interface StaticGradientLegendConfig extends Omit<StaticLegendConfig, "categories" | "colorScheme"> {
+export interface StaticGradientLegendConfig extends Omit<
+  StaticLegendConfig,
+  "categories" | "colorScheme"
+> {
   gradient: GradientLegendConfig
 }
 
 /**
  * Build a categorical color scale from categories and colorScheme.
  */
-function buildColorScale(categories: string[], colorScheme: string | string[] | Record<string, string> | undefined, theme: SemioticTheme): (category: string) => string {
+function buildColorScale(
+  categories: string[],
+  colorScheme: string | string[] | Record<string, string> | undefined,
+  theme: SemioticTheme
+): (category: string) => string {
   // Explicit { category: color } map → look up directly (mirrors createColorScale).
-  if (colorScheme && typeof colorScheme === "object" && !Array.isArray(colorScheme)) {
+  if (
+    colorScheme &&
+    typeof colorScheme === "object" &&
+    !Array.isArray(colorScheme)
+  ) {
     const map = colorScheme as Record<string, unknown>
     return (category: string) => resolveExplicitColor(map, category) ?? "#999"
   }
   const colors = Array.isArray(colorScheme)
     ? colorScheme
     : theme.colors.categorical.length > 0
-    ? theme.colors.categorical
-    : schemeCategory10 as unknown as string[]
+      ? theme.colors.categorical
+      : (schemeCategory10 as unknown as string[])
   return scaleOrdinal<string, string>().domain(categories).range(colors)
 }
 
@@ -120,50 +140,73 @@ function buildColorScale(categories: string[], colorScheme: string | string[] | 
 export function buildStaticCategoricalLegendConfig(
   categories: string[],
   colorScheme: string | string[] | Record<string, string> | undefined,
-  theme: SemioticTheme,
+  theme: SemioticTheme
 ): CategoricalLegendConfig | undefined {
   if (categories.length === 0) return undefined
   const colorScale = buildColorScale(categories, colorScheme, theme)
   return {
-    legendGroups: [{
-      label: "",
-      type: "fill",
-      items: categories.map(label => ({ label })),
-      styleFn: item => ({ fill: colorScale(item.label) }),
-    }],
+    legendGroups: [
+      {
+        label: "",
+        type: "fill",
+        items: categories.map((label) => ({ label })),
+        styleFn: (item) => ({ fill: colorScale(item.label) })
+      }
+    ]
   }
 }
 
-function normalizedAlign(align: LegendLayout["align"]): "start" | "center" | "end" {
+function normalizedAlign(
+  align: LegendLayout["align"]
+): "start" | "center" | "end" {
   if (align === "left") return "start"
   if (align === "right") return "end"
   return align ?? "start"
 }
 
 function legendFontSize(theme: SemioticTheme): number {
-  return Number(theme.typography.legendSize ?? theme.typography.labelSize ?? theme.typography.tickSize) || 11
+  return (
+    Number(
+      theme.typography.legendSize ??
+        theme.typography.labelSize ??
+        theme.typography.tickSize
+    ) || 11
+  )
 }
 
-function itemWidth(category: string, swatchSize: number, labelGap: number, theme: SemioticTheme): number {
+function itemWidth(
+  category: string,
+  swatchSize: number,
+  labelGap: number,
+  theme: SemioticTheme
+): number {
   const size = legendFontSize(theme)
   return swatchSize + labelGap + Math.ceil(category.length * size * 0.58)
 }
 
-function computeStaticLegendLayout(config: StaticLegendConfig): StaticLegendMetrics {
+function computeStaticLegendLayout(
+  config: StaticLegendConfig
+): StaticLegendMetrics {
   const {
     categories,
     theme,
     position = "right",
     totalWidth,
     margin,
-    legendLayout,
+    legendLayout
   } = config
-  const { swatchSize, labelGap, itemGap, rowHeight } = resolveLegendMetrics(legendLayout)
+  const { swatchSize, labelGap, itemGap, rowHeight } =
+    resolveLegendMetrics(legendLayout)
   const labelOffset = swatchSize + labelGap
   const swatchRadius = 0
   const isHorizontal = position === "top" || position === "bottom"
-  const plotWidth = Math.max(swatchSize, totalWidth - margin.left - margin.right)
-  const widths = categories.map((category) => itemWidth(category, swatchSize, labelGap, theme))
+  const plotWidth = Math.max(
+    swatchSize,
+    totalWidth - margin.left - margin.right
+  )
+  const widths = categories.map((category) =>
+    itemWidth(category, swatchSize, labelGap, theme)
+  )
 
   if (isHorizontal) {
     const maxWidth = Math.max(swatchSize, legendLayout?.maxWidth ?? plotWidth)
@@ -180,7 +223,8 @@ function computeStaticLegendLayout(config: StaticLegendConfig): StaticLegendMetr
         rowWidth = nextWidth
       }
     })
-    if (categories.length > 0) rows.push({ start: rowStart, end: categories.length, width: rowWidth })
+    if (categories.length > 0)
+      rows.push({ start: rowStart, end: categories.length, width: rowWidth })
 
     const align = normalizedAlign(legendLayout?.align)
     const items: LegendItemLayout[] = []
@@ -193,7 +237,12 @@ function computeStaticLegendLayout(config: StaticLegendConfig): StaticLegendMetr
             : 0
       let x = rowOffset
       for (let i = row.start; i < row.end; i++) {
-        items.push({ category: categories[i], width: widths[i], x, y: rowIndex * rowHeight })
+        items.push({
+          category: categories[i],
+          width: widths[i],
+          x,
+          y: rowIndex * rowHeight
+        })
         x += widths[i] + itemGap
       }
     })
@@ -204,7 +253,7 @@ function computeStaticLegendLayout(config: StaticLegendConfig): StaticLegendMetr
       height: rows.length * rowHeight,
       swatchSize,
       labelOffset,
-      swatchRadius,
+      swatchRadius
     }
   }
 
@@ -214,7 +263,7 @@ function computeStaticLegendLayout(config: StaticLegendConfig): StaticLegendMetr
       category,
       width: widths[i],
       x: 0,
-      y: i * rowHeight,
+      y: i * rowHeight
     }
   })
 
@@ -224,17 +273,28 @@ function computeStaticLegendLayout(config: StaticLegendConfig): StaticLegendMetr
     height: categories.length * rowHeight,
     swatchSize,
     labelOffset,
-    swatchRadius,
+    swatchRadius
   }
 }
 
-export function measureStaticLegend(config: StaticLegendConfig): Omit<StaticLegendMetrics, "items" | "labelOffset" | "swatchRadius"> {
+export function measureStaticLegend(
+  config: StaticLegendConfig
+): Omit<StaticLegendMetrics, "items" | "labelOffset" | "swatchRadius"> {
   const { width, height, swatchSize } = computeStaticLegendLayout(config)
   return { width, height, swatchSize }
 }
 
-function computeStaticLegendGroupsLayout(config: StaticLegendGroupsConfig): StaticLegendGroupMetrics {
-  const { legendGroups, theme, position = "right", totalWidth, margin, legendLayout } = config
+function computeStaticLegendGroupsLayout(
+  config: StaticLegendGroupsConfig
+): StaticLegendGroupMetrics {
+  const {
+    legendGroups,
+    theme,
+    position = "right",
+    totalWidth,
+    margin,
+    legendLayout
+  } = config
   const { swatchSize, labelGap, rowHeight } = resolveLegendMetrics(legendLayout)
   const labelOffset = swatchSize + labelGap
   const swatchRadius = 0
@@ -242,7 +302,10 @@ function computeStaticLegendGroupsLayout(config: StaticLegendGroupsConfig): Stat
   const labelPadding = 8
   const separatorGap = 12
   const isHorizontal = position === "top" || position === "bottom"
-  const plotWidth = Math.max(swatchSize, totalWidth - margin.left - margin.right)
+  const plotWidth = Math.max(
+    swatchSize,
+    totalWidth - margin.left - margin.right
+  )
 
   if (isHorizontal) {
     const maxWidth = Math.max(swatchSize, legendLayout?.maxWidth ?? plotWidth)
@@ -256,10 +319,19 @@ function computeStaticLegendGroupsLayout(config: StaticLegendGroupsConfig): Stat
       const itemMetrics = computeStaticLegendLayout({
         ...config,
         categories: groupLabels,
-        legendLayout: { ...legendLayout, maxWidth: Math.max(swatchSize, maxWidth - groupLabelSize - labelPadding), align: "start" },
+        legendLayout: {
+          ...legendLayout,
+          maxWidth: Math.max(
+            swatchSize,
+            maxWidth - groupLabelSize - labelPadding
+          ),
+          align: "start"
+        }
       })
       const labelWidth = group.label ? groupLabelSize : 0
-      const rotatedLabelHeight = group.label ? itemWidth(group.label, 0, 0, theme) : 0
+      const rotatedLabelHeight = group.label
+        ? itemWidth(group.label, 0, 0, theme)
+        : 0
       const itemOffsetX = labelWidth > 0 ? labelWidth + labelPadding : 0
       const groupWidth = itemOffsetX + itemMetrics.width
       const groupHeight = Math.max(itemMetrics.height, rotatedLabelHeight)
@@ -271,7 +343,7 @@ function computeStaticLegendGroupsLayout(config: StaticLegendGroupsConfig): Stat
         itemOffsetY: 0,
         width: groupWidth,
         height: groupHeight,
-        items: itemMetrics.items,
+        items: itemMetrics.items
       })
       x += groupWidth + separatorGap
       height = Math.max(height, groupHeight)
@@ -293,42 +365,46 @@ function computeStaticLegendGroupsLayout(config: StaticLegendGroupsConfig): Stat
       height,
       swatchSize,
       labelOffset,
-      swatchRadius,
+      swatchRadius
     }
   }
 
   const verticalLayouts = layoutVerticalLegendGroups(
     legendGroups.map((group) => ({
       hasLabel: Boolean(group.label),
-      itemCount: group.items.length,
+      itemCount: group.items.length
     })),
     rowHeight
   )
   let width = 0
-  const groups = legendGroups.map((group, groupIndex): StaticLegendGroupLayout => {
-    const itemWidths = group.items.map((item) => itemWidth(item.label, swatchSize, labelGap, theme))
-    const groupWidth = Math.max(
-      0,
-      ...itemWidths,
-      group.label ? itemWidth(group.label, 0, 0, theme) : 0
-    )
-    width = Math.max(width, groupWidth)
-    return {
-      group,
-      x: 0,
-      y: verticalLayouts[groupIndex].itemsY,
-      itemOffsetX: 0,
-      itemOffsetY: 0,
-      width: groupWidth,
-      height: group.items.length * rowHeight,
-      items: group.items.map((item, itemIndex) => ({
-        category: item.label,
-        width: itemWidths[itemIndex],
+  const groups = legendGroups.map(
+    (group, groupIndex): StaticLegendGroupLayout => {
+      const itemWidths = group.items.map((item) =>
+        itemWidth(item.label, swatchSize, labelGap, theme)
+      )
+      const groupWidth = Math.max(
+        0,
+        ...itemWidths,
+        group.label ? itemWidth(group.label, 0, 0, theme) : 0
+      )
+      width = Math.max(width, groupWidth)
+      return {
+        group,
         x: 0,
-        y: itemIndex * rowHeight,
-      })),
+        y: verticalLayouts[groupIndex].itemsY,
+        itemOffsetX: 0,
+        itemOffsetY: 0,
+        width: groupWidth,
+        height: group.items.length * rowHeight,
+        items: group.items.map((item, itemIndex) => ({
+          category: item.label,
+          width: itemWidths[itemIndex],
+          x: 0,
+          y: itemIndex * rowHeight
+        }))
+      }
     }
-  })
+  )
 
   return {
     groups,
@@ -336,7 +412,7 @@ function computeStaticLegendGroupsLayout(config: StaticLegendGroupsConfig): Stat
     height: verticalLayouts.at(-1)?.endY ?? 0,
     swatchSize,
     labelOffset,
-    swatchRadius,
+    swatchRadius
   }
 }
 
@@ -351,30 +427,37 @@ function flattenLegendGroups(legendGroups: LegendGroup[]): Array<{
       group,
       item,
       itemIndex,
-      label: item.label,
+      label: item.label
     }))
   )
 }
 
-export function measureStaticLegendGroups(config: StaticLegendGroupsConfig): Omit<StaticLegendMetrics, "items" | "labelOffset" | "swatchRadius"> {
+export function measureStaticLegendGroups(
+  config: StaticLegendGroupsConfig
+): Omit<StaticLegendMetrics, "items" | "labelOffset" | "swatchRadius"> {
   const { width, height, swatchSize } = computeStaticLegendGroupsLayout(config)
   return { width, height, swatchSize }
 }
 
-export function measureStaticGradientLegend(config: StaticGradientLegendConfig): { width: number; height: number; swatchSize: number } {
+export function measureStaticGradientLegend(
+  config: StaticGradientLegendConfig
+): { width: number; height: number; swatchSize: number } {
   const isHorizontal = config.position === "top" || config.position === "bottom"
-  const plotWidth = Math.max(1, config.totalWidth - config.margin.left - config.margin.right)
+  const plotWidth = Math.max(
+    1,
+    config.totalWidth - config.margin.left - config.margin.right
+  )
   if (isHorizontal) {
     return {
       width: Math.min(config.legendLayout?.maxWidth ?? plotWidth, 200),
       height: config.gradient.label ? 34 : 26,
-      swatchSize: 12,
+      swatchSize: 12
     }
   }
   return {
     width: config.gradient.label ? 86 : 72,
     height: config.gradient.label ? 124 : 108,
-    swatchSize: 14,
+    swatchSize: 14
   }
 }
 
@@ -382,7 +465,9 @@ export function measureStaticGradientLegend(config: StaticGradientLegendConfig):
  * Render a static legend as SVG elements.
  * Returns null if no categories to show.
  */
-export function renderStaticLegend(config: StaticLegendConfig): React.ReactNode {
+export function renderStaticLegend(
+  config: StaticLegendConfig
+): React.ReactNode {
   const {
     categories,
     colorScheme,
@@ -390,7 +475,7 @@ export function renderStaticLegend(config: StaticLegendConfig): React.ReactNode 
     position = "right",
     totalWidth,
     totalHeight,
-    margin,
+    margin
   } = config
 
   if (!categories || categories.length === 0) return null
@@ -399,15 +484,25 @@ export function renderStaticLegend(config: StaticLegendConfig): React.ReactNode 
   const isHorizontal = position === "top" || position === "bottom"
   const metrics = computeStaticLegendLayout(config)
 
-  const categoricalLegend = buildStaticCategoricalLegendConfig(categories, colorScheme, theme)
-  const sideLegendWidth = config.reservedWidth ?? resolveSideLegendWidth(categoricalLegend, config.legendLayout)
-  const legendDistance = typeof config.legendDistance === "number"
-    ? Math.max(0, config.legendDistance)
-    : resolveLegendDistance(categoricalLegend)
+  const categoricalLegend = buildStaticCategoricalLegendConfig(
+    categories,
+    colorScheme,
+    theme
+  )
+  const sideLegendWidth =
+    config.reservedWidth ??
+    resolveSideLegendWidth(categoricalLegend, config.legendLayout)
+  const legendDistance =
+    typeof config.legendDistance === "number"
+      ? Math.max(0, config.legendDistance)
+      : resolveLegendDistance(categoricalLegend)
   const sideGutter = resolveLegendSideGutter(config.legendLayout)
   // Bottom axis is auto-measured; a top axis is opt-in, so a top legend only
   // shifts when `legendLayout.axisGutter` is set. Mirrors legendRenderer.
-  const bottomAxisGutter = resolveAxisChromeGutter(config.axisChrome, config.legendLayout)
+  const bottomAxisGutter = resolveAxisChromeGutter(
+    config.axisChrome,
+    config.legendLayout
+  )
   const topAxisGutter = resolveAxisChromeGutter(undefined, config.legendLayout)
 
   // Match `renderLegendFromConfig`: positions are derived directly from the
@@ -415,23 +510,34 @@ export function renderStaticLegend(config: StaticLegendConfig): React.ReactNode 
   // the client allows that layout for externally managed legends as well.
   let tx: number, ty: number
   if (position === "left") {
-    tx = margin.left - sideGutter - sideLegendWidth - legendDistance; ty = margin.top
+    tx = margin.left - sideGutter - sideLegendWidth - legendDistance
+    ty = margin.top
   } else if (position === "top") {
-    tx = margin.left; ty = margin.top - topAxisGutter - legendDistance - metrics.height
+    tx = margin.left
+    ty = margin.top - topAxisGutter - legendDistance - metrics.height
   } else if (position === "bottom") {
     tx = margin.left
     ty = Math.max(
       totalHeight - margin.bottom + legendDistance,
-      Math.min(totalHeight - margin.bottom + bottomAxisGutter + legendDistance, totalHeight - metrics.height),
+      Math.min(
+        totalHeight - margin.bottom + bottomAxisGutter + legendDistance,
+        totalHeight - metrics.height
+      )
     )
   } else {
-    tx = totalWidth - margin.right + sideGutter + legendDistance; ty = margin.top
+    tx = totalWidth - margin.right + sideGutter + legendDistance
+    ty = margin.top
   }
 
   if (isHorizontal) {
     const items = metrics.items.map((item, i) => (
       <g key={`legend-${i}`} transform={`translate(${item.x},${item.y})`}>
-        <rect width={metrics.swatchSize} height={metrics.swatchSize} fill={colorScale(item.category)} rx={metrics.swatchRadius} />
+        <rect
+          width={metrics.swatchSize}
+          height={metrics.swatchSize}
+          fill={colorScale(item.category)}
+          rx={metrics.swatchRadius}
+        />
         <text
           x={metrics.labelOffset}
           y={metrics.swatchSize / 2}
@@ -444,7 +550,11 @@ export function renderStaticLegend(config: StaticLegendConfig): React.ReactNode 
         </text>
       </g>
     ))
-    return <g className="semiotic-legend" transform={`translate(${tx},${ty})`}>{items}</g>
+    return (
+      <g className="semiotic-legend" transform={`translate(${tx},${ty})`}>
+        {items}
+      </g>
+    )
   }
 
   // Vertical layout
@@ -453,8 +563,16 @@ export function renderStaticLegend(config: StaticLegendConfig): React.ReactNode 
     Math.max(metrics.swatchSize, config.legendLayout?.rowHeight ?? ROW_HEIGHT)
   )[0]
   const items = metrics.items.map((item, i) => (
-    <g key={`legend-${i}`} transform={`translate(${item.x},${item.y + verticalLayout.itemsY})`}>
-      <rect width={metrics.swatchSize} height={metrics.swatchSize} fill={colorScale(item.category)} rx={metrics.swatchRadius} />
+    <g
+      key={`legend-${i}`}
+      transform={`translate(${item.x},${item.y + verticalLayout.itemsY})`}
+    >
+      <rect
+        width={metrics.swatchSize}
+        height={metrics.swatchSize}
+        fill={colorScale(item.category)}
+        rx={metrics.swatchRadius}
+      />
       <text
         x={metrics.labelOffset}
         y={metrics.swatchSize / 2}
@@ -470,46 +588,72 @@ export function renderStaticLegend(config: StaticLegendConfig): React.ReactNode 
 
   return (
     <g className="semiotic-legend" transform={`translate(${tx},${ty})`}>
-      <line x1={0} y1={verticalLayout.lineY} x2={sideLegendWidth} y2={verticalLayout.lineY} stroke="gray" />
+      <line
+        x1={0}
+        y1={verticalLayout.lineY}
+        x2={sideLegendWidth}
+        y2={verticalLayout.lineY}
+        stroke="gray"
+      />
       {items}
     </g>
   )
 }
 
-export function renderStaticLegendGroups(config: StaticLegendGroupsConfig): React.ReactNode {
+export function renderStaticLegendGroups(
+  config: StaticLegendGroupsConfig
+): React.ReactNode {
   if (flattenLegendGroups(config.legendGroups).length === 0) return null
 
   const metrics = computeStaticLegendGroupsLayout(config)
   const isHorizontal = config.position === "top" || config.position === "bottom"
-  const legendConfig = { legendGroups: config.legendGroups, legendDistance: config.legendDistance }
-  const sideLegendWidth = config.reservedWidth ?? resolveSideLegendWidth(legendConfig, config.legendLayout)
+  const legendConfig = {
+    legendGroups: config.legendGroups,
+    legendDistance: config.legendDistance
+  }
+  const sideLegendWidth =
+    config.reservedWidth ??
+    resolveSideLegendWidth(legendConfig, config.legendLayout)
   const legendDistance = resolveLegendDistance(legendConfig)
   const sideGutter = resolveLegendSideGutter(config.legendLayout)
   // Bottom axis is auto-measured; a top axis is opt-in, so a top legend only
   // shifts when `legendLayout.axisGutter` is set. Mirrors legendRenderer.
-  const bottomAxisGutter = resolveAxisChromeGutter(config.axisChrome, config.legendLayout)
+  const bottomAxisGutter = resolveAxisChromeGutter(
+    config.axisChrome,
+    config.legendLayout
+  )
   const topAxisGutter = resolveAxisChromeGutter(undefined, config.legendLayout)
-  const separatorStroke = config.theme.colors.grid || config.theme.colors.textSecondary
+  const separatorStroke =
+    config.theme.colors.grid || config.theme.colors.textSecondary
   let tx: number, ty: number
   if (config.position === "left") {
-    tx = config.margin.left - sideGutter - sideLegendWidth - legendDistance; ty = config.margin.top
+    tx = config.margin.left - sideGutter - sideLegendWidth - legendDistance
+    ty = config.margin.top
   } else if (config.position === "top") {
-    tx = config.margin.left; ty = config.margin.top - topAxisGutter - legendDistance - metrics.height
+    tx = config.margin.left
+    ty = config.margin.top - topAxisGutter - legendDistance - metrics.height
   } else if (config.position === "bottom") {
     tx = config.margin.left
     ty = Math.max(
       config.totalHeight - config.margin.bottom + legendDistance,
-      Math.min(config.totalHeight - config.margin.bottom + bottomAxisGutter + legendDistance, config.totalHeight - metrics.height),
+      Math.min(
+        config.totalHeight -
+          config.margin.bottom +
+          bottomAxisGutter +
+          legendDistance,
+        config.totalHeight - metrics.height
+      )
     )
   } else {
-    tx = config.totalWidth - config.margin.right + sideGutter + legendDistance; ty = config.margin.top
+    tx = config.totalWidth - config.margin.right + sideGutter + legendDistance
+    ty = config.margin.top
   }
 
   if (!isHorizontal) {
     const groupLayouts = layoutVerticalLegendGroups(
       config.legendGroups.map((group) => ({
         hasLabel: Boolean(group.label),
-        itemCount: group.items.length,
+        itemCount: group.items.length
       })),
       Math.max(metrics.swatchSize, config.legendLayout?.rowHeight ?? ROW_HEIGHT)
     )
@@ -525,7 +669,7 @@ export function renderStaticLegendGroups(config: StaticLegendGroupsConfig): Reac
           x2={sideLegendWidth}
           y2={layout.lineY}
           stroke="gray"
-        />,
+        />
       ]
 
       if (group.label && layout.labelY != null) {
@@ -543,17 +687,37 @@ export function renderStaticLegendGroups(config: StaticLegendGroupsConfig): Reac
       }
 
       nodes.push(
-        <g key={`legend-group-${groupIndex}`} transform={`translate(0,${layout.itemsY})`}>
+        <g
+          key={`legend-group-${groupIndex}`}
+          transform={`translate(0,${layout.itemsY})`}
+        >
           {group.items.map((item, itemIndex) => {
             const style = group.styleFn(item, itemIndex)
-            const typeNode = typeof type === "function"
-              ? type(item)
-              : type === "line"
-                ? <line x1={0} y1={0} x2={metrics.swatchSize} y2={metrics.swatchSize} style={style} />
-                : <rect width={metrics.swatchSize} height={metrics.swatchSize} rx={metrics.swatchRadius} style={style} />
+            const typeNode =
+              typeof type === "function" ? (
+                type(item)
+              ) : type === "line" ? (
+                <line
+                  x1={0}
+                  y1={0}
+                  x2={metrics.swatchSize}
+                  y2={metrics.swatchSize}
+                  style={style}
+                />
+              ) : (
+                <rect
+                  width={metrics.swatchSize}
+                  height={metrics.swatchSize}
+                  rx={metrics.swatchRadius}
+                  style={style}
+                />
+              )
 
             return (
-              <g key={`legend-${groupIndex}-${itemIndex}`} transform={`translate(0,${itemIndex * Math.max(metrics.swatchSize, config.legendLayout?.rowHeight ?? ROW_HEIGHT)})`}>
+              <g
+                key={`legend-${groupIndex}-${itemIndex}`}
+                transform={`translate(0,${itemIndex * Math.max(metrics.swatchSize, config.legendLayout?.rowHeight ?? ROW_HEIGHT)})`}
+              >
                 {typeNode}
                 <text
                   x={metrics.labelOffset}
@@ -575,7 +739,11 @@ export function renderStaticLegendGroups(config: StaticLegendGroupsConfig): Reac
     })
 
     return (
-      <g className="semiotic-legend" transform={`translate(${tx},${ty})`} data-orientation="vertical">
+      <g
+        className="semiotic-legend"
+        transform={`translate(${tx},${ty})`}
+        data-orientation="vertical"
+      >
         {groups}
       </g>
     )
@@ -587,8 +755,8 @@ export function renderStaticLegendGroups(config: StaticLegendGroupsConfig): Reac
     const groupNodes: React.ReactNode[] = []
 
     if (group.label) {
-      groupNodes.push(isHorizontal
-        ? (
+      groupNodes.push(
+        isHorizontal ? (
           <text
             key={`legend-group-label-${groupIndex}`}
             transform={`translate(${groupLayout.x},${groupLayout.y}) rotate(90)`}
@@ -599,8 +767,7 @@ export function renderStaticLegendGroups(config: StaticLegendGroupsConfig): Reac
           >
             {group.label}
           </text>
-        )
-        : (
+        ) : (
           <text
             key={`legend-group-label-${groupIndex}`}
             x={groupLayout.x}
@@ -611,37 +778,54 @@ export function renderStaticLegendGroups(config: StaticLegendGroupsConfig): Reac
           >
             {group.label}
           </text>
-        ))
+        )
+      )
     }
 
-    groupNodes.push(...groupLayout.items.map((layout, itemIndex) => {
-      const item = group.items[itemIndex]
-      const style = group.styleFn(item, itemIndex)
-      const glyph = typeof type === "function"
-        ? type(item)
-        : type === "line"
-          ? <line x1={0} y1={0} x2={metrics.swatchSize} y2={metrics.swatchSize} style={style} />
-          : <rect width={metrics.swatchSize} height={metrics.swatchSize} rx={metrics.swatchRadius} style={style} />
+    groupNodes.push(
+      ...groupLayout.items.map((layout, itemIndex) => {
+        const item = group.items[itemIndex]
+        const style = group.styleFn(item, itemIndex)
+        const glyph =
+          typeof type === "function" ? (
+            type(item)
+          ) : type === "line" ? (
+            <line
+              x1={0}
+              y1={0}
+              x2={metrics.swatchSize}
+              y2={metrics.swatchSize}
+              style={style}
+            />
+          ) : (
+            <rect
+              width={metrics.swatchSize}
+              height={metrics.swatchSize}
+              rx={metrics.swatchRadius}
+              style={style}
+            />
+          )
 
-      return (
-        <g
-          key={`legend-${groupIndex}-${itemIndex}`}
-          transform={`translate(${groupLayout.x + groupLayout.itemOffsetX + layout.x},${groupLayout.y + groupLayout.itemOffsetY + layout.y})`}
-        >
-          {glyph}
-          <text
-            x={metrics.labelOffset}
-            y={metrics.swatchSize / 2}
-            dominantBaseline="central"
-            fontSize={legendFontSize(config.theme)}
-            fill={config.theme.colors.text}
-            fontFamily={config.theme.typography.fontFamily}
+        return (
+          <g
+            key={`legend-${groupIndex}-${itemIndex}`}
+            transform={`translate(${groupLayout.x + groupLayout.itemOffsetX + layout.x},${groupLayout.y + groupLayout.itemOffsetY + layout.y})`}
           >
-            {layout.category}
-          </text>
-        </g>
-      )
-    }))
+            {glyph}
+            <text
+              x={metrics.labelOffset}
+              y={metrics.swatchSize / 2}
+              dominantBaseline="central"
+              fontSize={legendFontSize(config.theme)}
+              fill={config.theme.colors.text}
+              fontFamily={config.theme.typography.fontFamily}
+            >
+              {layout.category}
+            </text>
+          </g>
+        )
+      })
+    )
 
     if (isHorizontal && groupIndex < metrics.groups.length - 1) {
       const x = groupLayout.x + groupLayout.width + 6
@@ -661,46 +845,76 @@ export function renderStaticLegendGroups(config: StaticLegendGroupsConfig): Reac
   })
 
   return (
-    <g className="semiotic-legend" transform={`translate(${tx},${ty})`} data-orientation={isHorizontal ? "horizontal" : "vertical"}>
+    <g
+      className="semiotic-legend"
+      transform={`translate(${tx},${ty})`}
+      data-orientation={isHorizontal ? "horizontal" : "vertical"}
+    >
       {items}
     </g>
   )
 }
 
-export function renderStaticGradientLegend(config: StaticGradientLegendConfig): React.ReactNode {
+export function renderStaticGradientLegend(
+  config: StaticGradientLegendConfig
+): React.ReactNode {
   const metrics = measureStaticGradientLegend(config)
   const isHorizontal = config.position === "top" || config.position === "bottom"
-  const legendConfig = { gradient: config.gradient, legendDistance: config.legendDistance }
+  const legendConfig = {
+    gradient: config.gradient,
+    legendDistance: config.legendDistance
+  }
   const sideLegendWidth = resolveSideLegendWidth(legendConfig)
   const legendDistance = resolveLegendDistance(legendConfig)
   const sideGutter = resolveLegendSideGutter(config.legendLayout)
   // Bottom axis is auto-measured; a top axis is opt-in, so a top legend only
   // shifts when `legendLayout.axisGutter` is set. Mirrors legendRenderer.
-  const bottomAxisGutter = resolveAxisChromeGutter(config.axisChrome, config.legendLayout)
+  const bottomAxisGutter = resolveAxisChromeGutter(
+    config.axisChrome,
+    config.legendLayout
+  )
   const topAxisGutter = resolveAxisChromeGutter(undefined, config.legendLayout)
   const id = `${config.idPrefix ? `${config.idPrefix}-` : ""}semiotic-static-gradient-legend`
-  const fmt = config.gradient.format || ((v: number) => String(Math.round(v * 100) / 100))
+  const fmt =
+    config.gradient.format || ((v: number) => String(Math.round(v * 100) / 100))
   let tx: number, ty: number
   if (config.position === "left") {
-    tx = config.margin.left - sideGutter - sideLegendWidth - legendDistance; ty = config.margin.top
+    tx = config.margin.left - sideGutter - sideLegendWidth - legendDistance
+    ty = config.margin.top
   } else if (config.position === "top") {
-    tx = config.margin.left; ty = config.margin.top - topAxisGutter - legendDistance - metrics.height
+    tx = config.margin.left
+    ty = config.margin.top - topAxisGutter - legendDistance - metrics.height
   } else if (config.position === "bottom") {
     tx = config.margin.left
     ty = Math.max(
       config.totalHeight - config.margin.bottom + legendDistance,
-      Math.min(config.totalHeight - config.margin.bottom + bottomAxisGutter + legendDistance, config.totalHeight - metrics.height),
+      Math.min(
+        config.totalHeight -
+          config.margin.bottom +
+          bottomAxisGutter +
+          legendDistance,
+        config.totalHeight - metrics.height
+      )
     )
   } else {
-    tx = config.totalWidth - config.margin.right + sideGutter + legendDistance; ty = config.margin.top
+    tx = config.totalWidth - config.margin.right + sideGutter + legendDistance
+    ty = config.margin.top
   }
 
   const stops = Array.from({ length: 17 }, (_, i) => {
     const t = i / 16
     const value = isHorizontal
-      ? config.gradient.domain[0] + t * (config.gradient.domain[1] - config.gradient.domain[0])
-      : config.gradient.domain[1] - t * (config.gradient.domain[1] - config.gradient.domain[0])
-    return <stop key={i} offset={`${t * 100}%`} stopColor={config.gradient.colorFn(value)} />
+      ? config.gradient.domain[0] +
+        t * (config.gradient.domain[1] - config.gradient.domain[0])
+      : config.gradient.domain[1] -
+        t * (config.gradient.domain[1] - config.gradient.domain[0])
+    return (
+      <stop
+        key={i}
+        offset={`${t * 100}%`}
+        stopColor={config.gradient.colorFn(value)}
+      />
+    )
   })
 
   if (isHorizontal) {
@@ -709,11 +923,51 @@ export function renderStaticGradientLegend(config: StaticGradientLegendConfig): 
     const barY = config.gradient.label ? 8 : 0
     return (
       <g className="semiotic-legend" transform={`translate(${tx},${ty})`}>
-        <defs><linearGradient id={id} x1="0%" y1="0%" x2="100%" y2="0%">{stops}</linearGradient></defs>
-        {config.gradient.label && <text x={metrics.width / 2} y={labelY} textAnchor="middle" fontSize={config.theme.typography.tickSize} fill={config.theme.colors.text} fontFamily={config.theme.typography.fontFamily}>{config.gradient.label}</text>}
-        <rect x={0} y={barY} width={metrics.width} height={barHeight} fill={`url(#${id})`} rx={2} />
-        <text x={0} y={barY + barHeight + 12} textAnchor="start" fontSize={config.theme.typography.tickSize} fill={config.theme.colors.textSecondary} fontFamily={config.theme.typography.fontFamily}>{fmt(config.gradient.domain[0])}</text>
-        <text x={metrics.width} y={barY + barHeight + 12} textAnchor="end" fontSize={config.theme.typography.tickSize} fill={config.theme.colors.textSecondary} fontFamily={config.theme.typography.fontFamily}>{fmt(config.gradient.domain[1])}</text>
+        <defs>
+          <linearGradient id={id} x1="0%" y1="0%" x2="100%" y2="0%">
+            {stops}
+          </linearGradient>
+        </defs>
+        {config.gradient.label && (
+          <text
+            x={metrics.width / 2}
+            y={labelY}
+            textAnchor="middle"
+            fontSize={config.theme.typography.tickSize}
+            fill={config.theme.colors.text}
+            fontFamily={config.theme.typography.fontFamily}
+          >
+            {config.gradient.label}
+          </text>
+        )}
+        <rect
+          x={0}
+          y={barY}
+          width={metrics.width}
+          height={barHeight}
+          fill={`url(#${id})`}
+          rx={2}
+        />
+        <text
+          x={0}
+          y={barY + barHeight + 12}
+          textAnchor="start"
+          fontSize={config.theme.typography.tickSize}
+          fill={config.theme.colors.textSecondary}
+          fontFamily={config.theme.typography.fontFamily}
+        >
+          {fmt(config.gradient.domain[0])}
+        </text>
+        <text
+          x={metrics.width}
+          y={barY + barHeight + 12}
+          textAnchor="end"
+          fontSize={config.theme.typography.tickSize}
+          fill={config.theme.colors.textSecondary}
+          fontFamily={config.theme.typography.fontFamily}
+        >
+          {fmt(config.gradient.domain[1])}
+        </text>
       </g>
     )
   }
@@ -722,12 +976,53 @@ export function renderStaticGradientLegend(config: StaticGradientLegendConfig): 
   const barHeight = 100
   const labelY = config.gradient.label ? -6 : undefined
   return (
-    <g className="semiotic-legend" transform={`translate(${tx},${ty + (config.gradient.label ? 12 : 0)})`}>
-      <defs><linearGradient id={id} x1="0%" y1="0%" x2="0%" y2="100%">{stops}</linearGradient></defs>
-      {config.gradient.label && <text x={0} y={labelY} textAnchor="start" fontSize={config.theme.typography.tickSize} fill={config.theme.colors.text} fontFamily={config.theme.typography.fontFamily}>{config.gradient.label}</text>}
-      <rect x={0} y={0} width={barWidth} height={barHeight} fill={`url(#${id})`} rx={2} />
-      <text x={barWidth + 5} y={10} fontSize={config.theme.typography.tickSize} fill={config.theme.colors.textSecondary} fontFamily={config.theme.typography.fontFamily}>{fmt(config.gradient.domain[1])}</text>
-      <text x={barWidth + 5} y={barHeight} fontSize={config.theme.typography.tickSize} fill={config.theme.colors.textSecondary} fontFamily={config.theme.typography.fontFamily}>{fmt(config.gradient.domain[0])}</text>
+    <g
+      className="semiotic-legend"
+      transform={`translate(${tx},${ty + (config.gradient.label ? 12 : 0)})`}
+    >
+      <defs>
+        <linearGradient id={id} x1="0%" y1="0%" x2="0%" y2="100%">
+          {stops}
+        </linearGradient>
+      </defs>
+      {config.gradient.label && (
+        <text
+          x={0}
+          y={labelY}
+          textAnchor="start"
+          fontSize={config.theme.typography.tickSize}
+          fill={config.theme.colors.text}
+          fontFamily={config.theme.typography.fontFamily}
+        >
+          {config.gradient.label}
+        </text>
+      )}
+      <rect
+        x={0}
+        y={0}
+        width={barWidth}
+        height={barHeight}
+        fill={`url(#${id})`}
+        rx={2}
+      />
+      <text
+        x={barWidth + 5}
+        y={10}
+        fontSize={config.theme.typography.tickSize}
+        fill={config.theme.colors.textSecondary}
+        fontFamily={config.theme.typography.fontFamily}
+      >
+        {fmt(config.gradient.domain[1])}
+      </text>
+      <text
+        x={barWidth + 5}
+        y={barHeight}
+        fontSize={config.theme.typography.tickSize}
+        fill={config.theme.colors.textSecondary}
+        fontFamily={config.theme.typography.fontFamily}
+      >
+        {fmt(config.gradient.domain[0])}
+      </text>
     </g>
   )
 }
@@ -740,7 +1035,8 @@ export function extractCategories(
   accessor: string | ((d: Datum) => string) | undefined
 ): string[] {
   if (!accessor || !data || data.length === 0) return []
-  const fn = typeof accessor === "function" ? accessor : (d: Datum) => d[accessor]
+  const fn =
+    typeof accessor === "function" ? accessor : (d: Datum) => d[accessor]
   const seen = new Set<string>()
   for (const d of data) {
     const val = fn(d)

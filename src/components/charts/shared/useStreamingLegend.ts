@@ -37,7 +37,7 @@ export function useStreamingLegend({
   colorBy,
   colorScheme,
   showLegend,
-  legendPosition = "right",
+  legendPosition = "right"
 }: {
   /** True when data prop is undefined (push API mode) */
   isPushMode: boolean
@@ -62,7 +62,10 @@ export function useStreamingLegend({
   const extractCategory = useCallback(
     (datum: Datum): string | null => {
       if (!colorBy) return null
-      const val = typeof colorBy === "function" ? colorBy(datum) : datum[colorBy as string]
+      const val =
+        typeof colorBy === "function"
+          ? colorBy(datum)
+          : datum[colorBy as string]
       return val != null ? String(val) : null
     },
     [colorBy]
@@ -82,21 +85,28 @@ export function useStreamingLegend({
         }
       }
       if (changed) {
-        setVersion(v => v + 1)
+        setVersion((v) => v + 1)
       }
     },
     [isPushMode, colorBy, extractCategory]
   )
 
-  const setCategoryDomain = useCallback((categories: string[]) => {
-    if (!isPushMode || !colorBy) return
-    const next = Array.from(new Set(categories.map(String)))
-    const current = orderedRef.current
-    if (current.length === next.length && current.every((v, i) => v === next[i])) return
-    categoriesRef.current = new Set(next)
-    orderedRef.current = next
-    setVersion(v => v + 1)
-  }, [isPushMode, colorBy])
+  const setCategoryDomain = useCallback(
+    (categories: string[]) => {
+      if (!isPushMode || !colorBy) return
+      const next = Array.from(new Set(categories.map(String)))
+      const current = orderedRef.current
+      if (
+        current.length === next.length &&
+        current.every((v, i) => v === next[i])
+      )
+        return
+      categoriesRef.current = new Set(next)
+      orderedRef.current = next
+      setVersion((v) => v + 1)
+    },
+    [isPushMode, colorBy]
+  )
 
   /** Wrap push to intercept data for category discovery */
   const wrapPush = useCallback(
@@ -124,7 +134,7 @@ export function useStreamingLegend({
   const resetCategories = useCallback(() => {
     categoriesRef.current = new Set()
     orderedRef.current = []
-    setVersion(v => v + 1)
+    setVersion((v) => v + 1)
   }, [])
 
   const linkedCategories = isPushMode && colorBy ? orderedRef.current : []
@@ -146,25 +156,42 @@ export function useStreamingLegend({
     // (e.g. "category10") → theme categorical → STREAMING_PALETTE. The string
     // case was previously ignored — `createColorScale` resolves it via d3
     // `scaleOrdinal` which understands the named schemes.
-    const effectiveScheme: string | string[] = Array.isArray(colorScheme) && colorScheme.length > 0
-      ? colorScheme
-      : (typeof colorScheme === "string" && colorScheme.length > 0)
+    const effectiveScheme: string | string[] =
+      Array.isArray(colorScheme) && colorScheme.length > 0
         ? colorScheme
-        : (themeCategorical && themeCategorical.length > 0 ? themeCategorical : STREAMING_PALETTE)
+        : typeof colorScheme === "string" && colorScheme.length > 0
+          ? colorScheme
+          : themeCategorical && themeCategorical.length > 0
+            ? themeCategorical
+            : STREAMING_PALETTE
 
     // Build synthetic data so createLegend can extract categories
-    const syntheticColorBy = typeof colorBy === "string" ? colorBy : "__streamCat"
-    const syntheticData = categories.map(cat => ({ [syntheticColorBy]: cat }))
-    const fallbackScale = createColorScale(syntheticData, syntheticColorBy, effectiveScheme)
-    const syntheticScale = (v: string) => categoryColors?.[v] || fallbackScale(v) || "#999"
+    const syntheticColorBy =
+      typeof colorBy === "string" ? colorBy : "__streamCat"
+    const syntheticData = categories.map((cat) => ({ [syntheticColorBy]: cat }))
+    const fallbackScale = createColorScale(
+      syntheticData,
+      syntheticColorBy,
+      effectiveScheme
+    )
+    const syntheticScale = (v: string) =>
+      categoryColors?.[v] || fallbackScale(v) || "#999"
 
     return createLegend({
       data: syntheticData,
       colorBy: syntheticColorBy,
       colorScale: syntheticScale,
-      getColor,
+      getColor
     })
-  }, [isPushMode, colorBy, showLegend, colorScheme, categoryColors, themeCategorical, version])
+  }, [
+    isPushMode,
+    colorBy,
+    showLegend,
+    colorScheme,
+    categoryColors,
+    themeCategorical,
+    version
+  ])
 
   /** Margin adjustment needed for streaming legend */
   const streamingMarginAdjust = useMemo(() => {
@@ -181,13 +208,14 @@ export function useStreamingLegend({
     wrapPushMany,
     resetCategories,
     categories: orderedRef.current,
-    categoryDomainProps: isPushMode && colorBy
-      ? {
-        legendCategoryAccessor: colorBy,
-        onCategoriesChange: setCategoryDomain,
-      }
-      : {},
+    categoryDomainProps:
+      isPushMode && colorBy
+        ? {
+            legendCategoryAccessor: colorBy,
+            onCategoriesChange: setCategoryDomain
+          }
+        : {},
     streamingLegend,
-    streamingMarginAdjust,
+    streamingMarginAdjust
   }
 }

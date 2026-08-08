@@ -21,7 +21,7 @@ import {
   forceX,
   forceY,
   type SimulationLinkDatum,
-  type SimulationNodeDatum,
+  type SimulationNodeDatum
 } from "d3-force"
 import type { GraphNode, GraphEdge, Point } from "./networkAnalysis"
 export { mulberry32 } from "./random"
@@ -101,7 +101,7 @@ export function forceLayout(
     id: node.id,
     data: node,
     x: 200 + rand() * 600,
-    y: 200 + rand() * 600,
+    y: 200 + rand() * 600
   }))
   const nodeRadius = (node: SimNode): number =>
     typeof nodeRadiusOption === "function"
@@ -152,7 +152,7 @@ export function forceLayout(
                 degreeById.get(targetId) ?? 1
               )
             )
-            return (linkStrength / 0.045) / endpointDegree
+            return linkStrength / 0.045 / endpointDegree
           })
       )
     }
@@ -186,7 +186,7 @@ export function forceLayout(
       y:
         spanY === 0
           ? 0.5
-          : inset + (((node.y ?? center) - minY) / spanY) * (1 - 2 * inset),
+          : inset + (((node.y ?? center) - minY) / spanY) * (1 - 2 * inset)
     }
   }
   return out

@@ -18,7 +18,10 @@ import type { PhysicsBodySelection } from "../../stream/physics/StreamPhysicsFra
 type CapturedFrameProps = {
   chartId?: string
   selection?: PhysicsBodySelection | null
-  onBodyHover?: (body: Record<string, unknown> | null, hover: Record<string, unknown> | null) => void
+  onBodyHover?: (
+    body: Record<string, unknown> | null,
+    hover: Record<string, unknown> | null
+  ) => void
 }
 
 let lastProps: CapturedFrameProps | null = null
@@ -30,8 +33,13 @@ vi.mock("../../stream/physics/StreamPhysicsFrame", () => ({
     if (typeof props.chartId === "string") {
       propsByChartId.set(props.chartId, props as CapturedFrameProps)
     }
-    return <div className="stream-physics-frame"><canvas /><svg /></div>
-  }),
+    return (
+      <div className="stream-physics-frame">
+        <canvas />
+        <svg />
+      </div>
+    )
+  })
 }))
 
 // Imported after the mock so each HOC picks up the stubbed frame.
@@ -46,12 +54,15 @@ const { default: PacketFlowChart } = await import("./PacketFlowChart")
 
 const pileRows = [
   { id: "n1", category: "North", value: 3 },
-  { id: "s1", category: "South", value: 2 },
+  { id: "s1", category: "South", value: 2 }
 ]
 
 /** Drive the store from inside the provider, the way a sibling chart would. */
 function SelectNorth() {
-  const { selectPoints } = useSelection({ name: "physics-link", fields: ["category"] })
+  const { selectPoints } = useSelection({
+    name: "physics-link",
+    fields: ["category"]
+  })
   React.useEffect(() => {
     selectPoints({ category: ["North"] })
   }, [selectPoints])
@@ -116,10 +127,16 @@ describe("physics HOCs and the shared selection store", () => {
     expect(typeof selection?.predicate).toBe("function")
 
     // The store's predicate is datum-shaped; the bridge lifts it over body.datum.
-    expect(selection!.predicate!({ id: "b1", datum: { category: "North" } } as never)).toBe(true)
-    expect(selection!.predicate!({ id: "b2", datum: { category: "South" } } as never)).toBe(false)
+    expect(
+      selection!.predicate!({ id: "b1", datum: { category: "North" } } as never)
+    ).toBe(true)
+    expect(
+      selection!.predicate!({ id: "b2", datum: { category: "South" } } as never)
+    ).toBe(false)
     // Chrome bodies (walls, pegs, tubes) carry no datum and must never match.
-    expect(selection!.predicate!({ id: "wall", datum: undefined } as never)).toBe(false)
+    expect(
+      selection!.predicate!({ id: "wall", datum: undefined } as never)
+    ).toBe(false)
   })
 
   it("passes a resolved body predicate straight through (escape hatch)", () => {
@@ -184,7 +201,9 @@ describe("physics HOCs and the shared selection store", () => {
       <LinkedCharts selections={{ "physics-hover": {} }}>
         <InspectPhysicsHover />
         <GauntletChart
-          data={[{ id: "a", category: "North", positives: ["signal"], negatives: [] }]}
+          data={[
+            { id: "a", category: "North", positives: ["signal"], negatives: [] }
+          ]}
           positiveAccessor="positives"
           negativeAccessor="negatives"
           positiveProperties={[{ id: "signal", radius: 4 }]}
@@ -313,7 +332,9 @@ describe("physics HOCs and the shared selection store", () => {
       />,
       <GauntletChart
         key="gauntlet"
-        data={[{ id: "a", category: "North", positives: ["signal"], negatives: [] }]}
+        data={[
+          { id: "a", category: "North", positives: ["signal"], negatives: [] }
+        ]}
         positiveAccessor="positives"
         negativeAccessor="negatives"
         positiveProperties={[{ id: "signal", radius: 4 }]}
@@ -365,7 +386,7 @@ describe("physics HOCs and the shared selection store", () => {
         colorBy="category"
         size={[240, 160]}
         selection={{ name: "physics-link" }}
-      />,
+      />
     ]
 
     for (const element of cases) {
@@ -376,9 +397,15 @@ describe("physics HOCs and the shared selection store", () => {
           {element}
         </LinkedCharts>
       )
-      expect(lastProps!.selection?.isActive, `${element.key} should receive an active selection`).toBe(true)
       expect(
-        lastProps!.selection!.predicate!({ id: "x", datum: { category: "North" } } as never)
+        lastProps!.selection?.isActive,
+        `${element.key} should receive an active selection`
+      ).toBe(true)
+      expect(
+        lastProps!.selection!.predicate!({
+          id: "x",
+          datum: { category: "North" }
+        } as never)
       ).toBe(true)
       unmount()
     }

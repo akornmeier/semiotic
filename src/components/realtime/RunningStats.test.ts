@@ -4,7 +4,7 @@ import { RunningStats } from "./RunningStats"
 // the optimized form — it's the ground truth RunningStats is checked
 // against.
 function reference(values: number[]) {
-  const finite = values.filter(v => Number.isFinite(v))
+  const finite = values.filter((v) => Number.isFinite(v))
   const count = finite.length
   if (count === 0) {
     return {
@@ -14,7 +14,7 @@ function reference(values: number[]) {
       variance: 0,
       sampleVariance: 0,
       min: Infinity,
-      max: -Infinity,
+      max: -Infinity
     }
   }
   const sum = finite.reduce((a, b) => a + b, 0)
@@ -27,7 +27,7 @@ function reference(values: number[]) {
     variance: count < 2 ? 0 : m2 / count,
     sampleVariance: count < 2 ? 0 : m2 / (count - 1),
     min: Math.min(...finite),
-    max: Math.max(...finite),
+    max: Math.max(...finite)
   }
 }
 
@@ -71,7 +71,7 @@ describe("RunningStats", () => {
   it("matches the two-pass reference on a simple sequence", () => {
     const values = [2, 4, 4, 4, 5, 5, 7, 9]
     const s = new RunningStats()
-    values.forEach(v => s.push(v))
+    values.forEach((v) => s.push(v))
     expectMatches(s, values)
     // Known textbook example: stddev (population) = 2.
     expect(s.stddev).toBeCloseTo(2, 9)
@@ -80,9 +80,12 @@ describe("RunningStats", () => {
   it("matches the reference on random inputs", () => {
     for (let trial = 0; trial < 20; trial++) {
       const n = 1 + Math.floor(Math.random() * 500)
-      const values = Array.from({ length: n }, () => (Math.random() - 0.5) * 1000)
+      const values = Array.from(
+        { length: n },
+        () => (Math.random() - 0.5) * 1000
+      )
       const s = new RunningStats()
-      values.forEach(v => s.push(v))
+      values.forEach((v) => s.push(v))
       expectMatches(s, values)
     }
   })
@@ -92,23 +95,23 @@ describe("RunningStats", () => {
     const base = 1e9
     const values = [base + 4, base + 7, base + 13, base + 16]
     const s = new RunningStats()
-    values.forEach(v => s.push(v))
+    values.forEach((v) => s.push(v))
     // Variance is independent of the offset: same as [4,7,13,16].
     const centered = [4, 7, 13, 16]
     const cs = new RunningStats()
-    centered.forEach(v => cs.push(v))
+    centered.forEach((v) => cs.push(v))
     expect(s.variance).toBeCloseTo(cs.variance, 6)
   })
 
   it("ignores non-finite values", () => {
     const s = new RunningStats()
-    ;[1, NaN, 2, Infinity, 3, -Infinity].forEach(v => s.push(v))
+    ;[1, NaN, 2, Infinity, 3, -Infinity].forEach((v) => s.push(v))
     expectMatches(s, [1, 2, 3])
   })
 
   it("clears back to empty", () => {
     const s = new RunningStats()
-    ;[1, 2, 3].forEach(v => s.push(v))
+    ;[1, 2, 3].forEach((v) => s.push(v))
     s.clear()
     expect(s.count).toBe(0)
     expect(s.min).toBe(Infinity)
@@ -119,12 +122,12 @@ describe("RunningStats", () => {
     it("equals pushing all values into one accumulator", () => {
       const all = [3, 1, 4, 1, 5, 9, 2, 6, 5, 3, 5]
       const whole = new RunningStats()
-      all.forEach(v => whole.push(v))
+      all.forEach((v) => whole.push(v))
 
       const a = new RunningStats()
       const b = new RunningStats()
-      all.slice(0, 4).forEach(v => a.push(v))
-      all.slice(4).forEach(v => b.push(v))
+      all.slice(0, 4).forEach((v) => a.push(v))
+      all.slice(4).forEach((v) => b.push(v))
       a.merge(b)
 
       expect(a.count).toBe(whole.count)
@@ -138,11 +141,11 @@ describe("RunningStats", () => {
       const values = Array.from({ length: 300 }, () => Math.random() * 100)
       const split = (lo: number, hi: number) => {
         const s = new RunningStats()
-        values.slice(lo, hi).forEach(v => s.push(v))
+        values.slice(lo, hi).forEach((v) => s.push(v))
         return s
       }
       const whole = new RunningStats()
-      values.forEach(v => whole.push(v))
+      values.forEach((v) => whole.push(v))
 
       // ((a ∪ b) ∪ c)
       const left = split(0, 100)
@@ -166,7 +169,7 @@ describe("RunningStats", () => {
 
     it("merging an empty accumulator is a no-op", () => {
       const a = new RunningStats()
-      ;[1, 2, 3].forEach(v => a.push(v))
+      ;[1, 2, 3].forEach((v) => a.push(v))
       const before = { mean: a.mean, variance: a.variance, count: a.count }
       a.merge(new RunningStats())
       expect(a.count).toBe(before.count)
@@ -177,7 +180,7 @@ describe("RunningStats", () => {
     it("merging into an empty accumulator copies the other's state", () => {
       const a = new RunningStats()
       const b = new RunningStats()
-      ;[5, 10, 15].forEach(v => b.push(v))
+      ;[5, 10, 15].forEach((v) => b.push(v))
       a.merge(b)
       expect(a.count).toBe(3)
       expect(a.mean).toBeCloseTo(10, 9)
@@ -188,7 +191,7 @@ describe("RunningStats", () => {
 
   it("clone produces an independent copy", () => {
     const a = new RunningStats()
-    ;[1, 2, 3].forEach(v => a.push(v))
+    ;[1, 2, 3].forEach((v) => a.push(v))
     const b = a.clone()
     b.push(100)
     expect(a.count).toBe(3)

@@ -200,7 +200,9 @@ describe("GauntletChart terminal state matches a simulated run", () => {
     )
     await waitFor(() => {
       expect(
-        simulated.every((state) => state.eventsApplied.includes("permit-outcome"))
+        simulated.every((state) =>
+          state.eventsApplied.includes("permit-outcome")
+        )
       ).toBe(true)
     })
     return simulated
@@ -250,7 +252,9 @@ describe("GauntletChart terminal state matches a simulated run", () => {
       expect(reading(state).activePositiveIds).toEqual(
         reading(expected).activePositiveIds
       )
-      expect(reading(state).eventsApplied).toEqual(reading(expected).eventsApplied)
+      expect(reading(state).eventsApplied).toEqual(
+        reading(expected).eventsApplied
+      )
       if (state.killed) {
         expect(state.outcome).toBe("bad_design_crash")
         expect(state.crashX).toBeTypeOf("number")
@@ -266,7 +270,10 @@ describe("the other tape-driven physics charts satisfy the same contract", () =>
         { id: "a", label: "A", category: "ore", amount: 4 },
         { id: "b", label: "B", category: "ore", amount: 6 }
       ],
-      phases: [{ id: "charge", duration: 1 }, { id: "pour", duration: 1 }],
+      phases: [
+        { id: "charge", duration: 1 },
+        { id: "pour", duration: 1 }
+      ],
       products: [{ id: "ingot", label: "Ingot", outletId: "cast" }],
       outlets: [{ id: "cast", label: "Cast" }],
       events: [
@@ -274,7 +281,11 @@ describe("the other tape-driven physics charts satisfy the same contract", () =>
           id: "combine",
           at: { phaseId: "pour", progress: 0.5 },
           effects: [
-            { type: "combine" as const, sourceIds: ["a", "b"], productId: "ingot" }
+            {
+              type: "combine" as const,
+              sourceIds: ["a", "b"],
+              productId: "ingot"
+            }
           ]
         }
       ],
@@ -293,9 +304,29 @@ describe("the other tape-driven physics charts satisfy the same contract", () =>
   it("ChainReactionChart derives its settled state without simulating", () => {
     const machine = compileDependencyMachine({
       data: [
-        { id: "brief", title: "Brief", lane: "Product", dependsOn: [], status: "done", completed: 1 },
-        { id: "privacy", title: "Privacy", lane: "Product", dependsOn: ["brief"], status: "blocked", blocker: "Legal" },
-        { id: "schema", title: "Schema", lane: "Data", dependsOn: ["privacy"], status: "waiting" }
+        {
+          id: "brief",
+          title: "Brief",
+          lane: "Product",
+          dependsOn: [],
+          status: "done",
+          completed: 1
+        },
+        {
+          id: "privacy",
+          title: "Privacy",
+          lane: "Product",
+          dependsOn: ["brief"],
+          status: "blocked",
+          blocker: "Legal"
+        },
+        {
+          id: "schema",
+          title: "Schema",
+          lane: "Data",
+          dependsOn: ["privacy"],
+          status: "waiting"
+        }
       ],
       taskIDAccessor: "id",
       labelAccessor: "title",

@@ -6,7 +6,11 @@ import { render } from "@testing-library/react"
 import { SankeyDiagram } from "./SankeyDiagram"
 import { TooltipProvider } from "../../store/TooltipStore"
 import { sankeyLayoutPlugin } from "../../stream/layouts/sankeyLayoutPlugin"
-import type { RealtimeNode, RealtimeEdge, NetworkPipelineConfig } from "../../stream/networkTypes"
+import type {
+  RealtimeNode,
+  RealtimeEdge,
+  NetworkPipelineConfig
+} from "../../stream/networkTypes"
 import type { Datum } from "../shared/datumTypes"
 
 // ── Mock StreamNetworkFrame to capture props ────────────────────────────
@@ -14,9 +18,16 @@ let lastFrameProps = {} as CapturedNetworkFrameProps
 vi.mock("../../stream/StreamNetworkFrame", () => {
   return {
     __esModule: true,
-    default: React.forwardRef<Partial<StreamNetworkFrameHandle>, CapturedNetworkFrameProps>((props, _ref) => {
+    default: React.forwardRef<
+      Partial<StreamNetworkFrameHandle>,
+      CapturedNetworkFrameProps
+    >((props, _ref) => {
       lastFrameProps = props
-      return <div className="stream-network-frame"><svg /></div>
+      return (
+        <div className="stream-network-frame">
+          <svg />
+        </div>
+      )
     })
   }
 })
@@ -25,11 +36,11 @@ vi.mock("../../stream/StreamNetworkFrame", () => {
 const nodes = [
   { id: "comparison", name: "Comparison", nodeType: "category" },
   { id: "bar", name: "Bar Chart", nodeType: "viz" },
-  { id: "grouped-bar", name: "Grouped Bar", nodeType: "viz" },
+  { id: "grouped-bar", name: "Grouped Bar", nodeType: "viz" }
 ]
 const edges = [
   { source: "comparison", target: "bar", value: 1 },
-  { source: "comparison", target: "grouped-bar", value: 2 },
+  { source: "comparison", target: "grouped-bar", value: 2 }
 ]
 
 describe("SankeyDiagram label bug", () => {
@@ -101,11 +112,16 @@ describe("SankeyDiagram label bug", () => {
     // Simulate what the layout plugin passes: a RealtimeNode with user data nested in .data
     const realtimeNode: Datum = {
       id: "comparison",
-      x: 50, y: 100,
-      x0: 40, x1: 55, y0: 80, y1: 200,
-      width: 15, height: 120,
+      x: 50,
+      y: 100,
+      x0: 40,
+      x1: 55,
+      y0: 80,
+      y1: 200,
+      width: 15,
+      height: 120,
       value: 3,
-      data: { id: "comparison", name: "Comparison", nodeType: "category" },
+      data: { id: "comparison", name: "Comparison", nodeType: "category" }
     }
 
     // The HOC unwraps d.data to find the "name" field
@@ -130,7 +146,11 @@ describe("SankeyDiagram label bug", () => {
     const labelFn = lastFrameProps.nodeLabel
 
     // If the function received the raw node directly, it would work
-    const rawNode = { id: "comparison", name: "Comparison", nodeType: "category" }
+    const rawNode = {
+      id: "comparison",
+      name: "Comparison",
+      nodeType: "category"
+    }
     const result = labelFn(rawNode)
     expect(result).toBe("Comparison")
   })
@@ -141,15 +161,24 @@ describe("SankeyDiagram label bug", () => {
     function makeRealtimeNode(id: string, data: Datum): RealtimeNode {
       return {
         id,
-        x: 0, y: 0,
-        x0: 0, x1: 0, y0: 0, y1: 0,
-        width: 0, height: 0,
+        x: 0,
+        y: 0,
+        x0: 0,
+        x1: 0,
+        y0: 0,
+        y1: 0,
+        width: 0,
+        height: 0,
         value: 0,
-        data,
+        data
       }
     }
 
-    function makeRealtimeEdge(source: string, target: string, value: number): RealtimeEdge {
+    function makeRealtimeEdge(
+      source: string,
+      target: string,
+      value: number
+    ): RealtimeEdge {
       return { source, target, value, y0: 0, y1: 0, sankeyWidth: 0 }
     }
 
@@ -158,20 +187,33 @@ describe("SankeyDiagram label bug", () => {
       // resolveLabelFn builds `(d) => d["name"] || d.id` — the fallback to d.id
       // means labels show up but with the wrong text (id instead of name).
       const rtNodes = [
-        makeRealtimeNode("comparison", { id: "comparison", name: "Comparison", nodeType: "category" }),
-        makeRealtimeNode("bar", { id: "bar", name: "Bar Chart", nodeType: "viz" }),
+        makeRealtimeNode("comparison", {
+          id: "comparison",
+          name: "Comparison",
+          nodeType: "category"
+        }),
+        makeRealtimeNode("bar", {
+          id: "bar",
+          name: "Bar Chart",
+          nodeType: "viz"
+        })
       ]
       const rtEdges = [makeRealtimeEdge("comparison", "bar", 1)]
 
       const config: NetworkPipelineConfig = {
         chartType: "sankey",
         showLabels: true,
-        nodeLabel: "name",  // string, not a function
+        nodeLabel: "name" // string, not a function
       }
       const size: [number, number] = [700, 500]
 
       sankeyLayoutPlugin.computeLayout(rtNodes, rtEdges, config, size)
-      const scene = sankeyLayoutPlugin.buildScene(rtNodes, rtEdges, config, size)
+      const scene = sankeyLayoutPlugin.buildScene(
+        rtNodes,
+        rtEdges,
+        config,
+        size
+      )
 
       // resolveLabelFn for string "name" does: d["name"] || d.id
       // d["name"] is undefined on RealtimeNode, so falls back to d.id
@@ -188,8 +230,16 @@ describe("SankeyDiagram label bug", () => {
       // plugin's resolveLabelFn sees a function and returns it directly — no
       // d.id fallback. The function returns undefined on RealtimeNode.
       const rtNodes = [
-        makeRealtimeNode("comparison", { id: "comparison", name: "Comparison", nodeType: "category" }),
-        makeRealtimeNode("bar", { id: "bar", name: "Bar Chart", nodeType: "viz" }),
+        makeRealtimeNode("comparison", {
+          id: "comparison",
+          name: "Comparison",
+          nodeType: "category"
+        }),
+        makeRealtimeNode("bar", {
+          id: "bar",
+          name: "Bar Chart",
+          nodeType: "viz"
+        })
       ]
       const rtEdges = [makeRealtimeEdge("comparison", "bar", 1)]
 
@@ -199,12 +249,17 @@ describe("SankeyDiagram label bug", () => {
       const config: NetworkPipelineConfig = {
         chartType: "sankey",
         showLabels: true,
-        nodeLabel: nodeLabelFn,
+        nodeLabel: nodeLabelFn
       }
       const size: [number, number] = [700, 500]
 
       sankeyLayoutPlugin.computeLayout(rtNodes, rtEdges, config, size)
-      const scene = sankeyLayoutPlugin.buildScene(rtNodes, rtEdges, config, size)
+      const scene = sankeyLayoutPlugin.buildScene(
+        rtNodes,
+        rtEdges,
+        config,
+        size
+      )
 
       // BUG: d["name"] is undefined on RealtimeNode, labels are empty
       // The buildScene code does `if (!text) continue` so labels are skipped entirely
@@ -214,8 +269,16 @@ describe("SankeyDiagram label bug", () => {
     it("labels would work if the function accessed d.data.name", () => {
       // Demonstrates the fix: label function should look at d.data[field]
       const rtNodes = [
-        makeRealtimeNode("comparison", { id: "comparison", name: "Comparison", nodeType: "category" }),
-        makeRealtimeNode("bar", { id: "bar", name: "Bar Chart", nodeType: "viz" }),
+        makeRealtimeNode("comparison", {
+          id: "comparison",
+          name: "Comparison",
+          nodeType: "category"
+        }),
+        makeRealtimeNode("bar", {
+          id: "bar",
+          name: "Bar Chart",
+          nodeType: "viz"
+        })
       ]
       const rtEdges = [makeRealtimeEdge("comparison", "bar", 1)]
 
@@ -225,15 +288,20 @@ describe("SankeyDiagram label bug", () => {
       const config: NetworkPipelineConfig = {
         chartType: "sankey",
         showLabels: true,
-        nodeLabel: fixedLabelFn,
+        nodeLabel: fixedLabelFn
       }
       const size: [number, number] = [700, 500]
 
       sankeyLayoutPlugin.computeLayout(rtNodes, rtEdges, config, size)
-      const scene = sankeyLayoutPlugin.buildScene(rtNodes, rtEdges, config, size)
+      const scene = sankeyLayoutPlugin.buildScene(
+        rtNodes,
+        rtEdges,
+        config,
+        size
+      )
 
       expect(scene.labels.length).toBe(2)
-      const labelTexts = scene.labels.map(l => l.text)
+      const labelTexts = scene.labels.map((l) => l.text)
       expect(labelTexts).toContain("Comparison")
       expect(labelTexts).toContain("Bar Chart")
     })
@@ -261,7 +329,7 @@ describe("SankeyDiagram label bug", () => {
           frameProps={{
             background: "#13132a",
             margin: { top: 20, bottom: 20, left: 20, right: 120 },
-            enableHover: true,
+            enableHover: true
           }}
         />
       </TooltipProvider>
@@ -276,11 +344,16 @@ describe("SankeyDiagram label bug", () => {
     // The "name" field is inside .data, not at the top level.
     const mockRealtimeNode = {
       id: "bar",
-      x: 100, y: 200,
-      x0: 93, x1: 107, y0: 50, y1: 350,
-      width: 14, height: 300,
+      x: 100,
+      y: 200,
+      x0: 93,
+      x1: 107,
+      y0: 50,
+      y1: 350,
+      width: 14,
+      height: 300,
       value: 1,
-      data: { id: "bar", name: "Bar Chart", nodeType: "viz" },
+      data: { id: "bar", name: "Bar Chart", nodeType: "viz" }
     }
     const labelResult = lastFrameProps.nodeLabel(mockRealtimeNode)
 

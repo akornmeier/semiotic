@@ -23,7 +23,9 @@ function absoluteY(el: Element): number {
   let y = Number(el.getAttribute("y") ?? 0)
   let parent: Element | null = el.parentElement
   while (parent) {
-    const m = /translate\((-?[\d.]+),\s*(-?[\d.]+)\)/.exec(parent.getAttribute("transform") ?? "")
+    const m = /translate\((-?[\d.]+),\s*(-?[\d.]+)\)/.exec(
+      parent.getAttribute("transform") ?? ""
+    )
     if (m) y += Number(m[2])
     parent = parent.parentElement
   }
@@ -35,11 +37,15 @@ function partition(container: HTMLElement, prefix: string) {
   return {
     texts,
     ticks: texts.filter(
-      (t) => t.classList.contains("semiotic-axis-tick") && t.textContent?.startsWith(prefix),
+      (t) =>
+        t.classList.contains("semiotic-axis-tick") &&
+        t.textContent?.startsWith(prefix)
     ),
     legend: texts.filter(
-      (t) => !t.classList.contains("semiotic-axis-tick") && t.textContent?.startsWith(prefix),
-    ),
+      (t) =>
+        !t.classList.contains("semiotic-axis-tick") &&
+        t.textContent?.startsWith(prefix)
+    )
   }
 }
 
@@ -48,7 +54,7 @@ describe("bottom legend clears the bottom axis chrome", () => {
   // 80px bottom-legend margin floor does not absorb on its own.
   const wrappedRows = Array.from({ length: 6 }, (_, i) => ({
     c: `Category number ${i}`,
-    v: i + 1,
+    v: i + 1
   }))
 
   it("ordinal: wrapped legend sits below the tick labels and the axis title", () => {
@@ -63,7 +69,7 @@ describe("bottom legend clears the bottom axis chrome", () => {
         categoryLabel="Region name"
         width={300}
         height={260}
-      />,
+      />
     )
     const { texts, ticks, legend } = partition(container, "Category number")
     const axisTitle = texts.find((t) => t.textContent === "Region name")
@@ -71,14 +77,17 @@ describe("bottom legend clears the bottom axis chrome", () => {
     expect(ticks.length).toBeGreaterThan(0)
     expect(legend.length).toBeGreaterThan(1)
 
-    const lowestChrome = Math.max(absoluteY(axisTitle!), ...ticks.map(absoluteY))
-    expect(Math.min(...legend.map(absoluteY))) .toBeGreaterThan(lowestChrome)
+    const lowestChrome = Math.max(
+      absoluteY(axisTitle!),
+      ...ticks.map(absoluteY)
+    )
+    expect(Math.min(...legend.map(absoluteY))).toBeGreaterThan(lowestChrome)
   })
 
   it("xy: wrapped legend sits below the tick labels and the axis title", () => {
     const series = wrappedRows.flatMap((row, i) => [
       { x: 0, y: i + 1, s: row.c },
-      { x: 1, y: i + 2, s: row.c },
+      { x: 1, y: i + 2, s: row.c }
     ])
     const { container } = render(
       <LineChart
@@ -92,13 +101,15 @@ describe("bottom legend clears the bottom axis chrome", () => {
         xLabel="Week number"
         width={300}
         height={260}
-      />,
+      />
     )
     const { texts, legend } = partition(container, "Category number")
     const axisTitle = texts.find((t) => t.textContent === "Week number")
     expect(axisTitle).toBeTruthy()
     expect(legend.length).toBeGreaterThan(1)
-    expect(Math.min(...legend.map(absoluteY))).toBeGreaterThan(absoluteY(axisTitle!))
+    expect(Math.min(...legend.map(absoluteY))).toBeGreaterThan(
+      absoluteY(axisTitle!)
+    )
   })
 
   it("a single-row legend keeps its pre-gutter placement", () => {
@@ -106,7 +117,10 @@ describe("bottom legend clears the bottom axis chrome", () => {
     // conservative reservation must not shift the common case.
     const { container } = render(
       <BarChart
-        data={[{ c: "A", v: 1 }, { c: "B", v: 2 }]}
+        data={[
+          { c: "A", v: 1 },
+          { c: "B", v: 2 }
+        ]}
         categoryAccessor="c"
         valueAccessor="v"
         colorBy="c"
@@ -114,9 +128,11 @@ describe("bottom legend clears the bottom axis chrome", () => {
         legendPosition="bottom"
         width={400}
         height={260}
-      />,
+      />
     )
-    const matches = Array.from(container.querySelectorAll("text")).filter((t) => t.textContent === "A")
+    const matches = Array.from(container.querySelectorAll("text")).filter(
+      (t) => t.textContent === "A"
+    )
     expect(matches.map(absoluteY)).toEqual([198, 220])
   })
 })

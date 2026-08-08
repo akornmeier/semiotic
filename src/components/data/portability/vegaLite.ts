@@ -19,13 +19,13 @@ import type { VegaLiteEncoding, VegaLiteSpec } from "../fromVegaLite"
 import type {
   PortableAnnotated,
   PortableAudienceProfile,
-  PortableChartCapability,
+  PortableChartCapability
 } from "./spec"
 import { IDID_SPEC_VERSION } from "./spec"
 import type {
   PortabilityDiagnostic,
   PortabilityExportResult,
-  PortabilityLoss,
+  PortabilityLoss
 } from "./result"
 
 // ── toVegaLite ───────────────────────────────────────────────────────────────
@@ -57,7 +57,7 @@ const CURVE_TO_INTERPOLATE: Record<string, string> = {
   stepBefore: "step-before",
   basis: "basis",
   cardinal: "cardinal",
-  catmullRom: "catmull-rom",
+  catmullRom: "catmull-rom"
 }
 
 function quant(field: string): VegaLiteEncoding {
@@ -72,7 +72,10 @@ function xType(props: AnyProps): "quantitative" | "temporal" {
   return props.xScaleType === "time" ? "temporal" : "quantitative"
 }
 
-function withAxisTitle(enc: VegaLiteEncoding, label: unknown): VegaLiteEncoding {
+function withAxisTitle(
+  enc: VegaLiteEncoding,
+  label: unknown
+): VegaLiteEncoding {
   if (typeof label === "string") enc.axis = { title: label }
   return enc
 }
@@ -90,7 +93,7 @@ const REQUIRED_ACCESSORS: Record<string, readonly string[]> = {
   PieChart: ["valueAccessor", "categoryAccessor"],
   DonutChart: ["valueAccessor", "categoryAccessor"],
   DotPlot: ["categoryAccessor", "valueAccessor"],
-  Histogram: ["valueAccessor"],
+  Histogram: ["valueAccessor"]
 }
 
 const OPTIONAL_ACCESSORS: Record<string, readonly string[]> = {
@@ -100,10 +103,13 @@ const OPTIONAL_ACCESSORS: Record<string, readonly string[]> = {
   Scatterplot: ["colorBy"],
   BubbleChart: ["colorBy"],
   Heatmap: ["colorBy"],
-  Histogram: ["categoryAccessor"],
+  Histogram: ["categoryAccessor"]
 }
 
-function accessorDiagnostics(component: string, props: AnyProps): PortabilityDiagnostic[] {
+function accessorDiagnostics(
+  component: string,
+  props: AnyProps
+): PortabilityDiagnostic[] {
   const diagnostics: PortabilityDiagnostic[] = []
   for (const key of REQUIRED_ACCESSORS[component] || []) {
     if (typeof props[key] !== "string" || props[key].length === 0) {
@@ -111,17 +117,20 @@ function accessorDiagnostics(component: string, props: AnyProps): PortabilityDia
         code: "UNSERIALIZABLE_ACCESSOR",
         severity: "error",
         path: `/props/${key}`,
-        message: `${component} requires a string ${key} for Vega-Lite export.`,
+        message: `${component} requires a string ${key} for Vega-Lite export.`
       })
     }
   }
   for (const key of OPTIONAL_ACCESSORS[component] || []) {
-    if (props[key] !== undefined && (typeof props[key] !== "string" || props[key].length === 0)) {
+    if (
+      props[key] !== undefined &&
+      (typeof props[key] !== "string" || props[key].length === 0)
+    ) {
       diagnostics.push({
         code: "UNSERIALIZABLE_ACCESSOR",
         severity: "error",
         path: `/props/${key}`,
-        message: `${component} can export ${key} only as a non-empty string field name.`,
+        message: `${component} can export ${key} only as a non-empty string field name.`
       })
     }
   }
@@ -135,7 +144,7 @@ function accessorDiagnostics(component: string, props: AnyProps): PortabilityDia
  */
 export function toVegaLiteResult(
   config: ChartConfig,
-  options: ToVegaLiteOptions = {},
+  options: ToVegaLiteOptions = {}
 ): VegaLiteExportResult {
   const lossReport: PortabilityLoss[] = []
   const provenance = {
@@ -143,7 +152,9 @@ export function toVegaLiteResult(
     direction: "export" as const,
     sourceFormat: "semiotic-chart-config",
     targetFormat: "vega-lite",
-    ...(typeof config.version === "string" ? { specVersion: config.version } : {}),
+    ...(typeof config.version === "string"
+      ? { specVersion: config.version }
+      : {})
   }
   const props: AnyProps = config.props || {}
   const accessorErrors = accessorDiagnostics(config.component, props)
@@ -151,8 +162,12 @@ export function toVegaLiteResult(
     return {
       status: "refused",
       diagnostics: accessorErrors,
-      lossReport: accessorErrors.map(({ code, message, path }) => ({ code, message, path })),
-      provenance,
+      lossReport: accessorErrors.map(({ code, message, path }) => ({
+        code,
+        message,
+        path
+      })),
+      provenance
     }
   }
   const enc: Record<string, VegaLiteEncoding> = {}
@@ -166,7 +181,10 @@ export function toVegaLiteResult(
     case "GroupedBarChart": {
       mark = "bar"
       const horizontal = props.orientation === "horizontal"
-      const cat = withAxisTitle(nominal(props.categoryAccessor), props.categoryLabel)
+      const cat = withAxisTitle(
+        nominal(props.categoryAccessor),
+        props.categoryLabel
+      )
       const val = withAxisTitle(quant(props.valueAccessor), props.valueLabel)
       if (horizontal) {
         enc.y = cat
@@ -182,7 +200,8 @@ export function toVegaLiteResult(
         lossReport.push({
           code: "GROUPED_BAR_APPROXIMATION",
           path: "/props/groupBy",
-          message: 'GroupedBarChart maps groupBy to color; Vega-Lite needs xOffset for an exact grouped layout.',
+          message:
+            "GroupedBarChart maps groupBy to color; Vega-Lite needs xOffset for an exact grouped layout."
         })
       }
       break
@@ -195,7 +214,10 @@ export function toVegaLiteResult(
         }
         if (props.showPoints) mark.point = true
       }
-      enc.x = withAxisTitle({ field: props.xAccessor, type: xType(props) }, props.xLabel)
+      enc.x = withAxisTitle(
+        { field: props.xAccessor, type: xType(props) },
+        props.xLabel
+      )
       enc.y = withAxisTitle(quant(props.yAccessor), props.yLabel)
       if (props.lineBy) enc.color = nominal(props.lineBy)
       else if (props.colorBy) enc.color = nominal(props.colorBy)
@@ -204,15 +226,23 @@ export function toVegaLiteResult(
     case "AreaChart":
     case "StackedAreaChart": {
       mark = props.curve ? { type: "area" } : "area"
-      if (typeof mark === "object" && props.curve && CURVE_TO_INTERPOLATE[props.curve]) {
+      if (
+        typeof mark === "object" &&
+        props.curve &&
+        CURVE_TO_INTERPOLATE[props.curve]
+      ) {
         mark.interpolate = CURVE_TO_INTERPOLATE[props.curve]
       }
       if (typeof mark === "object" && props.areaOpacity !== undefined) {
         mark.opacity = props.areaOpacity
       }
-      enc.x = withAxisTitle({ field: props.xAccessor, type: xType(props) }, props.xLabel)
+      enc.x = withAxisTitle(
+        { field: props.xAccessor, type: xType(props) },
+        props.xLabel
+      )
       enc.y = withAxisTitle(quant(props.yAccessor), props.yLabel)
-      if (component === "StackedAreaChart" && props.areaBy) enc.color = nominal(props.areaBy)
+      if (component === "StackedAreaChart" && props.areaBy)
+        enc.color = nominal(props.areaBy)
       break
     }
     case "Scatterplot":
@@ -223,7 +253,8 @@ export function toVegaLiteResult(
       if (props.colorBy) enc.color = nominal(props.colorBy)
       if (component === "BubbleChart" && props.sizeBy) {
         enc.size = quant(props.sizeBy)
-        if (Array.isArray(props.sizeRange)) enc.size.scale = { range: props.sizeRange }
+        if (Array.isArray(props.sizeRange))
+          enc.size.scale = { range: props.sizeRange }
       }
       break
     }
@@ -236,7 +267,10 @@ export function toVegaLiteResult(
     }
     case "PieChart":
     case "DonutChart": {
-      mark = component === "DonutChart" ? { type: "arc", innerRadius: props.innerRadius ?? 60 } : "arc"
+      mark =
+        component === "DonutChart"
+          ? { type: "arc", innerRadius: props.innerRadius ?? 60 }
+          : "arc"
       if (props.valueAccessor) enc.theta = quant(props.valueAccessor)
       if (props.categoryAccessor) enc.color = nominal(props.categoryAccessor)
       break
@@ -244,7 +278,10 @@ export function toVegaLiteResult(
     case "DotPlot": {
       mark = "tick"
       const horizontal = props.orientation === "horizontal"
-      const cat = withAxisTitle(nominal(props.categoryAccessor), props.categoryLabel)
+      const cat = withAxisTitle(
+        nominal(props.categoryAccessor),
+        props.categoryLabel
+      )
       const val = withAxisTitle(quant(props.valueAccessor), props.valueLabel)
       if (horizontal) {
         enc.y = cat
@@ -269,14 +306,18 @@ export function toVegaLiteResult(
       const message = `Component "${component}" has no supported Vega-Lite single-view equivalent.`
       return {
         status: "refused",
-        diagnostics: [{
-          code: "UNSUPPORTED_COMPONENT",
-          severity: "error",
-          path: "/component",
-          message,
-        }],
-        lossReport: [{ code: "UNSUPPORTED_COMPONENT", path: "/component", message }],
-        provenance,
+        diagnostics: [
+          {
+            code: "UNSUPPORTED_COMPONENT",
+            severity: "error",
+            path: "/component",
+            message
+          }
+        ],
+        lossReport: [
+          { code: "UNSUPPORTED_COMPONENT", path: "/component", message }
+        ],
+        provenance
       }
     }
   }
@@ -300,10 +341,10 @@ export function toVegaLiteResult(
         code,
         severity: "error" as const,
         message,
-        path,
+        path
       })),
       lossReport,
-      provenance,
+      provenance
     }
   }
 
@@ -315,10 +356,10 @@ export function toVegaLiteResult(
       code,
       severity: "warning" as const,
       message,
-      path,
+      path
     })),
     lossReport,
-    provenance,
+    provenance
   }
 }
 
@@ -329,7 +370,7 @@ export function toVegaLiteResult(
  */
 export function toVegaLite(
   config: ChartConfig,
-  options?: ToVegaLiteOptions,
+  options?: ToVegaLiteOptions
 ): VegaLiteSpec | undefined {
   return toVegaLiteResult(config, options).spec
 }
@@ -355,19 +396,22 @@ const ANNOTATION_LAYER_ROLE = "annotation-layer"
  */
 export function attachIDID(
   spec: VegaLiteSpec,
-  meta: { capability?: PortableChartCapability; audience?: PortableAudienceProfile }
+  meta: {
+    capability?: PortableChartCapability
+    audience?: PortableAudienceProfile
+  }
 ): VegaLiteSpec {
   // Descriptor and annotation attachment must compose in either order. Keep
   // an existing IDID block, then overwrite only fields supplied by this call.
   const idid: IDIDVegaLiteMeta = {
     ...readIDID(spec),
-    specVersion: IDID_SPEC_VERSION,
+    specVersion: IDID_SPEC_VERSION
   }
   if (meta.capability !== undefined) idid.capability = meta.capability
   if (meta.audience !== undefined) idid.audience = meta.audience
   return {
     ...spec,
-    usermeta: { ...(spec.usermeta as object | undefined), idid },
+    usermeta: { ...(spec.usermeta as object | undefined), idid }
   }
 }
 
@@ -398,7 +442,7 @@ export function attachIDIDAnnotations(
   const idid: IDIDVegaLiteMeta = {
     ...existing,
     specVersion: IDID_SPEC_VERSION,
-    annotations: [...annotations],
+    annotations: [...annotations]
   }
 
   const courtesyMarks = annotations
@@ -408,20 +452,30 @@ export function attachIDIDAnnotations(
 
   // No representable marks → keep the spec shape, only augment usermeta.
   if (courtesyMarks.length === 0) {
-    return { ...spec, usermeta: { ...(spec.usermeta as object | undefined), idid } }
+    return {
+      ...spec,
+      usermeta: { ...(spec.usermeta as object | undefined), idid }
+    }
   }
 
   // Build a layered spec: existing layers (or the base view) plus courtesy marks.
   const baseLayers = Array.isArray((spec as AnyProps).layer)
     ? (spec as AnyProps).layer
     : [stripTopLevel(spec)]
-  const { mark: _m, encoding: _e, data: _d, transform: _t, usermeta: _u, ...topLevel } = spec as AnyProps
+  const {
+    mark: _m,
+    encoding: _e,
+    data: _d,
+    transform: _t,
+    usermeta: _u,
+    ...topLevel
+  } = spec as AnyProps
   // A layered spec has no top-level `mark`, which VegaLiteSpec types as
   // required — cast through unknown rather than fake a mark.
   return {
     ...topLevel,
     usermeta: { ...(spec.usermeta as object | undefined), idid },
-    layer: [...baseLayers, ...courtesyMarks],
+    layer: [...baseLayers, ...courtesyMarks]
   } as unknown as VegaLiteSpec
 }
 

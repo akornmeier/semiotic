@@ -88,7 +88,9 @@ describe("buildPhysicsSettledEvidence", () => {
     store.spawnNow({ ...circle("awake", 0), vx: 3 })
     store.enqueue({ ...circle("queued", 1), spawnAt: 10 })
 
-    expect(buildPhysicsSettledEvidence(store.snapshot(), { stepsRun: -4 })).toMatchObject({
+    expect(
+      buildPhysicsSettledEvidence(store.snapshot(), { stepsRun: -4 })
+    ).toMatchObject({
       bodyCount: 1,
       sleepingCount: 0,
       settled: false,

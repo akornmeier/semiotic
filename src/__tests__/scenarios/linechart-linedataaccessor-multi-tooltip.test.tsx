@@ -18,7 +18,9 @@ import { LineChart } from "../../components/charts/xy/LineChart"
 import type { HoverData } from "../../components/realtime/types"
 import { setupCanvasMock } from "../../test-utils/canvasMock"
 
-const resizeObserverGlobal = globalThis as typeof globalThis & { ResizeObserver?: typeof ResizeObserver }
+const resizeObserverGlobal = globalThis as typeof globalThis & {
+  ResizeObserver?: typeof ResizeObserver
+}
 if (typeof resizeObserverGlobal.ResizeObserver === "undefined") {
   resizeObserverGlobal.ResizeObserver = class {
     constructor(_callback: ResizeObserverCallback) {}
@@ -28,7 +30,7 @@ if (typeof resizeObserverGlobal.ResizeObserver === "undefined") {
   } as typeof ResizeObserver
 }
 
-describe("LineChart: lineDataAccessor + tooltip=\"multi\"", () => {
+describe('LineChart: lineDataAccessor + tooltip="multi"', () => {
   let restoreCanvasContext: () => void
 
   beforeEach(() => {
@@ -51,8 +53,8 @@ describe("LineChart: lineDataAccessor + tooltip=\"multi\"", () => {
         y: 0,
         points: [
           { x: 0, y: 10 },
-          { x: 10, y: 30 },
-        ],
+          { x: 10, y: 30 }
+        ]
       },
       {
         series: "B",
@@ -60,9 +62,9 @@ describe("LineChart: lineDataAccessor + tooltip=\"multi\"", () => {
         y: 0,
         points: [
           { x: 0, y: 5 },
-          { x: 10, y: 15 },
-        ],
-      },
+          { x: 10, y: 15 }
+        ]
+      }
     ]
 
     const { container } = render(
@@ -82,14 +84,18 @@ describe("LineChart: lineDataAccessor + tooltip=\"multi\"", () => {
           showAxes: false,
           customHoverBehavior: (hover) => {
             lastHover = hover
-          },
+          }
         }}
       />
     )
 
-    await act(async () => { await Promise.resolve() })
+    await act(async () => {
+      await Promise.resolve()
+    })
 
-    const hoverTarget = container.querySelector(".stream-xy-frame > div[role='img']")!
+    const hoverTarget = container.querySelector(
+      ".stream-xy-frame > div[role='img']"
+    )!
     fireEvent.mouseMove(hoverTarget, { clientX: 100, clientY: 50 })
 
     // The callback mutates this value outside TypeScript's synchronous
@@ -100,9 +106,10 @@ describe("LineChart: lineDataAccessor + tooltip=\"multi\"", () => {
     expect((hover.allSeries as unknown[]).length).toBe(2)
 
     const valuesByGroup = Object.fromEntries(
-      (hover.allSeries as Array<{ group: string; value: number }>).map(
-        (s) => [s.group, s.value]
-      )
+      (hover.allSeries as Array<{ group: string; value: number }>).map((s) => [
+        s.group,
+        s.value
+      ])
     )
     expect(valuesByGroup.A).toBeCloseTo(20)
     expect(valuesByGroup.B).toBeCloseTo(10)
@@ -118,7 +125,7 @@ describe("LineChart: lineDataAccessor + tooltip=\"multi\"", () => {
       { series: "A", x: 0, y: 10 },
       { series: "A", x: 10, y: 30 },
       { series: "B", x: 0, y: 5 },
-      { series: "B", x: 10, y: 15 },
+      { series: "B", x: 10, y: 15 }
     ]
 
     const { container } = render(
@@ -130,14 +137,16 @@ describe("LineChart: lineDataAccessor + tooltip=\"multi\"", () => {
         tooltip={{
           mode: "multi",
           content: (d: Record<string, unknown>) => {
-            const all = d.allSeries as Array<{ group: string; value: number }> | undefined
+            const all = d.allSeries as
+              | Array<{ group: string; value: number }>
+              | undefined
             if (!all) return <div data-testid="rows">NO_SERIES</div>
             return (
               <div data-testid="rows">
-                {all.map(s => `${s.group}=${Math.round(s.value)}`).join(" ")}
+                {all.map((s) => `${s.group}=${Math.round(s.value)}`).join(" ")}
               </div>
             )
-          },
+          }
         }}
         xExtent={[0, 10]}
         yExtent={[0, 30]}
@@ -148,12 +157,18 @@ describe("LineChart: lineDataAccessor + tooltip=\"multi\"", () => {
       />
     )
 
-    await act(async () => { await Promise.resolve() })
+    await act(async () => {
+      await Promise.resolve()
+    })
 
-    const hoverTarget = container.querySelector(".stream-xy-frame > div[role='img']")!
+    const hoverTarget = container.querySelector(
+      ".stream-xy-frame > div[role='img']"
+    )!
     fireEvent.mouseMove(hoverTarget, { clientX: 100, clientY: 50 })
 
-    await act(async () => { await Promise.resolve() })
+    await act(async () => {
+      await Promise.resolve()
+    })
 
     const rows = container.querySelector("[data-testid='rows']")
     expect(rows).not.toBeNull()

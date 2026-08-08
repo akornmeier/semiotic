@@ -41,7 +41,10 @@ describe("physicsStageGeography reproduces the existing lane math", () => {
 
     expect(geography.destinations).toHaveLength(categories)
     for (let index = 0; index < categories; index += 1) {
-      expect(geography.destinations[index].centerX).toBeCloseTo(tubes.centerX(index), 6)
+      expect(geography.destinations[index].centerX).toBeCloseTo(
+        tubes.centerX(index),
+        6
+      )
     }
   })
 
@@ -50,7 +53,8 @@ describe("physicsStageGeography reproduces the existing lane math", () => {
     const bins = 21
     const laneWidth = area.plot.width / bins
     // This is the literal expression in galtonBoardOverlay.
-    const overlayCenter = (index: number) => area.plot.x + (index + 0.5) * laneWidth
+    const overlayCenter = (index: number) =>
+      area.plot.x + (index + 0.5) * laneWidth
 
     const geography = physicsStageGeography({
       size: SIZE,
@@ -65,7 +69,10 @@ describe("physicsStageGeography reproduces the existing lane math", () => {
     })
 
     for (let index = 0; index < bins; index += 1) {
-      expect(geography.destinations[index].centerX).toBeCloseTo(overlayCenter(index), 6)
+      expect(geography.destinations[index].centerX).toBeCloseTo(
+        overlayCenter(index),
+        6
+      )
     }
   })
 })
@@ -85,7 +92,10 @@ describe("physicsStageGeography zones", () => {
     // Contiguous: each zone starts where the previous ends.
     expect(apparatus.y).toBeCloseTo(charge.y + charge.height, 6)
     expect(destinations[0].y).toBeCloseTo(apparatus.y + apparatus.height, 6)
-    expect(projection.y).toBeCloseTo(destinations[0].y + destinations[0].height, 6)
+    expect(projection.y).toBeCloseTo(
+      destinations[0].y + destinations[0].height,
+      6
+    )
     // And they exactly fill the box.
     expect(projection.y + projection.height).toBeCloseTo(SIZE[1], 6)
   })
@@ -93,7 +103,10 @@ describe("physicsStageGeography zones", () => {
   it("supports a horizontal process flow", () => {
     const geography = physicsStageGeography({
       size: SIZE,
-      destinations: [{ id: "shipped", label: "Shipped" }, { id: "dropped", label: "Dropped" }],
+      destinations: [
+        { id: "shipped", label: "Shipped" },
+        { id: "dropped", label: "Dropped" }
+      ],
       flow: "right",
       padding: 0
     })
@@ -110,19 +123,35 @@ describe("physicsStageGeography zones", () => {
   })
 
   it("leaves gutters between channels when channelRatio < 1 (tubes, not bins)", () => {
-    const bins = physicsStageGeography({ size: SIZE, destinations: 4, padding: 0, channelRatio: 1 })
-    const tubes = physicsStageGeography({ size: SIZE, destinations: 4, padding: 0, channelRatio: 0.7 })
+    const bins = physicsStageGeography({
+      size: SIZE,
+      destinations: 4,
+      padding: 0,
+      channelRatio: 1
+    })
+    const tubes = physicsStageGeography({
+      size: SIZE,
+      destinations: 4,
+      padding: 0,
+      channelRatio: 0.7
+    })
 
     // Bins touch; tubes do not. Centers are unchanged either way.
     expect(bins.destinations[0].width).toBeCloseTo(SIZE[0] / 4, 6)
     expect(tubes.destinations[0].width).toBeCloseTo((SIZE[0] / 4) * 0.7, 6)
-    expect(tubes.destinations[2].centerX).toBeCloseTo(bins.destinations[2].centerX, 6)
+    expect(tubes.destinations[2].centerX).toBeCloseTo(
+      bins.destinations[2].centerX,
+      6
+    )
   })
 
   it("looks destinations up by id and names them", () => {
     const geography = physicsStageGeography({
       size: SIZE,
-      destinations: [{ id: "on-time", label: "On time" }, { id: "late", label: "Late" }]
+      destinations: [
+        { id: "on-time", label: "On time" },
+        { id: "late", label: "Late" }
+      ]
     })
     expect(physicsDestination(geography, "late")?.label).toBe("Late")
     expect(physicsDestination(geography, "nope")).toBeUndefined()
@@ -138,7 +167,11 @@ describe("physicsStageGeography zones", () => {
 
 describe("physicsChargePoint", () => {
   it("spreads a burst across the charge zone instead of co-locating it", () => {
-    const geography = physicsStageGeography({ size: SIZE, destinations: 5, padding: 0 })
+    const geography = physicsStageGeography({
+      size: SIZE,
+      destinations: 5,
+      padding: 0
+    })
     const points = Array.from({ length: 4 }, (_, index) =>
       physicsChargePoint(geography, index, 4)
     )
@@ -147,23 +180,37 @@ describe("physicsChargePoint", () => {
     // All inside the charge zone.
     for (const point of points) {
       expect(point.x).toBeGreaterThanOrEqual(geography.charge.x)
-      expect(point.x).toBeLessThanOrEqual(geography.charge.x + geography.charge.width)
+      expect(point.x).toBeLessThanOrEqual(
+        geography.charge.x + geography.charge.width
+      )
       expect(point.y).toBeGreaterThanOrEqual(geography.charge.y)
-      expect(point.y).toBeLessThanOrEqual(geography.charge.y + geography.charge.height)
+      expect(point.y).toBeLessThanOrEqual(
+        geography.charge.y + geography.charge.height
+      )
     }
   })
 
   it("wraps rather than escaping the zone when index exceeds count", () => {
-    const geography = physicsStageGeography({ size: SIZE, destinations: 3, padding: 0 })
+    const geography = physicsStageGeography({
+      size: SIZE,
+      destinations: 3,
+      padding: 0
+    })
     const wrapped = physicsChargePoint(geography, 7, 3)
     expect(wrapped.x).toBeGreaterThanOrEqual(geography.charge.x)
-    expect(wrapped.x).toBeLessThanOrEqual(geography.charge.x + geography.charge.width)
+    expect(wrapped.x).toBeLessThanOrEqual(
+      geography.charge.x + geography.charge.width
+    )
   })
 })
 
 describe("physicsStageColliders", () => {
   it("emits a floor plus one divider per interior boundary", () => {
-    const geography = physicsStageGeography({ size: SIZE, destinations: 5, padding: 0 })
+    const geography = physicsStageGeography({
+      size: SIZE,
+      destinations: 5,
+      padding: 0
+    })
     const colliders = physicsStageColliders(geography, { walls: false })
 
     expect(colliders.filter((c) => c.id.endsWith("-floor"))).toHaveLength(1)
@@ -172,9 +219,13 @@ describe("physicsStageColliders", () => {
   })
 
   it("places dividers between adjacent destination centers", () => {
-    const geography = physicsStageGeography({ size: SIZE, destinations: 4, padding: 0 })
-    const dividers = physicsStageColliders(geography, { walls: false }).filter((c) =>
-      c.id.includes("-divider-")
+    const geography = physicsStageGeography({
+      size: SIZE,
+      destinations: 4,
+      padding: 0
+    })
+    const dividers = physicsStageColliders(geography, { walls: false }).filter(
+      (c) => c.id.includes("-divider-")
     )
 
     for (let index = 0; index < dividers.length; index += 1) {
@@ -187,7 +238,11 @@ describe("physicsStageColliders", () => {
   })
 
   it("adds outer walls by default and omits them on request", () => {
-    const geography = physicsStageGeography({ size: SIZE, destinations: 2, padding: 0 })
+    const geography = physicsStageGeography({
+      size: SIZE,
+      destinations: 2,
+      padding: 0
+    })
     expect(
       physicsStageColliders(geography).some((c) => c.id.endsWith("-wall-left"))
     ).toBe(true)
@@ -205,8 +260,8 @@ describe("physicsStageColliders", () => {
       flow: "right",
       padding: 0
     })
-    const dividers = physicsStageColliders(geography, { walls: false }).filter((c) =>
-      c.id.includes("-divider-")
+    const dividers = physicsStageColliders(geography, { walls: false }).filter(
+      (c) => c.id.includes("-divider-")
     )
     expect(dividers).toHaveLength(2)
     for (const divider of dividers) {
@@ -220,7 +275,10 @@ describe("describePhysicsStageGeography", () => {
   it("states the reading protocol in one sentence", () => {
     const geography = physicsStageGeography({
       size: SIZE,
-      destinations: [{ id: "on-time", label: "On time" }, { id: "late", label: "Late" }]
+      destinations: [
+        { id: "on-time", label: "On time" },
+        { id: "late", label: "Late" }
+      ]
     })
     const sentence = describePhysicsStageGeography(geography, {
       charge: "Events",

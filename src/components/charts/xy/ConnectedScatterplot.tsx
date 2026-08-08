@@ -3,7 +3,13 @@ import type { Datum } from "../shared/datumTypes"
 import * as React from "react"
 import { useMemo, forwardRef, useRef } from "react"
 import StreamXYFrame from "../../stream/StreamXYFrame"
-import type { StreamXYFrameProps, StreamXYFrameHandle, SceneNode, StreamScales, StreamLayout } from "../../stream/types"
+import type {
+  StreamXYFrameProps,
+  StreamXYFrameHandle,
+  SceneNode,
+  StreamScales,
+  StreamLayout
+} from "../../stream/types"
 import type { RealtimeFrameHandle } from "../../realtime/types"
 import type { BaseChartProps, AxisConfig, ChartAccessor } from "../shared/types"
 import { type TooltipProp } from "../../Tooltip/Tooltip"
@@ -17,18 +23,29 @@ import { DEFAULT_SELECTION_OPACITY } from "../shared/selectionUtils"
 import { interpolateViridis } from "../shared/colorPalettes"
 import { useChartSetup } from "../shared/useChartSetup"
 import { resolveXYAxisChrome } from "../../legendLayout"
-import { buildBaseMetadataProps, buildCustomBehaviorProps, buildTooltipProps } from "../shared/streamPropsHelpers"
+import {
+  buildBaseMetadataProps,
+  buildCustomBehaviorProps,
+  buildTooltipProps
+} from "../shared/streamPropsHelpers"
 import { useFrameImperativeHandle } from "../shared/useFrameImperativeHandle"
 import { useXYPointStyle } from "../shared/useXYPointStyle"
 import { makeXYRuleContext, type StyleRule } from "../shared/styleRules"
-import { buildRegressionAnnotation, type RegressionProp } from "../shared/regressionUtils"
+import {
+  buildRegressionAnnotation,
+  type RegressionProp
+} from "../shared/regressionUtils"
 import { useSeriesFeatures } from "../shared/useSeriesFeatures"
-import type { ForecastConfig, AnomalyConfig } from "../shared/statisticalOverlays"
+import type {
+  ForecastConfig,
+  AnomalyConfig
+} from "../shared/statisticalOverlays"
 
 /**
  * ConnectedScatterplot component props
  */
-export interface ConnectedScatterplotProps<TDatum extends Datum = Datum> extends BaseChartProps, AxisConfig {
+export interface ConnectedScatterplotProps<TDatum extends Datum = Datum>
+  extends BaseChartProps, AxisConfig {
   /** Array of data points. Each point needs x and y properties. Omit when using push API. */
   data?: TDatum[]
   /** Field name or function to access x values @default "x" */
@@ -133,7 +150,12 @@ function viridisColor(i: number, n: number): string {
  * />
  * ```
  */
-export const ConnectedScatterplot = forwardRef(function ConnectedScatterplot<TDatum extends Datum = Datum>(props: ConnectedScatterplotProps<TDatum>, ref: React.Ref<RealtimeFrameHandle>) {
+export const ConnectedScatterplot = forwardRef(function ConnectedScatterplot<
+  TDatum extends Datum = Datum
+>(
+  props: ConnectedScatterplotProps<TDatum>,
+  ref: React.Ref<RealtimeFrameHandle>
+) {
   const frameRef = useRef<StreamXYFrameHandle>(null)
 
   useFrameImperativeHandle(ref, { variant: "xy", frameRef })
@@ -146,10 +168,10 @@ export const ConnectedScatterplot = forwardRef(function ConnectedScatterplot<TDa
     title: props.title,
     xLabel: props.xLabel,
     yLabel: props.yLabel,
-      mobileInteraction: props.mobileInteraction,
+    mobileInteraction: props.mobileInteraction,
     mobileSemantics: props.mobileSemantics,
-    responsiveRules: props.responsiveRules,
-})
+    responsiveRules: props.responsiveRules
+  })
 
   const {
     data,
@@ -184,22 +206,36 @@ export const ConnectedScatterplot = forwardRef(function ConnectedScatterplot<TDa
     legendInteraction,
     stroke,
     strokeWidth,
-    opacity,
+    opacity
   } = props
 
-  const { width, height, enableHover, showGrid, title, description, summary, accessibleTable, xLabel, yLabel } = resolved
+  const {
+    width,
+    height,
+    enableHover,
+    showGrid,
+    title,
+    description,
+    summary,
+    accessibleTable,
+    xLabel,
+    yLabel
+  } = resolved
 
   // Sort by orderAccessor if provided, and build a WeakMap of ordering
   // metadata so pointStyle can read the index directly without mutating user data.
   const { safeData, orderMap } = useMemo(() => {
     const rawData = (data || []) as Datum[]
-    const xAcc = typeof xAccessor === "function" ? xAccessor : (d: Datum) => d[xAccessor]
-    const yAcc = typeof yAccessor === "function" ? yAccessor : (d: Datum) => d[yAccessor]
+    const xAcc =
+      typeof xAccessor === "function" ? xAccessor : (d: Datum) => d[xAccessor]
+    const yAcc =
+      typeof yAccessor === "function" ? yAccessor : (d: Datum) => d[yAccessor]
     let sorted = rawData
     if (orderAccessor && rawData.length > 0) {
-      const getOrder = typeof orderAccessor === "function"
-        ? orderAccessor as (d: Datum) => number | Date
-        : (d: Datum) => d[orderAccessor]
+      const getOrder =
+        typeof orderAccessor === "function"
+          ? (orderAccessor as (d: Datum) => number | Date)
+          : (d: Datum) => d[orderAccessor]
       sorted = [...rawData].sort((a, b) => {
         const va = getOrder(a)
         const vb = getOrder(b)
@@ -212,12 +248,14 @@ export const ConnectedScatterplot = forwardRef(function ConnectedScatterplot<TDa
     const map = new WeakMap<Datum, { idx: number; total: number }>()
     let total = 0
     for (const d of sorted) {
-      const x = xAcc(d); const y = yAcc(d)
+      const x = xAcc(d)
+      const y = yAcc(d)
       if (x != null && y != null && isFinite(x) && isFinite(y)) total++
     }
     let idx = 0
     for (const d of sorted) {
-      const x = xAcc(d); const y = yAcc(d)
+      const x = xAcc(d)
+      const y = yAcc(d)
       if (x != null && y != null && isFinite(x) && isFinite(y)) {
         map.set(d, { idx: idx++, total })
       }
@@ -256,7 +294,7 @@ export const ConnectedScatterplot = forwardRef(function ConnectedScatterplot<TDa
     width,
     height,
     hasTitle: !!title,
-    axisChrome: resolveXYAxisChrome({ showAxes: resolved.showAxes, xLabel }),
+    axisChrome: resolveXYAxisChrome({ showAxes: resolved.showAxes, xLabel })
   })
 
   // ── Canvas pre-renderer for connecting lines (drawn under points) ─────
@@ -265,11 +303,21 @@ export const ConnectedScatterplot = forwardRef(function ConnectedScatterplot<TDa
   // single source of truth for visible data (respects windowing, eviction,
   // etc.). Computes viridis colors on the fly from scene node order.
 
-  const dimOpacity = setup.resolvedSelection?.unselectedOpacity ?? DEFAULT_SELECTION_OPACITY
+  const dimOpacity =
+    setup.resolvedSelection?.unselectedOpacity ?? DEFAULT_SELECTION_OPACITY
 
   const connectingLineRenderer = useMemo(() => {
     return (ctx: CanvasRenderingContext2D, nodes: SceneNode[]) => {
-      const pts = nodes.filter((n): n is SceneNode & { type: "point"; x: number; y: number; datum?: Datum } => n.type === "point")
+      const pts = nodes.filter(
+        (
+          n
+        ): n is SceneNode & {
+          type: "point"
+          x: number
+          y: number
+          datum?: Datum
+        } => n.type === "point"
+      )
       if (pts.length < 2) return
 
       const selActive = setup.effectiveSelectionHook?.isActive
@@ -284,10 +332,16 @@ export const ConnectedScatterplot = forwardRef(function ConnectedScatterplot<TDa
         const p1 = pts[i + 1]
         const color = viridisColor(i, count)
 
-        const segmentSelected = selActive && selPredicate
-          ? selPredicate((p0.datum ?? p0) as Datum) || selPredicate((p1.datum ?? p1) as Datum)
-          : true
-        const segmentOpacity = selActive ? (segmentSelected ? 1 : dimOpacity) : 1
+        const segmentSelected =
+          selActive && selPredicate
+            ? selPredicate((p0.datum ?? p0) as Datum) ||
+              selPredicate((p1.datum ?? p1) as Datum)
+            : true
+        const segmentOpacity = selActive
+          ? segmentSelected
+            ? 1
+            : dimOpacity
+          : 1
 
         if (halo) {
           ctx.beginPath()
@@ -320,8 +374,22 @@ export const ConnectedScatterplot = forwardRef(function ConnectedScatterplot<TDa
   // ── SVG pre-renderer for SSR (same logic as canvas, produces SVG elements) ──
   // Reads point node style.opacity to respect selection dimming in SSR output.
   const connectingLineSVGRenderer = useMemo(() => {
-    return (nodes: SceneNode[], _scales: StreamScales, _layout: StreamLayout): React.ReactNode => {
-      const pts = nodes.filter((n): n is SceneNode & { type: "point"; x: number; y: number; style?: { opacity?: number }; datum?: Datum } => n.type === "point")
+    return (
+      nodes: SceneNode[],
+      _scales: StreamScales,
+      _layout: StreamLayout
+    ): React.ReactNode => {
+      const pts = nodes.filter(
+        (
+          n
+        ): n is SceneNode & {
+          type: "point"
+          x: number
+          y: number
+          style?: { opacity?: number }
+          datum?: Datum
+        } => n.type === "point"
+      )
       if (pts.length < 2) return null
       const count = pts.length
       const halo = count < 100
@@ -336,13 +404,31 @@ export const ConnectedScatterplot = forwardRef(function ConnectedScatterplot<TDa
         const segmentOpacity = Math.min(o0, o1)
         if (halo) {
           elements.push(
-            <line key={`halo-${i}`} x1={p0.x} y1={p0.y} x2={p1.x} y2={p1.y}
-              stroke="white" strokeWidth={pointRadius + 2} strokeLinecap="round" opacity={0.5 * segmentOpacity} />
+            <line
+              key={`halo-${i}`}
+              x1={p0.x}
+              y1={p0.y}
+              x2={p1.x}
+              y2={p1.y}
+              stroke="white"
+              strokeWidth={pointRadius + 2}
+              strokeLinecap="round"
+              opacity={0.5 * segmentOpacity}
+            />
           )
         }
         elements.push(
-          <line key={`seg-${i}`} x1={p0.x} y1={p0.y} x2={p1.x} y2={p1.y}
-            stroke={color} strokeWidth={pointRadius} strokeLinecap="round" opacity={segmentOpacity} />
+          <line
+            key={`seg-${i}`}
+            x1={p0.x}
+            y1={p0.y}
+            x2={p1.x}
+            y2={p1.y}
+            stroke={color}
+            strokeWidth={pointRadius}
+            strokeLinecap="round"
+            opacity={segmentOpacity}
+          />
         )
       }
       return <>{elements}</>
@@ -360,64 +446,103 @@ export const ConnectedScatterplot = forwardRef(function ConnectedScatterplot<TDa
   // viridis-by-order fill is supplied via `baseStyleExtras`, which
   // bypasses `useXYPointStyle`'s standard color resolution (same
   // bypass `useOrdinalPieceStyle` uses for LikertChart).
-  const pointStyleExtras = useMemo(() => (d: Datum) => {
-    const order = orderMap.get(d)
-    const i = order?.idx ?? 0
-    const n = order?.total ?? 1
-    return {
-      fill: n > 0 ? viridisColor(i, n) : "#6366f1",
-      stroke: "white",
-      strokeWidth: 1,
-      r: pointRadius,
-      fillOpacity: 1,
-    }
-  }, [pointRadius, orderMap])
+  const pointStyleExtras = useMemo(
+    () => (d: Datum) => {
+      const order = orderMap.get(d)
+      const i = order?.idx ?? 0
+      const n = order?.total ?? 1
+      return {
+        fill: n > 0 ? viridisColor(i, n) : "#6366f1",
+        stroke: "white",
+        strokeWidth: 1,
+        r: pointRadius,
+        fillOpacity: 1
+      }
+    },
+    [pointRadius, orderMap]
+  )
 
   const ruleContext = useMemo(
-    () => makeXYRuleContext(
-      xAccessor as string | ((d: Datum) => unknown),
-      yAccessor as string | ((d: Datum) => unknown),
-    ),
-    [xAccessor, yAccessor],
+    () =>
+      makeXYRuleContext(
+        xAccessor as string | ((d: Datum) => unknown),
+        yAccessor as string | ((d: Datum) => unknown)
+      ),
+    [xAccessor, yAccessor]
   )
 
   const pointStyle = useXYPointStyle({
     colorScale: undefined,
     baseStyleExtras: pointStyleExtras,
-    stroke, strokeWidth, opacity,
-    styleRules, ruleContext,
+    stroke,
+    strokeWidth,
+    opacity,
+    styleRules,
+    ruleContext,
     effectiveSelectionHook: setup.effectiveSelectionHook,
-    resolvedSelection: setup.resolvedSelection,
+    resolvedSelection: setup.resolvedSelection
   })
 
   // ── Tooltip ───────────────────────────────────────────────────────────
 
-  const resolvedOrderLabel = orderLabel || (typeof orderAccessor === "string" ? orderAccessor : "Order")
+  const resolvedOrderLabel =
+    orderLabel || (typeof orderAccessor === "string" ? orderAccessor : "Order")
 
-  const defaultTooltipContent = useMemo(() => buildDefaultTooltip([
-    { label: xLabel || accessorName(xAccessor), accessor: xAccessor, role: "x", format: xFormat },
-    { label: yLabel || accessorName(yAccessor), accessor: yAccessor, role: "y", format: yFormat },
-    ...(orderAccessor ? [{ label: resolvedOrderLabel, accessor: orderAccessor, role: "group" as const }] : []),
-  ]), [xAccessor, yAccessor, xLabel, yLabel, orderAccessor, resolvedOrderLabel, xFormat, yFormat])
+  const defaultTooltipContent = useMemo(
+    () =>
+      buildDefaultTooltip([
+        {
+          label: xLabel || accessorName(xAccessor),
+          accessor: xAccessor,
+          role: "x",
+          format: xFormat
+        },
+        {
+          label: yLabel || accessorName(yAccessor),
+          accessor: yAccessor,
+          role: "y",
+          format: yFormat
+        },
+        ...(orderAccessor
+          ? [
+              {
+                label: resolvedOrderLabel,
+                accessor: orderAccessor,
+                role: "group" as const
+              }
+            ]
+          : [])
+      ]),
+    [
+      xAccessor,
+      yAccessor,
+      xLabel,
+      yLabel,
+      orderAccessor,
+      resolvedOrderLabel,
+      xFormat,
+      yFormat
+    ]
+  )
 
   // ── Validate ──────────────────────────────────────────────────────────
 
   const error = validateArrayData({
     componentName: "ConnectedScatterplot",
     data,
-    accessors: { xAccessor, yAccessor },
+    accessors: { xAccessor, yAccessor }
   })
 
   // ── Statistical features (forecast + anomaly overlays) ────────────────
   // Shared hook with LineChart/AreaChart/Scatterplot.
-  const {
-    effectiveData: featureEffectiveData,
-    statisticalAnnotations,
-  } = useSeriesFeatures({
-    data: safeData as Datum[],
-    xAccessor, yAccessor,
-    forecast, anomaly,
-  })
+  const { effectiveData: featureEffectiveData, statisticalAnnotations } =
+    useSeriesFeatures({
+      data: safeData as Datum[],
+      xAccessor,
+      yAccessor,
+      forecast,
+      anomaly
+    })
 
   // Loading / empty state — returned only after every hook above has run, so
   // the hook count is identical whether or not data is present. Mounting empty
@@ -434,7 +559,7 @@ export const ConnectedScatterplot = forwardRef(function ConnectedScatterplot<TDa
       ? [
           ...(trendAnn ? [trendAnn] : []),
           ...userAnns,
-          ...statisticalAnnotations,
+          ...statisticalAnnotations
         ]
       : annotations
 
@@ -459,29 +584,63 @@ export const ConnectedScatterplot = forwardRef(function ConnectedScatterplot<TDa
     yFormat,
     enableHover,
     showGrid,
-    ...buildBaseMetadataProps({ title, description, summary, accessibleTable, className, animate: props.animate, maxDevicePixelRatio: props.maxDevicePixelRatio, axisExtent: props.axisExtent, autoPlaceAnnotations: props.autoPlaceAnnotations }),
+    ...buildBaseMetadataProps({
+      title,
+      description,
+      summary,
+      accessibleTable,
+      className,
+      animate: props.animate,
+      maxDevicePixelRatio: props.maxDevicePixelRatio,
+      axisExtent: props.axisExtent,
+      autoPlaceAnnotations: props.autoPlaceAnnotations
+    }),
     ...buildTooltipProps({ tooltip, defaultTooltipContent }),
     ...buildCustomBehaviorProps({
-      linkedHover, selection, onObservation, onClick, hoverHighlight,
+      linkedHover,
+      selection,
+      onObservation,
+      onClick,
+      hoverHighlight,
       mobileInteraction: setup.mobileInteraction,
       customHoverBehavior: setup.customHoverBehavior,
-      customClickBehavior: setup.customClickBehavior,
+      customClickBehavior: setup.customClickBehavior
     }),
     ...(pointIdAccessor && { pointIdAccessor }),
     canvasPreRenderers,
     svgPreRenderers,
-    ...(resolvedAnnotations && resolvedAnnotations.length > 0 && { annotations: resolvedAnnotations }),
+    ...(resolvedAnnotations &&
+      resolvedAnnotations.length > 0 && { annotations: resolvedAnnotations }),
     ...(xExtent && { xExtent }),
     ...(yExtent && { yExtent }),
     ...setup.crosshairProps,
     ...frameProps
   }
 
-  if (error) return <ChartError componentName="ConnectedScatterplot" message={error} width={width} height={height} />
+  if (error)
+    return (
+      <ChartError
+        componentName="ConnectedScatterplot"
+        message={error}
+        width={width}
+        height={height}
+      />
+    )
 
-  return <SafeRender componentName="ConnectedScatterplot" width={width} height={height}><StreamXYFrame ref={frameRef} {...streamProps} /></SafeRender>
+  return (
+    <SafeRender
+      componentName="ConnectedScatterplot"
+      width={width}
+      height={height}
+    >
+      <StreamXYFrame ref={frameRef} {...streamProps} />
+    </SafeRender>
+  )
 }) as unknown as {
-  <TDatum extends Datum = Datum>(props: ConnectedScatterplotProps<TDatum> & React.RefAttributes<RealtimeFrameHandle>): React.ReactElement | null
+  <TDatum extends Datum = Datum>(
+    props: ConnectedScatterplotProps<TDatum> &
+      React.RefAttributes<RealtimeFrameHandle>
+  ): React.ReactElement | null
   displayName?: string
 }
 ConnectedScatterplot.displayName = "ConnectedScatterplot"

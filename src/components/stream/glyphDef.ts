@@ -76,7 +76,7 @@ export function glyphPlacement(def: GlyphDef, size: number): GlyphPlacement {
     height,
     scale,
     offsetX: -anchorX * width,
-    offsetY: -anchorY * height,
+    offsetY: -anchorY * height
   }
 }
 
@@ -88,7 +88,7 @@ export function glyphExtent(def: GlyphDef, size: number): number {
     [placement.offsetX, placement.offsetY],
     [placement.offsetX + placement.width, placement.offsetY],
     [placement.offsetX, placement.offsetY + placement.height],
-    [placement.offsetX + placement.width, placement.offsetY + placement.height],
+    [placement.offsetX + placement.width, placement.offsetY + placement.height]
   ]
   let max = 0
   for (const [cx, cy] of corners) {
@@ -149,10 +149,15 @@ export function glyphFractionClipRect(
       x: 0,
       y: vbHeight * (1 - to),
       width: vbWidth,
-      height: vbHeight * (to - from),
+      height: vbHeight * (to - from)
     }
   }
-  return { x: vbWidth * from, y: 0, width: vbWidth * (to - from), height: vbHeight }
+  return {
+    x: vbWidth * from,
+    y: 0,
+    width: vbWidth * (to - from),
+    height: vbHeight
+  }
 }
 
 /** Hit/focus geometry of a glyph node: the drawn bounds' center offset from
@@ -161,7 +166,13 @@ export function glyphFractionClipRect(
 export function glyphHitGeometry(
   def: GlyphDef,
   size: number
-): { centerDx: number; centerDy: number; halfWidth: number; halfHeight: number; radius: number } {
+): {
+  centerDx: number
+  centerDy: number
+  halfWidth: number
+  halfHeight: number
+  radius: number
+} {
   const placement = glyphPlacement(def, size)
   return {
     centerDx: placement.offsetX + placement.width / 2,
@@ -171,7 +182,7 @@ export function glyphHitGeometry(
     // Circumscribed circle (half the diagonal) so the whole drawn box — corners
     // included — is grabbable; the inscribed `max(w,h)/2` would drop the corners
     // of non-square or rotated glyphs.
-    radius: Math.hypot(placement.width, placement.height) / 2,
+    radius: Math.hypot(placement.width, placement.height) / 2
   }
 }
 

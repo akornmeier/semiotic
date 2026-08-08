@@ -12,7 +12,8 @@ export function resolveHoverXPosition(
 }
 
 export function observationDatum(interactionDatum: Datum): Datum {
-  let datum = interactionDatum.data || interactionDatum.datum || interactionDatum
+  let datum =
+    interactionDatum.data || interactionDatum.datum || interactionDatum
   if (Array.isArray(datum)) datum = datum[0]
   if (
     interactionDatum.xValue != null &&
@@ -26,9 +27,7 @@ export function observationDatum(interactionDatum: Datum): Datum {
   return datum || {}
 }
 
-export function hasOwnEnumerableKey(
-  value: object | undefined | null
-): boolean {
+export function hasOwnEnumerableKey(value: object | undefined | null): boolean {
   if (!value) return false
   for (const key in value) {
     if (Object.prototype.hasOwnProperty.call(value, key)) return true

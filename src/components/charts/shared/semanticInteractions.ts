@@ -21,7 +21,9 @@ export type SemanticClickBehavior<T = Datum> = (
   context?: SemanticInteractionContext
 ) => void
 
-export function observationInputType(pointerType?: string): "pointer" | "touch" {
+export function observationInputType(
+  pointerType?: string
+): "pointer" | "touch" {
   return pointerType === "touch" ? "touch" : "pointer"
 }
 
@@ -34,10 +36,13 @@ export function isInteractiveKeyboardTarget(
   event: Pick<ReactKeyboardEvent, "target" | "currentTarget">
 ): boolean {
   const target = event.target
-  if (!(target instanceof Element) || target === event.currentTarget) return false
-  return target.closest(
-    "button, a[href], input, select, textarea, summary, [contenteditable='true'], [role='button'], [role='link'], [role='checkbox'], [role='radio'], [role='switch']"
-  ) != null
+  if (!(target instanceof Element) || target === event.currentTarget)
+    return false
+  return (
+    target.closest(
+      "button, a[href], input, select, textarea, summary, [contenteditable='true'], [role='button'], [role='link'], [role='checkbox'], [role='radio'], [role='switch']"
+    ) != null
+  )
 }
 
 /**
@@ -74,8 +79,7 @@ export function emitHoverObservations(options: {
     onObservation({
       type: "focus",
       datum,
-      inputType:
-        context.inputType === "touch" ? "pointer" : context.inputType,
+      inputType: context.inputType === "touch" ? "pointer" : context.inputType,
       timestamp,
       chartType,
       chartId

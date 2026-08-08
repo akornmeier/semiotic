@@ -33,7 +33,9 @@ type StyleArgument = Datum | string | number | boolean | Date | null | undefined
 type StyleFn<TArgs extends StyleArgument[]> = (...args: TArgs) => Datum
 
 /** Returns true when at least one override key has a non-undefined value. */
-export function hasPrimitiveOverrides(overrides: PrimitiveStyleOverrides): boolean {
+export function hasPrimitiveOverrides(
+  overrides: PrimitiveStyleOverrides
+): boolean {
   return (
     overrides.stroke !== undefined ||
     overrides.strokeWidth !== undefined ||
@@ -61,7 +63,8 @@ export function mergeShapeStyle<TArgs extends StyleArgument[] = []>(
   // Build the patch object once; closed-over by the returned function.
   const patch: PrimitiveStyleOverrides = {}
   if (overrides.stroke !== undefined) patch.stroke = overrides.stroke
-  if (overrides.strokeWidth !== undefined) patch.strokeWidth = overrides.strokeWidth
+  if (overrides.strokeWidth !== undefined)
+    patch.strokeWidth = overrides.strokeWidth
   if (overrides.opacity !== undefined) patch.opacity = overrides.opacity
 
   if (!styleFn) {

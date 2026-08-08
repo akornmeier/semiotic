@@ -12,7 +12,7 @@ export interface ScatterplotMatrixHoverInfo {
 }
 
 export function isTwoDimensionalBrushSelection(
-  selection: D3BrushEvent<Datum>["selection"],
+  selection: D3BrushEvent<Datum>["selection"]
 ): selection is [[number, number], [number, number]] {
   return !!selection && Array.isArray(selection[0])
 }

@@ -103,7 +103,8 @@ export interface CapacityQueueControllerOptions {
    * body id. Multiple matching bodies with the same key consume one visit.
    */
   jobKey?:
-    string | ((body: PhysicsBodyState) => string | number | null | undefined)
+    | string
+    | ((body: PhysicsBodyState) => string | number | null | undefined)
   /** Impulse applied when a body finishes processing (default forward release). */
   releaseImpulse?: StreamPhysicsRegionVector
   onProcessed?: (

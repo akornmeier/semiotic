@@ -7,7 +7,11 @@ import type { Datum } from "../charts/shared/datumTypes"
 import { resolveCSSColor } from "../stream/renderers/resolveCSSColor"
 
 type Point = [number, number]
-type RoughSceneNode = Datum & { type?: string; style?: Style; datum?: SceneDatum }
+type RoughSceneNode = Datum & {
+  type?: string
+  style?: Style
+  datum?: SceneDatum
+}
 
 export interface RoughRenderModeOptions {
   /** Base seed. Each scene identity derives a stable non-zero Rough.js seed. @default 1 */
@@ -18,7 +22,14 @@ export interface RoughRenderModeOptions {
   curveFitting?: number
   curveTightness?: number
   curveStepCount?: number
-  fillStyle?: "hachure" | "solid" | "zigzag" | "cross-hatch" | "dots" | "dashed" | "zigzag-line"
+  fillStyle?:
+    | "hachure"
+    | "solid"
+    | "zigzag"
+    | "cross-hatch"
+    | "dots"
+    | "dashed"
+    | "zigzag-line"
   fillWeight?: number
   hachureAngle?: number
   hachureGap?: number
@@ -48,7 +59,16 @@ type Geometry =
   | { kind: "linearPath"; points: Point[] }
   | { kind: "polygon"; points: Point[] }
   | { kind: "path"; d: string; transform?: Transform }
-  | { kind: "arc"; x: number; y: number; width: number; height: number; start: number; stop: number; closed: boolean }
+  | {
+      kind: "arc"
+      x: number
+      y: number
+      width: number
+      height: number
+      start: number
+      stop: number
+      closed: boolean
+    }
 
 type Transform = { x: number; y: number; rotation?: number }
 
@@ -69,24 +89,53 @@ function points(value: unknown): Point[] | null {
   if (!Array.isArray(value)) return null
   const result: Point[] = []
   for (const point of value) {
-    if (!Array.isArray(point) || !finite(point[0]) || !finite(point[1])) return null
+    if (!Array.isArray(point) || !finite(point[0]) || !finite(point[1]))
+      return null
     result.push([point[0], point[1]])
   }
   return result
 }
 
 function geometryFor(node: RoughSceneNode): Geometry | null {
-  if (node.style?.icon || node.fillGradient || node.strokeGradient || node.colorThresholds || node.clipRect) {
+  if (
+    node.style?.icon ||
+    node.fillGradient ||
+    node.strokeGradient ||
+    node.colorThresholds ||
+    node.clipRect
+  ) {
     return null
   }
 
-  if (node.type === "rect" && finite(node.x) && finite(node.y) && finite(node.w) && finite(node.h)) {
-    return { kind: "rectangle", x: node.x, y: node.y, width: node.w, height: node.h }
+  if (
+    node.type === "rect" &&
+    finite(node.x) &&
+    finite(node.y) &&
+    finite(node.w) &&
+    finite(node.h)
+  ) {
+    return {
+      kind: "rectangle",
+      x: node.x,
+      y: node.y,
+      width: node.w,
+      height: node.h
+    }
   }
-  if (node.type === "point" && finite(node.x) && finite(node.y) && finite(node.r)) {
+  if (
+    node.type === "point" &&
+    finite(node.x) &&
+    finite(node.y) &&
+    finite(node.r)
+  ) {
     return { kind: "circle", x: node.x, y: node.y, diameter: node.r * 2 }
   }
-  if (node.type === "circle" && finite(node.cx) && finite(node.cy) && finite(node.r)) {
+  if (
+    node.type === "circle" &&
+    finite(node.cx) &&
+    finite(node.cy) &&
+    finite(node.r)
+  ) {
     return { kind: "circle", x: node.cx, y: node.cy, diameter: node.r * 2 }
   }
   if (node.type === "line") {
@@ -94,41 +143,99 @@ function geometryFor(node: RoughSceneNode): Geometry | null {
     if (path && path.length >= 2 && !node._decayOpacities) {
       return { kind: "linearPath", points: path }
     }
-    if (finite(node.x1) && finite(node.y1) && finite(node.x2) && finite(node.y2)) {
-      return { kind: "line", x1: node.x1, y1: node.y1, x2: node.x2, y2: node.y2 }
+    if (
+      finite(node.x1) &&
+      finite(node.y1) &&
+      finite(node.x2) &&
+      finite(node.y2)
+    ) {
+      return {
+        kind: "line",
+        x1: node.x1,
+        y1: node.y1,
+        x2: node.x2,
+        y2: node.y2
+      }
     }
   }
   if (node.type === "area") {
     const top = points(node.topPath)
     const bottom = points(node.bottomPath)
-    if (top && bottom && top.length > 1 && bottom.length > 1 && !node._decayOpacities) {
+    if (
+      top &&
+      bottom &&
+      top.length > 1 &&
+      bottom.length > 1 &&
+      !node._decayOpacities
+    ) {
       return { kind: "polygon", points: [...top, ...bottom.slice().reverse()] }
     }
   }
-  if (node.type === "geoarea" && typeof node.pathData === "string" && node.pathData) {
+  if (
+    node.type === "geoarea" &&
+    typeof node.pathData === "string" &&
+    node.pathData
+  ) {
     return { kind: "path", d: node.pathData }
   }
-  if ((node.type === "bezier" || node.type === "ribbon" || node.type === "curved") && typeof node.pathD === "string" && node.pathD) {
+  if (
+    (node.type === "bezier" ||
+      node.type === "ribbon" ||
+      node.type === "curved") &&
+    typeof node.pathD === "string" &&
+    node.pathD
+  ) {
     return { kind: "path", d: node.pathD }
   }
   if (node.type === "trapezoid") {
     const polygon = points(node.points)
-    if (polygon && polygon.length >= 3) return { kind: "polygon", points: polygon }
+    if (polygon && polygon.length >= 3)
+      return { kind: "polygon", points: polygon }
   }
-  if (node.type === "connector" && finite(node.x1) && finite(node.y1) && finite(node.x2) && finite(node.y2)) {
+  if (
+    node.type === "connector" &&
+    finite(node.x1) &&
+    finite(node.y1) &&
+    finite(node.x2) &&
+    finite(node.y2)
+  ) {
     return { kind: "line", x1: node.x1, y1: node.y1, x2: node.x2, y2: node.y2 }
   }
-  if (node.type === "violin" && typeof node.pathString === "string" && finite(node.translateX) && finite(node.translateY)) {
-    return { kind: "path", d: node.pathString, transform: { x: node.translateX, y: node.translateY } }
+  if (
+    node.type === "violin" &&
+    typeof node.pathString === "string" &&
+    finite(node.translateX) &&
+    finite(node.translateY)
+  ) {
+    return {
+      kind: "path",
+      d: node.pathString,
+      transform: { x: node.translateX, y: node.translateY }
+    }
   }
   if (node.type === "symbol" && typeof node.path === "string") {
     const x = finite(node.x) ? node.x : node.cx
     const y = finite(node.y) ? node.y : node.cy
     if (finite(x) && finite(y)) {
-      return { kind: "path", d: node.path, transform: { x, y, rotation: finite(node.rotation) ? node.rotation : undefined } }
+      return {
+        kind: "path",
+        d: node.path,
+        transform: {
+          x,
+          y,
+          rotation: finite(node.rotation) ? node.rotation : undefined
+        }
+      }
     }
   }
-  if (node.type === "arc" && finite(node.cx) && finite(node.cy) && finite(node.outerR) && finite(node.startAngle) && finite(node.endAngle)) {
+  if (
+    node.type === "arc" &&
+    finite(node.cx) &&
+    finite(node.cy) &&
+    finite(node.outerR) &&
+    finite(node.startAngle) &&
+    finite(node.endAngle)
+  ) {
     return {
       kind: "arc",
       x: node.cx,
@@ -144,15 +251,19 @@ function geometryFor(node: RoughSceneNode): Geometry | null {
 }
 
 function stableValue(value: unknown, seen = new WeakSet<object>()): unknown {
-  if (value == null || typeof value === "string" || typeof value === "boolean") return value
-  if (typeof value === "number") return Number.isFinite(value) ? value : String(value)
+  if (value == null || typeof value === "string" || typeof value === "boolean")
+    return value
+  if (typeof value === "number")
+    return Number.isFinite(value) ? value : String(value)
   if (typeof value !== "object") return String(value)
   if (seen.has(value)) return "[Circular]"
   seen.add(value)
   if (Array.isArray(value)) return value.map((item) => stableValue(item, seen))
   const record = value as Record<string, unknown>
   return Object.fromEntries(
-    Object.keys(record).sort().map((key) => [key, stableValue(record[key], seen)])
+    Object.keys(record)
+      .sort()
+      .map((key) => [key, stableValue(record[key], seen)])
   )
 }
 
@@ -168,7 +279,7 @@ export function stableRoughSeed(value: unknown): number {
     hash ^= input.charCodeAt(i)
     hash = Math.imul(hash, 16_777_619)
   }
-  return (hash >>> 0) % MAX_ROUGH_SEED + 1
+  return ((hash >>> 0) % MAX_ROUGH_SEED) + 1
 }
 
 function normalizeSeed(seed: number | undefined): number {
@@ -178,16 +289,31 @@ function normalizeSeed(seed: number | undefined): number {
 }
 
 function identityFor(node: RoughSceneNode): unknown {
-  const datum = node.datum && typeof node.datum === "object"
-    ? node.datum as Record<string, unknown>
-    : undefined
-  return node._transitionKey ?? node.pointId ?? node.id ?? node.category ?? node.group ??
-    datum?.id ?? datum?.key ?? datum?.name ?? null
+  const datum =
+    node.datum && typeof node.datum === "object"
+      ? (node.datum as Record<string, unknown>)
+      : undefined
+  return (
+    node._transitionKey ??
+    node.pointId ??
+    node.id ??
+    node.category ??
+    node.group ??
+    datum?.id ??
+    datum?.key ??
+    datum?.name ??
+    null
+  )
 }
 
 function serializableStyle(style: Style): Record<string, unknown> {
   return {
-    fill: typeof style.fill === "string" ? style.fill : style.fill ? "[CanvasPattern]" : undefined,
+    fill:
+      typeof style.fill === "string"
+        ? style.fill
+        : style.fill
+          ? "[CanvasPattern]"
+          : undefined,
     fillOpacity: style.fillOpacity,
     opacity: style.opacity,
     stroke: style.stroke,
@@ -199,16 +325,27 @@ function serializableStyle(style: Style): Record<string, unknown> {
 
 function parseDasharray(value: string | undefined): number[] | undefined {
   if (!value) return undefined
-  const dashes = value.split(/[\s,]+/).map(Number).filter(Number.isFinite)
+  const dashes = value
+    .split(/[\s,]+/)
+    .map(Number)
+    .filter(Number.isFinite)
   return dashes.length ? dashes : undefined
 }
 
-function defaultPaint(node: RoughSceneNode, style: Style): { fill?: string; stroke: string } | null {
+function defaultPaint(
+  node: RoughSceneNode,
+  style: Style
+): { fill?: string; stroke: string } | null {
   if (style.fill && typeof style.fill !== "string") return null
-  if (typeof style.fill === "string" && style.fill.startsWith("url(")) return null
+  if (typeof style.fill === "string" && style.fill.startsWith("url("))
+    return null
 
-  const fill = typeof style.fill === "string" && style.fill !== "none" ? style.fill : undefined
-  const stroke = style.stroke && style.stroke !== "none" ? style.stroke : undefined
+  const fill =
+    typeof style.fill === "string" && style.fill !== "none"
+      ? style.fill
+      : undefined
+  const stroke =
+    style.stroke && style.stroke !== "none" ? style.stroke : undefined
   switch (node.type) {
     case "line":
     case "connector":
@@ -235,28 +372,77 @@ function defaultPaint(node: RoughSceneNode, style: Style): { fill?: string; stro
   }
 }
 
-function drawableForGeometry(generator: RoughGenerator, geometry: Geometry, options: Options): Drawable {
+function drawableForGeometry(
+  generator: RoughGenerator,
+  geometry: Geometry,
+  options: Options
+): Drawable {
   switch (geometry.kind) {
-    case "rectangle": return generator.rectangle(geometry.x, geometry.y, geometry.width, geometry.height, options)
-    case "circle": return generator.circle(geometry.x, geometry.y, geometry.diameter, options)
-    case "line": return generator.line(geometry.x1, geometry.y1, geometry.x2, geometry.y2, options)
-    case "linearPath": return generator.linearPath(geometry.points, options)
-    case "polygon": return generator.polygon(geometry.points, options)
-    case "path": return generator.path(geometry.d, options)
-    case "arc": return generator.arc(geometry.x, geometry.y, geometry.width, geometry.height, geometry.start, geometry.stop, geometry.closed, options)
+    case "rectangle":
+      return generator.rectangle(
+        geometry.x,
+        geometry.y,
+        geometry.width,
+        geometry.height,
+        options
+      )
+    case "circle":
+      return generator.circle(
+        geometry.x,
+        geometry.y,
+        geometry.diameter,
+        options
+      )
+    case "line":
+      return generator.line(
+        geometry.x1,
+        geometry.y1,
+        geometry.x2,
+        geometry.y2,
+        options
+      )
+    case "linearPath":
+      return generator.linearPath(geometry.points, options)
+    case "polygon":
+      return generator.polygon(geometry.points, options)
+    case "path":
+      return generator.path(geometry.d, options)
+    case "arc":
+      return generator.arc(
+        geometry.x,
+        geometry.y,
+        geometry.width,
+        geometry.height,
+        geometry.start,
+        geometry.stop,
+        geometry.closed,
+        options
+      )
   }
 }
 
-function traceOperations(context: CanvasRenderingContext2D, drawing: OpSet, precision?: number): void {
+function traceOperations(
+  context: CanvasRenderingContext2D,
+  drawing: OpSet,
+  precision?: number
+): void {
   context.beginPath()
   for (const operation of drawing.ops) {
-    const data = typeof precision === "number" && precision >= 0
-      ? operation.data.map((value) => +value.toFixed(precision))
-      : operation.data
+    const data =
+      typeof precision === "number" && precision >= 0
+        ? operation.data.map((value) => +value.toFixed(precision))
+        : operation.data
     if (operation.op === "move") context.moveTo(data[0], data[1])
     else if (operation.op === "lineTo") context.lineTo(data[0], data[1])
     else if (operation.op === "bcurveTo") {
-      context.bezierCurveTo(data[0], data[1], data[2], data[3], data[4], data[5])
+      context.bezierCurveTo(
+        data[0],
+        data[1],
+        data[2],
+        data[3],
+        data[4],
+        data[5]
+      )
     }
   }
 }
@@ -277,25 +463,37 @@ function drawDrawable(
   for (const drawing of drawable.sets) {
     context.save()
     if (drawing.type === "path") {
-      context.strokeStyle = options.stroke === "none" ? "transparent" : options.stroke
+      context.strokeStyle =
+        options.stroke === "none" ? "transparent" : options.stroke
       context.lineWidth = options.strokeWidth
       context.globalAlpha = baseAlpha * (style.opacity ?? 1)
       if (options.strokeLineDash) context.setLineDash(options.strokeLineDash)
-      if (options.strokeLineDashOffset) context.lineDashOffset = options.strokeLineDashOffset
+      if (options.strokeLineDashOffset)
+        context.lineDashOffset = options.strokeLineDashOffset
       traceOperations(context, drawing, options.fixedDecimalPlaceDigits)
       context.stroke()
     } else if (drawing.type === "fillPath") {
       context.fillStyle = options.fill ?? "transparent"
-      context.globalAlpha = baseAlpha * (style.opacity ?? 1) * (style.fillOpacity ?? 1)
+      context.globalAlpha =
+        baseAlpha * (style.opacity ?? 1) * (style.fillOpacity ?? 1)
       traceOperations(context, drawing, options.fixedDecimalPlaceDigits)
-      context.fill(drawable.shape === "curve" || drawable.shape === "polygon" || drawable.shape === "path" ? "evenodd" : "nonzero")
+      context.fill(
+        drawable.shape === "curve" ||
+          drawable.shape === "polygon" ||
+          drawable.shape === "path"
+          ? "evenodd"
+          : "nonzero"
+      )
     } else {
-      const fillWeight = options.fillWeight < 0 ? options.strokeWidth / 2 : options.fillWeight
+      const fillWeight =
+        options.fillWeight < 0 ? options.strokeWidth / 2 : options.fillWeight
       context.strokeStyle = options.fill ?? "transparent"
       context.lineWidth = fillWeight
-      context.globalAlpha = baseAlpha * (style.opacity ?? 1) * (style.fillOpacity ?? 1)
+      context.globalAlpha =
+        baseAlpha * (style.opacity ?? 1) * (style.fillOpacity ?? 1)
       if (options.fillLineDash) context.setLineDash(options.fillLineDash)
-      if (options.fillLineDashOffset) context.lineDashOffset = options.fillLineDashOffset
+      if (options.fillLineDashOffset)
+        context.lineDashOffset = options.fillLineDashOffset
       traceOperations(context, drawing, options.fixedDecimalPlaceDigits)
       context.stroke()
     }
@@ -308,12 +506,17 @@ function drawDrawable(
  * example with `useMemo`) so its deterministic drawables can be reused across
  * hover, selection, and Canvas repaints.
  */
-export function createRoughRenderMode(options: RoughRenderModeOptions = {}): RoughRenderMode {
+export function createRoughRenderMode(
+  options: RoughRenderModeOptions = {}
+): RoughRenderMode {
   const seed = normalizeSeed(options.seed)
   const maxCacheSize = finite(options.cacheSize)
     ? Math.max(1, Math.trunc(options.cacheSize))
     : 1000
-  const configuredOptions: Omit<Options, "seed" | "stroke" | "fill" | "strokeWidth" | "strokeLineDash"> = {
+  const configuredOptions: Omit<
+    Options,
+    "seed" | "stroke" | "fill" | "strokeWidth" | "strokeLineDash"
+  > = {
     roughness: options.roughness,
     bowing: options.bowing,
     maxRandomnessOffset: options.maxRandomnessOffset,
@@ -337,7 +540,10 @@ export function createRoughRenderMode(options: RoughRenderModeOptions = {}): Rou
   // `undefined` would erase its defaults and produce NaN geometry.
   const roughOptions = Object.fromEntries(
     Object.entries(configuredOptions).filter(([, value]) => value !== undefined)
-  ) as Omit<Options, "seed" | "stroke" | "fill" | "strokeWidth" | "strokeLineDash">
+  ) as Omit<
+    Options,
+    "seed" | "stroke" | "fill" | "strokeWidth" | "strokeLineDash"
+  >
   const optionSignature = stableString({ ...roughOptions, seed })
   const generator = rough.generator()
   const cache = new Map<string, CachedDrawable>()
@@ -367,7 +573,9 @@ export function createRoughRenderMode(options: RoughRenderModeOptions = {}): Rou
 
     const resolvedPaint = context
       ? {
-          fill: paint.fill ? (resolveCSSColor(context, paint.fill) || paint.fill) : undefined,
+          fill: paint.fill
+            ? resolveCSSColor(context, paint.fill) || paint.fill
+            : undefined,
           stroke: resolveCSSColor(context, paint.stroke) || paint.stroke
         }
       : paint
@@ -379,7 +587,9 @@ export function createRoughRenderMode(options: RoughRenderModeOptions = {}): Rou
       return cached
     }
 
-    const nodeSeed = stableRoughSeed(`${seed}:${identityFor(node) ?? stableString(geometry)}`)
+    const nodeSeed = stableRoughSeed(
+      `${seed}:${identityFor(node) ?? stableString(geometry)}`
+    )
     const drawableOptions: Options = {
       ...roughOptions,
       seed: nodeSeed,
@@ -415,25 +625,34 @@ export function createRoughRenderMode(options: RoughRenderModeOptions = {}): Rou
     renderStaticSVG({ node, style, key }) {
       const cached = getDrawable(node, style)
       if (!cached) return null
-      const transform = cached.geometry.kind === "path" ? cached.geometry.transform : undefined
-      const children = generator.toPaths(cached.drawable).map((path, index) => (
-        <path
-          key={`${key}-path-${index}`}
-          d={path.d}
-          fill={path.fill ?? "none"}
-          fillOpacity={path.fill && path.fill !== "none" ? style.fillOpacity : undefined}
-          stroke={path.stroke}
-          strokeWidth={path.strokeWidth}
-          opacity={style.opacity}
-          strokeLinecap={style.strokeLinecap}
-          strokeDasharray={style.strokeDasharray}
-        />
-      ))
+      const transform =
+        cached.geometry.kind === "path" ? cached.geometry.transform : undefined
+      const children = generator
+        .toPaths(cached.drawable)
+        .map((path, index) => (
+          <path
+            key={`${key}-path-${index}`}
+            d={path.d}
+            fill={path.fill ?? "none"}
+            fillOpacity={
+              path.fill && path.fill !== "none" ? style.fillOpacity : undefined
+            }
+            stroke={path.stroke}
+            strokeWidth={path.strokeWidth}
+            opacity={style.opacity}
+            strokeLinecap={style.strokeLinecap}
+            strokeDasharray={style.strokeDasharray}
+          />
+        ))
       const transformValue = transform
-        ? `translate(${transform.x} ${transform.y})${transform.rotation ? ` rotate(${transform.rotation * 180 / Math.PI})` : ""}`
+        ? `translate(${transform.x} ${transform.y})${transform.rotation ? ` rotate(${(transform.rotation * 180) / Math.PI})` : ""}`
         : undefined
       return (
-        <g key={key} data-semiotic-render-backend="roughjs" transform={transformValue}>
+        <g
+          key={key}
+          data-semiotic-render-backend="roughjs"
+          transform={transformValue}
+        >
           {children}
         </g>
       )

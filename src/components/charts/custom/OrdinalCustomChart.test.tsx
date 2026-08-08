@@ -28,18 +28,28 @@ let lastOrdinalFrameProps: {
 vi.mock("../../stream/StreamOrdinalFrame", () => {
   return {
     __esModule: true,
-    default: React.forwardRef((props: {
-      customLayout?: OrdinalCustomLayout
-      layoutConfig?: Record<string, unknown>
-      onLayoutError?: unknown
-      chartType?: string
-      oAccessor?: unknown
-      rAccessor?: unknown
-      colorAccessor?: unknown
-    }, _ref: unknown) => {
-      lastOrdinalFrameProps = props
-      return <div className="stream-ordinal-frame"><canvas /><svg /></div>
-    })
+    default: React.forwardRef(
+      (
+        props: {
+          customLayout?: OrdinalCustomLayout
+          layoutConfig?: Record<string, unknown>
+          onLayoutError?: unknown
+          chartType?: string
+          oAccessor?: unknown
+          rAccessor?: unknown
+          colorAccessor?: unknown
+        },
+        _ref: unknown
+      ) => {
+        lastOrdinalFrameProps = props
+        return (
+          <div className="stream-ordinal-frame">
+            <canvas />
+            <svg />
+          </div>
+        )
+      }
+    )
   }
 })
 
@@ -49,7 +59,9 @@ describe("OrdinalCustomChart", () => {
     lastOrdinalFrameProps = null
     cleanup = setupCanvasMock()
   })
-  afterEach(() => { cleanup() })
+  afterEach(() => {
+    cleanup()
+  })
 
   const trivialLayout: OrdinalCustomLayout = (ctx) => ({
     nodes: [
@@ -60,9 +72,9 @@ describe("OrdinalCustomChart", () => {
         w: ctx.dimensions.plot.width,
         h: ctx.dimensions.plot.height,
         style: { fill: ctx.resolveColor("__test__") },
-        datum: null,
-      },
-    ],
+        datum: null
+      }
+    ]
   })
 
   it("forwards customLayout and chartType=custom to the frame", () => {
@@ -137,27 +149,30 @@ describe("OrdinalCustomChart", () => {
 
   it.each([
     ["omitted", undefined],
-    ["true", true],
-  ])("leaves the frame's default tooltip active when tooltip is %s", (_label, tooltip) => {
-    render(
-      <TooltipProvider>
-        <OrdinalCustomChart
-          data={[{ category: "A", value: 1 }]}
-          layout={trivialLayout}
-          tooltip={tooltip}
-        />
-      </TooltipProvider>
-    )
+    ["true", true]
+  ])(
+    "leaves the frame's default tooltip active when tooltip is %s",
+    (_label, tooltip) => {
+      render(
+        <TooltipProvider>
+          <OrdinalCustomChart
+            data={[{ category: "A", value: 1 }]}
+            layout={trivialLayout}
+            tooltip={tooltip}
+          />
+        </TooltipProvider>
+      )
 
-    expect("tooltipContent" in (lastOrdinalFrameProps ?? {})).toBe(false)
-  })
+      expect("tooltipContent" in (lastOrdinalFrameProps ?? {})).toBe(false)
+    }
+  )
 
   it("normalizes false, declarative, and custom tooltip props", () => {
     const hover = {
       __semioticHoverData: true,
       data: { category: "A", label: "Alpha", value: 3 },
       x: 10,
-      y: 20,
+      y: 20
     }
     const custom = vi.fn((datum: Record<string, unknown>) => (
       <span>{String(datum.label)}</span>
@@ -182,48 +197,65 @@ describe("OrdinalCustomChart", () => {
         />
       </TooltipProvider>
     )
-    const configured = render(<>{lastOrdinalFrameProps?.tooltipContent?.(hover)}</>)
+    const configured = render(
+      <>{lastOrdinalFrameProps?.tooltipContent?.(hover)}</>
+    )
     expect(configured.container.textContent).toContain("Alpha")
     expect(configured.container.textContent).toContain("3")
 
     rerender(
       <TooltipProvider>
-        <OrdinalCustomChart data={[hover.data]} layout={trivialLayout} tooltip={custom} />
+        <OrdinalCustomChart
+          data={[hover.data]}
+          layout={trivialLayout}
+          tooltip={custom}
+        />
       </TooltipProvider>
     )
-    const customized = render(<>{lastOrdinalFrameProps?.tooltipContent?.(hover)}</>)
+    const customized = render(
+      <>{lastOrdinalFrameProps?.tooltipContent?.(hover)}</>
+    )
     expect(custom).toHaveBeenCalledWith(hover.data)
     expect(customized.container.textContent).toBe("Alpha")
-    expect(customized.container.querySelectorAll(".semiotic-tooltip")).toHaveLength(1)
+    expect(
+      customized.container.querySelectorAll(".semiotic-tooltip")
+    ).toHaveLength(1)
   })
 
   it.each([
     ["string", "multi" as const],
-    ["object", { mode: "multi" as const }],
-  ])("degrades unsupported %s multi mode to useful single-datum content", (_label, tooltip) => {
-    const warn = vi.spyOn(console, "warn").mockImplementation(() => {})
-    try {
-      render(
-        <TooltipProvider>
-          <OrdinalCustomChart
-            data={[{ category: "A", label: "Alpha", value: 3 }]}
-            layout={trivialLayout}
-            tooltip={tooltip}
-          />
-        </TooltipProvider>
-      )
-      const content = render(<>{lastOrdinalFrameProps?.tooltipContent?.({
-        __semioticHoverData: true,
-        data: { category: "A", label: "Alpha", value: 3 },
-        x: 10,
-        y: 20,
-      })}</>)
-      expect(content.container.textContent).toContain("Alpha")
-      expect(content.container.textContent).toContain("3")
-    } finally {
-      warn.mockRestore()
+    ["object", { mode: "multi" as const }]
+  ])(
+    "degrades unsupported %s multi mode to useful single-datum content",
+    (_label, tooltip) => {
+      const warn = vi.spyOn(console, "warn").mockImplementation(() => {})
+      try {
+        render(
+          <TooltipProvider>
+            <OrdinalCustomChart
+              data={[{ category: "A", label: "Alpha", value: 3 }]}
+              layout={trivialLayout}
+              tooltip={tooltip}
+            />
+          </TooltipProvider>
+        )
+        const content = render(
+          <>
+            {lastOrdinalFrameProps?.tooltipContent?.({
+              __semioticHoverData: true,
+              data: { category: "A", label: "Alpha", value: 3 },
+              x: 10,
+              y: 20
+            })}
+          </>
+        )
+        expect(content.container.textContent).toContain("Alpha")
+        expect(content.container.textContent).toContain("3")
+      } finally {
+        warn.mockRestore()
+      }
     }
-  })
+  )
 
   it("forwards shared chart metadata and animation", () => {
     render(
@@ -244,7 +276,7 @@ describe("OrdinalCustomChart", () => {
       description: "Ordinal description",
       summary: "Ordinal summary",
       accessibleTable: false,
-      animate: false,
+      animate: false
     })
   })
 })

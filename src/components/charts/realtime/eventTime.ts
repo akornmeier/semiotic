@@ -44,6 +44,6 @@ export function createReorderBuffer(
   return new ReorderBuffer<Datum>({
     lateness,
     getTime,
-    latePolicy: config.latePolicy ?? "drop",
+    latePolicy: config.latePolicy ?? "drop"
   })
 }

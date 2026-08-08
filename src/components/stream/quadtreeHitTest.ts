@@ -24,7 +24,9 @@ export interface QuadtreeHit<T> {
  * matching `.x()`/`.y()` accessors.
  */
 // Default `{ x, y, r }` shape — no accessors needed.
-export function findHitPointInQuadtree<T extends { x: number; y: number; r: number }>(
+export function findHitPointInQuadtree<
+  T extends { x: number; y: number; r: number }
+>(
   qt: Quadtree<T>,
   px: number,
   py: number,

@@ -15,10 +15,18 @@ import type { RealtimeFrameHandle } from "../../realtime/types"
 import type { ReactNode } from "react"
 import { useChartSelection, useChartMode } from "../shared/hooks"
 import type { LegendInteractionMode, LegendPosition } from "../shared/hooks"
-import type { ChartMode, ChartAccessor, SelectionConfig, MobileInteractionProp } from "../shared/types"
+import type {
+  ChartMode,
+  ChartAccessor,
+  SelectionConfig,
+  MobileInteractionProp
+} from "../shared/types"
 import type { OnObservationCallback } from "../../store/ObservationStore"
 import { buildDefaultRealtimeTooltip } from "./defaultRealtimeTooltip"
-import { renderLoadingState, renderEmptyState } from "../shared/withChartWrapper"
+import {
+  renderLoadingState,
+  renderEmptyState
+} from "../shared/withChartWrapper"
 import { resolveRealtimeWindowSize } from "./resolveWindowSize"
 import type { Datum } from "../shared/datumTypes"
 import type { AutoPlaceAnnotations } from "../../recipes/annotationLayout"
@@ -101,7 +109,11 @@ export interface RealtimeSwarmChartProps<TDatum extends Datum = Datum> {
   /** Opt into automatic placement for note-like annotations without manual offsets. */
   autoPlaceAnnotations?: AutoPlaceAnnotations
   /** SVG annotation render function */
-  svgAnnotationRules?: (annotation: Datum, index: number, context: AnnotationContext) => ReactNode
+  svgAnnotationRules?: (
+    annotation: Datum,
+    index: number,
+    context: AnnotationContext
+  ) => ReactNode
   /** Custom formatter for time axis ticks */
   tickFormatTime?: (value: number) => string
   /** Custom formatter for value axis ticks */
@@ -163,88 +175,103 @@ export interface RealtimeSwarmChartProps<TDatum extends Datum = Datum> {
  * />
  * ```
  */
-export const RealtimeSwarmChart = forwardRef(
-  function RealtimeSwarmChart<TDatum extends Datum = Datum>(props: RealtimeSwarmChartProps<TDatum>, ref: React.Ref<RealtimeFrameHandle>) {
-    const resolved = useChartMode(props.mode, {
-      width: props.size?.[0] ?? props.width,
-      height: props.size?.[1] ?? props.height,
-      enableHover: props.enableHover != null ? !!props.enableHover : undefined,
-          mobileInteraction: props.mobileInteraction,
-      mobileSemantics: props.mobileSemantics,
-      responsiveRules: props.responsiveRules,
-})
+export const RealtimeSwarmChart = forwardRef(function RealtimeSwarmChart<
+  TDatum extends Datum = Datum
+>(props: RealtimeSwarmChartProps<TDatum>, ref: React.Ref<RealtimeFrameHandle>) {
+  const resolved = useChartMode(props.mode, {
+    width: props.size?.[0] ?? props.width,
+    height: props.size?.[1] ?? props.height,
+    enableHover: props.enableHover != null ? !!props.enableHover : undefined,
+    mobileInteraction: props.mobileInteraction,
+    mobileSemantics: props.mobileSemantics,
+    responsiveRules: props.responsiveRules
+  })
 
-    const {
-      size,
-      margin: userMargin,
-      className,
-      arrowOfTime = "right",
-      windowMode = "sliding",
-      windowSize: windowSizeProp,
-      data,
-      timeAccessor,
-      valueAccessor,
-      timeExtent,
-      valueExtent,
-      yScaleType,
-      extentPadding,
-      categoryAccessor,
-      colors,
-      radius,
-      fill,
-      opacity,
-      stroke,
-      strokeWidth,
-      pointStyle,
-      background,
-      tooltipContent,
-      tooltip,
-      onHover,
-      annotations,
-      autoPlaceAnnotations,
-      svgAnnotationRules,
-      tickFormatTime,
-      tickFormatValue,
-      linkedHover,
-      selection,
-      onObservation,
-      chartId,
-      loading,
-      loadingContent,
-      emptyContent,
-      emphasis,
-      legendPosition: legendPositionProp,
-    } = props
+  const {
+    size,
+    margin: userMargin,
+    className,
+    arrowOfTime = "right",
+    windowMode = "sliding",
+    windowSize: windowSizeProp,
+    data,
+    timeAccessor,
+    valueAccessor,
+    timeExtent,
+    valueExtent,
+    yScaleType,
+    extentPadding,
+    categoryAccessor,
+    colors,
+    radius,
+    fill,
+    opacity,
+    stroke,
+    strokeWidth,
+    pointStyle,
+    background,
+    tooltipContent,
+    tooltip,
+    onHover,
+    annotations,
+    autoPlaceAnnotations,
+    svgAnnotationRules,
+    tickFormatTime,
+    tickFormatValue,
+    linkedHover,
+    selection,
+    onObservation,
+    chartId,
+    loading,
+    loadingContent,
+    emptyContent,
+    emphasis,
+    legendPosition: legendPositionProp
+  } = props
 
-    const showAxes = resolved.showAxes
-    const enableHover = resolved.enableHover
-    const margin = userMargin ?? resolved.marginDefaults
-    const resolvedSize: [number, number] = size ?? [resolved.width, resolved.height]
-    // See RealtimeLineChart for the data-space-vs-pixel-space tooltip rationale.
-    const resolvedTooltip = tooltipContent ?? resolveTooltipContent({
+  const showAxes = resolved.showAxes
+  const enableHover = resolved.enableHover
+  const margin = userMargin ?? resolved.marginDefaults
+  const resolvedSize: [number, number] = size ?? [
+    resolved.width,
+    resolved.height
+  ]
+  // See RealtimeLineChart for the data-space-vs-pixel-space tooltip rationale.
+  const resolvedTooltip =
+    tooltipContent ??
+    resolveTooltipContent({
       tooltip,
-      defaultTooltipContent: buildDefaultRealtimeTooltip({ timeAccessor, valueAccessor }),
+      defaultTooltipContent: buildDefaultRealtimeTooltip({
+        timeAccessor,
+        valueAccessor
+      })
     }).tooltipContent
 
-    const frameRef = useRef<StreamXYFrameHandle>(null)
+  const frameRef = useRef<StreamXYFrameHandle>(null)
 
-    // ── Linked hover via shared hook ──
-    const { customHoverBehavior: linkedHoverBehavior } = useChartSelection({
-      selection, linkedHover, unwrapData: true,
-      onObservation, chartType: "RealtimeSwarmChart", chartId
-    })
+  // ── Linked hover via shared hook ──
+  const { customHoverBehavior: linkedHoverBehavior } = useChartSelection({
+    selection,
+    linkedHover,
+    unwrapData: true,
+    onObservation,
+    chartType: "RealtimeSwarmChart",
+    chartId
+  })
 
-    const combinedHoverBehavior = useCallback(
-      (d: HoverData | null) => {
-        if (onHover) onHover(d)
-        linkedHoverBehavior(d)
-      },
-      [onHover, linkedHoverBehavior]
-    )
+  const combinedHoverBehavior = useCallback(
+    (d: HoverData | null) => {
+      if (onHover) onHover(d)
+      linkedHoverBehavior(d)
+    },
+    [onHover, linkedHoverBehavior]
+  )
 
-    // `[]` deps so the handle stays stable — see useFrameImperativeHandle
-    // for the regression class.
-    useImperativeHandle(ref, () => ({
+  // `[]` deps so the handle stays stable — see useFrameImperativeHandle
+  // for the regression class.
+  useImperativeHandle(
+    ref,
+    () => ({
       push: (point) => frameRef.current?.push(point),
       pushMany: (points) => frameRef.current?.pushMany(points),
       remove: (id) => frameRef.current?.remove(id) ?? [],
@@ -252,80 +279,93 @@ export const RealtimeSwarmChart = forwardRef(
       clear: () => frameRef.current?.clear(),
       getData: () => frameRef.current?.getData() ?? [],
       getScales: () => frameRef.current?.getScales() ?? null
-    }), [])
+    }),
+    []
+  )
 
-    // ── Loading / empty states (computed early, returned after all hooks) ───
-    const loadingEl = renderLoadingState(loading, resolvedSize[0], resolvedSize[1], loadingContent)
-    const emptyEl = !loadingEl ? renderEmptyState(data, resolvedSize[0], resolvedSize[1], emptyContent) : null
+  // ── Loading / empty states (computed early, returned after all hooks) ───
+  const loadingEl = renderLoadingState(
+    loading,
+    resolvedSize[0],
+    resolvedSize[1],
+    loadingContent
+  )
+  const emptyEl = !loadingEl
+    ? renderEmptyState(data, resolvedSize[0], resolvedSize[1], emptyContent)
+    : null
 
-    const swarmStyle: SwarmStyle = {}
-    if (radius != null) swarmStyle.radius = radius
-    if (fill != null) swarmStyle.fill = fill
-    if (opacity != null) swarmStyle.opacity = opacity
-    if (stroke != null) swarmStyle.stroke = stroke
-    if (strokeWidth != null) swarmStyle.strokeWidth = strokeWidth
-    // StreamXYFrame stores heterogeneous Datum rows internally. The wrapper's
-    // generic narrows that same row at its public boundary for caller
-    // autocomplete, so this variance bridge is type-only.
-    const resolvedPointStyle = pointStyle as ((datum: Datum) => Style & { r?: number }) | undefined
+  const swarmStyle: SwarmStyle = {}
+  if (radius != null) swarmStyle.radius = radius
+  if (fill != null) swarmStyle.fill = fill
+  if (opacity != null) swarmStyle.opacity = opacity
+  if (stroke != null) swarmStyle.stroke = stroke
+  if (strokeWidth != null) swarmStyle.strokeWidth = strokeWidth
+  // StreamXYFrame stores heterogeneous Datum rows internally. The wrapper's
+  // generic narrows that same row at its public boundary for caller
+  // autocomplete, so this variance bridge is type-only.
+  const resolvedPointStyle = pointStyle as
+    | ((datum: Datum) => Style & { r?: number })
+    | undefined
 
-    const resolvedClassName = emphasis
-      ? `${className || ""} semiotic-emphasis-${emphasis}`.trim()
-      : className
+  const resolvedClassName = emphasis
+    ? `${className || ""} semiotic-emphasis-${emphasis}`.trim()
+    : className
 
-    const windowSize = resolveRealtimeWindowSize(windowSizeProp, data)
+  const windowSize = resolveRealtimeWindowSize(windowSizeProp, data)
 
-    // ── Loading / empty guards (deferred to after all hooks) ───────────────
-    if (loadingEl) return loadingEl
-    if (emptyEl) return emptyEl
+  // ── Loading / empty guards (deferred to after all hooks) ───────────────
+  if (loadingEl) return loadingEl
+  if (emptyEl) return emptyEl
 
-    return (
-      <StreamXYFrame
-        ref={frameRef}
-        chartType="swarm"
-        runtimeMode="streaming"
-        size={resolvedSize}
-        maxDevicePixelRatio={props.maxDevicePixelRatio}
-        margin={margin}
-        className={resolvedClassName}
-        arrowOfTime={arrowOfTime}
-        windowMode={windowMode}
-        windowSize={windowSize}
-        data={data}
-        timeAccessor={timeAccessor}
-        valueAccessor={valueAccessor}
-        xExtent={timeExtent}
-        yExtent={valueExtent}
-        yScaleType={yScaleType}
-        extentPadding={extentPadding}
-        categoryAccessor={categoryAccessor}
-        barColors={colors}
-        swarmStyle={swarmStyle}
-        pointStyle={resolvedPointStyle}
-        showAxes={showAxes}
-        background={background}
-        hoverAnnotation={enableHover}
-        tooltipContent={resolvedTooltip}
-        {...buildCustomBehaviorProps({
-          linkedHover,
-          selection,
-          onObservation,
-          forceHoverBehavior: true,
-          mobileInteraction: resolved.mobileInteraction,
-          customHoverBehavior: combinedHoverBehavior as (d: Datum | null) => void,
-        })}
-        annotations={annotations}
-        autoPlaceAnnotations={autoPlaceAnnotations}
-        svgAnnotationRules={svgAnnotationRules}
-        tickFormatTime={tickFormatTime}
-        tickFormatValue={tickFormatValue}
-        legendPosition={legendPositionProp}
-        pointIdAccessor={props.pointIdAccessor}
-      />
-    )
-  }
-) as unknown as {
-  <TDatum extends Datum = Datum>(props: RealtimeSwarmChartProps<TDatum> & React.RefAttributes<RealtimeFrameHandle>): React.ReactElement | null
+  return (
+    <StreamXYFrame
+      ref={frameRef}
+      chartType="swarm"
+      runtimeMode="streaming"
+      size={resolvedSize}
+      maxDevicePixelRatio={props.maxDevicePixelRatio}
+      margin={margin}
+      className={resolvedClassName}
+      arrowOfTime={arrowOfTime}
+      windowMode={windowMode}
+      windowSize={windowSize}
+      data={data}
+      timeAccessor={timeAccessor}
+      valueAccessor={valueAccessor}
+      xExtent={timeExtent}
+      yExtent={valueExtent}
+      yScaleType={yScaleType}
+      extentPadding={extentPadding}
+      categoryAccessor={categoryAccessor}
+      barColors={colors}
+      swarmStyle={swarmStyle}
+      pointStyle={resolvedPointStyle}
+      showAxes={showAxes}
+      background={background}
+      hoverAnnotation={enableHover}
+      tooltipContent={resolvedTooltip}
+      {...buildCustomBehaviorProps({
+        linkedHover,
+        selection,
+        onObservation,
+        forceHoverBehavior: true,
+        mobileInteraction: resolved.mobileInteraction,
+        customHoverBehavior: combinedHoverBehavior as (d: Datum | null) => void
+      })}
+      annotations={annotations}
+      autoPlaceAnnotations={autoPlaceAnnotations}
+      svgAnnotationRules={svgAnnotationRules}
+      tickFormatTime={tickFormatTime}
+      tickFormatValue={tickFormatValue}
+      legendPosition={legendPositionProp}
+      pointIdAccessor={props.pointIdAccessor}
+    />
+  )
+}) as unknown as {
+  <TDatum extends Datum = Datum>(
+    props: RealtimeSwarmChartProps<TDatum> &
+      React.RefAttributes<RealtimeFrameHandle>
+  ): React.ReactElement | null
   displayName?: string
 }
 RealtimeSwarmChart.displayName = "RealtimeSwarmChart"

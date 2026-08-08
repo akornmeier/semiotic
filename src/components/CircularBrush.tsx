@@ -1,6 +1,12 @@
 import * as React from "react"
 import { useRef } from "react"
-import { polarToXY, xyToAngle, angleScale, ringArcPath, TAU } from "./recipes/radialCoords"
+import {
+  polarToXY,
+  xyToAngle,
+  angleScale,
+  ringArcPath,
+  TAU
+} from "./recipes/radialCoords"
 import { wrapValue, shortestArcDelta } from "./recipes/cyclical"
 
 /**
@@ -35,7 +41,9 @@ export interface CircularBrushProps {
   /** Called with the next value, or an updater — mirrors `setState`, so you can
    *  pass a `useState` setter directly. */
   onChange: (
-    next: CircularBrushValue | ((current: CircularBrushValue) => CircularBrushValue),
+    next:
+      | CircularBrushValue
+      | ((current: CircularBrushValue) => CircularBrushValue)
   ) => void
   /** Cycle length in domain units. @default 365 (day-of-year) */
   period?: number
@@ -81,17 +89,22 @@ export function CircularBrush({
   arcFill = "var(--semiotic-primary, #4e79a7)",
   stroke = "var(--semiotic-bg, #ffffff)",
   className,
-  style,
+  style
 }: CircularBrushProps): React.ReactElement {
   const w = width ?? radius * 2 + 40
   const h = height ?? radius * 2 + 40
   const center = { x: w / 2, y: h / 2 }
   const toAngle = angleScale([0, period])
-  const dragState = useRef<{ mode: "start" | "end" | "range"; lastValue: number } | null>(null)
+  const dragState = useRef<{
+    mode: "start" | "end" | "range"
+    lastValue: number
+  } | null>(null)
 
   // Pointer position → domain value, accounting for the viewBox scale.
   const valueFromPointer = (event: React.PointerEvent): number => {
-    const svg = (event.currentTarget as SVGElement).ownerSVGElement ?? (event.currentTarget as SVGSVGElement)
+    const svg =
+      (event.currentTarget as SVGElement).ownerSVGElement ??
+      (event.currentTarget as SVGSVGElement)
     const rect = svg.getBoundingClientRect()
     const vb = (svg as SVGSVGElement).viewBox?.baseVal
     const vw = vb?.width || w
@@ -101,7 +114,10 @@ export function CircularBrush({
     return Math.round((xyToAngle(px, py) / TAU) * period) % period
   }
 
-  const beginDrag = (event: React.PointerEvent, mode: "start" | "end" | "range") => {
+  const beginDrag = (
+    event: React.PointerEvent,
+    mode: "start" | "end" | "range"
+  ) => {
     event.preventDefault()
     event.stopPropagation()
     const svg = (event.currentTarget as SVGElement).ownerSVGElement
@@ -119,7 +135,7 @@ export function CircularBrush({
       drag.lastValue = next
       onChange((current) => ({
         start: wrapValue(current.start + delta, period),
-        end: wrapValue(current.end + delta, period),
+        end: wrapValue(current.end + delta, period)
       }))
       return
     }
@@ -127,8 +143,11 @@ export function CircularBrush({
   }
 
   const endDrag = (event: React.PointerEvent) => {
-    const svg = (event.currentTarget as SVGElement).ownerSVGElement ?? (event.currentTarget as SVGSVGElement)
-    if (svg?.hasPointerCapture?.(event.pointerId)) svg.releasePointerCapture(event.pointerId)
+    const svg =
+      (event.currentTarget as SVGElement).ownerSVGElement ??
+      (event.currentTarget as SVGSVGElement)
+    if (svg?.hasPointerCapture?.(event.pointerId))
+      svg.releasePointerCapture(event.pointerId)
     dragState.current = null
   }
 
@@ -136,23 +155,27 @@ export function CircularBrush({
     if (mode === "range") {
       onChange((current) => ({
         start: wrapValue(current.start + delta, period),
-        end: wrapValue(current.end + delta, period),
+        end: wrapValue(current.end + delta, period)
       }))
     } else {
-      onChange((current) => ({ ...current, [mode]: wrapValue(current[mode] + delta, period) }))
+      onChange((current) => ({
+        ...current,
+        [mode]: wrapValue(current[mode] + delta, period)
+      }))
     }
   }
 
-  const onKey = (mode: "start" | "end" | "range") => (event: React.KeyboardEvent) => {
-    const s = event.shiftKey ? largeStep : step
-    if (event.key === "ArrowRight" || event.key === "ArrowUp") {
-      event.preventDefault()
-      nudge(mode, s)
-    } else if (event.key === "ArrowLeft" || event.key === "ArrowDown") {
-      event.preventDefault()
-      nudge(mode, -s)
+  const onKey =
+    (mode: "start" | "end" | "range") => (event: React.KeyboardEvent) => {
+      const s = event.shiftKey ? largeStep : step
+      if (event.key === "ArrowRight" || event.key === "ArrowUp") {
+        event.preventDefault()
+        nudge(mode, s)
+      } else if (event.key === "ArrowLeft" || event.key === "ArrowDown") {
+        event.preventDefault()
+        nudge(mode, -s)
+      }
     }
-  }
 
   // Selected arc(s): one when start <= end, two when the range wraps the cycle.
   const arcs: Array<[number, number]> =
@@ -160,7 +183,7 @@ export function CircularBrush({
       ? [[value.start, value.end]]
       : [
           [value.start, period],
-          [0, value.end],
+          [0, value.end]
         ]
 
   const valueText = (v: number) => (formatValue ? formatValue(v) : String(v))
@@ -224,9 +247,30 @@ export function CircularBrush({
               style={{ cursor: "grab" }}
             >
               {/* fat transparent hit line for grabbing */}
-              <line x1={inner.x} y1={inner.y} x2={outer.x} y2={outer.y} stroke="transparent" strokeWidth={20} />
-              <line x1={inner.x} y1={inner.y} x2={outer.x} y2={outer.y} stroke={stroke} strokeWidth={1.5} />
-              <circle cx={outer.x} cy={outer.y} r={4.5} fill={stroke} stroke={arcFill} strokeWidth={1} />
+              <line
+                x1={inner.x}
+                y1={inner.y}
+                x2={outer.x}
+                y2={outer.y}
+                stroke="transparent"
+                strokeWidth={20}
+              />
+              <line
+                x1={inner.x}
+                y1={inner.y}
+                x2={outer.x}
+                y2={outer.y}
+                stroke={stroke}
+                strokeWidth={1.5}
+              />
+              <circle
+                cx={outer.x}
+                cy={outer.y}
+                r={4.5}
+                fill={stroke}
+                stroke={arcFill}
+                strokeWidth={1}
+              />
             </g>
           )
         })}

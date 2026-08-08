@@ -22,7 +22,7 @@ describe("PipelineStore xScaleType=time produces Date ticks", () => {
       windowSize: 200,
       windowMode: "sliding",
       arrowOfTime: "right",
-      extentPadding: 0.05,
+      extentPadding: 0.05
     })
 
     store.ingest({ inserts: data, bounded: true })
@@ -59,7 +59,7 @@ describe("PipelineStore xScaleType=time produces Date ticks", () => {
       windowSize: 200,
       windowMode: "sliding",
       arrowOfTime: "right",
-      extentPadding: 0.05,
+      extentPadding: 0.05
     })
 
     // No data ingested — force scale computation
@@ -87,7 +87,7 @@ describe("PipelineStore xScaleType=time produces Date ticks", () => {
       windowSize: 200,
       windowMode: "sliding",
       arrowOfTime: "right",
-      extentPadding: 0.05,
+      extentPadding: 0.05
     })
 
     store.ingest({ inserts: data, bounded: true })

@@ -6,7 +6,10 @@ import type { LayoutContext } from "../stream/customLayout"
 import type { RectSceneNode } from "../stream/types"
 import type { Datum } from "../charts/shared/datumTypes"
 
-function makeCtx<C extends object>(config: C, overrides?: Partial<LayoutContext<C>>): LayoutContext<C> {
+function makeCtx<C extends object>(
+  config: C,
+  overrides?: Partial<LayoutContext<C>>
+): LayoutContext<C> {
   const x = scaleLinear().domain([0, 100]).range([0, 400])
   const y = scaleLinear().domain([0, 100]).range([200, 0])
   return {
@@ -16,21 +19,27 @@ function makeCtx<C extends object>(config: C, overrides?: Partial<LayoutContext<
       width: 400,
       height: 200,
       margin: { top: 0, right: 0, bottom: 0, left: 0 },
-      plot: { x: 0, y: 0, width: 400, height: 200 },
+      plot: { x: 0, y: 0, width: 400, height: 200 }
     },
     theme: {
-      semantic: { primary: "#4e79a7", success: "#2e7d32", danger: "#c62828", surface: "#eee" },
-      categorical: ["#4e79a7", "#f28e2c", "#e15759"],
+      semantic: {
+        primary: "#4e79a7",
+        success: "#2e7d32",
+        danger: "#c62828",
+        surface: "#eee"
+      },
+      categorical: ["#4e79a7", "#f28e2c", "#e15759"]
     },
     resolveColor: (group) => {
       // deterministic palette
       const palette = ["#4e79a7", "#f28e2c", "#e15759", "#76b7b2", "#59a14f"]
       let hash = 0
-      for (let i = 0; i < group.length; i++) hash = (hash * 31 + group.charCodeAt(i)) | 0
+      for (let i = 0; i < group.length; i++)
+        hash = (hash * 31 + group.charCodeAt(i)) | 0
       return palette[Math.abs(hash) % palette.length]
     },
     config,
-    ...overrides,
+    ...overrides
   }
 }
 
@@ -54,8 +63,8 @@ describe("waffleLayout", () => {
           data: [
             { cat: "A", v: 33 },
             { cat: "B", v: 33 },
-            { cat: "C", v: 34 },
-          ],
+            { cat: "C", v: 34 }
+          ]
         }
       )
     )
@@ -74,7 +83,10 @@ describe("waffleLayout", () => {
 
   it("returns empty when data has zero total value", () => {
     const result = waffleLayout(
-      makeCtx({ rows: 10, columns: 10, valueAccessor: "v" }, { data: [{ cat: "A", v: 0 }] })
+      makeCtx(
+        { rows: 10, columns: 10, valueAccessor: "v" },
+        { data: [{ cat: "A", v: 0 }] }
+      )
     )
     expect(result.nodes).toEqual([])
   })
@@ -89,15 +101,24 @@ describe("waffleLayout", () => {
     // form) for tooltips that read those.
     const result = waffleLayout(
       makeCtx(
-        { rows: 10, columns: 10, categoryAccessor: "region", valueAccessor: "share" },
-        { data: [
-          { region: "AMER", share: 60 },
-          { region: "EMEA", share: 40 },
-        ] }
+        {
+          rows: 10,
+          columns: 10,
+          categoryAccessor: "region",
+          valueAccessor: "share"
+        },
+        {
+          data: [
+            { region: "AMER", share: 60 },
+            { region: "EMEA", share: 40 }
+          ]
+        }
       )
     )
     expect(result.nodes!.length).toBe(100)
-    const amer = (result.nodes as RectSceneNode[]).find(n => n.group === "AMER")!
+    const amer = (result.nodes as RectSceneNode[]).find(
+      (n) => n.group === "AMER"
+    )!
     // Canonical keys for portable tooltips.
     expect(amer.datum!.category).toBe("AMER")
     expect(amer.datum!.value).toBe(60)
@@ -115,9 +136,10 @@ describe("waffleLayout", () => {
     const result = waffleLayout(
       makeCtx(
         {
-          rows: 10, columns: 10,
-      categoryAccessor: (d: Datum) => d.cat,
-      valueAccessor: (d: Datum) => d.v,
+          rows: 10,
+          columns: 10,
+          categoryAccessor: (d: Datum) => d.cat,
+          valueAccessor: (d: Datum) => d.v
         },
         { data: [{ cat: "X", v: 100 }] }
       )

@@ -12,7 +12,11 @@
 import * as React from "react"
 import { render } from "@testing-library/react"
 import { describe, it, expect } from "vitest"
-import { buildDefaultRealtimeTooltip, buildWaterfallTooltip, buildHeatmapTooltip } from "./defaultRealtimeTooltip"
+import {
+  buildDefaultRealtimeTooltip,
+  buildWaterfallTooltip,
+  buildHeatmapTooltip
+} from "./defaultRealtimeTooltip"
 import type { HoverData } from "../../realtime/types"
 
 function fakeHover(overrides: Partial<HoverData> = {}): HoverData {
@@ -20,7 +24,7 @@ function fakeHover(overrides: Partial<HoverData> = {}): HoverData {
     data: { time: 42, value: 87.5 },
     x: 240,
     y: 128,
-    ...overrides,
+    ...overrides
   } as HoverData
 }
 
@@ -36,10 +40,14 @@ describe("buildDefaultRealtimeTooltip", () => {
   it("honors a string accessor", () => {
     const Tooltip = buildDefaultRealtimeTooltip({
       timeAccessor: "t" as unknown as never,
-      valueAccessor: "v" as unknown as never,
+      valueAccessor: "v" as unknown as never
     })
     const { container } = render(
-      <>{Tooltip(fakeHover({ data: { t: 7, v: 13 } as Record<string, unknown> }))}</>,
+      <>
+        {Tooltip(
+          fakeHover({ data: { t: 7, v: 13 } as Record<string, unknown> })
+        )}
+      </>
     )
     const text = container.textContent ?? ""
     expect(text).toContain("7")
@@ -48,11 +56,19 @@ describe("buildDefaultRealtimeTooltip", () => {
 
   it("honors a function accessor", () => {
     const Tooltip = buildDefaultRealtimeTooltip({
-      timeAccessor: ((d: { meta: { ts: number } }) => d.meta.ts) as unknown as never,
-      valueAccessor: ((d: { reading: number }) => d.reading * 2) as unknown as never,
+      timeAccessor: ((d: { meta: { ts: number } }) =>
+        d.meta.ts) as unknown as never,
+      valueAccessor: ((d: { reading: number }) =>
+        d.reading * 2) as unknown as never
     })
     const { container } = render(
-      <>{Tooltip(fakeHover({ data: { meta: { ts: 9 }, reading: 50 } as Record<string, unknown> }))}</>,
+      <>
+        {Tooltip(
+          fakeHover({
+            data: { meta: { ts: 9 }, reading: 50 } as Record<string, unknown>
+          })
+        )}
+      </>
     )
     const text = container.textContent ?? ""
     // Function accessor result for x.
@@ -71,7 +87,7 @@ describe("buildDefaultRealtimeTooltip", () => {
   it("falls back gracefully when hover.data is null (mid-clear, hover-anywhere mode)", () => {
     const Tooltip = buildDefaultRealtimeTooltip()
     expect(() =>
-      render(<>{Tooltip(fakeHover({ data: null }))}</>),
+      render(<>{Tooltip(fakeHover({ data: null }))}</>)
     ).not.toThrow()
   })
 })
@@ -84,7 +100,7 @@ describe("buildWaterfallTooltip", () => {
     const hoverData = {
       data: { time: 12, value: 5.2, baseline: 82.2, cumEnd: 87.4, delta: 5.2 },
       x: 240,
-      y: 100,
+      y: 100
     } as HoverData
     const { container } = render(<>{Tooltip(hoverData)}</>)
     const text = container.textContent ?? ""
@@ -99,7 +115,7 @@ describe("buildWaterfallTooltip", () => {
     const hoverData = {
       data: { time: 4, value: -3.1, baseline: 50, cumEnd: 46.9, delta: -3.1 },
       x: 80,
-      y: 100,
+      y: 100
     } as HoverData
     const { container } = render(<>{Tooltip(hoverData)}</>)
     const text = container.textContent ?? ""
@@ -116,7 +132,7 @@ describe("buildWaterfallTooltip", () => {
     const hoverData = {
       data: { time: 1, value: 2.5 },
       x: 0,
-      y: 0,
+      y: 0
     } as HoverData
     const { container } = render(<>{Tooltip(hoverData)}</>)
     const text = container.textContent ?? ""
@@ -128,12 +144,12 @@ describe("buildWaterfallTooltip", () => {
   it("honors timeAccessor / valueAccessor for the x and delta fallback fields", () => {
     const Tooltip = buildWaterfallTooltip({
       timeAccessor: "ts" as unknown as never,
-      valueAccessor: "change" as unknown as never,
+      valueAccessor: "change" as unknown as never
     })
     const hoverData = {
       data: { ts: 100, change: 7, baseline: 0, cumEnd: 7, delta: 7 },
       x: 0,
-      y: 0,
+      y: 0
     } as HoverData
     const { container } = render(<>{Tooltip(hoverData)}</>)
     const text = container.textContent ?? ""
@@ -154,13 +170,18 @@ describe("buildHeatmapTooltip", () => {
   function heatmapHover(overrides: Record<string, unknown> = {}): HoverData {
     return {
       data: {
-        xi: 3, yi: 7,
-        value: 12, count: 12, sum: 0,
-        xCenter: 14.5, yCenter: 87.25,
+        xi: 3,
+        yi: 7,
+        value: 12,
+        count: 12,
+        sum: 0,
+        xCenter: 14.5,
+        yCenter: 87.25,
         agg: "count",
-        ...overrides,
+        ...overrides
       },
-      x: 240, y: 128,
+      x: 240,
+      y: 128
     } as HoverData
   }
 
@@ -181,9 +202,14 @@ describe("buildHeatmapTooltip", () => {
     expect(container.textContent).toMatch(/count:\s*42/)
   })
 
-  it("shows sum whenever agg === \"sum\", including the sum-equals-count edge case", () => {
+  it('shows sum whenever agg === "sum", including the sum-equals-count edge case', () => {
     const Tooltip = buildHeatmapTooltip()
-    const sumHover = heatmapHover({ agg: "sum", value: 142, count: 12, sum: 142 })
+    const sumHover = heatmapHover({
+      agg: "sum",
+      value: 142,
+      count: 12,
+      sum: 142
+    })
     const text = render(<>{Tooltip(sumHover)}</>).container.textContent ?? ""
     expect(text).toMatch(/sum:\s*142/)
     expect(text).not.toMatch(/mean:/)
@@ -192,17 +218,24 @@ describe("buildHeatmapTooltip", () => {
     // (e.g. every value in the bin is 1). Suppressing on equality used
     // to hide the primary aggregated metric on this realistic case.
     const onesHover = heatmapHover({ agg: "sum", value: 5, count: 5, sum: 5 })
-    const onesText = render(<>{Tooltip(onesHover)}</>).container.textContent ?? ""
+    const onesText =
+      render(<>{Tooltip(onesHover)}</>).container.textContent ?? ""
     expect(onesText).toMatch(/sum:\s*5/)
     // count agg still keeps the sum row hidden — sum isn't the metric there.
-    const countText = render(<>{Tooltip(heatmapHover())}</>).container.textContent ?? ""
+    const countText =
+      render(<>{Tooltip(heatmapHover())}</>).container.textContent ?? ""
     expect(countText).not.toMatch(/sum:/)
     expect(countText).not.toMatch(/mean:/)
   })
 
-  it("shows mean only when agg === \"mean\"", () => {
+  it('shows mean only when agg === "mean"', () => {
     const Tooltip = buildHeatmapTooltip()
-    const meanHover = heatmapHover({ agg: "mean", value: 11.83, count: 12, sum: 142 })
+    const meanHover = heatmapHover({
+      agg: "mean",
+      value: 11.83,
+      count: 12,
+      sum: 142
+    })
     const text = render(<>{Tooltip(meanHover)}</>).container.textContent ?? ""
     expect(text).toMatch(/mean:\s*11\.83/)
     expect(text).not.toMatch(/sum:/)
@@ -214,13 +247,15 @@ describe("buildHeatmapTooltip", () => {
     // declared accessor fields rather than rendering blank values.
     const Tooltip = buildHeatmapTooltip({
       timeAccessor: "t" as unknown as never,
-      valueAccessor: "v" as unknown as never,
+      valueAccessor: "v" as unknown as never
     })
     const fallbackHover = {
       data: { t: 5, v: 99, count: 1, agg: "count" },
-      x: 0, y: 0,
+      x: 0,
+      y: 0
     } as HoverData
-    const text = render(<>{Tooltip(fallbackHover)}</>).container.textContent ?? ""
+    const text =
+      render(<>{Tooltip(fallbackHover)}</>).container.textContent ?? ""
     expect(text).toMatch(/x:\s*5/)
     expect(text).toMatch(/y:\s*99/)
     expect(text).toMatch(/count:\s*1/)

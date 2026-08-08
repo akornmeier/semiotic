@@ -29,4 +29,7 @@ export interface OrdinalSceneContext {
   getRawRange: (d: Datum) => [number, number] | null
 }
 
-export type SceneBuilderFn = (ctx: OrdinalSceneContext, layout: OrdinalLayout) => OrdinalSceneNode[]
+export type SceneBuilderFn = (
+  ctx: OrdinalSceneContext,
+  layout: OrdinalLayout
+) => OrdinalSceneNode[]

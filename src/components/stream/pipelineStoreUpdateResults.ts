@@ -205,8 +205,8 @@ export function classifyXYConfigPatch(
   const invalidations = new Set<Invalidation>()
 
   for (const key of keys) {
-    const effect = XY_CONFIG_PATCH_DEPENDENCIES[key]
-      ?? DEFAULT_CONFIG_PATCH_DEPENDENCY
+    const effect =
+      XY_CONFIG_PATCH_DEPENDENCIES[key] ?? DEFAULT_CONFIG_PATCH_DEPENDENCY
     if (effect.retainedData === "rebuild") retainedData = "rebuild"
     for (const invalidation of effect.invalidations) {
       invalidations.add(invalidation)
@@ -234,11 +234,17 @@ export class PipelineStoreUpdateResults {
   }
 
   recordData(kind: DataChangeKind, count?: number): UpdateResult {
-    return this.tracker.record({ kind, ...(count === undefined ? {} : { count }) }, DATA_INVALIDATIONS)
+    return this.tracker.record(
+      { kind, ...(count === undefined ? {} : { count }) },
+      DATA_INVALIDATIONS
+    )
   }
 
   recordNoop(kind: DataChangeKind | "restyle"): UpdateResult {
-    return this.tracker.record({ kind, ...(kind === "restyle" ? {} : { count: 0 }) }, [])
+    return this.tracker.record(
+      { kind, ...(kind === "restyle" ? {} : { count: 0 }) },
+      []
+    )
   }
 
   recordRestyle(hasCustomRestyle: boolean): UpdateResult {

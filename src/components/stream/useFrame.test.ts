@@ -10,13 +10,21 @@ import { act, renderHook } from "@testing-library/react"
 import { describe, it, expect, beforeEach, afterEach } from "vitest"
 import { useFrame } from "./useFrame"
 import type { FrameMargin, FrameScheduler, UseFrameInput } from "./useFrame"
-import { ThemeProvider, LIGHT_THEME, DARK_THEME, useThemeSelector } from "../store/ThemeStore"
-import { _resetCSSColorCacheForTest, resolveCSSColor } from "./renderers/resolveCSSColor"
+import {
+  ThemeProvider,
+  LIGHT_THEME,
+  DARK_THEME,
+  useThemeSelector
+} from "../store/ThemeStore"
+import {
+  _resetCSSColorCacheForTest,
+  resolveCSSColor
+} from "./renderers/resolveCSSColor"
 import { createFrameScheduler } from "./test-utils/frameScheduler"
 import {
   MIN_TITLE_TOP_MARGIN,
   MIN_TITLE_TOP_LEGEND_MARGIN,
-  reserveTitleMargin,
+  reserveTitleMargin
 } from "./titleLayout"
 
 const DEFAULT_INPUT: UseFrameInput = {
@@ -24,7 +32,7 @@ const DEFAULT_INPUT: UseFrameInput = {
   responsiveWidth: false,
   responsiveHeight: false,
   userMargin: undefined,
-  marginDefault: { top: 20, right: 30, bottom: 40, left: 50 },
+  marginDefault: { top: 20, right: 30, bottom: 40, left: 50 }
 }
 
 const wrapper = ({ children }: { children: React.ReactNode }) =>
@@ -47,7 +55,9 @@ describe("useFrame — sizing", () => {
   })
 
   it("returns a stable responsiveRef for attaching to a container", () => {
-    const { result, rerender } = renderHook(() => useFrame(DEFAULT_INPUT), { wrapper })
+    const { result, rerender } = renderHook(() => useFrame(DEFAULT_INPUT), {
+      wrapper
+    })
     const ref1 = result.current.responsiveRef
     rerender()
     expect(result.current.responsiveRef).toBe(ref1)
@@ -57,25 +67,36 @@ describe("useFrame — sizing", () => {
 describe("useFrame — margin merge", () => {
   it("returns the default margin when no userMargin", () => {
     const { result } = renderHook(() => useFrame(DEFAULT_INPUT), { wrapper })
-    expect(result.current.margin).toEqual({ top: 20, right: 30, bottom: 40, left: 50 })
+    expect(result.current.margin).toEqual({
+      top: 20,
+      right: 30,
+      bottom: 40,
+      left: 50
+    })
   })
 
   it("shallow-merges userMargin over default", () => {
     const { result } = renderHook(
       () => useFrame({ ...DEFAULT_INPUT, userMargin: { top: 100 } }),
-      { wrapper },
+      { wrapper }
     )
-    expect(result.current.margin).toEqual({ top: 100, right: 30, bottom: 40, left: 50 })
+    expect(result.current.margin).toEqual({
+      top: 100,
+      right: 30,
+      bottom: 40,
+      left: 50
+    })
   })
 
   it("reserves a title strip before calculating plot geometry", () => {
     const { result } = renderHook(
-      () => useFrame({
-        ...DEFAULT_INPUT,
-        title: "Compact frame title",
-        userMargin: { top: 12 },
-      }),
-      { wrapper },
+      () =>
+        useFrame({
+          ...DEFAULT_INPUT,
+          title: "Compact frame title",
+          userMargin: { top: 12 }
+        }),
+      { wrapper }
     )
     expect(result.current.margin.top).toBe(MIN_TITLE_TOP_MARGIN)
     expect(result.current.adjustedHeight).toBe(600 - MIN_TITLE_TOP_MARGIN - 40)
@@ -83,12 +104,13 @@ describe("useFrame — margin merge", () => {
 
   it("reserves a title strip for ReactNode title chrome", () => {
     const { result } = renderHook(
-      () => useFrame({
-        ...DEFAULT_INPUT,
-        title: React.createElement("span", null, "Compact frame title"),
-        userMargin: { top: 12 },
-      }),
-      { wrapper },
+      () =>
+        useFrame({
+          ...DEFAULT_INPUT,
+          title: React.createElement("span", null, "Compact frame title"),
+          userMargin: { top: 12 }
+        }),
+      { wrapper }
     )
     expect(result.current.margin.top).toBe(MIN_TITLE_TOP_MARGIN)
     expect(result.current.adjustedHeight).toBe(600 - MIN_TITLE_TOP_MARGIN - 40)
@@ -98,48 +120,49 @@ describe("useFrame — margin merge", () => {
     expect(
       reserveTitleMargin(
         { top: 12, right: 30, bottom: 40, left: 50 },
-        "Chart title",
-      ).top,
+        "Chart title"
+      ).top
     ).toBe(MIN_TITLE_TOP_MARGIN)
     expect(
       reserveTitleMargin(
         { top: 12, right: 30, bottom: 40, left: 50 },
-        React.createElement("span", null, "Chart title"),
-      ),
+        React.createElement("span", null, "Chart title")
+      )
     ).toEqual({ top: 12, right: 30, bottom: 40, left: 50 })
     expect(
-      reserveTitleMargin(
-        { top: 12, right: 30, bottom: 40, left: 50 },
-        "",
-      ),
+      reserveTitleMargin({ top: 12, right: 30, bottom: 40, left: 50 }, "")
     ).toEqual({ top: 12, right: 30, bottom: 40, left: 50 })
   })
 
   it("does not shrink an already spacious titled margin", () => {
     const { result } = renderHook(
-      () => useFrame({
-        ...DEFAULT_INPUT,
-        title: "Spacious title",
-        userMargin: { top: 64 },
-      }),
-      { wrapper },
+      () =>
+        useFrame({
+          ...DEFAULT_INPUT,
+          title: "Spacious title",
+          userMargin: { top: 64 }
+        }),
+      { wrapper }
     )
     expect(result.current.margin.top).toBe(64)
   })
 
   it("reserves title and top-legend chrome before the plot", () => {
     const { result } = renderHook(
-      () => useFrame({
-        ...DEFAULT_INPUT,
-        title: "Legend-bearing frame",
-        legend: React.createElement("g"),
-        legendPosition: "top",
-        userMargin: { top: 12 },
-      }),
-      { wrapper },
+      () =>
+        useFrame({
+          ...DEFAULT_INPUT,
+          title: "Legend-bearing frame",
+          legend: React.createElement("g"),
+          legendPosition: "top",
+          userMargin: { top: 12 }
+        }),
+      { wrapper }
     )
     expect(result.current.margin.top).toBe(MIN_TITLE_TOP_LEGEND_MARGIN)
-    expect(result.current.adjustedHeight).toBe(600 - MIN_TITLE_TOP_LEGEND_MARGIN - 40)
+    expect(result.current.adjustedHeight).toBe(
+      600 - MIN_TITLE_TOP_LEGEND_MARGIN - 40
+    )
   })
 
   it("returns the same margin object across renders when inputs are referentially stable", () => {
@@ -147,7 +170,7 @@ describe("useFrame — margin merge", () => {
     const marginDefault = { top: 20, right: 30, bottom: 40, left: 50 }
     const { result, rerender } = renderHook(
       () => useFrame({ ...DEFAULT_INPUT, userMargin, marginDefault }),
-      { wrapper },
+      { wrapper }
     )
     const margin1 = result.current.margin
     rerender()
@@ -166,7 +189,7 @@ describe("useFrame — graphics resolution", () => {
     const fg = React.createElement("g", { id: "fg" })
     const { result } = renderHook(
       () => useFrame({ ...DEFAULT_INPUT, foregroundGraphics: fg }),
-      { wrapper },
+      { wrapper }
     )
     expect(result.current.resolvedForeground).toBe(fg)
   })
@@ -177,13 +200,12 @@ describe("useFrame — graphics resolution", () => {
       receivedCtx = ctx
       return React.createElement("g", { id: "fg" })
     }
-    renderHook(
-      () => useFrame({ ...DEFAULT_INPUT, foregroundGraphics: fg }),
-      { wrapper },
-    )
+    renderHook(() => useFrame({ ...DEFAULT_INPUT, foregroundGraphics: fg }), {
+      wrapper
+    })
     expect(receivedCtx).toEqual({
       size: [800, 600],
-      margin: { top: 20, right: 30, bottom: 40, left: 50 },
+      margin: { top: 20, right: 30, bottom: 40, left: 50 }
     })
   })
 })
@@ -203,20 +225,25 @@ describe("useFrame — theme tracking", () => {
       () => ({
         frame: useFrame(DEFAULT_INPUT),
         setTheme: useThemeSelector(
-          (s: { setTheme: (t: "light" | "dark" | "high-contrast") => void }) => s.setTheme,
-        ),
+          (s: { setTheme: (t: "light" | "dark" | "high-contrast") => void }) =>
+            s.setTheme
+        )
       }),
-      { wrapper },
+      { wrapper }
     )
     // Baseline: default ThemeStore state is LIGHT_THEME.
     expect(result.current.frame.currentTheme.mode).toBe("light")
-    expect(result.current.frame.currentTheme.colors.background).toBe(LIGHT_THEME.colors.background)
+    expect(result.current.frame.currentTheme.colors.background).toBe(
+      LIGHT_THEME.colors.background
+    )
     // Drive a theme change and verify the hook's currentTheme flips.
     act(() => {
       result.current.setTheme("dark")
     })
     expect(result.current.frame.currentTheme.mode).toBe("dark")
-    expect(result.current.frame.currentTheme.colors.background).not.toBe(LIGHT_THEME.colors.background)
+    expect(result.current.frame.currentTheme.colors.background).not.toBe(
+      LIGHT_THEME.colors.background
+    )
   })
 })
 
@@ -224,7 +251,7 @@ describe("useFrame — animate config", () => {
   it("resolves animate=true to a default transition + intro enabled", () => {
     const { result } = renderHook(
       () => useFrame({ ...DEFAULT_INPUT, animate: true }),
-      { wrapper },
+      { wrapper }
     )
     expect(result.current.transition).toBeTruthy()
     expect(result.current.introEnabled).toBe(true)
@@ -233,7 +260,7 @@ describe("useFrame — animate config", () => {
   it("resolves animate=false to no transition", () => {
     const { result } = renderHook(
       () => useFrame({ ...DEFAULT_INPUT, animate: false }),
-      { wrapper },
+      { wrapper }
     )
     expect(result.current.transition).toBeUndefined()
     expect(result.current.introEnabled).toBe(false)
@@ -242,7 +269,7 @@ describe("useFrame — animate config", () => {
   it("resolves animate={ intro: false } to transition + intro disabled", () => {
     const { result } = renderHook(
       () => useFrame({ ...DEFAULT_INPUT, animate: { intro: false } }),
-      { wrapper },
+      { wrapper }
     )
     expect(result.current.transition).toBeTruthy()
     expect(result.current.introEnabled).toBe(false)
@@ -258,11 +285,15 @@ describe("useFrame — reduced motion", () => {
 
   it("provides a ref-mirror that always reflects the latest value", () => {
     const { result } = renderHook(() => useFrame(DEFAULT_INPUT), { wrapper })
-    expect(result.current.reducedMotionRef.current).toBe(result.current.reducedMotion)
+    expect(result.current.reducedMotionRef.current).toBe(
+      result.current.reducedMotion
+    )
   })
 
   it("ref-mirror identity is stable across renders", () => {
-    const { result, rerender } = renderHook(() => useFrame(DEFAULT_INPUT), { wrapper })
+    const { result, rerender } = renderHook(() => useFrame(DEFAULT_INPUT), {
+      wrapper
+    })
     const ref1 = result.current.reducedMotionRef
     rerender()
     expect(result.current.reducedMotionRef).toBe(ref1)
@@ -273,19 +304,27 @@ describe("useFrame — table id", () => {
   it("returns a stable, hash-suffixed id with the semiotic-table- prefix", () => {
     const { result } = renderHook(() => useFrame(DEFAULT_INPUT), { wrapper })
     expect(result.current.tableId).toMatch(/^semiotic-table-/)
-    expect(result.current.tableId.length).toBeGreaterThan("semiotic-table-".length)
+    expect(result.current.tableId.length).toBeGreaterThan(
+      "semiotic-table-".length
+    )
   })
 
   it("table id is stable across renders for the same instance", () => {
-    const { result, rerender } = renderHook(() => useFrame(DEFAULT_INPUT), { wrapper })
+    const { result, rerender } = renderHook(() => useFrame(DEFAULT_INPUT), {
+      wrapper
+    })
     const id1 = result.current.tableId
     rerender()
     expect(result.current.tableId).toBe(id1)
   })
 
   it("different hook instances get different ids", () => {
-    const { result: r1 } = renderHook(() => useFrame(DEFAULT_INPUT), { wrapper })
-    const { result: r2 } = renderHook(() => useFrame(DEFAULT_INPUT), { wrapper })
+    const { result: r1 } = renderHook(() => useFrame(DEFAULT_INPUT), {
+      wrapper
+    })
+    const { result: r2 } = renderHook(() => useFrame(DEFAULT_INPUT), {
+      wrapper
+    })
     expect(r1.current.tableId).not.toBe(r2.current.tableId)
   })
 })
@@ -294,8 +333,12 @@ describe("useFrame — scheduleRender (rAF coalescing)", () => {
   it("returns a stable scheduleRender callback", () => {
     const frameScheduler = createFrameScheduler()
     const { result, rerender } = renderHook(
-      () => useFrame({ ...DEFAULT_INPUT, frameScheduler: frameScheduler.scheduler }),
-      { wrapper },
+      () =>
+        useFrame({
+          ...DEFAULT_INPUT,
+          frameScheduler: frameScheduler.scheduler
+        }),
+      { wrapper }
     )
     const fn1 = result.current.scheduleRender
     rerender()
@@ -305,8 +348,12 @@ describe("useFrame — scheduleRender (rAF coalescing)", () => {
   it("coalesces a valid zero-valued rAF token", () => {
     const frameScheduler = createFrameScheduler(0)
     const { result } = renderHook(
-      () => useFrame({ ...DEFAULT_INPUT, frameScheduler: frameScheduler.scheduler }),
-      { wrapper },
+      () =>
+        useFrame({
+          ...DEFAULT_INPUT,
+          frameScheduler: frameScheduler.scheduler
+        }),
+      { wrapper }
     )
     result.current.scheduleRender()
     result.current.scheduleRender()
@@ -319,8 +366,12 @@ describe("useFrame — scheduleRender (rAF coalescing)", () => {
   it("invokes the latest renderFnRef.current and releases the pending token before it runs", () => {
     const frameScheduler = createFrameScheduler()
     const { result } = renderHook(
-      () => useFrame({ ...DEFAULT_INPUT, frameScheduler: frameScheduler.scheduler }),
-      { wrapper },
+      () =>
+        useFrame({
+          ...DEFAULT_INPUT,
+          frameScheduler: frameScheduler.scheduler
+        }),
+      { wrapper }
     )
     let calls = 0
     result.current.renderFnRef.current = () => {
@@ -335,8 +386,12 @@ describe("useFrame — scheduleRender (rAF coalescing)", () => {
   it("can queue again after a flushed render without relying on the frame's rAF handle", () => {
     const frameScheduler = createFrameScheduler()
     const { result } = renderHook(
-      () => useFrame({ ...DEFAULT_INPUT, frameScheduler: frameScheduler.scheduler }),
-      { wrapper },
+      () =>
+        useFrame({
+          ...DEFAULT_INPUT,
+          frameScheduler: frameScheduler.scheduler
+        }),
+      { wrapper }
     )
     result.current.scheduleRender()
     frameScheduler.flush()
@@ -347,8 +402,12 @@ describe("useFrame — scheduleRender (rAF coalescing)", () => {
   it("cancels a pending zero-valued rAF token on unmount", () => {
     const frameScheduler = createFrameScheduler(0)
     const { result, unmount } = renderHook(
-      () => useFrame({ ...DEFAULT_INPUT, frameScheduler: frameScheduler.scheduler }),
-      { wrapper },
+      () =>
+        useFrame({
+          ...DEFAULT_INPUT,
+          frameScheduler: frameScheduler.scheduler
+        }),
+      { wrapper }
     )
     result.current.scheduleRender()
     unmount()
@@ -359,8 +418,12 @@ describe("useFrame — scheduleRender (rAF coalescing)", () => {
   it("cancels a pending render explicitly so a direct paint can take over", () => {
     const frameScheduler = createFrameScheduler(0)
     const { result } = renderHook(
-      () => useFrame({ ...DEFAULT_INPUT, frameScheduler: frameScheduler.scheduler }),
-      { wrapper },
+      () =>
+        useFrame({
+          ...DEFAULT_INPUT,
+          frameScheduler: frameScheduler.scheduler
+        }),
+      { wrapper }
     )
     result.current.scheduleRender()
     expect(result.current.rafRef.current).toBe(0)
@@ -383,13 +446,15 @@ describe("useFrame — scheduleRender (rAF coalescing)", () => {
         callback(performance.now())
         return 0
       },
-      cancelAnimationFrame: () => {},
+      cancelAnimationFrame: () => {}
     }
     const { result } = renderHook(
       () => useFrame({ ...DEFAULT_INPUT, frameScheduler }),
-      { wrapper },
+      { wrapper }
     )
-    result.current.renderFnRef.current = () => { calls++ }
+    result.current.renderFnRef.current = () => {
+      calls++
+    }
     result.current.scheduleRender()
     result.current.scheduleRender()
     expect(calls).toBe(2)
@@ -403,11 +468,11 @@ describe("useFrame — scheduleRender (rAF coalescing)", () => {
         callback(performance.now())
         return 0
       },
-      cancelAnimationFrame: () => {},
+      cancelAnimationFrame: () => {}
     }
     const { result } = renderHook(
       () => useFrame({ ...DEFAULT_INPUT, frameScheduler }),
-      { wrapper },
+      { wrapper }
     )
     result.current.renderFnRef.current = () => {
       calls++
@@ -422,8 +487,12 @@ describe("useFrame — scheduleRender (rAF coalescing)", () => {
   it("unmount with no pending rAF is a no-op (no cancel call)", () => {
     const frameScheduler = createFrameScheduler()
     const { unmount } = renderHook(
-      () => useFrame({ ...DEFAULT_INPUT, frameScheduler: frameScheduler.scheduler }),
-      { wrapper },
+      () =>
+        useFrame({
+          ...DEFAULT_INPUT,
+          frameScheduler: frameScheduler.scheduler
+        }),
+      { wrapper }
     )
     unmount()
     expect(frameScheduler.cancelledHandles).toHaveLength(0)
@@ -432,8 +501,12 @@ describe("useFrame — scheduleRender (rAF coalescing)", () => {
   it("renderFnRef and rafRef identities are stable across renders", () => {
     const frameScheduler = createFrameScheduler()
     const { result, rerender } = renderHook(
-      () => useFrame({ ...DEFAULT_INPUT, frameScheduler: frameScheduler.scheduler }),
-      { wrapper },
+      () =>
+        useFrame({
+          ...DEFAULT_INPUT,
+          frameScheduler: frameScheduler.scheduler
+        }),
+      { wrapper }
     )
     const renderFn = result.current.renderFnRef
     const rafRef = result.current.rafRef
@@ -455,14 +528,14 @@ describe("useFrame — theme-change effect", () => {
   beforeEach(() => {
     rafCallbacks = []
     nextRafId = 1
-    global.requestAnimationFrame = ((cb: FrameRequestCallback) => {
+    global.requestAnimationFrame = (cb: FrameRequestCallback) => {
       const id = nextRafId++
       rafCallbacks.push({ id, cb })
       return id
-    })
-    global.cancelAnimationFrame = ((id: number) => {
+    }
+    global.cancelAnimationFrame = (id: number) => {
       rafCallbacks = rafCallbacks.filter((entry) => entry.id !== id)
-    })
+    }
   })
 
   afterEach(() => {
@@ -478,10 +551,9 @@ describe("useFrame — theme-change effect", () => {
 
   it("on mount, sets dirtyRef.current = true and queues a render when themeDirtyRef is provided", () => {
     const dirtyRef = { current: false } as React.MutableRefObject<boolean>
-    renderHook(
-      () => useFrame({ ...DEFAULT_INPUT, themeDirtyRef: dirtyRef }),
-      { wrapper },
-    )
+    renderHook(() => useFrame({ ...DEFAULT_INPUT, themeDirtyRef: dirtyRef }), {
+      wrapper
+    })
     expect(dirtyRef.current).toBe(true)
     expect(rafCallbacks).toHaveLength(1)
   })
@@ -493,13 +565,14 @@ describe("useFrame — theme-change effect", () => {
         frame: useFrame({
           ...DEFAULT_INPUT,
           themeDirtyRef: dirtyRef,
-          skipInitialThemeInvalidation: true,
+          skipInitialThemeInvalidation: true
         }),
         setTheme: useThemeSelector(
-          (s: { setTheme: (t: "light" | "dark" | "high-contrast") => void }) => s.setTheme,
-        ),
+          (s: { setTheme: (t: "light" | "dark" | "high-contrast") => void }) =>
+            s.setTheme
+        )
       }),
-      { wrapper },
+      { wrapper }
     )
 
     expect(rafCallbacks).toHaveLength(0)
@@ -513,10 +586,9 @@ describe("useFrame — theme-change effect", () => {
     // Ordinal/Network init dirtyRef to true; the theme effect should be
     // a no-op-with-respect-to-value (still true) rather than flipping it.
     const dirtyRef = { current: true } as React.MutableRefObject<boolean>
-    renderHook(
-      () => useFrame({ ...DEFAULT_INPUT, themeDirtyRef: dirtyRef }),
-      { wrapper },
-    )
+    renderHook(() => useFrame({ ...DEFAULT_INPUT, themeDirtyRef: dirtyRef }), {
+      wrapper
+    })
     expect(dirtyRef.current).toBe(true)
   })
 
@@ -524,7 +596,7 @@ describe("useFrame — theme-change effect", () => {
     const dirtyRef = { current: false } as React.MutableRefObject<boolean>
     const { rerender } = renderHook(
       () => useFrame({ ...DEFAULT_INPUT, themeDirtyRef: dirtyRef }),
-      { wrapper },
+      { wrapper }
     )
     expect(rafCallbacks).toHaveLength(1) // mount
     dirtyRef.current = false // simulate a render-path resetting the flag
@@ -541,10 +613,11 @@ describe("useFrame — theme-change effect", () => {
       () => ({
         frame: useFrame({ ...DEFAULT_INPUT, themeDirtyRef: dirtyRef }),
         setTheme: useThemeSelector(
-          (s: { setTheme: (t: "light" | "dark" | "high-contrast") => void }) => s.setTheme,
-        ),
+          (s: { setTheme: (t: "light" | "dark" | "high-contrast") => void }) =>
+            s.setTheme
+        )
       }),
-      { wrapper },
+      { wrapper }
     )
 
     const canvas = document.createElement("canvas")
@@ -591,15 +664,15 @@ describe("useFrame — hover coalescing", () => {
     rafCallbacks = []
     nextRafId = 1
     cancelledIds = []
-    global.requestAnimationFrame = ((cb: FrameRequestCallback) => {
+    global.requestAnimationFrame = (cb: FrameRequestCallback) => {
       const id = nextRafId++
       rafCallbacks.push({ id, cb })
       return id
-    })
-    global.cancelAnimationFrame = ((id: number) => {
+    }
+    global.cancelAnimationFrame = (id: number) => {
       cancelledIds.push(id)
       rafCallbacks = rafCallbacks.filter((entry) => entry.id !== id)
-    })
+    }
   })
 
   afterEach(() => {
@@ -624,8 +697,12 @@ describe("useFrame — hover coalescing", () => {
   it("coalesces pointermove events when an injected scheduler returns zero", () => {
     const frameScheduler = createFrameScheduler(0)
     const { result } = renderHook(
-      () => useFrame({ ...DEFAULT_INPUT, frameScheduler: frameScheduler.scheduler }),
-      { wrapper },
+      () =>
+        useFrame({
+          ...DEFAULT_INPUT,
+          frameScheduler: frameScheduler.scheduler
+        }),
+      { wrapper }
     )
     result.current.onPointerMove({ clientX: 10, clientY: 20 })
     result.current.onPointerMove({ clientX: 11, clientY: 21 })
@@ -639,7 +716,9 @@ describe("useFrame — hover coalescing", () => {
   it("invokes hoverHandlerRef.current with the LATEST coords on flush", () => {
     const { result } = renderHook(() => useFrame(DEFAULT_INPUT), { wrapper })
     let lastSeen: { clientX: number; clientY: number } | null = null
-    result.current.hoverHandlerRef.current = (coords) => { lastSeen = coords }
+    result.current.hoverHandlerRef.current = (coords) => {
+      lastSeen = coords
+    }
     result.current.onPointerMove({ clientX: 10, clientY: 20 })
     result.current.onPointerMove({ clientX: 99, clientY: 88 })
     flushRafs()
@@ -649,7 +728,9 @@ describe("useFrame — hover coalescing", () => {
   it("does not fire hoverHandlerRef when pointermove was never called", () => {
     const { result } = renderHook(() => useFrame(DEFAULT_INPUT), { wrapper })
     let calls = 0
-    result.current.hoverHandlerRef.current = () => { calls++ }
+    result.current.hoverHandlerRef.current = () => {
+      calls++
+    }
     flushRafs()
     expect(calls).toBe(0)
   })
@@ -665,7 +746,9 @@ describe("useFrame — hover coalescing", () => {
   it("onPointerLeave cancels any pending pointermove rAF and invokes hoverLeaveRef", () => {
     const { result } = renderHook(() => useFrame(DEFAULT_INPUT), { wrapper })
     let leaveCalls = 0
-    result.current.hoverLeaveRef.current = () => { leaveCalls++ }
+    result.current.hoverLeaveRef.current = () => {
+      leaveCalls++
+    }
     result.current.onPointerMove({ clientX: 5, clientY: 6 })
     expect(rafCallbacks).toHaveLength(1)
     const queuedId = rafCallbacks[0].id
@@ -677,7 +760,9 @@ describe("useFrame — hover coalescing", () => {
   it("onPointerLeave with no pending move still invokes hoverLeaveRef", () => {
     const { result } = renderHook(() => useFrame(DEFAULT_INPUT), { wrapper })
     let leaveCalls = 0
-    result.current.hoverLeaveRef.current = () => { leaveCalls++ }
+    result.current.hoverLeaveRef.current = () => {
+      leaveCalls++
+    }
     result.current.onPointerLeave()
     expect(leaveCalls).toBe(1)
   })
@@ -685,7 +770,9 @@ describe("useFrame — hover coalescing", () => {
   it("after onPointerLeave, the dropped pointermove does NOT fire its handler when flushed", () => {
     const { result } = renderHook(() => useFrame(DEFAULT_INPUT), { wrapper })
     let hoverCalls = 0
-    result.current.hoverHandlerRef.current = () => { hoverCalls++ }
+    result.current.hoverHandlerRef.current = () => {
+      hoverCalls++
+    }
     result.current.onPointerMove({ clientX: 5, clientY: 6 })
     result.current.onPointerLeave() // cancels the rAF
     flushRafs() // any leftovers (should be none)
@@ -693,7 +780,9 @@ describe("useFrame — hover coalescing", () => {
   })
 
   it("cancels pending pointermove rAF on unmount", () => {
-    const { result, unmount } = renderHook(() => useFrame(DEFAULT_INPUT), { wrapper })
+    const { result, unmount } = renderHook(() => useFrame(DEFAULT_INPUT), {
+      wrapper
+    })
     result.current.onPointerMove({ clientX: 5, clientY: 6 })
     expect(rafCallbacks).toHaveLength(1)
     const queuedId = rafCallbacks[0].id
@@ -702,7 +791,9 @@ describe("useFrame — hover coalescing", () => {
   })
 
   it("onPointerMove and onPointerLeave callback identities are stable across renders", () => {
-    const { result, rerender } = renderHook(() => useFrame(DEFAULT_INPUT), { wrapper })
+    const { result, rerender } = renderHook(() => useFrame(DEFAULT_INPUT), {
+      wrapper
+    })
     const move = result.current.onPointerMove
     const leave = result.current.onPointerLeave
     rerender()

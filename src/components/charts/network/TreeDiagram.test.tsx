@@ -11,9 +11,16 @@ let lastNetworkFrameProps = {} as CapturedNetworkFrameProps
 vi.mock("../../stream/StreamNetworkFrame", () => {
   return {
     __esModule: true,
-    default: React.forwardRef<Partial<StreamNetworkFrameHandle>, CapturedNetworkFrameProps>((props, _ref) => {
+    default: React.forwardRef<
+      Partial<StreamNetworkFrameHandle>,
+      CapturedNetworkFrameProps
+    >((props, _ref) => {
       lastNetworkFrameProps = props
-      return <div className="stream-network-frame"><svg /></div>
+      return (
+        <div className="stream-network-frame">
+          <svg />
+        </div>
+      )
     })
   }
 })
@@ -277,10 +284,7 @@ describe("TreeDiagram", () => {
   it("uses custom childrenAccessor", () => {
     const customHierarchy = {
       id: "Root",
-      kids: [
-        { id: "A", kids: [{ id: "A1" }] },
-        { id: "B" }
-      ]
+      kids: [{ id: "A", kids: [{ id: "A1" }] }, { id: "B" }]
     }
 
     render(
@@ -325,5 +329,4 @@ describe("TreeDiagram", () => {
     expect(lastNetworkFrameProps.data).toBe(flatHierarchy)
     expect(lastNetworkFrameProps.chartType).toBe("tree")
   })
-
 })

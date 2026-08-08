@@ -4,17 +4,32 @@ import { filterSparseArray } from "../shared/sparseArray"
 import * as React from "react"
 import { useState, useRef, useEffect, useMemo, useCallback } from "react"
 import StreamXYFrame from "../../stream/StreamXYFrame"
-import type { StreamXYFrameProps, StreamXYFrameHandle, StreamScales } from "../../stream/types"
+import type {
+  StreamXYFrameProps,
+  StreamXYFrameHandle,
+  StreamScales
+} from "../../stream/types"
 import { MinimapBrushOverlayLazy } from "./minimapBrushOverlayLazy"
 import { getColor } from "../shared/colorUtils"
-import { useColorScale, useChartLegendAndMargin, DEFAULT_COLOR } from "../shared/hooks"
+import {
+  useColorScale,
+  useChartLegendAndMargin,
+  DEFAULT_COLOR
+} from "../shared/hooks"
 import { useXYLineStyle } from "../shared/useXYLineStyle"
 import type { LegendPosition } from "../shared/hooks"
 import type { BaseChartProps, AxisConfig, ChartAccessor } from "../shared/types"
-import { resolveMultiCapableTooltip, type TooltipProp } from "../../Tooltip/Tooltip"
+import {
+  resolveMultiCapableTooltip,
+  type TooltipProp
+} from "../../Tooltip/Tooltip"
 import { buildDefaultTooltip, accessorName } from "../shared/tooltipUtils"
 import ChartError from "../shared/ChartError"
-import { SafeRender, renderEmptyState, renderLoadingState } from "../shared/withChartWrapper"
+import {
+  SafeRender,
+  renderEmptyState,
+  renderLoadingState
+} from "../shared/withChartWrapper"
 import { validateArrayData } from "../shared/validateChartData"
 
 // ── Types ──────────────────────────────────────────────────────────────
@@ -35,7 +50,11 @@ export interface MinimapConfig {
 }
 
 export interface MinimapChartProps<TDatum extends Datum = Datum>
-  extends Omit<BaseChartProps, "onClick" | "onObservation" | "selection" | "linkedHover">,
+  extends
+    Omit<
+      BaseChartProps,
+      "onClick" | "onObservation" | "selection" | "linkedHover"
+    >,
     AxisConfig {
   /** Array of data points or line objects with coordinates */
   data: TDatum[]
@@ -59,7 +78,16 @@ export interface MinimapChartProps<TDatum extends Datum = Datum>
   colorScheme?: string | string[] | Record<string, string>
 
   /** Curve type (default: "linear") */
-  curve?: "linear" | "monotoneX" | "monotoneY" | "step" | "stepAfter" | "stepBefore" | "basis" | "cardinal" | "catmullRom"
+  curve?:
+    | "linear"
+    | "monotoneX"
+    | "monotoneY"
+    | "step"
+    | "stepAfter"
+    | "stepBefore"
+    | "basis"
+    | "cardinal"
+    | "catmullRom"
 
   /** Line stroke width (default: 2) */
   lineWidth?: number
@@ -211,17 +239,21 @@ export function MinimapChart<TDatum extends Datum = Datum>(
     frameProps = {},
     loading,
     loadingContent,
-    emptyContent,
+    emptyContent
   } = props
 
   // ── Loading / empty states (computed early, returned after all hooks) ───
   const loadingEl = renderLoadingState(loading, width, height, loadingContent)
-  const emptyEl = !loadingEl ? renderEmptyState(data, width, height, emptyContent) : null
+  const emptyEl = !loadingEl
+    ? renderEmptyState(data, width, height, emptyContent)
+    : null
 
   const safeData = useMemo(() => filterSparseArray(data), [data])
 
   // ── Brush state ─────────────────────────────────────────────────────
-  const [internalExtent, setInternalExtent] = useState<[number, number] | null>(null)
+  const [internalExtent, setInternalExtent] = useState<[number, number] | null>(
+    null
+  )
   const brushExtent = controlledExtent ?? internalExtent
 
   const handleBrush = useCallback(
@@ -236,7 +268,9 @@ export function MinimapChart<TDatum extends Datum = Datum>(
 
   // ── Overview ref to get scales ──────────────────────────────────────
   const overviewRef = useRef<StreamXYFrameHandle>(null)
-  const [overviewScales, setOverviewScales] = useState<StreamScales | null>(null)
+  const [overviewScales, setOverviewScales] = useState<StreamScales | null>(
+    null
+  )
 
   // Poll for scales after mount (overview sets them async via rAF).
   // Track the rAF handle so we can cancel on unmount or data change — without
@@ -269,16 +303,20 @@ export function MinimapChart<TDatum extends Datum = Datum>(
     if (isLineObjectFormat) return safeData
 
     if (lineBy) {
-      const grouped = safeData.reduce((acc, d) => {
-        const key = typeof lineBy === "function" ? lineBy(d) : d[lineBy as string]
-        if (!acc[key]) {
-          const lineObj: Datum = { [lineDataAccessor]: [] }
-          if (typeof lineBy === "string") lineObj[lineBy] = key
-          acc[key] = lineObj
-        }
-        acc[key][lineDataAccessor].push(d)
-        return acc
-      }, {} as Record<string, Datum>)
+      const grouped = safeData.reduce(
+        (acc, d) => {
+          const key =
+            typeof lineBy === "function" ? lineBy(d) : d[lineBy as string]
+          if (!acc[key]) {
+            const lineObj: Datum = { [lineDataAccessor]: [] }
+            if (typeof lineBy === "string") lineObj[lineBy] = key
+            acc[key] = lineObj
+          }
+          acc[key][lineDataAccessor].push(d)
+          return acc
+        },
+        {} as Record<string, Datum>
+      )
       return Object.values(grouped)
     }
 
@@ -313,7 +351,7 @@ export function MinimapChart<TDatum extends Datum = Datum>(
     colorBy: colorBy as ChartAccessor<Datum, string> | undefined,
     colorScale,
     fillArea,
-    areaOpacity,
+    areaOpacity
   })
 
   const overviewLineStyle = useMemo(() => {
@@ -326,23 +364,30 @@ export function MinimapChart<TDatum extends Datum = Datum>(
   const defaultOverviewLineStyle = useXYLineStyle({
     lineWidth: 1,
     colorBy: colorBy as ChartAccessor<Datum, string> | undefined,
-    colorScale,
+    colorScale
   })
 
-  const resolvedOverviewLineStyle = overviewLineStyle ?? defaultOverviewLineStyle
+  const resolvedOverviewLineStyle =
+    overviewLineStyle ?? defaultOverviewLineStyle
 
   const pointStyle = useMemo(() => {
     if (!showPoints) return undefined
     return (d: Datum) => {
       const style: Datum = { r: pointRadius, fillOpacity: 1 }
-      style.fill = colorBy ? getColor(d.parentLine || d, colorBy, colorScale) : DEFAULT_COLOR
+      style.fill = colorBy
+        ? getColor(d.parentLine || d, colorBy, colorScale)
+        : DEFAULT_COLOR
       return style
     }
   }, [showPoints, pointRadius, colorBy, colorScale])
 
   // ── Legend + Margins ──────────────────────────────────────────────────
 
-  const { legend, margin: mainMargin, legendPosition } = useChartLegendAndMargin({
+  const {
+    legend,
+    margin: mainMargin,
+    legendPosition
+  } = useChartLegendAndMargin({
     data: lineData,
     colorBy,
     colorScale,
@@ -354,7 +399,7 @@ export function MinimapChart<TDatum extends Datum = Datum>(
     // Reserve the bottom-axis band a bottom legend is placed beyond.
     // The detail chart always renders axes (see the `showAxes: true` frame
     // props below); `minimap.showAxes` only governs the overview strip.
-    axisChrome: { hasAxis: true, hasAxisLabel: !!xLabel },
+    axisChrome: { hasAxis: true, hasAxisLabel: !!xLabel }
   })
 
   const minimapHeight = minimapConfig.height || 60
@@ -377,10 +422,24 @@ export function MinimapChart<TDatum extends Datum = Datum>(
   // content. Building one here keeps `normalizeTooltip(tooltip) ||
   // defaultTooltipContent` honest. Computed before the validation early
   // return below so the hook count stays stable across valid↔invalid data.
-  const defaultTooltipContent = useMemo(() => buildDefaultTooltip([
-    { label: xLabel || accessorName(xAccessor), accessor: xAccessor, role: "x", format: xFormat },
-    { label: yLabel || accessorName(yAccessor), accessor: yAccessor, role: "y", format: yFormat },
-  ]), [xAccessor, yAccessor, xLabel, yLabel, xFormat, yFormat])
+  const defaultTooltipContent = useMemo(
+    () =>
+      buildDefaultTooltip([
+        {
+          label: xLabel || accessorName(xAccessor),
+          accessor: xAccessor,
+          role: "x",
+          format: xFormat
+        },
+        {
+          label: yLabel || accessorName(yAccessor),
+          accessor: yAccessor,
+          role: "y",
+          format: yFormat
+        }
+      ]),
+    [xAccessor, yAccessor, xLabel, yLabel, xFormat, yFormat]
+  )
 
   // ── Validation ──────────────────────────────────────────────────────
 
@@ -389,11 +448,19 @@ export function MinimapChart<TDatum extends Datum = Datum>(
     data: data,
     accessors: { xAccessor, yAccessor }
   })
-  if (error) return <ChartError componentName="MinimapChart" message={error} width={width} height={height} />
+  if (error)
+    return (
+      <ChartError
+        componentName="MinimapChart"
+        message={error}
+        width={width}
+        height={height}
+      />
+    )
 
   // ── Chart type ──────────────────────────────────────────────────────
 
-  const chartType = fillArea ? "area" as const : "line" as const
+  const chartType = fillArea ? ("area" as const) : ("line" as const)
 
   // ── Build StreamXYFrame props ───────────────────────────────────────
 
@@ -409,7 +476,9 @@ export function MinimapChart<TDatum extends Datum = Datum>(
     size: [width, height],
     responsiveWidth: props.responsiveWidth,
     responsiveHeight: props.responsiveHeight,
-    ...(props.maxDevicePixelRatio !== undefined && { maxDevicePixelRatio: props.maxDevicePixelRatio }),
+    ...(props.maxDevicePixelRatio !== undefined && {
+      maxDevicePixelRatio: props.maxDevicePixelRatio
+    }),
     margin: mainMargin,
     showAxes: true,
     xLabel,
@@ -427,7 +496,9 @@ export function MinimapChart<TDatum extends Datum = Datum>(
     ...(brushExtent && { xExtent: brushExtent }),
     ...(yExtent && { yExtent }),
     ...(props.axisExtent !== undefined && { axisExtent: props.axisExtent }),
-    ...(props.autoPlaceAnnotations !== undefined && { autoPlaceAnnotations: props.autoPlaceAnnotations }),
+    ...(props.autoPlaceAnnotations !== undefined && {
+      autoPlaceAnnotations: props.autoPlaceAnnotations
+    }),
     ...frameProps
   }
 
@@ -439,7 +510,9 @@ export function MinimapChart<TDatum extends Datum = Datum>(
     groupAccessor: lineBy || undefined,
     curve,
     lineStyle: resolvedOverviewLineStyle,
-    ...(props.maxDevicePixelRatio !== undefined && { maxDevicePixelRatio: props.maxDevicePixelRatio }),
+    ...(props.maxDevicePixelRatio !== undefined && {
+      maxDevicePixelRatio: props.maxDevicePixelRatio
+    }),
     size: [width, minimapHeight + minimapMargin.top + minimapMargin.bottom],
     margin: minimapMargin,
     showAxes: minimapConfig.showAxes ?? false,
@@ -447,7 +520,7 @@ export function MinimapChart<TDatum extends Datum = Datum>(
     enableHover: false,
     // Mirror the main chart's y domain on the overview so a click-to-jump
     // brushed region maps back to the same vertical scale the user sees.
-    ...(yExtent && { yExtent }),
+    ...(yExtent && { yExtent })
   }
 
   // ── Render ──────────────────────────────────────────────────────────

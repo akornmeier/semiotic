@@ -16,27 +16,28 @@ import { waterfallCanvasRenderer } from "./renderers/waterfallCanvasRenderer"
 import { heatmapCanvasRenderer } from "./renderers/heatmapCanvasRenderer"
 import { candlestickCanvasRenderer } from "./renderers/candlestickCanvasRenderer"
 
-export const XY_CANVAS_RENDERERS: Record<StreamChartType, StreamRendererFn[]> = {
-  line: [areaCanvasRenderer, lineCanvasRenderer, pointCanvasRenderer],
-  area: [areaCanvasRenderer, pointCanvasRenderer],
-  stackedarea: [areaCanvasRenderer, pointCanvasRenderer],
-  scatter: [pointCanvasRenderer, symbolCanvasRenderer],
-  bubble: [pointCanvasRenderer, symbolCanvasRenderer],
-  heatmap: [heatmapCanvasRenderer],
-  bar: [barCanvasRenderer],
-  swarm: [swarmCanvasRenderer],
-  waterfall: [waterfallCanvasRenderer],
-  candlestick: [candlestickCanvasRenderer],
-  mixed: [areaCanvasRenderer, lineCanvasRenderer, pointCanvasRenderer],
-  // custom: all node types possible — each renderer self-filters to its type.
-  custom: [
-    areaCanvasRenderer,
-    barCanvasRenderer,
-    heatmapCanvasRenderer,
-    lineCanvasRenderer,
-    pointCanvasRenderer,
-    symbolCanvasRenderer,
-    glyphCanvasRenderer,
-    candlestickCanvasRenderer
-  ]
-}
+export const XY_CANVAS_RENDERERS: Record<StreamChartType, StreamRendererFn[]> =
+  {
+    line: [areaCanvasRenderer, lineCanvasRenderer, pointCanvasRenderer],
+    area: [areaCanvasRenderer, pointCanvasRenderer],
+    stackedarea: [areaCanvasRenderer, pointCanvasRenderer],
+    scatter: [pointCanvasRenderer, symbolCanvasRenderer],
+    bubble: [pointCanvasRenderer, symbolCanvasRenderer],
+    heatmap: [heatmapCanvasRenderer],
+    bar: [barCanvasRenderer],
+    swarm: [swarmCanvasRenderer],
+    waterfall: [waterfallCanvasRenderer],
+    candlestick: [candlestickCanvasRenderer],
+    mixed: [areaCanvasRenderer, lineCanvasRenderer, pointCanvasRenderer],
+    // custom: all node types possible — each renderer self-filters to its type.
+    custom: [
+      areaCanvasRenderer,
+      barCanvasRenderer,
+      heatmapCanvasRenderer,
+      lineCanvasRenderer,
+      pointCanvasRenderer,
+      symbolCanvasRenderer,
+      glyphCanvasRenderer,
+      candlestickCanvasRenderer
+    ]
+  }

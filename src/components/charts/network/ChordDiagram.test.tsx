@@ -11,9 +11,16 @@ let lastNetworkFrameProps = {} as CapturedNetworkFrameProps
 vi.mock("../../stream/StreamNetworkFrame", () => {
   return {
     __esModule: true,
-    default: React.forwardRef<Partial<StreamNetworkFrameHandle>, CapturedNetworkFrameProps>((props, _ref) => {
+    default: React.forwardRef<
+      Partial<StreamNetworkFrameHandle>,
+      CapturedNetworkFrameProps
+    >((props, _ref) => {
       lastNetworkFrameProps = props
-      return <div className="stream-network-frame"><svg /></div>
+      return (
+        <div className="stream-network-frame">
+          <svg />
+        </div>
+      )
     })
   }
 })
@@ -210,7 +217,11 @@ describe("ChordDiagram", () => {
   it("applies color encoding via colorBy", () => {
     render(
       <TooltipProvider>
-        <ChordDiagram edges={sampleEdges} nodes={sampleNodes} colorBy="category" />
+        <ChordDiagram
+          edges={sampleEdges}
+          nodes={sampleNodes}
+          colorBy="category"
+        />
       </TooltipProvider>
     )
     expect(lastNetworkFrameProps.colorBy).toBe("category")
@@ -233,7 +244,11 @@ describe("ChordDiagram", () => {
   it("passes nodeStyle/edgeStyle when colorBy is set with bounded data", () => {
     render(
       <TooltipProvider>
-        <ChordDiagram edges={sampleEdges} nodes={sampleNodes} colorBy="category" />
+        <ChordDiagram
+          edges={sampleEdges}
+          nodes={sampleNodes}
+          colorBy="category"
+        />
       </TooltipProvider>
     )
     expect(typeof lastNetworkFrameProps.nodeStyle).toBe("function")
@@ -257,5 +272,4 @@ describe("ChordDiagram", () => {
     )
     expect(lastNetworkFrameProps.enableHover).toBe(false)
   })
-
 })

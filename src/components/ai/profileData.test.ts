@@ -9,7 +9,7 @@ describe("profileData", () => {
       { date: "2024-03-01", revenue: 1100, region: "EU" },
       { date: "2024-01-01", revenue: 900, region: "NA" },
       { date: "2024-02-01", revenue: 1100, region: "NA" },
-      { date: "2024-03-01", revenue: 1500, region: "NA" },
+      { date: "2024-03-01", revenue: 1500, region: "NA" }
     ]
     const profile = profileData(data)
     expect(profile.hasTimeAxis).toBe(true)
@@ -25,7 +25,7 @@ describe("profileData", () => {
     const data = [
       { product: "Widget", units: 30 },
       { product: "Gadget", units: 50 },
-      { product: "Sprocket", units: 20 },
+      { product: "Sprocket", units: 20 }
     ]
     const profile = profileData(data)
     expect(profile.primary.category).toBe("product")
@@ -37,22 +37,27 @@ describe("profileData", () => {
       nonFiniteCount: 0,
       nonNumericCount: 0,
       min: 20,
-      max: 50,
+      max: 50
     })
     expect(profile.numericFields!.product).toMatchObject({
       finiteCount: 0,
-      nonNumericCount: 3,
+      nonNumericCount: 3
     })
   })
 
   it("detects monotonic x", () => {
-    const data = Array.from({ length: 10 }, (_, i) => ({ x: i, y: Math.random() }))
+    const data = Array.from({ length: 10 }, (_, i) => ({
+      x: i,
+      y: Math.random()
+    }))
     const profile = profileData(data)
     expect(profile.monotonicX).toBe(true)
   })
 
   it("detects hierarchy structure via rawInput", () => {
-    const profile = profileData([], { rawInput: { name: "root", children: [{ name: "a", value: 1 }] } })
+    const profile = profileData([], {
+      rawInput: { name: "root", children: [{ name: "a", value: 1 }] }
+    })
     expect(profile.hasHierarchy).toBe(true)
     expect(profile.hasNetwork).toBe(false)
   })
@@ -63,7 +68,9 @@ describe("profileData", () => {
   })
 
   it("detects geo structure via rawInput", () => {
-    const profile = profileData([], { rawInput: { type: "FeatureCollection", features: [] } })
+    const profile = profileData([], {
+      rawInput: { type: "FeatureCollection", features: [] }
+    })
     expect(profile.hasGeo).toBe(true)
   })
 })
