@@ -12,7 +12,7 @@ import {
   type LifecycleBand,
   type LifecycleBandThresholds
 } from "../realtime/lifecycleBands"
-import type { StalenessConfig } from "./types"
+import type { StalenessConfig } from "../core/frameTypes"
 
 /**
  * Default canvas alpha per band in graded mode. `fresh` is full; each

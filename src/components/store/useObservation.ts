@@ -5,6 +5,7 @@ import type {
   ChartObservation,
   ObservationStoreState
 } from "./ObservationStore"
+import { filterObservations } from "../core/observationQueries"
 
 export interface UseChartObserverOptions {
   /** Max observations to return (default 50) */
@@ -46,22 +47,7 @@ export function useChartObserver(
     // The store may retain the observations array identity while bumping
     // its version, so this is an intentional recomputation dependency.
     void version
-    let result = allObservations
-
-    if (types && types.length > 0) {
-      const typeSet = new Set(types)
-      result = result.filter((o) => typeSet.has(o.type))
-    }
-
-    if (chartId) {
-      result = result.filter((o) => o.chartId === chartId)
-    }
-
-    if (result.length > limit) {
-      result = result.slice(result.length - limit)
-    }
-
-    return result
+    return filterObservations(allObservations, { types, chartId, limit })
     // version triggers recompute when new observations are pushed
   }, [allObservations, types, chartId, limit, version])
 

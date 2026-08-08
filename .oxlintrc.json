@@ -55,5 +55,44 @@
         "caughtErrorsIgnorePattern": "^_"
       }
     ]
-  }
+  },
+  "overrides": [
+    {
+      "files": [
+        "src/components/core/**",
+        "src/components/stream/renderers/**",
+        "src/components/stream/layouts/**",
+        "src/components/stream/xySceneBuilders/**",
+        "src/components/stream/ordinalSceneBuilders/**",
+        "src/components/data/**",
+        "src/components/geometry/**",
+        "src/components/export/**"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "react",
+                "message": "Framework-agnostic boundary: see src/components/core/README.md"
+              },
+              {
+                "name": "react-dom",
+                "message": "Framework-agnostic boundary: see src/components/core/README.md"
+              },
+              {
+                "name": "react/jsx-runtime",
+                "message": "Framework-agnostic boundary: see src/components/core/README.md"
+              },
+              {
+                "name": "@testing-library/react",
+                "message": "Framework-agnostic boundary: see src/components/core/README.md"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
 }

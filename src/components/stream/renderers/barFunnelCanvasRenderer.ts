@@ -5,7 +5,7 @@ import type {
   OrdinalSceneNode
 } from "../ordinalTypes"
 import { createHatchPattern } from "../../charts/shared/hatchPattern"
-import { isHatchFill } from "../../charts/shared/hatchFill"
+import { isHatchFill } from "../../charts/shared/hatchFillCore"
 import { resolveCSSColor } from "./resolveCSSColor"
 import { parseCanvasColor } from "./colorUtils"
 

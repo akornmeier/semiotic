@@ -38,7 +38,7 @@
 "use client"
 
 import * as React from "react"
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef } from "react"
+import { useEffect, useLayoutEffect, useMemo, useRef } from "react"
 import type { ReactNode } from "react"
 import { useThemeSelector } from "../store/ThemeStore"
 import type { SemioticTheme } from "../store/ThemeStore"
@@ -53,49 +53,24 @@ import {
 } from "./renderers/resolveCSSColor"
 import type { HoverPointerCoords } from "./hoverUtils"
 import { FrameRuntime, type FrameClock, type FrameRandom } from "./FrameRuntime"
-import { reserveFrameChromeMargin } from "./titleLayout"
+// The rAF scheduling and pointer-coalescing state machines, and the margin
+// geometry, are framework-free and live in `core/frameController.ts`. This hook
+// is the React composition over them: effects, memos, ids, and the store
+// subscription.
+import {
+  browserFrameScheduler,
+  createPointerCoalescer,
+  createRenderScheduler,
+  resolveAdjustedSize,
+  resolveFrameMargin,
+  type FrameMargin,
+  type FrameScheduler
+} from "../core/frameController"
+
+export type { FrameMargin, FrameScheduler } from "../core/frameController"
 
 const useIsomorphicLayoutEffect =
   typeof window === "undefined" ? useEffect : useLayoutEffect
-
-/**
- * The small scheduling surface `useFrame` needs. Keeping this separate from
- * the browser global gives hook tests a deterministic, handle-agnostic seam
- * without coupling the frame lifecycle to a broader scheduler abstraction.
- */
-export interface FrameScheduler {
-  requestAnimationFrame(callback: FrameRequestCallback): number
-  cancelAnimationFrame(handle: number): void
-}
-
-const browserFrameScheduler: FrameScheduler = {
-  // `requestAnimationFrame` is a Window API. Prefer `window` when it exists
-  // rather than retaining a different test/global host at module evaluation
-  // time; this keeps the browser default and injected schedulers equivalent.
-  requestAnimationFrame: (callback) =>
-    (typeof window === "undefined" ? globalThis : window).requestAnimationFrame(
-      callback
-    ),
-  cancelAnimationFrame: (handle) =>
-    (typeof window === "undefined" ? globalThis : window).cancelAnimationFrame(
-      handle
-    )
-}
-
-// ── Margin handling ─────────────────────────────────────────────────────────
-
-/**
- * Frame-supplied margin defaults. Each Stream Frame has its own — XY's
- * differs from Ordinal's, Network has both a default and a CENTERED variant
- * for radial chart types. The hook accepts the resolved default and
- * shallow-merges user margin on top.
- */
-export interface FrameMargin {
-  top: number
-  right: number
-  bottom: number
-  left: number
-}
 
 // ── Foreground / background graphics ────────────────────────────────────────
 
@@ -310,15 +285,15 @@ export function useFrame(input: UseFrameInput): UseFrameResult {
   const hasTopLegend = Boolean(input.legend) && input.legendPosition === "top"
   const margin = useMemo<FrameMargin>(
     () =>
-      reserveFrameChromeMargin(
-        { ...input.marginDefault, ...input.userMargin },
+      resolveFrameMargin(
+        input.marginDefault,
+        input.userMargin,
         hasTitle,
         hasTopLegend
       ),
     [input.marginDefault, input.userMargin, hasTitle, hasTopLegend]
   )
-  const adjustedWidth = size[0] - margin.left - margin.right
-  const adjustedHeight = size[1] - margin.top - margin.bottom
+  const { adjustedWidth, adjustedHeight } = resolveAdjustedSize(size, margin)
 
   // ── Foreground / background resolution ────────────────────────────────
   const resolvedForeground = resolveGraphics(
@@ -382,52 +357,24 @@ export function useFrame(input: UseFrameInput): UseFrameResult {
   // `0` is a valid requestAnimationFrame token, so pending state must use a
   // distinct sentinel. This also makes coalescing independent of a test
   // scheduler's choice of handle values.
-  const rafRef = useRef<number | null>(null)
-  const frameSchedulerRef = useRef<FrameScheduler>(
-    input.frameScheduler ?? browserFrameScheduler
-  )
-  frameSchedulerRef.current = input.frameScheduler ?? browserFrameScheduler
-  const pendingRafSchedulerRef = useRef<FrameScheduler | null>(null)
-  const synchronouslyRenderingRef = useRef(false)
-  const renderFnRef = useRef<() => void>(() => {})
-  const scheduleRender = useCallback(() => {
-    // A deterministic scheduler is allowed to invoke its callback before
-    // `requestAnimationFrame` returns. A frame that requests continuation
-    // during that synchronous render must not recurse indefinitely; browser
-    // callbacks remain free to queue their normal next frame.
-    if (rafRef.current !== null || synchronouslyRenderingRef.current) return
-    const scheduler = frameSchedulerRef.current
-    // Browsers always invoke rAF asynchronously, but a useful deterministic
-    // test scheduler may flush synchronously. Do not write its already-fired
-    // handle back into `rafRef` after the callback has cleared it.
-    let firedSynchronously = false
-    let requestReturned = false
-    const handle = scheduler.requestAnimationFrame(() => {
-      firedSynchronously = true
-      const synchronous = !requestReturned
-      if (synchronous) synchronouslyRenderingRef.current = true
-      rafRef.current = null
-      pendingRafSchedulerRef.current = null
-      try {
-        renderFnRef.current()
-      } finally {
-        if (synchronous) synchronouslyRenderingRef.current = false
-      }
-    })
-    requestReturned = true
-    if (!firedSynchronously) {
-      rafRef.current = handle
-      pendingRafSchedulerRef.current = scheduler
-    }
-  }, [])
-  const cancelRender = useCallback(() => {
-    if (rafRef.current === null) return
-    const scheduler =
-      pendingRafSchedulerRef.current ?? frameSchedulerRef.current
-    scheduler.cancelAnimationFrame(rafRef.current)
-    rafRef.current = null
-    pendingRafSchedulerRef.current = null
-  }, [])
+  const activeScheduler = input.frameScheduler ?? browserFrameScheduler
+  const renderSchedulerRef = useRef<ReturnType<
+    typeof createRenderScheduler
+  > | null>(null)
+  if (!renderSchedulerRef.current) {
+    renderSchedulerRef.current = createRenderScheduler(activeScheduler)
+  }
+  const renderScheduler = renderSchedulerRef.current
+  // The `frameScheduler` prop can change between renders; the controller keeps
+  // any already-pending rAF on the scheduler that issued it.
+  renderScheduler.setScheduler(activeScheduler)
+  // The controller's boxes are structurally `MutableRefObject`, so frames that
+  // assign `renderFnRef.current = …` keep working unchanged.
+  const rafRef = renderScheduler.rafBox as React.MutableRefObject<number | null>
+  const renderFnRef =
+    renderScheduler.renderFnBox as React.MutableRefObject<() => void>
+  const scheduleRender = renderScheduler.schedule
+  const cancelRender = renderScheduler.cancel
 
   // Pausing records elapsed active time before the freeze. The layout effect
   // prevents a queued paint from advancing an animation after a committed
@@ -459,65 +406,29 @@ export function useFrame(input: UseFrameInput): UseFrameResult {
   }, [cancelRender])
 
   // ── Pointer event coalescing (hover handler) ──────────────────────────
-  const hoverHandlerRef = useRef<(coords: HoverPointerCoords) => void>(() => {})
-  const hoverLeaveRef = useRef<() => void>(() => {})
-  const pendingMoveCoordsRef = useRef<HoverPointerCoords | null>(null)
-  const moveRafRef = useRef<number | null>(null)
-  const pendingMoveSchedulerRef = useRef<FrameScheduler | null>(null)
-  const flushPendingMove = useCallback(() => {
-    const coords = pendingMoveCoordsRef.current
-    pendingMoveCoordsRef.current = null
-    if (coords) hoverHandlerRef.current(coords)
-  }, [])
-  const onPointerMove = useCallback(
-    (e: { clientX: number; clientY: number; pointerType?: string }) => {
-      pendingMoveCoordsRef.current = {
-        clientX: e.clientX,
-        clientY: e.clientY,
-        pointerType: e.pointerType
-      }
-      if (moveRafRef.current === null) {
-        const scheduler = frameSchedulerRef.current
-        let firedSynchronously = false
-        const handle = scheduler.requestAnimationFrame(() => {
-          firedSynchronously = true
-          moveRafRef.current = null
-          pendingMoveSchedulerRef.current = null
-          flushPendingMove()
-        })
-        if (!firedSynchronously) {
-          moveRafRef.current = handle
-          pendingMoveSchedulerRef.current = scheduler
-        }
-      }
-    },
-    [flushPendingMove]
-  )
-  const onPointerLeave = useCallback(() => {
-    pendingMoveCoordsRef.current = null
-    if (moveRafRef.current !== null) {
-      const scheduler =
-        pendingMoveSchedulerRef.current ?? frameSchedulerRef.current
-      scheduler.cancelAnimationFrame(moveRafRef.current)
-      moveRafRef.current = null
-      pendingMoveSchedulerRef.current = null
-    }
-    hoverLeaveRef.current()
-  }, [])
+  const pointerCoalescerRef = useRef<ReturnType<
+    typeof createPointerCoalescer<HoverPointerCoords>
+  > | null>(null)
+  if (!pointerCoalescerRef.current) {
+    pointerCoalescerRef.current =
+      createPointerCoalescer<HoverPointerCoords>(activeScheduler)
+  }
+  const pointerCoalescer = pointerCoalescerRef.current
+  pointerCoalescer.setScheduler(activeScheduler)
+  const hoverHandlerRef = pointerCoalescer.handlerBox as React.MutableRefObject<
+    (coords: HoverPointerCoords) => void
+  >
+  const hoverLeaveRef =
+    pointerCoalescer.leaveBox as React.MutableRefObject<() => void>
+  const onPointerMove = pointerCoalescer.onPointerMove
+  const onPointerLeave = pointerCoalescer.onPointerLeave
 
   // Cleanup pending hover rAF on unmount alongside the render-rAF cancel.
   useEffect(() => {
     return () => {
-      pendingMoveCoordsRef.current = null
-      if (moveRafRef.current !== null) {
-        const scheduler =
-          pendingMoveSchedulerRef.current ?? frameSchedulerRef.current
-        scheduler.cancelAnimationFrame(moveRafRef.current)
-        moveRafRef.current = null
-        pendingMoveSchedulerRef.current = null
-      }
+      pointerCoalescer.dispose()
     }
-  }, [])
+  }, [pointerCoalescer])
 
   // ── Theme-change effect ───────────────────────────────────────────────
   // When the theme changes (currentTheme reference changes), invalidate
