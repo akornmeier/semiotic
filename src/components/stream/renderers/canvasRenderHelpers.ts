@@ -7,7 +7,7 @@ import {
   isHatchFill,
   resolveHatchCanvasPattern,
   type HatchFill
-} from "../../charts/shared/hatchFill"
+} from "../../charts/shared/hatchFillCore"
 import {
   curveMonotoneX,
   curveMonotoneY,
