@@ -4,11 +4,18 @@ import { useId, useMemo, useCallback } from "react"
 import {
   useSelectionSelector,
   buildPredicate,
-  type SelectionClause,
-  type FieldSelection,
   type SelectionStoreState
 } from "./SelectionStore"
-import { hasOwnEnumerableKey } from "./createStore"
+// Clause construction and brush normalization are framework-free and live in
+// `core/selectionClauses.ts`; the hooks below are the memoization around them.
+import {
+  brushExtentToFieldRanges,
+  brushTypeFor,
+  buildIntervalClause,
+  buildPointClause,
+  datumToFieldValues,
+  type BrushExtent
+} from "../core/selectionClauses"
 
 // Re-export crosshair store for convenience
 export {
@@ -71,38 +78,16 @@ export function useSelection(options: UseSelectionOptions): UseSelectionResult {
 
   const selectPoints = useCallback(
     (fieldValues: Record<string, unknown[]>) => {
-      const fields: Record<string, FieldSelection> = {}
-      let hasFields = false
-      for (const [field, values] of Object.entries(fieldValues)) {
-        fields[field] = { type: "point", values: new Set(values) }
-        hasFields = true
-      }
-      if (!hasFields) return
-      const clause: SelectionClause = {
-        clientId,
-        type: "point",
-        fields
-      }
-      setClause(name, clause)
+      const clause = buildPointClause(clientId, fieldValues)
+      if (clause) setClause(name, clause)
     },
     [clientId, name, setClause]
   )
 
   const selectInterval = useCallback(
     (fieldRanges: Record<string, [number, number]>) => {
-      const fields: Record<string, FieldSelection> = {}
-      let hasFields = false
-      for (const [field, range] of Object.entries(fieldRanges)) {
-        fields[field] = { type: "interval", range }
-        hasFields = true
-      }
-      if (!hasFields) return
-      const clause: SelectionClause = {
-        clientId,
-        type: "interval",
-        fields
-      }
-      setClause(name, clause)
+      const clause = buildIntervalClause(clientId, fieldRanges)
+      if (clause) setClause(name, clause)
     },
     [clientId, name, setClause]
   )
@@ -155,14 +140,8 @@ export function useSelectionActions(
 
   const selectPoints = useCallback(
     (fieldValues: Record<string, unknown[]>) => {
-      const fields: Record<string, FieldSelection> = {}
-      let hasFields = false
-      for (const [field, values] of Object.entries(fieldValues)) {
-        fields[field] = { type: "point", values: new Set(values) }
-        hasFields = true
-      }
-      if (!hasFields) return
-      setClause(name, { clientId: cid, type: "point", fields })
+      const clause = buildPointClause(cid, fieldValues)
+      if (clause) setClause(name, clause)
     },
     [name, cid, setClause]
   )
@@ -210,16 +189,8 @@ export function useLinkedHover(
         clear()
         return
       }
-      const fieldValues: Record<string, unknown[]> = {}
-      for (const field of fields) {
-        const val = datum[field]
-        if (val !== undefined) {
-          fieldValues[field] = [val]
-        }
-      }
-      if (hasOwnEnumerableKey(fieldValues)) {
-        selectPoints(fieldValues)
-      }
+      const fieldValues = datumToFieldValues(datum, fields)
+      if (fieldValues) selectPoints(fieldValues)
     },
     [fields, selectPoints, clear]
   )
@@ -253,28 +224,6 @@ export interface UseBrushSelectionResult {
   clear: () => void
 }
 
-type LinearBrushExtent = [number, number]
-type XYBrushExtent = [[number, number], [number, number]]
-type BrushExtent = LinearBrushExtent | XYBrushExtent | [number, number][]
-
-function isXYBrushExtent(extent: BrushExtent): extent is XYBrushExtent {
-  return (
-    extent.length === 2 &&
-    Array.isArray(extent[0]) &&
-    extent[0].length === 2 &&
-    Array.isArray(extent[1]) &&
-    extent[1].length === 2
-  )
-}
-
-function isLinearBrushExtent(extent: BrushExtent): extent is LinearBrushExtent {
-  return (
-    extent.length === 2 &&
-    typeof extent[0] === "number" &&
-    typeof extent[1] === "number"
-  )
-}
-
 export function useBrushSelection(
   options: UseBrushSelectionOptions
 ): UseBrushSelectionResult {
@@ -285,7 +234,7 @@ export function useBrushSelection(
     fields: [xField, yField].filter(Boolean) as string[]
   })
 
-  const brushType = xField && yField ? "xyBrush" : xField ? "xBrush" : "yBrush"
+  const brushType = brushTypeFor(xField, yField)
 
   const handleBrush = useCallback(
     (extent: BrushExtent | null) => {
@@ -293,38 +242,13 @@ export function useBrushSelection(
         clear()
         return
       }
-
-      const fieldRanges: Record<string, [number, number]> = {}
-
-      if (brushType === "xyBrush" && isXYBrushExtent(extent)) {
-        // extent = [[x0, y0], [x1, y1]]
-        if (xField)
-          fieldRanges[xField] = [
-            Math.min(extent[0][0], extent[1][0]),
-            Math.max(extent[0][0], extent[1][0])
-          ]
-        if (yField)
-          fieldRanges[yField] = [
-            Math.min(extent[0][1], extent[1][1]),
-            Math.max(extent[0][1], extent[1][1])
-          ]
-      } else if (brushType === "xBrush" && isLinearBrushExtent(extent)) {
-        if (xField)
-          fieldRanges[xField] = [
-            Math.min(extent[0], extent[1]),
-            Math.max(extent[0], extent[1])
-          ]
-      } else if (brushType === "yBrush" && isLinearBrushExtent(extent)) {
-        if (yField)
-          fieldRanges[yField] = [
-            Math.min(extent[0], extent[1]),
-            Math.max(extent[0], extent[1])
-          ]
-      }
-
-      if (hasOwnEnumerableKey(fieldRanges)) {
-        selectInterval(fieldRanges)
-      }
+      const fieldRanges = brushExtentToFieldRanges(
+        extent,
+        brushType,
+        xField,
+        yField
+      )
+      if (fieldRanges) selectInterval(fieldRanges)
     },
     [brushType, xField, yField, selectInterval, clear]
   )

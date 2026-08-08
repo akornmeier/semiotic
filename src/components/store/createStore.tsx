@@ -8,11 +8,13 @@ import {
   useRef,
   useSyncExternalStore
 } from "react"
+import { createSource, type Source } from "../core/reactive"
 
-interface Source<T> {
-  getState(): T
-  subscribe: (cb: () => void) => () => void
-}
+// `Source<T>`, `createSource` and `hasOwnEnumerableKey` now live in
+// `core/reactive.ts` — they are the reactive protocol the framework-agnostic
+// core exposes, and this file is the React driver over it. Re-exported below so
+// no existing import site moves.
+export { hasOwnEnumerableKey } from "../core/reactive"
 
 export interface StoreProviderProps<T> {
   children: React.ReactNode
@@ -94,44 +96,3 @@ export function createStore<T>(
   return [Provider, useSelector]
 }
 
-function createSource<T>(
-  fn: (set: (updater: (current: T) => Partial<T>) => void) => T,
-  initialState?: Partial<T>
-): Source<T> {
-  const listeners = new Set<() => void>()
-  let state = {
-    ...fn(set),
-    ...(initialState ?? {})
-  } as T
-
-  function set(updater: (current: T) => Partial<T>) {
-    const update = updater(state)
-    if (!hasOwnEnumerableKey(update)) return
-    state = { ...state, ...update } as T
-    for (const listener of listeners) {
-      listener()
-    }
-  }
-
-  function subscribe(cb: () => void) {
-    listeners.add(cb)
-    return () => {
-      listeners.delete(cb)
-    }
-  }
-
-  return {
-    getState() {
-      return state
-    },
-    subscribe
-  }
-}
-
-/** True if `value` has at least one of its own enumerable keys. */
-export function hasOwnEnumerableKey(value: object): boolean {
-  for (const key in value) {
-    if (Object.prototype.hasOwnProperty.call(value, key)) return true
-  }
-  return false
-}

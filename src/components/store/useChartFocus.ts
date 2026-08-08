@@ -3,6 +3,10 @@ import { useMemo } from "react"
 import { useChartObserver } from "./useObservation"
 import type { ChartObservation } from "./ObservationStore"
 import type { InterrogationFocus } from "./useChartInterrogation"
+import {
+  DEFAULT_FOCUS_TYPES,
+  observationToFocus
+} from "../core/observationQueries"
 
 export interface UseChartFocusOptions {
   /** Limit attention to a specific chart instance. Required when the page has more than one. */
@@ -15,22 +19,10 @@ export interface UseChartFocusOptions {
   types?: ChartObservation["type"][]
 }
 
-/**
- * Default observation types this hook subscribes to. The "-end" variants
- * are included so a hover-out / click-elsewhere / brush-clear event can
- * *clear* an existing focus rather than leaving it stuck on the previous
- * datum — matches the `*-end` branch in the `useMemo` below that maps
- * those observation types back to `null`.
- */
-const DEFAULT_FOCUS_TYPES: ChartObservation["type"][] = [
-  "hover",
-  "hover-end",
-  "click",
-  "click-end",
-  "selection",
-  "selection-end",
-  "brush-end"
-]
+// The default type list and the observation → focus normalization both live in
+// `core/observationQueries.ts`; the "-end" variants are in the list so a
+// hover-out / click-elsewhere / brush-clear event *clears* focus rather than
+// leaving it stuck on the previous datum.
 
 /**
  * Convenience hook: returns the latest `InterrogationFocus` for use with
@@ -68,33 +60,5 @@ export function useChartFocus(
   const { chartId, types = DEFAULT_FOCUS_TYPES } = options
   const { latest } = useChartObserver({ chartId, types, limit: 1 })
 
-  return useMemo(() => {
-    if (!latest) return null
-    // *-end observations signal "user moved away" — clear focus.
-    if (
-      latest.type === "hover-end" ||
-      latest.type === "selection-end" ||
-      latest.type === "brush-end" ||
-      latest.type === "click-end"
-    ) {
-      return null
-    }
-    // Hover/click carry the datum directly; selection carries it under
-    // selection.fields. Normalize so the focus shape is consistent.
-    let datum: unknown
-    if (latest.type === "selection") {
-      datum = latest.selection.fields
-    } else if (latest.type === "hover" || latest.type === "click") {
-      datum = latest.datum
-    } else {
-      return null
-    }
-    if (!datum || typeof datum !== "object") return null
-    return {
-      datum: datum as Record<string, unknown>,
-      x: (latest as { x?: number }).x,
-      y: (latest as { y?: number }).y,
-      source: latest.type as InterrogationFocus["source"]
-    }
-  }, [latest])
+  return useMemo(() => observationToFocus(latest), [latest])
 }
