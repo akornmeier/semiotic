@@ -1,6 +1,10 @@
 import { useEffect, useRef } from "react"
-import type { StalenessConfig } from "./types"
+import type { StalenessConfig } from "../core/frameTypes"
 import { resolveStaleness } from "./stalenessBands"
+import {
+  evaluateStalenessTransition,
+  STALENESS_POLL_MS
+} from "../core/observers"
 
 interface StoreWithIngestTime {
   lastIngestTime: number
@@ -42,16 +46,18 @@ export function useStalenessCheck(
         typeof performance !== "undefined" ? performance.now() : Date.now()
       const resolved = resolveStaleness(staleness, now - store.lastIngestTime)
 
-      if (
-        resolved.band !== lastBandRef.current ||
-        resolved.isStale !== isStale
-      ) {
-        lastBandRef.current = resolved.band
-        if (resolved.isStale !== isStale) setIsStale(resolved.isStale)
+      const transition = evaluateStalenessTransition(
+        resolved,
+        lastBandRef.current,
+        isStale
+      )
+      if (transition) {
+        lastBandRef.current = transition.band
+        if (transition.isStaleChanged) setIsStale(transition.isStale)
         dirtyRef.current = true
         scheduleRender()
       }
-    }, 1000)
+    }, STALENESS_POLL_MS)
     return () => clearInterval(interval)
   }, [staleness, isStale, scheduleRender, storeRef, setIsStale, dirtyRef])
 }

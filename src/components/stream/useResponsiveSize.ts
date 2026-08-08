@@ -1,8 +1,11 @@
 import { useRef, useState, useEffect, type RefObject } from "react"
+import type { ResponsiveSizeOptions } from "./responsiveSize"
 import {
-  resolveResponsiveDimension,
-  type ResponsiveSizeOptions
-} from "./responsiveSize"
+  measurementsEqual,
+  observeElementSize,
+  resolveEffectiveSize,
+  type SizeMeasurement
+} from "../core/observers"
 
 export { resolveResponsiveDimension } from "./responsiveSize"
 export type { ResponsiveSizeOptions } from "./responsiveSize"
@@ -10,6 +13,9 @@ export type { ResponsiveSizeOptions } from "./responsiveSize"
 /**
  * Hook that measures the parent container and returns responsive dimensions.
  * Uses ResizeObserver to track container size changes.
+ *
+ * The observation and quantization live in `core/observers.ts`; this hook owns
+ * the container ref and the measured-size state.
  *
  * @param baseSize - The default [width, height] from the size prop
  * @param responsiveWidth - Whether width should follow container width
@@ -24,42 +30,18 @@ export function useResponsiveSize(
   options: ResponsiveSizeOptions = {}
 ): [RefObject<HTMLDivElement | null>, [number, number]] {
   const containerRef = useRef<HTMLDivElement | null>(null)
-  const [measured, setMeasured] = useState<{ w: number; h: number } | null>(
-    null
-  )
+  const [measured, setMeasured] = useState<SizeMeasurement | null>(null)
 
   useEffect(() => {
     if (!responsiveWidth && !responsiveHeight) return
     const el = containerRef.current
-    if (!el || typeof ResizeObserver === "undefined") return
+    if (!el) return
 
-    const resolveMeasurement = (width: number, height: number) => ({
-      w: resolveResponsiveDimension(
-        width,
-        options.minWidth,
-        options.maxWidth,
-        options.widthStep
-      ),
-      h: resolveResponsiveDimension(
-        height,
-        options.minHeight,
-        options.maxHeight,
-        options.heightStep
-      )
-    })
-
-    const observer = new ResizeObserver((entries) => {
-      for (const entry of entries) {
-        const { width, height } = entry.contentRect
-        const next = resolveMeasurement(width, height)
-        setMeasured((prev) => {
-          if (prev && prev.w === next.w && prev.h === next.h) return prev
-          return next
-        })
-      }
-    })
-    observer.observe(el)
-    return () => observer.disconnect()
+    // Hold the previous measurement so an unchanged resolved size keeps its
+    // object identity and does not re-render the frame.
+    return observeElementSize(el, options, (next) =>
+      setMeasured((prev) => (measurementsEqual(prev, next) ? prev : next))
+    )
   }, [
     responsiveWidth,
     responsiveHeight,
@@ -71,10 +53,8 @@ export function useResponsiveSize(
     options.heightStep
   ])
 
-  const effectiveSize: [number, number] = [
-    responsiveWidth && measured ? measured.w : baseSize[0],
-    responsiveHeight && measured ? measured.h : baseSize[1]
+  return [
+    containerRef,
+    resolveEffectiveSize(baseSize, measured, responsiveWidth, responsiveHeight)
   ]
-
-  return [containerRef, effectiveSize]
 }
