@@ -409,13 +409,13 @@ The numbers below are **first-party artifact cost**: the gzip size of Semiotic's
 |---|---|---|
 | `semiotic/xy` | **134 KB** | LineChart, AreaChart, Scatterplot, Heatmap, + 8 more XY charts |
 | `semiotic/ordinal` | **116 KB** | BarChart, PieChart, BoxPlot, Histogram, + 11 more categorical charts |
-| `semiotic/network` | **140 KB** | ForceDirectedGraph, SankeyDiagram, ProcessSankey, Treemap, + 4 more |
+| `semiotic/network` | **141 KB** | ForceDirectedGraph, SankeyDiagram, ProcessSankey, Treemap, + 4 more |
 | `semiotic/geo` | **99 KB** | ChoroplethMap, FlowMap, DistanceCartogram, ProportionalSymbolMap |
 | `semiotic/realtime` | **147 KB** | RealtimeLineChart, RealtimeHistogram, + 4 streaming charts |
 | `semiotic/realtime/core` | **139 KB** | Streaming chart types, HOCs, and buffer helpers |
 | `semiotic/realtime/react` | **1 KB** | Stream status and synced push hooks |
-| `semiotic/server` | **222 KB** | renderChart, renderDashboard, renderToImage, renderToAnimatedGif |
-| `semiotic/server/node` | **222 KB** | renderChart, renderDashboard, renderToImage, renderToAnimatedGif |
+| `semiotic/server` | **223 KB** | renderChart, renderDashboard, renderToImage, renderToAnimatedGif |
+| `semiotic/server/node` | **223 KB** | renderChart, renderDashboard, renderToImage, renderToAnimatedGif |
 | `semiotic/server/edge` | **236 KB** | renderChart, renderChartWithEvidence, renderToStaticSVG, renderDashboard |
 | `semiotic/utils` | **85 KB** | ThemeProvider, numeric/accessibility audits, serialization — no chart components |
 | `semiotic/utils/core` | **83 KB** | Pure theme helpers, numeric/accessibility audits, and serialization |
@@ -435,7 +435,7 @@ The numbers below are **first-party artifact cost**: the gzip size of Semiotic's
 | `semiotic/ai/core` | **81 KB** | suggestCharts, auditData, describeChart, repairChartConfig, tool adapters — no chart components |
 | `semiotic/controls` | **12 KB** | DirectManipulationControl, CircularBrush, MobileStandardControls, auditVisualizationControls — no frame renderer |
 | `semiotic/rough` | **4 KB** | Optional deterministic Rough.js paint backend — exact Semiotic geometry remains authoritative |
-| `semiotic` | **301 KB** | Everything below (full bundle) |
+| `semiotic` | **302 KB** | Everything below (full bundle) |
 
 <!-- semiotic-bundle-sizes:end -->
 
@@ -459,16 +459,16 @@ Method: fresh `npm pack --ignore-scripts` tarball → temporary consumer → min
 | `import { LineChart } from "semiotic"` | browser | **154.2 KiB** |
 | `import { LineChart } from "semiotic/xy"` | browser | **154.2 KiB** |
 | `import { BarChart } from "semiotic/ordinal"` | browser | **123.8 KiB** |
-| `import { SankeyDiagram } from "semiotic/network"` | browser | **146.0 KiB** |
+| `import { SankeyDiagram } from "semiotic/network"` | browser | **146.4 KiB** |
 | `import { RealtimeLineChart } from "semiotic/realtime"` | browser | **125.1 KiB** |
 | `import { RingBuffer } from "semiotic/realtime/core"` | browser | **173.2 KiB** |
 | `import { useStreamStatus } from "semiotic/realtime/react"` | browser | **0.6 KiB** |
 | `import { GaltonBoardChart } from "semiotic/physics"` | browser | **141.4 KiB** |
 | `import { MATTER_PHYSICS_CAPABILITIES } from "semiotic/physics/matter"` | browser | **0.2 KiB** |
 | `import { RAPIER_PHYSICS_CAPABILITIES } from "semiotic/physics/rapier"` | browser | **0.2 KiB** |
-| `import { renderChart } from "semiotic/server"` | node | **283.9 KiB** |
+| `import { renderChart } from "semiotic/server"` | node | **284.3 KiB** |
 | `import { generateFrameSVGs } from "semiotic/server/edge"` | node | **166.8 KiB** |
-| `import { renderToImage } from "semiotic/server/node"` | node | **284.3 KiB** |
+| `import { renderToImage } from "semiotic/server/node"` | node | **284.8 KiB** |
 | `import { suggestCharts } from "semiotic/ai"` | browser | **191.7 KiB** |
 | `import { suggestCharts } from "semiotic/ai/core"` | browser | **36.9 KiB** |
 | `import { bin } from "semiotic/data"` | browser | **0.4 KiB** |
